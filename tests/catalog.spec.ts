@@ -1,0 +1,228 @@
+import { expect, test } from "@playwright/test";
+
+const CHART_SVG = '[data-testid="fc-canvas"] svg';
+
+test("catalog landing renders and links into a chart", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "FusionCharts chart demos", level: 1 })).toBeVisible();
+  // Friendly URL slug, scoped to main (sidebar isn't rendered on the gallery).
+  await expect(page.locator('main a[href="/c/column-chart"]').first()).toBeVisible();
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(2);
+});
+
+test("column chart renders, code tab works, theme toggles without error", async ({ page }) => {
+  const consoleErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    const text = message.text();
+    if (/favicon|ResizeObserver|404/i.test(text)) return;
+    consoleErrors.push(text);
+  });
+
+  await page.goto("/c/column-chart");
+  await expect(page.getByRole("heading", { name: "Column Chart", level: 1 })).toBeVisible();
+  await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 20_000 });
+
+  // Code tab shows the generated snippet (alias preserved in code).
+  await page.getByRole("tab", { name: "Code" }).click();
+  const code = page.locator("pre:visible");
+  await expect(code).toContainText("ReactFC.fcRoot(");
+  await expect(code).toContainText('type="column2d"');
+  await page.getByRole("tab", { name: "Preview" }).click();
+
+  const before = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.getByRole("button", { name: /switch to (light|dark) theme/i }).click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
+
+  expect(consoleErrors).toEqual([]);
+});
+
+test("chart frame title links to the docs in a new tab", async ({ page }) => {
+  await page.goto("/c/multi-series-bar");
+  // The toolbar title (unique via its title attr) replaces the raw alias.
+  const docs = page.locator('a[title="Multi-series Bar — open documentation"]');
+  await expect(docs).toBeVisible();
+  await expect(docs).toHaveAttribute(
+    "href",
+    "https://www.fusioncharts.com/dev/chart-attributes/msbar2d",
+  );
+  await expect(docs).toHaveAttribute("target", "_blank");
+});
+
+test("charts render with a dark background in dark mode", async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("fc-theme", "dark");
+    } catch {}
+  });
+  await page.goto("/c/column-chart");
+  await page.locator(CHART_SVG).first().waitFor({ timeout: 20_000 });
+  const fills = await page
+    .locator(`${CHART_SVG} rect`)
+    .evaluateAll((els) => els.map((e) => (e.getAttribute("fill") || "").toLowerCase()));
+  expect(fills).toContain("#14161d");
+});
+
+test("data summary table is present below the chart", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.getByText("Data summary").click();
+  await expect(page.getByRole("cell", { name: "Direct" })).toBeVisible();
+});
+
+test("previous / next navigates between live charts", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL(/\/c\/bar-chart$/);
+  await expect(page.getByRole("heading", { name: "Bar Chart", level: 1 })).toBeVisible();
+});
+
+test("sidebar search filters the catalog", async ({ page, viewport }) => {
+  await page.goto("/c/column-chart");
+  if ((viewport?.width ?? 0) < 1024) {
+    await page.getByRole("button", { name: "Open chart menu" }).click();
+  }
+  const search = page.locator('input[placeholder="Search demo or tag"]:visible');
+  await expect(search).toBeVisible();
+  await search.fill("pie");
+  await expect(page.locator('a[href="/c/pie-chart"]:visible')).toBeVisible();
+  await expect(page.locator('a[href="/c/sankey-diagram"]:visible')).toHaveCount(0);
+});
+
+test("gallery search filters tiles by tag and use case", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByLabel("Search the demo gallery");
+  const tile = (slug: string) => page.locator(`section a[href="/c/${slug}"]`);
+
+  await search.fill("hierarchy");
+  await expect(tile("tree-map")).toBeVisible();
+  await expect(tile("column-chart")).toHaveCount(0);
+
+  await search.fill("market share");
+  await expect(tile("pie-chart")).toBeVisible();
+
+  await search.fill("definitely-no-such-chart");
+  await expect(page.getByText(/no charts match/i)).toBeVisible();
+});
+
+test("detail page shows tags and related demos", async ({ page }) => {
+  await page.goto("/c/bubble-chart");
+  await expect(page.locator('ul[aria-label="Tags"] li')).toHaveCount(4);
+
+  await expect(page.getByRole("heading", { name: "Related demos" })).toBeVisible();
+  await expect(page.locator('section a[href^="/c/"]')).toHaveCount(6);
+});
+
+/* ------------------------------------------------------------- DX features */
+
+test("command menu (⌘K) jumps to a chart", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible();
+  await page.getByLabel("Command menu search").fill("donut");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/c\/donut-chart$/);
+});
+
+test("keyboard shortcuts navigate and show help", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.locator("body").click();
+
+  // ] → next chart
+  await page.keyboard.press("]");
+  await expect(page).toHaveURL(/\/c\/bar-chart$/);
+
+  // ? → shortcuts help
+  await page.keyboard.press("?");
+  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+});
+
+test("shuffle reshuffles the underlying data", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.getByText("Data summary").click();
+  const cell = page.locator("table tbody tr").first().locator("td").nth(1);
+  const before = (await cell.textContent())?.trim();
+  await page.getByRole("button", { name: "Shuffle" }).click();
+  await expect(cell).not.toHaveText(before ?? "");
+});
+
+test("install tab shows package-manager commands", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.getByRole("tab", { name: "Install" }).click();
+  await expect(page.getByText("npm install fusioncharts react-fusioncharts")).toBeVisible();
+  await page.getByRole("tab", { name: "pnpm" }).click();
+  await expect(page.getByText("pnpm add fusioncharts react-fusioncharts")).toBeVisible();
+});
+
+test("code tab switches between frameworks", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.getByRole("tab", { name: "Code" }).click();
+  await expect(page.locator("pre:visible")).toContainText("ReactFC.fcRoot(");
+  await page.getByRole("tab", { name: "HTML" }).click();
+  await expect(page.locator("pre:visible")).toContainText("<!doctype html>");
+  await page.getByRole("tab", { name: "Angular" }).click();
+  await expect(page.locator("pre:visible")).toContainText("FusionChartsModule");
+});
+
+test("top nav dropdown exposes working product links", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1280, "center nav pill is desktop-only");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Products" }).click();
+  await expect(page.getByRole("menuitem", { name: "Charts" })).toHaveAttribute(
+    "href",
+    "https://www.fusioncharts.com/charts/",
+  );
+});
+
+test("footer renders real links and copyright", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await expect(footer.locator('a[href="https://www.fusioncharts.com/charts/"]').first()).toBeVisible();
+  await expect(footer.locator('a[href="https://www.ideracorp.com/legal/fusioncharts"]')).toBeVisible();
+  await expect(footer.getByText(/An Idera, Inc\. Company/)).toBeVisible();
+});
+
+/* ----------------------------------------------- coverage across all packs */
+
+for (const slug of [
+  "line-chart",
+  "pie-chart",
+  "scatter-plot",
+  "angular-gauge",
+  "heat-map",
+  "sankey-diagram",
+  "tree-map",
+  "world-choropleth",
+  "usa-choropleth",
+  "gantt",
+  "candlestick",
+  "zoom-line",
+  "waterfall",
+  "time-series",
+]) {
+  test(`renders a FusionCharts SVG for ${slug}`, async ({ page }) => {
+    await page.goto(`/c/${slug}`);
+    await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 20_000 });
+  });
+}
+
+// No uncaught page errors or unexpected console errors on the key routes.
+for (const path of ["/", "/c/column-chart", "/c/tree-map", "/c/world-choropleth"]) {
+  test(`no console or page errors on ${path}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "error" && !/favicon|ResizeObserver|404/i.test(m.text())) errors.push(m.text());
+    });
+    page.on("pageerror", (e) => errors.push(e.message));
+
+    await page.goto(path);
+    if (path.startsWith("/c/")) {
+      await page.locator(CHART_SVG).first().waitFor({ timeout: 20_000 });
+    }
+    await expect.poll(() => errors, { timeout: 3_000 }).toEqual([]);
+  });
+}

@@ -1,0 +1,19 @@
+.next
+node_modules
+playwright-report
+test-results
+dist
+coverage
+.DS_Store
+*.log
+
+# typescript build artifacts (regenerated)
+*.tsbuildinfo
+next-env.d.ts
+
+# local scratch / unrelated artifacts
+/output
+/tmp
+
+# local tooling config
+.claude

@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { AppShell } from "@/components/AppShell";
+import { themeInitScript } from "@/components/theme";
+
+export const metadata: Metadata = {
+  title: {
+    default: "FusionCharts Demo Catalog",
+    template: "%s · FusionCharts Demo",
+  },
+  description:
+    "An interactive catalog of FusionCharts chart types built with Next.js and React — live demos, copy-paste code and theming.",
+  applicationName: "FusionCharts Demo Catalog",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
+        <AppShell>{children}</AppShell>
+      </body>
+    </html>
+  );
+}
