@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiUrl, DOCS_URL, getChart } from "@/lib/catalog";
 import { dataSummary } from "@/lib/chart-build";
-import { codeSnippet, installCommand, openInCodePen, type Framework, type PkgManager } from "@/lib/chart-export";
+import { codeSnippet, installGuide, openInCodePen, type Framework, type PkgManager } from "@/lib/chart-export";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
 import { FusionChart } from "@/components/FusionChart";
@@ -139,7 +139,7 @@ export function ChartFrame({ slug }: { slug: string }) {
           <CodePanel slug={slug} mode={mode} seed={seed} />
         </div>
         <div hidden={tab !== "install"} className="absolute inset-0 bg-surface2">
-          <InstallPanel />
+          <InstallPanel slug={slug} />
         </div>
       </div>
 
@@ -200,13 +200,12 @@ function CodePanel({ slug, mode, seed }: { slug: string; mode: "dark" | "light";
   );
 }
 
-function InstallPanel() {
+function InstallPanel({ slug }: { slug: string }) {
   const [pm, setPm] = useState<PkgManager>("npm");
-  const code = installCommand(pm);
+  const code = useMemo(() => installGuide(slug, pm), [slug, pm]);
   return (
     <Snippet
       code={code}
-      note="Then register the modules and render — see the Code tab for a full component."
       tabs={
         <SubTabs>
           {PKGS.map((p) => (

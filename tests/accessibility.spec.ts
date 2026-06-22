@@ -3,6 +3,11 @@ import AxeBuilder from "@axe-core/playwright";
 
 const PAGES = ["/", "/c/column-chart", "/c/pie-chart"];
 
+// Bypass the client password gate so axe sees the real app.
+test.beforeEach(async ({ context }) => {
+  await context.addCookies([{ name: "fc_access", value: "granted", url: "http://127.0.0.1:3000" }]);
+});
+
 for (const path of PAGES) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);

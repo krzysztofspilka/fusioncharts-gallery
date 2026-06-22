@@ -163,6 +163,10 @@
   .btn-mint:hover {
     filter: brightness(0.95);
   }
+
+  .brand-mark {
+    background-image: linear-gradient(135deg, #6d4bff, #1e44c4);
+  }
 }
 
 /*

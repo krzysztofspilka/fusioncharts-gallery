@@ -2,6 +2,39 @@ import { expect, test } from "@playwright/test";
 
 const CHART_SVG = '[data-testid="fc-canvas"] svg';
 
+// The app is behind a client-side password gate; pre-seed the access cookie so
+// tests see the app. The gate itself is exercised in its own test.
+test.beforeEach(async ({ context }) => {
+  await context.addCookies([{ name: "fc_access", value: "granted", url: "http://127.0.0.1:3000" }]);
+});
+
+test("password gate blocks until the code is entered", async ({ context, page }) => {
+  await context.clearCookies();
+  await page.goto("/c/column-chart");
+  // Locked: the chart UI is not present, the gate is.
+  await expect(page.getByRole("heading", { name: "This demo is password protected" })).toBeVisible();
+  await expect(page.locator(CHART_SVG)).toHaveCount(0);
+  await page.getByLabel("Access code").fill("8790");
+  await page.getByRole("button", { name: "Unlock" }).click();
+  // Unlocked: the chart page renders.
+  await expect(page.getByRole("heading", { name: "Column Chart", level: 1 })).toBeVisible();
+});
+
+test("logo returns to the gallery from a chart page", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.getByRole("link", { name: "FusionCharts demo home" }).click();
+  await expect(page).not.toHaveURL(/\/c\//);
+  await expect(page.getByRole("heading", { name: "FusionCharts chart demos", level: 1 })).toBeVisible();
+});
+
+test("robots.txt disallows all crawlers", async ({ request }) => {
+  const res = await request.get("/robots.txt");
+  expect(res.ok()).toBeTruthy();
+  const body = await res.text();
+  expect(body).toMatch(/User-Agent:\s*\*/i);
+  expect(body).toMatch(/Disallow:\s*\//i);
+});
+
 test("catalog landing renders and links into a chart", async ({ page }) => {
   await page.goto("/");
 
@@ -68,6 +101,33 @@ test("charts render with a dark background in dark mode", async ({ page }) => {
   expect(fills).toContain("#14161d");
 });
 
+test("tree map renders nested content (not empty)", async ({ page }) => {
+  await page.goto("/c/tree-map");
+  await page.locator(CHART_SVG).first().waitFor({ timeout: 20_000 });
+  const shapes = await page
+    .locator('[data-testid="fc-canvas"] svg rect, [data-testid="fc-canvas"] svg path')
+    .count();
+  expect(shapes).toBeGreaterThan(8);
+});
+
+test("line and area charts are multi-series", async ({ page }) => {
+  for (const slug of ["line-chart", "area-chart"]) {
+    await page.goto(`/c/${slug}`);
+    await page.getByText("Data summary").click();
+    await expect(page.getByRole("columnheader", { name: "Americas" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "APAC" })).toBeVisible();
+  }
+});
+
+test("install tab guide is extensive (install + register + render)", async ({ page }) => {
+  await page.goto("/c/column-chart");
+  await page.getByRole("tab", { name: "Install" }).click();
+  const code = page.locator("pre:visible");
+  await expect(code).toContainText("npm install fusioncharts react-fusioncharts");
+  await expect(code).toContainText("ReactFC.fcRoot(");
+  await expect(code).toContainText("dataSource={dataSource}");
+});
+
 test("data summary table is present below the chart", async ({ page }) => {
   await page.goto("/c/column-chart");
   await page.getByText("Data summary").click();
@@ -121,6 +181,8 @@ test("detail page shows tags and related demos", async ({ page }) => {
 
 test("command menu (⌘K) jumps to a chart", async ({ page }) => {
   await page.goto("/");
+  // Wait for hydration so the global ⌘K listener is attached before we press.
+  await expect(page.getByLabel("Search the demo gallery")).toBeVisible();
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible();
   await page.getByLabel("Command menu search").fill("donut");
@@ -190,7 +252,9 @@ test("footer renders real links and copyright", async ({ page }) => {
 
 for (const slug of [
   "line-chart",
+  "area-chart",
   "pie-chart",
+  "donut-chart",
   "scatter-plot",
   "angular-gauge",
   "heat-map",
@@ -203,6 +267,21 @@ for (const slug of [
   "zoom-line",
   "waterfall",
   "time-series",
+  // newer demos — each verifies its render pack is correct
+  "spline",
+  "spline-area",
+  "stacked-area",
+  "stepped-line",
+  "column-3d",
+  "pareto",
+  "pie-3d",
+  "funnel",
+  "pyramid",
+  "radar",
+  "marimekko",
+  "box-plot",
+  "linear-gauge",
+  "thermometer",
 ]) {
   test(`renders a FusionCharts SVG for ${slug}`, async ({ page }) => {
     await page.goto(`/c/${slug}`);

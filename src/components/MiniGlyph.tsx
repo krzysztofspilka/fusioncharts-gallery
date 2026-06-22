@@ -31,7 +31,10 @@ type Kind =
   | "map"
   | "candle"
   | "waterfall"
-  | "gantt";
+  | "gantt"
+  | "funnel"
+  | "radar"
+  | "box";
 
 // Keyed by FusionCharts alias (stable), not the URL slug.
 const KIND_BY_TYPE: Record<string, Kind> = {
@@ -60,6 +63,25 @@ const KIND_BY_TYPE: Record<string, Kind> = {
   waterfall2d: "waterfall",
   gantt: "gantt",
   timeseries: "line",
+  // newer families
+  column3d: "column",
+  bar3d: "bar",
+  pareto2d: "combo",
+  msarea: "area",
+  mssplinearea: "area",
+  stackedarea2d: "area",
+  msspline: "line",
+  msstepline: "line",
+  spline: "line",
+  pie3d: "pie",
+  doughnut3d: "donut",
+  funnel: "funnel",
+  pyramid: "funnel",
+  radar: "radar",
+  marimekko: "stacked",
+  boxandwhisker2d: "box",
+  hlineargauge: "gauge",
+  thermometer: "gauge",
 };
 
 export function MiniGlyph({
@@ -269,6 +291,32 @@ function render(kind: Kind) {
           <rect x="8" y="8" width="22" height="5" rx="1.5" fill={BRAND} />
           <rect x="20" y="18" width="26" height="5" rx="1.5" fill={ACCENT} />
           <rect x="34" y="28" width="22" height="5" rx="1.5" fill={BLUE} />
+        </g>
+      );
+    case "funnel":
+      return (
+        <g>
+          <polygon points="14,7 50,7 44,15 20,15" fill={BRAND} />
+          <polygon points="21,18 43,18 38,26 26,26" fill={ACCENT} />
+          <polygon points="27,29 37,29 34,35 30,35" fill={BLUE} />
+        </g>
+      );
+    case "radar":
+      return (
+        <g fill="none" strokeLinejoin="round">
+          <polygon points="32,5 53,16 47,35 17,35 11,16" stroke="var(--border-strong)" strokeWidth="1.5" />
+          <polygon points="32,13 45,19 41,31 23,31 19,19" fill={BRAND} fillOpacity="0.25" stroke={BRAND} strokeWidth="2" />
+        </g>
+      );
+    case "box":
+      return (
+        <g stroke={BRAND} strokeWidth="2" strokeLinecap="round">
+          <line x1="16" y1="8" x2="16" y2="32" />
+          <rect x="9" y="14" width="14" height="12" rx="1.5" fill={BRAND} fillOpacity="0.25" />
+          <line x1="9" y1="20" x2="23" y2="20" stroke={ACCENT} />
+          <line x1="44" y1="6" x2="44" y2="34" />
+          <rect x="37" y="12" width="14" height="16" rx="1.5" fill={BRAND} fillOpacity="0.25" />
+          <line x1="37" y1="22" x2="51" y2="22" stroke={ACCENT} />
         </g>
       );
   }

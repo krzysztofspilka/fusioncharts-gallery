@@ -210,11 +210,12 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
   const s = seededSamples(seed);
 
   switch (type) {
-    /* single series: column / bar / line / area */
+    /* single-series cartesian: column / bar / 3D / pareto */
     case "column2d":
     case "bar2d":
-    case "line":
-    case "area2d":
+    case "column3d":
+    case "bar3d":
+    case "pareto2d":
       return {
         type,
         dataSource: {
@@ -223,17 +224,21 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             yAxisName: "Revenue",
             numberPrefix: "$",
             numberSuffix: "K",
-            plotFillAlpha: type === "area2d" ? "18" : "92",
-            ...(type === "area2d" ? { lineThickness: "2.5", anchorRadius: "0" } : {}),
-            ...(type === "line" ? { lineThickness: "2.5", anchorRadius: "4", anchorBorderThickness: "2" } : {}),
+            ...(type === "pareto2d" ? { lineThickness: "2.5", showSecondaryLimits: "1" } : {}),
           }),
           data: s.single.map((d) => ({ label: d.label, value: str(d.value) })),
         },
       };
 
-    /* pie / donut */
+    /* pie family: pie / donut / 3D / funnel / pyramid */
     case "pie2d":
+    case "pie3d":
     case "doughnut2d":
+    case "doughnut3d":
+    case "funnel":
+    case "pyramid": {
+      const donut = type === "doughnut2d" || type === "doughnut3d";
+      const funnelLike = type === "funnel" || type === "pyramid";
       return {
         type,
         dataSource: {
@@ -243,19 +248,33 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             showPercentInTooltip: "1",
             showPercentValues: "1",
             showLabels: "1",
+            enableSmartLabels: "1",
+            manageLabelOverflow: "1",
             enableSlicing: "1",
             plotFillAlpha: "95",
-            ...(type === "doughnut2d" ? { doughnutRadius: "62", pieRadius: "92" } : { pieRadius: "92" }),
+            // Let the slice auto-size to the panel; only set the donut hole.
+            ...(donut ? { doughnutRadius: "52%" } : {}),
+            ...(funnelLike ? { isHollow: "0", labelDistance: "8", is2D: "1" } : {}),
             plotToolText: "<b>$label</b><br/>$$dataValue ($percentValue)",
           }),
           data: s.single.map((d) => ({ label: d.label, value: str(d.value) })),
         },
       };
+    }
 
-    /* multi-series: grouped column / bar / line */
+    /* multi-series: grouped/stacked column-bar-line-area, spline, step, radar, marimekko */
     case "mscolumn2d":
     case "msbar2d":
     case "msline":
+    case "msarea":
+    case "msspline":
+    case "mssplinearea":
+    case "msstepline":
+    case "stackedarea2d":
+    case "radar":
+    case "marimekko": {
+      const lineLike = type === "msline" || type === "msspline" || type === "msstepline";
+      const areaLike = type === "msarea" || type === "mssplinearea" || type === "stackedarea2d";
       return {
         type,
         dataSource: {
@@ -264,12 +283,15 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             yAxisName: "Revenue",
             numberPrefix: "$",
             numberSuffix: "K",
-            ...(type === "msline" ? { lineThickness: "2.5", anchorRadius: "4", anchorBorderThickness: "2" } : {}),
+            ...(lineLike ? { lineThickness: "2.5", anchorRadius: "4", anchorBorderThickness: "2" } : {}),
+            ...(areaLike ? { plotFillAlpha: "40", lineThickness: "2" } : {}),
+            ...(type === "radar" ? { radarFillAlpha: "12" } : {}),
           }),
           categories: [{ category: s.multi.categories.map((label) => ({ label })) }],
           dataset: s.multi.series.map((ser) => ({ seriesname: ser.name, data: ser.data.map((v) => ({ value: str(v) })) })),
         },
       };
+    }
 
     /* stacked column / bar */
     case "stackedcolumn2d":
@@ -297,15 +319,34 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
         },
       };
 
-    /* scatter */
+    /* scatter — three colored series with large markers */
     case "scatter":
+    case "zoomscatter": {
+      const groups = ["Enterprise", "Mid-market", "SMB"];
       return {
         type,
         dataSource: {
-          chart: merge(skin, { xAxisName: "Monthly spend ($K)", yAxisName: "Conversion (%)", xAxisMinValue: "0", yAxisMinValue: "0" }),
-          dataset: [{ seriesname: "Campaigns", anchorRadius: "5", anchorBorderThickness: "2", data: s.xy.map((p) => ({ x: str(p.x), y: str(p.y) })) }],
+          chart: merge(skin, {
+            xAxisName: "Monthly spend ($K)",
+            yAxisName: "Conversion (%)",
+            xAxisMinValue: "0",
+            yAxisMinValue: "0",
+            plotToolText: "<b>$seriesName</b><br/>$$xDataValue K · $yDataValue%",
+          }),
+          dataset: groups.map((name, gi) => ({
+            seriesname: name,
+            anchorRadius: "7",
+            anchorBorderThickness: "2",
+            anchorBgColor: DATA_PALETTE[gi],
+            anchorBorderColor: DATA_PALETTE[gi],
+            // every 3rd point, offset per series so the clouds separate
+            data: s.xy
+              .filter((_, i) => i % 3 === gi)
+              .map((p) => ({ x: str(p.x), y: str(Math.round((p.y + gi * 0.9) * 10) / 10) })),
+          })),
         },
       };
+    }
 
     /* bubble */
     case "bubble":
@@ -354,29 +395,46 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
         },
       };
 
-    /* treemap */
+    /* treemap — nested rectangles sized by value (root/branch sums must be set) */
     case "treemap": {
-      const root = {
-        label: s.hierarchy.label,
-        value: "0",
-        data: s.hierarchy.children.map((branch) => ({
+      const branches = s.hierarchy.children.map((branch) => {
+        const sum = branch.children.reduce((acc, leaf) => acc + leaf.value, 0);
+        return {
           label: branch.label,
-          data: branch.children.map((leaf) => ({ label: leaf.label, value: str(leaf.value), svalue: str(leaf.value) })),
-        })),
-      };
+          value: str(sum),
+          data: branch.children.map((leaf) => ({ label: leaf.label, value: str(leaf.value) })),
+        };
+      });
+      const total = branches.reduce((acc, b) => acc + Number(b.value), 0);
+      const maxLeaf = Math.max(...s.hierarchy.children.flatMap((b) => b.children.map((l) => l.value)));
       return {
         type,
         dataSource: {
           chart: merge(skin, {
             algorithm: "squarified",
             showchildlabels: "1",
+            showParent: "1",
+            parentLabelLineHeight: "16",
+            horizontalPadding: "1",
+            verticalPadding: "1",
             plotborderthickness: "1",
             plotbordercolor: mode === "dark" ? "0b0c10" : "ffffff",
+            labelFontColor: "ffffff",
+            labelGlow: "0",
             numberPrefix: "$",
             numberSuffix: "K",
+            plottooltext: "<b>$label</b><br/>$$value K",
           }),
-          colorrange: { mapbypercent: "0", gradient: "1", minvalue: "0", code: DATA_PALETTE[2], startlabel: "Low", endlabel: "High", color: [{ code: DATA_PALETTE[0], maxvalue: "2100" }] },
-          data: [root],
+          colorrange: {
+            mapbypercent: "0",
+            gradient: "1",
+            minvalue: "0",
+            code: DATA_PALETTE[2],
+            startlabel: "Low",
+            endlabel: "High",
+            color: [{ code: DATA_PALETTE[0], maxvalue: str(maxLeaf) }],
+          },
+          data: [{ label: s.hierarchy.label, value: str(total), data: branches }],
         },
       };
     }
@@ -583,6 +641,65 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
         },
       };
 
+    /* horizontal linear gauge — single KPI on a banded track */
+    case "hlineargauge":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            lowerLimit: str(s.gauge.min),
+            upperLimit: str(s.gauge.max),
+            numberSuffix: "%",
+            chartBottomMargin: "20",
+            valueFontBold: "1",
+            pointerOnLatestValue: "1",
+          }),
+          colorRange: {
+            color: [
+              { minValue: "0", maxValue: "60", code: DATA_PALETTE[7] },
+              { minValue: "60", maxValue: "85", code: DATA_PALETTE[3] },
+              { minValue: "85", maxValue: "100", code: DATA_PALETTE[1] },
+            ],
+          },
+          pointers: { pointer: [{ value: str(s.gauge.value) }] },
+        },
+      };
+
+    /* thermometer — single value within a range */
+    case "thermometer":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            lowerLimit: str(s.gauge.min),
+            upperLimit: str(s.gauge.max),
+            numberSuffix: "%",
+            thmFillColor: DATA_PALETTE[0],
+            showGaugeBorder: "0",
+            thmOriginX: "10",
+          }),
+          value: str(s.gauge.value),
+        },
+      };
+
+    /* box & whisker — distribution per cohort */
+    case "boxandwhisker2d": {
+      const boxes = [
+        { name: "Q1", v: [42, 55, 63, 71, 88] },
+        { name: "Q2", v: [48, 60, 68, 78, 95] },
+        { name: "Q3", v: [51, 64, 72, 83, 99] },
+        { name: "Q4", v: [55, 69, 79, 90, 110] },
+      ];
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, { xAxisName: "Quarter", yAxisName: "Deal size ($K)", numberSuffix: "K" }),
+          categories: [{ category: boxes.map((b) => ({ label: b.name })) }],
+          dataset: [{ seriesName: "Deals", data: boxes.map((b) => ({ value: b.v.join(",") })) }],
+        },
+      };
+    }
+
     default:
       return null;
   }
@@ -607,12 +724,17 @@ export function dataSummary(slug: string, seed = 0): DataTable | null {
   switch (meta.type) {
     case "column2d":
     case "bar2d":
-    case "line":
-    case "area2d":
+    case "column3d":
+    case "bar3d":
+    case "pareto2d":
       return { caption: "Revenue by acquisition channel.", head: ["Channel", "Revenue"], rows: s.single.map((d) => [d.label, money(d.value)]) };
 
     case "pie2d":
-    case "doughnut2d": {
+    case "pie3d":
+    case "doughnut2d":
+    case "doughnut3d":
+    case "funnel":
+    case "pyramid": {
       const total = s.single.reduce((sum, d) => sum + d.value, 0);
       return {
         caption: "Share of revenue by channel.",
@@ -624,6 +746,13 @@ export function dataSummary(slug: string, seed = 0): DataTable | null {
     case "mscolumn2d":
     case "msbar2d":
     case "msline":
+    case "msarea":
+    case "msspline":
+    case "mssplinearea":
+    case "msstepline":
+    case "stackedarea2d":
+    case "radar":
+    case "marimekko":
     case "stackedcolumn2d":
     case "stackedbar2d":
       return {
@@ -640,6 +769,7 @@ export function dataSummary(slug: string, seed = 0): DataTable | null {
       };
 
     case "scatter":
+    case "zoomscatter":
       return { caption: "Monthly spend versus conversion rate.", head: ["Spend ($K)", "Conversion (%)"], rows: s.xy.map((p) => [String(p.x), p.y.toFixed(1)]) };
 
     case "bubble":
@@ -717,6 +847,22 @@ export function dataSummary(slug: string, seed = 0): DataTable | null {
         caption: "Active users over time (first rows of 120).",
         head: ["Date", "Active users"],
         rows: TS_DATA.slice(0, 8).map(([date, v]) => [date, String(v)]),
+      };
+
+    case "hlineargauge":
+    case "thermometer":
+      return { caption: "Single KPI against its range.", head: ["Metric", "Value", "Range"], rows: [[s.gauge.label, `${s.gauge.value}%`, `${s.gauge.min}–${s.gauge.max}%`]] };
+
+    case "boxandwhisker2d":
+      return {
+        caption: "Deal-size distribution per quarter (min · Q1 · median · Q3 · max).",
+        head: ["Quarter", "Min", "Q1", "Median", "Q3", "Max"],
+        rows: [
+          ["Q1", "$42K", "$55K", "$63K", "$71K", "$88K"],
+          ["Q2", "$48K", "$60K", "$68K", "$78K", "$95K"],
+          ["Q3", "$51K", "$64K", "$72K", "$83K", "$99K"],
+          ["Q4", "$55K", "$69K", "$79K", "$90K", "$110K"],
+        ],
       };
 
     default:

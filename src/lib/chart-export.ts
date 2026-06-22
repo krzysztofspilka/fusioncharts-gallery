@@ -43,17 +43,66 @@ const PACK_CDN: Partial<Record<Pack, string>> = {
 
 const INSTALL_PKGS = "fusioncharts react-fusioncharts";
 
-export function installCommand(pm: PkgManager): string {
-  switch (pm) {
-    case "npm":
-      return `npm install ${INSTALL_PKGS}`;
-    case "pnpm":
-      return `pnpm add ${INSTALL_PKGS}`;
-    case "yarn":
-      return `yarn add ${INSTALL_PKGS}`;
-    case "cdn":
-      return `<script src="${CDN}/fusioncharts.js"></script>\n<script src="${CDN}/themes/fusioncharts.theme.fusion.js"></script>`;
+const INSTALL_CMD: Record<Exclude<PkgManager, "cdn">, string> = {
+  npm: `npm install ${INSTALL_PKGS}`,
+  pnpm: `pnpm add ${INSTALL_PKGS}`,
+  yarn: `yarn add ${INSTALL_PKGS}`,
+};
+
+/** Extensive install → register → render guide, tailored to the chart + manager. */
+export function installGuide(slug: string, pm: PkgManager): string {
+  const meta = getChart(slug);
+  const type = meta?.type ?? "column2d";
+  const packs = meta?.packs ?? ["charts"];
+
+  if (pm === "cdn") {
+    const scripts = [
+      `${CDN}/fusioncharts.js`,
+      ...packs.map((p) => PACK_CDN[p]).filter((u): u is string => Boolean(u)),
+      `${CDN}/themes/fusioncharts.theme.fusion.js`,
+    ]
+      .map((src) => `<script src="${src}"></script>`)
+      .join("\n");
+    return `<!-- 1 · Add the scripts (no build step needed) -->
+${scripts}
+
+<!-- 2 · Add a container -->
+<div id="chart-container"></div>
+
+<!-- 3 · Render -->
+<script>
+  FusionCharts.ready(function () {
+    new FusionCharts({
+      type: "${type}",
+      renderAt: "chart-container",
+      width: "100%",
+      height: "420",
+      dataFormat: "json",
+      dataSource: dataSource, // see the Code tab
+    }).render();
+  });
+</script>`;
   }
+
+  return `# 1 · Install the packages
+${INSTALL_CMD[pm]}
+
+# 2 · Register the renderer + theme once (e.g. in your app entry)
+import ReactFC from "react-fusioncharts";
+import FusionCharts from "fusioncharts";
+${packImports(packs)}
+import FusionTheme from "fusioncharts/themes/fusioncharts.theme.fusion";
+
+ReactFC.fcRoot(${rootArgs(packs)});
+
+# 3 · Render the chart (dataSource is on the Code tab)
+<ReactFC
+  type="${type}"
+  width="100%"
+  height="420"
+  dataFormat="json"
+  dataSource={dataSource}
+/>`;
 }
 
 export function codeSnippet(slug: string, mode: ChartMode, framework: Framework, seed = 0): string {
