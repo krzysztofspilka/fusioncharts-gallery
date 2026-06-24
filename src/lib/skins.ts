@@ -53,7 +53,7 @@ const base: Skin = {
   drawCrossLine: "1",
   showHoverEffect: "1",
   animation: "1",
-  animationDuration: "0.7",
+  animationDuration: "0.4",
   divLineThickness: "1",
   divLineDashed: "0",
   showAlternateHGridColor: "0",

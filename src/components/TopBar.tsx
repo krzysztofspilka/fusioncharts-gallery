@@ -42,9 +42,17 @@ export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => vo
             </button>
           )}
 
-          <Link href="/" className="flex items-center gap-2.5" aria-label="FusionCharts demo home">
-            <LogoMark />
-            <span className="text-[19px] font-bold tracking-tight">FusionCharts</span>
+          <Link href="/" className="flex items-center" aria-label="FusionCharts demo home">
+            {/* Official FusionCharts wordmark (white), served from their CDN. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://www.fusioncharts.com/wp-content/uploads/2026/04/fusion-logo-white.png"
+              alt="FusionCharts"
+              width={188}
+              height={32}
+              decoding="async"
+              className="h-8 w-auto"
+            />
           </Link>
         </div>
 
@@ -160,17 +168,5 @@ function PillLink({ href, children }: { href: string; children: React.ReactNode 
         {children}
       </a>
     </li>
-  );
-}
-
-/** Original bar-mark: four ascending rounded bars, evoking a column chart. */
-function LogoMark() {
-  return (
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="#fff">
-      <rect x="2" y="18" width="5.5" height="12" rx="1.6" />
-      <rect x="9.5" y="11" width="5.5" height="19" rx="1.6" />
-      <rect x="17" y="4" width="5.5" height="26" rx="1.6" />
-      <rect x="24.5" y="22" width="5.5" height="8" rx="1.6" fill="#5fdcc0" />
-    </svg>
   );
 }

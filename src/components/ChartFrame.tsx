@@ -15,6 +15,7 @@ import { dataSummary } from "@/lib/chart-build";
 import { codeSnippet, installGuide, openInCodePen, type Framework, type PkgManager } from "@/lib/chart-export";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
+import { CodeBlock } from "@/components/CodeBlock";
 import { FusionChart } from "@/components/FusionChart";
 import {
   CheckIcon,
@@ -38,6 +39,18 @@ const FRAMEWORKS: { id: Framework; label: string }[] = [
 ];
 
 const PKGS: PkgManager[] = ["npm", "pnpm", "yarn", "cdn"];
+
+/** Compact widgets (gauges, bullet, sparklines) get a centered, height-capped
+ *  footprint inside the preview stage so they don't stretch the full 16:9 box. */
+const GAUGE_BOX: Record<string, string> = {
+  angulargauge: "h-full max-h-[360px] w-full max-w-2xl",
+  hlineargauge: "h-full max-h-[210px] w-full max-w-3xl",
+  thermometer: "h-full max-h-[380px] w-full max-w-[240px]",
+  hbullet: "h-full max-h-[200px] w-full max-w-3xl",
+  sparkline: "h-full max-h-[200px] w-full max-w-3xl",
+  sparkcolumn: "h-full max-h-[200px] w-full max-w-3xl",
+  sparkwinloss: "h-full max-h-[180px] w-full max-w-3xl",
+};
 
 export function ChartFrame({ slug }: { slug: string }) {
   const { mode } = useTheme();
@@ -63,6 +76,9 @@ export function ChartFrame({ slug }: { slug: string }) {
   if (!meta) return null;
   const table = dataSummary(slug, seed);
   const codePenable = meta.type !== "timeseries";
+  // Gauge widgets shouldn't stretch to the full 16:9 stage — give each a
+  // sensibly proportioned, centered box so it reads as a gauge.
+  const gaugeBox = GAUGE_BOX[meta.type];
 
   async function copyLink() {
     try {
@@ -133,7 +149,20 @@ export function ChartFrame({ slug }: { slug: string }) {
           hidden={tab !== "preview"}
           className="absolute inset-0 p-5 sm:p-8"
         >
-          <FusionChart slug={slug} seed={seed} />
+          {/* Mount the chart only while the preview is visible. FusionCharts lays out
+              against its container size, so updating it (e.g. Shuffle) while this panel
+              is display:none renders a broken 0-width chart that stays broken on return.
+              Mounting on demand keeps it correct and is instant (render packs are cached). */}
+          {tab === "preview" &&
+            (gaugeBox ? (
+              <div className="flex h-full w-full items-center justify-center">
+                <div className={gaugeBox}>
+                  <FusionChart slug={slug} seed={seed} />
+                </div>
+              </div>
+            ) : (
+              <FusionChart slug={slug} seed={seed} />
+            ))}
         </div>
         <div hidden={tab !== "code"} className="absolute inset-0 bg-surface2">
           <CodePanel slug={slug} mode={mode} seed={seed} />
@@ -245,7 +274,7 @@ function Snippet({ code, tabs, note }: { code: string; tabs: React.ReactNode; no
         </button>
       </div>
       <pre className="min-h-0 flex-1 overflow-auto p-4 text-[12.5px] leading-[1.55]">
-        <code className="font-mono whitespace-pre text-muted">{code}</code>
+        <CodeBlock code={code} />
       </pre>
       {note && <p className="border-t border-line px-4 py-2.5 text-xs text-dim">{note}</p>}
     </div>

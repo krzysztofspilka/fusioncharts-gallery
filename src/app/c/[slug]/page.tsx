@@ -39,7 +39,6 @@ export default async function ChartPage({ params }: Params) {
 
       <header className="mt-6 max-w-3xl">
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{meta.title}</h1>
-        <p className="mt-3 text-base leading-7 text-muted">{meta.description}</p>
         {meta.tags.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Tags">
             {meta.tags.map((tag) => (
@@ -58,8 +57,14 @@ export default async function ChartPage({ params }: Params) {
         <ChartFrame slug={slug} />
       </div>
 
+      {/* description below the chart, like the Highcharts demo layout */}
+      <section className="mt-8 max-w-3xl">
+        <h2 className="text-sm font-semibold text-ink">About this chart</h2>
+        <p className="mt-2 text-base leading-7 text-muted">{meta.description}</p>
+      </section>
+
       {meta.useCases.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-8 max-w-3xl">
           <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-dim">Common uses</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {meta.useCases.map((use) => (

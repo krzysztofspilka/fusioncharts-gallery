@@ -38,6 +38,14 @@
   --accent: #28d9c5;
   --accent-2: #45f1dd;
 
+  /* code syntax highlighting */
+  --tok-keyword: #c4a7ff;
+  --tok-string: #7ee0b5;
+  --tok-number: #f6b765;
+  --tok-tag: #7fb0ff;
+  --tok-comment: #8b93a6;
+  --tok-punct: #9098aa;
+
   --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
   --shadow-raised: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
 
@@ -60,6 +68,14 @@
   --brand-2: #5a38f0;
   --accent: #0fb5a4;
   --accent-2: #0a8f82;
+
+  /* code syntax highlighting */
+  --tok-keyword: #7c3aed;
+  --tok-string: #047857;
+  --tok-number: #b45309;
+  --tok-tag: #1d4ed8;
+  --tok-comment: #6b7286;
+  --tok-punct: #5a6175;
 
   --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
   --shadow-raised: 0 12px 28px -16px rgba(15, 17, 26, 0.28);
@@ -167,6 +183,27 @@
   .brand-mark {
     background-image: linear-gradient(135deg, #6d4bff, #1e44c4);
   }
+
+  /* code syntax tokens */
+  .tok-keyword {
+    color: var(--tok-keyword);
+  }
+  .tok-string {
+    color: var(--tok-string);
+  }
+  .tok-number {
+    color: var(--tok-number);
+  }
+  .tok-tag {
+    color: var(--tok-tag);
+  }
+  .tok-comment {
+    color: var(--tok-comment);
+    font-style: italic;
+  }
+  .tok-punct {
+    color: var(--tok-punct);
+  }
 }
 
 /*
@@ -176,11 +213,24 @@
 .fc-canvas {
   position: relative;
   width: 100%;
+  /* Match the chart's own bgColor exactly so the brief gap before FusionCharts
+   * paints (especially when switching demos) shows surface, never white. */
+  background-color: var(--surface);
 }
 .fc-canvas > div,
 .fc-canvas span,
 .fc-canvas svg {
   max-width: 100%;
+}
+/* FusionCharts' Raphael paper sets an inline white background on its <svg> (and its
+ * wrapper span/div), which flashes before the chart paints its own bgColor rect —
+ * most visible when switching demos. Clear it on the svg and its wrappers so the dark
+ * .fc-canvas shows through; no white blink. The chart's real background is a drawn
+ * <rect>, so this only removes the stray backdrop, never the chart itself. */
+.fc-canvas > div,
+.fc-canvas .fusioncharts-container,
+.fc-canvas svg {
+  background-color: transparent !important;
 }
 .fc-canvas > div:first-child {
   height: 100% !important;

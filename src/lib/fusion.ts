@@ -27,6 +27,7 @@ const PACK_LOADERS: Partial<Record<Pack, () => Promise<FusionModule>>> = {
   widgets: () => import("fusioncharts/fusioncharts.widgets"),
   treemap: () => import("fusioncharts/fusioncharts.treemap"),
   zoomline: () => import("fusioncharts/fusioncharts.zoomline"),
+  zoomscatter: () => import("fusioncharts/fusioncharts.zoomscatter"),
   gantt: () => import("fusioncharts/fusioncharts.gantt"),
   timeseries: () => import("fusioncharts/fusioncharts.timeseries"),
   maps: () => import("fusioncharts/fusioncharts.maps"),
@@ -50,6 +51,20 @@ async function ensureCore(): Promise<ReactFCComponent> {
     const Candy = (await import("fusioncharts/themes/fusioncharts.theme.candy")).default;
     ReactFC.fcRoot(FusionCharts, ExcelExport, FusionTheme, Candy);
     core = ReactFC;
+  }
+  return core;
+}
+
+/**
+ * Synchronous cache check: if core and every requested pack are already
+ * registered, return the ReactFC component immediately (no async round-trip).
+ * Lets a chart render on its first render with no loading skeleton once the
+ * FusionCharts bundle is warm — which is what makes switching charts instant.
+ */
+export function peekFusion(packs: Pack[]): ComponentType<FusionRenderProps> | null {
+  if (!core) return null;
+  for (const p of packs) {
+    if (PACK_LOADERS[p] && !registered.has(p)) return null;
   }
   return core;
 }

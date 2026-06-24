@@ -1,17 +1,17 @@
 "use client";
 
 /**
- * Renders one live FusionCharts instance. Render packs load lazily per chart;
- * the colour mode flows in through `dataSource` and the chart remounts on theme
- * change so it fully re-skins. Time-series charts additionally need a FusionTime
- * DataStore, which is built from the schema/rows once the packs are registered.
- * A skeleton holds the space until the first paint.
+ * Renders one live FusionCharts instance. Render packs load lazily per chart and
+ * are cached as module singletons, so after the first chart `peekFusion` returns
+ * the component synchronously — the chart renders on its first render with no
+ * skeleton, making chart switching instant. The skeleton only appears while a
+ * pack is genuinely still downloading (or a time-series DataStore is building).
+ * The chart remounts on theme change so it fully re-skins.
  */
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { getChart } from "@/lib/catalog";
 import { buildChart } from "@/lib/chart-build";
-import { loadFusion, makeDataTable, type FusionRenderProps } from "@/lib/fusion";
-import { cn } from "@/lib/cn";
+import { loadFusion, makeDataTable, peekFusion, type FusionRenderProps } from "@/lib/fusion";
 import { useTheme } from "@/components/theme";
 
 const SKELETON_BARS = ["h-12", "h-20", "h-16", "h-28", "h-20", "h-32", "h-16"];
@@ -19,28 +19,30 @@ const SKELETON_BARS = ["h-12", "h-20", "h-16", "h-28", "h-20", "h-32", "h-16"];
 export function FusionChart({ slug, seed = 0 }: { slug: string; seed?: number }) {
   const { mode } = useTheme();
   const meta = getChart(slug);
-  const [ReactFC, setReactFC] = useState<ComponentType<FusionRenderProps> | null>(null);
+  const live = !!meta && meta.status === "live";
+
+  // Synchronous cache hit → render immediately, no skeleton, no async wait.
+  const [ReactFC, setReactFC] = useState<ComponentType<FusionRenderProps> | null>(() =>
+    live ? peekFusion(meta!.packs) : null,
+  );
   const [tsTable, setTsTable] = useState<unknown>(null);
-  const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const config = useMemo(() => buildChart(slug, mode, seed), [slug, mode, seed]);
-  const events = useMemo(() => ({ rendered: () => setReady(true) }), []);
 
+  // Ensure the packs are registered (no-op/fast once cached).
   useEffect(() => {
-    if (!meta || meta.status !== "live") return;
+    if (!live) return;
     let active = true;
-    loadFusion(meta.packs)
+    loadFusion(meta!.packs)
       .then((component) => active && setReactFC(() => component))
       .catch(() => active && setFailed(true));
     return () => {
       active = false;
-      if (fallback.current) clearTimeout(fallback.current);
     };
-  }, [meta]);
+  }, [meta, live]);
 
-  // Time series: build the DataStore once the packs are registered.
+  // Time series needs a FusionTime DataStore built from the schema/rows.
   useEffect(() => {
     if (!ReactFC || !config?.tsSchema) return;
     let active = true;
@@ -49,14 +51,6 @@ export function FusionChart({ slug, seed = 0 }: { slug: string; seed?: number })
       active = false;
     };
   }, [ReactFC, config]);
-
-  useEffect(() => {
-    if (!ReactFC || ready) return;
-    fallback.current = setTimeout(() => setReady(true), 2500);
-    return () => {
-      if (fallback.current) clearTimeout(fallback.current);
-    };
-  }, [ReactFC, ready]);
 
   if (!meta || !config) return <Diagnostic>This demo isn’t available yet.</Diagnostic>;
   if (failed) {
@@ -69,27 +63,23 @@ export function FusionChart({ slug, seed = 0 }: { slug: string; seed?: number })
       : null
     : config.dataSource;
 
+  // Skeleton only while genuinely loading (cold bundle / building DataStore).
+  if (!ReactFC || !dataSource) {
+    return <ChartSkeleton />;
+  }
+
   return (
-    <div className="relative h-full w-full">
-      {!ready && <ChartSkeleton />}
-      <div
-        className={cn("fc-canvas h-full w-full transition-opacity duration-300", ready ? "opacity-100" : "opacity-0")}
-        data-testid="fc-canvas"
-      >
-        {ReactFC && dataSource && (
-          <ReactFC
-            // Remount on theme change so the chart fully re-skins (an in-place
-            // update can leave the plot canvas at its creation-time colour).
-            key={`${slug}-${mode}`}
-            type={config.type}
-            width="100%"
-            height="100%"
-            dataFormat="json"
-            dataSource={dataSource}
-            events={events}
-          />
-        )}
-      </div>
+    <div className="fc-canvas h-full w-full" data-testid="fc-canvas">
+      <ReactFC
+        // Remount on theme change so the chart fully re-skins (an in-place
+        // update can leave the plot canvas at its creation-time colour).
+        key={`${slug}-${mode}`}
+        type={config.type}
+        width="100%"
+        height="100%"
+        dataFormat="json"
+        dataSource={dataSource}
+      />
     </div>
   );
 }
@@ -99,7 +89,7 @@ function ChartSkeleton() {
     <div className="absolute inset-0 grid place-items-center" aria-hidden="true">
       <div className="flex w-full max-w-md items-end justify-center gap-2 px-8 opacity-40">
         {SKELETON_BARS.map((h, i) => (
-          <div key={i} className={cn("w-full animate-pulse rounded-sm bg-line-strong", h)} />
+          <div key={i} className={`w-full animate-pulse rounded-sm bg-line-strong ${h}`} />
         ))}
       </div>
     </div>

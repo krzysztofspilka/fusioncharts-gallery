@@ -19,26 +19,26 @@ import { chartSkin, DATA_PALETTE, type ChartMode, type Skin } from "@/lib/skins"
 const BASE = {
   /** label/value — single series. column / bar / line / area / pie / donut. */
   single: [
-    { label: "Direct", value: 4280 },
-    { label: "Partner", value: 3120 },
-    { label: "Marketplace", value: 2460 },
-    { label: "Reseller", value: 1740 },
-    { label: "OEM", value: 980 },
+    { label: "Direct", value: 4_280_000 },
+    { label: "Partner", value: 3_120_000 },
+    { label: "Marketplace", value: 2_460_000 },
+    { label: "Reseller", value: 1_740_000 },
+    { label: "OEM", value: 980_000 },
   ],
   /** categories + named series — multi-series & stacked. */
   multi: {
     categories: ["Q1", "Q2", "Q3", "Q4"],
     series: [
-      { name: "Americas", data: [620, 712, 804, 905] },
-      { name: "EMEA", data: [430, 498, 540, 612] },
-      { name: "APAC", data: [248, 286, 352, 430] },
+      { name: "Americas", data: [620_000, 712_000, 804_000, 905_000] },
+      { name: "EMEA", data: [430_000, 498_000, 540_000, 612_000] },
+      { name: "APAC", data: [248_000, 286_000, 352_000, 430_000] },
     ],
   },
   /** columns + an overlaid target line. mscombi2d. */
   combo: {
     categories: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-    bars: { name: "Revenue", data: [182, 196, 174, 224, 248, 271] },
-    line: { name: "Target", data: [180, 190, 200, 210, 230, 250] },
+    bars: { name: "Revenue", data: [182_000, 196_000, 174_000, 224_000, 248_000, 271_000] },
+    line: { name: "Target", data: [180_000, 190_000, 200_000, 210_000, 230_000, 250_000] },
   },
   /** x/y points — scatter. */
   xy: [
@@ -79,9 +79,9 @@ const BASE = {
   hierarchy: {
     label: "Revenue",
     children: [
-      { label: "Analytics", children: [{ label: "Pro", value: 1820 }, { label: "Team", value: 1240 }, { label: "Free", value: 360 }] },
-      { label: "Dashboards", children: [{ label: "Pro", value: 1460 }, { label: "Team", value: 980 }] },
-      { label: "Embed", children: [{ label: "Enterprise", value: 2100 }, { label: "Team", value: 720 }] },
+      { label: "Analytics", children: [{ label: "Pro", value: 1_820_000 }, { label: "Team", value: 1_240_000 }, { label: "Free", value: 360_000 }] },
+      { label: "Dashboards", children: [{ label: "Pro", value: 1_460_000 }, { label: "Team", value: 980_000 }] },
+      { label: "Embed", children: [{ label: "Enterprise", value: 2_100_000 }, { label: "Team", value: 720_000 }] },
     ],
   },
   /** single dial value — gauge. */
@@ -157,10 +157,10 @@ const OHLC = [
 ];
 
 const WATERFALL: { label: string; value: number; sum?: boolean }[] = [
-  { label: "Revenue", value: 1000 },
-  { label: "COGS", value: -400 },
-  { label: "OpEx", value: -250 },
-  { label: "Tax", value: -90 },
+  { label: "Revenue", value: 1_000_000 },
+  { label: "COGS", value: -400_000 },
+  { label: "OpEx", value: -250_000 },
+  { label: "Tax", value: -90_000 },
   { label: "Net profit", value: 0, sum: true },
 ];
 
@@ -184,6 +184,58 @@ const TS_DATA: [string, number][] = Array.from({ length: 120 }, (_, i) => {
   const wobble = Math.round(Math.sin(i / 4) * 180 + (i % 7) * 24);
   return [iso, base + wobble] as [string, number];
 });
+
+// Net profit / loss — signed columns straddling a zero baseline (negative-columns).
+const NET_PROFIT: [string, number][] = [
+  ["Jan", 320_000], ["Feb", -110_000], ["Mar", 180_000],
+  ["Apr", -60_000], ["May", 240_000], ["Jun", 90_000],
+];
+
+// Revenue across 12 markets with long names — for the rotated-label demo.
+const COUNTRY_REVENUE: [string, number][] = [
+  ["United States", 4_820_000], ["United Kingdom", 3_110_000], ["Germany", 2_740_000],
+  ["Netherlands", 1_980_000], ["Australia", 1_760_000], ["Singapore", 1_540_000],
+  ["United Arab Emirates", 1_320_000], ["South Korea", 1_180_000], ["Switzerland", 1_040_000],
+  ["New Zealand", 920_000], ["Saudi Arabia", 860_000], ["Czech Republic", 740_000],
+];
+
+// Population pyramid — age bands, male (drawn left) vs female (drawn right).
+const PYRAMID = {
+  bands: ["0–9", "10–19", "20–29", "30–39", "40–49", "50–59", "60–69", "70+"],
+  male: [2_100_000, 1_980_000, 2_050_000, 1_870_000, 1_620_000, 1_340_000, 980_000, 720_000],
+  female: [2_010_000, 1_890_000, 1_990_000, 1_810_000, 1_580_000, 1_410_000, 1_120_000, 940_000],
+};
+
+// Requests/sec by tier across quarters — spans orders of magnitude for the log axis.
+const LOG_SERIES = {
+  categories: ["Q1", "Q2", "Q3", "Q4"],
+  series: [
+    { name: "Edge cache", data: [50_000, 62_000, 78_000, 95_000] },
+    { name: "App tier", data: [5_000, 6_200, 7_400, 9_100] },
+    { name: "Database", data: [500, 540, 640, 720] },
+    { name: "Errors", data: [50, 42, 61, 38] },
+  ],
+};
+
+// A/B/n conversion rate with a confidence interval per variant (error-bar).
+const ERRORBAR = [
+  { label: "Control (A)", value: 3.2, err: 0.45 },
+  { label: "Variant B", value: 3.8, err: 0.52 },
+  { label: "Variant C", value: 4.1, err: 0.61 },
+  { label: "Variant D", value: 3.55, err: 0.4 },
+];
+
+// Conversion-rate % line on the secondary axis of the dual-axis demo (aligned to combo months).
+const DUAL_PCT = [2.4, 2.7, 2.5, 3.1, 3.4, 3.8];
+
+// 12-point micro-series for the sparkline / spark-column tiles.
+const SPARK_LINE = [182, 196, 174, 224, 248, 271, 263, 289, 305, 298, 331, 352];
+const SPARK_COL = [12, 15, 11, 18, 21, 19, 24, 27, 23, 29, 33, 31];
+// Win / loss / tie outcomes per week (FusionCharts encodes these as "W"/"L"/"D").
+const WINLOSS = ["W", "W", "L", "W", "D", "W", "L", "W", "W", "D", "L", "W", "W", "W"];
+
+// Service uptime with SLA trend zones (trend-zones).
+const UPTIME = { categories: ["Q1", "Q2", "Q3", "Q4"], data: [99.2, 99.6, 98.8, 99.7] };
 
 /* -------------------------------------------------------------- chart config */
 
@@ -209,6 +261,180 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
   const type = meta.type;
   const s = seededSamples(seed);
 
+  // Feature-variant demos reuse a base FusionCharts type but need their own data
+  // and attributes; they're dispatched on `variant` before the type switch.
+  // (Map demos also use `variant`, but with names handled inside the maps case.)
+  switch (meta.variant) {
+    /* negative columns — signed bars from a shared zero baseline */
+    case "negative":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Month",
+            yAxisName: "Net profit / loss",
+            numberPrefix: "$",
+            formatNumberScale: "1",
+            setAdaptiveYMin: "0",
+            showValues: "1",
+            placeValuesInside: "0",
+            valueFontBold: "1",
+            plotToolText: "<b>$label</b><br/>$value",
+          }),
+          data: NET_PROFIT.map(([label, v]) => ({
+            label,
+            value: str(v),
+            color: v >= 0 ? DATA_PALETTE[6] : DATA_PALETTE[4],
+          })),
+        },
+      };
+
+    /* data labels — values printed inside each column */
+    case "labels":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Channel",
+            yAxisName: "Revenue",
+            numberPrefix: "$",
+            formatNumberScale: "1",
+            showValues: "1",
+            placeValuesInside: "1",
+            rotateValues: "0",
+            valueFontColor: "#ffffff",
+            valueFontBold: "1",
+            valueFontSize: "12",
+            plotToolText: "<b>$label</b><br/>$value",
+          }),
+          data: s.single.map((d) => ({ label: d.label, value: str(d.value) })),
+        },
+      };
+
+    /* rotated labels — many long category names slanted to stay legible */
+    case "rotated":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Country",
+            yAxisName: "Revenue",
+            numberPrefix: "$",
+            formatNumberScale: "1",
+            labelDisplay: "rotate",
+            slantLabel: "1",
+            rotateLabels: "1",
+            labelStep: "1",
+            showValues: "0",
+            plotToolText: "<b>$label</b><br/>$value",
+          }),
+          data: COUNTRY_REVENUE.map(([label, v]) => ({ label, value: str(v) })),
+        },
+      };
+
+    /* styled pie — gradient fills, exploded leading slice, smart leader-line labels */
+    case "styled":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            numberPrefix: "$",
+            showPercentInTooltip: "1",
+            showPercentValues: "1",
+            showLabels: "1",
+            enableSmartLabels: "1",
+            manageLabelOverflow: "1",
+            enableSlicing: "1",
+            startingAngle: "235",
+            usePlotGradientColor: "1",
+            plotGradientColor: "#ffffff",
+            plotFillAngle: "120",
+            plotFillAlpha: "98",
+            slicingDistance: "14",
+            showPlotBorder: "1",
+            plotBorderColor: mode === "dark" ? "#14161d" : "#ffffff",
+            plotBorderThickness: "1",
+            smartLineThickness: "1",
+            smartLineColor: skin.labelFontColor,
+            smartLineAlpha: "60",
+            labelDistance: "6",
+            plotToolText: "<b>$label</b><br/>$value · $percentValue",
+          }),
+          data: s.single.map((d, i) => ({
+            label: d.label,
+            value: str(d.value),
+            ...(i === 0 ? { isSliced: "1" } : {}),
+          })),
+        },
+      };
+
+    /* line with shaded SLA trend zones (trendlines sit beside the dataset) */
+    case "trendzones":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Quarter",
+            yAxisName: "Uptime",
+            numberSuffix: "%",
+            yAxisMinValue: "95",
+            yAxisMaxValue: "100",
+            lineThickness: "2.5",
+            anchorRadius: "4",
+            anchorBorderThickness: "2",
+            plotToolText: "<b>$seriesName</b><br/>$label: $dataValue%",
+          }),
+          categories: [{ category: UPTIME.categories.map((label) => ({ label })) }],
+          dataset: [{ seriesname: "Service uptime", data: UPTIME.data.map((v) => ({ value: str(v) })) }],
+          trendlines: [
+            {
+              line: [
+                { startValue: "99.9", endValue: "100", isTrendZone: "1", color: DATA_PALETTE[6], alpha: "12", displayValue: "SLA target", valueOnRight: "1" },
+                { startValue: "99", endValue: "99.9", isTrendZone: "1", color: DATA_PALETTE[3], alpha: "10", displayValue: "At risk", valueOnRight: "1" },
+              ],
+            },
+          ],
+        },
+      };
+
+    /* population pyramid — male series negated so bars mirror left of zero */
+    case "pyramid":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Age band",
+            yAxisName: "Population",
+            plotSpacePercent: "10",
+            showValues: "0",
+            formatNumberScale: "1",
+            numberScaleUnit: "K,M",
+            numberScaleValue: "1000,1000",
+            plotToolText: "<b>$seriesName, $label</b><br/>$dataValue",
+          }),
+          categories: [{ category: PYRAMID.bands.map((label) => ({ label })) }],
+          dataset: [
+            {
+              seriesname: "Male",
+              color: DATA_PALETTE[2],
+              data: PYRAMID.male.map((v, i) => ({
+                value: str(-v),
+                toolText: `<b>Male, ${PYRAMID.bands[i]}</b><br/>${v.toLocaleString()}`,
+              })),
+            },
+            {
+              seriesname: "Female",
+              color: DATA_PALETTE[4],
+              data: PYRAMID.female.map((v, i) => ({
+                value: str(v),
+                toolText: `<b>Female, ${PYRAMID.bands[i]}</b><br/>${v.toLocaleString()}`,
+              })),
+            },
+          ],
+        },
+      };
+  }
+
   switch (type) {
     /* single-series cartesian: column / bar / 3D / pareto */
     case "column2d":
@@ -223,8 +449,11 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             xAxisName: "Channel",
             yAxisName: "Revenue",
             numberPrefix: "$",
-            numberSuffix: "K",
             ...(type === "pareto2d" ? { lineThickness: "2.5", showSecondaryLimits: "1" } : {}),
+            // 3D: kill the lighting + canvas gradient so the plot sits flat on the dark card.
+            ...(type === "column3d" || type === "bar3d"
+              ? { use3DLighting: "0", canvasBgAlpha: "0", showCanvasBg: "0" }
+              : {}),
           }),
           data: s.single.map((d) => ({ label: d.label, value: str(d.value) })),
         },
@@ -244,7 +473,6 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
         dataSource: {
           chart: merge(skin, {
             numberPrefix: "$",
-            numberSuffix: "K",
             showPercentInTooltip: "1",
             showPercentValues: "1",
             showLabels: "1",
@@ -255,14 +483,16 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             // Let the slice auto-size to the panel; only set the donut hole.
             ...(donut ? { doughnutRadius: "52%" } : {}),
             ...(funnelLike ? { isHollow: "0", labelDistance: "8", is2D: "1" } : {}),
-            plotToolText: "<b>$label</b><br/>$$dataValue ($percentValue)",
+            // 3D pie/donut: flatten the lighting bevel so it isn't washed light on dark.
+            ...(type === "pie3d" || type === "doughnut3d" ? { use3DLighting: "0" } : {}),
+            plotToolText: "<b>$label</b><br/>$value · $percentValue",
           }),
           data: s.single.map((d) => ({ label: d.label, value: str(d.value) })),
         },
       };
     }
 
-    /* multi-series: grouped/stacked column-bar-line-area, spline, step, radar, marimekko */
+    /* multi-series: grouped/stacked column-bar-line-area, spline, step, radar */
     case "mscolumn2d":
     case "msbar2d":
     case "msline":
@@ -271,8 +501,7 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
     case "mssplinearea":
     case "msstepline":
     case "stackedarea2d":
-    case "radar":
-    case "marimekko": {
+    case "radar": {
       const lineLike = type === "msline" || type === "msspline" || type === "msstepline";
       const areaLike = type === "msarea" || type === "mssplinearea" || type === "stackedarea2d";
       return {
@@ -282,7 +511,6 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             xAxisName: "Quarter",
             yAxisName: "Revenue",
             numberPrefix: "$",
-            numberSuffix: "K",
             ...(lineLike ? { lineThickness: "2.5", anchorRadius: "4", anchorBorderThickness: "2" } : {}),
             ...(areaLike ? { plotFillAlpha: "40", lineThickness: "2" } : {}),
             ...(type === "radar" ? { radarFillAlpha: "12" } : {}),
@@ -293,13 +521,33 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
       };
     }
 
+    /* marimekko — column width tracks each quarter's total, height the mix */
+    case "marimekko":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Quarter",
+            yAxisName: "Revenue share",
+            numberPrefix: "$",
+            showValues: "0",
+            plotToolText: "<b>$seriesName</b> · $label<br/>$dataValue ($percentValue)",
+          }),
+          categories: [{ category: s.multi.categories.map((label) => ({ label })) }],
+          dataset: s.multi.series.map((ser) => ({
+            seriesname: ser.name,
+            data: ser.data.map((v) => ({ value: str(v) })),
+          })),
+        },
+      };
+
     /* stacked column / bar */
     case "stackedcolumn2d":
     case "stackedbar2d":
       return {
         type,
         dataSource: {
-          chart: merge(skin, { xAxisName: "Quarter", yAxisName: "Revenue", numberPrefix: "$", numberSuffix: "K", showSum: "1" }),
+          chart: merge(skin, { xAxisName: "Quarter", yAxisName: "Revenue", numberPrefix: "$", showSum: "1" }),
           categories: [{ category: s.multi.categories.map((label) => ({ label })) }],
           dataset: s.multi.series.map((ser) => ({ seriesname: ser.name, data: ser.data.map((v) => ({ value: str(v) })) })),
         },
@@ -310,7 +558,7 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
       return {
         type,
         dataSource: {
-          chart: merge(skin, { xAxisName: "Month", yAxisName: "Revenue", numberPrefix: "$", numberSuffix: "K" }),
+          chart: merge(skin, { xAxisName: "Month", yAxisName: "Revenue", numberPrefix: "$" }),
           categories: [{ category: s.combo.categories.map((label) => ({ label })) }],
           dataset: [
             { seriesname: s.combo.bars.name, data: s.combo.bars.data.map((v) => ({ value: str(v) })) },
@@ -349,16 +597,30 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
     }
 
     /* bubble */
+    /* bubble — one coloured series per channel (x = spend, y = ROI, z = reach) */
     case "bubble":
       return {
         type,
         dataSource: {
-          chart: merge(skin, { xAxisName: "Spend ($K)", yAxisName: "ROI (x)", xAxisMinValue: "0", yAxisMinValue: "0", plotFillAlpha: "55" }),
-          dataset: [{ seriesname: "Channels", data: s.bubble.map((b) => ({ x: str(b.x), y: str(b.y), z: str(b.z), name: b.name })) }],
+          chart: merge(skin, {
+            xAxisName: "Spend ($K)",
+            yAxisName: "ROI (x)",
+            xAxisMinValue: "0",
+            yAxisMinValue: "0",
+            plotFillAlpha: "80",
+            showLegend: "1",
+            drawQuadrant: "0",
+            plotToolText: "<b>$seriesName</b><br/>Spend $xDataValueK · ROI $yDataValuex · Reach $zDataValueK",
+          }),
+          dataset: s.bubble.map((b, idx) => ({
+            seriesname: b.name,
+            color: DATA_PALETTE[idx % DATA_PALETTE.length],
+            data: [{ x: str(b.x), y: str(b.y), z: str(b.z) }],
+          })),
         },
       };
 
-    /* heatmap */
+    /* heatmap — strong low→high gradient so cells are clearly distinct */
     case "heatmap": {
       const data: Attrs[] = [];
       s.matrix.rows.forEach((row, r) =>
@@ -371,15 +633,30 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             xAxisName: "Time block",
             yAxisName: "Weekday",
             showplotborder: "1",
-            plotborderalpha: "10",
+            plotborderalpha: "20",
             plotbordercolor: mode === "dark" ? "#0b0c10" : "#ffffff",
+            showvalues: "1",
+            valueFontColor: "#ffffff",
+            valueFontBold: "1",
             mapbypercent: "0",
             plottooltext: "<b>$rowLabel · $columnLabel</b><br/>$dataValue sessions",
           }),
           rows: { row: s.matrix.rows.map((label) => ({ id: label, label })) },
           columns: { column: s.matrix.columns.map((label) => ({ id: label, label })) },
           dataset: [{ data }],
-          colorrange: { gradient: "1", minvalue: "0", code: DATA_PALETTE[2], startlabel: "Low", endlabel: "High", color: [{ code: DATA_PALETTE[0], maxvalue: "100" }] },
+          colorrange: {
+            gradient: "1",
+            minvalue: "0",
+            code: "#1c2541",
+            startlabel: "Low",
+            endlabel: "High",
+            color: [
+              { code: "#3b5bd9", maxvalue: "35" },
+              { code: "#28d9c5", maxvalue: "65" },
+              { code: "#f5a623", maxvalue: "85" },
+              { code: "#ff6b6b", maxvalue: "100" },
+            ],
+          },
         },
       };
     }
@@ -397,16 +674,27 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
 
     /* treemap — nested rectangles sized by value (root/branch sums must be set) */
     case "treemap": {
-      const branches = s.hierarchy.children.map((branch) => {
+      // Explicit per-branch colours (one hue per product), with each plan tinted
+      // by its share of the branch. Reliable + dark-readable — unlike a heat
+      // colorRange, which renders grey here and adds an out-of-place legend.
+      const hex = (c: string) => c.replace("#", "");
+      const branches = s.hierarchy.children.map((branch, bi) => {
         const sum = branch.children.reduce((acc, leaf) => acc + leaf.value, 0);
+        const peak = Math.max(...branch.children.map((l) => l.value));
+        const color = hex(DATA_PALETTE[bi % DATA_PALETTE.length]);
         return {
           label: branch.label,
           value: str(sum),
-          data: branch.children.map((leaf) => ({ label: leaf.label, value: str(leaf.value) })),
+          fillcolor: color,
+          data: branch.children.map((leaf) => ({
+            label: leaf.label,
+            value: str(leaf.value),
+            fillcolor: color,
+            alpha: str(Math.round(60 + 40 * (leaf.value / peak))),
+          })),
         };
       });
       const total = branches.reduce((acc, b) => acc + Number(b.value), 0);
-      const maxLeaf = Math.max(...s.hierarchy.children.flatMap((b) => b.children.map((l) => l.value)));
       return {
         type,
         dataSource: {
@@ -414,27 +702,27 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             algorithm: "squarified",
             showchildlabels: "1",
             showParent: "1",
-            parentLabelLineHeight: "16",
+            parentLabelLineHeight: "18",
             horizontalPadding: "1",
             verticalPadding: "1",
-            plotborderthickness: "1",
-            plotbordercolor: mode === "dark" ? "0b0c10" : "ffffff",
+            plotborderthickness: "2",
+            plotbordercolor: hex(mode === "dark" ? "#14161d" : "#ffffff"),
             labelFontColor: "ffffff",
+            valueFontColor: "ffffff",
+            labelFontSize: "13",
             labelGlow: "0",
+            showLegend: "0",
             numberPrefix: "$",
-            numberSuffix: "K",
-            plottooltext: "<b>$label</b><br/>$$value K",
+            plottooltext: "<b>$label</b><br/>$value",
           }),
-          colorrange: {
-            mapbypercent: "0",
-            gradient: "1",
-            minvalue: "0",
-            code: DATA_PALETTE[2],
-            startlabel: "Low",
-            endlabel: "High",
-            color: [{ code: DATA_PALETTE[0], maxvalue: str(maxLeaf) }],
-          },
-          data: [{ label: s.hierarchy.label, value: str(total), data: branches }],
+          data: [
+            {
+              label: s.hierarchy.label,
+              value: str(total),
+              fillcolor: hex(mode === "dark" ? "#1b1e27" : "#e9ecf3"),
+              data: branches,
+            },
+          ],
         },
       };
     }
@@ -450,14 +738,14 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             numberSuffix: "%",
             showValue: "1",
             valueBelowPivot: "1",
-            gaugeOuterRadius: "115",
-            gaugeInnerRadius: "78",
+            // No fixed pixel radius — let the gauge auto-fill the panel.
+            gaugeInnerRadius: "62%",
             majorTMNumber: "6",
             majorTMColor: skin.labelFontColor,
             majorTMAlpha: "40",
-            tickValueDistance: "8",
+            tickValueDistance: "10",
             showGaugeBorder: "0",
-            pivotRadius: "6",
+            pivotRadius: "8",
             pivotFillColor: skin.valueFontColor,
           }),
           colorRange: {
@@ -467,7 +755,7 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
               { minValue: "85", maxValue: "100", code: DATA_PALETTE[1] },
             ],
           },
-          dials: { dial: [{ value: str(s.gauge.value), bgColor: skin.valueFontColor, baseWidth: "6", radius: "82" }] },
+          dials: { dial: [{ value: str(s.gauge.value), bgColor: skin.valueFontColor, baseWidth: "8", radius: "82%" }] },
         },
       };
 
@@ -573,9 +861,8 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
         type,
         dataSource: {
           chart: merge(skin, {
-            yAxisName: "USD (K)",
+            yAxisName: "USD",
             numberPrefix: "$",
-            numberSuffix: "K",
             showValues: "1",
             connectorColor: skin.labelFontColor,
             connectorAlpha: "40",
@@ -589,32 +876,80 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
         },
       };
 
-    /* gantt — processes + tasks on a date timeline */
-    case "gantt":
+    /* gantt — processes + tasks on a two-level (quarter → month) date timeline */
+    case "gantt": {
+      // FusionCharts' gantt header/process panes don't inherit the chart bg, so
+      // theme them explicitly or they render light on the dark card.
+      const headerBg = mode === "dark" ? "#1b1e27" : "#f1f3f8";
+      const headerFg = mode === "dark" ? "#e8ebf2" : "#14161d";
+      const gridLine = mode === "dark" ? "#2a2f3c" : "#e2e6ee";
+      const months = [
+        { start: "01/01/2026", end: "01/31/2026", label: "Jan" },
+        { start: "02/01/2026", end: "02/28/2026", label: "Feb" },
+        { start: "03/01/2026", end: "03/31/2026", label: "Mar" },
+        { start: "04/01/2026", end: "04/30/2026", label: "Apr" },
+        { start: "05/01/2026", end: "05/31/2026", label: "May" },
+        { start: "06/01/2026", end: "06/30/2026", label: "Jun" },
+      ];
       return {
         type,
         dataSource: {
-          chart: merge(skin, { dateFormat: "mm/dd/yyyy", ganttPaneDuration: "6", ganttPaneDurationUnit: "m", showTaskName: "1" }),
+          chart: merge(skin, {
+            dateFormat: "mm/dd/yyyy",
+            ganttPaneDuration: "6",
+            ganttPaneDurationUnit: "m",
+            ganttWidthPercent: "78",
+            // The date-header band background is a CHART attr (categoryBgColor),
+            // not a categories-object one — that's the key to theming the header.
+            categoryBgColor: headerBg,
+            gridColor: gridLine,
+            gridResizeBarColor: gridLine,
+            gridResizeBarThickness: "1",
+            altHGridColor: mode === "dark" ? "#ffffff" : "#0b0c10",
+            altHGridAlpha: "4",
+            canvasBorderAlpha: "0",
+            showTaskName: "0",
+            taskBarRoundRadius: "3",
+          }),
+          // Two header rows: quarters (broad) over months (fine) for a clear grid.
+          // Colour both the level wrapper AND each item — the gantt only honours
+          // per-item cosmetics for the date band, so set them on every category.
           categories: [
             {
+              bgcolor: headerBg,
+              fontcolor: headerFg,
+              fontsize: "12",
+              isbold: "1",
+              align: "center",
               category: [
-                { start: "01/01/2026", end: "03/31/2026", label: "Q1 2026" },
-                { start: "04/01/2026", end: "06/30/2026", label: "Q2 2026" },
+                { start: "01/01/2026", end: "03/31/2026", label: "Q1 2026", bgColor: headerBg, fontColor: headerFg },
+                { start: "04/01/2026", end: "06/30/2026", label: "Q2 2026", bgColor: headerBg, fontColor: headerFg },
               ],
+            },
+            {
+              bgcolor: headerBg,
+              fontcolor: skin.labelFontColor,
+              fontsize: "11",
+              align: "center",
+              category: months.map((m) => ({ ...m, bgColor: headerBg, fontColor: skin.labelFontColor })),
             },
           ],
           processes: {
             headertext: "Workstream",
-            fontColor: skin.labelFontColor,
-            fontSize: "12",
-            isbold: "0",
-            align: "left",
+            headerbgcolor: headerBg,
+            headerfontcolor: headerFg,
             headerfontsize: "12",
+            headervalign: "middle",
+            headeralign: "left",
+            bgcolor: headerBg,
+            fontcolor: skin.valueFontColor,
+            fontsize: "12",
+            align: "left",
             process: [
-              { label: "Design", id: "1" },
-              { label: "Build", id: "2" },
-              { label: "QA", id: "3" },
-              { label: "Launch", id: "4" },
+              { label: "Design", id: "1", bgColor: headerBg, fontColor: skin.valueFontColor },
+              { label: "Build", id: "2", bgColor: headerBg, fontColor: skin.valueFontColor },
+              { label: "QA", id: "3", bgColor: headerBg, fontColor: skin.valueFontColor },
+              { label: "Launch", id: "4", bgColor: headerBg, fontColor: skin.valueFontColor },
             ],
           },
           tasks: {
@@ -627,6 +962,7 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
           },
         },
       };
+    }
 
     /* time series — DataStore is created by FusionChart from tsSchema/tsData */
     case "timeseries":
@@ -650,9 +986,16 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             lowerLimit: str(s.gauge.min),
             upperLimit: str(s.gauge.max),
             numberSuffix: "%",
-            chartBottomMargin: "20",
             valueFontBold: "1",
             pointerOnLatestValue: "1",
+            gaugeRoundRadius: "5",
+            ticksBelowGauge: "1",
+            majorTMNumber: "5",
+            minorTMNumber: "0",
+            majorTMColor: skin.labelFontColor,
+            chartTopMargin: "16",
+            chartBottomMargin: "16",
+            showGaugeBorder: "0",
           }),
           colorRange: {
             color: [
@@ -676,7 +1019,8 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
             numberSuffix: "%",
             thmFillColor: DATA_PALETTE[0],
             showGaugeBorder: "0",
-            thmOriginX: "10",
+            valueFontBold: "1",
+            showHoverEffect: "1",
           }),
           value: str(s.gauge.value),
         },
@@ -700,6 +1044,202 @@ export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig
       };
     }
 
+    /* dual-axis combination — revenue columns (primary $) + conversion line (secondary %) */
+    case "mscombidy2d":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Month",
+            pYAxisName: "Revenue",
+            numberPrefix: "$",
+            sYAxisName: "Conversion rate",
+            sNumberSuffix: "%",
+            sYAxisMinValue: "0",
+            sYAxisMaxValue: "5",
+            setAdaptiveSYMin: "0",
+            plotToolText: "<b>$seriesName</b><br/>$label: $dataValue",
+          }),
+          categories: [{ category: s.combo.categories.map((label) => ({ label })) }],
+          dataset: [
+            { seriesname: s.combo.bars.name, renderas: "column", data: s.combo.bars.data.map((v) => ({ value: str(v) })) },
+            {
+              seriesname: "Conversion %",
+              parentYAxis: "S",
+              renderas: "line",
+              lineThickness: "2.5",
+              anchorRadius: "4",
+              anchorBorderThickness: "2",
+              data: DUAL_PCT.map((v) => ({ value: str(v) })),
+            },
+          ],
+        },
+      };
+
+    /* stacked + grouped column — region clusters, each bar stacked New vs Expansion */
+    case "msstackedcolumn2d":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Quarter",
+            yAxisName: "Revenue",
+            numberPrefix: "$",
+            showSum: "1",
+            plotToolText: "<b>$seriesName</b><br/>$label: $dataValue",
+          }),
+          categories: [{ category: s.multi.categories.map((label) => ({ label })) }],
+          dataset: s.multi.series.map((ser) => {
+            const nw = ser.data.map((v) => Math.round(v * 0.6));
+            return {
+              dataset: [
+                { seriesname: `${ser.name} · New`, data: nw.map((v) => ({ value: str(v) })) },
+                { seriesname: `${ser.name} · Expansion`, data: ser.data.map((v, i) => ({ value: str(v - nw[i]) })) },
+              ],
+            };
+          }),
+        },
+      };
+
+    /* log-axis multi-series line — series spanning orders of magnitude */
+    case "logmsline":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Quarter",
+            yAxisName: "Requests / sec (log)",
+            logBase: "10",
+            adjustLogDiv: "1",
+            formatNumberScale: "1",
+            lineThickness: "2.5",
+            anchorRadius: "4",
+            anchorBorderThickness: "2",
+            plotToolText: "<b>$seriesName</b><br/>$label: $dataValue",
+          }),
+          categories: [{ category: LOG_SERIES.categories.map((label) => ({ label })) }],
+          dataset: LOG_SERIES.series.map((ser) => ({ seriesname: ser.name, data: ser.data.map((v) => ({ value: str(v) })) })),
+        },
+      };
+
+    /* error bar — point estimate + confidence-interval whisker per category */
+    case "errorbar2d":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            xAxisName: "Variant",
+            yAxisName: "Conversion rate",
+            numberSuffix: "%",
+            errorBarColor: skin.labelFontColor,
+            errorBarThickness: "2",
+            errorBarWidth: "8",
+            halfErrorBar: "0",
+            showValues: "1",
+            plotToolText: "<b>$label</b><br/>Conversion: $dataValue%",
+          }),
+          categories: [{ category: ERRORBAR.map((d) => ({ label: d.label })) }],
+          dataset: [{ seriesname: "Conversion", data: ERRORBAR.map((d) => ({ value: str(d.value), errorValue: str(d.err) })) }],
+        },
+      };
+
+    /* horizontal bullet graph — measure vs target over qualitative bands */
+    case "hbullet":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            lowerLimit: str(s.gauge.min),
+            upperLimit: str(s.gauge.max),
+            numberSuffix: "%",
+            showValue: "1",
+            valueFontBold: "1",
+            targetColor: DATA_PALETTE[7],
+            targetThickness: "3",
+            plotFillColor: DATA_PALETTE[0],
+            plotFillPercent: "55",
+            showGaugeBorder: "0",
+            chartTopMargin: "12",
+            chartBottomMargin: "12",
+            plotTooltext: "SLA attainment: <b>$value%</b> vs target 90%",
+          }),
+          colorRange: {
+            color: [
+              { minValue: "0", maxValue: "60", code: DATA_PALETTE[7] },
+              { minValue: "60", maxValue: "85", code: DATA_PALETTE[3] },
+              { minValue: "85", maxValue: "100", code: DATA_PALETTE[1] },
+            ],
+          },
+          value: str(s.gauge.value),
+          target: "90",
+        },
+      };
+
+    /* sparkline — axis-less micro line with open/close/high/low anchors */
+    case "sparkline":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            numberPrefix: "$",
+            numberSuffix: "K",
+            setAdaptiveYMin: "1",
+            showOpenValue: "1",
+            showCloseValue: "1",
+            showHighLowValue: "1",
+            highColor: DATA_PALETTE[6],
+            lowColor: DATA_PALETTE[4],
+            openColor: skin.labelFontColor,
+            closeColor: DATA_PALETTE[0],
+            lineColor: DATA_PALETTE[0],
+            lineThickness: "2",
+            anchorRadius: "2",
+            periodLength: "4",
+            periodColor: mode === "dark" ? "#1c2541" : "#eef1f7",
+            periodAlpha: "12",
+          }),
+          dataset: [{ data: SPARK_LINE.map((v) => ({ value: str(v) })) }],
+        },
+      };
+
+    /* spark column — axis-less micro columns with high/low highlighting */
+    case "sparkcolumn":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            numberSuffix: "K",
+            setAdaptiveYMin: "1",
+            showHighLowValue: "1",
+            plotFillColor: DATA_PALETTE[0],
+            plotFillAlpha: "85",
+            highColor: DATA_PALETTE[6],
+            lowColor: DATA_PALETTE[4],
+            periodLength: "4",
+            periodColor: mode === "dark" ? "#1c2541" : "#eef1f7",
+            periodAlpha: "12",
+          }),
+          dataset: [{ data: SPARK_COL.map((v) => ({ value: str(v) })) }],
+        },
+      };
+
+    /* win/loss — axis-less ternary ticks (values are the strings W / L / D) */
+    case "sparkwinloss":
+      return {
+        type,
+        dataSource: {
+          chart: merge(skin, {
+            winColor: DATA_PALETTE[6],
+            lossColor: DATA_PALETTE[4],
+            drawColor: DATA_PALETTE[3],
+            scoreLessColor: mode === "dark" ? "#5b647a" : "#c7cdd9",
+            plotFillAlpha: "90",
+            showValue: "0",
+          }),
+          dataset: [{ data: WINLOSS.map((o) => ({ value: o })) }],
+        },
+      };
+
     default:
       return null;
   }
@@ -713,13 +1253,43 @@ export interface DataTable {
   rows: string[][];
 }
 
-const money = (n: number) => `$${n.toLocaleString()}K`;
+// Auto-scaled currency, mirroring the charts' formatNumberScale (K / M).
+const money = (n: number): string => {
+  const sign = n < 0 ? "-" : "";
+  const a = Math.abs(n);
+  if (a >= 1_000_000) return `${sign}$${(a / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`;
+  if (a >= 1_000) return `${sign}$${Math.round(a / 1_000)}K`;
+  return `${sign}$${a}`;
+};
 
 /** Plain-text table behind a chart, powering the accessible `<details>` summary. */
 export function dataSummary(slug: string, seed = 0): DataTable | null {
   const meta = getChart(slug);
   if (!meta || meta.status !== "live") return null;
   const s = seededSamples(seed);
+
+  // Variant demos that diverge from their base type's data get their own summary.
+  switch (meta.variant) {
+    case "negative":
+      return { caption: "Monthly net profit / loss.", head: ["Month", "Net profit / loss"], rows: NET_PROFIT.map(([m, v]) => [m, money(v)]) };
+    case "rotated":
+      return { caption: "Revenue by country (12 markets).", head: ["Country", "Revenue"], rows: COUNTRY_REVENUE.map(([c, v]) => [c, money(v)]) };
+    case "pyramid":
+      return {
+        caption: "Population by age band and gender (absolute counts).",
+        head: ["Age band", "Male", "Female"],
+        rows: PYRAMID.bands.map((b, i) => [b, PYRAMID.male[i].toLocaleString(), PYRAMID.female[i].toLocaleString()]),
+      };
+    case "trendzones":
+      return {
+        caption: "Service uptime per quarter against the SLA band.",
+        head: ["Quarter", "Uptime", "SLA band"],
+        rows: UPTIME.categories.map((q, i) => {
+          const v = UPTIME.data[i];
+          return [q, `${v}%`, v >= 99.9 ? "On target" : v >= 99 ? "At risk" : "Below"];
+        }),
+      };
+  }
 
   switch (meta.type) {
     case "column2d":
@@ -827,7 +1397,7 @@ export function dataSummary(slug: string, seed = 0): DataTable | null {
       return {
         caption: "Additive bridge from revenue to profit.",
         head: ["Step", "Amount"],
-        rows: WATERFALL.map((w) => [w.label, w.sum ? "= total" : `$${w.value}K`]),
+        rows: WATERFALL.map((w) => [w.label, w.sum ? "= total" : money(w.value)]),
       };
 
     case "gantt":
@@ -863,6 +1433,60 @@ export function dataSummary(slug: string, seed = 0): DataTable | null {
           ["Q3", "$51K", "$64K", "$72K", "$83K", "$99K"],
           ["Q4", "$55K", "$69K", "$79K", "$90K", "$110K"],
         ],
+      };
+
+    case "mscombidy2d":
+      return {
+        caption: "Monthly revenue against conversion rate.",
+        head: ["Month", s.combo.bars.name, "Conversion %"],
+        rows: s.combo.categories.map((m, i) => [m, money(s.combo.bars.data[i]), `${DUAL_PCT[i]}%`]),
+      };
+
+    case "msstackedcolumn2d":
+      return {
+        caption: "Revenue by region and motion across quarters.",
+        head: ["Quarter", ...s.multi.series.flatMap((ser) => [`${ser.name} New`, `${ser.name} Exp.`])],
+        rows: s.multi.categories.map((q, qi) => [
+          q,
+          ...s.multi.series.flatMap((ser) => {
+            const nw = Math.round(ser.data[qi] * 0.6);
+            return [money(nw), money(ser.data[qi] - nw)];
+          }),
+        ]),
+      };
+
+    case "logmsline":
+      return {
+        caption: "Requests per second by tier across quarters (log scale).",
+        head: ["Quarter", ...LOG_SERIES.series.map((ser) => ser.name)],
+        rows: LOG_SERIES.categories.map((q, i) => [q, ...LOG_SERIES.series.map((ser) => ser.data[i].toLocaleString())]),
+      };
+
+    case "errorbar2d":
+      return {
+        caption: "A/B/n conversion rate with confidence interval per variant.",
+        head: ["Variant", "Conversion", "± CI"],
+        rows: ERRORBAR.map((d) => [d.label, `${d.value}%`, `±${d.err}`]),
+      };
+
+    case "hbullet":
+      return {
+        caption: "KPI measure against target.",
+        head: ["Metric", "Value", "Target", "Range"],
+        rows: [[s.gauge.label, `${s.gauge.value}%`, "90%", `${s.gauge.min}–${s.gauge.max}%`]],
+      };
+
+    case "sparkline":
+      return { caption: "Monthly revenue trend (12 points).", head: ["Month", "Revenue"], rows: SPARK_LINE.map((v, i) => [`M${i + 1}`, `$${v}K`]) };
+
+    case "sparkcolumn":
+      return { caption: "Weekly signups (12 points).", head: ["Week", "Signups"], rows: SPARK_COL.map((v, i) => [`W${i + 1}`, `${v}K`]) };
+
+    case "sparkwinloss":
+      return {
+        caption: "Weekly target outcome (met / missed / tied).",
+        head: ["Week", "Outcome"],
+        rows: WINLOSS.map((o, i) => [`W${i + 1}`, o === "W" ? "Met" : o === "L" ? "Missed" : "Tied"]),
       };
 
     default:

@@ -224,6 +224,9 @@ test("code tab switches between frameworks", async ({ page }) => {
   await page.goto("/c/column-chart");
   await page.getByRole("tab", { name: "Code" }).click();
   await expect(page.locator("pre:visible")).toContainText("ReactFC.fcRoot(");
+  // syntax highlighting is applied (keywords/strings get token spans)
+  await expect(page.locator("pre:visible .tok-keyword").first()).toBeVisible();
+  await expect(page.locator("pre:visible .tok-string").first()).toBeVisible();
   await page.getByRole("tab", { name: "HTML" }).click();
   await expect(page.locator("pre:visible")).toContainText("<!doctype html>");
   await page.getByRole("tab", { name: "Angular" }).click();
@@ -282,12 +285,64 @@ for (const slug of [
   "box-plot",
   "linear-gauge",
   "thermometer",
+  // Highcharts-gap closers
+  "bar-3d",
+  "donut-3d",
+  "pie-styling",
+  "dual-axis",
+  "stacked-grouped-column",
+  "log-axis-line",
+  "error-bar",
+  "trend-zones",
+  "bullet-graph",
+  "zoom-scatter",
+  "sparkline",
+  "spark-column",
+  "win-loss",
+  "negative-columns",
+  "population-pyramid",
+  "data-labels",
+  "rotated-labels",
 ]) {
   test(`renders a FusionCharts SVG for ${slug}`, async ({ page }) => {
     await page.goto(`/c/${slug}`);
     await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 20_000 });
+    // Assert real plot geometry, not just an <svg>: a stuck "Loading chart…"
+    // state (e.g. a chart whose render pack is mis-declared, so its renderer is
+    // missing on a cold direct load) still has an <svg>, so presence alone would
+    // pass falsely. Each test runs in its own context = a true cold direct load.
+    const shapes = page.locator(
+      `${CHART_SVG} rect, ${CHART_SVG} path, ${CHART_SVG} polygon, ${CHART_SVG} circle`,
+    );
+    await expect.poll(() => shapes.count(), { timeout: 20_000 }).toBeGreaterThan(2);
   });
 }
+
+// Regression: Shuffling while a non-preview tab is open used to update the chart
+// against a display:none (0-width) canvas, leaving it collapsed to a single column
+// on return. The chart must come back fully rendered.
+test("chart re-renders fully after shuffling on a hidden tab", async ({ page }) => {
+  const segments = () =>
+    page.evaluate(() => {
+      const pal = ["6d4bff", "28d9c5", "5b8def"]; // Americas / EMEA / APAC fills
+      return [...document.querySelectorAll('[data-testid="fc-canvas"] svg rect')].filter((r) => {
+        const f = (r.getAttribute("fill") || "").toLowerCase().replace("#", "");
+        const bb = (r as SVGGraphicsElement).getBBox?.() ?? { width: 0, height: 0 };
+        return pal.some((p) => f.includes(p)) && bb.height > 10 && bb.width > 10;
+      }).length;
+    });
+
+  await page.goto("/c/stacked-column");
+  await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 20_000 });
+  await expect.poll(segments, { timeout: 20_000 }).toBeGreaterThan(8); // 12 expected
+
+  await page.getByRole("tab", { name: "Install" }).click();
+  await page.getByRole("button", { name: "Shuffle" }).click();
+  await page.getByRole("tab", { name: "Preview" }).click();
+
+  // Used to collapse to 3 (one quarter); must return to the full stack.
+  await expect.poll(segments, { timeout: 20_000 }).toBeGreaterThan(8);
+});
 
 // No uncaught page errors or unexpected console errors on the key routes.
 for (const path of ["/", "/c/column-chart", "/c/tree-map", "/c/world-choropleth"]) {

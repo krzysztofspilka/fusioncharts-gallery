@@ -82,6 +82,16 @@ const KIND_BY_TYPE: Record<string, Kind> = {
   boxandwhisker2d: "box",
   hlineargauge: "gauge",
   thermometer: "gauge",
+  // gap-closing additions
+  mscombidy2d: "combo",
+  msstackedcolumn2d: "stacked",
+  logmsline: "line",
+  errorbar2d: "box",
+  hbullet: "bar",
+  zoomscatter: "scatter",
+  sparkline: "line",
+  sparkcolumn: "column",
+  sparkwinloss: "column",
 };
 
 export function MiniGlyph({
