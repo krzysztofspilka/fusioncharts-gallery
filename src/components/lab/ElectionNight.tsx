@@ -171,9 +171,10 @@ export default function ElectionNight() {
               <button
                 type="button"
                 onClick={() => dispatch({ type: "reset" })}
+                aria-label="Reset to results"
                 className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink"
               >
-                Reset to results
+                Reset<span className="hidden sm:inline"> to results</span>
               </button>
             ) : (
               <span className="shrink-0 rounded-md border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Simulated</span>

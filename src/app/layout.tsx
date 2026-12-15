@@ -3,7 +3,10 @@ import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { themeInitScript } from "@/components/theme";
 
+const SITE_URL = process.env.URL ?? process.env.DEPLOY_PRIME_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "FusionCharts Demo Catalog",
     template: "%s | FusionCharts Demo",
