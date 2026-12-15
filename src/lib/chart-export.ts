@@ -1,21 +1,23 @@
-/**
- * "Take it away" artifacts, all derived from the live `dataSource` so they match
- * what's on screen:
- *   - `installCommand`  → install line for npm / pnpm / yarn / CDN
- *   - `codeSnippet`     → the chart in React / TypeScript / Angular / plain HTML
- *   - `openInCodePen`   → a runnable, framework-free CodePen (define-API form)
- */
-import { getChart, type Pack } from "@/lib/catalog";
-import { buildChart, type ChartConfig } from "@/lib/chart-build";
+import { getChart, mapAlias, type ChartMeta, type Pack } from "@/lib/catalog";
+import { buildChart, type ChartConfig } from "@/lib/builders";
+import { CDN, isBundledMap, mapScriptUrl } from "@/lib/cdn";
+import type { FeedSpec } from "@/lib/realtime";
 import type { ChartMode } from "@/lib/skins";
 
-export type Framework = "react" | "typescript" | "angular" | "html";
+export type Framework = "react" | "typescript" | "angular" | "javascript" | "html";
 export type PkgManager = "npm" | "pnpm" | "yarn" | "cdn";
 
-const CDN = "https://cdn.fusioncharts.com/fusioncharts/latest";
+export interface CodeFile {
+  name: string;
+  code: string;
+}
 
-/** npm import name + path for each render pack. */
-const PACK_IMPORT: Record<Pack, { name: string; path: string }> = {
+export interface InstallStep {
+  title: string;
+  code: string;
+}
+
+const PACK_MODULE: Record<Pack, { name: string; path: string }> = {
   charts: { name: "Charts", path: "fusioncharts/fusioncharts.charts" },
   powercharts: { name: "PowerCharts", path: "fusioncharts/fusioncharts.powercharts" },
   widgets: { name: "Widgets", path: "fusioncharts/fusioncharts.widgets" },
@@ -24,259 +26,389 @@ const PACK_IMPORT: Record<Pack, { name: string; path: string }> = {
   zoomscatter: { name: "ZoomScatter", path: "fusioncharts/fusioncharts.zoomscatter" },
   gantt: { name: "Gantt", path: "fusioncharts/fusioncharts.gantt" },
   timeseries: { name: "TimeSeries", path: "fusioncharts/fusioncharts.timeseries" },
-  maps: { name: "FusionMaps", path: "fusioncharts/fusioncharts.maps" },
-  "map-world": { name: "World", path: "fusioncharts/maps/fusioncharts.world" },
-  "map-usa": { name: "Usa", path: "fusioncharts/maps/fusioncharts.usa" },
+  maps: { name: "Maps", path: "fusioncharts/fusioncharts.maps" },
+  overlappedbar2d: { name: "OverlappedBar2D", path: "fusioncharts/fusioncharts.overlappedbar2d" },
+  overlappedcolumn2d: { name: "OverlappedColumn2D", path: "fusioncharts/fusioncharts.overlappedcolumn2d" },
+  msstackedcolumn2dsplinedy: { name: "MSStackedColumn2DSplineDy", path: "fusioncharts/fusioncharts.msstackedcolumn2dsplinedy" },
 };
 
-/** CDN script per pack for the standalone HTML / CodePen (core ships `charts`). */
-const PACK_CDN: Partial<Record<Pack, string>> = {
-  powercharts: `${CDN}/fusioncharts.powercharts.js`,
-  widgets: `${CDN}/fusioncharts.widgets.js`,
-  treemap: `${CDN}/fusioncharts.treemap.js`,
-  zoomline: `${CDN}/fusioncharts.zoomline.js`,
-  zoomscatter: `${CDN}/fusioncharts.zoomscatter.js`,
-  gantt: `${CDN}/fusioncharts.gantt.js`,
-  timeseries: `${CDN}/fusioncharts.timeseries.js`,
-  maps: `${CDN}/fusioncharts.maps.js`,
-  "map-world": `${CDN}/maps/fusioncharts.world.js`,
-  "map-usa": `${CDN}/maps/fusioncharts.usa.js`,
+const THEME_MODULE: Record<string, { name: string; path: string; cdn: string }> = {
+  fusion: { name: "FusionTheme", path: "fusioncharts/themes/fusioncharts.theme.fusion", cdn: `${CDN}/themes/fusioncharts.theme.fusion.js` },
+  candy: { name: "CandyTheme", path: "fusioncharts/themes/fusioncharts.theme.candy", cdn: `${CDN}/themes/fusioncharts.theme.candy.js` },
 };
 
-const INSTALL_PKGS = "fusioncharts react-fusioncharts";
-
-const INSTALL_CMD: Record<Exclude<PkgManager, "cdn">, string> = {
-  npm: `npm install ${INSTALL_PKGS}`,
-  pnpm: `pnpm add ${INSTALL_PKGS}`,
-  yarn: `yarn add ${INSTALL_PKGS}`,
+const MAP_NAMES: Record<string, string> = {
+  usa: "USA",
+  uk: "UnitedKingdom",
+  worldwithcountries: "WorldWithCountries",
+  northamerica: "NorthAmerica",
+  southamerica: "SouthAmerica",
 };
 
-/** Extensive install → register → render guide, tailored to the chart + manager. */
-export function installGuide(slug: string, pm: PkgManager): string {
-  const meta = getChart(slug);
-  const type = meta?.type ?? "column2d";
-  const packs = meta?.packs ?? ["charts"];
+export function mapModuleName(alias: string): string {
+  return MAP_NAMES[alias] ?? alias.charAt(0).toUpperCase() + alias.slice(1).replace(/[^A-Za-z0-9]/g, "");
+}
 
-  if (pm === "cdn") {
-    const scripts = [
+export interface SnippetSource {
+  title: string;
+  type: string;
+  packs: Pack[];
+  map: string | null;
+  config: ChartConfig;
+}
+
+interface Model extends SnippetSource {
+  modules: { name: string; path: string }[];
+  scripts: string[];
+  needsFusionMaps: boolean;
+  height: string;
+}
+
+const HEIGHTS: Record<string, string> = {
+  sparkline: "120",
+  sparkcolumn: "120",
+  sparkwinloss: "100",
+  hbullet: "160",
+  hled: "160",
+  hlineargauge: "180",
+  thermometer: "360",
+  vbullet: "360",
+  vled: "360",
+  cylinder: "360",
+  bulb: "240",
+};
+
+function model(src: SnippetSource): Model {
+  const theme = String((src.config.dataSource.chart as Record<string, unknown> | undefined)?.theme ?? "fusion");
+  const themeModule = THEME_MODULE[theme] ?? THEME_MODULE.fusion;
+  const mapModule = src.map
+    ? {
+        name: mapModuleName(src.map),
+        path: isBundledMap(src.map) ? `fusioncharts/maps/fusioncharts.${src.map}` : `fusionmaps/maps/fusioncharts.${src.map}`,
+      }
+    : null;
+  return {
+    ...src,
+    modules: [...src.packs.map((p) => PACK_MODULE[p]), ...(mapModule ? [mapModule] : []), themeModule],
+    scripts: [
       `${CDN}/fusioncharts.js`,
-      ...packs.map((p) => PACK_CDN[p]).filter((u): u is string => Boolean(u)),
-      `${CDN}/themes/fusioncharts.theme.fusion.js`,
-    ]
-      .map((src) => `<script src="${src}"></script>`)
-      .join("\n");
-    return `<!-- 1 · Add the scripts (no build step needed) -->
-${scripts}
-
-<!-- 2 · Add a container -->
-<div id="chart-container"></div>
-
-<!-- 3 · Render -->
-<script>
-  FusionCharts.ready(function () {
-    new FusionCharts({
-      type: "${type}",
-      renderAt: "chart-container",
-      width: "100%",
-      height: "420",
-      dataFormat: "json",
-      dataSource: dataSource, // see the Code tab
-    }).render();
-  });
-</script>`;
-  }
-
-  return `# 1 · Install the packages
-${INSTALL_CMD[pm]}
-
-# 2 · Register the renderer + theme once (e.g. in your app entry)
-import ReactFC from "react-fusioncharts";
-import FusionCharts from "fusioncharts";
-${packImports(packs)}
-import FusionTheme from "fusioncharts/themes/fusioncharts.theme.fusion";
-
-ReactFC.fcRoot(${rootArgs(packs)});
-
-# 3 · Render the chart (dataSource is on the Code tab)
-<ReactFC
-  type="${type}"
-  width="100%"
-  height="420"
-  dataFormat="json"
-  dataSource={dataSource}
-/>`;
+      ...src.packs.map((p) => `${CDN}/fusioncharts.${p}.js`),
+      ...(src.map ? [mapScriptUrl(src.map)] : []),
+      themeModule.cdn,
+    ],
+    needsFusionMaps: !!src.map && !isBundledMap(src.map),
+    height: HEIGHTS[src.type] ?? "420",
+  };
 }
 
-export function codeSnippet(slug: string, mode: ChartMode, framework: Framework, seed = 0): string {
-  const meta = getChart(slug);
-  const cfg = buildChart(slug, mode, seed);
-  if (!meta || !cfg) return "";
-
-  switch (framework) {
-    case "react":
-      return reactSnippet(cfg, meta.packs, false);
-    case "typescript":
-      return reactSnippet(cfg, meta.packs, true);
-    case "angular":
-      return angularSnippet(cfg, meta.packs);
-    case "html":
-      return htmlSnippet(cfg, meta.packs);
-  }
+function sourceFor(meta: ChartMeta, mode: ChartMode, seed: number): SnippetSource | null {
+  const config = buildChart(meta.slug, mode, seed);
+  if (!config) return null;
+  return { title: meta.title, type: meta.type, packs: meta.packs, map: mapAlias(meta), config };
 }
 
-/* ----------------------------------------------------------------- helpers */
+const json = (value: unknown, indent = 0) => JSON.stringify(value, null, 2).replace(/\n/g, `\n${" ".repeat(indent)}`);
 
-function rootArgs(packs: Pack[]): string {
-  return ["FusionCharts", ...packs.map((p) => PACK_IMPORT[p].name), "FusionTheme"].join(", ");
-}
-
-function packImports(packs: Pack[]): string {
-  return packs.map((p) => `import ${PACK_IMPORT[p].name} from "${PACK_IMPORT[p].path}";`).join("\n");
-}
-
-/** Time-series needs a DataStore; show its schema + a few rows + the call. */
-function dataSourceBlock(cfg: ChartConfig): string {
-  if (cfg.tsSchema) {
-    const schema = JSON.stringify(cfg.tsSchema, null, 2);
-    const sample = JSON.stringify((cfg.tsData ?? []).slice(0, 6), null, 2);
-    return `const schema = ${schema};
-// rows: [date, value] — full dataset omitted for brevity
-const data = ${sample};
-
-const store = new FusionCharts.DataStore();
-const dataSource = {
-  chart: {},
-  caption: { text: "Active users" },
-  yaxis: [{ plot: { value: "Active users", type: "line" } }],
-  data: store.createDataTable(data, schema),
-};`;
-  }
-  return `const dataSource = ${JSON.stringify(cfg.dataSource, null, 2)};`;
-}
-
-function reactSnippet(cfg: ChartConfig, packs: Pack[], ts: boolean): string {
-  return `import ReactFC from "react-fusioncharts";
-import FusionCharts from "fusioncharts";
-${packImports(packs)}
-import FusionTheme from "fusioncharts/themes/fusioncharts.theme.fusion";
-
-ReactFC.fcRoot(${rootArgs(packs)});
-
-${dataSourceBlock(cfg)}
-
-export default function Chart()${ts ? ": React.JSX.Element" : ""} {
-  return (
-    <ReactFC
-      type="${cfg.type}"
-      width="100%"
-      height="420"
-      dataFormat="json"
-      dataSource={dataSource}
-    />
-  );
-}`;
-}
-
-function angularSnippet(cfg: ChartConfig, packs: Pack[]): string {
-  return `// app.module.ts
-import { FusionChartsModule } from "angular-fusioncharts";
-import FusionCharts from "fusioncharts";
-${packImports(packs)}
-import FusionTheme from "fusioncharts/themes/fusioncharts.theme.fusion";
-
-FusionChartsModule.fcRoot(${rootArgs(packs)});
-
-// chart.component.ts
-@Component({
-  selector: "app-chart",
-  template: \`<fusioncharts width="100%" height="420" type="${cfg.type}" dataFormat="json" [dataSource]="dataSource"></fusioncharts>\`,
-})
-export class ChartComponent {
-  ${dataSourceBlock(cfg).replace(/^const /gm, "")}
-}`;
-}
-
-function htmlSnippet(cfg: ChartConfig, packs: Pack[]): string {
-  const scripts = [
-    `${CDN}/fusioncharts.js`,
-    ...packs.map((p) => PACK_CDN[p]).filter((u): u is string => Boolean(u)),
-    `${CDN}/themes/fusioncharts.theme.fusion.js`,
-  ]
-    .map((src) => `  <script src="${src}"></script>`)
+const indentBlock = (code: string, indent: number) =>
+  code
+    .split("\n")
+    .map((line) => (line ? " ".repeat(indent) + line : line))
     .join("\n");
 
-  const instance = cfg.tsSchema
-    ? `    var store = new FusionCharts.DataStore();\n    ${dataSourceBlock(cfg)
-        .split("\n")
-        .join("\n    ")}\n    new FusionCharts({ type: "${cfg.type}", renderAt: "chart", width: "100%", height: "420", dataFormat: "json", dataSource: dataSource }).render();`
-    : `    new FusionCharts(${JSON.stringify(
-        { type: cfg.type, renderAt: "chart", width: "100%", height: "420", dataFormat: "json", dataSource: cfg.dataSource },
-        null,
-        2,
-      )
-        .split("\n")
-        .join("\n    ")}).render();`;
-
-  return `<!doctype html>
-<html>
-<head>
-${scripts}
-</head>
-<body>
-  <div id="chart"></div>
-  <script>
-    FusionCharts.ready(function () {
-${instance}
-    });
-  </script>
-</body>
-</html>`;
+function rowsLiteral(rows: [string, number][]): string {
+  const lines: string[] = [];
+  for (let i = 0; i < rows.length; i += 4) lines.push(`  ${rows.slice(i, i + 4).map((r) => JSON.stringify(r)).join(", ")},`);
+  return `[\n${lines.join("\n")}\n]`;
 }
 
-/* --------------------------------------------------------------- CodePen */
+function dataBlock(m: Model): string {
+  const t = m.config.timeseries;
+  if (!t) return `const dataSource = ${json(m.config.dataSource)};`;
+  const { chart, caption, yaxis } = m.config.dataSource;
+  return [
+    `const schema = ${json(t.schema)};`,
+    "",
+    `const data = ${rowsLiteral(t.rows)};`,
+    "",
+    "const dataSource = {",
+    `  chart: ${json(chart, 2)},`,
+    `  caption: ${json(caption, 2)},`,
+    `  yaxis: ${json(yaxis, 2)},`,
+    "  data: new FusionCharts.DataStore().createDataTable(data, schema),",
+    "};",
+  ].join("\n");
+}
 
-export function openInCodePen(slug: string, mode: ChartMode): void {
+function feedBlock(feed: FeedSpec, ts: boolean): string {
+  const stream = feed.series.map((s) => ({ value: s.start, min: s.min, max: s.max, step: s.step }));
+  const label = feed.withLabel ? "&label=${new Date().toLocaleTimeString()}" : "";
+  return [
+    `const stream${ts ? ": { value: number; min: number; max: number; step: number }[]" : ""} = ${json(stream)};`,
+    "",
+    `function nextFeed()${ts ? ": string" : ""} {`,
+    "  const values = stream.map((s) => {",
+    "    s.value = Math.round(Math.min(s.max, Math.max(s.min, s.value + (Math.random() - 0.5) * 2 * s.step)));",
+    "    return s.value;",
+    "  });",
+    `  return \`${label}&value=\${values.join("|")}\`;`,
+    "}",
+  ].join("\n");
+}
+
+function imports(m: Model, extra: string[] = []): string {
+  return [
+    ...extra,
+    `import FusionCharts from "fusioncharts";`,
+    ...m.modules.map((mod) => `import ${mod.name} from "${mod.path}";`),
+  ].join("\n");
+}
+
+function body(m: Model, ts: boolean): string {
+  return [dataBlock(m), ...(m.config.feed ? ["", feedBlock(m.config.feed, ts)] : [])].join("\n");
+}
+
+function reactFile(m: Model, ts: boolean): string {
+  const feed = m.config.feed;
+  const reactImports = feed ? [`import { useEffect, useRef } from "react";`] : [];
+  const lines = [
+    imports(m, [...reactImports, `import ReactFC from "react-fusioncharts";`]),
+    "",
+    `ReactFC.fcRoot(${["FusionCharts", ...m.modules.map((mod) => mod.name)].join(", ")});`,
+    "",
+    body(m, ts),
+    "",
+    "export default function Chart() {",
+  ];
+  if (feed) {
+    lines.push(
+      `  const chartRef = useRef${ts ? "<{ feedData: (data: string) => void } | null>" : ""}(null);`,
+      "",
+      "  useEffect(() => {",
+      `    const timer = setInterval(() => chartRef.current?.feedData(nextFeed()), ${feed.intervalMs});`,
+      "    return () => clearInterval(timer);",
+      "  }, []);",
+      "",
+    );
+  }
+  lines.push(
+    "  return (",
+    "    <ReactFC",
+    `      type="${m.type}"`,
+    `      width="100%"`,
+    `      height="${m.height}"`,
+    `      dataFormat="json"`,
+    "      dataSource={dataSource}",
+    ...(feed ? [`      onRender={(chart${ts ? ": { feedData: (data: string) => void }" : ""}) => {`, "        chartRef.current = chart;", "      }}"] : []),
+    "    />",
+    "  );",
+    "}",
+  );
+  return lines.join("\n");
+}
+
+function angularFile(m: Model): string {
+  const feed = m.config.feed;
+  const template = [
+    "<fusioncharts",
+    `  type="${m.type}"`,
+    `  width="100%"`,
+    `  height="${m.height}"`,
+    `  dataFormat="json"`,
+    `  [dataSource]="dataSource"`,
+    ...(feed ? [`  (initialized)="initialized($event)"`] : []),
+    "></fusioncharts>",
+  ];
+  const cls = feed
+    ? [
+        "export class ChartComponent implements OnDestroy {",
+        "  dataSource = dataSource;",
+        "  private timer?: ReturnType<typeof setInterval>;",
+        "",
+        "  initialized(event: { chart: { feedData: (data: string) => void } }) {",
+        `    this.timer = setInterval(() => event.chart.feedData(nextFeed()), ${feed.intervalMs});`,
+        "  }",
+        "",
+        "  ngOnDestroy() {",
+        "    clearInterval(this.timer);",
+        "  }",
+        "}",
+      ]
+    : ["export class ChartComponent {", "  dataSource = dataSource;", "}"];
+  return [
+    imports(m, [
+      `import { Component${feed ? ", OnDestroy" : ""} } from "@angular/core";`,
+      `import { FusionChartsModule } from "angular-fusioncharts";`,
+    ]),
+    "",
+    `FusionChartsModule.fcRoot(${["FusionCharts", ...m.modules.map((mod) => mod.name)].join(", ")});`,
+    "",
+    body(m, true),
+    "",
+    "@Component({",
+    `  selector: "app-chart",`,
+    "  standalone: true,",
+    "  imports: [FusionChartsModule],",
+    "  template: `",
+    indentBlock(template.join("\n"), 4),
+    "  `,",
+    "})",
+    ...cls,
+  ].join("\n");
+}
+
+function instance(m: Model, renderAt: string): string {
+  return [
+    "const chart = new FusionCharts({",
+    `  type: "${m.type}",`,
+    `  renderAt: "${renderAt}",`,
+    `  width: "100%",`,
+    `  height: "${m.height}",`,
+    `  dataFormat: "json",`,
+    "  dataSource,",
+    "});",
+    "",
+    "chart.render();",
+    ...(m.config.feed ? ["", `setInterval(() => chart.feedData(nextFeed()), ${m.config.feed.intervalMs});`] : []),
+  ].join("\n");
+}
+
+function javascriptFiles(m: Model): CodeFile[] {
+  return [
+    {
+      name: "index.html",
+      code: [
+        "<!doctype html>",
+        `<html lang="en">`,
+        "  <body>",
+        `    <div id="chart-container"></div>`,
+        `    <script type="module" src="./main.js"></script>`,
+        "  </body>",
+        "</html>",
+      ].join("\n"),
+    },
+    {
+      name: "main.js",
+      code: [
+        imports(m),
+        "",
+        ...m.modules.map((mod) => `${mod.name}(FusionCharts);`),
+        "",
+        body(m, false),
+        "",
+        instance(m, "chart-container"),
+      ].join("\n"),
+    },
+  ];
+}
+
+function browserScript(m: Model): string {
+  return [body(m, false), "", "FusionCharts.ready(function () {", indentBlock(instance(m, "chart-container"), 2), "});"].join("\n");
+}
+
+function htmlFile(m: Model): string {
+  return [
+    "<!doctype html>",
+    `<html lang="en">`,
+    "  <head>",
+    `    <meta charset="utf-8" />`,
+    `    <title>${m.title} | FusionCharts</title>`,
+    ...m.scripts.map((src) => `    <script src="${src}"></script>`),
+    "  </head>",
+    "  <body>",
+    `    <div id="chart-container"></div>`,
+    "    <script>",
+    indentBlock(browserScript(m), 6),
+    "    </script>",
+    "  </body>",
+    "</html>",
+  ].join("\n");
+}
+
+export function snippetFiles(src: SnippetSource, framework: Framework): CodeFile[] {
+  const m = model(src);
+  switch (framework) {
+    case "react":
+      return [{ name: "Chart.jsx", code: reactFile(m, false) }];
+    case "typescript":
+      return [
+        { name: "react-fusioncharts.d.ts", code: `declare module "react-fusioncharts";` },
+        { name: "Chart.tsx", code: reactFile(m, true) },
+      ];
+    case "angular":
+      return [{ name: "chart.component.ts", code: angularFile(m) }];
+    case "javascript":
+      return javascriptFiles(m);
+    case "html":
+      return [{ name: "index.html", code: htmlFile(m) }];
+  }
+}
+
+export function codeFiles(slug: string, mode: ChartMode, framework: Framework, seed = 0): CodeFile[] {
   const meta = getChart(slug);
-  const cfg = buildChart(slug, mode);
-  if (!meta || !cfg || cfg.tsSchema) return; // time series needs a DataStore — skip CodePen
+  const src = meta && sourceFor(meta, mode, seed);
+  return src ? snippetFiles(src, framework) : [];
+}
 
-  const externals = [
-    `${CDN}/fusioncharts.js`,
-    ...meta.packs.map((p) => PACK_CDN[p]).filter((u): u is string => Boolean(u)),
-    `${CDN}/themes/fusioncharts.theme.fusion.js`,
-  ].join(";");
+export function standaloneHtml(slug: string, mode: ChartMode, seed = 0): string {
+  const meta = getChart(slug);
+  const src = meta && sourceFor(meta, mode, seed);
+  return src ? htmlFile(model(src)) : "";
+}
 
-  const instance = {
-    type: cfg.type,
-    renderAt: "chart-container",
-    width: "100%",
-    height: "440",
-    dataFormat: "json",
-    dataSource: cfg.dataSource,
-  };
+const INSTALL: Record<Exclude<PkgManager, "cdn">, string> = { npm: "npm install", pnpm: "pnpm add", yarn: "yarn add" };
 
+export function installSteps(slug: string, pm: PkgManager, mode: ChartMode = "light"): InstallStep[] {
+  const meta = getChart(slug);
+  const src = meta && sourceFor(meta, mode, 0);
+  if (!src) return [];
+  const m = model(src);
+  if (pm === "cdn") {
+    return [
+      { title: "Add the FusionCharts scripts to your page", code: m.scripts.map((s) => `<script src="${s}"></script>`).join("\n") },
+      { title: "Add a container for the chart", code: `<div id="chart-container"></div>` },
+      { title: "Render the chart (full data on the Code tab)", code: ["FusionCharts.ready(function () {", indentBlock(instance(m, "chart-container"), 2), "});"].join("\n") },
+    ];
+  }
+  const packages = ["fusioncharts", ...(m.needsFusionMaps ? ["fusionmaps"] : []), "react-fusioncharts"];
+  return [
+    { title: "Install the packages", code: `${INSTALL[pm]} ${packages.join(" ")}` },
+    {
+      title: "Register FusionCharts once, for example in your app entry",
+      code: [imports(m, [`import ReactFC from "react-fusioncharts";`]), "", `ReactFC.fcRoot(${["FusionCharts", ...m.modules.map((mod) => mod.name)].join(", ")});`].join("\n"),
+    },
+    {
+      title: "Render the chart (full data on the Code tab)",
+      code: ["<ReactFC", `  type="${m.type}"`, `  width="100%"`, `  height="${m.height}"`, `  dataFormat="json"`, "  dataSource={dataSource}", "/>"].join("\n"),
+    },
+  ];
+}
+
+export function openInCodePen(src: SnippetSource): void {
+  const m = model(src);
   const data = {
-    title: `FusionCharts · ${meta.title}`,
-    html: '<div id="chart-container"></div>',
-    css: "body{margin:16px;font-family:Inter,system-ui,sans-serif;background:#14161d}",
-    js: `FusionCharts.ready(function () {\n  new FusionCharts(${JSON.stringify(instance, null, 2)}).render();\n});`,
-    js_external: externals,
+    title: `FusionCharts | ${m.title}`,
+    html: `<div id="chart-container"></div>`,
+    css: "body { margin: 16px; font-family: Inter, system-ui, sans-serif; }",
+    js: browserScript(m),
+    js_external: m.scripts.join(";"),
     editors: "0010",
   };
-
   const form = document.createElement("form");
   form.action = "https://codepen.io/pen/define";
   form.method = "POST";
   form.target = "_blank";
   form.rel = "noopener";
-
   const input = document.createElement("input");
   input.type = "hidden";
   input.name = "data";
-  input.value = JSON.stringify(data).replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-
+  input.value = JSON.stringify(data);
   form.appendChild(input);
   document.body.appendChild(form);
   form.submit();
   form.remove();
+}
+
+export function chartSource(slug: string, mode: ChartMode, seed = 0): SnippetSource | null {
+  const meta = getChart(slug);
+  return meta ? sourceFor(meta, mode, seed) : null;
 }

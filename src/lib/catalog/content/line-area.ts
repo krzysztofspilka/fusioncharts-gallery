@@ -1,0 +1,200 @@
+import type { ChartContent } from "@/lib/catalog/types";
+
+export const lineAreaContent: Record<string, ChartContent> = {
+  "line-chart": {
+    description:
+      "A line chart connects data points in order with a single line, so you read direction and turning points at a glance. It is the default choice for one measure over a continuous sequence such as days or months. When you need to compare several measures, move to a multi-series line; when volume matters more than shape, use an area chart.",
+    bestFor: {
+      intro: "Best for showing how one measure moves across an ordered sequence, usually time, where the shape of the movement matters more than exact values.",
+      points: [
+        "Data: one measure recorded at regular intervals along a time or ordered axis",
+        "Finance: daily closing price or month-end account balance",
+        "Operations: server response time or daily order volume",
+        "Marketing: weekly website visits or newsletter sign-ups",
+        "Sales: monthly revenue trend against the previous year",
+      ],
+    },
+  },
+  "multi-series-line": {
+    description:
+      "Multi-series lines overlay several trends on one shared scale, making it easy to compare their shape and crossover points over time. The go-to chart for comparing cohorts or regions as they evolve.",
+    bestFor: {
+      intro: "Best for comparing how several measures or groups change over the same period, and spotting where they cross or diverge.",
+      points: [
+        "Data: two to six measures sharing one time axis and one unit",
+        "Sales: monthly revenue by region",
+        "Product: weekly active users by plan tier",
+        "Finance: interest rates across several currencies",
+        "Operations: delivery times by warehouse over the year",
+      ],
+    },
+  },
+  "area-chart": {
+    description:
+      "An area chart is a line chart with the space beneath the line filled, which gives the measure a sense of volume or accumulation. Read it like a line for direction and turning points, and use the filled area to judge magnitude. Choose it over a plain line when the size of the total matters, and over columns when the data is continuous rather than discrete periods.",
+    bestFor: {
+      intro: "Best for one measure where the amount, not just the direction, is the story, such as cumulative totals or a running volume.",
+      points: [
+        "Data: one non-negative measure recorded across a continuous time axis",
+        "Sales: cumulative revenue through the quarter",
+        "Operations: daily website traffic volume",
+        "Energy: electricity demand across a day",
+        "Finance: assets under management by month",
+      ],
+    },
+  },
+  "multi-series-area": {
+    description:
+      "A multi-series area chart draws several filled areas on a common scale, with each series starting from the same baseline. It shows how the groups compare in size and how their totals change over time. Because areas overlap, it works best with a small number of series or semi-transparent fills; for a combined total, use a stacked area instead.",
+    bestFor: {
+      intro: "Best for comparing the size of a few groups over time when you want the volume of each to stay visible.",
+      points: [
+        "Data: two to four non-negative series on a shared time axis and unit",
+        "Marketing: traffic from organic search versus paid campaigns",
+        "Operations: orders received versus orders shipped each week",
+        "Finance: revenue versus cost over several years",
+        "Support: tickets opened versus tickets closed per month",
+      ],
+    },
+  },
+  "stacked-area": {
+    description:
+      "A stacked area chart sums its series into a single filled band, so you read the total and each layer's contribution as they evolve. Best when the cumulative total matters as much as the mix.",
+    bestFor: {
+      intro: "Best for showing how a total is built from parts and how each part's share and the overall total change over time.",
+      points: [
+        "Data: several additive series that sum to a meaningful total over time",
+        "Finance: revenue split by product line",
+        "Energy: electricity generation by source",
+        "Marketing: sessions by traffic channel",
+        "Support: ticket volume by category",
+      ],
+    },
+  },
+  "spline": {
+    description:
+      "A spline chart plots a single series and joins the points with a smooth curve instead of straight segments. The curve makes gradual trends easier on the eye and suits measures that change continuously. The curve is an interpolation, so it can suggest values between points that were not measured; use a line chart when strict accuracy between points matters.",
+    bestFor: {
+      intro: "Best for one measure with a gradual, continuous change, where a smooth curve communicates the overall pattern better than angular segments.",
+      points: [
+        "Data: one continuous measure sampled at regular intervals",
+        "Environment: temperature or humidity through the day",
+        "Health: patient heart rate or glucose readings over time",
+        "Sales: seasonal demand curve across the year",
+        "Engineering: sensor output or load over a test run",
+      ],
+    },
+  },
+  "multi-series-spline": {
+    description:
+      "A multi-series spline chart draws several series as smooth curves over a common scale, so you can compare their overall shape and timing. It reads like a multi-series line with softer corners, which suits gradual, continuous measures. As with any curved line, the shape between data points is interpolated, so switch to a straight line when exact in-between values matter.",
+    bestFor: {
+      intro: "Best for comparing the overall pattern of several continuous measures, where smooth curves make the trends easier to follow.",
+      points: [
+        "Data: two to six continuous series over one time axis and unit",
+        "Environment: temperature by city across the year",
+        "Sales: seasonal demand for several product lines",
+        "Health: vital signs for several patients over a day",
+        "Energy: consumption profiles for several sites",
+      ],
+    },
+  },
+  "spline-area": {
+    description:
+      "A spline area chart joins a single series with a smooth curve and fills the space beneath it. The fill conveys volume, and the curve softens the shape for measures that change gradually. It suits continuous quantities such as load or demand. Use a regular area chart when you want straight segments that match the recorded points exactly.",
+    bestFor: {
+      intro: "Best for one continuous measure where both the smooth shape and the volume under the curve carry meaning.",
+      points: [
+        "Data: one non-negative continuous measure over a time axis",
+        "Energy: power demand across a day",
+        "Operations: concurrent users or request load by hour",
+        "Environment: rainfall or river flow through the season",
+        "Sales: footfall through opening hours",
+      ],
+    },
+  },
+  "multi-series-spline-area": {
+    description:
+      "A multi-series spline area chart fills the space under several smooth curves that share one scale. It shows both the shape and the relative size of each series over time. Fills overlap, so it works best with two to four series and some transparency. For a combined total, use a stacked area; for exact in-between values, use straight segments.",
+    bestFor: {
+      intro: "Best for comparing the volume and smooth trend of a few continuous series at once.",
+      points: [
+        "Data: two to four non-negative continuous series on a shared axis",
+        "Energy: demand versus supply across a day",
+        "Operations: requests handled by several servers over time",
+        "Environment: rainfall at several stations through the year",
+        "Marketing: traffic from two or three channels by week",
+      ],
+    },
+  },
+  "stepped-line": {
+    description:
+      "A stepped line holds each value until the next change, drawing right-angled steps rather than slopes. Ideal for quantities that stay constant between discrete events, such as pricing tiers or rates.",
+    bestFor: {
+      intro: "Best for quantities that stay fixed between events and then change in a single move, where a sloped line would mislead.",
+      points: [
+        "Data: values that hold between discrete change events on a time axis",
+        "Finance: interest rates or fee schedules over time",
+        "Retail: product price changes",
+        "Operations: inventory or stock levels between deliveries",
+        "Utilities: tariff tiers or service plan levels",
+      ],
+    },
+  },
+  "log-axis-line": {
+    description:
+      "A logarithmic-axis line chart compresses a Y scale spanning several orders of magnitude so series that differ by 100x or 1000x stay readable on one plot. Each decade occupies equal vertical space, so proportional change reads by slope rather than absolute height. The right view when small and large series must share a frame — request volume across cache and database tiers, or any metric where a linear axis would flatten the smaller series into the baseline.",
+    bestFor: {
+      intro: "Best for series that differ by orders of magnitude, or where proportional change matters more than absolute change.",
+      points: [
+        "Data: several series spanning two or more orders of magnitude",
+        "Engineering: request volume across cache and database tiers",
+        "Finance: compound growth of investments or prices",
+        "Science: population growth or decay over time",
+        "Product: user growth from launch through scale",
+      ],
+    },
+  },
+  "inverse-line": {
+    description:
+      "An inverse Y-axis line chart reverses the vertical scale so that the smallest values sit at the top and the largest at the bottom. This matches measures where a lower number is better, so improvement reads as a rise. It is common for rankings and response times. Label the axis clearly, because the reversed direction is unusual.",
+    bestFor: {
+      intro: "Best for measures where a lower value is better and you want improvement to appear as upward movement.",
+      points: [
+        "Data: one or more series where a smaller number means a better result",
+        "Sports: league position of teams across a season",
+        "Operations: latency or page load time by release",
+        "Quality: error or defect counts by week",
+        "SEO: search ranking of keywords over time",
+      ],
+    },
+  },
+  "inverse-area": {
+    description:
+      "An inverse Y-axis area chart reverses the vertical scale and fills the area, which hangs from the top of the plot rather than rising from the bottom. It suits measures where lower is better, so the shorter the fill the better the result. It is a good fit for latency or rankings when you also want to convey volume.",
+    bestFor: {
+      intro: "Best for lower-is-better measures where you want improvement to read upward and the filled area to show magnitude.",
+      points: [
+        "Data: non-negative series where smaller values mean better performance",
+        "Operations: response time by hour of day",
+        "Quality: defects or incidents per week",
+        "Support: ticket resolution time by month",
+        "Sports: team ranking across a season",
+      ],
+    },
+  },
+  "trend-zones": {
+    description:
+      "This demo overlays shaded trend zones on a line chart to mark a target band — here an SLA uptime threshold — directly behind the data. Each zone is a translucent horizontal region with a start and end value, so the reader instantly sees whether each point is inside the target band or has dropped into the at-risk band. Trend zones turn an abstract goal into visible context without a second axis or a separate legend, which is why they are the standard treatment for an SLA dashboard.",
+    bestFor: {
+      intro: "Best for judging a metric against target bands or control limits that the reader should see directly behind the data.",
+      points: [
+        "Data: a measure over time with defined target ranges",
+        "Operations: uptime against an SLA target",
+        "Manufacturing: process readings against control limits",
+        "Finance: spend against budget guardrails",
+        "Health: clinical readings against normal ranges",
+      ],
+    },
+  },
+};

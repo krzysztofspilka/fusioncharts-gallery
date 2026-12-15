@@ -1,8 +1,3 @@
-/**
- * Server-rendered navigation for a chart detail page: breadcrumb trail and
- * previous/next links across the flattened live order. Both derive from the
- * catalog so they stay in sync automatically.
- */
 import Link from "next/link";
 import { getChart, groupOf, neighbors } from "@/lib/catalog";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/Icon";

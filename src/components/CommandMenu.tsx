@@ -1,13 +1,9 @@
 "use client";
 
-/**
- * Command palette (⌘K / Ctrl-K) — a Vercel/Linear-style spotlight to jump to any
- * chart or run a quick action (toggle theme, open the gallery). Fuzzy-ish
- * substring search over title, alias and tags; arrow keys + Enter to navigate.
- */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LIVE } from "@/lib/catalog";
+import { LAB, LAB_NAME, matchesLab } from "@/lib/lab";
+import { CHARTS, matchesQuery } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
 import { ArrowRightIcon, CommandIcon, SearchIcon } from "@/components/Icon";
@@ -24,12 +20,10 @@ export function CommandMenu() {
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Global ⌘K / Ctrl-K to toggle the palette.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        // reset in the event handler (not an effect) so the palette opens fresh
         setQuery("");
         setActive(0);
         setOpen((o) => !o);
@@ -41,33 +35,39 @@ export function CommandMenu() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Focus the input when the palette opens (DOM side-effect only — no setState).
   useEffect(() => {
     if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
   const items = useMemo<Item[]>(() => {
-    const charts: Item[] = LIVE.map((c) => ({
+    const q = query.trim();
+    const charts: Item[] = CHARTS.filter((c) => matchesQuery(c, q)).map((c) => ({
       kind: "chart",
       id: c.slug,
       label: c.title,
-      hint: c.tags.slice(0, 3).join(" · "),
+      hint: c.tags.slice(0, 3).join(", "),
       href: `/c/${c.slug}`,
     }));
-    const actions: Item[] = [
+    const advanced: Item[] = LAB.filter((l) => matchesLab(l, q)).map((l) => ({
+      kind: "chart",
+      id: `advanced-${l.slug}`,
+      label: l.title,
+      hint: LAB_NAME,
+      href: `/advanced/${l.slug}`,
+    }));
+    const allActions: Item[] = [
       { kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle },
-      { kind: "action", id: "gallery", label: "Go to gallery", hint: "Action", run: () => router.push("/") },
+      { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => router.push("/") },
+      { kind: "action", id: "maps", label: "Open Map Explorer", hint: "Page", run: () => router.push("/maps") },
+      { kind: "action", id: "builder", label: "Open Chart Builder", hint: "Page", run: () => router.push("/chart-builder") },
     ];
-    const q = query.trim().toLowerCase();
-    const all = [...charts, ...actions];
-    if (!q) return all;
-    return all.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(q));
+    const ql = q.toLowerCase();
+    const actions = ql ? allActions.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(ql)) : allActions;
+    return [...advanced, ...charts, ...actions];
   }, [query, mode, toggle, router]);
 
   if (!open) return null;
 
-  // Clamp at render time (no setState-in-effect) so selection stays in range as
-  // the filtered list shrinks.
   const activeIndex = items.length ? Math.min(active, items.length - 1) : 0;
 
   const choose = (item: Item) => {

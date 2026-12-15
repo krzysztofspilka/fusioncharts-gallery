@@ -1,11 +1,3 @@
-/**
- * Tiny, static SVG previews for gallery tiles and related-demo cards.
- * Deliberately *not* live charts — the gallery stays light and fast; the real
- * FusionCharts render lives on the chart page. Glyphs are geometric and use the
- * brand palette. To support a new chart, map its slug to a kind in KIND_BY_SLUG.
- */
-import { cn } from "@/lib/cn";
-
 const BRAND = "#6d4bff";
 const ACCENT = "#28d9c5";
 const BLUE = "#5b8def";
@@ -34,80 +26,118 @@ type Kind =
   | "gantt"
   | "funnel"
   | "radar"
-  | "box";
+  | "box"
+  | "scroll"
+  | "realtime"
+  | "led"
+  | "bulb"
+  | "cylinder"
+  | "radial"
+  | "chord"
+  | "sunburst"
+  | "network"
+  | "kagi"
+  | "bullet";
 
-// Keyed by FusionCharts alias (stable), not the URL slug.
 const KIND_BY_TYPE: Record<string, Kind> = {
   column2d: "column",
-  bar2d: "bar",
-  line: "line",
-  area2d: "area",
-  mscolumn2d: "grouped",
-  msbar2d: "grouped",
-  stackedcolumn2d: "stacked",
-  stackedbar2d: "stacked",
-  msline: "line",
-  mscombi2d: "combo",
-  pie2d: "pie",
-  doughnut2d: "donut",
-  scatter: "scatter",
-  bubble: "bubble",
-  heatmap: "heat",
-  sankey: "sankey",
-  treemap: "treemap",
-  angulargauge: "gauge",
-  "maps/world": "map",
-  "maps/usa": "map",
-  candlestick: "candle",
-  zoomline: "line",
-  waterfall2d: "waterfall",
-  gantt: "gantt",
-  timeseries: "line",
-  // newer families
   column3d: "column",
+  bar2d: "bar",
   bar3d: "bar",
-  pareto2d: "combo",
+  line: "line",
+  spline: "line",
+  area2d: "area",
+  splinearea: "area",
+  mscolumn2d: "grouped",
+  mscolumn3d: "grouped",
+  msbar2d: "grouped",
+  msbar3d: "grouped",
+  overlappedcolumn2d: "grouped",
+  overlappedbar2d: "grouped",
+  logmscolumn2d: "grouped",
+  inversemscolumn2d: "grouped",
+  dragcolumn2d: "grouped",
+  stackedcolumn2d: "stacked",
+  stackedcolumn3d: "stacked",
+  stackedbar2d: "stacked",
+  stackedbar3d: "stacked",
+  msstackedcolumn2d: "stacked",
+  msstackedbar2d: "stacked",
+  logstackedcolumn2d: "stacked",
+  marimekko: "stacked",
+  msline: "line",
+  msspline: "line",
+  msstepline: "line",
+  logmsline: "line",
+  inversemsline: "line",
+  dragline: "line",
+  multiaxisline: "line",
+  zoomline: "line",
+  zoomlinedy: "line",
+  timeseries: "line",
   msarea: "area",
   mssplinearea: "area",
   stackedarea2d: "area",
-  msspline: "line",
-  msstepline: "line",
-  spline: "line",
+  inversemsarea: "area",
+  dragarea: "area",
+  pareto2d: "combo",
+  pareto3d: "combo",
+  pie2d: "pie",
   pie3d: "pie",
+  doughnut2d: "donut",
   doughnut3d: "donut",
+  multilevelpie: "sunburst",
+  sunburst: "sunburst",
   funnel: "funnel",
   pyramid: "funnel",
-  radar: "radar",
-  marimekko: "stacked",
-  boxandwhisker2d: "box",
-  hlineargauge: "gauge",
-  thermometer: "gauge",
-  // gap-closing additions
-  mscombidy2d: "combo",
-  msstackedcolumn2d: "stacked",
-  logmsline: "line",
-  errorbar2d: "box",
-  hbullet: "bar",
+  scatter: "scatter",
+  selectscatter: "scatter",
   zoomscatter: "scatter",
+  errorscatter: "scatter",
+  bubble: "bubble",
+  heatmap: "heat",
+  sankey: "sankey",
+  chord: "chord",
+  treemap: "treemap",
+  dragnode: "network",
+  radar: "radar",
+  boxandwhisker2d: "box",
+  errorbar2d: "box",
+  errorline: "box",
+  angulargauge: "gauge",
+  hlineargauge: "bullet",
+  hbullet: "bullet",
+  vbullet: "bullet",
+  thermometer: "cylinder",
+  cylinder: "cylinder",
+  hled: "led",
+  vled: "led",
+  bulb: "bulb",
+  radialbar: "radial",
   sparkline: "line",
   sparkcolumn: "column",
   sparkwinloss: "column",
+  candlestick: "candle",
+  kagi: "kagi",
+  waterfall2d: "waterfall",
+  gantt: "gantt",
 };
 
-export function MiniGlyph({
-  type,
-  muted = false,
-  className = "h-10 w-16",
-}: {
-  type: string;
-  muted?: boolean;
-  className?: string;
-}) {
-  const kind = KIND_BY_TYPE[type] ?? "column";
+function kindOf(type: string): Kind {
+  if (type.startsWith("maps/")) return "map";
+  if (type.startsWith("scroll")) return "scroll";
+  if (type.startsWith("realtime")) return "realtime";
+  if (KIND_BY_TYPE[type]) return KIND_BY_TYPE[type];
+  if (type.includes("line") || type.includes("combi")) return "combo";
+  return "column";
+}
+
+export function MiniGlyph({ type, className = "h-10 w-16" }: { type: string; className?: string }) {
+  const kind = kindOf(type);
   return (
     <svg
       viewBox="0 0 64 40"
-      className={cn(className, muted && "opacity-40")}
+      className={className}
       role="img"
       aria-hidden="true"
     >
@@ -316,6 +346,102 @@ function render(kind: Kind) {
         <g fill="none" strokeLinejoin="round">
           <polygon points="32,5 53,16 47,35 17,35 11,16" stroke="var(--border-strong)" strokeWidth="1.5" />
           <polygon points="32,13 45,19 41,31 23,31 19,19" fill={BRAND} fillOpacity="0.25" stroke={BRAND} strokeWidth="2" />
+        </g>
+      );
+    case "scroll":
+      return (
+        <g>
+          {[6, 16, 26, 36, 46].map((x, i) => (
+            <rect key={x} x={x} y={[18, 10, 22, 14, 8][i]} width="7" height={[14, 22, 10, 18, 24][i]} rx="1.2" fill={BRAND} />
+          ))}
+          <rect x="6" y="36" width="52" height="2.5" rx="1.2" fill="var(--border-strong)" />
+          <rect x="6" y="36" width="22" height="2.5" rx="1.2" fill={ACCENT} />
+        </g>
+      );
+    case "realtime":
+      return (
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <polyline points="4,26 14,26 18,12 24,34 28,22 34,26 46,26" stroke={BRAND} strokeWidth="2.5" />
+          <circle cx="52" cy="26" r="3.5" fill={ACCENT} stroke="none" />
+          <circle cx="52" cy="26" r="7" stroke={ACCENT} strokeWidth="1.5" opacity="0.5" />
+        </g>
+      );
+    case "led":
+      return (
+        <g>
+          {Array.from({ length: 10 }, (_, i) => (
+            <rect key={i} x={6 + i * 5.3} y="14" width="4" height="12" rx="1" fill={i < 4 ? GREEN : i < 7 ? "#f5a623" : "var(--border-strong)"} />
+          ))}
+        </g>
+      );
+    case "bulb":
+      return (
+        <g>
+          <circle cx="32" cy="20" r="13" fill={GREEN} opacity="0.25" />
+          <circle cx="32" cy="20" r="8" fill={GREEN} />
+        </g>
+      );
+    case "cylinder":
+      return (
+        <g>
+          <rect x="24" y="6" width="16" height="28" rx="8" fill="none" stroke="var(--border-strong)" strokeWidth="2" />
+          <rect x="26" y="16" width="12" height="16" rx="6" fill={BLUE} />
+        </g>
+      );
+    case "radial":
+      return (
+        <g fill="none" strokeLinecap="round" strokeWidth="3.5">
+          <path d="M32 6 A14 14 0 1 1 18.5 23.5" stroke={BRAND} />
+          <path d="M32 12 A8 8 0 1 1 25 22" stroke={ACCENT} />
+        </g>
+      );
+    case "chord":
+      return (
+        <g fill="none" strokeWidth="2">
+          <circle cx="32" cy="20" r="15" stroke="var(--border-strong)" />
+          <path d="M20 11 Q32 20 44 11" stroke={BRAND} strokeWidth="3" opacity="0.7" />
+          <path d="M18 26 Q32 20 40 33" stroke={ACCENT} strokeWidth="3" opacity="0.7" />
+          <path d="M46 24 Q32 20 26 34" stroke={BLUE} strokeWidth="3" opacity="0.7" />
+        </g>
+      );
+    case "sunburst":
+      return (
+        <g>
+          <circle cx="32" cy="20" r="16" fill={ACCENT} opacity="0.55" />
+          <circle cx="32" cy="20" r="11" fill={BLUE} opacity="0.8" />
+          <circle cx="32" cy="20" r="6" fill={BRAND} />
+          <path d="M32 4 L32 36" stroke="var(--surface)" strokeWidth="1.5" />
+          <path d="M16 20 L48 20" stroke="var(--surface)" strokeWidth="1.5" />
+        </g>
+      );
+    case "network":
+      return (
+        <g>
+          <g stroke="var(--border-strong)" strokeWidth="1.5">
+            <line x1="12" y1="20" x2="30" y2="10" />
+            <line x1="12" y1="20" x2="30" y2="30" />
+            <line x1="30" y1="10" x2="50" y2="18" />
+            <line x1="30" y1="30" x2="50" y2="18" />
+          </g>
+          <circle cx="12" cy="20" r="5" fill={BRAND} />
+          <circle cx="30" cy="10" r="4" fill={ACCENT} />
+          <circle cx="30" cy="30" r="4" fill={BLUE} />
+          <circle cx="50" cy="18" r="5.5" fill={BRAND} />
+        </g>
+      );
+    case "kagi":
+      return (
+        <g fill="none" strokeLinejoin="round">
+          <polyline points="6,30 6,22 18,22 18,28 30,28 30,12" stroke={CORAL} strokeWidth="1.5" />
+          <polyline points="30,12 42,12 42,18 54,18 54,6" stroke={GREEN} strokeWidth="3" />
+        </g>
+      );
+    case "bullet":
+      return (
+        <g>
+          <rect x="6" y="13" width="52" height="14" rx="2" fill="var(--border-strong)" opacity="0.6" />
+          <rect x="6" y="17" width="34" height="6" rx="1.5" fill={BRAND} />
+          <rect x="44" y="11" width="2.5" height="18" rx="1" fill={CORAL} />
         </g>
       );
     case "box":

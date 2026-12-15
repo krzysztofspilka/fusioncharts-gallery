@@ -1,22 +1,17 @@
 "use client";
 
-/**
- * Top-level client shell: branded header + (on chart pages) a collapsible
- * sidebar around the server-rendered page content, with a global footer,
- * command palette (⌘K) and keyboard shortcuts. The gallery landing is
- * full-width; chart detail pages (`/c/...`) get the catalog rail. Page content
- * is passed through as `children`, so route bodies stay Server Components.
- */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { TopBar } from "@/components/TopBar";
 import { Sidebar } from "@/components/Sidebar";
 import { Footer } from "@/components/Footer";
 import { CommandMenu } from "@/components/CommandMenu";
 import { Shortcuts } from "@/components/Shortcuts";
+import { markHydrated } from "@/lib/fusion";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  useEffect(markHydrated, []);
   const showNav = pathname?.startsWith("/c/") ?? false;
 
   const [collapsed, setCollapsed] = useState(false);

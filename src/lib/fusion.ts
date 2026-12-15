@@ -1,19 +1,25 @@
-/**
- * Client-only FusionCharts loader. Every import happens lazily inside
- * `loadFusion`, so this module is safe to pull into a client component without
- * touching `window` during SSR. Core + theme register once; each render pack is
- * fetched and registered on first use, so a route only ships the packs it needs.
- */
 import type { ComponentType } from "react";
 import type { Pack } from "@/lib/catalog";
+import { isBundledMap, mapScriptUrl } from "@/lib/cdn";
+
+export interface FusionChartInstance {
+  feedData: (message: string) => void;
+  setJSONData: (data: unknown) => void;
+  setChartData: (data: unknown, format?: string) => void;
+  getEntityList?: () => { id: string; label?: string; originalId?: string }[];
+  configureLink?: (config: unknown, level?: number) => void;
+  dispose?: () => void;
+  addEventListener?: (type: string, listener: () => void) => void;
+}
 
 export interface FusionRenderProps {
   type: string;
   width: string | number;
   height: string | number;
   dataFormat: string;
-  dataSource: Record<string, unknown>;
-  events?: Record<string, (...args: unknown[]) => void>;
+  dataSource: unknown;
+  onRender?: (chart: FusionChartInstance) => void;
+  events?: Record<string, (event: { sender: FusionChartInstance; data?: unknown }, args?: unknown) => void>;
 }
 
 type FusionModule = { default: unknown };
@@ -21,7 +27,7 @@ type ReactFCComponent = ComponentType<FusionRenderProps> & {
   fcRoot: (core: unknown, ...modules: unknown[]) => void;
 };
 
-const PACK_LOADERS: Partial<Record<Pack, () => Promise<FusionModule>>> = {
+const PACK_LOADERS: Record<Pack, () => Promise<FusionModule>> = {
   charts: () => import("fusioncharts/fusioncharts.charts"),
   powercharts: () => import("fusioncharts/fusioncharts.powercharts"),
   widgets: () => import("fusioncharts/fusioncharts.widgets"),
@@ -31,75 +37,93 @@ const PACK_LOADERS: Partial<Record<Pack, () => Promise<FusionModule>>> = {
   gantt: () => import("fusioncharts/fusioncharts.gantt"),
   timeseries: () => import("fusioncharts/fusioncharts.timeseries"),
   maps: () => import("fusioncharts/fusioncharts.maps"),
-  "map-world": () => import("fusioncharts/maps/fusioncharts.world"),
-  "map-usa": () => import("fusioncharts/maps/fusioncharts.usa"),
+  overlappedbar2d: () => import("fusioncharts/fusioncharts.overlappedbar2d"),
+  overlappedcolumn2d: () => import("fusioncharts/fusioncharts.overlappedcolumn2d"),
+  msstackedcolumn2dsplinedy: () => import("fusioncharts/fusioncharts.msstackedcolumn2dsplinedy"),
 };
 
-const registered = new Set<Pack>();
+const BUNDLED_MAP_LOADERS: Record<string, () => Promise<FusionModule>> = {
+  world: () => import("fusioncharts/maps/fusioncharts.world"),
+  usa: () => import("fusioncharts/maps/fusioncharts.usa"),
+};
+
+const registered = new Set<string>();
 let core: ReactFCComponent | null = null;
-let inflight: Promise<void> | null = null;
+let queue: Promise<unknown> = Promise.resolve();
+
+async function fusionCore(): Promise<unknown> {
+  return (await import("fusioncharts")).default;
+}
 
 async function ensureCore(): Promise<ReactFCComponent> {
+  if (core) return core;
   const ReactFC = (await import("react-fusioncharts")).default as unknown as ReactFCComponent;
-  if (!core) {
-    const FusionCharts = (await import("fusioncharts")).default;
-    // ExcelExport is registered eagerly: FusionCharts otherwise tries to
-    // lazy-fetch it at runtime relative to the current URL, which 404s.
-    const ExcelExport = (await import("fusioncharts/fusioncharts.excelexport")).default;
-    const FusionTheme = (await import("fusioncharts/themes/fusioncharts.theme.fusion")).default;
-    // candy = darker theme, used by the dark time-series demo.
-    const Candy = (await import("fusioncharts/themes/fusioncharts.theme.candy")).default;
-    ReactFC.fcRoot(FusionCharts, ExcelExport, FusionTheme, Candy);
-    core = ReactFC;
-  }
+  const FusionCharts = await fusionCore();
+  const ExcelExport = (await import("fusioncharts/fusioncharts.excelexport")).default;
+  const FusionTheme = (await import("fusioncharts/themes/fusioncharts.theme.fusion")).default;
+  const Candy = (await import("fusioncharts/themes/fusioncharts.theme.candy")).default;
+  ReactFC.fcRoot(FusionCharts, ExcelExport, FusionTheme, Candy);
+  core = ReactFC;
   return core;
 }
 
-/**
- * Synchronous cache check: if core and every requested pack are already
- * registered, return the ReactFC component immediately (no async round-trip).
- * Lets a chart render on its first render with no loading skeleton once the
- * FusionCharts bundle is warm — which is what makes switching charts instant.
- */
-export function peekFusion(packs: Pack[]): ComponentType<FusionRenderProps> | null {
-  if (!core) return null;
-  for (const p of packs) {
-    if (PACK_LOADERS[p] && !registered.has(p)) return null;
-  }
-  return core;
+function injectCdnMap(alias: string, FusionCharts: unknown): Promise<void> {
+  (window as unknown as { FusionCharts: unknown }).FusionCharts = FusionCharts;
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = mapScriptUrl(alias);
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(`Map definition "${alias}" failed to load`));
+    document.head.appendChild(script);
+  });
 }
 
-/** Build a FusionTime DataTable from rows + schema (time-series charts only). */
+async function register(key: string, load: (ReactFC: ReactFCComponent, FusionCharts: unknown) => Promise<void>) {
+  if (registered.has(key)) return;
+  const ReactFC = await ensureCore();
+  await load(ReactFC, await fusionCore());
+  registered.add(key);
+}
+
+function keysFor(packs: Pack[], map?: string | null): string[] {
+  return [...packs.map((p) => `pack:${p}`), ...(map ? [`map:${map}`] : [])];
+}
+
+let hydrated = false;
+
+export function markHydrated(): void {
+  hydrated = true;
+}
+
+export function peekFusion(packs: Pack[], map?: string | null): ComponentType<FusionRenderProps> | null {
+  if (!hydrated || !core) return null;
+  return keysFor(packs, map).every((k) => registered.has(k)) ? core : null;
+}
+
+export function loadFusion(packs: Pack[], map?: string | null): Promise<ReactFCComponent> {
+  const run = async () => {
+    for (const pack of packs) {
+      await register(`pack:${pack}`, async (ReactFC, FusionCharts) => {
+        ReactFC.fcRoot(FusionCharts, (await PACK_LOADERS[pack]()).default);
+      });
+    }
+    if (map) {
+      await register(`map:${map}`, async (ReactFC, FusionCharts) => {
+        if (isBundledMap(map)) ReactFC.fcRoot(FusionCharts, (await BUNDLED_MAP_LOADERS[map]()).default);
+        else await injectCdnMap(map, FusionCharts);
+      });
+    }
+    return ensureCore();
+  };
+  const next = queue.then(run, run);
+  queue = next.catch(() => undefined);
+  return next;
+}
+
 export async function makeDataTable(data: unknown[][], schema: unknown[]): Promise<unknown> {
-  const FC = (await import("fusioncharts")).default as unknown as {
+  const FC = (await fusionCore()) as {
     DataStore: new () => { createDataTable: (d: unknown[][], s: unknown[]) => unknown };
   };
   return new FC.DataStore().createDataTable(data, schema);
-}
-
-/** Register the requested packs (once each) and resolve the ReactFC component. */
-export async function loadFusion(packs: Pack[]): Promise<ReactFCComponent> {
-  // Serialise registration so concurrent charts don't double-register a pack.
-  while (inflight) await inflight;
-
-  const ReactFC = await ensureCore();
-  const missing = packs.filter((p) => !registered.has(p) && PACK_LOADERS[p]);
-  if (missing.length === 0) return ReactFC;
-
-  inflight = (async () => {
-    const FusionCharts = (await import("fusioncharts")).default;
-    for (const pack of missing) {
-      if (registered.has(pack)) continue;
-      const mod = await PACK_LOADERS[pack]!();
-      ReactFC.fcRoot(FusionCharts, mod.default);
-      registered.add(pack);
-    }
-  })();
-
-  try {
-    await inflight;
-  } finally {
-    inflight = null;
-  }
-  return ReactFC;
 }

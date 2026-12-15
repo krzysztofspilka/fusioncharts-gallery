@@ -1,12 +1,5 @@
 "use client";
 
-/**
- * Global keyboard shortcuts (GitHub/Highcharts-style) plus a `?` cheat-sheet:
- *   [ / ]  previous / next chart      t  toggle theme
- *   /      focus search               ?  show this help      ⌘K  command menu
- * Shortcuts are ignored while typing in a field. The ⌘K palette lives in
- * CommandMenu; it's listed here for discoverability.
- */
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { neighbors } from "@/lib/catalog";

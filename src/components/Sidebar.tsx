@@ -1,19 +1,18 @@
 "use client";
 
-/**
- * Catalog navigation for chart detail pages — styled like the Highcharts demo
- * rail: a detached, rounded panel (inset from the edge) with a title that
- * returns to the gallery, search, an Overview link and grouped chart links that
- * each carry a tiny glyph icon. Collapses to a slim strip via a control inside
- * the rail (not the top bar). Mobile uses an off-canvas drawer.
- */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { GROUPS, type ChartMeta } from "@/lib/catalog";
+import { GROUPS, matchesQuery, type ChartMeta } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { ChevronLeftIcon, CloseIcon, HomeIcon, PanelLeftIcon, SearchIcon } from "@/components/Icon";
+import { ChevronLeftIcon, CloseIcon, GlobeIcon, HomeIcon, PaletteIcon, PanelLeftIcon, SearchIcon } from "@/components/Icon";
 import { MiniGlyph } from "@/components/MiniGlyph";
+
+const SECTION_LINKS = [
+  { href: "/", label: "Overview", Icon: HomeIcon },
+  { href: "/maps", label: "Map Explorer", Icon: GlobeIcon },
+  { href: "/chart-builder", label: "Chart Builder", Icon: PaletteIcon },
+];
 
 export function Sidebar({
   collapsed,
@@ -35,7 +34,6 @@ export function Sidebar({
 
   return (
     <>
-      {/* desktop rail — detached, inset panel */}
       {collapsed ? (
         <div className="sticky top-16 hidden h-[calc(100vh-4rem)] w-12 shrink-0 p-2 lg:block">
           <button
@@ -56,7 +54,6 @@ export function Sidebar({
         </aside>
       )}
 
-      {/* mobile drawer */}
       <div className={cn("lg:hidden", !drawerOpen && "pointer-events-none")}>
         <div
           onClick={onCloseDrawer}
@@ -95,19 +92,10 @@ function SidebarNav({
   const [query, setQuery] = useState("");
 
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return GROUPS;
-    return GROUPS.map((g) => {
-      const groupHit = g.label.toLowerCase().includes(q);
-      const items = g.items.filter(
-        (c) =>
-          groupHit ||
-          c.title.toLowerCase().includes(q) ||
-          c.blurb.toLowerCase().includes(q) ||
-          c.type.toLowerCase().includes(q),
-      );
-      return { ...g, items };
-    }).filter((g) => g.items.length > 0);
+    if (!query.trim()) return GROUPS;
+    return GROUPS.map((g) => ({ ...g, items: g.items.filter((c) => matchesQuery(c, query)) })).filter(
+      (g) => g.items.length > 0,
+    );
   }, [query]);
 
   return (
@@ -154,14 +142,19 @@ function SidebarNav({
       </div>
 
       <nav aria-label="Chart catalog" className="flex-1 overflow-y-auto px-2 pb-6">
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className="mb-2 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface2/60 hover:text-ink"
-        >
-          <HomeIcon size={16} className="text-dim" />
-          Overview
-        </Link>
+        <div className="mb-3 space-y-0.5">
+          {SECTION_LINKS.map(({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={onNavigate}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted transition hover:bg-surface2/60 hover:text-ink"
+            >
+              <Icon size={16} className="text-dim" />
+              {label}
+            </Link>
+          ))}
+        </div>
 
         {groups.length === 0 ? (
           <p className="px-3 py-6 text-sm text-dim">No charts match “{query}”.</p>

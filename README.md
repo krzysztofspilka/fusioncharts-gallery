@@ -1,117 +1,116 @@
 # FusionCharts Demo Catalog
 
-An interactive, FusionCharts-branded chart gallery built with Next.js 16 (App
-Router), React 19 and Tailwind CSS 4. Every chart is a real, themeable
-FusionCharts render with copy-paste code, an accessible data table and a CodePen
-export. The landing page is a searchable gallery; each chart has its own
-statically generated detail page at `/c/<slug>`.
+A live, interactive catalog of FusionCharts, built with Next.js.
 
-> Unofficial demo. The logo mark and palette are Fusion-inspired originals, not
-> official brand assets. Charts show the FusionCharts trial watermark until a
-> licensed build is installed.
+| Stack | Version |
+| --- | --- |
+| Next.js (App Router) | 16 |
+| React | 19 |
+| Tailwind CSS | 4 |
+| FusionCharts | 4.2.3 |
+
+| Area | Route | What it is |
+| --- | --- | --- |
+| Demos | `/` and `/c/<slug>` | 142 chart and map demos covering every chart type in the `fusioncharts` package |
+| Advanced demos | `/advanced/<slug>` | Twelve dashboards and creative builds that combine charts, live data and interaction, listed first on the demos page |
+| Map Explorer | `/maps` | Browse all 2,154 FusionCharts maps by continent, with a short wiki per map |
+| Chart Builder | `/chart-builder` | Theme builder with styles, accessible palettes, data editing and theme export |
+
+Every page is excluded from search engines (`robots.ts` and the root metadata).
 
 ## Quick start
 
+Requirements: Node 20.19 or newer (`.nvmrc` pins 24) and pnpm 10.
+
 ```bash
 pnpm install
-pnpm dev          # http://localhost:3000
+pnpm dev
 ```
 
-Other scripts:
+Open http://127.0.0.1:3000.
 
-| Script             | What it does                                    |
-| ------------------ | ----------------------------------------------- |
-| `pnpm dev`         | Dev server with hot reload (127.0.0.1:3000)     |
-| `pnpm build`       | Production build (static-generates every chart) |
-| `pnpm start`       | Serve the production build                      |
-| `pnpm lint`        | ESLint                                          |
-| `pnpm typecheck`   | `tsc --noEmit`                                  |
-| `pnpm test:e2e`    | Playwright tests (desktop + mobile)             |
+| Script | Purpose |
+| --- | --- |
+| `pnpm dev` | Development server on 127.0.0.1:3000 |
+| `pnpm build` | Production build, statically generates every page |
+| `pnpm start` | Serves the production build on 127.0.0.1:3000 |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | TypeScript, no emit |
+| `pnpm test:e2e` | Playwright suite (see `tests/README.md`) |
 
-Before pushing, run the three gates: `pnpm lint && pnpm typecheck && pnpm test:e2e`.
+Before pushing, make sure these pass:
 
-## How it works
+- `pnpm lint`
+- `pnpm typecheck`
+- `pnpm test:e2e`
 
-The whole site is **catalog-driven**. [`src/lib/catalog.ts`](src/lib/catalog.ts)
-is the single source of truth — routes, the gallery, the sidebar, breadcrumbs,
-prev/next, SEO metadata and "related demos" all derive from it. You rarely touch
-routing or layout code; you add data.
+## Project structure
 
 ```
 src/
-  app/
-    layout.tsx          # <html>, theme-init script, AppShell
-    page.tsx            # gallery landing (/)
-    c/[slug]/page.tsx   # one chart detail page (SSG)
-    globals.css         # design tokens + base layer + brand classes
-  components/            # flat — one file per UI piece
-    AppShell · TopBar · Sidebar · Gallery · MiniGlyph
-    ChartFrame · FusionChart · DetailNav · Icon · theme
+  app/                      routes (App Router)
+    page.tsx                demo gallery
+    c/[slug]/page.tsx       one statically generated page per demo
+    advanced/               one route per advanced demo, so a broken build never takes down the others
+    maps/                   map explorer
+    chart-builder/          chart builder
+    not-found.tsx           404 page
+  components/
+    ChartFrame.tsx          the tabbed card around every demo
+    FusionChart.tsx         renders a catalog demo
+    FusionRender.tsx        renders any FusionCharts config (used by tools and builds)
+    Snippet.tsx             code block with a per-file Copy button
+    MapExplorer.tsx         map explorer with continent navigation
+    LabArt.tsx              animated previews for the advanced demo tiles
+    lab/                    the twelve advanced demos, split into UI, simulation and chart-config files
+    builder/                chart builder UI
   lib/
-    catalog.ts          # chart model + helpers (source of truth)
-    chart-build.ts      # sample data + buildChart() + dataSummary()
-    chart-export.ts     # code snippet + CodePen export
-    fusion.ts           # lazy, per-route FusionCharts pack loader
-    skins.ts            # chart theming (dark/light) + palette
-    cn.ts               # className join helper
+    catalog/                demo metadata (groups/) and page copy (content/), split so the gallery bundle stays small
+    builders/               turns a demo into a FusionCharts config and a data table
+    data.ts                 seeded sample datasets
+    chart-export.ts         code snippets and install steps for every framework
+    fusion.ts               lazy loading and registration of FusionCharts modules and maps
+    builder/                presets, accessible palettes, colour-vision simulation and theme export for the builder
+    lab.ts                  advanced demo titles and copy
+    map-entities.ts         region ids for the featured maps (generated snapshot)
+    map-catalog.json        names and parents of all 2,154 FusionMaps (generated snapshot)
+    map-wiki/               one short description and fact per map, sharded by first letter and loaded on demand
+tests/                      Playwright tests
 ```
 
-Key decisions:
+## How a demo works
 
-- **Theming** is a single `<html data-theme>` attribute. Switching it re-skins
-  charts in place via a `dataSource` prop change — no remount, no flash. State
-  is read with `useSyncExternalStore` ([`theme.tsx`](src/components/theme.tsx)).
-- **Performance**: detail pages are statically generated; FusionCharts packs
-  load lazily per route ([`fusion.ts`](src/lib/fusion.ts)); chart containers
-  reserve space with `aspect-ratio` so CLS stays at 0.
-- **Styling** is Tailwind utilities over CSS-variable tokens. No inline styles —
-  brand chrome lives in `.brand-header` / `.btn-mint` in `globals.css`.
+Each demo is an entry in `src/lib/catalog/groups/<group>.ts` with its FusionCharts type, modules and tags. Its page copy ("About this chart" and "Where it works best") lives under the same slug in `src/lib/catalog/content/<group>.ts`, which only the demo page imports.
 
-## Add a new chart
+A builder in `src/lib/builders/` turns the entry into a FusionCharts `dataSource` plus the table shown under "Data summary". Builders are looked up by FusionCharts type, or by `variant` for demos that reuse a type with different data. Sample data comes from `datasets(seed)` in `src/lib/data.ts`. Seed `0` is the canonical data used for static pages; the Shuffle button increments the seed, which jitters every dataset deterministically.
 
-Everything below is just data — no routing or layout changes needed. Note the
-split: `slug` is the **friendly URL** (`/c/column-chart`) while `type` is the
-**FusionCharts alias** (`column2d`). The builders and glyph key on `type`, so URL
-slugs can change freely.
+### Adding a demo
 
-1. **Catalog** — add a `live({ ... })` entry to the right group in
-   [`src/lib/catalog.ts`](src/lib/catalog.ts): friendly `slug`, `title`,
-   FusionCharts `type` alias, `packs`, `shape`, `blurb`, `description`, `tags`,
-   `useCases`.
-2. **Builder** — add a `case` (keyed by the `type` alias) to `buildChart` in
-   [`src/lib/chart-build.ts`](src/lib/chart-build.ts) returning
-   `{ type, dataSource }`. Reuse a sample dataset or add one to `BASE`.
-3. **Data table** — add a matching `case` to `dataSummary` (same file) for the
-   accessible summary.
-4. **Preview glyph** — map the `type` alias to a glyph `kind` in
-   [`src/components/MiniGlyph.tsx`](src/components/MiniGlyph.tsx).
-5. **New pack?** If the chart needs a FusionCharts pack not yet wired, add it to
-   `PACK_LOADERS` in `fusion.ts` and `PACK_IMPORT` / `PACK_CDN` in
-   `chart-export.ts`.
+1. Add an entry to the right file in `src/lib/catalog/groups/`, with `packs` set to the module that registers the type (see the next section), and its copy to the matching file in `src/lib/catalog/content/`.
+2. If no builder handles the type yet, add one to the matching file in `src/lib/builders/` and register it in that file's export.
+3. Give it a glyph in `src/components/MiniGlyph.tsx` if none of the existing kinds fits.
+4. Run the tests. The suite renders every catalog entry, so the new demo is covered automatically.
 
-DX niceties for users: **⌘K** command palette, **`?`** keyboard-shortcut sheet,
-**`[` / `]`** prev/next, and a **Shuffle** button that reseeds the sample data.
+## FusionCharts notes
 
-The route, gallery tile, sidebar entry, prev/next, code snippet and CodePen
-export all appear automatically. Add a smoke assertion for the new slug in
-[`tests/catalog.spec.ts`](tests/catalog.spec.ts) if it uses a new pack.
+- **Modules.** Chart types live in separate render modules, listed as `Pack` in `src/lib/catalog/types.ts`. `src/lib/fusion.ts` loads and registers only the modules a page needs. The `fusioncharts` npm modules are factories, so outside React they are registered by calling them with the core, for example `Charts(FusionCharts)`. That is what `react-fusioncharts`' `fcRoot` does internally.
+- **Excel export.** The export module is registered up front. Without it FusionCharts tries to fetch it at runtime from a path relative to the page, which fails.
+- **Sizing.** Charts render at `height="100%"` inside a `.fc-canvas` wrapper (see `globals.css`). Without the wrapper FusionCharts resolves the height against the wrong element and draws a chart far taller than its box. The same rules also clear the white backdrop FusionCharts paints before the chart's own background.
+- **Theme switching.** Charts remount when the site theme changes, because updating background colours in place can leave the old canvas colour behind.
+- **Hidden tabs.** A chart is mounted only while its Preview tab is visible. FusionCharts lays out against its container, so updating a chart inside a hidden panel leaves it with zero width.
+- **Maps.** The `world` and `usa` definitions ship in the `fusioncharts` package and are bundled. Every other map is loaded at runtime from the version-pinned FusionCharts CDN (`src/lib/cdn.ts`) and registered on the app's FusionCharts instance. Code snippets for those maps import them from the `fusionmaps` npm package instead.
+- **Real-time charts.** Values stream in through `chart.feedData()` from `src/lib/realtime.ts`; the snippets show the same loop.
+- **Types.** `react-fusioncharts` ships no type declarations; `src/react-fusioncharts.d.ts` covers it.
+- **Map cleanup.** `react-fusioncharts` skips disposing any chart whose type contains "map" (treemaps included) the first time it unmounts. `FusionRender` disposes those itself, so switching maps does not leave detached charts redrawing in the background.
+- **Strict Mode.** `react-fusioncharts` is not built for React Strict Mode's double mount in development. In `pnpm dev` some map and real-time pages can log SVG attribute warnings from the discarded first instance. Production builds mount once and stay clean, which is what the test suite checks.
+- **Real-time crosslines.** FusionCharts 4.2.3 excludes real-time chart types from the crossline feature, so the Live Ops Center and Reactor Control Room advanced demos draw their own hover line over the chart.
+- **Warm-up.** The gallery loads the FusionCharts core when the browser is idle, and a demo's own modules and map when its tile is hovered or focused, so the chart is ready by the time its page opens.
+- **Old links.** `next.config.ts` redirects the former `/off-the-charts` URLs to the demos page and `/advanced/<slug>`.
 
-To stage a chart that isn't ready, add it with `soon(...)` instead of `live(...)`
-— it shows as a disabled, honestly-labelled entry.
+## Chart Builder accessibility
 
-## Testing
+The Accessible tab offers ten palettes, each tuned for one condition. Every palette is checked in both light and dark mode for WCAG 1.4.11 non-text contrast (3:1 against the chart background) and for distinctness under that condition, simulated with the Machado 2009 matrices and measured as CIE76 ΔE of at least 12. The checks live in `src/lib/builder/a11y.ts` and run live in the Colours panel for any palette, including edited ones. The preview can simulate each condition with an SVG colour-matrix filter.
 
-Playwright runs on Chromium (desktop) and Pixel 7 (mobile). Coverage:
-rendering across all four packs, theme toggle, code tab, gallery + sidebar
-search, prev/next, data summary, a console-error sweep, and axe accessibility
-checks. Add to [`tests/catalog.spec.ts`](tests/catalog.spec.ts).
+## Deployment
 
-## Deploy
-
-```bash
-pnpm build && pnpm start    # production server on http://localhost:3000
-```
-
-The server gzip-compresses responses (`compress: true`). For a static host,
-`pnpm build` output under `.next` can be served by any Node host that runs
-`next start`.
+The Netlify site builds the `develop` branch with `pnpm build` on Netlify's Next.js runtime (`netlify.toml`), so pushing to `develop` deploys. Any host that runs Next.js 16 works. Charts show the FusionCharts trial watermark until a licensed build is configured.

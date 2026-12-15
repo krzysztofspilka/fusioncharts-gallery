@@ -1,36 +1,28 @@
 "use client";
 
-/**
- * Brand header in the FusionCharts marketing style: purple→blue gradient bar
- * (`.brand-header`), bar-mark logo + wordmark, a white center nav pill with
- * working dropdowns, and mint action buttons (`.btn-mint`). All destinations are
- * the real fusioncharts.com URLs (see catalog NAV_*). The mark is an original
- * SVG, not a copied asset.
- */
+import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import {
-  CART_URL,
-  NAV_DEVELOPERS,
-  NAV_LINKS,
-  NAV_PRODUCTS,
-  PRICING_URL,
-  TRIAL_URL,
-  VERCEL_DEPLOY_URL,
-  type NavLink,
-} from "@/lib/catalog";
+import { AI_CREATOR_URL, LOGO_URL, TRIAL_URL, type NavLink } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
-import { CartIcon, ChevronDownIcon, MenuIcon, MoonIcon, SunIcon, VercelIcon } from "@/components/Icon";
+import { ExternalIcon, MenuIcon, MoonIcon, SparkIcon, SunIcon } from "@/components/Icon";
+
+export const SITE_SECTIONS: NavLink[] = [
+  { label: "Demos", href: "/" },
+  { label: "Map Explorer", href: "/maps" },
+  { label: "Chart Builder", href: "/chart-builder" },
+];
 
 export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => void }) {
   const { mode, toggle } = useTheme();
+  const pathname = usePathname() ?? "/";
 
   return (
     <header className="brand-header sticky top-0 z-30 text-white">
-      <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
-        {/* left: mobile menu + logo */}
-        <div className="flex items-center gap-2">
+      <div className="flex h-16 items-center gap-6 px-4 sm:px-6">
+        <div className="flex shrink-0 items-center gap-2">
           {showNav && (
             <button
               type="button"
@@ -41,36 +33,40 @@ export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => vo
               <MenuIcon size={20} />
             </button>
           )}
-
           <Link href="/" className="flex items-center" aria-label="FusionCharts demo home">
-            {/* Official FusionCharts wordmark (white), served from their CDN. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://www.fusioncharts.com/wp-content/uploads/2026/04/fusion-logo-white.png"
-              alt="FusionCharts"
-              width={188}
-              height={32}
-              decoding="async"
-              className="h-8 w-auto"
-            />
+            <BrandLogo />
           </Link>
         </div>
 
-        {/* center: nav pill */}
-        <nav className="mx-auto hidden xl:block" aria-label="Primary">
-          <ul className="flex items-center gap-1 rounded-full bg-white px-2 py-1.5 text-[#1f2430] shadow-[0_4px_14px_-6px_rgba(0,0,0,0.4)]">
-            <NavDropdown label="Products" items={NAV_PRODUCTS} />
-            <NavDropdown label="Developers" items={NAV_DEVELOPERS} />
-            {NAV_LINKS.map((link) => (
-              <PillLink key={link.href} href={link.href}>
-                {link.label}
-              </PillLink>
-            ))}
-          </ul>
+        <nav className="hidden h-full items-stretch gap-1 lg:flex" aria-label="Primary">
+          {SITE_SECTIONS.map((s) => {
+            const active = isActive(pathname, s.href);
+            return (
+              <Link
+                key={s.href}
+                href={s.href}
+                aria-current={active ? "page" : undefined}
+                className={cn("relative inline-flex items-center px-3 text-sm font-medium transition", active ? "text-white" : "text-white/70 hover:text-white")}
+              >
+                {s.label}
+                {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-white" aria-hidden="true" />}
+              </Link>
+            );
+          })}
+          <a
+            href={AI_CREATOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 text-sm font-medium text-white/70 transition hover:text-white"
+          >
+            <SparkIcon size={14} />
+            Create with AI
+            <ExternalIcon size={12} className="opacity-60" />
+          </a>
         </nav>
 
-        {/* right: theme + actions */}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <MobileMenu />
           <button
             type="button"
             onClick={toggle}
@@ -79,23 +75,8 @@ export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => vo
           >
             {mode === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}
           </button>
-
-          <a
-            href={VERCEL_DEPLOY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden h-9 items-center gap-1.5 rounded-lg bg-black px-3.5 text-sm font-semibold text-white transition hover:bg-black/80 md:inline-flex"
-          >
-            <VercelIcon size={13} /> Deploy
-          </a>
-          <a href={PRICING_URL} target="_blank" rel="noopener noreferrer" className="btn-mint hidden h-9 items-center rounded-lg px-4 text-sm font-semibold sm:inline-flex">
-            Pricing
-          </a>
-          <a href={TRIAL_URL} target="_blank" rel="noopener noreferrer" className="btn-mint inline-flex h-9 items-center rounded-lg px-4 text-sm font-semibold">
-            Free Trial
-          </a>
-          <a href={CART_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy now" className="btn-mint hidden h-9 w-9 place-items-center rounded-lg sm:grid">
-            <CartIcon size={18} />
+          <a href={TRIAL_URL} target="_blank" rel="noopener noreferrer" className="btn-mint hidden h-9 items-center rounded-lg px-4 text-sm font-semibold sm:inline-flex">
+            Start free trial
           </a>
         </div>
       </div>
@@ -103,9 +84,43 @@ export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => vo
   );
 }
 
-function NavDropdown({ label, items }: { label: string; items: NavLink[] }) {
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/" || pathname.startsWith("/c/");
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function BrandLogo() {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="18" width="5.5" height="12" rx="1.6" fill="#fff" />
+          <rect x="9.5" y="11" width="5.5" height="19" rx="1.6" fill="#fff" />
+          <rect x="17" y="4" width="5.5" height="26" rx="1.6" fill="#fff" />
+          <rect x="24.5" y="22" width="5.5" height="8" rx="1.6" fill="#5fdcc0" />
+        </svg>
+        FusionCharts
+      </span>
+    );
+  }
+  return (
+    <Image
+      src={LOGO_URL}
+      alt="FusionCharts"
+      width={160}
+      height={26}
+      unoptimized
+      priority
+      onError={() => setFailed(true)}
+      className="h-[26px] w-auto brightness-0 invert"
+    />
+  );
+}
+
+function MobileMenu() {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLLIElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -121,52 +136,32 @@ function NavDropdown({ label, items }: { label: string; items: NavLink[] }) {
     };
   }, [open]);
 
+  const item = "block rounded-lg px-3 py-1.5 text-sm text-muted transition hover:bg-surface2 hover:text-ink";
+
   return (
-    <li ref={ref} className="relative">
+    <div ref={ref} className="relative lg:hidden">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label="Site menu"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium text-[#2a2f3a] transition hover:bg-[#f0eefc] hover:text-[#3a1d8a]"
+        className="grid h-9 w-9 place-items-center rounded-lg text-white/90 transition hover:bg-white/10"
       >
-        {label}
-        <ChevronDownIcon size={14} className={cn("opacity-60 transition", open && "rotate-180")} />
+        <MenuIcon size={18} />
       </button>
       {open && (
-        <div
-          role="menu"
-          className="absolute left-0 top-full z-40 mt-2 min-w-44 rounded-xl border border-line bg-surface p-1.5 text-left shadow-[var(--shadow-raised)]"
-        >
-          {items.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              role="menuitem"
-              className="block rounded-lg px-3 py-1.5 text-sm text-muted transition hover:bg-surface2 hover:text-ink"
-            >
-              {item.label}
-            </a>
+        <div role="menu" className="absolute right-0 top-full z-40 mt-2 min-w-48 rounded-xl border border-line bg-surface p-1.5 text-left shadow-[var(--shadow-raised)]">
+          {SITE_SECTIONS.map((s) => (
+            <Link key={s.href} href={s.href} role="menuitem" onClick={() => setOpen(false)} className={item}>
+              {s.label}
+            </Link>
           ))}
+          <a href={AI_CREATOR_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={item}>
+            Create with AI
+          </a>
         </div>
       )}
-    </li>
-  );
-}
-
-function PillLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <li>
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium text-[#2a2f3a] transition hover:bg-[#f0eefc] hover:text-[#3a1d8a]"
-      >
-        {children}
-      </a>
-    </li>
+    </div>
   );
 }

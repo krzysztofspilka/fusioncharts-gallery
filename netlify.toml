@@ -1,16 +1,9 @@
-# Netlify deployment config.
-# Next.js is served by Netlify's official runtime (@netlify/plugin-nextjs),
-# which is installed automatically; pinned here for reproducibility. pnpm is
-# detected from pnpm-lock.yaml. All routes are statically generated, so they are
-# served from Netlify's CDN.
-
 [build]
   command = "pnpm build"
   publish = ".next"
 
 [build.environment]
-  NODE_VERSION = "20"
-  # Use the same pnpm as packageManager in package.json.
+  NODE_VERSION = "24"
   PNPM_VERSION = "10"
 
 [[plugins]]

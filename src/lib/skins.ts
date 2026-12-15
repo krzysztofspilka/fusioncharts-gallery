@@ -1,15 +1,6 @@
-/**
- * FusionCharts attribute "skins" that map our design tokens onto the chart
- * surface. Charts render on a transparent canvas so the card behind them shows
- * through, and every font / grid / tooltip colour is driven from here. Switching
- * skin is a `dataSource` prop change — react-fusioncharts re-applies it in place
- * (no remount, no flash).
- */
-
 export type ChartMode = "dark" | "light";
 export type Skin = Record<string, string>;
 
-/** 8-step categorical palette, contrast-checked on both surfaces. */
 export const DATA_PALETTE = [
   "#6d4bff",
   "#28d9c5",
@@ -70,8 +61,6 @@ const base: Skin = {
 
 const dark: Skin = {
   ...base,
-  // Opaque, surface-matching background so a dark chart can never render light
-  // (the FusionCharts "fusion" theme is light-biased; this guarantees the look).
   bgColor: "#14161d",
   bgAlpha: "100",
   canvasBgColor: "#14161d",
@@ -132,7 +121,6 @@ const light: Skin = {
 
 const SKINS: Record<ChartMode, Skin> = { dark, light };
 
-/** A fresh copy of the skin attributes for the given colour mode. */
 export function chartSkin(mode: ChartMode): Skin {
   return { ...SKINS[mode] };
 }

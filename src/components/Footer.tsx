@@ -1,10 +1,4 @@
-/**
- * Site footer mirroring fusioncharts.com: Product / Developer / Company /
- * Support link columns plus a Connect column with social links and copyright.
- * All destinations come from the catalog (single source of truth). Social marks
- * are simple original glyphs, not copied brand assets.
- */
-import { COPYRIGHT, FOOTER_COLUMNS, SOCIAL_LINKS, TRIAL_URL, type SocialIconName } from "@/lib/catalog";
+import { COPYRIGHT, FOOTER_COLUMNS, SOCIAL_LINKS, TRIAL_URL, type SocialIconName } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -34,7 +28,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="btn-mint mt-4 inline-flex h-9 items-center rounded-lg px-4 text-sm font-semibold"
               >
-                Free Trial
+                Start free trial
               </a>
             )}
           </div>
@@ -63,14 +57,13 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-5 text-xs text-dim sm:px-6 lg:px-10">
           <p>{COPYRIGHT}</p>
-          <p>Unofficial demo built with FusionCharts, React 19 and Next.js — not an official property.</p>
+          <p>Unofficial FusionCharts demo</p>
         </div>
       </div>
     </footer>
   );
 }
 
-/** Minimal original social marks (currentColor). */
 function SocialGlyph({ name }: { name: SocialIconName }) {
   const common = { width: 17, height: 17, viewBox: "0 0 24 24", "aria-hidden": true as const };
   switch (name) {

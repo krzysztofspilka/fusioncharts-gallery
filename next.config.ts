@@ -2,11 +2,15 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // gzip-compress HTML and other responses from the Node server (also the
-  // default; set explicitly so it survives config changes).
   compress: true,
-  // Drop the `X-Powered-By: Next.js` header from every response.
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/off-the-charts", destination: "/", permanent: true },
+      { source: "/off-the-charts/:slug", destination: "/advanced/:slug", permanent: true },
+      { source: "/advanced", destination: "/", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

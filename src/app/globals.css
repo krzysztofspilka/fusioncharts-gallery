@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-/*
- * Design tokens. Semantic variables live in :root (dark = default) and are
- * overridden under [data-theme="light"]. Tailwind utilities reference them
- * inline so a single attribute flip re-themes the whole UI at runtime.
- */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -18,13 +13,14 @@
   --color-brand2: var(--brand-2);
   --color-accent: var(--accent);
   --color-accent2: var(--accent-2);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
 
 :root {
-  /* dark — default */
   --bg: #0b0c10;
   --surface: #14161d;
   --surface-2: #1b1e27;
@@ -37,8 +33,9 @@
   --brand-2: #8a6cff;
   --accent: #28d9c5;
   --accent-2: #45f1dd;
+  --ok: #34d399;
+  --bad: #ff8a8a;
 
-  /* code syntax highlighting */
   --tok-keyword: #c4a7ff;
   --tok-string: #7ee0b5;
   --tok-number: #f6b765;
@@ -63,13 +60,14 @@
   --border-strong: #cdd4e0;
   --text: #14161d;
   --text-muted: #5a6175;
-  --text-dim: #6b7286;
+  --text-dim: #646b7f;
   --brand: #6d4bff;
   --brand-2: #5a38f0;
   --accent: #0fb5a4;
   --accent-2: #0a8f82;
+  --ok: #047857;
+  --bad: #b91c1c;
 
-  /* code syntax highlighting */
   --tok-keyword: #7c3aed;
   --tok-string: #047857;
   --tok-number: #b45309;
@@ -81,11 +79,6 @@
   --shadow-raised: 0 12px 28px -16px rgba(15, 17, 26, 0.28);
 }
 
-/*
- * Base resets live in @layer base so Tailwind's utilities (in @layer utilities)
- * always win — an unlayered `a { color: inherit }` would otherwise override
- * every text-colour utility regardless of specificity.
- */
 @layer base {
   * {
     box-sizing: border-box;
@@ -160,11 +153,6 @@
   }
 }
 
-/*
- * Brand chrome. Kept as classes (not inline styles) so the marketing gradient
- * and mint action buttons live in one place. The solid background-color is a
- * fallback that also gives axe a value to contrast white text against.
- */
 @layer components {
   .brand-header {
     background-color: #2e1a78;
@@ -184,7 +172,6 @@
     background-image: linear-gradient(135deg, #6d4bff, #1e44c4);
   }
 
-  /* code syntax tokens */
   .tok-keyword {
     color: var(--tok-keyword);
   }
@@ -206,15 +193,9 @@
   }
 }
 
-/*
- * Chart canvas. The aspect-ratio container reserves layout space before the
- * chart paints (CLS stays at 0); FusionCharts fills width/height 100%.
- */
 .fc-canvas {
   position: relative;
   width: 100%;
-  /* Match the chart's own bgColor exactly so the brief gap before FusionCharts
-   * paints (especially when switching demos) shows surface, never white. */
   background-color: var(--surface);
 }
 .fc-canvas > div,
@@ -222,11 +203,6 @@
 .fc-canvas svg {
   max-width: 100%;
 }
-/* FusionCharts' Raphael paper sets an inline white background on its <svg> (and its
- * wrapper span/div), which flashes before the chart paints its own bgColor rect —
- * most visible when switching demos. Clear it on the svg and its wrappers so the dark
- * .fc-canvas shows through; no white blink. The chart's real background is a drawn
- * <rect>, so this only removes the stray backdrop, never the chart itself. */
 .fc-canvas > div,
 .fc-canvas .fusioncharts-container,
 .fc-canvas svg {
@@ -235,6 +211,258 @@
 .fc-canvas > div:first-child {
   height: 100% !important;
   width: 100% !important;
+}
+
+@layer components {
+
+  .lab-rod {
+    animation: lab-rod 3.6s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: top;
+  }
+
+  .lab-flow {
+    stroke-dasharray: 6 4;
+    animation: lab-flow 1.6s linear infinite;
+  }
+
+  .lab-wave {
+    animation: lab-wave 3s ease-in-out infinite alternate;
+  }
+
+  .lab-rise {
+    animation: lab-rise 2.8s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .lab-draw {
+    stroke-dasharray: 320;
+    animation: lab-draw 3.2s ease-in-out infinite;
+  }
+
+  .lab-breathe {
+    animation: lab-breathe 3s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: left bottom;
+  }
+
+  .lab-pulse {
+    animation: lab-pulse 1.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .lab-ops-fast {
+    animation: lab-ops-fast 3.6s linear infinite;
+    will-change: transform;
+  }
+
+  .lab-ops-slow {
+    animation: lab-ops-slow 5.2s linear infinite;
+    will-change: transform;
+  }
+
+  .lab-ops-soft {
+    animation: lab-ops-soft 2.4s ease-in-out infinite alternate;
+  }
+
+  .lab-spin {
+    animation: lab-spin 18s linear infinite;
+  }
+
+  .lab-flip {
+    animation: lab-flip 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .lab-grow {
+    animation: lab-grow 3s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  .lab-race {
+    animation: lab-race 2.6s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+}
+
+.nf-line {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: nf-draw 1.4s ease-out forwards;
+}
+
+.nf-dot {
+  opacity: 0;
+  animation: nf-in 0.3s ease-out forwards;
+}
+
+.nf-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-fall 3.2s cubic-bezier(0.55, 0, 0.75, 0.3) 1.4s infinite;
+}
+
+@keyframes nf-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nf-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nf-fall {
+  0%,
+  18% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(18px, -14px);
+  }
+  78% {
+    transform: translate(52px, 150px);
+    opacity: 1;
+  }
+  86%,
+  100% {
+    transform: translate(56px, 160px);
+    opacity: 0;
+  }
+}
+
+@keyframes lab-rise {
+  from {
+    transform: translateY(3px);
+    opacity: 0.75;
+  }
+  to {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@keyframes lab-draw {
+  from {
+    stroke-dashoffset: 320;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lab-breathe {
+  from {
+    transform: scaleY(0.92);
+  }
+  to {
+    transform: scaleY(1.04);
+  }
+}
+
+@keyframes lab-ops-fast {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-96px);
+  }
+}
+
+@keyframes lab-ops-slow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-64px);
+  }
+}
+
+@keyframes lab-ops-soft {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes lab-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.82);
+    opacity: 0.65;
+  }
+}
+
+@keyframes lab-flip {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes lab-grow {
+  from {
+    transform: scaleX(0.6);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lab-race {
+  from {
+    transform: scaleX(0.55);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes lab-rod {
+  from {
+    transform: scaleY(0.55);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes lab-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes lab-wave {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes lab-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

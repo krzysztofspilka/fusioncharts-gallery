@@ -1,10 +1,3 @@
-/**
- * Tiny, dependency-free syntax tokenizer for the Code/Install examples. It's a
- * lexical pass (not a parser) tuned for the snippet shapes we generate — JS/TS,
- * JSX, HTML and shell — producing coloured spans without a highlighting library.
- * Strings/comments are matched before everything else, so `#hex` colours and
- * `//` inside string literals stay strings.
- */
 export type TokenType =
   | "comment"
   | "string"
@@ -19,8 +12,6 @@ export interface Token {
   value: string;
 }
 
-// Ordered, sticky rules. First match at the cursor wins; identifiers and
-// whitespace are emitted as plain "text".
 const RULES: [TokenType, RegExp][] = [
   ["comment", /\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/y],
   ["string", /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/y],

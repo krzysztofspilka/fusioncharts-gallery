@@ -1,0 +1,73 @@
+import type { ChartGroup } from "@/lib/catalog/types";
+
+export const pieDonut: ChartGroup = {
+  id: "pie-donut",
+  label: "Pie & Donut",
+  items: [
+    {
+      slug: "pie-chart",
+      title: "Pie Chart",
+      type: "pie2d",
+      packs: ["charts"],
+      blurb: "Share of a whole across a few slices",
+      tags: ["share", "proportion", "part-to-whole", "percentage", "composition"],
+    },
+    {
+      slug: "donut-chart",
+      title: "Donut Chart",
+      type: "doughnut2d",
+      packs: ["charts"],
+      blurb: "A pie with a center for a headline figure",
+      tags: ["donut", "share", "proportion", "KPI", "composition"],
+    },
+    {
+      slug: "pie-3d",
+      title: "Pie 3D",
+      type: "pie3d",
+      packs: ["charts"],
+      blurb: "A pie with depth for a few slices",
+      tags: ["3D", "pie", "share", "composition"],
+    },
+    {
+      slug: "donut-3d",
+      title: "Donut 3D",
+      type: "doughnut3d",
+      packs: ["charts"],
+      blurb: "Composition as a ring with depth and a hole for a headline figure",
+      tags: ["3D", "donut", "doughnut", "share", "proportion", "composition"],
+    },
+    {
+      slug: "pie-styling",
+      title: "Styled Pie",
+      type: "pie2d",
+      packs: ["charts"],
+      variant: "styled",
+      blurb: "A polished pie with gradient slices and smart labels",
+      tags: ["pie", "styled", "gradient", "exploded slice", "smart labels", "cosmetics"],
+    },
+    {
+      slug: "multi-level-pie",
+      title: "Multi-level Pie",
+      type: "multilevelpie",
+      packs: ["powercharts"],
+      blurb: "Concentric rings showing a hierarchy",
+      tags: ["multi-level", "hierarchy", "concentric", "sunburst", "part-to-whole"],
+    },
+    {
+      slug: "funnel",
+      title: "Funnel",
+      type: "funnel",
+      packs: ["widgets"],
+      blurb: "Stage-by-stage drop-off",
+      tags: ["funnel", "conversion", "stages", "drop-off"],
+    },
+    {
+      slug: "pyramid",
+      title: "Pyramid",
+      type: "pyramid",
+      packs: ["widgets"],
+      blurb: "Tiered proportions as a pyramid",
+      tags: ["pyramid", "hierarchy", "proportion", "tiers"],
+    },
+  ],
+};
