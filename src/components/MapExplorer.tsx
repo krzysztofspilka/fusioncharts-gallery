@@ -11,7 +11,9 @@ import type { FusionChartInstance } from "@/lib/fusion";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
 import { Snippet } from "@/components/Snippet";
+import { NextNote } from "@/components/NextNote";
 import { ChevronRightIcon, GlobeIcon, SearchIcon } from "@/components/Icon";
+import { SidePanel } from "@/components/SidePanel";
 
 type Kind = "world" | "continent" | "country" | "region";
 type Row = [alias: string, name: string, kind: Kind, parent: string];
@@ -102,6 +104,7 @@ export function MapExplorer() {
   const [wiki, setWiki] = useState<{ alias: string; data: MapWiki | null } | null>(null);
   const [entities, setEntities] = useState<{ alias: string; list: { id: string; label: string }[] } | null>(null);
   const [fw, setFw] = useState<Framework>("react");
+  const [panelOpen, setPanelOpen] = useState(false);
 
   const selected = BY_ALIAS.get(alias) ?? MAPS[0];
   const path = pathOf(selected);
@@ -118,6 +121,11 @@ export function MapExplorer() {
       if (row[2] === "country" && ((VERSIONS.get(row[0])?.length ?? 0) > 0 || (REGIONS.get(row[0])?.length ?? 0) > 0)) out.add(row[0]);
       return out;
     });
+  }
+
+  function pickFromList(next: string) {
+    setAlias(next);
+    setPanelOpen(false);
   }
 
   function toggle(key: string) {
@@ -181,7 +189,7 @@ export function MapExplorer() {
     if (!nav || !item) return;
     const top = item.offsetTop;
     if (top < nav.scrollTop || top + item.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTo({ top: top - nav.clientHeight / 3, behavior: "smooth" });
-  }, [alias, open]);
+  }, [alias, open, panelOpen]);
 
   function pickRelated(next: string) {
     setAlias(next);
@@ -234,7 +242,7 @@ export function MapExplorer() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[296px_minmax(0,1fr)]">
-      <aside className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)]">
+      <SidePanel label="Maps" open={panelOpen} onClose={() => setPanelOpen(false)} className="lg:h-[calc(100vh-6rem)]">
         <div className="border-b border-line p-3">
           <div className="relative">
             <SearchIcon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim" />
@@ -248,15 +256,15 @@ export function MapExplorer() {
             />
           </div>
         </div>
-        <nav ref={navRef} aria-label="Maps" className="relative max-h-[28rem] flex-1 overflow-y-auto p-1.5 lg:max-h-none">
+        <nav ref={navRef} aria-label="Maps" className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
           {results ? (
-            <SearchResults results={results} alias={alias} query={query} onPick={setAlias} />
+            <SearchResults results={results} alias={alias} query={query} onPick={pickFromList} />
           ) : (
             <>
-              <MapLink row={WORLD[0]} active={alias === WORLD[0][0]} onPick={setAlias} icon />
+              <MapLink row={WORLD[0]} active={alias === WORLD[0][0]} onPick={pickFromList} icon />
               <Disclosure label="World maps" count={WORLD.length - 1} open={open.has("world")} onToggle={() => toggle("world")} small>
                 {WORLD.slice(1).map((m) => (
-                  <MapLink key={m[0]} row={m} active={alias === m[0]} onPick={setAlias} nested />
+                  <MapLink key={m[0]} row={m} active={alias === m[0]} onPick={pickFromList} nested />
                 ))}
               </Disclosure>
               <div className="my-1.5 border-t border-line" />
@@ -264,7 +272,7 @@ export function MapExplorer() {
                 <Disclosure key={c.name} label={c.name} count={c.countries.length} open={open.has(c.name)} onToggle={() => toggle(c.name)} current={path.continent === c.name}>
                   <GroupLabel first>Continent</GroupLabel>
                   {c.overviews.map((m) => (
-                    <MapLink key={m[0]} row={m} active={alias === m[0]} onPick={setAlias} nested />
+                    <MapLink key={m[0]} row={m} active={alias === m[0]} onPick={pickFromList} nested />
                   ))}
                   <GroupLabel>Countries</GroupLabel>
                   {c.countries.map((m) => {
@@ -274,7 +282,7 @@ export function MapExplorer() {
                     return (
                       <div key={m[0]}>
                         <div className="flex items-center">
-                          <MapLink row={m} active={alias === m[0]} onPick={setAlias} nested />
+                          <MapLink row={m} active={alias === m[0]} onPick={pickFromList} nested />
                           {kids.length > 0 && (
                             <button
                               type="button"
@@ -292,11 +300,11 @@ export function MapExplorer() {
                           <div className="mb-1 ml-3.5 border-l border-line pl-2">
                             {versions.length > 0 && <GroupLabel first>Versions</GroupLabel>}
                             {versions.map((k) => (
-                              <MapLink key={k[0]} row={k} active={alias === k[0]} onPick={setAlias} nested />
+                              <MapLink key={k[0]} row={k} active={alias === k[0]} onPick={pickFromList} nested />
                             ))}
                             {versions.length > 0 && regions.length > 0 && <GroupLabel>Inside</GroupLabel>}
                             {regions.map((k) => (
-                              <MapLink key={k[0]} row={k} active={alias === k[0]} onPick={setAlias} nested />
+                              <MapLink key={k[0]} row={k} active={alias === k[0]} onPick={pickFromList} nested />
                             ))}
                           </div>
                         )}
@@ -308,9 +316,20 @@ export function MapExplorer() {
             </>
           )}
         </nav>
-      </aside>
+      </SidePanel>
 
       <div className="min-w-0 space-y-4">
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          aria-expanded={panelOpen}
+          className="flex h-11 w-full items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 text-left text-sm font-medium text-ink transition hover:border-line-strong lg:hidden"
+        >
+          <SearchIcon size={16} className="text-dim" />
+          <span className="flex-1">Browse maps</span>
+          <span className="font-mono text-[11px] font-normal text-dim">{MAPS.length.toLocaleString("en-US")}</span>
+          <ChevronRightIcon size={14} className="text-dim" />
+        </button>
         <section className="overflow-hidden rounded-xl border border-line bg-surface">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
             <div className="min-w-0">
@@ -333,7 +352,7 @@ export function MapExplorer() {
               ))}
             </div>
           </div>
-          <div role="img" aria-label={`Map of ${selected[1]}`} className="relative h-[460px] p-3 sm:h-[540px]">
+          <div role="img" aria-label={`Map of ${selected[1]}`} className="relative h-[380px] p-3 sm:h-[540px]">
             <FusionRender
               key={`${alias}-${mode}`}
               packs={["maps"]}
@@ -369,6 +388,7 @@ export function MapExplorer() {
           {files.map((f) => (
             <Snippet key={f.name} label={f.name} code={f.code} compact />
           ))}
+          {(fw === "react" || fw === "typescript") && <NextNote />}
         </section>
 
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

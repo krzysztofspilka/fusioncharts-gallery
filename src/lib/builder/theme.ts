@@ -1,6 +1,7 @@
 import { CDN } from "@/lib/cdn";
 import { FONTS, paletteFor, type Density, type Mode, type Theme } from "@/lib/builder/presets";
 import { hexToHsl, hslToHex, isHex } from "@/lib/builder/palette";
+import { REACT_FC_GUARD, REACT_FC_IMPORT, typeDeclarations } from "@/lib/react-snippet";
 
 export type BuilderType = "column" | "bar" | "line" | "area" | "spline" | "stacked" | "stackedarea" | "combo" | "pie" | "doughnut" | "radar";
 
@@ -175,14 +176,16 @@ export interface ExportInput {
   name: string;
 }
 
-const PACK_OF: Record<BuilderType, { name: string; path: string; cdn: string }> = Object.fromEntries(
+type PackRef = { name: string; path: string; es: string; cdn: string };
+
+const PACK_OF: Record<BuilderType, PackRef> = Object.fromEntries(
   CHART_TYPES.map((t) => [
     t.id,
     t.id === "radar"
-      ? { name: "PowerCharts", path: "fusioncharts/fusioncharts.powercharts", cdn: `${CDN}/fusioncharts.powercharts.js` }
-      : { name: "Charts", path: "fusioncharts/fusioncharts.charts", cdn: `${CDN}/fusioncharts.charts.js` },
+      ? { name: "PowerCharts", path: "fusioncharts/fusioncharts.powercharts", es: "fusioncharts/powercharts", cdn: `${CDN}/fusioncharts.powercharts.js` }
+      : { name: "Charts", path: "fusioncharts/fusioncharts.charts", es: "fusioncharts/charts", cdn: `${CDN}/fusioncharts.charts.js` },
   ]),
-) as Record<BuilderType, { name: string; path: string; cdn: string }>;
+) as Record<BuilderType, PackRef>;
 
 const indent = (code: string, n: number) => code.replace(/\n/g, `\n${" ".repeat(n)}`);
 
@@ -216,8 +219,12 @@ export function exportFiles(framework: ExportFramework, input: ExportInput): Exp
   const themeModule = (ext: "js" | "ts") => ({ name: `${input.name}.theme.${ext}`, code: `${themeObject(input, id)}\n\nexport default ${id};` });
   const imports = [`import FusionCharts from "fusioncharts";`, `import ${pack.name} from "${pack.path}";`, `import ${id} from "./${input.name}.theme";`];
   const reactComponent = [
-    `import ReactFC from "react-fusioncharts";`,
-    ...imports,
+    REACT_FC_IMPORT,
+    `import FusionCharts from "fusioncharts/core";`,
+    `import ${pack.name} from "${pack.es}";`,
+    `import ${id} from "./${input.name}.theme";`,
+    "",
+    REACT_FC_GUARD,
     "",
     `ReactFC.fcRoot(FusionCharts, ${pack.name}, ${id});`,
     "",
@@ -232,7 +239,7 @@ export function exportFiles(framework: ExportFramework, input: ExportInput): Exp
     case "react":
       return [themeModule("js"), { name: "Chart.jsx", code: reactComponent }];
     case "typescript":
-      return [themeModule("ts"), { name: "react-fusioncharts.d.ts", code: `declare module "react-fusioncharts";` }, { name: "Chart.tsx", code: reactComponent }];
+      return [themeModule("ts"), typeDeclarations(false), { name: "Chart.tsx", code: reactComponent }];
     case "angular":
       return [
         themeModule("ts"),

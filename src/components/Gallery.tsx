@@ -79,7 +79,7 @@ export function Gallery() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search charts or tags"
-              aria-label="Search the demo gallery"
+              aria-label="Search the chart gallery"
               className="h-13 w-full rounded-xl border border-line bg-surface pl-11 pr-4 text-base text-ink placeholder:text-dim focus:border-line-strong"
             />
           </div>
@@ -213,7 +213,7 @@ function ExplorerTile() {
         <GlobeIcon size={44} />
       </div>
       <div className="px-4 py-3">
-        <h3 className="text-sm font-semibold text-ink">Map Explorer</h3>
+        <h3 className="text-sm font-semibold text-ink">Maps</h3>
         <p className="mt-0.5 line-clamp-2 min-h-9 text-xs leading-[1.125rem] text-muted">Browse and render any of the 2,000+ FusionCharts maps.</p>
         <div className="mt-2.5 flex flex-wrap gap-1">
           <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[11px] font-medium text-muted">all maps</span>

@@ -58,8 +58,8 @@ export function CommandMenu() {
     const allActions: Item[] = [
       { kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle },
       { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => router.push("/") },
-      { kind: "action", id: "maps", label: "Open Map Explorer", hint: "Page", run: () => router.push("/maps") },
-      { kind: "action", id: "builder", label: "Open Chart Builder", hint: "Page", run: () => router.push("/chart-builder") },
+      { kind: "action", id: "maps", label: "Open Maps", hint: "Page", run: () => router.push("/maps") },
+      { kind: "action", id: "builder", label: "Open Builder", hint: "Page", run: () => router.push("/chart-builder") },
     ];
     const ql = q.toLowerCase();
     const actions = ql ? allActions.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(ql)) : allActions;

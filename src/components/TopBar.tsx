@@ -10,9 +10,9 @@ import { useTheme } from "@/components/theme";
 import { ExternalIcon, MenuIcon, MoonIcon, SparkIcon, SunIcon } from "@/components/Icon";
 
 export const SITE_SECTIONS: NavLink[] = [
-  { label: "Demos", href: "/" },
-  { label: "Map Explorer", href: "/maps" },
-  { label: "Chart Builder", href: "/chart-builder" },
+  { label: "Charts", href: "/" },
+  { label: "Maps", href: "/maps" },
+  { label: "Builder", href: "/chart-builder" },
 ];
 
 export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => void }) {
@@ -33,7 +33,7 @@ export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => vo
               <MenuIcon size={20} />
             </button>
           )}
-          <Link href="/" className="flex items-center" aria-label="FusionCharts demo home">
+          <Link href="/" className="flex items-center" aria-label="FusionCharts home">
             <BrandLogo />
           </Link>
         </div>

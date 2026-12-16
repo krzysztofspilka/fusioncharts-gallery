@@ -125,7 +125,7 @@ export function ChartFrame({ slug }: { slug: string }) {
           >
             <ShuffleIcon size={14} /> Shuffle
           </button>
-          <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this demo"}>
+          <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this chart"}>
             {linked ? <CheckIcon size={16} className="text-accent" /> : <LinkIcon size={16} />}
           </IconButton>
           <IconButton onClick={() => setFull((f) => !f)} label={full ? "Exit fullscreen" : "Fullscreen"}>

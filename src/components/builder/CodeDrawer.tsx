@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { exportFiles, type ExportFramework, type ExportInput } from "@/lib/builder/theme";
 import { cn } from "@/lib/cn";
 import { CodeBlock } from "@/components/CodeBlock";
+import { NextNote } from "@/components/NextNote";
 import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon } from "@/components/Icon";
 
 const FRAMEWORKS: { id: ExportFramework; label: string }[] = [
@@ -103,6 +104,7 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
               </pre>
             </figure>
           ))}
+          {(fw === "react" || fw === "typescript") && <NextNote />}
         </div>
       </div>
     </div>

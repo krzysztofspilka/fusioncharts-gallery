@@ -80,14 +80,14 @@ test.describe("catalog data", () => {
         expect(files.length, `${c.slug} ${fw}`).toBeGreaterThan(0);
         const all = files.map((f) => f.code).join("\n");
         expect(all, `${c.slug} ${fw}`).toContain(c.type);
-        expect(all, `${c.slug} ${fw}`).not.toMatch(/^\s*\/\/|\/\*|<!--/m);
+        expect(all, `${c.slug} ${fw}`).not.toMatch(/^\s*(\/\/|\/\*)|\s\/\/ |<!--/m);
         if (fw === "javascript") expect(all).toMatch(/\w+\(FusionCharts\);/);
         if (fw === "html") expect(all).toContain("chart.render();");
         if (fw === "angular") expect(all).toContain("FusionChartsModule.fcRoot(");
         if (fw === "react" || fw === "typescript") expect(all).toContain("ReactFC.fcRoot(");
       }
       for (const pm of ["npm", "pnpm", "yarn", "cdn"] as const) {
-        expect(installSteps(c.slug, pm).length, `${c.slug} ${pm}`).toBe(3);
+        expect(installSteps(c.slug, pm).length, `${c.slug} ${pm}`).toBe(pm === "cdn" ? 3 : 4);
       }
     }
   });
@@ -103,7 +103,7 @@ test.describe("catalog data", () => {
   test("maps outside the core package install fusionmaps", () => {
     const steps = installSteps("france-map", "npm");
     expect(steps[0].code).toContain("fusionmaps");
-    expect(codeFiles("france-map", "light", "react")[0].code).toContain('from "fusionmaps/maps/fusioncharts.france"');
+    expect(codeFiles("france-map", "light", "react")[0].code).toContain('from "fusionmaps/maps/es/fusioncharts.france"');
     expect(installSteps("world-choropleth", "npm")[0].code).not.toContain("fusionmaps");
   });
 });

@@ -10,8 +10,8 @@ import { MiniGlyph } from "@/components/MiniGlyph";
 
 const SECTION_LINKS = [
   { href: "/", label: "Overview", Icon: HomeIcon },
-  { href: "/maps", label: "Map Explorer", Icon: GlobeIcon },
-  { href: "/chart-builder", label: "Chart Builder", Icon: PaletteIcon },
+  { href: "/maps", label: "Maps", Icon: GlobeIcon },
+  { href: "/chart-builder", label: "Builder", Icon: PaletteIcon },
 ];
 
 export function Sidebar({
@@ -102,7 +102,7 @@ function SidebarNav({
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
         <Link href="/" onClick={onNavigate} className="text-sm font-semibold text-ink transition hover:text-brand">
-          FusionCharts Demos
+          Charts
         </Link>
         {onCollapse && (
           <button
@@ -134,7 +134,7 @@ function SidebarNav({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search demo or tag"
+            placeholder="Search chart or tag"
             aria-label="Search charts"
             className="h-9 w-full rounded-lg border border-line bg-surface2 pl-9 pr-3 text-sm text-ink placeholder:text-dim focus:border-line-strong"
           />

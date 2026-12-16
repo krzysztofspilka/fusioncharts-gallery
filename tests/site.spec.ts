@@ -10,7 +10,7 @@ test("robots.txt disallows all crawlers", async ({ request }) => {
 test("overview shows the intro and the gallery", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Explore demos", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Charts", exact: true, level: 1 })).toBeVisible();
   await expect(page.locator('a[href="/off-the-charts"]')).toHaveCount(0);
   await expect(page.locator('main a[href="/c/column-chart"]')).toBeVisible();
   await expect(page.getByText(/newly added demos/i)).toHaveCount(0);
@@ -45,7 +45,7 @@ test("category chips filter the gallery without jumping the page", async ({ page
 
 test("gallery search matches titles and tags, not group labels", async ({ page }) => {
   await page.goto("/");
-  const search = page.getByLabel("Search the demo gallery");
+  const search = page.getByLabel("Search the chart gallery");
   await search.fill("hierarchy");
   await expect(page.locator('main a[href="/c/tree-map"]')).toBeVisible();
   await expect(page.locator('main a[href="/c/column-chart"]')).toHaveCount(0);
@@ -61,7 +61,7 @@ test("header has the new sections, a start-trial button and no Vercel deploy", a
   await expect(page.locator('a[href*="vercel.com"]')).toHaveCount(0);
   if ((viewport?.width ?? 0) >= 1024) {
     await expect(header.getByRole("link", { name: /Create with AI/ })).toHaveAttribute("target", "_blank");
-    for (const name of ["Demos", "Map Explorer", "Chart Builder"]) {
+    for (const name of ["Charts", "Maps", "Builder"]) {
       await expect(header.getByRole("link", { name, exact: true })).toBeVisible();
     }
   }
@@ -69,19 +69,19 @@ test("header has the new sections, a start-trial button and no Vercel deploy", a
 
 test("logo loads and returns to the gallery", async ({ page }) => {
   await page.goto("/c/column-chart");
-  const logo = page.getByRole("link", { name: "FusionCharts demo home" });
+  const logo = page.getByRole("link", { name: "FusionCharts home" });
   await expect(logo).toBeVisible();
   await logo.click();
-  await expect(page.getByRole("heading", { name: "Explore demos", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Charts", exact: true, level: 1 })).toBeVisible();
 });
 
-test("chart page shows about, where it works best and related demos", async ({ page }) => {
+test("chart page shows about, where it works best and related charts", async ({ page }) => {
   await page.goto("/c/bubble-chart");
   await expect(page.getByRole("heading", { name: "About this chart" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Where it works best" })).toBeVisible();
   const points = page.locator('section[aria-labelledby="best-for"] li');
   expect(await points.count()).toBeGreaterThanOrEqual(4);
-  await expect(page.getByRole("heading", { name: "Related demos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Related charts" })).toBeVisible();
 });
 
 test("code tab offers every framework, including JavaScript", async ({ page }) => {
@@ -89,12 +89,14 @@ test("code tab offers every framework, including JavaScript", async ({ page }) =
   await page.getByRole("tab", { name: "Code" }).click();
   const code = page.locator("figure pre:visible").first();
   await expect(code).toContainText("ReactFC.fcRoot(");
+  await expect(code).toContainText('import FusionCharts from "fusioncharts/core";');
+  await expect(code).toContainText("const ReactFC = ReactFusionCharts.default || ReactFusionCharts;");
   await expect(page.locator("pre:visible .tok-keyword").first()).toBeVisible();
   await page.getByRole("tab", { name: "JavaScript" }).click();
   await expect(page.getByText("main.js", { exact: true })).toBeVisible();
   await expect(page.locator("figure pre:visible").last()).toContainText("Charts(FusionCharts);");
   await page.getByRole("tab", { name: "TypeScript" }).click();
-  await expect(page.getByText("react-fusioncharts.d.ts", { exact: true })).toBeVisible();
+  await expect(page.getByText("fusioncharts.d.ts", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Angular" }).click();
   await expect(page.locator("figure pre:visible").first()).toContainText("FusionChartsModule.fcRoot(");
   await page.getByRole("tab", { name: "HTML" }).click();
@@ -105,10 +107,14 @@ test("install tab shows numbered steps for each package manager", async ({ page 
   await page.goto("/c/column-chart");
   await page.getByRole("tab", { name: "Install" }).click();
   await expect(page.getByText("npm install fusioncharts react-fusioncharts")).toBeVisible();
+  const nextStep = page.getByText("In Next.js, load the chart in the browser only");
+  await expect(nextStep).toBeVisible();
+  await expect(page.locator("figure pre:visible", { hasText: 'import("./Chart"), { ssr: false }' })).toBeVisible();
   await page.getByRole("tab", { name: "pnpm" }).click();
   await expect(page.getByText("pnpm add fusioncharts react-fusioncharts")).toBeVisible();
   await page.getByRole("tab", { name: "CDN" }).click();
   await expect(page.locator("figure pre:visible").first()).toContainText("cdn.fusioncharts.com/fusioncharts/4.2.3");
+  await expect(nextStep).toHaveCount(0);
 });
 
 test("chart re-renders fully after shuffling on a hidden tab", async ({ page }) => {
@@ -129,7 +135,7 @@ test("previous and next navigate between demos", async ({ page }) => {
 test("sidebar search filters the catalog", async ({ page, viewport }) => {
   await page.goto("/c/column-chart");
   if ((viewport?.width ?? 0) < 1024) await page.getByRole("button", { name: "Open chart menu" }).click();
-  const search = page.locator('input[placeholder="Search demo or tag"]:visible');
+  const search = page.locator('input[placeholder="Search chart or tag"]:visible');
   await search.fill("pie");
   await expect(page.locator('a[href="/c/pie-chart"]:visible')).toBeVisible();
   await expect(page.locator('a[href="/c/sankey-diagram"]:visible')).toHaveCount(0);
@@ -137,7 +143,7 @@ test("sidebar search filters the catalog", async ({ page, viewport }) => {
 
 test("command menu jumps to a chart", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByLabel("Search the demo gallery")).toBeVisible();
+  await expect(page.getByLabel("Search the chart gallery")).toBeVisible();
   await page.keyboard.press("Control+k");
   await page.getByLabel("Command menu search").fill("donut chart");
   await page.keyboard.press("Enter");
@@ -167,8 +173,8 @@ test("theme toggle switches the site and the chart without errors", async ({ pag
 test("unknown pages show the 404 page", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: "This page is off the chart" })).toBeVisible();
-  await page.getByRole("link", { name: /back to the demos/i }).click();
-  await expect(page.getByRole("heading", { name: "Explore demos", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: /back to charts/i }).click();
+  await expect(page.getByRole("heading", { name: "Charts", exact: true, level: 1 })).toBeVisible();
 });
 
 test("footer renders real links and copyright", async ({ page }) => {

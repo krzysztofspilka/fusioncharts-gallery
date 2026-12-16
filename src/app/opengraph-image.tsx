@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "FusionCharts demos";
+export const alt = "FusionCharts charts";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -30,7 +30,7 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
           <div style={{ display: "flex", fontSize: 34, fontWeight: 700, letterSpacing: -0.5 }}>FusionCharts</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 76, fontWeight: 700, letterSpacing: -2 }}>Explore demos</div>
+            <div style={{ display: "flex", fontSize: 76, fontWeight: 700, letterSpacing: -2 }}>Charts</div>
             <div style={{ display: "flex", marginTop: 16, fontSize: 28, color: "#b8bfd0" }}>High-performance, beautiful charts for your app</div>
           </div>
         </div>

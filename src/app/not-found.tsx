@@ -39,7 +39,7 @@ export default function NotFound() {
           href="/"
           className="mt-8 inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand2"
         >
-          Back to the demos <ArrowRightIcon size={16} />
+          Back to charts <ArrowRightIcon size={16} />
         </Link>
       </div>
     </div>

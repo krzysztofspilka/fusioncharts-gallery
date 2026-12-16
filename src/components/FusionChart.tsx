@@ -55,7 +55,7 @@ export function FusionChart({ slug, seed = 0 }: { slug: string; seed?: number })
     [feed],
   );
 
-  if (!meta || !config) return <Diagnostic>This demo isn’t available.</Diagnostic>;
+  if (!meta || !config) return <Diagnostic>This chart isn’t available.</Diagnostic>;
   if (failed) return <Diagnostic>The chart modules failed to load. Check your connection and refresh.</Diagnostic>;
 
   const dataSource = config.timeseries

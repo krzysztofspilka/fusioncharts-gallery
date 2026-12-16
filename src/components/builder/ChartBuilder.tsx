@@ -1,7 +1,7 @@
 "use client";
 
 import { copyText } from "@/lib/clipboard";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ACCESSIBLE_PRESETS, DEFAULT_PRESET, FONTS, paletteFor, PRESETS, presetById, type Density, type LegendPosition, type Mode, type Preset, type Theme } from "@/lib/builder/presets";
 import { assess, colorMatrixValues, MIN_CONTRAST, VISIONS, type Vision } from "@/lib/builder/a11y";
 import { generatePalette, HARMONIES, isHex, type Harmony } from "@/lib/builder/palette";
@@ -10,7 +10,8 @@ import { cn } from "@/lib/cn";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
 import { MiniGlyph } from "@/components/MiniGlyph";
-import { CheckIcon, CodeIcon, LinkIcon, ResetIcon } from "@/components/Icon";
+import { CheckIcon, CodeIcon, LinkIcon, ResetIcon, SlidersIcon } from "@/components/Icon";
+import { SidePanel } from "@/components/SidePanel";
 import { ColorField, Label, Section, Segmented, Slider, Switch } from "@/components/builder/controls";
 import { CodeDrawer } from "@/components/builder/CodeDrawer";
 import { DataGrid } from "@/components/builder/DataGrid";
@@ -96,6 +97,13 @@ export default function ChartBuilder() {
   const [vision, setVision] = useState<Vision>("normal");
   const [shareLink, setShareLink] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  function openPanel() {
+    setPanelOpen(true);
+    previewRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
 
   const { theme, mode, type, data, title } = state;
   const surface = theme.surfaces[mode];
@@ -137,155 +145,157 @@ export default function ChartBuilder() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-      <aside className="overflow-hidden rounded-xl border border-line bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
-        <div className="border-b border-line p-4">
-          <div className="flex items-center justify-between gap-2">
-            <Label>Choose a style</Label>
-          </div>
-          <div className="mt-2.5">
-            <Segmented<"styles" | "accessible">
-              label="Style collection"
-              value={styleTab}
-              options={[
-                { id: "styles", label: "Styles" },
-                { id: "accessible", label: "Accessible" },
-              ]}
-              onChange={setStyleTab}
-            />
-          </div>
-          {styleTab === "styles" ? (
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              {PRESETS.map((p) => (
-                <PresetButton key={p.id} preset={p} mode={mode} active={state.presetId === p.id} onPick={() => pickPreset(p)} />
-              ))}
+      <SidePanel label="Customize" side="bottom" open={panelOpen} onClose={() => setPanelOpen(false)} className="lg:max-h-[calc(100vh-6rem)]">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="border-b border-line p-4">
+            <div className="flex items-center justify-between gap-2">
+              <Label>Choose a style</Label>
             </div>
-          ) : (
-            <div className="mt-2.5 space-y-2">
-              <p className="text-xs leading-5 text-muted">Each palette passes WCAG 1.4.11 contrast and stays distinguishable for its condition</p>
-              {ACCESSIBLE_PRESETS.map((p) => (
-                <PresetButton key={p.id} preset={p} mode={mode} active={state.presetId === p.id} onPick={() => pickPreset(p)} wide />
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="border-b border-line p-4">
-          <Label>Or generate from a colour</Label>
-          <div className="mt-2.5 flex items-center gap-2">
-            <input type="color" aria-label="Brand colour" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
-            <input
-              aria-label="Brand colour hex"
-              value={brand}
-              onChange={(e) => setBrand(e.target.value)}
-              className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface2 px-2.5 font-mono text-sm uppercase text-ink"
-            />
-          </div>
-          <select
-            aria-label="Palette strategy"
-            value={harmony}
-            onChange={(e) => setHarmony(e.target.value as Harmony)}
-            className="mt-2 h-9 w-full rounded-lg border border-line bg-surface2 px-2 text-sm text-ink"
-          >
-            {HARMONIES.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.label}
-              </option>
-            ))}
-          </select>
-          <div className="mt-2 flex h-5 overflow-hidden rounded">
-            {generatePalette(brand, harmony).map((c, i) => (
-              <span key={`${c}-${i}`} className="flex-1" style={{ background: c }} />
-            ))}
-          </div>
-          <button
-            type="button"
-            disabled={!isHex(brand)}
-            onClick={() => setTheme({ palette: generatePalette(brand, harmony), darkPalette: undefined })}
-            className="mt-2.5 w-full rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand2 disabled:opacity-40"
-          >
-            Apply palette
-          </button>
-        </div>
-
-        <Section title="Colours" defaultOpen>
-          <div className="grid grid-cols-8 gap-1.5">
-            {palette.map((c, i) => (
-              <input
-                key={i}
-                type="color"
-                aria-label={`Series colour ${i + 1}`}
-                value={c}
-                onChange={(e) => setPalette(palette.map((p, j) => (j === i ? e.target.value : p)))}
-                className="h-8 w-full cursor-pointer rounded border border-line bg-transparent p-0"
+            <div className="mt-2.5">
+              <Segmented<"styles" | "accessible">
+                label="Style collection"
+                value={styleTab}
+                options={[
+                  { id: "styles", label: "Styles" },
+                  { id: "accessible", label: "Accessible" },
+                ]}
+                onChange={setStyleTab}
               />
-            ))}
+            </div>
+            {styleTab === "styles" ? (
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                {PRESETS.map((p) => (
+                  <PresetButton key={p.id} preset={p} mode={mode} active={state.presetId === p.id} onPick={() => pickPreset(p)} />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-2.5 space-y-2">
+                <p className="text-xs leading-5 text-muted">Each palette passes WCAG 1.4.11 contrast and stays distinguishable for its condition</p>
+                {ACCESSIBLE_PRESETS.map((p) => (
+                  <PresetButton key={p.id} preset={p} mode={mode} active={state.presetId === p.id} onPick={() => pickPreset(p)} wide />
+                ))}
+              </div>
+            )}
           </div>
-          <A11yCheck palette={palette} background={surface.background} />
-          <ColorField label="Background" value={surface.background} onChange={(v) => setSurface({ background: v })} />
-          <ColorField label="Text" value={surface.text} onChange={(v) => setSurface({ text: v })} />
-          <ColorField label="Labels" value={surface.muted} onChange={(v) => setSurface({ muted: v })} />
-          <ColorField label="Grid" value={surface.grid} onChange={(v) => setSurface({ grid: v })} />
-        </Section>
 
-        <Section title="Typography">
-          <Segmented label="Font" value={theme.font} options={FONTS.map((f) => ({ id: f.id, label: f.label }))} onChange={(font) => setTheme({ font })} />
-          <Slider label="Base size" value={theme.fontSize} min={10} max={16} suffix="px" onChange={(fontSize) => setTheme({ fontSize })} />
-        </Section>
+          <div className="border-b border-line p-4">
+            <Label>Or generate from a colour</Label>
+            <div className="mt-2.5 flex items-center gap-2">
+              <input type="color" aria-label="Brand colour" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
+              <input
+                aria-label="Brand colour hex"
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface2 px-2.5 font-mono text-sm uppercase text-ink"
+              />
+            </div>
+            <select
+              aria-label="Palette strategy"
+              value={harmony}
+              onChange={(e) => setHarmony(e.target.value as Harmony)}
+              className="mt-2 h-9 w-full rounded-lg border border-line bg-surface2 px-2 text-sm text-ink"
+            >
+              {HARMONIES.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.label}
+                </option>
+              ))}
+            </select>
+            <div className="mt-2 flex h-5 overflow-hidden rounded">
+              {generatePalette(brand, harmony).map((c, i) => (
+                <span key={`${c}-${i}`} className="flex-1" style={{ background: c }} />
+              ))}
+            </div>
+            <button
+              type="button"
+              disabled={!isHex(brand)}
+              onClick={() => setTheme({ palette: generatePalette(brand, harmony), darkPalette: undefined })}
+              className="mt-2.5 w-full rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand2 disabled:opacity-40"
+            >
+              Apply palette
+            </button>
+          </div>
 
-        <Section title="Plot">
-          <Slider label="Fill opacity" value={theme.fillAlpha} min={30} max={100} suffix="%" onChange={(fillAlpha) => setTheme({ fillAlpha })} />
-          <Switch label="Gradient fill" checked={theme.gradient} onChange={(gradient) => setTheme({ gradient })} />
-          <Switch label="Plot borders" checked={theme.border} onChange={(border) => setTheme({ border })} />
-          <Slider label="Line width" value={theme.lineWidth} min={1} max={5} step={0.5} suffix="px" onChange={(lineWidth) => setTheme({ lineWidth })} />
-          <Switch label="Point markers" checked={theme.anchors} onChange={(anchors) => setTheme({ anchors })} />
-          <Slider label="Marker size" value={theme.anchorRadius} min={2} max={8} suffix="px" onChange={(anchorRadius) => setTheme({ anchorRadius })} />
-        </Section>
+          <Section title="Colours" defaultOpen>
+            <div className="grid grid-cols-8 gap-1.5">
+              {palette.map((c, i) => (
+                <input
+                  key={i}
+                  type="color"
+                  aria-label={`Series colour ${i + 1}`}
+                  value={c}
+                  onChange={(e) => setPalette(palette.map((p, j) => (j === i ? e.target.value : p)))}
+                  className="h-8 w-full cursor-pointer rounded border border-line bg-transparent p-0"
+                />
+              ))}
+            </div>
+            <A11yCheck palette={palette} background={surface.background} />
+            <ColorField label="Background" value={surface.background} onChange={(v) => setSurface({ background: v })} />
+            <ColorField label="Text" value={surface.text} onChange={(v) => setSurface({ text: v })} />
+            <ColorField label="Labels" value={surface.muted} onChange={(v) => setSurface({ muted: v })} />
+            <ColorField label="Grid" value={surface.grid} onChange={(v) => setSurface({ grid: v })} />
+          </Section>
 
-        <Section title="Grid">
-          <Switch label="Horizontal lines" checked={theme.gridH} onChange={(gridH) => setTheme({ gridH })} />
-          <Switch label="Vertical lines" checked={theme.gridV} onChange={(gridV) => setTheme({ gridV })} />
-          <Switch label="Dashed" checked={theme.gridDashed} onChange={(gridDashed) => setTheme({ gridDashed })} />
-          <Slider label="Grid opacity" value={theme.gridAlpha} min={4} max={40} suffix="%" onChange={(gridAlpha) => setTheme({ gridAlpha })} />
-        </Section>
+          <Section title="Typography">
+            <Segmented label="Font" value={theme.font} options={FONTS.map((f) => ({ id: f.id, label: f.label }))} onChange={(font) => setTheme({ font })} />
+            <Slider label="Base size" value={theme.fontSize} min={10} max={16} suffix="px" onChange={(fontSize) => setTheme({ fontSize })} />
+          </Section>
 
-        <Section title="Labels and legend">
-          <Switch label="Value labels" checked={theme.values} onChange={(values) => setTheme({ values })} />
-          <Segmented<LegendPosition>
-            label="Legend"
-            value={theme.legend}
-            options={[
-              { id: "bottom", label: "Bottom" },
-              { id: "right", label: "Right" },
-              { id: "top", label: "Top" },
-              { id: "none", label: "Off" },
-            ]}
-            onChange={(legend) => setTheme({ legend })}
-          />
-        </Section>
+          <Section title="Plot">
+            <Slider label="Fill opacity" value={theme.fillAlpha} min={30} max={100} suffix="%" onChange={(fillAlpha) => setTheme({ fillAlpha })} />
+            <Switch label="Gradient fill" checked={theme.gradient} onChange={(gradient) => setTheme({ gradient })} />
+            <Switch label="Plot borders" checked={theme.border} onChange={(border) => setTheme({ border })} />
+            <Slider label="Line width" value={theme.lineWidth} min={1} max={5} step={0.5} suffix="px" onChange={(lineWidth) => setTheme({ lineWidth })} />
+            <Switch label="Point markers" checked={theme.anchors} onChange={(anchors) => setTheme({ anchors })} />
+            <Slider label="Marker size" value={theme.anchorRadius} min={2} max={8} suffix="px" onChange={(anchorRadius) => setTheme({ anchorRadius })} />
+          </Section>
 
-        <Section title="Layout and motion">
-          <Segmented<Density>
-            label="Density"
-            value={theme.density}
-            options={[
-              { id: "compact", label: "Compact" },
-              { id: "default", label: "Default" },
-              { id: "comfortable", label: "Roomy" },
-            ]}
-            onChange={(density) => setTheme({ density })}
-          />
-          <Switch label="Animation" checked={theme.animation} onChange={(animation) => setTheme({ animation })} />
-        </Section>
-        <div className="p-4">
-          <button
-            type="button"
-            onClick={resetSettings}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-medium text-muted transition hover:border-line-strong hover:text-ink"
-          >
-            <ResetIcon size={14} /> Reset to {presetById(state.presetId).name}
-          </button>
+          <Section title="Grid">
+            <Switch label="Horizontal lines" checked={theme.gridH} onChange={(gridH) => setTheme({ gridH })} />
+            <Switch label="Vertical lines" checked={theme.gridV} onChange={(gridV) => setTheme({ gridV })} />
+            <Switch label="Dashed" checked={theme.gridDashed} onChange={(gridDashed) => setTheme({ gridDashed })} />
+            <Slider label="Grid opacity" value={theme.gridAlpha} min={4} max={40} suffix="%" onChange={(gridAlpha) => setTheme({ gridAlpha })} />
+          </Section>
+
+          <Section title="Labels and legend">
+            <Switch label="Value labels" checked={theme.values} onChange={(values) => setTheme({ values })} />
+            <Segmented<LegendPosition>
+              label="Legend"
+              value={theme.legend}
+              options={[
+                { id: "bottom", label: "Bottom" },
+                { id: "right", label: "Right" },
+                { id: "top", label: "Top" },
+                { id: "none", label: "Off" },
+              ]}
+              onChange={(legend) => setTheme({ legend })}
+            />
+          </Section>
+
+          <Section title="Layout and motion">
+            <Segmented<Density>
+              label="Density"
+              value={theme.density}
+              options={[
+                { id: "compact", label: "Compact" },
+                { id: "default", label: "Default" },
+                { id: "comfortable", label: "Roomy" },
+              ]}
+              onChange={(density) => setTheme({ density })}
+            />
+            <Switch label="Animation" checked={theme.animation} onChange={(animation) => setTheme({ animation })} />
+          </Section>
+          <div className="p-4">
+            <button
+              type="button"
+              onClick={resetSettings}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-medium text-muted transition hover:border-line-strong hover:text-ink"
+            >
+              <ResetIcon size={14} /> Reset to {presetById(state.presetId).name}
+            </button>
+          </div>
         </div>
-      </aside>
+      </SidePanel>
 
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-2">
@@ -351,6 +361,14 @@ export default function ChartBuilder() {
           </button>
           <button
             type="button"
+            onClick={openPanel}
+            aria-expanded={panelOpen}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-ink transition hover:border-line-strong lg:hidden"
+          >
+            <SlidersIcon size={14} /> Customize
+          </button>
+          <button
+            type="button"
             onClick={() => setCodeOpen(true)}
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-xs font-semibold text-white transition hover:bg-brand2"
           >
@@ -378,8 +396,8 @@ export default function ChartBuilder() {
         </div>
 
         <CvdFilters />
-        <div className="overflow-hidden rounded-xl border border-line" style={{ background: surface.background, filter: previewFilter }}>
-          <div role="img" aria-label={`${title}, ${type} chart preview`} className="h-[440px] p-2">
+        <div ref={previewRef} className="scroll-mt-[72px] overflow-hidden rounded-xl border border-line" style={{ background: surface.background, filter: previewFilter }}>
+          <div role="img" aria-label={`${title}, ${type} chart preview`} className="h-[340px] p-2 sm:h-[440px]">
             <FusionRender key={`main-${chartKey}-${type}`} packs={PACKS} type={aliasFor(type)} width="100%" height="100%" dataFormat="json" dataSource={main} />
           </div>
         </div>

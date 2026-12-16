@@ -3,6 +3,7 @@ import { buildChart, type ChartConfig } from "@/lib/builders";
 import { CDN, isBundledMap, mapScriptUrl } from "@/lib/cdn";
 import type { FeedSpec } from "@/lib/realtime";
 import type { ChartMode } from "@/lib/skins";
+import { NEXT_LOADER, REACT_FC_GUARD, REACT_FC_IMPORT, typeDeclarations } from "@/lib/react-snippet";
 
 export type Framework = "react" | "typescript" | "angular" | "javascript" | "html";
 export type PkgManager = "npm" | "pnpm" | "yarn" | "cdn";
@@ -57,8 +58,14 @@ export interface SnippetSource {
   config: ChartConfig;
 }
 
+interface Module {
+  name: string;
+  path: string;
+  es: string;
+}
+
 interface Model extends SnippetSource {
-  modules: { name: string; path: string }[];
+  modules: Module[];
   scripts: string[];
   needsFusionMaps: boolean;
   height: string;
@@ -80,16 +87,23 @@ const HEIGHTS: Record<string, string> = {
 
 function model(src: SnippetSource): Model {
   const theme = String((src.config.dataSource.chart as Record<string, unknown> | undefined)?.theme ?? "fusion");
-  const themeModule = THEME_MODULE[theme] ?? THEME_MODULE.fusion;
-  const mapModule = src.map
+  const themeKey = THEME_MODULE[theme] ? theme : "fusion";
+  const themeModule = THEME_MODULE[themeKey];
+  const mapRoot = src.map && (isBundledMap(src.map) ? "fusioncharts/maps" : "fusionmaps/maps");
+  const mapModule: Module | null = src.map
     ? {
         name: mapModuleName(src.map),
-        path: isBundledMap(src.map) ? `fusioncharts/maps/fusioncharts.${src.map}` : `fusionmaps/maps/fusioncharts.${src.map}`,
+        path: `${mapRoot}/fusioncharts.${src.map}`,
+        es: `${mapRoot}/es/fusioncharts.${src.map}`,
       }
     : null;
   return {
     ...src,
-    modules: [...src.packs.map((p) => PACK_MODULE[p]), ...(mapModule ? [mapModule] : []), themeModule],
+    modules: [
+      ...src.packs.map((p) => ({ ...PACK_MODULE[p], es: `fusioncharts/${p}` })),
+      ...(mapModule ? [mapModule] : []),
+      { ...themeModule, es: `fusioncharts/themes/es/fusioncharts.theme.${themeKey}` },
+    ],
     scripts: [
       `${CDN}/fusioncharts.js`,
       ...src.packs.map((p) => `${CDN}/fusioncharts.${p}.js`),
@@ -124,7 +138,7 @@ function rowsLiteral(rows: [string, number][]): string {
 function dataBlock(m: Model): string {
   const t = m.config.timeseries;
   if (!t) return `const dataSource = ${json(m.config.dataSource)};`;
-  const { chart, caption, yaxis } = m.config.dataSource;
+  const { chart, caption, yaxis, extensions } = m.config.dataSource;
   return [
     `const schema = ${json(t.schema)};`,
     "",
@@ -134,6 +148,7 @@ function dataBlock(m: Model): string {
     `  chart: ${json(chart, 2)},`,
     `  caption: ${json(caption, 2)},`,
     `  yaxis: ${json(yaxis, 2)},`,
+    ...(extensions ? [`  extensions: ${json(extensions, 2)},`] : []),
     "  data: new FusionCharts.DataStore().createDataTable(data, schema),",
     "};",
   ].join("\n");
@@ -163,6 +178,19 @@ function imports(m: Model, extra: string[] = []): string {
   ].join("\n");
 }
 
+function reactSetup(m: Model, extra: string[] = []): string {
+  return [
+    ...extra,
+    REACT_FC_IMPORT,
+    `import FusionCharts from "fusioncharts/core";`,
+    ...m.modules.map((mod) => `import ${mod.name} from "${mod.es}";`),
+    "",
+    REACT_FC_GUARD,
+    "",
+    `ReactFC.fcRoot(${["FusionCharts", ...m.modules.map((mod) => mod.name)].join(", ")});`,
+  ].join("\n");
+}
+
 function body(m: Model, ts: boolean): string {
   return [dataBlock(m), ...(m.config.feed ? ["", feedBlock(m.config.feed, ts)] : [])].join("\n");
 }
@@ -171,9 +199,7 @@ function reactFile(m: Model, ts: boolean): string {
   const feed = m.config.feed;
   const reactImports = feed ? [`import { useEffect, useRef } from "react";`] : [];
   const lines = [
-    imports(m, [...reactImports, `import ReactFC from "react-fusioncharts";`]),
-    "",
-    `ReactFC.fcRoot(${["FusionCharts", ...m.modules.map((mod) => mod.name)].join(", ")});`,
+    reactSetup(m, reactImports),
     "",
     body(m, ts),
     "",
@@ -331,7 +357,7 @@ export function snippetFiles(src: SnippetSource, framework: Framework): CodeFile
       return [{ name: "Chart.jsx", code: reactFile(m, false) }];
     case "typescript":
       return [
-        { name: "react-fusioncharts.d.ts", code: `declare module "react-fusioncharts";` },
+        typeDeclarations(m.needsFusionMaps),
         { name: "Chart.tsx", code: reactFile(m, true) },
       ];
     case "angular":
@@ -374,12 +400,13 @@ export function installSteps(slug: string, pm: PkgManager, mode: ChartMode = "li
     { title: "Install the packages", code: `${INSTALL[pm]} ${packages.join(" ")}` },
     {
       title: "Register FusionCharts once, for example in your app entry",
-      code: [imports(m, [`import ReactFC from "react-fusioncharts";`]), "", `ReactFC.fcRoot(${["FusionCharts", ...m.modules.map((mod) => mod.name)].join(", ")});`].join("\n"),
+      code: reactSetup(m),
     },
     {
       title: "Render the chart (full data on the Code tab)",
       code: ["<ReactFC", `  type="${m.type}"`, `  width="100%"`, `  height="${m.height}"`, `  dataFormat="json"`, "  dataSource={dataSource}", "/>"].join("\n"),
     },
+    { title: "In Next.js, load the chart in the browser only", code: NEXT_LOADER },
   ];
 }
 

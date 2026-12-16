@@ -8,7 +8,7 @@ import { ArrowRightIcon, ChevronLeftIcon } from "@/components/Icon";
 
 export function labMetadata(slug: string): Metadata {
   const item = getLab(slug);
-  return item ? { title: `${item.title} | ${LAB_NAME} demo`, description: item.tagline } : {};
+  return item ? { title: `${item.title} | ${LAB_NAME} chart`, description: item.tagline } : {};
 }
 
 export function LabPage({ slug, children }: { slug: string; children: ReactNode }) {
@@ -20,7 +20,7 @@ export function LabPage({ slug, children }: { slug: string; children: ReactNode 
   return (
     <div className={`${PAGE_CONTAINER} py-10`}>
       <Link href="/" className="inline-flex items-center gap-1 text-sm text-dim transition hover:text-ink">
-        <ChevronLeftIcon size={15} /> Demos
+        <ChevronLeftIcon size={15} /> Charts
       </Link>
 
       <div className="mt-4">
@@ -54,7 +54,7 @@ export function LabPage({ slug, children }: { slug: string; children: ReactNode 
             <LabArt slug={next.slug} className="h-full w-full" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Next advanced demo</span>
+            <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Next advanced chart</span>
             <span className="block truncate text-sm font-semibold text-ink">{next.title}</span>
           </span>
           <ArrowRightIcon size={16} className="shrink-0 text-dim transition group-hover:translate-x-0.5 group-hover:text-ink" />

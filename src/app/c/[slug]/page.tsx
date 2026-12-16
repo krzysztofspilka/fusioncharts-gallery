@@ -85,9 +85,9 @@ export default async function ChartPage({ params }: Params) {
       </section>
 
       {relations.length > 0 && (
-        <section className="mt-10 border-t border-line pt-8" aria-labelledby="related-demos">
-          <h2 id="related-demos" className="text-sm font-semibold text-ink">
-            Related demos
+        <section className="mt-10 border-t border-line pt-8" aria-labelledby="related-charts">
+          <h2 id="related-charts" className="text-sm font-semibold text-ink">
+            Related charts
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {relations.map((item) => (
