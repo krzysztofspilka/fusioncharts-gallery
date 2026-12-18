@@ -112,8 +112,11 @@ function Slider({ id, label, value, min, max, step = 1, format, onChange }: { id
 export default function ChartArt() {
   const live = useLive();
   const liveRef = useRef(live);
+  /** Restarts the frame loop when the dashboard scrolls back on screen; the loop stops itself while off screen. */
+  const resume = useRef<() => void>(() => {});
   useEffect(() => {
     liveRef.current = live;
+    if (live) resume.current();
   }, [live]);
   const [spec, setSpec] = useState<ArtSpec>(START);
   const [playing, setPlaying] = useState(() => !reducedMotion());
@@ -331,11 +334,11 @@ export default function ChartArt() {
     };
 
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
       if (!liveRef.current) {
-        e.last = now;
+        raf = 0;
         return;
       }
+      raf = requestAnimationFrame(tick);
       const dt = Math.min(50, now - e.last);
       e.last = now;
       const held = menuOpen(e.frames[e.front]);
@@ -381,17 +384,23 @@ export default function ChartArt() {
     };
 
     const start = () => {
+      cancelAnimationFrame(raf);
       e.last = performance.now();
       raf = requestAnimationFrame(tick);
     };
     const onVisibility = () => {
       cancelAnimationFrame(raf);
-      if (document.visibilityState === "visible") start();
+      raf = 0;
+      if (document.visibilityState === "visible" && liveRef.current) start();
     };
-    start();
+    resume.current = () => {
+      if (!raf && document.visibilityState === "visible") start();
+    };
+    if (liveRef.current) start();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       cancelAnimationFrame(raf);
+      resume.current = () => {};
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [engine]);

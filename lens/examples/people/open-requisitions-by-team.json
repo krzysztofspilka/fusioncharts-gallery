@@ -1,0 +1,131 @@
+{
+  "id": "open-requisitions-by-team",
+  "version": 1,
+  "title": "Where should the contract recruiter go?",
+  "function": "people",
+  "industry": "Energy",
+  "role": "Talent acquisition lead",
+  "decision": "Which team gets the contract recruiter for the next quarter.",
+  "context": "Solvane Grid Services' end-of-November recruiting report has one row per team: the number of open requisitions and the median number of days they have been open. It is a single snapshot. Open requisitions is a balance, a count at that date that adds up across teams; a median belongs to its team and is never added or averaged.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "team": "Field operations", "open_requisitions": 14, "median_days_open": 71 },
+      { "team": "Grid engineering", "open_requisitions": 11, "median_days_open": 96 },
+      { "team": "Control room", "open_requisitions": 6, "median_days_open": 58 },
+      { "team": "Metering", "open_requisitions": 11, "median_days_open": 43 },
+      { "team": "Customer service", "open_requisitions": 9, "median_days_open": 29 },
+      { "team": "IT and data", "open_requisitions": 7, "median_days_open": 88 },
+      { "team": "Safety and compliance", "open_requisitions": 3, "median_days_open": 96 },
+      { "team": "Finance", "open_requisitions": 2, "median_days_open": 34 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "team": { "role": "dimension", "type": "string" },
+      "open_requisitions": {
+        "role": "measure",
+        "aliases": ["open reqs", "open roles"],
+        "type": "number",
+        "unit": "requisitions",
+        "aggregation": "balance"
+      },
+      "median_days_open": { "role": "measure", "aliases": ["days open", "requisition age"], "type": "number", "unit": "days", "aggregation": "none" }
+    },
+    "rowKey": ["team"]
+  },
+  "checks": [
+    {
+      "question": "Which teams have the most open requisitions?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Field operations": "1",
+          "value:Field operations": "14",
+          "rank:Grid engineering": "2",
+          "rank:Metering": "2",
+          "value:Metering": "11",
+          "rank:Customer service": "4",
+          "rank:IT and data": "5",
+          "rank:Control room": "6",
+          "rank:Safety and compliance": "7",
+          "rank:Finance": "8"
+        },
+        "headlineIncludes": ["Field operations ranks highest", "Grid engineering and Metering tie for second highest"]
+      },
+      "why": "By volume alone the recruiter would go to Field operations; second place is a tie, shown as one."
+    },
+    {
+      "question": "Which teams have the highest days open?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Grid engineering": "1",
+          "value:Grid engineering": "96",
+          "rank:Safety and compliance": "1",
+          "value:Safety and compliance": "96",
+          "rank:IT and data": "3",
+          "rank:Field operations": "4",
+          "value:Field operations": "71",
+          "rank:Customer service": "8"
+        },
+        "headlineIncludes": ["Grid engineering and Safety and compliance tie for highest"]
+      },
+      "why": "By age the picture changes: Grid engineering's requisitions have been open longest, level with Safety and compliance, and Field operations is fourth."
+    },
+    {
+      "question": "What is the difference in median days open between Field operations and Grid engineering?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "71", "current": "96", "net": "25" },
+        "headlineIncludes": ["Grid engineering is 25 (35.2%) higher than Field operations"]
+      },
+      "why": "Grid engineering's requisitions have been open 25 days longer at the median than those of the team with the most of them."
+    },
+    {
+      "question": "What is the difference in open requisitions between Grid engineering and Field operations?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "11", "current": "14", "net": "3" },
+        "headlineIncludes": ["Field operations is 3 (27.3%) higher than Grid engineering"]
+      },
+      "why": "The volume gap in the other direction is three requisitions."
+    },
+    {
+      "question": "How many open requisitions are there?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "8", "missing": "0", "min": "2", "max": "14", "total": "63" },
+        "headlineIncludes": ["The total is 63"]
+      },
+      "why": "All eight teams reported, 63 open requisitions in all. The count is declared as a balance and this is one snapshot, so the total is safe to give."
+    },
+    {
+      "question": "Summarize median days open",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "8", "missing": "0", "min": "29", "max": "96" },
+        "headlineIncludes": ["The lowest is 29 (Customer service)", "the highest is 96"]
+      },
+      "why": "The medians run from 29 to 96 days. No total is given, because a median is not something to add."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which recruiter has the most open requisitions?",
+      "expect": { "kind": "narrower", "tool": "rank", "noticeIncludes": ["no recruiter field"] },
+      "why": "The report is by team and does not say who is recruiting for each requisition, so Lens ranks teams and says the recruiter breakdown is missing."
+    },
+    {
+      "question": "Which team has the longest time to hire?",
+      "expect": { "kind": "notice", "includes": ["did not find \"time to hire\""] },
+      "why": "Time to hire is about roles that were filled; the report has only the age of roles still open. Lens says it does not have that metric instead of answering with the nearest one."
+    },
+    {
+      "question": "Did open requisitions go up?",
+      "expect": { "kind": "notice", "includes": ["single snapshot by team", "no earlier observation"] },
+      "why": "One end-of-month report cannot show a change. Lens says there is no earlier observation instead of comparing two teams as if they were two dates."
+    }
+  ],
+  "takeaway": "Field operations has the most open requisitions, 14, three more than Grid engineering and Metering, which tie at 11. Grid engineering's have been open a median of 96 days, 25 longer than Field operations' and level with Safety and compliance for the longest. Grid engineering is near the top on both counts, which supports sending the recruiter there. The report says nothing about why those roles are slow to fill, how long filled roles took, or who is recruiting for them."
+}

@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@lens/*": [
+        "./lens/src/*"
       ]
     }
   },
@@ -38,6 +41,7 @@
   "exclude": [
     "node_modules",
     "test-results",
-    "playwright-report"
+    "playwright-report",
+    "lens"
   ]
 }

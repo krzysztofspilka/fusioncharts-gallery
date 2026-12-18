@@ -29,6 +29,14 @@ export const SearchIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** FusionLens: a lens over a small rising chart. */
+export const LensIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="10.5" cy="10.5" r="7" />
+    <path d="m20 20-4.5-4.5M7.5 13l2-2.5 2 1.5 2-3" />
+  </Svg>
+);
+
 export const SunIcon = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="4" />

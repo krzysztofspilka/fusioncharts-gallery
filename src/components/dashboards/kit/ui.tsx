@@ -170,5 +170,7 @@ function PlayGlyph() {
 }
 
 export const fmtInt = (n: number) => Math.round(n).toLocaleString("en-US");
-export const fmtCompact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+/** Built once: constructing an Intl.NumberFormat costs about 50 times a call to `format`. */
+const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+export const fmtCompact = (n: number) => COMPACT.format(n);
 export const mmss = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

@@ -159,15 +159,6 @@
     background-image: linear-gradient(100deg, #2e1a78 0%, #4226a6 44%, #1e44c4 100%);
   }
 
-  .btn-mint {
-    background-color: #5fdcc0;
-    color: #06302a;
-    transition: filter 150ms ease-out;
-  }
-  .btn-mint:hover {
-    filter: brightness(0.95);
-  }
-
   .brand-mark {
     background-image: linear-gradient(135deg, #6d4bff, #1e44c4);
   }
@@ -341,6 +332,17 @@
 .dash-tile:not(:hover):not(:focus-visible) svg,
 .dash-tile:not(:hover):not(:focus-visible) svg * {
   animation: none;
+}
+
+/*
+ * A dashboard or map example scrolled off screen (`LiveProvider` sets data-live="off") pauses its CSS
+ * loops too, not only its simulations: pulsing dots and tickers otherwise cost 8–14% of the main thread.
+ * They resume from the same frame.
+ */
+[data-live="off"] *,
+[data-live="off"] *::before,
+[data-live="off"] *::after {
+  animation-play-state: paused !important;
 }
 
 .nf-line {

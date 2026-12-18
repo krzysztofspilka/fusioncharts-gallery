@@ -1,0 +1,138 @@
+{
+  "id": "supplier-defect-rate",
+  "version": 1,
+  "title": "A supplier's defect rate jumped: corrective action or noise?",
+  "function": "supply-chain",
+  "industry": "Manufacturing",
+  "role": "Supplier quality engineer",
+  "decision": "Whether to open a formal corrective action request with Tessmark before the December purchase order is released.",
+  "context": "A pump manufacturer inspects incoming castings from four suppliers. The quality system exports, per supplier and month, the share of inspected units rejected and the number of units inspected. The defect rate is stored as a fraction (0.0235 is 2.35%) and is declared as a rate, so Lens compares it in percentage points and never adds or averages it.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-10", "supplier": "Norhaven", "defect_rate": 0.012, "units_inspected": 8400 },
+      { "month": "2026-10", "supplier": "Tessmark", "defect_rate": 0.0085, "units_inspected": 12600 },
+      { "month": "2026-10", "supplier": "Quillon", "defect_rate": 0.021, "units_inspected": 5250 },
+      { "month": "2026-10", "supplier": "Brandsby", "defect_rate": 0.014, "units_inspected": 6800 },
+      { "month": "2026-11", "supplier": "Norhaven", "defect_rate": 0.0115, "units_inspected": 8650 },
+      { "month": "2026-11", "supplier": "Tessmark", "defect_rate": 0.0235, "units_inspected": 12600 },
+      { "month": "2026-11", "supplier": "Quillon", "defect_rate": 0.021, "units_inspected": 5480 },
+      { "month": "2026-11", "supplier": "Brandsby", "defect_rate": 0.0095, "units_inspected": 7150 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "supplier": { "role": "dimension", "type": "string" },
+      "defect_rate": { "role": "measure", "type": "number", "unit": "%", "percentScale": "fraction" },
+      "units_inspected": { "role": "measure", "type": "number", "unit": "units", "aggregation": "sum" }
+    },
+    "rowKey": ["month", "supplier"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-10", "2026-11"] }
+  },
+  "checks": [
+    {
+      "question": "Which suppliers have the highest defect rate in November?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Tessmark": "1",
+          "value:Tessmark": "2.35",
+          "rank:Quillon": "2",
+          "value:Quillon": "2.1",
+          "rank:Norhaven": "3",
+          "value:Norhaven": "1.15",
+          "rank:Brandsby": "4",
+          "value:Brandsby": "0.95"
+        },
+        "headlineIncludes": ["Tessmark", "2.35%"]
+      },
+      "why": "Tessmark is now the worst of the four, ahead of Quillon."
+    },
+    {
+      "question": "How much did defect rate change for Tessmark from October to November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "0.85", "current": "2.35", "net": "1.5" },
+        "headlineIncludes": ["Tessmark", "1.50 percentage points", "0.85%", "2.35%"]
+      },
+      "why": "Tessmark's rate rose 1.5 percentage points in one month, stated in points rather than as a percent of a percent."
+    },
+    {
+      "question": "How much did units inspected change for Tessmark from October to November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "12600", "current": "12600", "net": "0" },
+        "headlineIncludes": ["Tessmark", "stayed at 12,600"]
+      },
+      "why": "The inspected volume did not move, so the rise is not a small-sample effect of inspecting fewer units."
+    },
+    {
+      "question": "Which supplier's defect rate rose the most?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Tessmark": "1",
+          "change:Tessmark": "1.5",
+          "rank:Quillon": "2",
+          "change:Quillon": "0",
+          "rank:Norhaven": "3",
+          "change:Norhaven": "-0.05",
+          "rank:Brandsby": "4",
+          "change:Brandsby": "-0.45"
+        },
+        "headlineIncludes": ["Tessmark grew the most on defect rate, by 1.50 percentage points", "Quillon was unchanged"]
+      },
+      "why": "All four suppliers at once, in percentage points: Tessmark is the only one whose rate rose, Quillon did not move and the other two improved."
+    },
+    {
+      "question": "What is the difference in defect rate between Quillon and Tessmark in November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "2.1", "current": "2.35", "net": "0.25" },
+        "headlineIncludes": ["0.25 percentage points"]
+      },
+      "why": "Tessmark is only a quarter of a point above Quillon, so the case for acting on Tessmark first rests on the jump, not on the level."
+    },
+    {
+      "question": "Summarize defect rate in November",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "4", "missing": "0", "min": "0.95", "max": "2.35" },
+        "headlineIncludes": ["0.95%", "2.35%"]
+      },
+      "why": "All four suppliers reported for November, and the range is given without a total or an average, which a rate does not have."
+    }
+  ],
+  "estimates": [
+    {
+      "question": "What is the average defect rate across suppliers in November?",
+      "method": "statistics",
+      "kind": "statistic",
+      "expect": {
+        "figures": {
+          "count": "4",
+          "mean": "1.6375",
+          "median": "1.625",
+          "min": "0.95",
+          "max": "2.35"
+        },
+        "headlineIncludes": ["1.6375%"]
+      },
+      "why": "The unweighted mean of four supplier rates, labelled as a statistic. It weights 5,480 inspected units the same as 12,600, and Lens says it is not the plant-wide rate, which would need rejected over inspected units."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Did the tooling change cause the rise in defect rate for Tessmark?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["tooling change"] },
+      "why": "The export has rates and volumes, not tooling history. Lens reports the measured rise for Tessmark and says it cannot attribute it."
+    },
+    {
+      "question": "Is the rise in Tessmark's defect rate statistically significant?",
+      "expect": { "kind": "notice", "includes": ["Statistical significance is not available"] },
+      "why": "Corrective action or noise is a question about significance, and Lens does not test it. It reports the measured 1.5-point rise and the 12,600 units behind each month, which is what a test would start from."
+    }
+  ],
+  "takeaway": "Tessmark's defect rate rose 1.5 percentage points, from 0.85% to 2.35%, on an unchanged 12,600 inspected units, which makes it the highest of the four suppliers in November. Quillon stayed at 2.1%. That is enough to open a corrective action request with Tessmark on a measured, volume-stable jump. It does not show which defect type rose or whether the tooling change is behind it, and one month does not establish that the new level will persist."
+}

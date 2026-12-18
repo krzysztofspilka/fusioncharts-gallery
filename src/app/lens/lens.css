@@ -1,0 +1,31 @@
+/*
+ * Lens in the site's colours. Lens draws its toolbar, drawer and chat inside shadow roots and reads these
+ * public custom properties from any ancestor. The drawer and menus live at the end of <body>, so they are
+ * set on the root. Light or dark follows the root's color-scheme, which the site sets from data-theme.
+ */
+:root {
+  --fusionlens-font: var(--font-sans);
+  --fusionlens-font-display: var(--font-sans);
+  --fusionlens-font-mono: var(--font-mono);
+  --fusionlens-radius: 8px;
+
+  --fusionlens-color-surface: var(--surface);
+  --fusionlens-color-surface-subtle: var(--surface-2);
+  --fusionlens-color-text: var(--text);
+  --fusionlens-color-text-muted: var(--text-muted);
+  --fusionlens-color-border: var(--border);
+  --fusionlens-color-control-border: var(--text-dim);
+  --fusionlens-color-accent: var(--brand-2);
+  --fusionlens-color-accent-text: #ffffff;
+  --fusionlens-color-focus: var(--brand-2);
+  --fusionlens-color-highlight: var(--surface-2);
+  --fusionlens-shadow: 0 0 0 1px var(--border), 0 24px 56px -20px rgba(0, 0, 0, 0.7);
+
+  --fusionlens-toolbar-background: var(--surface);
+  --fusionlens-tool-hover-background: var(--surface-2);
+  --fusionlens-tool-mark: var(--brand-2);
+}
+
+[data-theme="light"] {
+  --fusionlens-shadow: 0 0 0 1px var(--border), 0 24px 48px -24px rgba(15, 17, 26, 0.3);
+}

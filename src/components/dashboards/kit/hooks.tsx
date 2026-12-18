@@ -70,16 +70,27 @@ export function useSimulation<S>(init: () => S, step: (state: S) => S, ms: numbe
 
 const noop = () => () => {};
 
+/** One MediaQueryList per query, shared by every component: `matchMedia` parses the query on each call. */
+const mediaLists = new Map<string, MediaQueryList>();
+function mediaList(query: string): MediaQueryList {
+  let list = mediaLists.get(query);
+  if (!list) {
+    list = window.matchMedia(query);
+    mediaLists.set(query, list);
+  }
+  return list;
+}
+
 /** Media query match, false during server render. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {
       if (typeof window === "undefined") return noop();
-      const list = window.matchMedia(query);
+      const list = mediaList(query);
       list.addEventListener("change", onChange);
       return () => list.removeEventListener("change", onChange);
     },
-    () => window.matchMedia(query).matches,
+    () => mediaList(query).matches,
     () => false,
   );
 }

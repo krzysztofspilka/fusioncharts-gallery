@@ -1,0 +1,58 @@
+/* The interface lab: a plain page for checking the Lens surfaces. Not part of the site. */
+* { box-sizing: border-box; }
+html { background: var(--lens-surface-subtle); }
+body { margin: 0; color: var(--lens-text); font-family: var(--lens-font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.lab-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1240px; margin: 0 auto; padding: 16px 32px; }
+.lab-brand { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-family: var(--lens-font-display); font-size: 1.2rem; }
+.lab-mark { position: relative; display: inline-block; width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 50%; }
+.lab-mark::after { content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: var(--lens-accent); }
+.lab-muted { color: var(--lens-text-muted); font-family: var(--lens-font); font-size: 0.8125rem; }
+main { max-width: 1240px; margin: 0 auto; padding: 0 32px 96px; }
+section { padding: 24px 0; }
+h2 { margin: 0 0 16px; font-family: var(--lens-font-display); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.01em; }
+.lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; align-items: start; }
+.lab-grid-3 { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); }
+.lab-card { min-width: 0; padding: 16px; border: 1px solid var(--lens-border); border-radius: 10px; background: var(--lens-surface); }
+.lab-chart { height: 280px; }
+.lab-tools { margin-bottom: 12px; }
+button { font: inherit; font-size: 0.8125rem; min-height: 32px; padding: 4px 12px; border: 1px solid var(--lens-control-border); border-radius: 6px; background: transparent; color: var(--lens-text); cursor: pointer; }
+.lab-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.lab-table caption { padding-bottom: 8px; text-align: start; font-weight: 600; }
+.lab-table th, .lab-table td { padding: 8px 12px 8px 0; border-top: 1px solid var(--lens-border); text-align: start; font-weight: 400; }
+.lab-table thead th { border-top: 0; border-bottom: 1px solid var(--lens-control-border); color: var(--lens-text-muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.lab-table .num { text-align: end; }
+.lab-table tbody tr { cursor: pointer; }
+.lab-table tbody tr[aria-selected="true"] { background: var(--lens-highlight); box-shadow: inset 3px 0 0 var(--lens-accent); }
+.lab-workspace { border: 1px solid var(--lens-border); border-radius: 10px; overflow: hidden; }
+.lab-chart-short { height: 200px; }
+.lab-chart-mini { height: 150px; }
+/* A host card that clips what leaves it, and one that scrolls inside: Lens menus must escape both. */
+.lab-clip { height: 290px; overflow: hidden; }
+.lab-scroller { height: 290px; overflow: auto; }
+.lab-spacer { margin: 0; padding-top: 240px; }
+/* The width ladder: each card's content box is exactly the width in its class name. */
+/* Cards wider than a phone scroll inside the ladder, never the page. */
+.lab-ladder { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 100%; overflow-x: auto; padding-bottom: 4px; }
+.lab-ladder .lab-card > .lab-muted { margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+.lab-w-820 { width: 854px; } .lab-w-700 { width: 734px; } .lab-w-600 { width: 634px; } .lab-w-560 { width: 594px; }
+.lab-w-530 { width: 564px; } .lab-w-500 { width: 534px; } .lab-w-450 { width: 484px; } .lab-w-400 { width: 434px; }
+.lab-w-340 { width: 374px; } .lab-w-300 { width: 334px; } .lab-w-270 { width: 304px; } .lab-w-240 { width: 274px; }
+@media (max-width: 760px) {
+  .lab-head, main { padding-left: 16px; padding-right: 16px; }
+  .lab-grid, .lab-grid-3 { grid-template-columns: minmax(0, 1fr); }
+}
+/* Configuration: one chart, an app header and a side rail the toolbar can be put in. */
+.lab-links p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 6px; font-size: 0.8125rem; }
+.lab-links .lab-muted { min-width: 84px; }
+.lab-links a { color: var(--lens-text); text-decoration-color: var(--lens-border); text-underline-offset: 3px; }
+.lab-links a:hover { text-decoration-color: currentColor; }
+.lab-apphead { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; margin: 16px 0 12px; padding: 6px 8px 6px 16px; border: 1px solid var(--lens-border); border-radius: 10px; background: var(--lens-surface); }
+.lab-apphead-name { font-family: var(--lens-font-display); font-size: 1.05rem; }
+.lab-config-row { display: flex; gap: 16px; align-items: flex-start; }
+.lab-config-card { flex: 1 1 auto; max-width: 860px; }
+.lab-rail { display: none; flex: none; }
+.lab-rail.lab-rail-on { display: block; }
+.lab-theming { --fusionlens-toolbar-background: #1c1b18; --fusionlens-toolbar-border: #1c1b18; --fusionlens-tool-color: #d6d2c8; --fusionlens-tool-active-color: #fcfbf8; --fusionlens-tool-hover-background: #3a3731; --fusionlens-tool-mark: #f0a35e; --fusionlens-toolbar-radius: 999px; }
+.lab-theming [data-fusionlens-ui]::part(separator) { background: #3a3731; }
+.lab-frame-page { margin: 0; background: var(--lens-surface-subtle); }
+.lab-frame-page iframe { display: block; border: 0; }

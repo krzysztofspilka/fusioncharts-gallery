@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lens: embedded analytics that shows its working</title>
+  <meta name="description" content="Lens puts an analysis toolbar and an AI chat on the charts, tables and data your app already has, in internal tools, SaaS products and enterprise apps. It computes every figure in the browser, labels each one Checked, Statistic or Estimate, and shows the values behind it.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/vendor/fusioncharts/fusioncharts.js"></script>
+  <script defer src="/vendor/fusioncharts/fusioncharts.charts.js"></script>
+  <!-- The one-script install, exactly as the "Install" section below shows it. -->
+  <script defer src="/vendor/fusionlens/0.1.0/auto.js"></script>
+  <script defer src="/charts.js"></script>
+  <script defer src="/site.js"></script>
+  <script defer src="/home.js"></script>
+</head>
+<body class="site">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-current="page"><span class="wordmark-mark" aria-hidden="true"></span>Lens</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/examples.html">Examples</a>
+      <a href="/developers.html">Developers</a>
+    </nav>
+  </header>
+
+  <main id="main" class="to-band">
+    <!-- 1. What Lens is, and the component itself: the toolbar and the chat on a host chart -->
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Embedded analytics for internal tools, SaaS products and enterprise apps</p>
+      <h1 id="hero-title">Embedded analytics that shows its working.</h1>
+      <p class="lead">Lens puts an analysis toolbar and an AI chat on the charts, tables and data your app already has. It computes every figure in the browser, says whether it is checked, a statistic or an estimate, and shows the values behind it.</p>
+
+      <div class="stage" id="stage">
+        <div class="tabs" role="tablist" aria-label="A decision to try" id="stage-tabs"></div>
+        <div class="stage-panel" role="tabpanel" id="stage-panel" tabindex="-1">
+          <p class="eyebrow" id="stage-who">&nbsp;</p>
+          <p class="stage-decision" id="stage-decision">&nbsp;</p>
+          <div class="chips" id="stage-questions" role="group" aria-label="Ask in the chat"></div>
+          <div class="slot" id="stage-view"><p class="placeholder">Loading the example.</p></div>
+          <div class="stage-chat" id="stage-chat"></div>
+          <p class="stage-note">Running in this page: the toolbar and the chat on a chart the page draws. No AI service is connected to this site, so the chat answers locally, and its status line says so. <a id="stage-link" href="/examples.html">Open the full example</a></p>
+        </div>
+      </div>
+      <noscript><p class="placeholder">The live components on this page need JavaScript.</p></noscript>
+    </section>
+
+    <!-- 2. What kind of figure each answer is -->
+    <section class="section" aria-labelledby="labels-title">
+      <div class="section-head">
+        <p class="eyebrow">Labels</p>
+        <h2 id="labels-title">Every answer says what kind of figure it is.</h2>
+        <p class="lead">Exact figures, descriptive statistics and model-based estimates are kept apart. The label travels with the answer: under the toolbar, in the chat, in the drawer and in the brief.</p>
+      </div>
+      <div class="ledger ledger-three kinds">
+        <div>
+          <p class="kind-head"><span class="kind-tag" data-kind="checked">Checked</span></p>
+          <p>Exact figures from the four checks: a change, a ranking, a breakdown, a summary. Nothing to qualify.</p>
+        </div>
+        <div>
+          <p class="kind-head"><span class="kind-tag" data-kind="statistic">Statistic</span></p>
+          <p>Exact descriptive figures that rest on a choice: a mean, a median, the lowest and highest, a count, a distribution. The method and the population are stated.</p>
+        </div>
+        <div>
+          <p class="kind-head"><span class="kind-tag" data-kind="estimate">Estimate</span></p>
+          <p>Model-based figures: a trend, a forecast, unusual values, control limits, a correlation, a spread. Each states its method, its inputs, its fit, a range and its assumptions, and is never stated as fact.</p>
+        </div>
+      </div>
+      <div class="split block-first labels-live">
+        <div>
+          <div class="slot" id="labels-view"></div>
+          <p class="caption"><span class="eyebrow" id="labels-who"></span><span id="labels-decision"></span></p>
+        </div>
+        <div class="split-text">
+          <p class="eyebrow sub">Ask this chart</p>
+          <ul class="ask-list" id="labels-questions"></ul>
+          <p class="note">The answer opens in a panel at the side of the page. A trend or a forecast comes with a small chart of its own: the values solid, the estimate dashed, the range dotted. Lens never draws an estimate on your chart.</p>
+          <p class="note">Causes, what-ifs, seasonal patterns and “when will” questions are still declined.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. The data an app already has -->
+    <section class="section" aria-labelledby="data-title">
+      <div class="section-head">
+        <p class="eyebrow">Data</p>
+        <h2 id="data-title">Bring the data you already have.</h2>
+        <p class="lead">Rows, columns, a SQL result, CSV, TSV, JSON or NDJSON text, a CSV or Excel file, or a URL that Lens loads and can load again. Each becomes the same view, with the same toolbar and the same exact checks.</p>
+      </div>
+      <div class="bring">
+        <div class="bring-source">
+          <label class="drop" id="drop" for="drop-file">
+            <span class="drop-title">Drop a CSV, TSV, JSON or XLSX file</span>
+            <span class="drop-or">or <span class="drop-choose">choose one</span></span>
+            <input class="visually-hidden" type="file" id="drop-file" accept=".csv,.tsv,.txt,.json,.ndjson,.xlsx,text/csv,text/tab-separated-values,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          </label>
+          <p class="note bring-private">Your file is read by Lens in this tab. It is not uploaded: this site has no server that accepts files.</p>
+          <p class="eyebrow sub" id="samples-label">Or a sample</p>
+          <div class="segments" role="group" aria-labelledby="samples-label" id="samples"></div>
+          <pre class="code bring-code" tabindex="0" aria-label="The call for this source"><code id="bring-code"></code></pre>
+          <p class="note" id="bring-file-note" hidden></p>
+        </div>
+        <div class="slot bring-view" id="bring-view" aria-live="polite"></div>
+      </div>
+      <p class="note bring-limits">Up to 10,000 rows and 20 fields per view; larger data is refused, not sampled. Numbers written as text, in CSV or in JSON are read as exact decimals.</p>
+    </section>
+
+    <!-- 3. The toolbar, configured -->
+    <section class="section" aria-labelledby="toolbar-title">
+      <div class="section-head">
+        <p class="eyebrow">Toolbar</p>
+        <h2 id="toolbar-title">Configure it like any toolbar.</h2>
+        <p class="lead">Choose a preset, a position and a look, or write your own order with your own items. Every word on the toolbar can be replaced. Pictures of the chart, as PNG, JPEG, SVG or PDF, and printing are handled in the browser by the charting library, with no export server.</p>
+      </div>
+      <div class="configure">
+        <form class="configure-controls" id="configure-form" aria-label="Toolbar settings">
+          <fieldset class="segment-set">
+            <legend>Preset</legend>
+            <div class="segments" data-key="preset"></div>
+          </fieldset>
+          <fieldset class="segment-set">
+            <legend>Position</legend>
+            <div class="segments" data-key="position"></div>
+          </fieldset>
+          <fieldset class="segment-set">
+            <legend>Look</legend>
+            <div class="segments" data-key="variant"></div>
+          </fieldset>
+          <fieldset class="segment-set">
+            <legend>Density</legend>
+            <div class="segments" data-key="density"></div>
+          </fieldset>
+          <fieldset class="segment-set">
+            <legend>Labels</legend>
+            <div class="segments" data-key="labels"></div>
+          </fieldset>
+          <pre class="code" tabindex="0" aria-label="The configuration for these settings"><code id="configure-code"></code></pre>
+        </form>
+        <div class="slot configure-view">
+          <div id="configure-chart-slot"></div>
+          <p class="note" id="configure-status" role="status"></p>
+        </div>
+      </div>
+      <p class="note configure-more">Also in <code>ui.toolbar</code>: items of your own with their own handler, a host element for the strip (an app header, a side rail), showing it on hover or folded behind the Lens mark, an item opened on load, and the order of the Export menu. <code>ui.lang</code> replaces any of its words.</p>
+    </section>
+
+    <!-- 4. AI: the guard, and where the request goes -->
+    <section class="section" aria-labelledby="ai-title">
+      <div class="section-head">
+        <p class="eyebrow">AI</p>
+        <h2 id="ai-title">The model words the answer. Lens computes every figure.</h2>
+        <p class="lead">With AI turned on, a model behind your own endpoint reads the question and writes the reply. It never supplies a number: it asks Lens to run a check or an estimate, and a number guard compares every figure in the reply with what Lens computed.</p>
+      </div>
+      <div class="ai">
+        <div>
+          <p class="eyebrow sub">How a reply is made</p>
+          <ol class="steps">
+            <li>Lens reads the question first. One that names a cause, or uses words the view does not have, Lens answers itself, without calling the model.</li>
+            <li>The question, a short description of the view and what Lens can run on it go to your endpoint. The model replies with the checks or estimates it wants run.</li>
+            <li>Lens validates each request and runs it through its exact engine. The results go back, and the model writes a short reply.</li>
+            <li>The number guard reads every number, percentage, amount and date in the reply. A sentence that does not match a computed value is replaced by Lens's own sentence, or removed, and the answer says it was corrected. An estimate's figure stands only in a sentence worded as a projection, never in one that says it will happen.</li>
+            <li>If the endpoint fails, times out or replies outside the contract, the chat gives Lens's local answer and says why.</li>
+          </ol>
+        </div>
+        <div>
+          <p class="eyebrow sub">The guard, on one check</p>
+          <p class="claims">Lens computed: February 2026 <span class="figure">$120,000</span> · March 2026 <span class="figure">$105,000</span> · change <span class="figure">−$15,000</span> · relative change <span class="figure">−12.5%</span></p>
+          <table class="guard">
+            <thead><tr><th scope="col">The model wrote</th><th scope="col">The answer shows</th></tr></thead>
+            <tbody>
+              <tr><td>“Revenue fell by $15,000, or 12.5%, from February 2026 to March 2026.”</td><td>The reply as written: every figure matches.</td></tr>
+              <tr><td>“Revenue fell by $16,000 in March. Spending was steady.”</td><td>Lens's own sentence in place of the first, underlined with dots. The second sentence stays. Marked as corrected.</td></tr>
+              <tr><td>“Revenue fell 13%.”<br>“Revenue rose by $15,000.”<br>“Revenue fell in January 2026.”</td><td>Lens's own sentence each time: a rounded percentage, a change stated against its sign, a date the check never used.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ledger ledger-ai">
+        <div>
+          <p class="eyebrow">Where the request goes</p>
+          <ul>
+            <li>Only to your endpoint: a same-origin path you name, or a function you supply. Lens never calls a model service itself, and no model key is ever in the page.</li>
+            <li>A relay is included. <code>scripts/ai-relay.mjs</code> connects your endpoint to Claude with the key kept on your server; for another model provider, two functions change.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">What it carries</p>
+          <ul>
+            <li>By default, labels, units, category values, period keys, declarations and the figures Lens computed. Never a source row.</li>
+            <li>With <code>share: 'rows'</code>, also up to 200 rows. Identifier and likely-sensitive fields are never sent.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note ai-off">AI is off by default. With no endpoint, the chat answers locally, as the one at the top of this page does.</p>
+    </section>
+
+    <!-- 5. How an answer is checked -->
+    <section class="section" aria-labelledby="working-title">
+      <div class="split block-first">
+        <div>
+          <div class="slot" id="working-view"></div>
+          <p class="caption"><span class="eyebrow" id="working-who"></span><span id="working-decision"></span></p>
+        </div>
+        <div class="split-text">
+          <p class="eyebrow">The working</p>
+          <h2 id="working-title">Every figure traces back to its values.</h2>
+          <p class="lead">The arithmetic, the scope and the source values open beside the sentence; an estimate adds its method, its fit, its range and its assumptions. When the data changes, the answer expires until it is run again.</p>
+          <p class="eyebrow sub">Ask this chart</p>
+          <ul class="ask-list" id="working-questions"></ul>
+          <p class="note">The answer opens in a panel at the side of the page, with its arithmetic and every value behind it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. What it will not claim -->
+    <section class="section" aria-labelledby="limits-title">
+      <div class="split">
+        <div class="split-text">
+          <p class="eyebrow">The limits</p>
+          <h2 id="limits-title">It says what the data cannot establish.</h2>
+          <p class="lead">Ask what caused a change, or for a total that would count the same invoices twice. Lens does not guess: it answers the narrower question the rows support, and says so.</p>
+          <p class="eyebrow sub">Ask these rows</p>
+          <ul class="ask-list" id="limits-questions"></ul>
+          <p class="status" id="limits-why" role="status"></p>
+        </div>
+        <div>
+          <div class="slot" id="limits-view"></div>
+          <p class="caption"><span class="eyebrow" id="limits-who"></span><span id="limits-decision"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. The decisions it supports -->
+    <section class="section" aria-labelledby="decisions-title">
+      <div class="section-head">
+        <p class="eyebrow">Decisions</p>
+        <h2 id="decisions-title" data-counts><span class="figure" data-count="examples"></span> worked decisions, across <span class="figure" data-count="functions"></span> functions and <span class="figure" data-count="industries"></span> industries.</h2>
+        <p class="lead" data-counts>Each one names who is deciding, what they have to decide and the data they hold, then the questions Lens checks, the statistics and estimates it labels, and the ones it declines or narrows. The test suite runs all <span class="figure" data-count="cases"></span> of those cases through the engine: <span class="figure" data-count="checks"></span> checks, <span class="figure" data-count="estimates"></span> statistics and estimates, and <span class="figure" data-count="limits"></span> limits.</p>
+      </div>
+      <div class="directory">
+        <div>
+          <p class="eyebrow">By function</p>
+          <ul class="dir-list functions" id="by-function"></ul>
+        </div>
+        <div>
+          <p class="eyebrow">By industry</p>
+          <ul class="dir-list industries" id="by-industry"></ul>
+        </div>
+      </div>
+      <p class="directory-more"><a class="button" href="/examples.html">Browse the examples</a></p>
+    </section>
+
+    <!-- 8. The three ways in -->
+    <section class="section" aria-labelledby="install-title">
+      <div class="section-head">
+        <p class="eyebrow">Install</p>
+        <h2 id="install-title">Start from a chart, a table or your data.</h2>
+      </div>
+      <div class="ways">
+        <div class="tabs" role="tablist" aria-label="Where the data comes from" id="ways-tabs">
+          <button type="button" class="tab" role="tab" id="way-tab-chart" aria-controls="way-chart" aria-selected="true">A chart you already have</button>
+          <button type="button" class="tab" role="tab" id="way-tab-table" aria-controls="way-table" aria-selected="false" tabindex="-1">A table</button>
+          <button type="button" class="tab" role="tab" id="way-tab-rows" aria-controls="way-rows" aria-selected="false" tabindex="-1">Your data</button>
+        </div>
+
+        <div class="way" role="tabpanel" id="way-chart" aria-labelledby="way-tab-chart" tabindex="-1">
+          <div class="way-text">
+            <p>One script tag. Lens finds the supported charts on the page, including ones drawn later, and adds its toolbar to each. It never changes a chart's data. This page loads Lens this way.</p>
+            <pre class="code" tabindex="0"><code>&lt;script defer src="/vendor/fusionlens/0.1.0/auto.js"&gt;&lt;/script&gt;</code></pre>
+          </div>
+          <div class="slot" id="way-chart-view"></div>
+        </div>
+
+        <div class="way" role="tabpanel" id="way-table" aria-labelledby="way-tab-table" tabindex="-1" hidden>
+          <div class="way-text">
+            <p>After <code>FusionLens.init</code>, one call on a table your page already renders. Lens reads the rows the table has rendered, and the viewer's selection when there is one.</p>
+            <pre class="code" tabindex="0"><code>const lens = FusionLens.init(FusionCharts);
+lens.table(document.querySelector('#open-tickets'));</code></pre>
+          </div>
+          <div class="slot" id="way-table-view"></div>
+        </div>
+
+        <div class="way" role="tabpanel" id="way-rows" aria-labelledby="way-tab-rows" tabindex="-1" hidden>
+          <div class="way-text">
+            <p>After <code>FusionLens.init</code>, one call with an element and your data: rows, as here, or any form under Data above. Lens recognizes the fields and, where the data supports one, leads with a checked sentence and draws a chart.</p>
+            <pre class="code" tabindex="0"><code>import FusionCharts from 'fusioncharts';
+import { FusionLens } from '/vendor/fusionlens/0.1.0/index.js';
+
+const lens = FusionLens.init(FusionCharts, { attach: 'manual' });
+const view = lens.explore(document.querySelector('#weekly'), [
+  { date: '2026-03-02', tickets: 35 },
+  { date: '2026-03-09', tickets: 42 }
+]);</code></pre>
+          </div>
+          <div class="slot" id="way-rows-view"></div>
+        </div>
+      </div>
+      <p class="ways-more">Version 0.1.0 is a pilot build: serve <code>dist/auto.js</code> with your app for the script tag, or import <code>dist/index.js</code> as a module. <a href="/developers.html">See the whole integration running</a></p>
+    </section>
+
+    <!-- 9. Where the data goes -->
+    <section class="section" aria-labelledby="handling-title">
+      <div class="section-head">
+        <p class="eyebrow">Data handling</p>
+        <h2 id="handling-title">By default, nothing leaves the page.</h2>
+        <p class="lead">Lens is a script in your page, and there is no Lens server. It sends a request in two cases only, and only when you configure them: an AI endpoint of your own, and a data URL you pass.</p>
+      </div>
+      <div class="ledger ledger-three">
+        <div>
+          <p class="eyebrow" id="ledger-does">What Lens does, in the browser</p>
+          <ul aria-labelledby="ledger-does">
+            <li>Reads the supported charts on the page, and the tables and data the page hands it.</li>
+            <li>Computes every figure in the page's own memory.</li>
+            <li>Draws with the charting library the page has already loaded.</li>
+            <li>Copies or downloads a brief, the source values, the field mapping or a picture of the chart, only when the viewer asks.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow" id="ledger-never">What Lens never does</p>
+          <ul aria-labelledby="ledger-never">
+            <li>Sends a request you did not configure: no fonts, licence checks, analytics or telemetry.</li>
+            <li>Calls a model service itself, or holds a model key.</li>
+            <li>Stores anything. There are no cookies and no local storage; a reload starts clean.</li>
+            <li>Reads a chart or table inside an element marked <code>data-fusionlens="off"</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow" id="ledger-on">What you can turn on</p>
+          <ul aria-labelledby="ledger-on">
+            <li>AI wording: the chat posts what <code>ai.share</code> allows to your own same-origin endpoint, or to a function you supply, and nowhere else.</li>
+            <li>A data URL: Lens fetches it from the page, under the page's own Content-Security-Policy.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="meter" id="meter" hidden>
+        <p class="eyebrow">Measured in this tab, by your browser</p>
+        <p class="meter-item"><span class="meter-value" id="meter-here">0</span> <span class="meter-label">requests to this site: the page, its files and any sample data you load</span></p>
+        <p class="meter-item"><span class="meter-value" id="meter-elsewhere">0</span> <span class="meter-label">requests to anywhere else</span></p>
+      </div>
+    </section>
+
+    <!-- 10. In facts -->
+    <section class="section" aria-labelledby="facts-title">
+      <div class="section-head">
+        <p class="eyebrow">In facts</p>
+        <h2 id="facts-title">Lens, briefly.</h2>
+      </div>
+      <table class="facts">
+        <tbody>
+          <tr><th scope="row">Embeds in</th><td>Internal tools, SaaS products and enterprise apps: any web page that shows your charts, tables or data.</td></tr>
+          <tr><th scope="row">Sources</th><td>A chart already on the page, an HTML table, rows, columns, a SQL result (Postgres, BigQuery, Snowflake, Databricks, Trino, ClickHouse), CSV, TSV, JSON or NDJSON text, a CSV, JSON or XLSX file, or a URL.</td></tr>
+          <tr><th scope="row">Charts</th><td>Reads line, column2d and bar2d charts, with one series or several (msline, mscolumn2d, msbar2d). Draws its own views as a FusionCharts line or bar, or a table.</td></tr>
+          <tr><th scope="row">Toolbar</th><td>Five presets; top, bottom, left, right or an element of yours; your own order and items; three looks and two densities; every word replaceable. Fullscreen, printing, and pictures as PNG, JPEG, SVG or PDF.</td></tr>
+          <tr><th scope="row">AI</th><td>Optional. A chat beside the chart, worded by a model behind your endpoint, with every figure computed by Lens and checked by a number guard. Off by default: the chat answers locally.</td></tr>
+          <tr><th scope="row">Questions</th><td>What changed. A ranking, by value or by change. What contributed to a change. A summary. Beside them, labelled: averages, medians and distributions; trends, forecasts, unusual values, control limits, correlations and spread.</td></tr>
+          <tr><th scope="row">Arithmetic</th><td>Exact decimals for every checked figure and statistic. Rates are compared in percentage points; a balance is never added across dates. Estimates are model-based, said with “about” and given with a range.</td></tr>
+          <tr><th scope="row">Every answer</th><td>Its label (Checked, Statistic or Estimate), a sentence, its scope, its working, its source values and a brief to copy. A review brings up to three sources into one brief.</td></tr>
+          <tr><th scope="row">Will not</th><td>Name a cause, model a what-if, or add up figures that may not be added. It never states an estimate as fact.</td></tr>
+          <tr><th scope="row">Never guesses</th><td>Whether a figure may be added up, whether a period is complete, whether the groups are the whole. The application declares these.</td></tr>
+          <tr><th scope="row">Runs</th><td>In the browser. No Lens server. With the defaults, no network requests; AI and data URLs go only where you point them.</td></tr>
+          <tr><th scope="row">Security</th><td>Works under a strict Content-Security-Policy: no eval, no inline scripts, no inline styles.</td></tr>
+          <tr><th scope="row">Interface</th><td>Keyboard-operable. Follows the page's light or dark mode and the viewer's reduced-motion setting.</td></tr>
+          <tr><th scope="row">Install</th><td>One script tag for the charts on a page; for a table or data, <code>FusionLens.init</code> and one call.</td></tr>
+          <tr><th scope="row">Verified</th><td data-counts>About 3,000 automated tests, and <span data-count="examples"></span> worked examples with <span data-count="cases"></span> verified cases.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 11. Closing band -->
+    <section class="band" aria-labelledby="closing-title">
+      <div class="band-inner">
+        <h2 id="closing-title"><span>Bring your charts and data.</span> <span>See what they establish.</span></h2>
+        <div class="band-actions">
+          <a class="button primary" href="/developers.html">See the integration</a>
+          <a class="button" href="/examples.html">Browse the examples</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="wordmark" href="/"><span class="wordmark-mark" aria-hidden="true"></span>Lens</a>
+    <p>The organizations and figures in the examples and samples are fictional.</p>
+    <nav aria-label="Footer">
+      <a href="/examples.html">Examples</a>
+      <a href="/developers.html">Developers</a>
+    </nav>
+  </footer>
+</body>
+</html>

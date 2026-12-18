@@ -1,0 +1,92 @@
+{
+  "id": "proposal-win-rate-october",
+  "version": 1,
+  "title": "Win rate fell in October: fewer bids or fewer wins?",
+  "function": "sales",
+  "industry": "Professional services",
+  "role": "Managing partner",
+  "decision": "Whether to reverse the October fee increase before the November bid round.",
+  "context": "An engineering consultancy raised its day rates on 1 October, and its win rate on decided proposals then fell. The partner has six months of monthly figures from the CRM: the win rate, stored as a fraction, with the number of proposals decided and won behind it.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-05", "win_rate": 0.375, "proposals_decided": 32, "proposals_won": 12 },
+      { "month": "2026-06", "win_rate": 0.3125, "proposals_decided": 48, "proposals_won": 15 },
+      { "month": "2026-07", "win_rate": 0.32, "proposals_decided": 50, "proposals_won": 16 },
+      { "month": "2026-08", "win_rate": 0.325, "proposals_decided": 40, "proposals_won": 13 },
+      { "month": "2026-09", "win_rate": 0.35, "proposals_decided": 40, "proposals_won": 14 },
+      { "month": "2026-10", "win_rate": 0.275, "proposals_decided": 40, "proposals_won": 11 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "win_rate": { "role": "measure", "type": "number", "unit": "%", "percentScale": "fraction" },
+      "proposals_decided": {
+        "role": "measure",
+        "aliases": ["decisions", "bids decided"],
+        "type": "number",
+        "unit": "proposals",
+        "aggregation": "sum"
+      },
+      "proposals_won": { "role": "measure", "aliases": ["wins"], "type": "number", "unit": "proposals", "aggregation": "sum" }
+    },
+    "rowKey": ["month"]
+  },
+  "checks": [
+    {
+      "question": "How much did win rate change from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "35", "current": "27.5", "net": "-7.5" },
+        "headlineIncludes": ["7.5 percentage points", "35.0%", "27.5%"]
+      },
+      "why": "Sizes the fall in percentage points, the unit in which a change in a rate can be read without ambiguity."
+    },
+    {
+      "question": "Did the number of proposals decided change from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "40", "current": "40", "net": "0", "relative": "0" },
+        "headlineIncludes": ["stayed at 40"]
+      },
+      "why": "Clients decided the same number of proposals in both months, so the fall is not the result of a quiet month."
+    },
+    {
+      "question": "How much did wins change from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "14", "current": "11", "net": "-3" },
+        "headlineIncludes": ["fell by 3", "21.4%"]
+      },
+      "why": "The whole movement is three fewer wins, which is the figure to keep in mind before reading much into the rate."
+    },
+    {
+      "question": "Which month had the lowest win rate?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "6", "missing": "0", "min": "27.5", "max": "37.5" },
+        "headlineIncludes": ["27.5% (October 2026)", "37.5% (May 2026)"]
+      },
+      "why": "October is the lowest of the six months on record, not merely lower than a good September."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Did the fee increase cause the drop in win rate?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["fee increase", "cannot tell whether it caused"] },
+      "why": "The data counts outcomes by month. It does not record which proposals carried the new fees or why clients said no, so Lens reports the measured fall and says it cannot attribute it."
+    },
+    {
+      "question": "Which practice contributed most to the drop in win rate?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["rate cannot be split into contributions", "measured change"] },
+      "why": "A win rate does not split into parts that add up to its change, and the rows have no practice field in any case. Lens says so and gives the measured change for the whole firm."
+    },
+    {
+      "question": "Was the drop in win rate statistically significant?",
+      "expect": { "kind": "notice", "includes": ["Statistical significance is not available"] },
+      "why": "The question the partner most needs answered before reversing a price. Lens reports the 7.5-point difference and does not test it; 40 decisions a month is the base any test would have to work with."
+    }
+  ],
+  "takeaway": "Win rate fell 7.5 percentage points, from 35.0% to 27.5%, while proposals decided stayed at 40: three fewer wins, and the lowest rate in six months. That rules out a quiet month. It does not show that the fee increase is the reason: nothing here says which proposals carried the new fees or why they were lost, and 40 decisions a month is a small base to reverse a pricing decision on."
+}

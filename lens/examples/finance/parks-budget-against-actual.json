@@ -1,0 +1,173 @@
+{
+  "id": "parks-budget-against-actual",
+  "version": 1,
+  "title": "Half-year budget against actual: which lines need a transfer?",
+  "function": "finance",
+  "industry": "Public sector",
+  "role": "Budget manager, Parks and Recreation",
+  "decision": "Which expense lines to name in the budget transfer request before the half-year review.",
+  "context": "Greywater County's finance portal shows the Parks and Recreation cost centre as a bar chart of budget against actual for the first half of the fiscal year, one pair of bars per expense line. The host declares the two series as scenarios of one metric, so a line's budget can be set against its actual. Storm clearance was never budgeted, so its budget bar is an explicit zero.",
+  "source": {
+    "kind": "chart",
+    "chartType": "msbar2d",
+    "dataSource": {
+      "chart": {
+        "caption": "Parks and Recreation: budget against actual, April to September",
+        "xAxisName": "Expense line",
+        "yAxisName": "Expenditure",
+        "numberPrefix": "$"
+      },
+      "categories": [
+        {
+          "category": [
+            { "label": "Salaries and wages" },
+            { "label": "Seasonal staff" },
+            { "label": "Grounds contract" },
+            { "label": "Utilities" },
+            { "label": "Equipment and repairs" },
+            { "label": "Storm clearance" },
+            { "label": "Training" }
+          ]
+        }
+      ],
+      "dataset": [
+        {
+          "seriesname": "Budget",
+          "data": [
+            { "value": 1462000 },
+            { "value": 284000 },
+            { "value": 615000 },
+            { "value": 198500 },
+            { "value": 142000 },
+            { "value": 0 },
+            { "value": 24000 }
+          ]
+        },
+        {
+          "seriesname": "Actual",
+          "data": [
+            { "value": 1438750 },
+            { "value": 351900 },
+            { "value": 615000 },
+            { "value": 236215 },
+            { "value": 118480 },
+            { "value": 58640 },
+            { "value": 9360 }
+          ]
+        }
+      ]
+    }
+  },
+  "dataset": {
+    "fields": {
+      "series": { "role": "dimension", "label": "Scenario", "type": "string", "additive": false }
+    }
+  },
+  "checks": [
+    {
+      "question": "Which expense lines rose the most from Budget to Actual?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Seasonal staff": "1",
+          "change:Seasonal staff": "67900",
+          "rank:Storm clearance": "2",
+          "change:Storm clearance": "58640",
+          "rank:Utilities": "3",
+          "change:Utilities": "37715",
+          "rank:Grounds contract": "4",
+          "change:Grounds contract": "0",
+          "rank:Training": "5",
+          "rank:Salaries and wages": "6",
+          "rank:Equipment and repairs": "7"
+        },
+        "headlineIncludes": [
+          "Comparing Actual with Budget",
+          "Seasonal staff is up the most on expenditure, by $67,900",
+          "Storm clearance is up second most, by $58,640"
+        ]
+      },
+      "why": "The transfer request in one answer: three lines are over, in this order, and the Grounds contract is exactly on budget."
+    },
+    {
+      "question": "Which expense lines fell the most from Budget to Actual?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Equipment and repairs": "1",
+          "change:Equipment and repairs": "-23520",
+          "rank:Salaries and wages": "2",
+          "change:Salaries and wages": "-23250",
+          "rank:Training": "3",
+          "change:Training": "-14640",
+          "rank:Grounds contract": "4",
+          "rank:Utilities": "5",
+          "rank:Storm clearance": "6",
+          "rank:Seasonal staff": "7"
+        },
+        "headlineIncludes": [
+          "Equipment and repairs is down the most on expenditure, by $23,520",
+          "Salaries and wages is down second most, by $23,250"
+        ]
+      },
+      "why": "The other half of a transfer: the three lines running under budget, which is where the money could come from."
+    },
+    {
+      "question": "What is the difference in expenditure between Budget and Actual for Seasonal staff?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "284000", "current": "351900", "net": "67900" },
+        "headlineIncludes": ["Seasonal staff", "$67,900", "23.9%"]
+      },
+      "why": "Seasonal staff is the largest overspend on a budgeted line, almost a quarter over."
+    },
+    {
+      "question": "What is the difference in expenditure between Budget and Actual for Storm clearance?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "0", "current": "58640", "net": "58640" },
+        "headlineIncludes": ["$58,640 higher than Budget", "against $0"]
+      },
+      "why": "The whole $58,640 is unbudgeted. With a budget of zero there is no percentage to quote, and Lens does not invent one."
+    },
+    {
+      "question": "What is the difference in expenditure between Budget and Actual for Training?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "24000", "current": "9360", "net": "-14640", "relative": "-61" },
+        "headlineIncludes": ["$14,640", "61%", "lower than Budget"]
+      },
+      "why": "Training is 61% under budget: one line that could fund part of the transfer."
+    },
+    {
+      "question": "Summarize actual expenditure",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "7", "missing": "0", "min": "9360", "max": "1438750" },
+        "headlineIncludes": ["7 values", "none are missing"]
+      },
+      "why": "Confirms every line has an actual and gives the range. No total is offered: expenditure on this chart is not declared as something that adds up."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which expense lines rose the most?",
+      "expect": { "kind": "notice", "includes": ["no dates to rank a change across", "from Budget to Actual"] },
+      "why": "Budget and Actual are two scenarios, not two dates, so there is no natural before and after. Lens asks which side is the baseline instead of choosing one."
+    },
+    {
+      "question": "What is the difference in expenditure between Budget and Actual?",
+      "expect": { "kind": "issue", "tool": "compare", "status": "needs-input", "code": "ambiguous-selection" },
+      "why": "The chart holds a budget bar and an actual bar for each of seven lines. Lens compares one pair at a time and asks which line; it does not add the bars into a cost-centre total."
+    },
+    {
+      "question": "Will we finish the year over budget?",
+      "expect": {
+        "kind": "notice",
+        "includes": ["single snapshot by expense line", "no history to project"]
+      },
+      "why": "The chart is one six-month snapshot per expense line, with no months to project from. Whether the second half runs over budget is not in this data."
+    }
+  ],
+  "takeaway": "Against budget, Seasonal staff is up the most, $67,900 (23.9%), then Storm clearance, $58,640 with no budget at all, and Utilities, $37,715. Equipment and repairs, Salaries and wages, and Training are under, Training by $14,640 (61%), and the Grounds contract is exactly on budget. That is enough to name three lines in the transfer request and three places that could fund part of it. Lens did not total the cost centre, so the net position has to come from the ledger, and nothing here says how the second half of the year will run."
+}

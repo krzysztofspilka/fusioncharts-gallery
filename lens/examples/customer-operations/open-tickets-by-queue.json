@@ -1,0 +1,76 @@
+{
+  "id": "open-tickets-by-queue",
+  "version": 1,
+  "title": "Where is the support backlog?",
+  "function": "customer-operations",
+  "industry": "SaaS",
+  "role": "Support operations lead",
+  "decision": "Which queue gets the two agents freed up this week.",
+  "context": "The support dashboard already shows open tickets per queue as a bar chart. It is a snapshot taken this morning: one count per queue. The counts add up across queues at that moment, and would never be added across days.",
+  "source": {
+    "kind": "chart",
+    "chartType": "bar2d",
+    "dataSource": {
+      "chart": { "caption": "Open tickets by queue", "xAxisName": "Queue", "yAxisName": "Open tickets" },
+      "data": [
+        { "label": "Billing", "value": 42 },
+        { "label": "Onboarding", "value": 35 },
+        { "label": "Integrations", "value": 35 },
+        { "label": "Security", "value": 12 }
+      ]
+    }
+  },
+  "dataset": {
+    "fields": {
+      "value": { "role": "measure", "type": "number", "unit": "tickets", "aggregation": "balance" }
+    },
+    "rowKey": ["category"]
+  },
+  "checks": [
+    {
+      "question": "Which queues have the most open tickets?",
+      "tool": "rank",
+      "expect": {
+        "claims": { "rank:Billing": "1", "value:Billing": "42", "rank:Integrations": "2", "rank:Onboarding": "2", "rank:Security": "4" },
+        "headlineIncludes": ["Billing", "42", "tie"]
+      },
+      "why": "Billing is clearly first; second place is a tie, which the ranking shows instead of hiding."
+    },
+    {
+      "question": "What is the difference in open tickets between Onboarding and Billing?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "35", "current": "42", "net": "7", "relative": "20" },
+        "headlineIncludes": ["7", "20%"]
+      },
+      "why": "Billing has 7 more open tickets than the next queue, a fifth more."
+    },
+    {
+      "question": "How many open tickets are there in total?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "4", "missing": "0", "min": "12", "max": "42", "total": "124" },
+        "headlineIncludes": ["none are missing", "The total is 124"]
+      },
+      "why": "All four queues reported, and at one moment their counts add up: 124 open tickets. Open tickets is declared as a balance, so the total belongs to this snapshot only."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which agent contributed most to the backlog?",
+      "expect": { "kind": "notice", "includes": ["no agent breakdown"] },
+      "why": "The chart is one snapshot of counts per queue: there is no change over time to break down and no agent field. Lens says which breakdown is missing instead of comparing two unrelated bars."
+    },
+    {
+      "question": "Did open tickets increase?",
+      "expect": { "kind": "notice", "includes": ["single snapshot by queue", "no earlier observation"] },
+      "why": "One snapshot cannot show a change. Lens says there is no earlier observation instead of comparing two queues as if they were two dates."
+    },
+    {
+      "question": "What share of open tickets is in Billing?",
+      "expect": { "kind": "notice", "includes": ["Shares of a total are not available"] },
+      "why": "Lens gives the 42 and the 124 and does not divide one by the other: shares are outside what it verifies."
+    }
+  ],
+  "takeaway": "Billing has the largest backlog at 42 of the 124 open tickets, seven ahead of Onboarding and Integrations, which are tied at 35. That supports sending the freed agents to Billing; with one snapshot it says nothing about whether any queue is growing or how fast each is clearing."
+}

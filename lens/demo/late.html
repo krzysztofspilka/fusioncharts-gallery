@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developers: install after the charts render | Lens</title>
+  <meta name="description" content="Lens loaded after the charts on the page have rendered: it finds the charts that already exist.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/demo.css">
+  <script defer src="/vendor/fusioncharts/fusioncharts.js"></script>
+  <script defer src="/vendor/fusioncharts/fusioncharts.charts.js"></script>
+  <script defer src="/charts.js"></script>
+  <script defer src="/data.js"></script>
+  <script defer src="/late.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="/"><span class="wordmark-mark" aria-hidden="true"></span>Lens</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/examples.html">Examples</a>
+      <a href="/developers.html" aria-current="page">Developers</a>
+    </nav>
+  </header>
+  <nav class="sub-nav" aria-label="Developer pages">
+    <a href="/developers.html">Integration demo</a>
+    <a href="/late.html" aria-current="page">Install after render</a>
+    <button type="button" class="quiet push" id="theme-toggle">Theme: System</button>
+  </nav>
+
+  <main id="main">
+    <section class="intro">
+      <p class="eyebrow">Variant</p>
+      <h1>Install after the charts render.</h1>
+      <p class="lead">The charts on this page are drawn first. Lens is loaded only when you press the button, and must find the charts that already exist.</p>
+    </section>
+    <section class="block">
+      <div class="tools row-tools">
+        <button type="button" class="primary" id="load-lens">Load Lens now</button>
+        <span id="load-status" class="note" role="status">Lens is not loaded.</span>
+      </div>
+      <div class="grid">
+        <article class="card"><div id="chart-revenue" class="chart"></div></article>
+        <article class="card"><div id="chart-queues" class="chart"></div></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="wordmark" href="/"><span class="wordmark-mark" aria-hidden="true"></span>Lens</a>
+    <p>The organizations and figures on this page are fictional.</p>
+    <nav aria-label="Footer">
+      <a href="/examples.html">Examples</a>
+      <a href="/developers.html">Developers</a>
+    </nav>
+  </footer>
+</body>
+</html>

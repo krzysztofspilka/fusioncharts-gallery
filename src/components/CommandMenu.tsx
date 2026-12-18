@@ -59,6 +59,7 @@ export function CommandMenu() {
       { kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle },
       { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => router.push("/") },
       { kind: "action", id: "dashboards", label: "Open Dashboards", hint: "Page", run: () => router.push("/dashboards") },
+      { kind: "action", id: "lens", label: "Open Lens", hint: "Page", run: () => router.push("/lens") },
       { kind: "action", id: "maps", label: "Open Maps", hint: "Page", run: () => router.push("/maps") },
       { kind: "action", id: "builder", label: "Open Theme Editor", hint: "Page", run: () => router.push("/theme-editor") },
       { kind: "action", id: "solutions", label: "Open Solutions", hint: "Page", run: () => router.push("/solutions") },

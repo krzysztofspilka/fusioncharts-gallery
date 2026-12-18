@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
+import { useLive } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 
@@ -197,6 +198,7 @@ export interface TapeItem {
 export function TickerTape({ items }: { items: TapeItem[] }) {
   const track = useRef<HTMLDivElement>(null);
   const anim = useRef<Animation | null>(null);
+  const live = useLive();
 
   useEffect(() => {
     const el = track.current;
@@ -207,6 +209,12 @@ export function TickerTape({ items }: { items: TapeItem[] }) {
       anim.current = null;
     };
   }, []);
+
+  // A script animation ignores the CSS that pauses loops off screen, so the tape follows the dashboard's live flag itself.
+  useEffect(() => {
+    if (live) anim.current?.play();
+    else anim.current?.pause();
+  }, [live]);
 
   const row = (copy: number) =>
     items.map((it) => {

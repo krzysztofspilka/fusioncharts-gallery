@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { GROUPS, matchesQuery, type ChartMeta } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { BriefcaseIcon, ChevronLeftIcon, CloseIcon, DashboardIcon, GlobeIcon, HomeIcon, PaletteIcon, PanelLeftIcon, SearchIcon } from "@/components/Icon";
+import { BriefcaseIcon, ChevronLeftIcon, CloseIcon, DashboardIcon, GlobeIcon, HomeIcon, LensIcon, PaletteIcon, PanelLeftIcon, SearchIcon } from "@/components/Icon";
 import { MiniGlyph } from "@/components/MiniGlyph";
 
 const SECTION_LINKS = [
   { href: "/", label: "Overview", Icon: HomeIcon },
   { href: "/dashboards", label: "Dashboards", Icon: DashboardIcon },
+  { href: "/lens", label: "Lens", Icon: LensIcon },
   { href: "/maps", label: "Maps", Icon: GlobeIcon },
   { href: "/theme-editor", label: "Theme Editor", Icon: PaletteIcon },
   { href: "/solutions", label: "Solutions", Icon: BriefcaseIcon },

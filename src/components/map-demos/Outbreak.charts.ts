@@ -58,7 +58,9 @@ function colorRange(mode: ChartMode) {
 }
 
 export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
-export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: n >= 1e6 ? 2 : 1 }).format(Math.round(n));
+const COMPACT_1 = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const COMPACT_2 = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+export const compact = (n: number) => (n >= 1e6 ? COMPACT_2 : COMPACT_1).format(Math.round(n));
 export const rate = (n: number) => (n >= 10 ? n.toFixed(0) : n >= 1 ? n.toFixed(1) : n >= 0.01 ? n.toFixed(2) : n > 0 ? "<0.01" : "0");
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

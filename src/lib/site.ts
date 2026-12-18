@@ -13,10 +13,10 @@ const NAV_PRODUCTS: NavLink[] = [
   { label: "Gantts", href: `${FC}/gantts/` },
 ];
 
-export const AI_CREATOR_URL = `${FC}/askfusiondev-ai`;
+/** FusionDev AI, shown in the site as "AI Builder". */
+export const AI_BUILDER_URL = `${FC}/askfusiondev-ai`;
 
 export const DOCS_URL = `${FC}/dev/`;
-export const TRIAL_URL = "https://resources.fusioncharts.com/download-free-trial/";
 const CART_URL = "https://cart.fusioncharts.com/";
 export const LOGO_URL = `${FC}/dist/img/fusion-logo_without_yf.svg`;
 

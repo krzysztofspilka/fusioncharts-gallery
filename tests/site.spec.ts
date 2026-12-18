@@ -53,17 +53,19 @@ test("gallery search matches titles and tags, not group labels", async ({ page }
   await expect(page.getByText(/no charts match/i)).toBeVisible();
 });
 
-test("header has the new sections, a start-trial button and no Vercel deploy", async ({ page, viewport }) => {
+test("header has the site sections in order, the AI Builder link and no trial button", async ({ page, viewport }) => {
   await page.goto("/");
   const header = page.locator("header").first();
-  await expect(header.getByRole("link", { name: "Start free trial" })).toBeVisible({ visible: (viewport?.width ?? 0) >= 640 });
+  await expect(page.getByRole("link", { name: "Start free trial" })).toHaveCount(0);
   await expect(header.getByText(/deploy/i)).toHaveCount(0);
   await expect(page.locator('a[href*="vercel.com"]')).toHaveCount(0);
+  await expect(page.getByText("Create with AI")).toHaveCount(0);
   if ((viewport?.width ?? 0) >= 1024) {
-    await expect(header.getByRole("link", { name: /Create with AI/ })).toHaveAttribute("target", "_blank");
-    for (const name of ["Charts", "Dashboards", "Maps", "Theme Editor", "Solutions"]) {
-      await expect(header.getByRole("link", { name, exact: true })).toBeVisible();
-    }
+    const ai = header.getByRole("link", { name: /AI Builder/ });
+    await expect(ai).toHaveAttribute("target", "_blank");
+    await expect(ai).toHaveAttribute("title", "FusionDev AI");
+    const names = await header.getByRole("navigation", { name: "Primary" }).getByRole("link").allTextContents();
+    expect(names.map((n) => n.trim())).toEqual(["Charts", "Dashboards", "Lens", "Maps", "Theme Editor", "Solutions", "AI Builder"]);
   }
 });
 

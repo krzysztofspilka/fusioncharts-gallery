@@ -1,204 +1,176 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { FusionRender } from "@/components/FusionRender";
+import { memo, useCallback, useRef } from "react";
+import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
-import { chartSkin, type ChartMode } from "@/lib/skins";
-import { bestAsk, bestBid, DEPTH, openBook, price, stepBook, type Book } from "@/components/dashboards/TradingDesk.book";
-import type { Market } from "@/components/dashboards/TradingDesk.data";
-import { COLORS, LABEL, money, shares } from "@/components/dashboards/TradingDesk.theme";
-import { useTick } from "@/components/dashboards/kit";
+import type { FusionChartInstance } from "@/lib/fusion";
+import type { ChartMode } from "@/lib/skins";
+import { alive, LiveChart, Panel } from "@/components/dashboards/kit";
+import { askAt, bidAt, type Book } from "@/components/dashboards/TradingDesk.book";
+import { depthSource } from "@/components/dashboards/TradingDesk.charts";
+import type { Desk } from "@/components/dashboards/TradingDesk.engine";
+import { useDesk, useDeskRead, useHover, usePhasedTick } from "@/components/dashboards/TradingDesk.hooks";
+import { COLORS, DOWN, money, num, shares, UP } from "@/components/dashboards/TradingDesk.theme";
 
 const PACKS: Pack[] = ["charts"];
 const LADDER = 6;
-const TAPE_ROWS = 11;
-const TICK_MS = 900;
+const TAPE_ROWS = 12;
 
-type Palette = Record<string, string>;
+const bookKey = (d: Desk) => (d.book ? `${d.epoch}|${d.book.symbol}|${d.book.printId}|${d.book.bid}|${d.book.ask}` : "");
+const HEAD = "grid px-2 font-mono text-[11px] uppercase tracking-[0.1em] text-dim";
 
-function cumulative(sizes: number[]): number[] {
-  let sum = 0;
-  return sizes.map((s) => (sum += s));
-}
-
-export function LiveDesk({ market, mode }: { market: Market; mode: ChartMode }) {
-  const [book, setBook] = useState<Book>(() => openBook(market));
-  const [paused, setPaused] = useState(false);
-  const c = COLORS[mode];
-
-  useTick(() => setBook((b) => stepBook(b)), TICK_MS, !paused);
-
-  return (
-    <div className="grid gap-4 md:grid-cols-2 lg:col-span-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
-      <Ladder book={book} c={c} paused={paused} onToggle={() => setPaused((p) => !p)} />
-      <Depth book={book} mode={mode} symbol={market.symbol} />
-      <Tape book={book} c={c} />
-    </div>
-  );
-}
-
-function Ladder({ book, c, paused, onToggle }: { book: Book; c: Palette; paused: boolean; onToggle: () => void }) {
-  const asks = book.asks.slice(0, LADDER).map((size, i) => ({ price: price(book, 1 + i), size })).reverse();
-  const bids = book.bids.slice(0, LADDER).map((size, i) => ({ price: price(book, -i), size }));
+export const Ladder = memo(function Ladder() {
+  const book = useDeskRead((d) => d.book, 1000, bookKey);
+  if (!book) return null;
+  const asks = book.asks.slice(0, LADDER).map((size, i) => ({ price: askAt(book, i), size })).reverse();
+  const bids = book.bids.slice(0, LADDER).map((size, i) => ({ price: bidAt(book, i), size }));
   const max = Math.max(...asks.map((l) => l.size), ...bids.map((l) => l.size));
-  const spread = bestAsk(book) - bestBid(book);
-
+  const spread = askAt(book, 0) - bidAt(book, 0);
   return (
-    <section aria-label="Order book" className="rounded-2xl border border-line bg-surface p-4">
-      <div className="flex items-center justify-between">
-        <p className={LABEL}>Order book</p>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={paused ? "Resume live feed" : "Pause live feed"}
-          className="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition hover:text-ink"
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${paused ? "bg-dim" : "animate-pulse"}`} style={paused ? undefined : { background: c.bull }} />
-          {paused ? "Paused" : "Live"}
-        </button>
-      </div>
-      <div className="mt-3 grid grid-cols-2 px-2 font-mono text-[11px] uppercase tracking-[0.12em] text-dim">
+    <Panel title="Order book" subtitle={`${book.symbol}, best six levels`} className="h-full">
+      <div className={cn(HEAD, "grid-cols-2")}>
         <span>Price</span>
         <span className="text-right">Size</span>
       </div>
-      <ul className="mt-1 space-y-px">
+      <ul className="mt-1 space-y-px" aria-label="Offers to sell, best last">
         {asks.map((l) => (
-          <LadderRow key={`a${l.price}`} price={l.price} size={l.size} max={max} color={c.bear} />
+          <LadderRow key={`a${l.price}`} price={l.price} size={l.size} max={max} side="ask" />
         ))}
       </ul>
       <div className="my-1.5 flex items-baseline justify-between rounded-lg bg-surface2 px-2 py-1.5">
-        <span className="font-mono text-base tabular-nums" style={{ color: book.lastSide === "buy" ? c.bull : c.bear }}>
-          {book.lastSide === "buy" ? "▲" : "▼"} {money(book.last)}
+        <span className={cn("font-mono text-base tabular-nums", book.lastSide === "buy" ? UP : DOWN)}>
+          <span aria-hidden="true">{book.lastSide === "buy" ? "▲ " : "▼ "}</span>
+          {money(book.last)}
         </span>
         <span className="font-mono text-[11px] text-dim tabular-nums">Spread {money(spread)}</span>
       </div>
-      <ul className="space-y-px">
+      <ul className="space-y-px" aria-label="Bids to buy, best first">
         {bids.map((l) => (
-          <LadderRow key={`b${l.price}`} price={l.price} size={l.size} max={max} color={c.bull} />
+          <LadderRow key={`b${l.price}`} price={l.price} size={l.size} max={max} side="bid" />
         ))}
       </ul>
-    </section>
+    </Panel>
   );
-}
+});
 
-function LadderRow({ price: p, size, max, color }: { price: number; size: number; max: number; color: string }) {
+const LadderRow = memo(function LadderRow({ price, size, max, side }: { price: number; size: number; max: number; side: "bid" | "ask" }) {
   return (
     <li className="relative grid h-6 grid-cols-2 items-center px-2 font-mono text-xs tabular-nums">
       <span
-        className="absolute inset-y-0.5 right-0 rounded-sm transition-[width] duration-700 ease-out"
-        style={{ width: `${(size / max) * 100}%`, background: color, opacity: 0.14 }}
         aria-hidden="true"
+        className={cn(
+          "absolute inset-y-0.5 right-0 w-full origin-right rounded-sm opacity-15 transition-transform duration-500 ease-out",
+          side === "bid" ? "bg-[#1fae6a] [[data-theme=dark]_&]:bg-[#3dd68c]" : "bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]",
+        )}
+        style={{ transform: `scaleX(${size / max})` }}
       />
-      <span className="relative" style={{ color }}>
-        {p.toFixed(2)}
-      </span>
-      <span className="relative text-right text-ink">{size.toLocaleString("en-US")}</span>
+      <span className={cn("relative", side === "bid" ? UP : DOWN)}>{price.toFixed(2)}</span>
+      <span className="relative text-right text-ink">{num(size, 0)}</span>
     </li>
   );
-}
+});
 
-function Depth({ book, mode, symbol }: { book: Book; mode: ChartMode; symbol: string }) {
+export const Depth = memo(function Depth({ mode }: { mode: ChartMode }) {
+  const desk = useDesk();
+  const chart = useRef<FusionChartInstance | null>(null);
+  const shown = useRef("");
+  const [hover, hovering] = useHover();
+  const split = useDeskRead(
+    (d) => {
+      const b = d.book;
+      if (!b) return { symbol: "", bid: 0.5 };
+      const bid = b.bids.reduce((a, x) => a + x, 0);
+      const ask = b.asks.reduce((a, x) => a + x, 0);
+      return { symbol: b.symbol, bid: bid / (bid + ask) };
+    },
+    2000,
+    bookKey,
+    "",
+    500,
+  );
   const c = COLORS[mode];
-  const dataSource = useMemo(() => {
-    const cumBids = cumulative(book.bids);
-    const cumAsks = cumulative(book.asks);
-    const shown = (level: number) => (level === 4 || level === 14 ? "1" : "0");
-    const bidCats = Array.from({ length: DEPTH }, (_, i) => ({ label: money(price(book, -(DEPTH - 1 - i))), showLabel: shown(DEPTH - 1 - i) }));
-    const askCats = Array.from({ length: DEPTH }, (_, i) => ({ label: money(price(book, 1 + i)), showLabel: shown(i) }));
-    const mid = (bestBid(book) + bestAsk(book)) / 2;
-    const blank = Array.from({ length: DEPTH }, () => ({ value: "" }));
-    return {
-      chart: {
-        ...chartSkin(mode),
-        animation: "0",
-        showLegend: "0",
-        drawAnchors: "0",
-        paletteColors: `${c.bull},${c.bear}`,
-        plotFillAlpha: "22",
-        showPlotBorder: "1",
-        plotBorderThickness: "2",
-        plotBorderAlpha: "100",
-        numDivLines: "3",
-        yAxisValuesStep: "1",
-        chartTopMargin: "12",
-        chartBottomMargin: "34",
-        chartLeftMargin: "4",
-        chartRightMargin: "12",
-        plotToolText: "<b>$seriesName</b>{br}$label{br}$value shares",
-        drawCrossLine: "0",
-        labelDisplay: "none",
-        showVLineLabelBorder: "0",
-        vLineLabelBgAlpha: "0",
-        vLineLabelColor: c.text,
-      },
-      categories: [{ category: [...bidCats, { vline: "true", linePosition: "0.5", label: `Mid ${money(mid)}`, labelPosition: "0", labelHAlign: "center", showLabelBackground: "0", color: c.text, alpha: "60", dashed: "1", thickness: "1" }, ...askCats] }],
-      dataset: [
-        { seriesname: "Bids", color: c.bull, plotBorderColor: c.bull, data: [...cumBids.slice().reverse().map((v) => ({ value: String(v) })), ...blank] },
-        { seriesname: "Asks", color: c.bear, plotBorderColor: c.bear, data: [...blank, ...cumAsks.map((v) => ({ value: String(v) }))] },
-      ],
-    };
-  }, [book, mode, c]);
+  const DEPTH_MS = 2000;
 
-  const bidDepth = book.bids.reduce((a, b) => a + b, 0);
-  const askDepth = book.asks.reduce((a, b) => a + b, 0);
-  const imbalance = bidDepth / (bidDepth + askDepth);
+  const build = () => {
+    shown.current = bookKey(desk);
+    return desk.book ? depthSource(desk.book, mode) : {};
+  };
+  const onReady = useCallback((ch: FusionChartInstance) => {
+    chart.current = ch;
+  }, []);
+  usePhasedTick(() => {
+    const ch = chart.current;
+    const b: Book | null = desk.book;
+    if (!alive(ch) || !b || hovering.current) return;
+    const k = bookKey(desk);
+    if (k === shown.current) return;
+    shown.current = k;
+    ch.setJSONData(depthSource(b, mode));
+  }, DEPTH_MS, 500);
 
   return (
-    <section aria-label="Market depth" className="rounded-2xl border border-line bg-surface p-4 md:col-span-2 md:row-start-2 xl:col-span-1 xl:row-start-auto">
-      <div className="flex items-center justify-between">
-        <p className={LABEL}>Market depth</p>
-        <p className="font-mono text-[11px] text-dim tabular-nums">
-          <span style={{ color: c.bull }}>{Math.round(imbalance * 100)}% bid</span>
+    <Panel
+      title="Market depth"
+      subtitle={`${split.symbol}, all waiting orders`}
+      className="h-full"
+      aside={
+        <p className="font-mono text-[11px] tabular-nums">
+          <span className={UP}>{Math.round(split.bid * 100)}% bid</span>
           <span aria-hidden="true" className="mx-2 inline-block h-3 w-px bg-line align-middle" />
-          <span style={{ color: c.bear }}>{Math.round((1 - imbalance) * 100)}% ask</span>
+          <span className={DOWN}>{Math.round((1 - split.bid) * 100)}% ask</span>
         </p>
+      }
+    >
+      <div className="h-1.5 overflow-hidden rounded-full" style={{ background: c.bear, opacity: 0.85 }} aria-hidden="true">
+        <div className="h-full w-full origin-left transition-transform duration-700 ease-out" style={{ transform: `scaleX(${split.bid})`, background: c.bull }} />
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: c.bear, opacity: 0.85 }} aria-hidden="true">
-        <div className="h-full transition-[width] duration-700 ease-out" style={{ width: `${imbalance * 100}%`, background: c.bull }} />
+      <div {...hover} className="mt-3">
+        <LiveChart
+          packs={PACKS}
+          type="msarea"
+          label={`${split.symbol} simulated cumulative bid and ask depth either side of the mid price`}
+          className="h-[300px]"
+          version={mode}
+          build={build}
+          onReady={onReady}
+        />
       </div>
-      <div role="img" aria-label={`${symbol} simulated cumulative bid and ask depth`} className="mt-3 h-[300px] md:h-[340px]">
-        <FusionRender key={mode} packs={PACKS} type="msarea" width="100%" height="100%" dataFormat="json" dataSource={dataSource} />
-      </div>
-    </section>
+    </Panel>
   );
-}
+});
 
-function Tape({ book, c }: { book: Book; c: Palette }) {
-  const vwap = book.volume ? book.notional / book.volume : book.last;
+const TapeRow = memo(function TapeRow({ time, price, size, buy, block }: { time: string; price: number; size: number; buy: boolean; block: boolean }) {
+  return (
+    <li className={cn("grid h-6 grid-cols-3 items-center rounded-sm px-2 font-mono text-xs tabular-nums", block && "bg-surface2")}>
+      <span className="text-dim">{time}</span>
+      <span className={cn("text-right", buy ? UP : DOWN)}>{price.toFixed(2)}</span>
+      <span className={cn("text-right", block ? "font-semibold text-ink" : "text-muted")}>{shares(size)}</span>
+    </li>
+  );
+});
+
+export const Tape = memo(function Tape({ symbol }: { symbol: string }) {
+  const book = useDeskRead((d) => d.book, 1000, bookKey);
+  const q = useDeskRead((d) => d.quote(symbol), 1000, (d) => d.version, symbol);
+  if (!book) return null;
   const rows = book.tape.slice(0, TAPE_ROWS);
   return (
-    <section aria-label="Time and sales" className="rounded-2xl border border-line bg-surface p-4">
-      <div className="flex items-center justify-between">
-        <p className={LABEL}>Time and sales</p>
-        <p className="font-mono text-[11px] text-dim tabular-nums">VWAP {money(vwap)}</p>
-      </div>
-      <div className="mt-3 grid grid-cols-[1fr_1fr_1fr] px-2 font-mono text-[11px] uppercase tracking-[0.12em] text-dim">
+    <Panel title="Time and sales" subtitle={`${book.symbol}, every trade`} className="h-full">
+      <div className={cn(HEAD, "grid-cols-3")}>
         <span>Time</span>
         <span className="text-right">Price</span>
         <span className="text-right">Size</span>
       </div>
-      <ol className="mt-1 space-y-px" aria-live="off">
-        {rows.map((p, i) => {
-          const block = p.size >= book.base * 1.2;
-          return (
-            <li
-              key={p.id}
-              className={`grid h-6 grid-cols-[1fr_1fr_1fr] items-center rounded-sm px-2 font-mono text-xs tabular-nums ${block ? "bg-surface2" : ""}`}
-              style={{ opacity: 1 - (i / TAPE_ROWS) * 0.45 }}
-            >
-              <span className="text-dim">{p.time}</span>
-              <span className="text-right" style={{ color: p.side === "buy" ? c.bull : c.bear }}>
-                {p.price.toFixed(2)}
-              </span>
-              <span className={`text-right ${block ? "font-semibold text-ink" : "text-muted"}`}>{shares(p.size)}</span>
-            </li>
-          );
-        })}
+      {/* Older trades fade by position, in CSS, so a new trade only renders its own row. */}
+      <ol className="mt-1 space-y-px [&>li:nth-child(n+5)]:opacity-85 [&>li:nth-child(n+8)]:opacity-70 [&>li:nth-child(n+11)]:opacity-55" aria-label="Latest trades, newest first">
+        {rows.map((p) => (
+          <TapeRow key={p.id} time={p.time} price={p.price} size={p.size} buy={p.side === "buy"} block={p.size >= book.base * 1.2} />
+        ))}
       </ol>
-      <div className="mt-3 flex items-center justify-between border-t border-line pt-3 font-mono text-[11px] text-dim tabular-nums">
-        <span>Session volume</span>
-        <span className="text-ink">{shares(book.volume)}</span>
+      <div className="mt-auto flex items-center justify-between border-t border-line pt-3 font-mono text-[11px] text-dim tabular-nums">
+        <span>Day volume</span>
+        <span className="text-ink">{shares(q.volume)}</span>
       </div>
-    </section>
+    </Panel>
   );
-}
+});

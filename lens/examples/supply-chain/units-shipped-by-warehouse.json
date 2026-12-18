@@ -1,0 +1,145 @@
+{
+  "id": "units-shipped-by-warehouse",
+  "version": 1,
+  "title": "Shipped units dropped on Wednesday: which warehouse?",
+  "function": "supply-chain",
+  "industry": "Retail",
+  "role": "Fulfilment operations manager",
+  "decision": "Whether to reroute tomorrow's overflow orders away from Columbus or spread recovery overtime across all five warehouses.",
+  "context": "An online outdoor-gear retailer ships from five warehouses, and this is the week after its biggest sale of the year. Units shipped fell from Tuesday 1 December to Wednesday 2 December. The manager has units shipped per warehouse per day; Tuesday and Wednesday are closed days, and Thursday 3 December is still in progress.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "date": "2026-12-01", "warehouse": "Reno", "units_shipped": 18420 },
+      { "date": "2026-12-01", "warehouse": "Columbus", "units_shipped": 22880 },
+      { "date": "2026-12-01", "warehouse": "Allentown", "units_shipped": 16310 },
+      { "date": "2026-12-01", "warehouse": "Fort Worth", "units_shipped": 14880 },
+      { "date": "2026-12-01", "warehouse": "Savannah", "units_shipped": 9710 },
+      { "date": "2026-12-02", "warehouse": "Reno", "units_shipped": 17845 },
+      { "date": "2026-12-02", "warehouse": "Columbus", "units_shipped": 15444 },
+      { "date": "2026-12-02", "warehouse": "Allentown", "units_shipped": 17845 },
+      { "date": "2026-12-02", "warehouse": "Fort Worth", "units_shipped": 14880 },
+      { "date": "2026-12-02", "warehouse": "Savannah", "units_shipped": 10021 },
+      { "date": "2026-12-03", "warehouse": "Reno", "units_shipped": 6120 },
+      { "date": "2026-12-03", "warehouse": "Columbus", "units_shipped": 5905 },
+      { "date": "2026-12-03", "warehouse": "Allentown", "units_shipped": 6480 },
+      { "date": "2026-12-03", "warehouse": "Fort Worth", "units_shipped": 4730 },
+      { "date": "2026-12-03", "warehouse": "Savannah", "units_shipped": 3015 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "date": { "role": "time", "type": "date", "format": "YYYY-MM-DD" },
+      "warehouse": { "role": "dimension", "type": "string" },
+      "units_shipped": { "role": "measure", "type": "number", "unit": "units", "aggregation": "sum" }
+    },
+    "rowKey": ["date", "warehouse"],
+    "periods": { "field": "date", "grain": "day", "timeZone": "UTC", "complete": ["2026-12-01", "2026-12-02"] },
+    "partition": { "field": "warehouse", "measure": "units_shipped", "exclusive": true, "exhaustive": true }
+  },
+  "checks": [
+    {
+      "question": "How much did units shipped change from December 1 to December 2?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "82200", "current": "76035", "net": "-6165", "relative": "-7.5" },
+        "headlineIncludes": ["6,165", "7.5%"]
+      },
+      "why": "Sizes the network drop between the two closed days."
+    },
+    {
+      "question": "Which warehouse contributed most to the drop?",
+      "tool": "contribution",
+      "expect": {
+        "claims": {
+          "net": "-6165",
+          "group:Columbus": "-7436",
+          "group:Allentown": "1535",
+          "group:Reno": "-575",
+          "group:Savannah": "311",
+          "group:Fort Worth": "0",
+          "reconciliation": "-6165"
+        },
+        "headlineIncludes": ["Columbus", "7,436"]
+      },
+      "why": "Columbus alone fell by more than the whole network did while Allentown and Savannah grew, which points at one building rather than at demand."
+    },
+    {
+      "question": "Which warehouses fell the most from December 1 to December 2?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Columbus": "1",
+          "change:Columbus": "-7436",
+          "rank:Reno": "2",
+          "change:Reno": "-575",
+          "rank:Fort Worth": "3",
+          "change:Fort Worth": "0",
+          "rank:Savannah": "4",
+          "change:Savannah": "311",
+          "rank:Allentown": "5",
+          "change:Allentown": "1535"
+        },
+        "headlineIncludes": ["Columbus fell the most on units shipped, by 7,436", "Reno fell second most, by 575"]
+      },
+      "why": "Spread or concentrated: the fall at Columbus is about thirteen times the next one, and two warehouses shipped more than the day before."
+    },
+    {
+      "question": "How much did units shipped change for Columbus?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "22880", "current": "15444", "net": "-7436", "relative": "-32.5" },
+        "headlineIncludes": ["Columbus", "7,436", "32.5%"]
+      },
+      "why": "Columbus lost nearly a third of its output in one day, which is the size of the capacity to reroute."
+    },
+    {
+      "question": "Which warehouses shipped the most units on December 2?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Allentown": "1",
+          "value:Allentown": "17845",
+          "rank:Reno": "1",
+          "value:Reno": "17845",
+          "rank:Columbus": "3",
+          "value:Columbus": "15444",
+          "rank:Fort Worth": "4",
+          "rank:Savannah": "5"
+        },
+        "headlineIncludes": ["Allentown", "Reno", "tie"]
+      },
+      "why": "Columbus, the largest shipper the day before, dropped to third, and Allentown and Reno are level at the top, so they are the first places to ask about taking overflow."
+    },
+    {
+      "question": "How many units were shipped on December 2?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "5", "missing": "0", "min": "10021", "max": "17845", "total": "76035" },
+        "headlineIncludes": ["76,035"]
+      },
+      "why": "Confirms all five warehouses reported for the day and gives the total that the drop is measured against."
+    }
+  ],
+  "limits": [
+    {
+      "question": "How much did units shipped change from December 2 to December 3?",
+      "expect": { "kind": "issue", "tool": "compare", "status": "needs-input", "code": "period-incomplete" },
+      "why": "December 3 is still in progress and is not declared a complete day, so Lens will not add its rows into a day total and set it against a closed day."
+    },
+    {
+      "question": "Did the conveyor outage cause the drop at Columbus?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["conveyor outage"] },
+      "why": "The rows record units shipped, not downtime. Lens reports the measured drop at Columbus and says it cannot attribute it to the outage."
+    },
+    {
+      "question": "Is the drop at Columbus unusual for a Wednesday?",
+      "expect": {
+        "kind": "notice",
+        "includes": ["does not read the clock", "Wednesday"]
+      },
+      "why": "Lens does not group days by weekday, so \"a Wednesday\" names nothing in this data; and two closed days are too few to say what is usual at Columbus."
+    }
+  ],
+  "takeaway": "Units shipped fell 6,165 (7.5%) from December 1 to December 2. Columbus fell 7,436, more than the whole network, while Allentown grew 1,535 and Savannah 311. That supports rerouting Columbus overflow rather than spreading overtime everywhere, and Allentown and Reno, tied at 17,845 units, are the two largest shippers that day. It does not establish why Columbus fell, whether Allentown or Reno have spare capacity, or how December 3 will close."
+}

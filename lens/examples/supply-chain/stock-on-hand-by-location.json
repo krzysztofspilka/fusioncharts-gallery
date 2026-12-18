@@ -1,0 +1,146 @@
+{
+  "id": "stock-on-hand-by-location",
+  "version": 1,
+  "title": "One inbound shipment left: which location is running down?",
+  "function": "supply-chain",
+  "industry": "Apparel",
+  "role": "Merchandise planner",
+  "decision": "Which location receives the last inbound shipment of the Alder parka before the holiday weekend.",
+  "context": "Fennick & Rowe counts stock of its best-selling parka at every location each Friday, and the planner has the last two counts. Stock on hand is a balance: it adds up across locations on a count date and is never added across dates. The Pop-up kiosk opened during the week, so its first count is an explicit zero. The rows hold stock only: no sales, and no receipts in transit.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "as_of": "2026-11-20", "location_name": "Central warehouse", "on_hand_qty": 4180 },
+      { "as_of": "2026-11-20", "location_name": "Online fulfilment", "on_hand_qty": 2340 },
+      { "as_of": "2026-11-20", "location_name": "Flagship store", "on_hand_qty": 612 },
+      { "as_of": "2026-11-20", "location_name": "Harbour outlet", "on_hand_qty": 455 },
+      { "as_of": "2026-11-20", "location_name": "Northgate store", "on_hand_qty": 298 },
+      { "as_of": "2026-11-20", "location_name": "Pop-up kiosk", "on_hand_qty": 0 },
+      { "as_of": "2026-11-27", "location_name": "Central warehouse", "on_hand_qty": 3265 },
+      { "as_of": "2026-11-27", "location_name": "Online fulfilment", "on_hand_qty": 1410 },
+      { "as_of": "2026-11-27", "location_name": "Flagship store", "on_hand_qty": 388 },
+      { "as_of": "2026-11-27", "location_name": "Harbour outlet", "on_hand_qty": 455 },
+      { "as_of": "2026-11-27", "location_name": "Northgate store", "on_hand_qty": 121 },
+      { "as_of": "2026-11-27", "location_name": "Pop-up kiosk", "on_hand_qty": 96 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "as_of": { "role": "time", "label": "Count date", "type": "date", "format": "YYYY-MM-DD" },
+      "location_name": { "role": "dimension", "label": "Location", "type": "string" },
+      "on_hand_qty": {
+        "role": "measure",
+        "label": "Stock on hand",
+        "aliases": ["inventory", "units on hand", "stock"],
+        "type": "number",
+        "unit": "units",
+        "aggregation": "balance"
+      }
+    },
+    "rowKey": ["as_of", "location_name"],
+    "periods": { "field": "as_of", "grain": "day", "timeZone": "UTC", "complete": ["2026-11-20", "2026-11-27"] },
+    "partition": { "field": "location_name", "measure": "on_hand_qty", "exclusive": true, "exhaustive": true }
+  },
+  "checks": [
+    {
+      "question": "Which locations fell the most since Nov 20?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Online fulfilment": "1",
+          "change:Online fulfilment": "-930",
+          "rank:Central warehouse": "2",
+          "change:Central warehouse": "-915",
+          "rank:Flagship store": "3",
+          "change:Flagship store": "-224",
+          "rank:Northgate store": "4",
+          "change:Northgate store": "-177",
+          "rank:Harbour outlet": "5",
+          "change:Harbour outlet": "0",
+          "rank:Pop-up kiosk": "6",
+          "change:Pop-up kiosk": "96"
+        },
+        "headlineIncludes": ["Online fulfilment fell the most on stock on hand, by 930 units", "Central warehouse fell second most, by 915 units"]
+      },
+      "why": "In units, the two largest locations ran down the most and almost equally; the Harbour outlet did not move."
+    },
+    {
+      "question": "How much did stock on hand change for Northgate store?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "298", "current": "121", "net": "-177" },
+        "headlineIncludes": ["fell by 177 units (59.4%)", "121 units on November 27"]
+      },
+      "why": "Fourth in units and first in proportion: Northgate lost more than half of its stock in a week."
+    },
+    {
+      "question": "Which locations have the lowest stock on hand on Nov 27?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Pop-up kiosk": "1",
+          "value:Pop-up kiosk": "96",
+          "rank:Northgate store": "2",
+          "value:Northgate store": "121",
+          "rank:Flagship store": "3",
+          "rank:Harbour outlet": "4",
+          "rank:Online fulfilment": "5",
+          "rank:Central warehouse": "6",
+          "value:Central warehouse": "3265"
+        },
+        "headlineIncludes": ["Pop-up kiosk ranks lowest on stock on hand, at 96 units", "Northgate store ranks second lowest, at 121 units"]
+      },
+      "why": "Where the least is left: only the kiosk that opened this week holds less than Northgate."
+    },
+    {
+      "question": "Which location contributed most to the fall in inventory?",
+      "tool": "contribution",
+      "expect": {
+        "claims": {
+          "prior": "7885",
+          "current": "5735",
+          "net": "-2150",
+          "group:Online fulfilment": "-930",
+          "group:Central warehouse": "-915",
+          "group:Flagship store": "-224",
+          "group:Northgate store": "-177",
+          "group:Pop-up kiosk": "96",
+          "group:Harbour outlet": "0",
+          "reconciliation": "-2150"
+        },
+        "headlineIncludes": ["fell by 2,150 units (27.3%)", "Online fulfilment fell by 930 units", "Central warehouse fell by 915 units"]
+      },
+      "why": "Between two closed counts the six location changes reconcile to the whole fall, including the 96 units that moved into the new kiosk."
+    },
+    {
+      "question": "What is the total stock on hand on Nov 27?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "6", "missing": "0", "min": "96", "max": "3265", "total": "5735" },
+        "headlineIncludes": ["none are missing", "The total as of November 27, 2026 is 5,735 units"]
+      },
+      "why": "All six locations were counted, and on one count date their stock adds up to 5,735 units."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which location will run out first?",
+      "expect": {
+        "kind": "notice",
+        "includes": ["A forecast needs at least 6 observations; there are 2"]
+      },
+      "why": "Two counts cannot carry a projection, and running out also needs dated receipts and demand, which the data does not have."
+    },
+    {
+      "question": "Which locations have the highest sell-through?",
+      "expect": { "kind": "notice", "includes": ["Lens did not find"] },
+      "why": "Sell-through divides units sold by units received, and the rows have neither. Lens says the metric is not in the view instead of ranking stock and calling it sell-through."
+    },
+    {
+      "question": "What is the total stock on hand?",
+      "expect": { "kind": "narrower", "tool": "summary", "noticeIncludes": ["A total is not shown", "not added across dates"] },
+      "why": "Most of the parkas counted on Nov 20 were still on the shelf on Nov 27. Adding the two counts would count them twice, so Lens gives the range and asks for one count date."
+    }
+  ],
+  "takeaway": "Stock of the parka fell by 2,150 units (27.3%) in a week, to 5,735. Online fulfilment and Central warehouse lost the most units, 930 and 915, and still hold the most. Northgate store fell by 177 to 121, more than half of its stock, and only the new Pop-up kiosk holds less. That supports sending the shipment to a store instead of topping up the warehouse, with Northgate first in line. It does not say how fast each location is selling, when any of them would run out, or what is already in transit: none of that is in the counts."
+}

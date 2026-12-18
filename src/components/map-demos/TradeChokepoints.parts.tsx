@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
-import { CONTROL, Sparkline, StatusBadge, TimeSeriesChart, useChartsReady, type MapScale, type Status } from "@/components/dashboards/kit";
+import { CONTROL, Sparkline, StatusBadge, TimeSeriesChart, useChartsReady, useLive, type MapScale, type Status } from "@/components/dashboards/kit";
 import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
 import { makeDataTable, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
@@ -73,9 +73,20 @@ export function mapFrame(boxW: number): { chartW: number; chartH: number; boxH: 
   return { chartW: boxW, chartH: Math.round(MAP_H * k), boxH: Math.round((MAP_H - CROP_TOP) * k), top: Math.round(CROP_TOP * k) };
 }
 
-/* Ships on the move: an SVG overlay in the chart's own pixels, so dots glide along the lanes. */
+/*
+ * Ships on the move: an SVG overlay in the chart's own pixels, so dots glide along the lanes. The glide is SMIL,
+ * which repaints every frame wherever the page is, so the timeline is paused while the map is off screen.
+ */
 
 export const ShipLayer = memo(function ShipLayer({ route, scale, width, mode }: { route: Routing; scale: MapScale; width: number; mode: ChartMode }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const live = useLive();
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    if (live) el.unpauseAnimations();
+    else el.pauseAnimations();
+  }, [live]);
   const speed = Math.max(24, width / 26);
   const r = Math.max(1.3, Math.min(2.2, width / 600));
   const dots: ReactNode[] = [];
@@ -103,7 +114,7 @@ export const ShipLayer = memo(function ShipLayer({ route, scale, width, mode }: 
     }
   });
   return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden" aria-hidden="true">
+    <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden" aria-hidden="true">
       {dots}
     </svg>
   );

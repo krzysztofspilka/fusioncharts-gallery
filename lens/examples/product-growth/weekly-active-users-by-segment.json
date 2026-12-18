@@ -1,0 +1,175 @@
+{
+  "id": "weekly-active-users-by-segment",
+  "version": 1,
+  "title": "Did small-business users drop off after the app redesign?",
+  "function": "product-growth",
+  "industry": "Banking",
+  "role": "Mobile app product manager",
+  "decision": "Whether to give small-business customers the old home screen back while the redesign is reworked.",
+  "context": "A retail bank released a redesigned mobile home screen on 28 September. The product dashboard already plots weekly active users for four customer segments, one point per week ending on a Sunday. Each point counts the distinct people active that week, so two points can be compared but points are never added together. A customer with both a personal and a business login is counted in both segments, so segment counts are not added to each other either.",
+  "source": {
+    "kind": "chart",
+    "chartType": "msline",
+    "dataSource": {
+      "chart": { "caption": "Weekly active users by segment", "xAxisName": "Week ending", "yAxisName": "Weekly active users" },
+      "categories": [
+        {
+          "category": [
+            { "label": "2026-09-20" },
+            { "label": "2026-09-27" },
+            { "label": "2026-10-04" },
+            { "label": "2026-10-11" },
+            { "label": "2026-10-18" },
+            { "label": "2026-10-25" }
+          ]
+        }
+      ],
+      "dataset": [
+        {
+          "seriesname": "Personal",
+          "data": [{ "value": 412380 }, { "value": 414905 }, { "value": 409112 }, { "value": 411640 }, { "value": 415870 }, { "value": 418233 }]
+        },
+        {
+          "seriesname": "Small business",
+          "data": [{ "value": 38150 }, { "value": 38400 }, { "value": 35120 }, { "value": 34480 }, { "value": 33975 }, { "value": 33600 }]
+        },
+        {
+          "seriesname": "Premier",
+          "data": [{ "value": 21044 }, { "value": 21120 }, { "value": 21120 }, { "value": 21306 }, { "value": 21415 }, { "value": 21502 }]
+        },
+        {
+          "seriesname": "Student",
+          "data": [{ "value": 57230 }, { "value": 58015 }, { "value": 59870 }, { "value": 61204 }, { "value": 62480 }, { "value": 63910 }]
+        }
+      ]
+    }
+  },
+  "dataset": {
+    "fields": {
+      "category": { "role": "time", "type": "date", "format": "YYYY-MM-DD" },
+      "series": { "role": "dimension", "label": "Segment", "type": "string" },
+      "value": { "role": "measure", "type": "number", "unit": "users", "aggregation": "none" }
+    },
+    "rowKey": ["category", "series"]
+  },
+  "checks": [
+    {
+      "question": "Which segment fell the most since September 27?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Small business": "1",
+          "change:Small business": "-4800",
+          "rank:Premier": "2",
+          "change:Premier": "382",
+          "rank:Personal": "3",
+          "change:Personal": "3328",
+          "rank:Student": "4",
+          "change:Student": "5895"
+        },
+        "headlineIncludes": ["Small business fell the most on weekly active users, by 4,800", "Personal grew, by 3,328"]
+      },
+      "why": "Asked without naming a suspect: of the four segments, only Small business is lower than in the last week before the release."
+    },
+    {
+      "question": "How much did weekly active users change for Small business between September 27 and October 25?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "38400", "current": "33600", "net": "-4800", "relative": "-12.5" },
+        "headlineIncludes": ["fell by 4,800", "12.5%"]
+      },
+      "why": "Measures the segment from the last week before the release to the latest week: one in eight weekly users is gone."
+    },
+    {
+      "question": "How much did weekly active users change for Small business between September 27 and October 4?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "38400", "current": "35120", "net": "-3280" },
+        "headlineIncludes": ["fell by 3,280", "8.5%"]
+      },
+      "why": "3,280 of the 4,800 went in the first week after the release, so the fall was abrupt, not a slow drift."
+    },
+    {
+      "question": "How much did weekly active users change for Personal between September 27 and October 25?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "414905", "current": "418233", "net": "3328" },
+        "headlineIncludes": ["grew by 3,328", "0.8%"]
+      },
+      "why": "The largest segment grew slightly over the same four weeks, so this is not a dip across the whole app."
+    },
+    {
+      "question": "Which segments have the most weekly active users on October 25?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Personal": "1",
+          "value:Personal": "418233",
+          "rank:Student": "2",
+          "value:Student": "63910",
+          "rank:Small business": "3",
+          "value:Small business": "33600",
+          "rank:Premier": "4",
+          "value:Premier": "21502"
+        },
+        "headlineIncludes": ["Small business ranks third highest", "33,600"]
+      },
+      "why": "Sizes the segment in question: third of four, with 33,600 weekly users in the latest week."
+    },
+    {
+      "question": "Summarize weekly active users for Small business",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "6", "missing": "0", "min": "33600", "max": "38400" },
+        "headlineIncludes": ["33,600 (October 25, 2026)", "38,400 (September 27, 2026)"]
+      },
+      "why": "Across the six weeks plotted, the high is the last week before the release and the low is the latest week. Lens offers no total: weekly counts of the same people are not added."
+    }
+  ],
+  "estimates": [
+    {
+      "question": "Is weekly active users trending down for Small business?",
+      "method": "trend",
+      "kind": "estimate",
+      "expect": {
+        "figures": {
+          "slope": "-1050",
+          "slope-lower": "-1650",
+          "slope-upper": "-450",
+          "r2": "0.85"
+        },
+        "headlineIncludes": ["fell by about 1,050 users a week"]
+      },
+      "why": "Six weeks fit a falling straight line closely, and the whole 95% range of the weekly change is below zero. It is an estimate of the pattern so far: it does not say the decline will continue, or why it happened."
+    },
+    {
+      "question": "Forecast weekly active users for Student",
+      "method": "forecast",
+      "kind": "estimate",
+      "expect": {
+        "figures": {
+          "forecast:2026-11-01": "65300",
+          "lower:2026-11-01": "64400",
+          "upper:2026-11-01": "66100",
+          "r2": "0.99"
+        },
+        "headlineIncludes": ["about 65,300 users"],
+        "model": "linear"
+      },
+      "why": "Student is the one segment growing steadily, so a projection two weeks ahead, with its range, helps size the next push. Lens labels it an estimate and says it does not say whether it will happen."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Did the redesign cause the drop in weekly active users for Small business since September 27?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["redesign"] },
+      "why": "The chart has no record of who received the new home screen. Lens reports the measured change since September 27 and says it cannot tell whether the redesign caused it."
+    },
+    {
+      "question": "How many weekly active users are there in total on October 25?",
+      "expect": { "kind": "narrower", "tool": "summary", "noticeIncludes": ["A total is not shown"] },
+      "why": "A customer active under a personal and a business login appears in both segments, so the four counts overlap. The measure is declared as not additive, and Lens gives the range and withholds a total."
+    }
+  ],
+  "takeaway": "Small-business weekly active users fell by 4,800 (12.5%) between the last week before the release and the latest week, and 3,280 of that went in the first week; Personal grew by 3,328 over the same period. The timing and the segment are established, and the largest segment did not fall with it, which is enough to treat this as a small-business question first. Whether the redesign is the reason is not established: nothing here records who saw the new home screen, and four weeks say nothing about where the count goes next."
+}

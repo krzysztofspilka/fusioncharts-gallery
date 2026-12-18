@@ -91,25 +91,94 @@ export function DashboardArt({ slug, className = "h-28 w-48" }: { slug: string; 
     case "semiconductor-fab":
       return <FabArt className={className} />;
     case "trading-desk":
+      // A terminal in miniature: a ticker tape, candles, an order ladder, a sector map, a yield curve and alerts.
       return (
         <svg viewBox="0 0 192 112" preserveAspectRatio="xMidYMid meet" className={className} aria-hidden="true">
-          {[14, 30, 46, 62, 78, 94, 110, 126, 142, 158, 174].map((x, i) => {
-            const up = [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1][i];
-            const top = [58, 52, 60, 48, 42, 50, 38, 34, 40, 28, 22][i];
-            const h = [16, 12, 14, 18, 10, 16, 14, 12, 18, 14, 16][i];
+          <defs>
+            <clipPath id="trading-desk-tape">
+              <rect x="4" y="4" width="184" height="10" rx="3" />
+            </clipPath>
+          </defs>
+          {[
+            [4, 18, 116, 58],
+            [124, 18, 64, 58],
+            [4, 80, 62, 28],
+            [70, 80, 56, 28],
+            [130, 80, 58, 28],
+          ].map(([x, y, w, h]) => (
+            <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="4" fill="#ffffff" fillOpacity="0.035" stroke="#ffffff" strokeOpacity="0.08" />
+          ))}
+
+          <rect x="4" y="4" width="184" height="10" rx="3" fill="#ffffff" fillOpacity="0.035" />
+          <g clipPath="url(#trading-desk-tape)">
+            <g className="dash-scroll" style={{ ["--dash-shift" as string]: "-96px", animationDuration: "4.8s" }}>
+              {[0, 96, 192].flatMap((offset) =>
+                [0, 32, 64].map((x, i) => (
+                  <g key={offset + x}>
+                    <rect x={offset + x + 8} y="7.5" width="10" height="3" rx="1.5" fill="#b9a8ff" opacity="0.7" />
+                    <rect x={offset + x + 20} y="7.5" width="8" height="3" rx="1.5" fill={i === 1 ? "#ff6b9d" : "#3dd68c"} />
+                  </g>
+                )),
+              )}
+            </g>
+          </g>
+
+          {[14, 23, 32, 41, 50, 59, 68, 77, 86, 95, 104].map((x, i) => {
+            const up = [1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1][i];
+            const top = [52, 47, 44, 46, 40, 34, 37, 42, 41, 47, 53][i];
+            const h = [8, 7, 6, 9, 8, 7, 8, 6, 9, 8, 6][i];
             const color = up ? "#3dd68c" : "#ff6b9d";
             return (
-              <g key={x} className="dash-rise" style={{ animationDelay: `${-(i * 24)}ms` }}>
-                <line x1={x} x2={x} y1={top - 6} y2={top + h + 6} stroke={color} strokeWidth="1.5" />
-                <rect x={x - 4} y={top} width="8" height={h} rx="1" fill={color} />
+              <g key={x} className="dash-rise" style={{ animationDelay: `${-(i * 260)}ms` }}>
+                <line x1={x} x2={x} y1={top - 3} y2={top + h + 3} stroke={color} strokeWidth="1" />
+                <rect x={x - 2.5} y={top} width="5" height={h} rx="1" fill={color} />
               </g>
             );
           })}
-          <polyline className="dash-draw" points="8,74 30,68 52,70 74,60 96,56 118,50 140,46 162,38 186,30" fill="none" stroke="#b9a8ff" strokeWidth="2" />
-          {[10, 22, 34, 46, 58, 70, 82, 94, 106, 118, 130, 142, 154, 166, 178].map((x, i) => {
-            const h = [8, 5, 10, 6, 12, 7, 9, 14, 6, 8, 11, 9, 13, 7, 10][i];
-            return <rect key={x} x={x} y={104 - h} width="7" height={h} fill="#5b8def" opacity="0.6" />;
+          <polyline className="dash-draw" points="10,58 28,51 46,47 64,41 82,44 100,52 114,56" fill="none" stroke="#f5a623" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+          {[12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108].map((x, i) => {
+            const h = [3, 4, 2, 5, 3, 4, 6, 5, 9, 11, 8, 6, 4][i];
+            return <rect key={x} x={x} y={72 - h} width="5" height={h} rx="0.5" fill="#5b8def" opacity="0.55" />;
           })}
+
+          {[30, 22, 38, 16].map((w, i) => (
+            <rect key={`ask-${w}`} className="dash-grow" style={{ animationDelay: `${-(i * 700)}ms` }} x="130" y={24 + i * 6} width={w} height="4" rx="1" fill="#ff6b9d" opacity="0.7" />
+          ))}
+          <rect x="130" y="47.5" width="52" height="5" rx="1.5" fill="#ffffff" fillOpacity="0.08" />
+          <rect x="132" y="49" width="16" height="2" rx="1" fill="#3dd68c" />
+          {[18, 34, 26, 44].map((w, i) => (
+            <rect key={`bid-${w}`} className="dash-grow" style={{ animationDelay: `${-(i * 900 + 400)}ms` }} x="130" y={56 + i * 6} width={w} height="4" rx="1" fill="#3dd68c" opacity="0.7" />
+          ))}
+
+          {[
+            [8, 84, 26, 20, "#3dd68c", "#ff6b9d"],
+            [36, 84, 14, 11, "#5fdcc0", "#5fdcc0"],
+            [52, 84, 10, 11, "#ff6b9d", "#ff6b9d"],
+            [36, 97, 26, 7, "#ff6b9d", "#3dd68c"],
+          ].map(([x, y, w, h, a, b], i) => (
+            <rect
+              key={`tile-${i}`}
+              className={a !== b ? "dash-heat" : undefined}
+              style={a !== b ? { ["--heat-a" as string]: a, ["--heat-b" as string]: b, animationDelay: `${-i * 900}ms` } : undefined}
+              x={x}
+              y={y}
+              width={w}
+              height={h}
+              rx="1.5"
+              fill={a as string}
+              opacity="0.75"
+            />
+          ))}
+
+          <polyline points="74,90 82,94 90,99 98,100 106,98 114,93 122,87" fill="none" stroke="#6a7186" strokeWidth="1" strokeDasharray="2 2" />
+          <polyline className="dash-rise" points="74,86 82,89 90,94 98,96 106,95 114,91 122,86" fill="none" stroke="#b9a8ff" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+
+          {[0, 1, 2].map((i) => (
+            <g key={`alert-${i}`}>
+              <circle className={i === 0 ? "dash-blink" : undefined} cx="137" cy={87 + i * 7} r="2" fill={["#ff6b9d", "#f5a623", "#3dd68c"][i]} />
+              <rect x="142" y={86 + i * 7} width={[38, 30, 34][i]} height="2.5" rx="1.25" fill="#ffffff" fillOpacity="0.25" />
+            </g>
+          ))}
         </svg>
       );
     case "retirement-odds":

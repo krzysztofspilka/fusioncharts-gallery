@@ -13,6 +13,7 @@ A live, interactive catalog of FusionCharts, built with Next.js.
 | --- | --- | --- |
 | Charts | `/` and `/c/<slug>` | 142 chart and map demos covering every chart type in the `fusioncharts` package |
 | Dashboards | `/dashboards` and `/dashboards/<slug>` | Thirty complete screens that combine charts, live simulated data and interaction, filtered by category |
+| Lens | `/lens` | FusionLens, the FusionCharts add-on for analysis and chat, running live on example decisions from `lens/examples` |
 | Maps | `/maps` and `/maps/examples/<slug>` | Browse all 2,154 FusionCharts maps by continent, with a short wiki per map, plus twelve live map examples linked from the bottom of the sidebar |
 | Theme Editor | `/theme-editor` | Theme editor with styles, accessible palettes, data editing and theme export |
 | Solutions | `/solutions` | Twelve industries and how they use charts, as browse tiles with links to fitting dashboards |
@@ -56,6 +57,7 @@ src/
     maps/                   Maps page, and one statically generated page per map example
     theme-editor/           Theme Editor page
     solutions/              Solutions page (industry tiles)
+    lens/                   FusionLens page, and lens.css, which maps the site's colours onto Lens's --fusionlens-* properties
     not-found.tsx           404 page
   components/
     ChartFrame.tsx          the tabbed card around every demo
@@ -74,6 +76,9 @@ src/
       registry.tsx         lazy-loads one chunk per map example
       MapDemoArt.tsx       tile art for the map examples (in art/)
     solutions/              Solutions tiles
+    lens/                   FusionLens page: the live stage, the limits, the examples browser and install snippets
+      library.ts           index of the example decisions, with one lazy import() per example file
+      sdk.ts               loads the Lens SDK and FusionCharts on demand, draws an example and attaches Lens
     builder/                Theme Editor UI
   lib/
     catalog/                demo metadata (groups/) and page copy (content/), split so the gallery bundle stays small
@@ -89,8 +94,19 @@ src/
     map-entities.ts         region ids for the featured maps (generated snapshot)
     map-catalog.json        names and parents of all 2,154 FusionMaps (generated snapshot)
     map-wiki/               one short description and fact per map, sharded by first letter and loaded on demand
+lens/                       the FusionLens SDK project, self-contained (own package.json, TypeScript and Vitest)
 tests/                      Playwright tests
 ```
+
+## How the Lens page works
+
+`lens/` holds the FusionLens SDK and its example decisions. The root TypeScript, ESLint and knip skip it; the site imports its browser source through the `@lens/*` alias.
+
+- **Loaded on demand.** The SDK (about 790 kB minified) and FusionCharts load with `import()` after the page mounts, and only on `/lens`. Each example's JSON is its own chunk, fetched when it is opened. `library.ts` is the small index of titles; `tests/lens.spec.ts` checks it against `lens/examples`.
+- **One installation per live area.** The stage and the limits each call `FusionLens.init` with `attach: "manual"` and their own `scope`. A chart example is drawn with the site's FusionCharts and handed to `lens.attach`; a rows example goes to `lens.explore`. Switching examples destroys the view, then the installation, then the chart.
+- **Theme.** Lens follows the root `color-scheme`, which the site sets from `data-theme`. `src/app/lens/lens.css` maps the site's colours and fonts onto Lens's `--fusionlens-*` properties. The stage chart is restyled in place, so the chat survives a theme switch.
+- **The chat.** No AI endpoint is configured, so the chat answers locally. It renders into an element of the page (`ui.chat.target`) beside the chart.
+- **Adding an example.** Add the JSON under `lens/examples/<function>/` and an entry to `src/components/lens/library.ts`.
 
 ## How a demo works
 

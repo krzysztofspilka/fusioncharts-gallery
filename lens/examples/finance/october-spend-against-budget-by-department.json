@@ -1,0 +1,267 @@
+{
+  "id": "october-spend-against-budget-by-department",
+  "version": 1,
+  "title": "October spend against budget: which departments?",
+  "function": "finance",
+  "industry": "Hospitality",
+  "role": "Group controller",
+  "decision": "Which department heads must send a variance explanation with the October management accounts.",
+  "context": "Halcyon Quay Hotels' consolidation system holds October actual spend and the approved budget, revision 2, for each department, in US dollars and for the same consolidated scope. The Sustainability office was set up in September and has no approved budget, so its budget is an explicit zero. Budget and Actual are two scenarios of one measure, not two dates.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      {
+        "dept_name": "Rooms",
+        "scenario": "Budget",
+        "amount_usd": 1284000
+      },
+      {
+        "dept_name": "Rooms",
+        "scenario": "Actual",
+        "amount_usd": 1301400
+      },
+      {
+        "dept_name": "Food and beverage",
+        "scenario": "Budget",
+        "amount_usd": 962500
+      },
+      {
+        "dept_name": "Food and beverage",
+        "scenario": "Actual",
+        "amount_usd": 1048300
+      },
+      {
+        "dept_name": "Sales and marketing",
+        "scenario": "Budget",
+        "amount_usd": 318000
+      },
+      {
+        "dept_name": "Sales and marketing",
+        "scenario": "Actual",
+        "amount_usd": 296750
+      },
+      {
+        "dept_name": "Maintenance",
+        "scenario": "Budget",
+        "amount_usd": 407200
+      },
+      {
+        "dept_name": "Maintenance",
+        "scenario": "Actual",
+        "amount_usd": 455900
+      },
+      {
+        "dept_name": "IT",
+        "scenario": "Budget",
+        "amount_usd": 186400
+      },
+      {
+        "dept_name": "IT",
+        "scenario": "Actual",
+        "amount_usd": 186400
+      },
+      {
+        "dept_name": "Administration",
+        "scenario": "Budget",
+        "amount_usd": 243600
+      },
+      {
+        "dept_name": "Administration",
+        "scenario": "Actual",
+        "amount_usd": 231150
+      },
+      {
+        "dept_name": "Sustainability office",
+        "scenario": "Budget",
+        "amount_usd": 0
+      },
+      {
+        "dept_name": "Sustainability office",
+        "scenario": "Actual",
+        "amount_usd": 36800
+      }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "dept_name": {
+        "role": "dimension",
+        "label": "Department",
+        "type": "string"
+      },
+      "scenario": {
+        "role": "dimension",
+        "label": "Scenario",
+        "aliases": [
+          "version"
+        ],
+        "type": "string",
+        "additive": false
+      },
+      "amount_usd": {
+        "role": "measure",
+        "label": "Spend",
+        "aliases": [
+          "expense",
+          "operating expense"
+        ],
+        "type": "number",
+        "unit": "USD",
+        "aggregation": "sum"
+      }
+    },
+    "rowKey": [
+      "dept_name",
+      "scenario"
+    ]
+  },
+  "checks": [
+    {
+      "question": "Which departments rose the most from Budget to Actual?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Food and beverage": "1",
+          "change:Food and beverage": "85800",
+          "rank:Maintenance": "2",
+          "change:Maintenance": "48700",
+          "rank:Sustainability office": "3",
+          "change:Sustainability office": "36800",
+          "rank:Rooms": "4",
+          "change:Rooms": "17400",
+          "rank:IT": "5",
+          "change:IT": "0",
+          "rank:Administration": "6",
+          "rank:Sales and marketing": "7"
+        },
+        "headlineIncludes": [
+          "Comparing Actual with Budget",
+          "Food and beverage is up the most on spend, by $85,800",
+          "Maintenance is up second most, by $48,700"
+        ]
+      },
+      "why": "The unfavourable variances in order, with the baseline named: Budget first, Actual second, so a positive figure is spend above budget."
+    },
+    {
+      "question": "Which departments fell the most from Budget to Actual?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Sales and marketing": "1",
+          "change:Sales and marketing": "-21250",
+          "rank:Administration": "2",
+          "change:Administration": "-12450",
+          "rank:IT": "3",
+          "change:IT": "0",
+          "rank:Rooms": "4",
+          "rank:Sustainability office": "5",
+          "rank:Maintenance": "6",
+          "rank:Food and beverage": "7"
+        },
+        "headlineIncludes": [
+          "Sales and marketing is down the most on spend, by $21,250",
+          "Administration is down second most, by $12,450"
+        ]
+      },
+      "why": "The favourable side under the same sign convention: two departments are under budget and IT is exactly on it."
+    },
+    {
+      "question": "What is the difference in spend between Budget and Actual for Food and beverage?",
+      "tool": "compare",
+      "expect": {
+        "claims": {
+          "prior": "962500",
+          "current": "1048300",
+          "net": "85800"
+        },
+        "headlineIncludes": [
+          "Actual is $85,800 (8.9%) higher than Budget"
+        ]
+      },
+      "why": "Puts the largest variance on its own base: Food and beverage is 8.9% over."
+    },
+    {
+      "question": "What is the difference in spend between Budget and Actual for Sustainability office?",
+      "tool": "compare",
+      "expect": {
+        "claims": {
+          "prior": "0",
+          "current": "36800",
+          "net": "36800"
+        },
+        "headlineIncludes": [
+          "Actual is $36,800 higher than Budget",
+          "against $0"
+        ]
+      },
+      "why": "The whole $36,800 is unbudgeted. With a budget of zero there is no percentage to quote, and Lens does not invent one."
+    },
+    {
+      "question": "What is total actual spend?",
+      "tool": "summary",
+      "expect": {
+        "claims": {
+          "count": "7",
+          "missing": "0",
+          "min": "36800",
+          "max": "1301400",
+          "total": "3556700"
+        },
+        "headlineIncludes": [
+          "For Actual",
+          "The total is $3,556,700"
+        ]
+      },
+      "why": "All seven departments have an actual, and within one scenario spend adds up."
+    },
+    {
+      "question": "What is the difference in spend between Budget and Actual?",
+      "tool": "compare",
+      "expect": {
+        "claims": {
+          "prior": "3401700",
+          "current": "3556700",
+          "net": "155000"
+        },
+        "headlineIncludes": [
+          "$155,000",
+          "higher than Budget"
+        ]
+      },
+      "why": "The whole company is $155,000 over the approved budget for October: the size of the gap before anyone asks which departments made it."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which departments are more than 5% over budget?",
+      "expect": {
+        "kind": "notice",
+        "includes": [
+          "does not check values against a threshold or a target"
+        ]
+      },
+      "why": "Lens ranks the variances and leaves the tolerance to the controller: it does not test values against a threshold."
+    },
+    {
+      "question": "What would the variance be at constant exchange rates?",
+      "expect": {
+        "kind": "notice",
+        "includes": [
+          "What-ifs are not available"
+        ]
+      },
+      "why": "A constant-rate view needs each subsidiary's source-currency amounts and a reference rate. The rows hold consolidated US dollars only, and Lens does not model what-ifs."
+    },
+    {
+      "question": "What is total spend?",
+      "expect": {
+        "kind": "issue",
+        "tool": "summary",
+        "status": "needs-input",
+        "code": "not-additive"
+      },
+      "why": "Budget and Actual are two versions of the same spend. The dataset says so, and Lens asks which one instead of adding them into a figure that means nothing."
+    }
+  ],
+  "takeaway": "Against the approved budget, Food and beverage is up the most, $85,800 (8.9%), then Maintenance, $48,700, the unbudgeted Sustainability office, $36,800, and Rooms, $17,400. Sales and marketing and Administration are under budget and IT is exactly on it. Actual spend totals $3,556,700 against a budget of $3,401,700. That is enough to ask Food and beverage and Maintenance for explanations and to treat the Sustainability office as a budget question, not a variance. It does not say which accounts moved inside each department, and the figures are consolidated dollars, so currency effects are not separated."
+}

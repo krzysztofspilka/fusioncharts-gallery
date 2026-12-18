@@ -1,0 +1,131 @@
+{
+  "id": "fresh-produce-margin-rate",
+  "version": 1,
+  "title": "Fresh produce margin slipped while sales held",
+  "function": "finance",
+  "industry": "Retail",
+  "role": "Commercial finance analyst",
+  "decision": "Whether to put a Fresh produce price and cost review on this week's trading meeting agenda.",
+  "context": "Pennywhistle Markets reports net sales and gross margin rate by category for each closed month. Fresh produce sales look steady in October, but its margin rate is down. The rate is stored as a fraction, one figure per category per month, and there is no company-wide rate in the data.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-09", "category": "Fresh produce", "net_sales": 412300, "gross_margin_rate": 0.312 },
+      { "month": "2026-09", "category": "Bakery", "net_sales": 138900, "gross_margin_rate": 0.468 },
+      { "month": "2026-09", "category": "Dairy", "net_sales": 296450, "gross_margin_rate": 0.241 },
+      { "month": "2026-09", "category": "Packaged grocery", "net_sales": 684700, "gross_margin_rate": 0.226 },
+      { "month": "2026-09", "category": "Beverages", "net_sales": 251600, "gross_margin_rate": 0.335 },
+      { "month": "2026-09", "category": "Household", "net_sales": 187250, "gross_margin_rate": 0.274 },
+      { "month": "2026-10", "category": "Fresh produce", "net_sales": 413150, "gross_margin_rate": 0.274 },
+      { "month": "2026-10", "category": "Bakery", "net_sales": 141220, "gross_margin_rate": 0.471 },
+      { "month": "2026-10", "category": "Dairy", "net_sales": 301800, "gross_margin_rate": 0.241 },
+      { "month": "2026-10", "category": "Packaged grocery", "net_sales": 672950, "gross_margin_rate": 0.229 },
+      { "month": "2026-10", "category": "Beverages", "net_sales": 263480, "gross_margin_rate": 0.329 },
+      { "month": "2026-10", "category": "Household", "net_sales": 185900, "gross_margin_rate": 0.281 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "category": { "role": "dimension", "type": "string" },
+      "net_sales": { "role": "measure", "aliases": ["sales"], "type": "number", "unit": "USD", "aggregation": "sum" },
+      "gross_margin_rate": { "role": "measure", "aliases": ["margin", "gross margin"], "type": "number", "unit": "%", "percentScale": "fraction" }
+    },
+    "rowKey": ["month", "category"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-09", "2026-10"] }
+  },
+  "checks": [
+    {
+      "question": "How much did gross margin rate change for Fresh produce from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "31.2", "current": "27.4", "net": "-3.8" },
+        "headlineIncludes": ["fell by 3.8 percentage points", "31.2%", "27.4%"]
+      },
+      "why": "Sizes the slip in percentage points. A change in a rate is never quoted as a percent of a percent."
+    },
+    {
+      "question": "How much did net sales change for Fresh produce from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "412300", "current": "413150", "net": "850" },
+        "headlineIncludes": ["$850", "0.2%"]
+      },
+      "why": "Sales barely moved, so the margin fall is not a story about volume."
+    },
+    {
+      "question": "Which category's margin fell the most?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Fresh produce": "1",
+          "change:Fresh produce": "-3.8",
+          "rank:Beverages": "2",
+          "change:Beverages": "-0.6",
+          "rank:Dairy": "3",
+          "change:Dairy": "0",
+          "rank:Bakery": "4",
+          "change:Bakery": "0.3",
+          "rank:Packaged grocery": "4",
+          "change:Packaged grocery": "0.3",
+          "rank:Household": "6",
+          "change:Household": "0.7"
+        },
+        "headlineIncludes": [
+          "Fresh produce fell the most on gross margin rate, by 3.8 percentage points",
+          "Beverages fell second most, by 0.6 percentage points"
+        ]
+      },
+      "why": "Every category in one answer, each change in percentage points: the next largest fall is 0.6 points, less than a sixth of the Fresh produce move, and three categories improved."
+    },
+    {
+      "question": "Which categories have the lowest gross margin rate in October?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Packaged grocery": "1",
+          "value:Packaged grocery": "22.9",
+          "rank:Dairy": "2",
+          "rank:Fresh produce": "3",
+          "value:Fresh produce": "27.4",
+          "rank:Household": "4",
+          "rank:Beverages": "5",
+          "rank:Bakery": "6",
+          "value:Bakery": "47.1"
+        },
+        "headlineIncludes": ["Fresh produce ranks third lowest, at 27.4%"]
+      },
+      "why": "Shows where the fall leaves Fresh produce: third lowest of six, below Household."
+    },
+    {
+      "question": "Summarize gross margin rate in October",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "6", "missing": "0", "min": "22.9", "max": "47.1" },
+        "headlineIncludes": ["6 values", "22.9%", "47.1%"]
+      },
+      "why": "All six categories reported, between 22.9% and 47.1%. No total or blended rate is given, because rates are not added."
+    }
+  ],
+  "limits": [
+    {
+      "question": "How much did gross margin rate change from September to October?",
+      "expect": { "kind": "issue", "tool": "compare", "status": "needs-input", "code": "ambiguous-selection" },
+      "why": "Each month has six category rates and no company-wide rate. A rate is never added or averaged across categories, so Lens asks for one category instead of inventing a blended margin."
+    },
+    {
+      "question": "Did the supplier price increase cause the drop in gross margin rate for Fresh produce?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["supplier price increase"] },
+      "why": "The rows hold sales and margin rate, not supplier costs or shelf prices, so Lens reports the 3.8-point fall and says it cannot attribute it."
+    },
+    {
+      "question": "Is the fall in Fresh produce margin a trend?",
+      "expect": {
+        "kind": "notice",
+        "includes": ["A trend line needs at least 4 complete months; there are 2"]
+      },
+      "why": "Two months are two observations. Lens compares them; a trend line needs at least four complete months."
+    }
+  ],
+  "takeaway": "Fresh produce's gross margin rate fell 3.8 percentage points, from 31.2% to 27.4%, while its net sales moved by $850 (0.2%). No other category fell by more than 0.6 points, and Fresh produce is now third lowest of the six. A fall of that size on flat sales is enough to put a price and cost review on the agenda. The data cannot say whether cost, price, markdowns or waste moved the rate, and it holds no company-wide margin."
+}

@@ -1,0 +1,121 @@
+{
+  "id": "first-response-time-by-channel",
+  "version": 1,
+  "title": "Four agents are free: which channel is slowest to answer?",
+  "function": "customer-operations",
+  "industry": "Banking",
+  "role": "Contact centre manager",
+  "decision": "Which channel gets the four agents returning from the mortgage campaign desk on Monday.",
+  "context": "A retail bank's service dashboard already shows last week's median first response time for each contact channel as a column chart. It is one figure per channel for one week, in minutes. A median cannot be added or averaged across channels, so the measure is declared as not additive.",
+  "source": {
+    "kind": "chart",
+    "chartType": "column2d",
+    "dataSource": {
+      "chart": {
+        "caption": "Median first response time by channel",
+        "subCaption": "Week of 23 November 2026",
+        "xAxisName": "Channel",
+        "yAxisName": "First response time"
+      },
+      "data": [
+        { "label": "Phone", "value": 3.2 },
+        { "label": "Live chat", "value": 1.6 },
+        { "label": "Secure message", "value": 148 },
+        { "label": "Email", "value": 396 },
+        { "label": "Social media", "value": 148 },
+        { "label": "Branch callback", "value": 264 }
+      ]
+    }
+  },
+  "dataset": {
+    "fields": {
+      "value": { "role": "measure", "type": "number", "unit": "minutes", "aggregation": "none" }
+    }
+  },
+  "checks": [
+    {
+      "question": "What are the top 3 channels by first response time?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Email": "1",
+          "value:Email": "396",
+          "rank:Branch callback": "2",
+          "value:Branch callback": "264",
+          "rank:Secure message": "3",
+          "value:Secure message": "148",
+          "rank:Social media": "3",
+          "value:Social media": "148"
+        },
+        "headlineIncludes": ["Email", "396", "Secure message and Social media tie"]
+      },
+      "why": "Email is the slowest channel, and because third place is a tie Lens shows four channels for a top three instead of cutting one off."
+    },
+    {
+      "question": "How much longer does Email take than Branch callback?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "264", "current": "396", "net": "132", "relative": "50" },
+        "headlineIncludes": ["Email is 132 minutes (50%) higher than Branch callback"]
+      },
+      "why": "Email customers wait 132 minutes longer than the next slowest channel, half as long again."
+    },
+    {
+      "question": "Which channel has the shortest first response time?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Live chat": "1",
+          "value:Live chat": "1.6",
+          "rank:Phone": "2",
+          "value:Phone": "3.2",
+          "rank:Secure message": "3",
+          "rank:Social media": "3",
+          "rank:Branch callback": "5",
+          "rank:Email": "6"
+        },
+        "headlineIncludes": ["Live chat", "1.6"]
+      },
+      "why": "Live chat and Phone answer within minutes, so the wait is in the written channels and that is where extra agents can matter."
+    },
+    {
+      "question": "Summarize first response time",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "6", "missing": "0", "min": "1.6", "max": "396" },
+        "headlineIncludes": ["1.6", "396"]
+      },
+      "why": "Confirms all six channels reported and shows how wide the spread is, with no total or average because medians do not add."
+    }
+  ],
+  "estimates": [
+    {
+      "question": "What is the median first response time across all channels?",
+      "method": "statistics",
+      "kind": "statistic",
+      "expect": {
+        "figures": {
+          "count": "6",
+          "median": "148",
+          "min": "1.6",
+          "max": "396"
+        },
+        "headlineIncludes": ["148 minutes", "about 160.13 minutes"]
+      },
+      "why": "A statistic, labelled as one: the middle of the six channel figures, each channel counted once. The chart's figures are themselves medians, so this is the median of six medians, not the median of every contact, which would need each contact's time."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which team has the highest first response time?",
+      "expect": { "kind": "narrower", "tool": "rank", "noticeIncludes": ["team"] },
+      "why": "The chart has one figure per channel and no team field. Lens ranks the channels and says the team breakdown is not there."
+    },
+    {
+      "question": "Did first response time improve?",
+      "expect": { "kind": "notice", "includes": ["single snapshot by channel", "no earlier observation"] },
+      "why": "The chart holds one week. With no earlier week there is no change to report, and Lens says so instead of comparing two channels as if they were two dates."
+    }
+  ],
+  "takeaway": "Email has the slowest median first response at 396 minutes, 132 minutes (50%) more than Branch callback, with Secure message and Social media tied at 148. Live chat and Phone answer in under four minutes. That supports sending the four agents to Email. It says nothing about how many contacts each channel receives, so it does not show where the most customers are waiting, or how much four agents would shorten the wait."
+}

@@ -1,0 +1,153 @@
+{
+  "id": "freight-cost-by-lane",
+  "version": 1,
+  "title": "Freight cost rose in November: one lane or all of them?",
+  "function": "supply-chain",
+  "industry": "Consumer products",
+  "role": "Transportation procurement manager",
+  "decision": "Whether to reopen the carrier rate on one lane now or wait for the annual bid across the whole network.",
+  "context": "A household-goods maker ships from three plants to regional distribution centres over five truckload lanes. November freight cost came in well above October. The manager has cost by lane for September to November from the transport system, each a complete month, with the finance ledger total for each month as an independent check. Reno-Phoenix opened in November, so the source carries an explicit zero for it before that.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-09", "lane": "Chicago-Dallas", "freight_cost": 208115 },
+      { "month": "2026-09", "lane": "Chicago-Atlanta", "freight_cost": 166204.5 },
+      { "month": "2026-09", "lane": "Memphis-Atlanta", "freight_cost": 96880 },
+      { "month": "2026-09", "lane": "Reno-Seattle", "freight_cost": 131990.25 },
+      { "month": "2026-09", "lane": "Reno-Phoenix", "freight_cost": 0 },
+      { "month": "2026-10", "lane": "Chicago-Dallas", "freight_cost": 212480 },
+      { "month": "2026-10", "lane": "Chicago-Atlanta", "freight_cost": 168930.25 },
+      { "month": "2026-10", "lane": "Memphis-Atlanta", "freight_cost": 97600 },
+      { "month": "2026-10", "lane": "Reno-Seattle", "freight_cost": 133489.75 },
+      { "month": "2026-10", "lane": "Reno-Phoenix", "freight_cost": 0 },
+      { "month": "2026-11", "lane": "Chicago-Dallas", "freight_cost": 205915.5 },
+      { "month": "2026-11", "lane": "Chicago-Atlanta", "freight_cost": 171402.75 },
+      { "month": "2026-11", "lane": "Memphis-Atlanta", "freight_cost": 142008 },
+      { "month": "2026-11", "lane": "Reno-Seattle", "freight_cost": 133489.75 },
+      { "month": "2026-11", "lane": "Reno-Phoenix", "freight_cost": 18484 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "lane": { "role": "dimension", "type": "string" },
+      "freight_cost": { "role": "measure", "type": "number", "unit": "USD", "aggregation": "sum" }
+    },
+    "rowKey": ["month", "lane"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-09", "2026-10", "2026-11"] },
+    "partition": {
+      "field": "lane",
+      "measure": "freight_cost",
+      "exclusive": true,
+      "exhaustive": true,
+      "controlTotals": { "2026-09": "611439.75", "2026-10": "612500.00", "2026-11": "671300.00" }
+    }
+  },
+  "checks": [
+    {
+      "question": "How much did freight cost change from October to November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "612500", "current": "671300", "net": "58800", "relative": "9.6" },
+        "headlineIncludes": ["$58,800", "9.6%"]
+      },
+      "why": "Sizes the increase before anyone argues about where it came from."
+    },
+    {
+      "question": "Which lane contributed most to the increase?",
+      "tool": "contribution",
+      "expect": {
+        "claims": {
+          "net": "58800",
+          "group:Memphis-Atlanta": "44408",
+          "group:Reno-Phoenix": "18484",
+          "group:Chicago-Dallas": "-6564.5",
+          "group:Chicago-Atlanta": "2472.5",
+          "group:Reno-Seattle": "0",
+          "reconciliation": "58800",
+          "control:2026-10": "0",
+          "control:2026-11": "0"
+        },
+        "headlineIncludes": ["Memphis-Atlanta", "$44,408"]
+      },
+      "why": "One lane accounts for $44,408 of the $58,800, the new Reno-Phoenix lane adds $18,484 and Chicago-Dallas fell, so the rise is not network-wide, and both months match the ledger."
+    },
+    {
+      "question": "Which lanes have the largest rise in freight cost?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Memphis-Atlanta": "1",
+          "change:Memphis-Atlanta": "44408",
+          "rank:Reno-Phoenix": "2",
+          "change:Reno-Phoenix": "18484",
+          "rank:Chicago-Atlanta": "3",
+          "change:Chicago-Atlanta": "2472.5",
+          "rank:Reno-Seattle": "4",
+          "change:Reno-Seattle": "0",
+          "rank:Chicago-Dallas": "5",
+          "change:Chicago-Dallas": "-6564.5"
+        },
+        "headlineIncludes": ["Memphis-Atlanta grew the most on freight cost, by $44,408"]
+      },
+      "why": "One lane or all of them: one established lane rose by $44,408, one is new, and the other three moved by less than $6,600 in either direction."
+    },
+    {
+      "question": "How much did freight cost change for Memphis-Atlanta?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "97600", "current": "142008", "net": "44408", "relative": "45.5" },
+        "headlineIncludes": ["Memphis-Atlanta", "$44,408", "45.5%"]
+      },
+      "why": "A 45.5% jump on one lane is the figure to put in front of that lane's carrier."
+    },
+    {
+      "question": "How much did freight cost change for Reno-Phoenix?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "0", "current": "18484", "net": "18484" },
+        "headlineIncludes": ["Reno-Phoenix", "$18,484"]
+      },
+      "why": "The new lane is added cost, not a rate problem: it starts from zero, so Lens gives the amount and no percentage."
+    },
+    {
+      "question": "Which lanes have the highest freight cost in November?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Chicago-Dallas": "1",
+          "value:Chicago-Dallas": "205915.5",
+          "rank:Chicago-Atlanta": "2",
+          "value:Chicago-Atlanta": "171402.75",
+          "rank:Memphis-Atlanta": "3",
+          "value:Memphis-Atlanta": "142008",
+          "rank:Reno-Seattle": "4",
+          "rank:Reno-Phoenix": "5"
+        },
+        "headlineIncludes": ["Chicago-Dallas"]
+      },
+      "why": "The lane that moved most is only the third largest, so a review ordered by spend would have started in the wrong place."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which lane contributed most to the change from September to October?",
+      "expect": { "kind": "issue", "tool": "contribution", "status": "blocked", "code": "control-mismatch" },
+      "why": "The September rows add up to $603,189.75 but the ledger total is $611,439.75. Until that $8,250 gap is explained, a breakdown starting from September could blame the wrong lane, so Lens withholds it."
+    },
+    {
+      "question": "Which carrier contributed most to the increase?",
+      "expect": { "kind": "narrower", "tool": "contribution", "noticeIncludes": ["carrier"] },
+      "why": "The rows are by lane, not by carrier. Lens shows the lane breakdown it can prove and says the carrier breakdown is not in the data."
+    },
+    {
+      "question": "What will freight cost be in December?",
+      "expect": {
+        "kind": "notice",
+        "includes": ["A forecast needs at least 6 complete months; there are 3"]
+      },
+      "why": "Three closed months are too few to project peak-season cost; Lens needs six complete months and would label any projection an estimate."
+    }
+  ],
+  "takeaway": "Freight cost rose $58,800 (9.6%) from October to November, and both months reconcile to the ledger. Memphis-Atlanta accounts for $44,408 of it, the new Reno-Phoenix lane for $18,484, and Chicago-Dallas fell $6,564.50. That is enough to open the rate conversation on Memphis-Atlanta alone rather than wait for the network bid. It does not show whether Memphis-Atlanta rose on rate or on volume, and September cannot serve as a baseline until its $8,250 gap is resolved."
+}

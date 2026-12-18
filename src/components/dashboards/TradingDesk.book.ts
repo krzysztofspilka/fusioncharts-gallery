@@ -1,7 +1,6 @@
-import { rng } from "@/lib/data";
-import { gaussian, type Market } from "@/components/dashboards/TradingDesk.data";
+/** The live order book for the security on screen. Pure functions: each step returns a new book. */
 
-interface Print {
+export interface Print {
   id: number;
   time: string;
   price: number;
@@ -10,25 +9,36 @@ interface Print {
 }
 
 export interface Book {
-  seed: number;
-  tick: number;
-  clock: number;
+  symbol: string;
+  /** Tick size in cents. */
   cents: number;
+  /** Best bid and best ask, in ticks. */
   bid: number;
+  ask: number;
+  /** Size waiting at each level, best first. */
   bids: number[];
   asks: number[];
   base: number;
   last: number;
   lastSide: "buy" | "sell";
   tape: Print[];
-  volume: number;
-  notional: number;
   printId: number;
+  clock: number;
+}
+
+export interface BookDrive {
+  /** The model price the book follows. */
+  anchor: number;
+  /** Simulated clock in seconds since midnight. */
+  clock: number;
+  /** 1 is normal. Higher widens the spread and thins the levels. */
+  thin: number;
+  /** 1 is normal. Higher means more and bigger trades. */
+  activity: number;
 }
 
 export const DEPTH = 20;
-const TAPE = 40;
-const OPEN_CLOCK = 10 * 3600 + 30 * 60;
+const TAPE = 24;
 
 function tickCents(price: number): number {
   if (price < 25) return 1;
@@ -37,114 +47,131 @@ function tickCents(price: number): number {
   return 10;
 }
 
-function clockLabel(seconds: number): string {
-  const h = Math.floor(seconds / 3600) % 24;
-  const m = Math.floor(seconds / 60) % 60;
-  const s = seconds % 60;
-  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+export function clockLabel(seconds: number): string {
+  const s = Math.floor(seconds);
+  return [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-function levelSize(base: number, i: number, z: () => number): number {
-  return Math.max(100, Math.round((base * (0.55 + 0.09 * i) * Math.exp(z() * 0.35)) / 100) * 100);
+export const bidAt = (b: Book, i: number) => ((b.bid - i) * b.cents) / 100;
+export const askAt = (b: Book, i: number) => ((b.ask + i) * b.cents) / 100;
+export const bestBid = (b: Book) => bidAt(b, 0);
+export const bestAsk = (b: Book) => askAt(b, 0);
+
+function level(base: number, i: number, thin: number, z: () => number): number {
+  return Math.max(100, Math.round((base * (0.55 + 0.09 * i) * Math.exp(z() * 0.35)) / thin / 100) * 100);
 }
 
-export const price = (book: Book, ticks: number) => ((book.bid + ticks) * book.cents) / 100;
-export const bestAsk = (book: Book) => price(book, 1);
-export const bestBid = (book: Book) => price(book, 0);
+export function openBook(symbol: string, price: number, volume: number, clock: number, z: () => number): Book {
+  const cents = tickCents(price);
+  const bid = Math.floor((price * 100) / cents);
+  const base = Math.max(200, Math.round(volume / 4000 / 100) * 100);
+  return {
+    symbol,
+    cents,
+    bid,
+    ask: bid + 1,
+    bids: Array.from({ length: DEPTH }, (_, i) => level(base, i, 1, z)),
+    asks: Array.from({ length: DEPTH }, (_, i) => level(base, i, 1, z)),
+    base,
+    last: price,
+    lastSide: "buy",
+    tape: [],
+    printId: 0,
+    clock,
+  };
+}
 
-export function stepBook(prev: Book): Book {
-  const rand = rng(prev.seed * 131 + prev.tick * 7919);
-  const z = gaussian(rand);
-  const bids = prev.bids.slice();
-  const asks = prev.asks.slice();
+export function stepBook(prev: Book, drive: BookDrive, rand: () => number, z: () => number): Book {
+  const { cents, base } = prev;
+  let bids = prev.bids.slice();
+  let asks = prev.asks.slice();
   let bid = prev.bid;
-  let clock = prev.clock;
+  let ask = prev.ask;
   let last = prev.last;
   let lastSide = prev.lastSide;
-  let volume = prev.volume;
-  let notional = prev.notional;
   let printId = prev.printId;
-  const prints: Print[] = [];
-  const count = 1 + Math.floor(rand() * 3);
+  const anchor = (drive.anchor * 100) / cents;
 
+  // In a fast market the model can run several ticks away from the book. Re-centre the book on it.
+  const away = Math.round(anchor - (bid + ask) / 2);
+  if (Math.abs(away) > 2) {
+    const shift = away - Math.sign(away);
+    bid += shift;
+    ask += shift;
+    bids = bids.map((_, i) => level(base, i, drive.thin, z));
+    asks = asks.map((_, i) => level(base, i, drive.thin, z));
+  }
+
+  // Thin markets quote a wider spread.
+  const gap = Math.max(1, Math.round(drive.thin));
+  while (ask - bid < gap) {
+    ask += 1;
+    asks.shift();
+    asks.push(level(base, DEPTH - 1, drive.thin, z));
+  }
+  if (ask - bid > gap) {
+    ask -= 1;
+    asks.unshift(level(base, 0, drive.thin, z) / 2);
+    asks.pop();
+  }
+
+  const prints: Print[] = [];
+  const count = Math.min(6, 1 + Math.floor(rand() * 3 * drive.activity));
   for (let k = 0; k < count; k += 1) {
-    clock += 1 + Math.floor(rand() * 3);
-    const lean = lastSide === "buy" ? 0.06 : -0.06;
+    const lean = Math.max(-0.4, Math.min(0.4, (anchor - (bid + ask) / 2) * 0.3));
     const side: "buy" | "sell" = rand() < 0.5 + lean ? "buy" : "sell";
-    const size = Math.max(10, Math.round((prev.base * 0.45 * Math.exp(z() * 0.8)) / 10) * 10);
-    const at = side === "buy" ? ((bid + 1) * prev.cents) / 100 : (bid * prev.cents) / 100;
+    const size = Math.max(10, Math.round((base * 0.45 * Math.sqrt(drive.activity) * Math.exp(z() * 0.8)) / 10) * 10);
+    const at = side === "buy" ? (ask * cents) / 100 : (bid * cents) / 100;
     if (side === "buy") {
       asks[0] -= size;
       if (asks[0] <= 0) {
         asks.shift();
-        asks.push(levelSize(prev.base, DEPTH - 1, z));
-        bids.unshift(levelSize(prev.base, 0, z) * 0.5);
-        bids.pop();
-        bid += 1;
+        asks.push(level(base, DEPTH - 1, drive.thin, z));
+        ask += 1;
+        if (ask - bid > gap) {
+          bid += 1;
+          bids.unshift(level(base, 0, drive.thin, z) / 2);
+          bids.pop();
+        }
       }
     } else {
       bids[0] -= size;
       if (bids[0] <= 0) {
         bids.shift();
-        bids.push(levelSize(prev.base, DEPTH - 1, z));
-        asks.unshift(levelSize(prev.base, 0, z) * 0.5);
-        asks.pop();
+        bids.push(level(base, DEPTH - 1, drive.thin, z));
         bid -= 1;
+        if (ask - bid > gap) {
+          ask -= 1;
+          asks.unshift(level(base, 0, drive.thin, z) / 2);
+          asks.pop();
+        }
       }
     }
     printId += 1;
-    volume += size;
-    notional += size * at;
     last = at;
     lastSide = side;
-    prints.push({ id: printId, time: clockLabel(clock), price: at, size, side });
+    const time = prev.clock + ((drive.clock - prev.clock) * (k + 1)) / count;
+    prints.push({ id: printId, time: clockLabel(time), price: at, size, side });
   }
 
   const settle = (sizes: number[]) =>
     sizes.map((s, i) => {
-      const target = prev.base * (0.55 + 0.09 * i);
+      const target = (base * (0.55 + 0.09 * i)) / drive.thin;
       return Math.max(100, Math.round((s + (target - s) * 0.12) * Math.exp(z() * 0.1)));
     });
 
   return {
-    seed: prev.seed,
-    tick: prev.tick + 1,
-    clock,
-    cents: prev.cents,
+    symbol: prev.symbol,
+    cents,
     bid,
+    ask,
     bids: settle(bids),
     asks: settle(asks),
-    base: prev.base,
+    base,
     last,
     lastSide,
     tape: [...prints.reverse(), ...prev.tape].slice(0, TAPE),
-    volume,
-    notional,
     printId,
+    clock: drive.clock,
   };
-}
-
-export function openBook(market: Market): Book {
-  const close = market.bars[market.bars.length - 1].c;
-  const cents = tickCents(close);
-  const z = gaussian(rng(market.seed + 17));
-  const base = Math.max(200, Math.round(market.volume / 4000 / 100) * 100);
-  let book: Book = {
-    seed: market.seed,
-    tick: 0,
-    clock: OPEN_CLOCK,
-    cents,
-    bid: Math.floor((close * 100) / cents),
-    bids: Array.from({ length: DEPTH }, (_, i) => levelSize(base, i, z)),
-    asks: Array.from({ length: DEPTH }, (_, i) => levelSize(base, i, z)),
-    base,
-    last: close,
-    lastSide: "buy",
-    tape: [],
-    volume: 0,
-    notional: 0,
-    printId: 0,
-  };
-  for (let i = 0; i < 18; i += 1) book = stepBook(book);
-  return book;
 }

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lens: interface lab</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/lab.css">
+  <script defer src="/vendor/fusioncharts/fusioncharts.js"></script>
+  <script defer src="/vendor/fusioncharts/fusioncharts.charts.js"></script>
+  <script defer src="/vendor/fusionlens/0.1.0/fusionlens.js"></script>
+  <script defer src="/lab.js"></script>
+</head>
+<body>
+  <header class="lab-head">
+    <p class="lab-brand"><span class="lab-mark" aria-hidden="true"></span>Lens <span class="lab-muted">interface lab</span></p>
+    <button type="button" id="lab-theme">Theme: System</button>
+  </header>
+  <main>
+    <section id="lab-charts" aria-labelledby="lab-charts-h">
+      <h2 id="lab-charts-h">Host charts, with the toolbar</h2>
+      <div class="lab-grid">
+        <article class="lab-card">
+          <div class="lab-tools"><button type="button" id="lab-refresh">Refresh March</button></div>
+          <div id="lab-revenue" class="lab-chart"></div>
+        </article>
+        <article class="lab-card"><div id="lab-region" class="lab-chart"></div></article>
+      </div>
+      <div class="lab-grid lab-grid-3">
+        <article class="lab-card"><div id="lab-queues" class="lab-chart"></div></article>
+        <article class="lab-card lab-narrow"><div id="lab-conversion" class="lab-chart"></div></article>
+        <article class="lab-card lab-tiny"><div id="lab-shipments" class="lab-chart"></div></article>
+      </div>
+    </section>
+
+    <section id="lab-views" aria-labelledby="lab-views-h">
+      <h2 id="lab-views-h">Lens-owned views</h2>
+      <div class="lab-grid">
+        <div id="lab-view-region"></div>
+        <div id="lab-view-queues"></div>
+      </div>
+    </section>
+
+    <section id="lab-table" aria-labelledby="lab-table-h">
+      <h2 id="lab-table-h">A host table</h2>
+      <article class="lab-card">
+        <table class="lab-table" id="lab-orders">
+          <caption>Open orders</caption>
+          <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Region</th><th scope="col" class="num">Amount (USD)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="lab-muted">Click a row to select it. Right-click, or press the Menu key in the table, for the Lens menu.</p>
+      </article>
+    </section>
+
+    <section id="lab-edges" aria-labelledby="lab-edges-h">
+      <h2 id="lab-edges-h">Cards that clip or scroll</h2>
+      <div class="lab-grid">
+        <article class="lab-card lab-clip" aria-label="A card with overflow: hidden"><div id="lab-clipped" class="lab-chart lab-chart-short"></div></article>
+        <article class="lab-card lab-scroller" aria-label="A card that scrolls inside">
+          <p class="lab-muted">This card scrolls on its own. Open a menu, then scroll it.</p>
+          <div id="lab-scrolled" class="lab-chart lab-chart-short"></div>
+          <p class="lab-muted lab-spacer">The end of the card.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="lab-config" aria-labelledby="lab-config-h">
+      <h2 id="lab-config-h">Configuration</h2>
+      <p class="lab-muted">The same chart with <code>view.configure({ toolbar })</code>. Each link opens the lab with one setting; they combine in the address.</p>
+      <nav class="lab-links" aria-label="Toolbar settings">
+        <p><span class="lab-muted">Preset</span> <a href="?at=config&amp;shot=1&amp;preset=full">full</a> <a href="?at=config&amp;shot=1&amp;preset=analyst">analyst</a> <a href="?at=config&amp;shot=1&amp;preset=viewer">viewer</a> <a href="?at=config&amp;shot=1&amp;preset=compact">compact</a> <a href="?at=config&amp;shot=1&amp;preset=minimal">minimal</a></p>
+        <p><span class="lab-muted">Position</span> <a href="?at=config&amp;shot=1&amp;position=top">top</a> <a href="?at=config&amp;shot=1&amp;position=bottom">bottom</a> <a href="?at=config&amp;shot=1&amp;position=left">left</a> <a href="?at=config&amp;shot=1&amp;position=right">right</a> <a href="?at=config&amp;shot=1&amp;position=right&amp;align=end">right, end</a> <a href="?at=config&amp;shot=1&amp;target=1">in the app header</a> <a href="?at=config&amp;shot=1&amp;target=rail&amp;position=left">in a side rail</a></p>
+        <p><span class="lab-muted">Look</span> <a href="?at=config&amp;shot=1&amp;labels=icons">icons</a> <a href="?at=config&amp;shot=1&amp;labels=text">text</a> <a href="?at=config&amp;shot=1&amp;density=compact">compact density</a> <a href="?at=config&amp;shot=1&amp;variant=outlined">outlined</a> <a href="?at=config&amp;shot=1&amp;variant=filled">filled</a> <a href="?at=config&amp;shot=1&amp;theming=1">host theming</a></p>
+        <p><span class="lab-muted">Behaviour</span> <a href="?at=config&amp;shot=1&amp;visibility=hover">on hover</a> <a href="?at=config&amp;shot=1&amp;visibility=compact">folded</a> <a href="?at=config&amp;shot=1&amp;initial=figures">opens on figures</a> <a href="?at=config&amp;shot=1&amp;initial=export">opens Export</a> <a href="?at=config&amp;shot=1&amp;custom=1">a custom item</a> <a href="?at=config&amp;shot=1&amp;items=1">own order</a> <a href="?at=config&amp;shot=1&amp;hide=1">hide</a> <a href="?at=config&amp;shot=1&amp;lang=de">German words</a></p>
+      </nav>
+      <header id="lab-config-header" class="lab-apphead"><span class="lab-apphead-name">Revenue workspace</span></header>
+      <div class="lab-config-row">
+        <aside id="lab-config-rail" class="lab-rail" aria-label="Side rail"></aside>
+        <article class="lab-card lab-config-card"><div id="lab-config-chart" class="lab-chart"></div></article>
+      </div>
+      <p class="lab-muted" id="lab-config-log" role="status"></p>
+    </section>
+
+    <section id="lab-widths" aria-labelledby="lab-widths-h">
+      <h2 id="lab-widths-h">The toolbar at each width</h2>
+      <p class="lab-muted">The same chart; each card's content is as wide as its label says.</p>
+      <div class="lab-ladder">
+        <article class="lab-card lab-w-820"><p class="lab-muted">820</p><div id="lab-w-820" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-700"><p class="lab-muted">700</p><div id="lab-w-700" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-600"><p class="lab-muted">600</p><div id="lab-w-600" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-560"><p class="lab-muted">560</p><div id="lab-w-560" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-530"><p class="lab-muted">530</p><div id="lab-w-530" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-500"><p class="lab-muted">500</p><div id="lab-w-500" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-450"><p class="lab-muted">450</p><div id="lab-w-450" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-400"><p class="lab-muted">400</p><div id="lab-w-400" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-340"><p class="lab-muted">340</p><div id="lab-w-340" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-300"><p class="lab-muted">300</p><div id="lab-w-300" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-270"><p class="lab-muted">270</p><div id="lab-w-270" class="lab-chart lab-chart-mini"></div></article>
+        <article class="lab-card lab-w-240"><p class="lab-muted">240</p><div id="lab-w-240" class="lab-chart lab-chart-mini"></div></article>
+      </div>
+    </section>
+
+    <section id="lab-workspace" aria-labelledby="lab-workspace-h" hidden>
+      <h2 id="lab-workspace-h">The workspace, mounted</h2>
+      <div id="lab-workspace-mount" class="lab-workspace"></div>
+    </section>
+  </main>
+</body>
+</html>

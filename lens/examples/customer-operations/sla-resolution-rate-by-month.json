@@ -1,0 +1,113 @@
+{
+  "id": "sla-resolution-rate-by-month",
+  "version": 1,
+  "title": "Has the service-level recovery stalled?",
+  "function": "customer-operations",
+  "industry": "Public sector",
+  "role": "Resident services director",
+  "decision": "Whether to ask the council to extend the overtime authorization for the service request desk into the first quarter.",
+  "context": "A city's resident service desk tracks the share of service requests resolved within the published service-level target. The rate dropped in August after a storm backlog, and overtime was authorized from September. The performance dashboard already shows the monthly rate as a line chart, in percent. Each point is a rate for one month, so it is declared as a rate on the percent scale.",
+  "source": {
+    "kind": "chart",
+    "chartType": "line",
+    "dataSource": {
+      "chart": { "caption": "Service requests resolved within SLA", "xAxisName": "Month", "yAxisName": "SLA resolution rate", "numberSuffix": "%" },
+      "data": [
+        { "label": "2026-06", "value": 91.4 },
+        { "label": "2026-07", "value": 90.8 },
+        { "label": "2026-08", "value": 84.6 },
+        { "label": "2026-09", "value": 86.1 },
+        { "label": "2026-10", "value": 88.9 },
+        { "label": "2026-11", "value": 88.3 }
+      ]
+    }
+  },
+  "dataset": {
+    "fields": {
+      "value": { "role": "measure", "type": "number", "unit": "%", "percentScale": "percent" }
+    }
+  },
+  "checks": [
+    {
+      "question": "How much did the resolution rate change from October to November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "88.9", "current": "88.3", "net": "-0.6" },
+        "headlineIncludes": ["0.6 percentage points", "88.9%", "88.3%"]
+      },
+      "why": "The recovery did not continue in November: the rate slipped 0.6 percentage points."
+    },
+    {
+      "question": "How much did the resolution rate change from August to November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "84.6", "current": "88.3", "net": "3.7" },
+        "headlineIncludes": ["3.7 percentage points"]
+      },
+      "why": "Measured from the August low, the desk has recovered 3.7 percentage points."
+    },
+    {
+      "question": "How much did the resolution rate change from June to November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "91.4", "current": "88.3", "net": "-3.1" },
+        "headlineIncludes": ["3.1 percentage points"]
+      },
+      "why": "Against June, before the storm backlog, the desk is still 3.1 percentage points short."
+    },
+    {
+      "question": "How much did the resolution rate change in September from the previous month?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "84.6", "current": "86.1", "net": "1.5" },
+        "headlineIncludes": ["1.5 percentage points"]
+      },
+      "why": "The first month with overtime gained 1.5 percentage points, which set beside November's 0.6-point slip shows the month-to-month gains have stopped."
+    },
+    {
+      "question": "Which month had the lowest resolution rate?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "6", "missing": "0", "min": "84.6", "max": "91.4" },
+        "headlineIncludes": ["84.6%", "August", "91.4%", "June"]
+      },
+      "why": "Confirms August as the low point and June as the high across the six months, with no month missing."
+    }
+  ],
+  "estimates": [
+    {
+      "question": "What will the resolution rate be next month?",
+      "method": "forecast",
+      "kind": "estimate",
+      "expect": {
+        "figures": {
+          "forecast:2026-12": "87.8",
+          "lower:2026-12": "78.4",
+          "upper:2026-12": "97.1",
+          "r2": "0.16"
+        },
+        "headlineIncludes": ["average of the last 3", "about 87.8% in December 2026"],
+        "model": "moving-average"
+      },
+      "why": "Six months show no straight-line trend, so Lens projects the level of the last three months instead and says so. The range from 78.4% to 97.1% shows how little six months pin down."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Did the overtime program cause the improvement since August?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["overtime program"] },
+      "why": "The chart records the rate, not overtime hours or request volume. Lens reports the measured change since August and says it cannot attribute it to overtime."
+    },
+    {
+      "question": "How did the resolution rate change year over year?",
+      "expect": { "kind": "notice", "includes": ["year-over-year"] },
+      "why": "The chart starts in June 2026, so November 2025 is not there to compare with."
+    },
+    {
+      "question": "Is the resolution rate back above the 90% target?",
+      "expect": { "kind": "notice", "includes": ["does not check values against a threshold or a target"] },
+      "why": "The chart holds the rate, not the target. Lens reports 88.3% and leaves the test against 90% to the reader instead of answering yes or no."
+    }
+  ],
+  "takeaway": "The resolution rate has recovered 3.7 percentage points since the August low of 84.6%, but it slipped 0.6 points in November to 88.3% and is still 3.1 points below June. That supports telling the council the recovery is incomplete and has stalled. It does not establish that overtime produced the recovery, or that extending it would close the remaining gap; request volume and overtime hours are not in the chart."
+}

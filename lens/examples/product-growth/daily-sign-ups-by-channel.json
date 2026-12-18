@@ -1,0 +1,261 @@
+{
+  "id": "daily-sign-ups-by-channel",
+  "version": 1,
+  "title": "The paid budget doubled in March: did sign-ups follow?",
+  "function": "product-growth",
+  "industry": "Higher education",
+  "role": "Growth lead, online programmes",
+  "decision": "Whether to keep the doubled paid-acquisition budget in April.",
+  "context": "A university's online learning platform doubled its paid-acquisition budget on 1 March. The growth team has new learner sign-ups for every day of February and March, split into paid and organic; between them the two channels are every sign-up. Both months are complete. February has 28 days and March has 31.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "date": "2026-02-01", "channel": "Paid", "sign_ups": 118 },
+      { "date": "2026-02-01", "channel": "Organic", "sign_ups": 302 },
+      { "date": "2026-02-02", "channel": "Paid", "sign_ups": 141 },
+      { "date": "2026-02-02", "channel": "Organic", "sign_ups": 362 },
+      { "date": "2026-02-03", "channel": "Paid", "sign_ups": 162 },
+      { "date": "2026-02-03", "channel": "Organic", "sign_ups": 363 },
+      { "date": "2026-02-04", "channel": "Paid", "sign_ups": 155 },
+      { "date": "2026-02-04", "channel": "Organic", "sign_ups": 339 },
+      { "date": "2026-02-05", "channel": "Paid", "sign_ups": 132 },
+      { "date": "2026-02-05", "channel": "Organic", "sign_ups": 333 },
+      { "date": "2026-02-06", "channel": "Paid", "sign_ups": 141 },
+      { "date": "2026-02-06", "channel": "Organic", "sign_ups": 306 },
+      { "date": "2026-02-07", "channel": "Paid", "sign_ups": 114 },
+      { "date": "2026-02-07", "channel": "Organic", "sign_ups": 293 },
+      { "date": "2026-02-08", "channel": "Paid", "sign_ups": 120 },
+      { "date": "2026-02-08", "channel": "Organic", "sign_ups": 295 },
+      { "date": "2026-02-09", "channel": "Paid", "sign_ups": 157 },
+      { "date": "2026-02-09", "channel": "Organic", "sign_ups": 350 },
+      { "date": "2026-02-10", "channel": "Paid", "sign_ups": 164 },
+      { "date": "2026-02-10", "channel": "Organic", "sign_ups": 351 },
+      { "date": "2026-02-11", "channel": "Paid", "sign_ups": 156 },
+      { "date": "2026-02-11", "channel": "Organic", "sign_ups": 348 },
+      { "date": "2026-02-12", "channel": "Paid", "sign_ups": 150 },
+      { "date": "2026-02-12", "channel": "Organic", "sign_ups": 354 },
+      { "date": "2026-02-13", "channel": "Paid", "sign_ups": 123 },
+      { "date": "2026-02-13", "channel": "Organic", "sign_ups": 309 },
+      { "date": "2026-02-14", "channel": "Paid", "sign_ups": 107 },
+      { "date": "2026-02-14", "channel": "Organic", "sign_ups": 301 },
+      { "date": "2026-02-15", "channel": "Paid", "sign_ups": 130 },
+      { "date": "2026-02-15", "channel": "Organic", "sign_ups": 325 },
+      { "date": "2026-02-16", "channel": "Paid", "sign_ups": 156 },
+      { "date": "2026-02-16", "channel": "Organic", "sign_ups": 380 },
+      { "date": "2026-02-17", "channel": "Paid", "sign_ups": 163 },
+      { "date": "2026-02-17", "channel": "Organic", "sign_ups": 345 },
+      { "date": "2026-02-18", "channel": "Paid", "sign_ups": 145 },
+      { "date": "2026-02-18", "channel": "Organic", "sign_ups": 359 },
+      { "date": "2026-02-19", "channel": "Paid", "sign_ups": 148 },
+      { "date": "2026-02-19", "channel": "Organic", "sign_ups": 340 },
+      { "date": "2026-02-20", "channel": "Paid", "sign_ups": 139 },
+      { "date": "2026-02-20", "channel": "Organic", "sign_ups": 308 },
+      { "date": "2026-02-21", "channel": "Paid", "sign_ups": 112 },
+      { "date": "2026-02-21", "channel": "Organic", "sign_ups": 276 },
+      { "date": "2026-02-22", "channel": "Paid", "sign_ups": 115 },
+      { "date": "2026-02-22", "channel": "Organic", "sign_ups": 297 },
+      { "date": "2026-02-23", "channel": "Paid", "sign_ups": 152 },
+      { "date": "2026-02-23", "channel": "Organic", "sign_ups": 374 },
+      { "date": "2026-02-24", "channel": "Paid", "sign_ups": 155 },
+      { "date": "2026-02-24", "channel": "Organic", "sign_ups": 354 },
+      { "date": "2026-02-25", "channel": "Paid", "sign_ups": 151 },
+      { "date": "2026-02-25", "channel": "Organic", "sign_ups": 344 },
+      { "date": "2026-02-26", "channel": "Paid", "sign_ups": 155 },
+      { "date": "2026-02-26", "channel": "Organic", "sign_ups": 347 },
+      { "date": "2026-02-27", "channel": "Paid", "sign_ups": 121 },
+      { "date": "2026-02-27", "channel": "Organic", "sign_ups": 299 },
+      { "date": "2026-02-28", "channel": "Paid", "sign_ups": 109 },
+      { "date": "2026-02-28", "channel": "Organic", "sign_ups": 284 },
+      { "date": "2026-03-01", "channel": "Paid", "sign_ups": 178 },
+      { "date": "2026-03-01", "channel": "Organic", "sign_ups": 256 },
+      { "date": "2026-03-02", "channel": "Paid", "sign_ups": 211 },
+      { "date": "2026-03-02", "channel": "Organic", "sign_ups": 325 },
+      { "date": "2026-03-03", "channel": "Paid", "sign_ups": 209 },
+      { "date": "2026-03-03", "channel": "Organic", "sign_ups": 284 },
+      { "date": "2026-03-04", "channel": "Paid", "sign_ups": 219 },
+      { "date": "2026-03-04", "channel": "Organic", "sign_ups": 289 },
+      { "date": "2026-03-05", "channel": "Paid", "sign_ups": 207 },
+      { "date": "2026-03-05", "channel": "Organic", "sign_ups": 262 },
+      { "date": "2026-03-06", "channel": "Paid", "sign_ups": 183 },
+      { "date": "2026-03-06", "channel": "Organic", "sign_ups": 253 },
+      { "date": "2026-03-07", "channel": "Paid", "sign_ups": 159 },
+      { "date": "2026-03-07", "channel": "Organic", "sign_ups": 237 },
+      { "date": "2026-03-08", "channel": "Paid", "sign_ups": 185 },
+      { "date": "2026-03-08", "channel": "Organic", "sign_ups": 259 },
+      { "date": "2026-03-09", "channel": "Paid", "sign_ups": 207 },
+      { "date": "2026-03-09", "channel": "Organic", "sign_ups": 285 },
+      { "date": "2026-03-10", "channel": "Paid", "sign_ups": 228 },
+      { "date": "2026-03-10", "channel": "Organic", "sign_ups": 267 },
+      { "date": "2026-03-11", "channel": "Paid", "sign_ups": 217 },
+      { "date": "2026-03-11", "channel": "Organic", "sign_ups": 263 },
+      { "date": "2026-03-12", "channel": "Paid", "sign_ups": 205 },
+      { "date": "2026-03-12", "channel": "Organic", "sign_ups": 246 },
+      { "date": "2026-03-13", "channel": "Paid", "sign_ups": 192 },
+      { "date": "2026-03-13", "channel": "Organic", "sign_ups": 227 },
+      { "date": "2026-03-14", "channel": "Paid", "sign_ups": 178 },
+      { "date": "2026-03-14", "channel": "Organic", "sign_ups": 208 },
+      { "date": "2026-03-15", "channel": "Paid", "sign_ups": 180 },
+      { "date": "2026-03-15", "channel": "Organic", "sign_ups": 227 },
+      { "date": "2026-03-16", "channel": "Paid", "sign_ups": 221 },
+      { "date": "2026-03-16", "channel": "Organic", "sign_ups": 256 },
+      { "date": "2026-03-17", "channel": "Paid", "sign_ups": 223 },
+      { "date": "2026-03-17", "channel": "Organic", "sign_ups": 247 },
+      { "date": "2026-03-18", "channel": "Paid", "sign_ups": 232 },
+      { "date": "2026-03-18", "channel": "Organic", "sign_ups": 244 },
+      { "date": "2026-03-19", "channel": "Paid", "sign_ups": 222 },
+      { "date": "2026-03-19", "channel": "Organic", "sign_ups": 244 },
+      { "date": "2026-03-20", "channel": "Paid", "sign_ups": 205 },
+      { "date": "2026-03-20", "channel": "Organic", "sign_ups": 200 },
+      { "date": "2026-03-21", "channel": "Paid", "sign_ups": 183 },
+      { "date": "2026-03-21", "channel": "Organic", "sign_ups": 204 },
+      { "date": "2026-03-22", "channel": "Paid", "sign_ups": 191 },
+      { "date": "2026-03-22", "channel": "Organic", "sign_ups": 193 },
+      { "date": "2026-03-23", "channel": "Paid", "sign_ups": 226 },
+      { "date": "2026-03-23", "channel": "Organic", "sign_ups": 256 },
+      { "date": "2026-03-24", "channel": "Paid", "sign_ups": 233 },
+      { "date": "2026-03-24", "channel": "Organic", "sign_ups": 217 },
+      { "date": "2026-03-25", "channel": "Paid", "sign_ups": 242 },
+      { "date": "2026-03-25", "channel": "Organic", "sign_ups": 220 },
+      { "date": "2026-03-26", "channel": "Paid", "sign_ups": 229 },
+      { "date": "2026-03-26", "channel": "Organic", "sign_ups": 201 },
+      { "date": "2026-03-27", "channel": "Paid", "sign_ups": 201 },
+      { "date": "2026-03-27", "channel": "Organic", "sign_ups": 206 },
+      { "date": "2026-03-28", "channel": "Paid", "sign_ups": 188 },
+      { "date": "2026-03-28", "channel": "Organic", "sign_ups": 193 },
+      { "date": "2026-03-29", "channel": "Paid", "sign_ups": 189 },
+      { "date": "2026-03-29", "channel": "Organic", "sign_ups": 172 },
+      { "date": "2026-03-30", "channel": "Paid", "sign_ups": 227 },
+      { "date": "2026-03-30", "channel": "Organic", "sign_ups": 232 },
+      { "date": "2026-03-31", "channel": "Paid", "sign_ups": 253 },
+      { "date": "2026-03-31", "channel": "Organic", "sign_ups": 210 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "date": { "role": "time", "type": "date", "format": "YYYY-MM-DD" },
+      "channel": { "role": "dimension", "type": "string" },
+      "sign_ups": { "role": "measure", "label": "Sign-ups", "aliases": ["registrations"], "type": "number", "aggregation": "sum" }
+    },
+    "rowKey": ["date", "channel"],
+    "periods": { "field": "date", "grain": "month", "timeZone": "UTC", "complete": ["2026-02", "2026-03"] },
+    "partition": { "field": "channel", "measure": "sign_ups", "exclusive": true, "exhaustive": true }
+  },
+  "checks": [
+    {
+      "question": "How much did sign-ups change from February to March?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "13129", "current": "13806", "net": "677" },
+        "headlineIncludes": ["grew by 677", "5.2%", "13,129 in February", "13,806 in March"]
+      },
+      "why": "Adds 56 daily rows for February and 62 for March into two complete-month totals: the budget doubled and sign-ups rose by about a twentieth."
+    },
+    {
+      "question": "Which channel contributed most to the change in sign-ups?",
+      "tool": "contribution",
+      "expect": {
+        "claims": { "prior": "13129", "current": "13806", "net": "677", "group:Paid": "2532", "group:Organic": "-1855", "reconciliation": "677" },
+        "headlineIncludes": ["Paid grew by 2,532", "Organic fell by 1,855"]
+      },
+      "why": "The small net rise is two large moves in opposite directions: paid up 2,532, organic down 1,855."
+    },
+    {
+      "question": "How much did sign-ups change for Paid?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "3891", "current": "6423", "net": "2532" },
+        "headlineIncludes": ["grew by 2,532", "65.1%"]
+      },
+      "why": "Twice the budget bought 65.1% more paid sign-ups, not twice as many."
+    },
+    {
+      "question": "How much did sign-ups change for Organic?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "9238", "current": "7383", "net": "-1855" },
+        "headlineIncludes": ["fell by 1,855", "20.1%"]
+      },
+      "why": "Organic lost a fifth of its sign-ups in the month paid spending doubled, and it is still the larger channel over the month."
+    },
+    {
+      "question": "Which channel had the most sign-ups on March 31?",
+      "tool": "rank",
+      "expect": {
+        "claims": { "rank:Paid": "1", "value:Paid": "253", "rank:Organic": "2", "value:Organic": "210" },
+        "headlineIncludes": ["Paid ranks highest", "253"]
+      },
+      "why": "On the last day of March paid was ahead of organic, 253 to 210, although organic was the larger channel over the month. One day is one observation, not a new normal."
+    },
+    {
+      "question": "Summarize sign-ups",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "118", "missing": "0", "min": "107", "max": "380", "total": "26935" },
+        "headlineIncludes": ["118 values", "none are missing"]
+      },
+      "why": "All 118 daily values are present, 59 days for each channel, so neither month's total is short a day."
+    }
+  ],
+  "estimates": [
+    {
+      "question": "What is the average daily sign-ups in March?",
+      "method": "statistics",
+      "kind": "statistic",
+      "expect": {
+        "figures": {
+          "count": "31",
+          "median": "451",
+          "min": "361",
+          "max": "536"
+        },
+        "headlineIncludes": ["about 445.4", "31 complete days"]
+      },
+      "why": "March has three more days than February, so a per-day figure compares the months fairly. Lens gives it as a statistic: the unweighted mean of the 31 daily totals, which does not terminate and is said with \"about\"."
+    },
+    {
+      "question": "Are any daily sign-ups unusual?",
+      "method": "anomalies",
+      "kind": "estimate",
+      "expect": {
+        "figures": {
+          "flagged": "4",
+          "median": "462",
+          "usual-lower": "244",
+          "usual-upper": "680"
+        },
+        "flagged": ["2026-02-23", "2026-03-02", "2026-03-23", "2026-03-30"]
+      },
+      "why": "No single day is out of range, but four day-to-day jumps stand out against the rest. All four land on a Monday after a weekend low, which the planner can check against the calendar; Lens flags them and does not say why."
+    },
+    {
+      "question": "Are sign-ups within their control limits?",
+      "method": "control-limits",
+      "kind": "estimate",
+      "expect": {
+        "figures": {
+          "center": "457",
+          "warning-lower": "394",
+          "warning-upper": "520",
+          "action-lower": "362",
+          "action-upper": "551",
+          "outside-action": "1"
+        },
+        "flagged": ["2026-02-03", "2026-02-16", "2026-02-21", "2026-02-23", "2026-02-28", "2026-03-02", "2026-03-14", "2026-03-21", "2026-03-22", "2026-03-28", "2026-03-29"]
+      },
+      "why": "One day, March 29, falls below the lower action limit, and ten more sit between the warning and action limits: the weekday rhythm makes this series swing more than a steady process would."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Did the budget increase cause the fall in Organic sign-ups?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["budget increase"] },
+      "why": "Whether paid spending displaced organic sign-ups is the question behind the decision, and the data cannot answer it: it has counts per channel per day, not what any learner would have done without the ads. Lens reports the measured fall and declines to attribute it."
+    },
+    {
+      "question": "How many sign-ups in the last 7 days?",
+      "expect": { "kind": "notice", "includes": ["does not total or filter over a range of dates"] },
+      "why": "Lens answers for one period, for all of them, or for two compared. It does not cut a seven-day window out of the daily rows, and it does not read the clock to know which seven days are the last."
+    }
+  ],
+  "takeaway": "Sign-ups rose by 677 (5.2%) from February to March across the two channels: paid grew by 2,532 and organic fell by 1,855, so close to three quarters of the paid gain was cancelled out. All 118 daily values are present. Two things stay open. The data cannot say whether paid spending displaced organic sign-ups or the two simply moved at the same time. And March is three days longer than February, so the totals alone do not show that the daily pace rose."
+}

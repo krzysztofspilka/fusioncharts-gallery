@@ -1,0 +1,145 @@
+{
+  "id": "refunds-by-reason",
+  "version": 1,
+  "title": "Refunds rose in November: which reason?",
+  "function": "customer-operations",
+  "industry": "Media",
+  "role": "Subscriber support manager",
+  "decision": "Whether to ask the billing team to change the renewal reminder before the December renewal run, or treat November's refund increase as the tail of October's outage.",
+  "context": "A video streaming service refunds subscribers through its support desk, and every refund carries exactly one reason code. Refunds rose from October to November. The manager has refund amounts by reason for September to November, each a complete month. The Content removed code was introduced in October, so September has no row for it.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-09", "reason": "Unwanted renewal", "refunds": 17905 },
+      { "month": "2026-09", "reason": "Service outage", "refunds": 2310.75 },
+      { "month": "2026-09", "reason": "Duplicate charge", "refunds": 6120.5 },
+      { "month": "2026-09", "reason": "Other", "refunds": 6204 },
+      { "month": "2026-10", "reason": "Unwanted renewal", "refunds": 18240 },
+      { "month": "2026-10", "reason": "Service outage", "refunds": 9870.5 },
+      { "month": "2026-10", "reason": "Duplicate charge", "refunds": 6415.25 },
+      { "month": "2026-10", "reason": "Content removed", "refunds": 3980 },
+      { "month": "2026-10", "reason": "Other", "refunds": 2494.25 },
+      { "month": "2026-11", "reason": "Unwanted renewal", "refunds": 27360 },
+      { "month": "2026-11", "reason": "Service outage", "refunds": 4935.25 },
+      { "month": "2026-11", "reason": "Duplicate charge", "refunds": 6415.25 },
+      { "month": "2026-11", "reason": "Content removed", "refunds": 5572 },
+      { "month": "2026-11", "reason": "Other", "refunds": 2457.5 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "reason": { "role": "dimension", "type": "string" },
+      "refunds": { "role": "measure", "type": "number", "unit": "USD", "aggregation": "sum" }
+    },
+    "rowKey": ["month", "reason"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-09", "2026-10", "2026-11"] },
+    "partition": { "field": "reason", "measure": "refunds", "exclusive": true, "exhaustive": true }
+  },
+  "checks": [
+    {
+      "question": "How much did refunds change from October to November?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "41000", "current": "46740", "net": "5740", "relative": "14" },
+        "headlineIncludes": ["$5,740", "14%"]
+      },
+      "why": "Sizes the increase the manager has to explain."
+    },
+    {
+      "question": "Which reason contributed most to the increase?",
+      "tool": "contribution",
+      "expect": {
+        "claims": {
+          "net": "5740",
+          "group:Unwanted renewal": "9120",
+          "group:Service outage": "-4935.25",
+          "group:Content removed": "1592",
+          "group:Other": "-36.75",
+          "group:Duplicate charge": "0",
+          "reconciliation": "5740"
+        },
+        "headlineIncludes": ["Unwanted renewal", "$9,120", "Service outage", "$4,935.25"]
+      },
+      "why": "Unwanted renewals rose by more than the whole net increase, which looks modest only because outage refunds halved at the same time."
+    },
+    {
+      "question": "Which reason fell the most from October to November?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Service outage": "1",
+          "change:Service outage": "-4935.25",
+          "rank:Other": "2",
+          "change:Other": "-36.75",
+          "rank:Duplicate charge": "3",
+          "change:Duplicate charge": "0",
+          "rank:Content removed": "4",
+          "rank:Unwanted renewal": "5",
+          "change:Unwanted renewal": "9120"
+        },
+        "headlineIncludes": ["Service outage fell the most on refunds, by $4,935.25", "Duplicate charge was unchanged"]
+      },
+      "why": "The other side of the decision: outage refunds halved, which is what a tail of the October outage would look like, and nothing else fell by more than $37."
+    },
+    {
+      "question": "How much did refunds change for Unwanted renewal?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "18240", "current": "27360", "net": "9120", "relative": "50" },
+        "headlineIncludes": ["Unwanted renewal", "$9,120", "50%"]
+      },
+      "why": "A 50% rise in one month is the figure to take to the billing team."
+    },
+    {
+      "question": "Which reasons have the highest refunds in November?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Unwanted renewal": "1",
+          "value:Unwanted renewal": "27360",
+          "rank:Duplicate charge": "2",
+          "value:Duplicate charge": "6415.25",
+          "rank:Content removed": "3",
+          "value:Content removed": "5572",
+          "rank:Service outage": "4",
+          "value:Service outage": "4935.25",
+          "rank:Other": "5",
+          "value:Other": "2457.5"
+        },
+        "headlineIncludes": ["Unwanted renewal", "$27,360"]
+      },
+      "why": "Unwanted renewal is more than four times the next reason, so it is both the largest line and the one that grew most."
+    },
+    {
+      "question": "What were total refunds in November?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "5", "missing": "0", "min": "2457.5", "max": "27360", "total": "46740" },
+        "headlineIncludes": ["$46,740"]
+      },
+      "why": "Confirms all five reason codes reported in November and gives the total the increase is measured against."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which reason contributed most to the change from September to October?",
+      "expect": { "kind": "issue", "tool": "contribution", "status": "needs-input", "code": "missing-value" },
+      "why": "September has no row for Content removed, because the code did not exist yet. Its September amount is unknown, not zero, so Lens asks for the value instead of showing a breakdown that would treat the new code as pure growth."
+    },
+    {
+      "question": "Did the price increase cause the rise in refunds?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["price increase"] },
+      "why": "The rows record refund amounts by reason, not which subscribers saw the new price. Lens reports the measured rise and says it cannot attribute it."
+    },
+    {
+      "question": "Are refunds trending up?",
+      "expect": {
+        "kind": "notice",
+        "includes": ["A trend line needs at least 4 complete months; there are 3"]
+      },
+      "why": "Three complete months are too few for a trend line. Lens says how many it needs instead of fitting a line through three points."
+    }
+  ],
+  "takeaway": "Refunds rose $5,740 (14%) from October to November. Unwanted renewal rose $9,120 (50%), Content removed rose $1,592, and Service outage fell $4,935.25, which offset more than half of the renewal increase in the total. That is enough to take a specific figure to the billing team before the December renewal run. It does not say whether the reminder, the price change or the mix of plans renewing is behind it, and September cannot be compared by reason until the Content removed gap is filled."
+}

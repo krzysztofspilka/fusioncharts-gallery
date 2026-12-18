@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AI_CREATOR_URL, LOGO_URL, TRIAL_URL, type NavLink } from "@/lib/site";
+import { AI_BUILDER_URL, LOGO_URL, type NavLink } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
 import { ExternalIcon, MenuIcon, MoonIcon, SparkIcon, SunIcon } from "@/components/Icon";
@@ -12,6 +12,7 @@ import { ExternalIcon, MenuIcon, MoonIcon, SparkIcon, SunIcon } from "@/componen
 const SITE_SECTIONS: NavLink[] = [
   { label: "Charts", href: "/" },
   { label: "Dashboards", href: "/dashboards" },
+  { label: "Lens", href: "/lens" },
   { label: "Maps", href: "/maps" },
   { label: "Theme Editor", href: "/theme-editor" },
   { label: "Solutions", href: "/solutions" },
@@ -56,13 +57,14 @@ export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => vo
             );
           })}
           <a
-            href={AI_CREATOR_URL}
+            href={AI_BUILDER_URL}
             target="_blank"
             rel="noopener noreferrer"
+            title="FusionDev AI"
             className="inline-flex items-center gap-1.5 px-3 text-sm font-medium text-white/70 transition hover:text-white"
           >
             <SparkIcon size={14} />
-            Create with AI
+            AI Builder
             <ExternalIcon size={12} className="opacity-60" />
           </a>
         </nav>
@@ -77,9 +79,6 @@ export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => vo
           >
             {mode === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}
           </button>
-          <a href={TRIAL_URL} target="_blank" rel="noopener noreferrer" className="btn-mint hidden h-9 items-center rounded-lg px-4 text-sm font-semibold sm:inline-flex">
-            Start free trial
-          </a>
         </div>
       </div>
     </header>
@@ -159,8 +158,8 @@ function MobileMenu() {
               {s.label}
             </Link>
           ))}
-          <a href={AI_CREATOR_URL} target="_blank" rel="noopener noreferrer" role="menuitem" className={item}>
-            Create with AI
+          <a href={AI_BUILDER_URL} target="_blank" rel="noopener noreferrer" role="menuitem" title="FusionDev AI" className={item}>
+            AI Builder
           </a>
         </div>
       )}

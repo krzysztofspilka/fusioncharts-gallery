@@ -13,8 +13,8 @@ import { useTick } from "@/components/dashboards/kit";
 
 const PACKS: Pack[] = ["charts", "powercharts"];
 const SPEEDS = [1, 2, 4];
-const TICK_MS = 100;
-const MINUTES_PER_TICK = 0.2;
+/** One tick per match minute, two minutes a second at 1×. Every view is keyed to the whole minute, so finer ticks would re-render the page without changing it. */
+const MS_PER_MINUTE = 500;
 const BUTTON = "rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink";
 const TACTICS: { id: Tactic; label: string }[] = [
   { id: "press", label: "High press" },
@@ -82,7 +82,7 @@ export default function MatchDay() {
   const [defRef, defW] = useWidth();
   const [touchRef, touchW] = useWidth();
 
-  useTick(() => setClock((c) => Math.min(FULL_TIME, c + MINUTES_PER_TICK * speed)), TICK_MS, running);
+  useTick(() => setClock((c) => Math.min(FULL_TIME, Math.floor(c) + 1)), MS_PER_MINUTE / speed, running);
 
   const score = scoreAt(match, minute);
   const stats = useMemo(() => teamStats(match, minute), [match, minute]);

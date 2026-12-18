@@ -1,0 +1,129 @@
+{
+  "id": "overtime-hours-by-plant",
+  "version": 1,
+  "title": "Overtime jumped in October: is it one plant?",
+  "function": "people",
+  "industry": "Manufacturing",
+  "role": "Operations HR manager",
+  "decision": "Whether to approve a permanent second-shift crew at the Dunmore plant instead of continuing to pay overtime.",
+  "context": "Tarnwick Precision Components charts overtime hours for its five plants for each closed month, built from the timekeeping export. Payroll's monthly overtime total is known independently and is supplied as a control total. August, September and October are closed; Elswick ran no overtime until October, recorded as explicit zeros.",
+  "source": {
+    "kind": "chart",
+    "chartType": "mscolumn2d",
+    "dataSource": {
+      "chart": { "caption": "Overtime hours by plant", "xAxisName": "Month", "yAxisName": "Overtime hours" },
+      "categories": [
+        { "category": [{ "label": "2026-08" }, { "label": "2026-09" }, { "label": "2026-10" }] }
+      ],
+      "dataset": [
+        { "seriesname": "Ashby", "data": [{ "value": 1420 }, { "value": 1385 }, { "value": 1410 }] },
+        { "seriesname": "Corran", "data": [{ "value": 980 }, { "value": 1012 }, { "value": 965 }] },
+        { "seriesname": "Dunmore", "data": [{ "value": 1655 }, { "value": 1890 }, { "value": 2476 }] },
+        { "seriesname": "Elswick", "data": [{ "value": 0 }, { "value": 0 }, { "value": 212 }] },
+        { "seriesname": "Farrow", "data": [{ "value": 742 }, { "value": 705 }, { "value": 648 }] }
+      ]
+    }
+  },
+  "dataset": {
+    "fields": {
+      "category": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "series": { "role": "dimension", "label": "Plant", "type": "string" },
+      "value": { "role": "measure", "type": "number", "unit": "hours", "aggregation": "sum" }
+    },
+    "rowKey": ["category", "series"],
+    "periods": { "field": "category", "grain": "month", "timeZone": "UTC", "complete": ["2026-08", "2026-09", "2026-10"] },
+    "partition": {
+      "field": "series",
+      "measure": "value",
+      "exclusive": true,
+      "exhaustive": true,
+      "controlTotals": { "2026-08": "4797", "2026-09": "4992", "2026-10": "6023" }
+    }
+  },
+  "checks": [
+    {
+      "question": "Which plant contributed most to the change in overtime hours from August to September?",
+      "tool": "contribution",
+      "expect": {
+        "claims": {
+          "prior": "4797",
+          "current": "4992",
+          "net": "195",
+          "group:Dunmore": "235",
+          "group:Farrow": "-37",
+          "group:Ashby": "-35",
+          "group:Corran": "32",
+          "group:Elswick": "0",
+          "reconciliation": "195",
+          "control:2026-08": "0",
+          "control:2026-09": "0"
+        },
+        "headlineIncludes": ["grew by 195 (4.1%)", "Dunmore grew by 235"]
+      },
+      "why": "Both months tie to payroll, so this split is complete: Dunmore rose 235 hours while the other four plants together fell 40."
+    },
+    {
+      "question": "How much did overtime hours change for Dunmore from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "1890", "current": "2476", "net": "586" },
+        "headlineIncludes": ["Dunmore grew by 586 (31%)", "2,476"]
+      },
+      "why": "Dunmore's own column is up again in October, by almost a third. A single plant's two values need no reconciliation to compare."
+    },
+    {
+      "question": "How much did overtime hours change for Elswick from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "0", "current": "212", "net": "212" },
+        "headlineIncludes": ["grew by 212", "from 0 in September"]
+      },
+      "why": "Elswick started from zero, so there is an increase of 212 hours and no percentage to quote."
+    },
+    {
+      "question": "Which plant had the most overtime hours in October?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Dunmore": "1",
+          "value:Dunmore": "2476",
+          "rank:Ashby": "2",
+          "value:Ashby": "1410",
+          "rank:Corran": "3",
+          "rank:Farrow": "4",
+          "rank:Elswick": "5",
+          "value:Elswick": "212"
+        },
+        "headlineIncludes": ["Dunmore ranks highest on overtime hours, at 2,476"]
+      },
+      "why": "Among the five plants on the chart, Dunmore worked the most overtime in October, well ahead of Ashby."
+    },
+    {
+      "question": "What were total overtime hours in September?",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "5", "missing": "0", "min": "0", "max": "1890", "total": "4992" },
+        "headlineIncludes": ["The total is 4,992"]
+      },
+      "why": "The five plants add up to 4,992 hours in September, the same figure as payroll's control total: the last month where chart and payroll agree."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which plant contributed most to the increase in overtime hours from September to October?",
+      "expect": { "kind": "issue", "tool": "contribution", "status": "blocked", "code": "control-mismatch" },
+      "why": "The five plants add up to 5,711 hours for October and payroll's total is 6,023. With 312 hours unaccounted for, Lens withholds the breakdown instead of explaining a total it cannot reconcile."
+    },
+    {
+      "question": "What were total overtime hours in October?",
+      "expect": { "kind": "narrower", "tool": "summary", "noticeIncludes": ["A total is not shown", "control total is 6023"] },
+      "why": "The same gap guards the total itself. Lens gives the count and range of the five plant figures and will not state an October total that payroll contradicts."
+    },
+    {
+      "question": "Did the Line 4 breakdown cause the increase in overtime hours for Dunmore?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["Line 4 breakdown"] },
+      "why": "The chart records hours, not downtime or orders, so Lens gives Dunmore's measured increase and says it cannot attribute it."
+    }
+  ],
+  "takeaway": "From August to September the breakdown ties to payroll: Dunmore rose 235 hours while the other four plants together fell 40. On the chart Dunmore rose a further 586 hours (31%) in October and Elswick ran overtime for the first time, but the five plants add up to 312 hours less than payroll's October total, so Lens will not say what drove the October increase. Dunmore is the consistent source of growth in the figures available. Find the missing 312 hours before sizing a crew; nothing here says why Dunmore needed the hours or whether the need will last."
+}

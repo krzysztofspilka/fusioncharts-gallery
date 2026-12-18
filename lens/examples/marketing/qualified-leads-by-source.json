@@ -1,0 +1,145 @@
+{
+  "id": "qualified-leads-by-source",
+  "version": 1,
+  "title": "Leads are up. Did the paid search cut cost anything?",
+  "function": "marketing",
+  "industry": "Energy",
+  "role": "Demand generation lead",
+  "decision": "Whether to restore the paid search budget that was trimmed in October.",
+  "context": "A commercial solar installer trimmed its paid search budget at the start of October. Total qualified leads still rose, and the trim is about to be called harmless. The demand generation lead has qualified leads by source for three complete months; each lead is credited to one source. The webinar programme began in September, and nobody entered a figure for it for August.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-08", "source": "Paid search", "qualified_leads": 118 },
+      { "month": "2026-08", "source": "Organic search", "qualified_leads": 87 },
+      { "month": "2026-08", "source": "Referral partners", "qualified_leads": 64 },
+      { "month": "2026-08", "source": "Trade shows", "qualified_leads": 52 },
+      { "month": "2026-09", "source": "Paid search", "qualified_leads": 124 },
+      { "month": "2026-09", "source": "Organic search", "qualified_leads": 93 },
+      { "month": "2026-09", "source": "Referral partners", "qualified_leads": 71 },
+      { "month": "2026-09", "source": "Trade shows", "qualified_leads": 0 },
+      { "month": "2026-09", "source": "Webinars", "qualified_leads": 22 },
+      { "month": "2026-10", "source": "Paid search", "qualified_leads": 97 },
+      { "month": "2026-10", "source": "Organic search", "qualified_leads": 93 },
+      { "month": "2026-10", "source": "Referral partners", "qualified_leads": 58 },
+      { "month": "2026-10", "source": "Trade shows", "qualified_leads": 46 },
+      { "month": "2026-10", "source": "Webinars", "qualified_leads": 31 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "source": {
+        "role": "dimension",
+        "type": "string"
+      },
+      "qualified_leads": { "role": "measure", "type": "number", "unit": "leads", "aggregation": "sum" }
+    },
+    "rowKey": ["month", "source"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-08", "2026-09", "2026-10"] },
+    "partition": { "field": "source", "measure": "qualified_leads", "exclusive": true, "exhaustive": true }
+  },
+  "checks": [
+    {
+      "question": "How much did qualified leads change from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "310", "current": "325", "net": "15" },
+        "headlineIncludes": ["grew by 15", "4.8%"]
+      },
+      "why": "This is the headline figure being used to call the budget trim harmless."
+    },
+    {
+      "question": "Which source contributed most to the change in qualified leads from September to October?",
+      "tool": "contribution",
+      "expect": {
+        "claims": {
+          "net": "15",
+          "group:Trade shows": "46",
+          "group:Paid search": "-27",
+          "group:Referral partners": "-13",
+          "group:Webinars": "9",
+          "group:Organic search": "0",
+          "reconciliation": "15"
+        },
+        "headlineIncludes": ["Trade shows grew by 46", "Paid search fell by 27", "Referral partners fell by 13"]
+      },
+      "why": "The total rose only because Trade shows added 46; Paid search and Referral partners both fell, and the net figure hides it."
+    },
+    {
+      "question": "Which sources are losing qualified leads?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Paid search": "1",
+          "change:Paid search": "-27",
+          "rank:Referral partners": "2",
+          "change:Referral partners": "-13",
+          "rank:Organic search": "3",
+          "change:Organic search": "0",
+          "rank:Webinars": "4",
+          "change:Webinars": "9",
+          "rank:Trade shows": "5",
+          "change:Trade shows": "46"
+        },
+        "headlineIncludes": ["Paid search fell the most on qualified leads, by 27", "Referral partners fell second most, by 13"]
+      },
+      "why": "Orders the sources by what each lost from September to October: Paid search first, then Referral partners. Two sources fell while the total rose."
+    },
+    {
+      "question": "How much did qualified leads change for Paid search?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "124", "current": "97", "net": "-27" },
+        "headlineIncludes": ["Paid search", "fell by 27", "21.8%"]
+      },
+      "why": "Paid search lost about a fifth of its qualified leads in the month its budget was trimmed."
+    },
+    {
+      "question": "How much did qualified leads change for Trade shows from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "0", "current": "46", "net": "46" },
+        "headlineIncludes": ["grew by 46", "from 0 in September to 46 in October"]
+      },
+      "why": "September had no trade show, so the rise is from an explicit zero. Lens gives the absolute change and no percentage, because growth from zero has none."
+    },
+    {
+      "question": "Which sources have the most qualified leads in October?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Paid search": "1",
+          "value:Paid search": "97",
+          "rank:Organic search": "2",
+          "value:Organic search": "93",
+          "rank:Referral partners": "3",
+          "value:Referral partners": "58",
+          "rank:Trade shows": "4",
+          "value:Trade shows": "46",
+          "rank:Webinars": "5",
+          "value:Webinars": "31"
+        }
+      },
+      "why": "Even after the fall, Paid search is still the largest source, so what happens to it matters more than any other line."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which source contributed most to the change in qualified leads from August to September?",
+      "expect": { "kind": "issue", "tool": "contribution", "status": "needs-input", "code": "missing-value" },
+      "why": "Webinars has no August figure. A missing value is unknown, not zero, so Lens asks for it (or an explicit zero) instead of treating all 22 September webinar leads as growth."
+    },
+    {
+      "question": "Did the paid search budget cut cause the drop in Paid search leads?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["paid search budget cut", "cannot tell whether it caused"] },
+      "why": "The data has lead counts, not budgets, bids or impressions. Lens reports the measured fall for Paid search and says it cannot attribute it to the cut."
+    },
+    {
+      "question": "How much did qualified leads change excluding Trade shows?",
+      "expect": { "kind": "notice", "includes": ["cannot leave groups out"] },
+      "why": "The obvious follow-up, and Lens cannot do it: it answers for one source or for all of them, not for all but one. The other four changes are in the breakdown for the reader to add."
+    }
+  ],
+  "takeaway": "Qualified leads rose by 15 (4.8%) from September to October, but only because Trade shows went from 0 to 46. Paid search fell by 27 (21.8%) and Referral partners by 13. So the October total is not evidence that the trim was harmless. Whether the trim caused the Paid search fall is not something lead counts can show, and the August to September change cannot be broken down until Webinars has an August value."
+}

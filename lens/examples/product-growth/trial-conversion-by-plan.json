@@ -1,0 +1,123 @@
+{
+  "id": "trial-conversion-by-plan",
+  "version": 1,
+  "title": "Team trial conversion rose: a better rate or just more trials?",
+  "function": "product-growth",
+  "industry": "Technology",
+  "role": "Growth product manager",
+  "decision": "Whether to extend the in-trial onboarding checklist from the Team plan to Starter and Business.",
+  "context": "A scheduling-software company sells three self-serve plans. The onboarding checklist went live for Team trials on 1 October and nowhere else. The growth dashboard has trials started, upgrades and the trial-to-paid conversion rate per plan for August, September and October, each a complete month; the rate is stored as a fraction.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-08", "plan": "Starter", "trials_started": 3100, "upgrades": 248, "conversion_rate": 0.08 },
+      { "month": "2026-08", "plan": "Team", "trials_started": 1200, "upgrades": 144, "conversion_rate": 0.12 },
+      { "month": "2026-08", "plan": "Business", "trials_started": 400, "upgrades": 90, "conversion_rate": 0.225 },
+      { "month": "2026-09", "plan": "Starter", "trials_started": 3200, "upgrades": 272, "conversion_rate": 0.085 },
+      { "month": "2026-09", "plan": "Team", "trials_started": 1250, "upgrades": 150, "conversion_rate": 0.12 },
+      { "month": "2026-09", "plan": "Business", "trials_started": 400, "upgrades": 88, "conversion_rate": 0.22 },
+      { "month": "2026-10", "plan": "Starter", "trials_started": 3400, "upgrades": 272, "conversion_rate": 0.08 },
+      { "month": "2026-10", "plan": "Team", "trials_started": 1250, "upgrades": 180, "conversion_rate": 0.144 },
+      { "month": "2026-10", "plan": "Business", "trials_started": 375, "upgrades": 84, "conversion_rate": 0.224 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "plan": { "role": "dimension", "type": "string" },
+      "trials_started": { "role": "measure", "type": "number", "unit": "trials", "aggregation": "sum" },
+      "upgrades": { "role": "measure", "type": "number", "unit": "upgrades", "aggregation": "sum" },
+      "conversion_rate": { "role": "measure", "type": "number", "unit": "%", "percentScale": "fraction" }
+    },
+    "rowKey": ["month", "plan"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-08", "2026-09", "2026-10"] }
+  },
+  "checks": [
+    {
+      "question": "How much did conversion rate change for Team from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "12", "current": "14.4", "net": "2.4" },
+        "headlineIncludes": ["2.4 percentage points", "12.0%", "14.4%"]
+      },
+      "why": "States the movement in percentage points, so a rise from 12% to 14.4% is not passed around as either \"2.4%\" or \"20%\"."
+    },
+    {
+      "question": "How much did trials started change for Team from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "1250", "current": "1250", "net": "0", "relative": "0" },
+        "headlineIncludes": ["stayed at 1,250"]
+      },
+      "why": "Trial volume did not move at all, so the higher rate is not the by-product of a smaller or differently sized trial base."
+    },
+    {
+      "question": "How much did conversion rate change for Team from August to September?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "12", "current": "12", "net": "0" },
+        "headlineIncludes": ["stayed at 12%"]
+      },
+      "why": "The month before the checklist the rate stood still, so October is a break from a flat baseline and not the continuation of a climb."
+    },
+    {
+      "question": "How much did conversion rate change for Starter from September to October?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "8.5", "current": "8", "net": "-0.5" },
+        "headlineIncludes": ["fell by 0.5 percentage points"]
+      },
+      "why": "A plan without the checklist slipped half a point in the same month, so October was not a good month for conversion everywhere."
+    },
+    {
+      "question": "Which plan's conversion rate rose the most?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Team": "1",
+          "change:Team": "2.4",
+          "rank:Business": "2",
+          "change:Business": "0.4",
+          "rank:Starter": "3",
+          "change:Starter": "-0.5"
+        },
+        "headlineIncludes": ["Team grew the most on conversion rate, by 2.4 percentage points", "Starter fell, by 0.5 percentage points"]
+      },
+      "why": "All three plans in one answer, each change in percentage points: the plan with the checklist moved six times as far as the next one."
+    },
+    {
+      "question": "Which plans have the highest conversion rate in October?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Business": "1",
+          "value:Business": "22.4",
+          "rank:Team": "2",
+          "value:Team": "14.4",
+          "rank:Starter": "3",
+          "value:Starter": "8"
+        },
+        "headlineIncludes": ["Business ranks highest", "22.4%"]
+      },
+      "why": "Shows where Team now sits between the two plans the checklist would go to next."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Did conversion rate improve from September to October?",
+      "expect": { "kind": "issue", "tool": "compare", "status": "needs-input", "code": "ambiguous-selection" },
+      "why": "Each month has three plan rates. A rate for all plans together would have to be recomputed from upgrades and trials; Lens does not add or average rates, so it asks which plan."
+    },
+    {
+      "question": "Did the onboarding checklist cause the improvement in conversion rate for Team?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["onboarding checklist"] },
+      "why": "The rows record plan and month, not which trials saw the checklist, so Lens reports the measured change for Team and says it cannot attribute it."
+    },
+    {
+      "question": "What is the overall conversion rate in October?",
+      "expect": { "kind": "narrower", "tool": "summary", "noticeIncludes": ["A total is not shown", "rates are not added"] },
+      "why": "The rate for all plans together is total upgrades over total trials. Lens gives the three plan rates and their range, and says it will not combine them."
+    }
+  ],
+  "takeaway": "Team's trial-to-paid rate rose 2.4 percentage points in October, from 12% to 14.4%, on an unchanged 1,250 trials, after standing still from August to September; Starter, without the checklist, slipped half a point in the same month. The rate moved and volume did not, which is a fair reason to extend the pilot. It is not proof the checklist did it: nothing in the data says which trials saw it, and this is one month on one plan."
+}

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developers: integration demo | Lens</title>
+  <meta name="description" content="A host page with Lens installed: charts the host already draws, views drawn from data, a selection analysed in a modal, a configured toolbar, the chat beside a chart, labelled statistics and estimates, data in the shapes an app has, and the calls of the SDK.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/demo.css">
+  <script defer src="/vendor/fusioncharts/fusioncharts.js"></script>
+  <script defer src="/vendor/fusioncharts/fusioncharts.charts.js"></script>
+  <!-- The one-script install. Here it loads BEFORE any chart exists. -->
+  <script defer src="/vendor/fusionlens/0.1.0/auto.js"></script>
+  <script defer src="/charts.js"></script>
+  <script defer src="/data.js"></script>
+  <script defer src="/demo.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="/"><span class="wordmark-mark" aria-hidden="true"></span>Lens</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/examples.html">Examples</a>
+      <a href="/developers.html" aria-current="page">Developers</a>
+    </nav>
+  </header>
+  <nav class="sub-nav" aria-label="Developer pages">
+    <a href="/developers.html" aria-current="page">Integration demo</a>
+    <a href="/late.html">Install after render</a>
+    <button type="button" class="quiet push" id="theme-toggle">Theme: System</button>
+  </nav>
+
+  <main id="main">
+    <section class="intro">
+      <p class="eyebrow">Developer integration demo</p>
+      <h1>A vendor dashboard, with Lens installed.</h1>
+      <p class="lead">The page below stands in for an application that already draws its charts with FusionCharts. Lens is installed with one script tag; the calls further down add declarations, views of data, a selection, a configured toolbar, the chat and estimates.</p>
+    </section>
+
+    <section class="block" aria-labelledby="existing-heading">
+      <div class="block-head">
+        <p class="eyebrow">01</p>
+        <h2 id="existing-heading">Charts the host already draws</h2>
+        <p>The page draws these as it always has; nothing in their configuration mentions Lens. Lens reads each chart once to see whether it can be checked; nothing is computed until a viewer reaches for its toolbar.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="tools">
+            <button type="button" id="refresh-march">Refresh March</button>
+            <span id="refresh-status" class="note" role="status"></span>
+          </div>
+          <div id="chart-revenue" class="chart"></div>
+          <p class="card-note">Monthly totals, with no breakdown. Ask a question, then refresh March: the answer on screen expires until it is run again.</p>
+        </article>
+        <article class="card">
+          <div id="chart-region" class="chart"></div>
+          <p class="card-note">Declared with <code>lens.attach(chart, mapping)</code> as a complete split of an additive measure, which makes the breakdown of a change available.</p>
+        </article>
+        <article class="card">
+          <div id="chart-conversion" class="chart"></div>
+          <p class="card-note">Stored as fractions and declared as a rate, so a change is reported in percentage points.</p>
+        </article>
+        <article class="card">
+          <div id="chart-queues" class="chart"></div>
+          <p class="card-note">A snapshot with a tie. Ranking is available; a total is not, because nothing declares open tickets additive.</p>
+        </article>
+        <article class="card">
+          <div id="chart-share" class="chart"></div>
+          <p class="card-note">A pie chart is outside the supported types. It keeps its normal behaviour and gets no toolbar.</p>
+        </article>
+        <article class="card" data-fusionlens="off">
+          <div id="chart-private" class="chart"></div>
+          <p class="card-note">Inside <code>data-fusionlens="off"</code>. Lens leaves this subtree alone.</p>
+        </article>
+      </div>
+      <div class="tools row-tools">
+        <button type="button" id="add-chart">Add a chart now</button>
+        <span class="note">Creates a chart after Lens is already running.</span>
+      </div>
+      <div class="grid" id="late-charts"></div>
+    </section>
+
+    <section class="block" aria-labelledby="hover-heading">
+      <div class="block-head">
+        <p class="eyebrow">02</p>
+        <h2 id="hover-heading">Actions on hover</h2>
+        <p>A second installation, scoped to this section, with <code>ui: { entry: 'hover' }</code>. The actions appear when the pointer is over the chart or focus reaches them, and behind a compact button on touch. Showing them computes nothing.</p>
+      </div>
+      <div class="grid" id="hover-zone">
+        <article class="card">
+          <div id="chart-shipments" class="chart"></div>
+          <p class="card-note">Move the pointer over the chart, or tab to it. Escape hides the actions.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="rows-heading">
+      <div class="block-head">
+        <p class="eyebrow">03</p>
+        <h2 id="rows-heading">Views Lens draws from data</h2>
+        <p>Each view is one call to <code>lens.explore(element, data, dataset?)</code>. Lens recognizes the fields and, where the data supports one, leads with a checked sentence and draws a line or a bar; otherwise it shows a table, or asks which measure to use, as the last view does.</p>
+      </div>
+      <div class="grid">
+        <article class="card bare"><div id="rows-tickets" class="view"></div></article>
+        <article class="card bare"><div id="rows-queues" class="view"></div></article>
+        <article class="card bare"><div id="rows-region" class="view"></div></article>
+        <article class="card bare"><div id="rows-ambiguous" class="view"></div></article>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="selection-heading">
+      <div class="block-head">
+        <p class="eyebrow">04</p>
+        <h2 id="selection-heading">A selection, in a modal</h2>
+        <p>The host owns this table and its selection. It passes the selected rows to <code>lens.analyze(rows, { selection, total, surface })</code>; the same session opens in a modal and states the population it is about.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <table class="host" id="orders-table">
+            <caption>Open orders</caption>
+            <thead><tr><th scope="col"><span class="visually-hidden">Select</span></th><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Region</th><th scope="col" class="num">Amount</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="tools">
+            <button type="button" class="primary" id="analyze-selection">Analyze selection</button>
+            <button type="button" id="analyze-all">Analyze all rows</button>
+            <span id="selection-status" class="note" role="status"></span>
+          </div>
+        </article>
+        <article class="card">
+          <h3>The same session, another surface</h3>
+          <p class="note">A chart opens in a drawer by default. The host can ask for a modal instead with <code>view.open({ surface: 'modal' })</code>.</p>
+          <div class="tools">
+            <button type="button" id="open-modal">Open monthly revenue in a modal</button>
+            <button type="button" id="ask-revenue">Ask it a question from the page</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="toolbar-heading">
+      <div class="block-head">
+        <p class="eyebrow">05</p>
+        <h2 id="toolbar-heading">The toolbar, configured</h2>
+        <p><code>ui.toolbar</code> sets it for an installation, <code>view.configure({ toolbar })</code> for one view. On the left, the analyst preset in a strip beside the chart with an item of the host's own; on the right, the minimal preset in the host's own header.</p>
+      </div>
+      <div class="grid" id="toolbar-zone">
+        <article class="card">
+          <div id="chart-toolbar-left" class="chart tall"></div>
+          <p class="card-note" id="share-status" role="status">Share is the host's item: run a check, then press it.</p>
+        </article>
+        <article class="card">
+          <header class="app-head" id="app-header"><span class="app-head-name">Revenue workspace</span></header>
+          <div id="chart-toolbar-target" class="chart tall"></div>
+        </article>
+      </div>
+      <pre class="code-block" tabindex="0"><code>const lens = FusionLens.init(FusionCharts, {
+  ui: {
+    toolbar: {
+      preset: 'analyst',
+      position: 'left',
+      items: ['lens', '|', 'check', 'ask', '|', 'chart', 'table', 'evidence', 'export',
+              { id: 'share', label: 'Share', icon: 'share', title: 'Send the brief to the team',
+                onClick: ({ brief }) =&gt; send(brief) },
+              'more'],
+    },
+  },
+});
+lens.attach(otherChart).configure({ toolbar: { preset: 'minimal', position: 'top', target: 'app-header' } });</code></pre>
+    </section>
+
+    <section class="block" aria-labelledby="chat-heading">
+      <div class="block-head">
+        <p class="eyebrow">06</p>
+        <h2 id="chat-heading">The chat beside the chart</h2>
+        <p><code>ui.chat</code> docks it beside the chart: Lens narrows the chart and gives its width back on close. This site has no AI endpoint, so the chat here answers locally, and its status line says so. With <code>ai.mode: 'host'</code>, a model behind your endpoint words the replies; Lens still computes every figure.</p>
+      </div>
+      <div class="grid one" id="chat-zone">
+        <article class="card">
+          <div class="tools">
+            <button type="button" id="chat-ask">Ask in the chat: which region contributed most to the change?</button>
+          </div>
+          <div id="chart-chat" class="chart tall"></div>
+        </article>
+      </div>
+      <div class="grid">
+        <pre class="code-block" tabindex="0" aria-label="Turning AI on"><code>// In the page: the chat, and your own endpoint
+FusionLens.init(FusionCharts, {
+  ui: { chat: { position: 'right', width: 340 } },
+  ai: { mode: 'host', endpoint: '/api/lens/chat',
+        headers: { 'X-CSRF-Token': csrf }, share: 'lexicon' },
+});
+view.chat('Which region drove the change in March?');</code></pre>
+        <pre class="code-block" tabindex="0" aria-label="Running the relay"><code># On your server: the included relay to Claude.
+# The key stays here; the browser never sees it.
+npm install @anthropic-ai/sdk
+ANTHROPIC_API_KEY=... node scripts/ai-relay.mjs
+# Serves POST /api/lens/chat on port 8787. Proxy that path
+# from your app's origin, behind your own session check.</code></pre>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="estimates-heading">
+      <div class="block-head">
+        <p class="eyebrow">07</p>
+        <h2 id="estimates-heading">Checked, Statistic, Estimate</h2>
+        <p>Every answer carries one of three labels. Checked: exact figures from the four checks. Statistic: exact descriptive figures, with the method stated. Estimate: model-based figures (a trend, a forecast, unusual values, control limits, a correlation, a spread), each with its method, inputs, fit, range and assumptions, and never stated as fact. The toolbar's Estimate menu lists what a view supports.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="tools">
+            <button type="button" id="estimate-forecast">Ask for a forecast</button>
+            <button type="button" id="estimate-statistic">Ask for the average</button>
+          </div>
+          <div id="chart-estimates" class="chart"></div>
+          <p class="card-note">Twelve months, declared complete with <code>periods.complete</code>. The answer opens in the drawer, a forecast with a small chart of its own; this chart is never drawn on.</p>
+        </article>
+        <article class="card">
+          <h3><code>view.inspect().estimates</code></h3>
+          <pre id="estimates-output" tabindex="0"></pre>
+        </article>
+      </div>
+      <pre class="code-block" tabindex="0"><code>view.ask('Where is revenue heading?');                // label, sentence, mini chart, evidence
+view.inspect().estimates;                              // each method: its kind and question, or why not
+FusionLens.init(FusionCharts, { estimates: false });   // none at all, for a regulated host</code></pre>
+    </section>
+
+    <section class="block" aria-labelledby="data-heading">
+      <div class="block-head">
+        <p class="eyebrow">08</p>
+        <h2 id="data-heading">Data in the shapes you have</h2>
+        <p>Rows, a header row with values, columns, SQL results, text, files, a fetch Response, a URL or a function: each becomes rows of the same kind. Numbers in text and JSON are read as exact decimals.</p>
+      </div>
+      <div class="grid">
+        <article class="card bare">
+          <pre class="code-block" tabindex="0"><code>lens.explore(element, {
+  month: ['2026-07', '2026-08', '2026-09', '2026-10'],
+  resolved: [1184, 1240, 1197, 1312],
+});</code></pre>
+          <div id="data-columns" class="view"></div>
+        </article>
+        <article class="card bare">
+          <pre class="code-block" tabindex="0"><code>lens.explore(element, {
+  text: 'Region;Revenue\nNord;1.234,50\nSüd;980,25\nOst;1.102,75',
+  format: 'csv', delimiter: ';', locale: 'de-DE',
+});</code></pre>
+          <div id="data-text" class="view"></div>
+        </article>
+        <article class="card bare">
+          <pre class="code-block" tabindex="0"><code>const view = lens.explore(element, {
+  url: '/samples/weekly-backlog.csv', // refresh: 60 loads it each minute
+});
+await view.reload();</code></pre>
+          <div class="tools"><button type="button" id="data-reload">Load it again now</button><span class="note" id="data-reload-status" role="status"></span></div>
+          <div id="data-url" class="view"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="developer-heading">
+      <div class="block-head">
+        <p class="eyebrow">09</p>
+        <h2 id="developer-heading">What the developer sees</h2>
+        <p>The effective mapping, what each check needs, and every diagnostic, without any row values.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3><code>view.inspect()</code> for the ticket rows</h3>
+          <pre id="inspect-output" tabindex="0"></pre>
+        </article>
+        <article class="card">
+          <h3><code>lens.diagnostics()</code></h3>
+          <ul id="diagnostics-output" class="diagnostics"></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="calls-heading">
+      <div class="block-head">
+        <p class="eyebrow">10</p>
+        <h2 id="calls-heading">The calls</h2>
+        <p>The public surface of the SDK. Configuration, declarations, data sources and the AI contract are described in the README.</p>
+      </div>
+      <table class="calls">
+        <tbody>
+          <tr><th scope="row"><code>FusionLens.init(FusionCharts, config?)</code></th><td>Starts an installation with the page's own charting library. Safe to call more than once.</td></tr>
+          <tr><th scope="row"><code>lens.attach(chart, dataset?)</code></th><td>Adds Lens to a chart the host already renders. Its data is never changed.</td></tr>
+          <tr><th scope="row"><code>lens.explore(element, data, dataset?)</code></th><td>Draws a view of data in any supported form: a line or a bar, or a table when neither fits.</td></tr>
+          <tr><th scope="row"><code>lens.table(table, { dataset?, total?, contextMenu? })</code></th><td>Adds Lens to an HTML table the host renders. Reads the rendered rows only, and follows a row selection.</td></tr>
+          <tr><th scope="row"><code>lens.analyze(data, { dataset?, title?, selection?, total?, surface? })</code></th><td>Analyses data without drawing a view, for a selection in a host grid.</td></tr>
+          <tr><th scope="row"><code>lens.workspace(element)</code></th><td>Mounts the full-page workspace: every view of the installation as a source, and one combined review.</td></tr>
+          <tr><th scope="row"><code>view.open({ surface? })</code>, <code>view.close()</code></th><td>Opens or closes a view's analysis, in a drawer or a modal.</td></tr>
+          <tr><th scope="row"><code>view.ask(question)</code></th><td>Opens the view and asks a question, exactly as if the viewer had typed it.</td></tr>
+          <tr><th scope="row"><code>view.chat(question?)</code>, <code>view.closeChat()</code></th><td>Opens the chat beside the view, asking the question there when given, or closes it and gives the chart its width back.</td></tr>
+          <tr><th scope="row"><code>view.configure({ toolbar })</code></th><td>This view's own toolbar settings, over the installation's. <code>{ toolbar: null }</code> goes back to the installation's.</td></tr>
+          <tr><th scope="row"><code>view.inspect()</code></th><td>The recognized fields, the eligible checks and estimates, the reason for each one that cannot run, diagnostics, and the mapping as JSON.</td></tr>
+          <tr><th scope="row"><code>view.replace(data, dataset?)</code>, <code>view.reload()</code></th><td>Views of data only. New data, from any source, or a URL or function source loaded again; any answer on screen expires.</td></tr>
+          <tr><th scope="row"><code>lens.diagnostics()</code>, <code>lens.destroy()</code></th><td>Installation diagnostics, and teardown.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="wordmark" href="/"><span class="wordmark-mark" aria-hidden="true"></span>Lens</a>
+    <p>The organizations and figures on this page are fictional.</p>
+    <nav aria-label="Footer">
+      <a href="/examples.html">Examples</a>
+      <a href="/developers.html">Developers</a>
+    </nav>
+  </footer>
+</body>
+</html>

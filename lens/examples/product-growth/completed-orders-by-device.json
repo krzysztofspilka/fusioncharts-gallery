@@ -1,0 +1,146 @@
+{
+  "id": "completed-orders-by-device",
+  "version": 1,
+  "title": "Orders by device: can the October drop be broken down?",
+  "function": "product-growth",
+  "industry": "Consumer products",
+  "role": "E-commerce product manager",
+  "decision": "Whether to bring the mobile web checkout rebuild forward into the next release.",
+  "context": "A cookware brand sells direct to consumers through its website and app. The analytics export has completed orders per device for August, September and October, each a complete month, and the order management system supplies its own monthly order counts as a check. In October the device rows show fewer orders than in September, and the team wants to know which device is behind it.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-08", "device": "Mobile web", "completed_orders": 8940 },
+      { "month": "2026-08", "device": "Desktop", "completed_orders": 7415 },
+      { "month": "2026-08", "device": "App", "completed_orders": 3280 },
+      { "month": "2026-08", "device": "Tablet", "completed_orders": 1105 },
+      { "month": "2026-09", "device": "Mobile web", "completed_orders": 8610 },
+      { "month": "2026-09", "device": "Desktop", "completed_orders": 7530 },
+      { "month": "2026-09", "device": "App", "completed_orders": 3655 },
+      { "month": "2026-09", "device": "Tablet", "completed_orders": 1105 },
+      { "month": "2026-10", "device": "Mobile web", "completed_orders": 7860 },
+      { "month": "2026-10", "device": "Desktop", "completed_orders": 7590 },
+      { "month": "2026-10", "device": "App", "completed_orders": 4120 },
+      { "month": "2026-10", "device": "Tablet", "completed_orders": 1098 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "device": { "role": "dimension", "type": "string" },
+      "completed_orders": { "role": "measure", "type": "number", "unit": "orders", "aggregation": "sum" }
+    },
+    "rowKey": ["month", "device"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-08", "2026-09", "2026-10"] },
+    "partition": {
+      "field": "device",
+      "measure": "completed_orders",
+      "exclusive": true,
+      "exhaustive": true,
+      "controlTotals": { "2026-08": "20740", "2026-09": "20900", "2026-10": "20980" }
+    }
+  },
+  "checks": [
+    {
+      "question": "Which device contributed most to the change in completed orders from August to September?",
+      "tool": "contribution",
+      "expect": {
+        "claims": {
+          "prior": "20740",
+          "current": "20900",
+          "net": "160",
+          "group:App": "375",
+          "group:Mobile web": "-330",
+          "group:Desktop": "115",
+          "group:Tablet": "0",
+          "reconciliation": "160",
+          "control:2026-08": "0",
+          "control:2026-09": "0"
+        },
+        "headlineIncludes": ["App grew by 375", "Mobile web fell by 330", "0.8%"]
+      },
+      "why": "In the last pair of months that agree with the order system, a small net rise hides a 330-order fall on mobile web, offset by the app and desktop."
+    },
+    {
+      "question": "Which devices fell the most from August to September?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Mobile web": "1",
+          "change:Mobile web": "-330",
+          "rank:Tablet": "2",
+          "change:Tablet": "0",
+          "rank:Desktop": "3",
+          "change:Desktop": "115",
+          "rank:App": "4",
+          "change:App": "375"
+        },
+        "headlineIncludes": ["Mobile web fell the most on completed orders, by 330", "Tablet was unchanged"]
+      },
+      "why": "Mobile web is the only device that lost orders in the months that agree with the order system."
+    },
+    {
+      "question": "How much did completed orders change for Mobile web from August to September?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "8940", "current": "8610", "net": "-330" },
+        "headlineIncludes": ["fell by 330", "3.7%"]
+      },
+      "why": "Puts a verified figure on the mobile web slip before October enters the picture."
+    },
+    {
+      "question": "How much did completed orders change for App from August to September?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "3280", "current": "3655", "net": "375" },
+        "headlineIncludes": ["grew by 375", "11.4%"]
+      },
+      "why": "The app gained slightly more orders than mobile web lost, which matters when the alternative use of the release is app work."
+    },
+    {
+      "question": "Which devices have the most completed orders in September?",
+      "tool": "rank",
+      "expect": {
+        "claims": {
+          "rank:Mobile web": "1",
+          "value:Mobile web": "8610",
+          "rank:Desktop": "2",
+          "value:Desktop": "7530",
+          "rank:App": "3",
+          "value:App": "3655",
+          "rank:Tablet": "4",
+          "value:Tablet": "1105"
+        },
+        "headlineIncludes": ["Mobile web ranks highest", "8,610"]
+      },
+      "why": "Mobile web is still the largest source of orders, which is what makes a decline there expensive."
+    },
+    {
+      "question": "Summarize completed orders in September",
+      "tool": "summary",
+      "expect": {
+        "claims": { "count": "4", "missing": "0", "min": "1105", "max": "8610", "total": "20900" },
+        "headlineIncludes": ["The total is 20,900"]
+      },
+      "why": "The four device rows for September add up to 20,900, the figure the order system reports, so nothing is missing from that month."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Which device contributed most to the change in completed orders from September to October?",
+      "expect": { "kind": "issue", "tool": "contribution", "status": "blocked", "code": "control-mismatch" },
+      "why": "The October device rows add up to 20,668 orders, but the order system counted 20,980. Until the 312 missing orders are assigned to a device, any split of the October change could be wrong, so Lens shows the gap and withholds the breakdown."
+    },
+    {
+      "question": "How much did completed orders change from September to October?",
+      "expect": { "kind": "issue", "tool": "compare", "status": "blocked", "code": "control-mismatch" },
+      "why": "The same gap blocks the total. Lens will not state an October figure, or a change that ends on it, while 312 orders are unaccounted for."
+    },
+    {
+      "question": "Which browser contributed most to the change in completed orders from August to September?",
+      "expect": { "kind": "narrower", "tool": "contribution", "noticeIncludes": ["browser"] },
+      "why": "The export is broken down by device only. Lens says there is no browser breakdown and shows the one by device instead."
+    }
+  ],
+  "takeaway": "From August to September, where the device rows match the order system, orders grew by 160: the app gained 375 and desktop 115 while mobile web lost 330 (3.7%). That verified slip on the largest device is a reason to look at the mobile web checkout now. October cannot be used yet: its device rows are 312 orders short of the order system's count, so how much each device moved in October stays unknown until the untagged orders are traced."
+}

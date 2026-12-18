@@ -5,7 +5,7 @@ const eslintConfig = [
   ...nextVitals,
   ...nextTypescript,
   {
-    ignores: [".next/**", ".netlify/**", "node_modules/**", "playwright-report/**", "test-results/**"],
+    ignores: [".next/**", ".netlify/**", "node_modules/**", "playwright-report/**", "test-results/**", "lens/**"],
   },
 ];
 

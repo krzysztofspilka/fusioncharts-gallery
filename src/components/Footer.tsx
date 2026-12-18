@@ -1,4 +1,4 @@
-import { COPYRIGHT, FOOTER_COLUMNS, SOCIAL_LINKS, TRIAL_URL, type SocialIconName } from "@/lib/site";
+import { COPYRIGHT, FOOTER_COLUMNS, SOCIAL_LINKS, type SocialIconName } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -21,16 +21,6 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-            {col.title === "Product" && (
-              <a
-                href={TRIAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-mint mt-4 inline-flex h-9 items-center rounded-lg px-4 text-sm font-semibold"
-              >
-                Start free trial
-              </a>
-            )}
           </div>
         ))}
 

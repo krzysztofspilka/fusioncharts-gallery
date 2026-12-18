@@ -1,0 +1,82 @@
+{
+  "id": "march-revenue-by-region",
+  "version": 1,
+  "title": "Revenue fell in March: which region?",
+  "function": "finance",
+  "industry": "Logistics software",
+  "role": "Account manager",
+  "decision": "Whether to raise the March decline with the West regional lead before the customer review.",
+  "context": "Monthly revenue for one customer account dropped between February and March. The account manager has revenue by region for both months, each a complete month, and regions do not overlap.",
+  "source": {
+    "kind": "rows",
+    "rows": [
+      { "month": "2026-02", "region": "West", "revenue": 70000 },
+      { "month": "2026-02", "region": "East", "revenue": 50000 },
+      { "month": "2026-03", "region": "West", "revenue": 50000 },
+      { "month": "2026-03", "region": "East", "revenue": 55000 }
+    ]
+  },
+  "dataset": {
+    "fields": {
+      "month": { "role": "time", "type": "date", "format": "YYYY-MM" },
+      "region": { "role": "dimension", "type": "string" },
+      "revenue": { "role": "measure", "type": "number", "unit": "USD", "aggregation": "sum" }
+    },
+    "rowKey": ["month", "region"],
+    "periods": { "field": "month", "grain": "month", "timeZone": "UTC", "complete": ["2026-02", "2026-03"] },
+    "partition": { "field": "region", "measure": "revenue", "exclusive": true, "exhaustive": true }
+  },
+  "checks": [
+    {
+      "question": "How much did revenue change from February to March?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "120000", "current": "105000", "net": "-15000", "relative": "-12.5" },
+        "headlineIncludes": ["$15,000", "12.5%"]
+      },
+      "why": "Sizes the decline before anyone explains it."
+    },
+    {
+      "question": "Which region contributed most to the decline?",
+      "tool": "contribution",
+      "expect": {
+        "claims": { "net": "-15000", "group:West": "-20000", "group:East": "5000", "reconciliation": "-15000" },
+        "headlineIncludes": ["West fell $20,000", "East grew $5,000"]
+      },
+      "why": "Shows the decline is entirely West, partly offset by East, so the conversation belongs with the West lead."
+    },
+    {
+      "question": "How much did revenue change for West?",
+      "tool": "compare",
+      "expect": {
+        "claims": { "prior": "70000", "current": "50000", "net": "-20000" },
+        "headlineIncludes": ["West", "$20,000"]
+      },
+      "why": "Gives the exact figure to bring to the West lead."
+    },
+    {
+      "question": "Which regions have the highest revenue in March?",
+      "tool": "rank",
+      "expect": {
+        "claims": { "rank:East": "1", "value:East": "55000", "rank:West": "2", "value:West": "50000" }
+      },
+      "why": "East overtook West in March, which changes who the largest region is."
+    }
+  ],
+  "limits": [
+    {
+      "question": "Did a promotion cause the decline?",
+      "expect": { "kind": "narrower", "tool": "compare", "noticeIncludes": ["promotion"] },
+      "why": "The data records revenue, not promotion exposure, so Lens reports the measured change and says it cannot attribute it."
+    },
+    {
+      "question": "What will revenue be in April?",
+      "expect": {
+        "kind": "notice",
+        "includes": ["A forecast needs at least 6 complete months; there are 2"]
+      },
+      "why": "Two complete months cannot carry a projection. Lens projects only from six or more complete periods, and labels the result as an estimate."
+    }
+  ],
+  "takeaway": "The $15,000 decline is a $20,000 fall in West offset by $5,000 growth in East. That is enough to take a specific figure to the West lead; it is not enough to say why West fell."
+}
