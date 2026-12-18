@@ -13,7 +13,7 @@ import { timeFinance } from "@/lib/catalog/groups/time-finance";
 import { xy } from "@/lib/catalog/groups/xy";
 import type { ChartGroup, ChartMeta } from "@/lib/catalog/types";
 
-export type { BestFor, ChartContent, ChartGroup, ChartMeta, Pack } from "@/lib/catalog/types";
+export type {   ChartGroup, ChartMeta, Pack } from "@/lib/catalog/types";
 
 export const GROUPS: ChartGroup[] = [
   columnBar,

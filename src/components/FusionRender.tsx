@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { Pack } from "@/lib/catalog";
 import { loadFusion, peekFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 
@@ -37,6 +37,24 @@ export function FusionRender({ packs, map = null, fallback, ...chart }: Props) {
   );
 }
 
+type Component = { mouseOutTimer?: ReturnType<typeof setTimeout> };
+type WithComponents = FusionChartInstance & { apiInstance?: { iterateComponents?: (visit: (component: Component) => void) => void } };
+
+/**
+ * FusionCharts hides a chart's crossline 20 ms after the pointer leaves, and reads the chart when that timer
+ * fires. A chart replaced inside that window, for example by a click on another chart type, has been disposed
+ * by then and the read throws. Clear those timers before the chart is disposed.
+ */
+function clearCrosslineTimers(chart: FusionChartInstance | undefined) {
+  try {
+    (chart as WithComponents | undefined)?.apiInstance?.iterateComponents?.((component) => {
+      if (component.mouseOutTimer) clearTimeout(component.mouseOutTimer);
+    });
+  } catch {
+    // A chart that is already gone has no timers left to clear.
+  }
+}
+
 function ChartHost({ Chart, props }: { Chart: ComponentType<FusionRenderProps>; props: FusionRenderProps }) {
   const instance = useRef<{ chart: FusionChartInstance; drawn: boolean; disposeWhenDrawn: boolean } | null>(null);
   const firstCleanup = useRef(true);
@@ -53,6 +71,9 @@ function ChartHost({ Chart, props }: { Chart: ComponentType<FusionRenderProps>; 
     },
     [leaksOnUnmount],
   );
+
+  // A layout-effect cleanup runs before react-fusioncharts disposes the chart in its own unmount.
+  useLayoutEffect(() => () => clearCrosslineTimers(instance.current?.chart), []);
 
   function onRender(chart: FusionChartInstance) {
     const entry = { chart, drawn: false, disposeWhenDrawn: false };

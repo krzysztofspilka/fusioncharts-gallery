@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LAB, LAB_NAME, matchesLab } from "@/lib/lab";
+import { DASHBOARD_ORDER, dashboardHref, matchesDashboard } from "@/lib/dashboards";
 import { CHARTS, matchesQuery } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
@@ -48,22 +48,24 @@ export function CommandMenu() {
       hint: c.tags.slice(0, 3).join(", "),
       href: `/c/${c.slug}`,
     }));
-    const advanced: Item[] = LAB.filter((l) => matchesLab(l, q)).map((l) => ({
+    const dashboards: Item[] = DASHBOARD_ORDER.filter((d) => matchesDashboard(d, q)).map((d) => ({
       kind: "chart",
-      id: `advanced-${l.slug}`,
-      label: l.title,
-      hint: LAB_NAME,
-      href: `/advanced/${l.slug}`,
+      id: `dashboard-${d.slug}`,
+      label: d.title,
+      hint: "Dashboard",
+      href: dashboardHref(d.slug),
     }));
     const allActions: Item[] = [
       { kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle },
       { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => router.push("/") },
+      { kind: "action", id: "dashboards", label: "Open Dashboards", hint: "Page", run: () => router.push("/dashboards") },
       { kind: "action", id: "maps", label: "Open Maps", hint: "Page", run: () => router.push("/maps") },
-      { kind: "action", id: "builder", label: "Open Builder", hint: "Page", run: () => router.push("/chart-builder") },
+      { kind: "action", id: "builder", label: "Open Theme Editor", hint: "Page", run: () => router.push("/theme-editor") },
+      { kind: "action", id: "solutions", label: "Open Solutions", hint: "Page", run: () => router.push("/solutions") },
     ];
     const ql = q.toLowerCase();
     const actions = ql ? allActions.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(ql)) : allActions;
-    return [...advanced, ...charts, ...actions];
+    return [...dashboards, ...charts, ...actions];
   }, [query, mode, toggle, router]);
 
   if (!open) return null;

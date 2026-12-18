@@ -46,7 +46,7 @@ const MAP_NAMES: Record<string, string> = {
   southamerica: "SouthAmerica",
 };
 
-export function mapModuleName(alias: string): string {
+function mapModuleName(alias: string): string {
   return MAP_NAMES[alias] ?? alias.charAt(0).toUpperCase() + alias.slice(1).replace(/[^A-Za-z0-9]/g, "");
 }
 

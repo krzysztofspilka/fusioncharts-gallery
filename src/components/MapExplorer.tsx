@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import catalog from "@/lib/map-catalog.json";
 import { rng } from "@/lib/data";
@@ -14,6 +15,8 @@ import { Snippet } from "@/components/Snippet";
 import { NextNote } from "@/components/NextNote";
 import { ChevronRightIcon, GlobeIcon, SearchIcon } from "@/components/Icon";
 import { SidePanel } from "@/components/SidePanel";
+import { MAP_DEMOS, mapDemoHref } from "@/lib/map-demos";
+import { prefetchMapDemo } from "@/components/map-demos/registry";
 
 type Kind = "world" | "continent" | "country" | "region";
 type Row = [alias: string, name: string, kind: Kind, parent: string];
@@ -99,7 +102,7 @@ export function MapExplorer() {
   const { mode } = useTheme();
   const [query, setQuery] = useState("");
   const [alias, setAliasState] = useState("world");
-  const [open, setOpen] = useState<Set<string>>(() => new Set(["world"]));
+  const [open, setOpen] = useState<Set<string>>(() => new Set(["examples", "world"]));
   const [ramp, setRamp] = useState(RAMPS[0].id);
   const [wiki, setWiki] = useState<{ alias: string; data: MapWiki | null } | null>(null);
   const [entities, setEntities] = useState<{ alias: string; list: { id: string; label: string }[] } | null>(null);
@@ -313,6 +316,20 @@ export function MapExplorer() {
                   })}
                 </Disclosure>
               ))}
+              <div className="my-1.5 border-t border-line" />
+              <Disclosure label="Advanced examples" count={MAP_DEMOS.length} open={open.has("examples")} onToggle={() => toggle("examples")} small>
+                {MAP_DEMOS.map((d) => (
+                  <Link
+                    key={d.slug}
+                    href={mapDemoHref(d.slug)}
+                    onPointerEnter={() => prefetchMapDemo(d.slug)}
+                    onFocus={() => prefetchMapDemo(d.slug)}
+                    className="flex w-full min-w-0 items-center truncate rounded-lg px-2 py-1.5 text-sm text-ink/85 transition hover:bg-surface2 hover:text-ink"
+                  >
+                    <span className="truncate">{d.title}</span>
+                  </Link>
+                ))}
+              </Disclosure>
             </>
           )}
         </nav>

@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const PAGES = ["/", "/c/column-chart", "/c/pie-chart", "/advanced/retirement-odds", "/maps", "/chart-builder"];
+const PAGES = ["/", "/c/column-chart", "/c/pie-chart", "/dashboards", "/dashboards/retirement-odds", "/dashboards/ops-center", "/dashboards/earthquake-watch", "/dashboards/social-monitoring", "/dashboards/mars-mission", "/dashboards/payments-fraud", "/maps", "/theme-editor"];
+const NO_CHARTS = new Set(["/", "/dashboards"]);
+
+// Measure settled colours: some panels fade new rows in, and a half-faded row is not a real contrast failure.
+test.use({ reducedMotion: "reduce" });
 
 for (const path of PAGES) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);
-    if (path !== "/") await page.locator("main .fc-canvas svg").first().waitFor({ timeout: 30_000 });
+    if (!NO_CHARTS.has(path)) await page.locator("main .fc-canvas svg").first().waitFor({ timeout: 30_000 });
     const results = await new AxeBuilder({ page }).disableRules(["svg-img-alt"]).analyze();
     const serious = results.violations.filter((v) => ["critical", "serious"].includes(v.impact ?? ""));
     expect(serious).toEqual([]);
@@ -15,7 +19,7 @@ for (const path of PAGES) {
 
 const PANELS = [
   { path: "/maps", trigger: /^Browse maps/ },
-  { path: "/chart-builder", trigger: /^Customize$/ },
+  { path: "/theme-editor", trigger: /^Customize$/ },
 ];
 
 for (const { path, trigger } of PANELS) {

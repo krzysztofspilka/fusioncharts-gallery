@@ -1,0 +1,33 @@
+/* Trucks drive round the benches. Each ring is a circle in a squashed group, so the path is an ellipse. */
+.orbit {
+  animation: autonomous-mine-orbit 6s linear infinite;
+}
+
+.orbitBack {
+  animation: autonomous-mine-orbit 4.5s linear infinite reverse;
+}
+
+@keyframes autonomous-mine-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The train rolls towards the port. Wagons repeat every 96 px, so the loop is seamless. */
+.train {
+  animation: autonomous-mine-train 4.8s linear infinite;
+}
+
+@keyframes autonomous-mine-train {
+  to {
+    transform: translateX(-96px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .orbitBack,
+  .train {
+    animation: none;
+  }
+}

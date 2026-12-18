@@ -1,0 +1,22 @@
+/* A signal pulse travels the arc from Earth to the ship near Mars, and a fainter reply travels back. The path uses pathLength="100". */
+.signal {
+  stroke-dasharray: 7 220;
+  animation: mars-signal 4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.echo {
+  stroke-dasharray: 4 220;
+  animation: mars-signal 4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation-delay: -5s;
+  animation-direction: reverse;
+  opacity: 0.5;
+}
+
+@keyframes mars-signal {
+  from {
+    stroke-dashoffset: 7;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}

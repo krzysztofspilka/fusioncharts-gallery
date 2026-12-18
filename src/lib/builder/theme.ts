@@ -19,8 +19,6 @@ export const CHART_TYPES: { id: BuilderType; label: string; alias: string; glyph
   { id: "radar", label: "Radar", alias: "radar", glyph: "radar" },
 ];
 
-export const PACKS_FOR_TYPES = ["charts", "powercharts"] as const;
-
 export interface BuilderData {
   categories: string[];
   series: { name: string; values: number[] }[];

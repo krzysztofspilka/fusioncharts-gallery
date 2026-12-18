@@ -209,7 +209,7 @@ const sankey: Builder = (ctx) => {
     config: {
       type: meta.type,
       dataSource: {
-        chart: chart(ctx, { orientation: "horizontal", nodeLabelPosition: "inside", linkAlpha: "30", linkHoverAlpha: "60", nodeWidth: "12" }),
+        chart: chart(ctx, { orientation: "horizontal", nodeLabelPosition: "inside", textOutline: "0", linkAlpha: "30", linkHoverAlpha: "60", nodeWidth: "12" }),
         nodes: d.flow.nodes.map((label, i) => ({ label, color: PALETTE[i % PALETTE.length] })),
         links: d.flow.links.map((l) => ({ from: l.from, to: l.to, value: str(l.value) })),
       },
@@ -228,6 +228,7 @@ const chord: Builder = (ctx) => {
         chart: chart(ctx, {
           nodeThickness: "16",
           nodeLabelPosition: "outside",
+          textOutline: "0",
           linkAlpha: "40",
           linkHoverAlpha: "75",
           linkBorderAlpha: "0",

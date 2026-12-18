@@ -46,6 +46,27 @@ export function FusionChart({ slug, seed = 0 }: { slug: string; seed?: number })
 
   useEffect(() => () => stopFeed.current?.(), []);
 
+  // A Gantt sized in percent leaves a window resize listener behind when it is disposed, which throws
+  // on the next resize. Gantts get a measured pixel width instead and redraw when their box changes.
+  const pixelWidth = config?.type === "gantt";
+  const [boxWidth, setBoxWidth] = useState<number | null>(null);
+  const observer = useRef<ResizeObserver | null>(null);
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const measure = useCallback(
+    (el: HTMLDivElement | null) => {
+      observer.current?.disconnect();
+      if (settle.current) clearTimeout(settle.current);
+      if (!el || !pixelWidth) return;
+      setBoxWidth(Math.round(el.getBoundingClientRect().width));
+      observer.current = new ResizeObserver(([entry]) => {
+        if (settle.current) clearTimeout(settle.current);
+        settle.current = setTimeout(() => setBoxWidth(Math.round(entry.contentRect.width)), 150);
+      });
+      observer.current.observe(el);
+    },
+    [pixelWidth],
+  );
+
   const feed = config?.feed;
   const onRender = useCallback(
     (chart: FusionChartInstance) => {
@@ -67,16 +88,18 @@ export function FusionChart({ slug, seed = 0 }: { slug: string; seed?: number })
   if (!ReactFC || !dataSource) return <ChartSkeleton />;
 
   return (
-    <div className="fc-canvas h-full w-full" data-testid="fc-canvas">
+    <div ref={measure} className="fc-canvas h-full w-full" data-testid="fc-canvas">
+      {pixelWidth && !boxWidth ? null : (
       <ReactFC
-        key={`${slug}-${mode}-${feed ? seed : "static"}`}
+        key={`${slug}-${mode}-${feed ? seed : "static"}${pixelWidth ? `-${boxWidth}` : ""}`}
         type={config.type}
-        width="100%"
+        width={pixelWidth && boxWidth ? String(boxWidth) : "100%"}
         height="100%"
         dataFormat="json"
         dataSource={dataSource}
         onRender={onRender}
       />
+      )}
     </div>
   );
 }

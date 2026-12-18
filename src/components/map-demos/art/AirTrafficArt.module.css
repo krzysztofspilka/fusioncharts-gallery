@@ -1,0 +1,27 @@
+/* Planes fly along their route arcs. Each one sets its own offset-path; offset-distance in the inline style is the still frame. */
+.plane {
+  offset-rotate: auto;
+  animation: air-traffic-fly 4.8s linear infinite;
+}
+
+@keyframes air-traffic-fly {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* Holding aircraft circle Munich, under the storm. */
+.hold {
+  transform-box: view-box;
+  transform-origin: 103px 63px;
+  animation: air-traffic-hold 4s linear infinite;
+}
+
+@keyframes air-traffic-hold {
+  to {
+    transform: rotate(360deg);
+  }
+}

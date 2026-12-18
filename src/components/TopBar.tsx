@@ -9,10 +9,12 @@ import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
 import { ExternalIcon, MenuIcon, MoonIcon, SparkIcon, SunIcon } from "@/components/Icon";
 
-export const SITE_SECTIONS: NavLink[] = [
+const SITE_SECTIONS: NavLink[] = [
   { label: "Charts", href: "/" },
+  { label: "Dashboards", href: "/dashboards" },
   { label: "Maps", href: "/maps" },
-  { label: "Builder", href: "/chart-builder" },
+  { label: "Theme Editor", href: "/theme-editor" },
+  { label: "Solutions", href: "/solutions" },
 ];
 
 export function TopBar({ showNav, onMenu }: { showNav: boolean; onMenu: () => void }) {

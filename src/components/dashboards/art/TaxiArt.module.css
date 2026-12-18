@@ -1,0 +1,53 @@
+/* Free cars drift towards the busy zone and back. Each car sets --dx and --dy. */
+.car {
+  animation: taxi-fleet-drift 3.6s ease-in-out infinite alternate;
+}
+
+/* Cars on a trip carry riders away from the busy zone. */
+.trip {
+  animation: taxi-fleet-drift 4.8s ease-in-out infinite alternate;
+}
+
+@keyframes taxi-fleet-drift {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* The busy zone brightens and dims. */
+.hot {
+  animation: taxi-fleet-hot 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes taxi-fleet-hot {
+  to {
+    fill-opacity: 0.55;
+  }
+}
+
+/* A ring spreads from the busy zone. At rest it sits close in, so the still frame is complete. */
+.ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: taxi-fleet-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes taxi-fleet-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car,
+  .trip,
+  .hot,
+  .ring {
+    animation: none;
+  }
+}

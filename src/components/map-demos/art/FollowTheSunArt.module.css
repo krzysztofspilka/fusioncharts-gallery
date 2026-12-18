@@ -1,0 +1,58 @@
+/* The night side slides west by one world width. It is drawn three times, so the loop has no seam. */
+.band {
+  animation: follow-the-sun-band 6s linear infinite;
+}
+
+@keyframes follow-the-sun-band {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-192px);
+  }
+}
+
+/* A market lights while the day side is over it. Each one sets a negative delay from its longitude. */
+.market {
+  animation: follow-the-sun-market 6s linear infinite;
+}
+
+.halo {
+  animation: follow-the-sun-halo 6s linear infinite;
+}
+
+@keyframes follow-the-sun-market {
+  0%,
+  48% {
+    fill: #ffd166;
+  }
+  50%,
+  98% {
+    fill: #4b4766;
+  }
+  100% {
+    fill: #ffd166;
+  }
+}
+
+@keyframes follow-the-sun-halo {
+  0%,
+  48% {
+    opacity: 0.3;
+  }
+  50%,
+  98% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .market,
+  .halo {
+    animation: none;
+  }
+}

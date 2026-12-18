@@ -12,7 +12,7 @@ export type Pack =
   | "overlappedcolumn2d"
   | "msstackedcolumn2dsplinedy";
 
-export interface BestFor {
+interface BestFor {
   intro: string;
   points: string[];
 }

@@ -1,0 +1,14 @@
+/* Aircraft travel the route arcs from the hub. Each path uses pathLength="100". */
+.flight {
+  stroke-dasharray: 5 220;
+  animation: airline-occ-fly 3.6s cubic-bezier(0.4, 0.05, 0.6, 0.95) infinite;
+}
+
+@keyframes airline-occ-fly {
+  from {
+    stroke-dashoffset: 5;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}

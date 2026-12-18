@@ -215,79 +215,132 @@
 
 @layer components {
 
-  .lab-rod {
-    animation: lab-rod 3.6s ease-in-out infinite alternate;
+  .dash-rod {
+    animation: dash-rod 3.6s ease-in-out infinite alternate;
     transform-box: fill-box;
     transform-origin: top;
   }
 
-  .lab-flow {
+  .dash-flow {
     stroke-dasharray: 6 4;
-    animation: lab-flow 1.6s linear infinite;
+    animation: dash-flow 2.4s linear infinite;
   }
 
-  .lab-wave {
-    animation: lab-wave 3s ease-in-out infinite alternate;
+  .dash-wave {
+    animation: dash-wave 3.2s ease-in-out infinite alternate;
   }
 
-  .lab-rise {
-    animation: lab-rise 2.8s ease-in-out infinite alternate;
+  .dash-rise {
+    animation: dash-rise 2.8s ease-in-out infinite alternate;
     transform-box: fill-box;
     transform-origin: center bottom;
   }
 
-  .lab-draw {
+  .dash-draw {
     stroke-dasharray: 320;
-    animation: lab-draw 3.2s ease-in-out infinite;
+    animation: dash-draw 4s ease-in-out infinite;
   }
 
-  .lab-breathe {
-    animation: lab-breathe 3s ease-in-out infinite alternate;
+  .dash-breathe {
+    animation: dash-breathe 3.2s ease-in-out infinite alternate;
     transform-box: fill-box;
     transform-origin: left bottom;
   }
 
-  .lab-pulse {
-    animation: lab-pulse 1.6s ease-in-out infinite;
+  .dash-pulse {
+    animation: dash-pulse 2s ease-in-out infinite;
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  .lab-ops-fast {
-    animation: lab-ops-fast 3.6s linear infinite;
+  .dash-ops-fast {
+    animation: dash-ops-fast 4s linear infinite;
     will-change: transform;
   }
 
-  .lab-ops-slow {
-    animation: lab-ops-slow 5.2s linear infinite;
+  .dash-ops-slow {
+    animation: dash-ops-slow 6s linear infinite;
     will-change: transform;
   }
 
-  .lab-ops-soft {
-    animation: lab-ops-soft 2.4s ease-in-out infinite alternate;
+  .dash-ops-soft {
+    animation: dash-ops-soft 2.4s ease-in-out infinite alternate;
   }
 
-  .lab-spin {
-    animation: lab-spin 18s linear infinite;
+  .dash-spin {
+    animation: dash-spin 24s linear infinite;
   }
 
-  .lab-flip {
-    animation: lab-flip 2.4s ease-in-out infinite;
+  .dash-flip {
+    animation: dash-flip 3.2s ease-in-out infinite;
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  .lab-grow {
-    animation: lab-grow 3s ease-in-out infinite alternate;
+  .dash-grow {
+    animation: dash-grow 3.2s ease-in-out infinite alternate;
     transform-box: fill-box;
     transform-origin: left center;
   }
 
-  .lab-race {
-    animation: lab-race 2.6s ease-in-out infinite alternate;
+  .dash-race {
+    animation: dash-race 2.8s ease-in-out infinite alternate;
     transform-box: fill-box;
     transform-origin: left center;
   }
+
+  /* Slow primitives for dashboard tile art. Loops run 5 to 15 seconds so a page of tiles feels calm. */
+  .dash-ripple {
+    animation: dash-ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .dash-drift {
+    animation: dash-drift 4.8s ease-in-out infinite alternate;
+  }
+
+  /* Scrolls a group left by --dash-shift (default 96px). Draw the content twice so the loop is seamless. */
+  .dash-scroll {
+    animation: dash-scroll 5.6s linear infinite;
+    will-change: transform;
+  }
+
+  .dash-blink {
+    animation: dash-blink 2s ease-in-out infinite;
+  }
+
+  .dash-enter {
+    animation: dash-enter 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* A short segment that travels along a path drawn with pathLength="100", like a pass between players. */
+  .dash-pass {
+    stroke-dasharray: 7 93;
+    animation: dash-pass 3.6s linear infinite;
+  }
+
+  /* A green dot that turns red and back. */
+  .dash-alarm {
+    animation: dash-alarm 3.2s ease-in-out infinite;
+  }
+
+  /* Slow colour change between --heat-a and --heat-b. */
+  .dash-heat {
+    animation: dash-heat 3.6s ease-in-out infinite;
+  }
+
+  .dash-burst {
+    animation: dash-burst 2.4s ease-in-out infinite;
+    transform-box: view-box;
+  }
+
+}
+
+/* Tile art stays still until a reader points at the tile or focuses it. */
+.dash-tile:not(:hover):not(:focus-visible) svg,
+.dash-tile:not(:hover):not(:focus-visible) svg * {
+  animation: none;
 }
 
 .nf-line {
@@ -339,36 +392,34 @@
   }
 }
 
-@keyframes lab-rise {
+@keyframes dash-rise {
   from {
-    transform: translateY(3px);
-    opacity: 0.75;
+    transform: none;
   }
   to {
-    transform: translateY(-3px);
-    opacity: 1;
+    transform: translateY(-4px);
   }
 }
 
-@keyframes lab-draw {
+@keyframes dash-draw {
   from {
-    stroke-dashoffset: 320;
-  }
-  to {
     stroke-dashoffset: 0;
   }
+  to {
+    stroke-dashoffset: 640;
+  }
 }
 
-@keyframes lab-breathe {
+@keyframes dash-breathe {
   from {
-    transform: scaleY(0.92);
+    transform: none;
   }
   to {
-    transform: scaleY(1.04);
+    transform: scaleY(0.9);
   }
 }
 
-@keyframes lab-ops-fast {
+@keyframes dash-ops-fast {
   from {
     transform: translateX(0);
   }
@@ -377,7 +428,7 @@
   }
 }
 
-@keyframes lab-ops-slow {
+@keyframes dash-ops-slow {
   from {
     transform: translateX(0);
   }
@@ -386,7 +437,7 @@
   }
 }
 
-@keyframes lab-ops-soft {
+@keyframes dash-ops-soft {
   from {
     opacity: 1;
   }
@@ -395,7 +446,7 @@
   }
 }
 
-@keyframes lab-pulse {
+@keyframes dash-pulse {
   0%,
   100% {
     transform: scale(1);
@@ -407,7 +458,7 @@
   }
 }
 
-@keyframes lab-flip {
+@keyframes dash-flip {
   0%,
   100% {
     opacity: 1;
@@ -417,49 +468,146 @@
   }
 }
 
-@keyframes lab-grow {
+@keyframes dash-grow {
   from {
+    transform: none;
+  }
+  to {
     transform: scaleX(0.6);
   }
-  to {
-    transform: scaleX(1);
-  }
 }
 
-@keyframes lab-race {
+@keyframes dash-race {
   from {
+    transform: none;
+  }
+  to {
     transform: scaleX(0.55);
   }
-  to {
-    transform: scaleX(1);
-  }
 }
 
-@keyframes lab-rod {
+@keyframes dash-rod {
   from {
+    transform: none;
+  }
+  to {
     transform: scaleY(0.55);
   }
-  to {
-    transform: scaleY(1);
-  }
 }
 
-@keyframes lab-flow {
+@keyframes dash-flow {
   to {
     stroke-dashoffset: -20;
   }
 }
 
-@keyframes lab-wave {
+@keyframes dash-wave {
   from {
-    transform: translateX(-6px);
+    transform: none;
+  }
+  to {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes dash-ripple {
+  0% {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes dash-drift {
+  from {
+    transform: none;
   }
   to {
     transform: translateX(6px);
   }
 }
 
-@keyframes lab-spin {
+@keyframes dash-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--dash-shift, -96px));
+  }
+}
+
+@keyframes dash-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes dash-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dash-pass {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes dash-alarm {
+  0%,
+  30% {
+    fill: #3dd68c;
+  }
+  50%,
+  80% {
+    fill: #ff5d6c;
+  }
+  100% {
+    fill: #3dd68c;
+  }
+}
+
+@keyframes dash-heat {
+  0%,
+  100% {
+    fill: var(--heat-a);
+  }
+  50% {
+    fill: var(--heat-b);
+  }
+}
+
+@keyframes dash-burst {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.22) rotate(24deg);
+  }
+}
+
+
+@keyframes dash-spin {
   to {
     transform: rotate(360deg);
   }

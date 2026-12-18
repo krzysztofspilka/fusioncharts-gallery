@@ -1,0 +1,17 @@
+/* Short dashes lapping the circuit outline. The path has pathLength 100, so one loop is 100 units. */
+.car {
+  stroke-dasharray: 1.8 98.2;
+  animation: f1-pit-wall-lap 4.8s linear infinite;
+}
+
+@keyframes f1-pit-wall-lap {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car {
+    animation: none;
+  }
+}

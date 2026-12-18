@@ -9,6 +9,9 @@ export interface FusionChartInstance {
   getEntityList?: () => { id: string; label?: string; originalId?: string }[];
   configureLink?: (config: unknown, level?: number) => void;
   dispose?: () => void;
+  /** Set by FusionCharts once the chart has been disposed. */
+  disposed?: boolean;
+  hasRendered?: () => boolean;
   addEventListener?: (type: string, listener: () => void) => void;
 }
 

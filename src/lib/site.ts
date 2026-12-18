@@ -5,7 +5,7 @@ export interface NavLink {
   href: string;
 }
 
-export const NAV_PRODUCTS: NavLink[] = [
+const NAV_PRODUCTS: NavLink[] = [
   { label: "Charts", href: `${FC}/charts/` },
   { label: "Time", href: `${FC}/time/` },
   { label: "Grid", href: `${FC}/grid/` },
@@ -17,7 +17,7 @@ export const AI_CREATOR_URL = `${FC}/askfusiondev-ai`;
 
 export const DOCS_URL = `${FC}/dev/`;
 export const TRIAL_URL = "https://resources.fusioncharts.com/download-free-trial/";
-export const CART_URL = "https://cart.fusioncharts.com/";
+const CART_URL = "https://cart.fusioncharts.com/";
 export const LOGO_URL = `${FC}/dist/img/fusion-logo_without_yf.svg`;
 
 export interface FooterColumn {

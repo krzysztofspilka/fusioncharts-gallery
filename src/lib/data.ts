@@ -31,8 +31,8 @@ function jitter(seed: number): Jitter {
   };
 }
 
-export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const QUARTERS = ["Q1", "Q2", "Q3", "Q4"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const QUARTERS = ["Q1", "Q2", "Q3", "Q4"];
 
 const LONG_MONTHS = Array.from({ length: 24 }, (_, i) => `${MONTHS[i % 12]} ${i < 12 ? "25" : "26"}`);
 

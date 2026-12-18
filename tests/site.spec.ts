@@ -20,14 +20,14 @@ test("overview shows the intro and the gallery", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("gallery shows four tiles per row on desktop", async ({ page, viewport }) => {
-  test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
+test("gallery shows three tiles per row beside the sidebar on desktop", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1280, "desktop layout");
   await page.goto("/");
   const tops = await page
     .locator('section[aria-labelledby="gh-column-bar"] a[href^="/c/"]')
-    .evaluateAll((tiles) => tiles.slice(0, 5).map((t) => Math.round(t.getBoundingClientRect().top)));
-  expect(new Set(tops.slice(0, 4)).size).toBe(1);
-  expect(tops[4]).toBeGreaterThan(tops[0]);
+    .evaluateAll((tiles) => tiles.slice(0, 4).map((t) => Math.round(t.getBoundingClientRect().top)));
+  expect(new Set(tops.slice(0, 3)).size).toBe(1);
+  expect(tops[3]).toBeGreaterThan(tops[0]);
 });
 
 test("category chips filter the gallery without jumping the page", async ({ page }) => {
@@ -61,7 +61,7 @@ test("header has the new sections, a start-trial button and no Vercel deploy", a
   await expect(page.locator('a[href*="vercel.com"]')).toHaveCount(0);
   if ((viewport?.width ?? 0) >= 1024) {
     await expect(header.getByRole("link", { name: /Create with AI/ })).toHaveAttribute("target", "_blank");
-    for (const name of ["Charts", "Maps", "Builder"]) {
+    for (const name of ["Charts", "Dashboards", "Maps", "Theme Editor", "Solutions"]) {
       await expect(header.getByRole("link", { name, exact: true })).toBeVisible();
     }
   }

@@ -1,0 +1,16 @@
+/* Germany greens as the wind picks up, then falls back to coal as it drops. */
+.wind {
+  animation: power-grid-europe-wind 4.8s ease-in-out infinite;
+}
+
+@keyframes power-grid-europe-wind {
+  0%,
+  15%,
+  100% {
+    fill: #d9653b;
+  }
+  45%,
+  70% {
+    fill: #3dd68c;
+  }
+}

@@ -5,7 +5,7 @@ import { DATA_PALETTE, type ChartMode, type Skin } from "@/lib/skins";
 
 export type Attrs = Record<string, unknown>;
 
-export interface TimeSeriesData {
+interface TimeSeriesData {
   schema: { name: string; type: string; format?: string }[];
   rows: [string, number][];
   plot: string;

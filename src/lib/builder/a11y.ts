@@ -13,7 +13,7 @@ export const VISIONS: { id: Vision; label: string }[] = [
 
 type Matrix = [number, number, number, number, number, number, number, number, number];
 
-export const CVD_MATRICES: Record<Exclude<Vision, "normal" | "achromatopsia">, Matrix> = {
+const CVD_MATRICES: Record<Exclude<Vision, "normal" | "achromatopsia">, Matrix> = {
   protanopia: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
   protanomaly: [0.38545, 0.769005, -0.154455, 0.100526, 0.829802, 0.069673, -0.007442, -0.02219, 1.029632],
   deuteranopia: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881],
@@ -35,17 +35,17 @@ function hex([r, g, b]: [number, number, number]): string {
   return `#${[r, g, b].map((c) => Math.round(clamp(c) * 255).toString(16).padStart(2, "0")).join("")}`;
 }
 
-export function luminance(color: string): number {
+function luminance(color: string): number {
   const [r, g, b] = rgb(color).map(toLinear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-export function contrast(a: string, b: string): number {
+function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
 
-export function simulate(color: string, vision: Vision): string {
+function simulate(color: string, vision: Vision): string {
   if (vision === "normal") return color;
   const lin = rgb(color).map(toLinear) as [number, number, number];
   if (vision === "achromatopsia") {
@@ -66,7 +66,7 @@ function lab(color: string): [number, number, number] {
   return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
 }
 
-export function deltaE(a: string, b: string): number {
+function deltaE(a: string, b: string): number {
   const [l1, a1, b1] = lab(a);
   const [l2, a2, b2] = lab(b);
   return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
@@ -80,7 +80,7 @@ export interface Assessment {
 }
 
 export const MIN_CONTRAST = 3;
-export const MIN_DISTANCE = 12;
+const MIN_DISTANCE = 12;
 
 export function assess(palette: string[], background: string, vision: Vision, count = 6): Assessment {
   const colors = palette.slice(0, count).map((c) => simulate(c, vision));

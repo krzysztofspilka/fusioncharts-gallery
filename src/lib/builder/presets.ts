@@ -4,7 +4,7 @@ export type Mode = "light" | "dark";
 export type Density = "compact" | "default" | "comfortable";
 export type LegendPosition = "bottom" | "right" | "top" | "none";
 
-export interface Surface {
+interface Surface {
   background: string;
   text: string;
   muted: string;
@@ -212,7 +212,7 @@ const accessible = ({ id, name, note, vision, checks, light, dark, overrides = {
 
 export const ACCESSIBLE_PRESETS: Preset[] = ACCESSIBLE_DEFINITIONS.map(accessible);
 
-export const ALL_PRESETS: Preset[] = [...PRESETS, ...ACCESSIBLE_PRESETS];
+const ALL_PRESETS: Preset[] = [...PRESETS, ...ACCESSIBLE_PRESETS];
 
 export const DEFAULT_PRESET = PRESETS[0];
 

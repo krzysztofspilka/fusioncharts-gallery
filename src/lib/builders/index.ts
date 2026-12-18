@@ -11,7 +11,7 @@ import { timeBuilders } from "@/lib/builders/time";
 import { variantBuilders } from "@/lib/builders/variants";
 import type { Builder, ChartConfig, DataTable, Demo } from "@/lib/builders/shared";
 
-export type { ChartConfig, DataTable, Demo, TimeSeriesData } from "@/lib/builders/shared";
+export type { ChartConfig, DataTable, Demo,  } from "@/lib/builders/shared";
 
 const BY_TYPE: Record<string, Builder> = {
   ...cartesianBuilders,
@@ -22,7 +22,7 @@ const BY_TYPE: Record<string, Builder> = {
   ...timeBuilders,
 };
 
-export function builderFor(meta: ChartMeta): Builder | undefined {
+function builderFor(meta: ChartMeta): Builder | undefined {
   if (meta.type.startsWith("maps/")) return mapBuilder;
   if (meta.variant === "realtime") return realtimeVariant(BY_TYPE[meta.type]);
   if (meta.variant && variantBuilders[meta.variant]) return variantBuilders[meta.variant];

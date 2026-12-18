@@ -5,17 +5,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { GROUPS, mapAlias, matchesQuery, type ChartMeta } from "@/lib/catalog";
 import { loadFusion } from "@/lib/fusion";
-import { LAB, LAB_NAME, matchesLab, type LabItem } from "@/lib/lab";
-import { LabArt } from "@/components/LabArt";
 import { cn } from "@/lib/cn";
 import { MiniGlyph } from "@/components/MiniGlyph";
 import { GlobeIcon, SearchIcon } from "@/components/Icon";
 
 const ALL = "all";
-const ADVANCED = "advanced";
 
 const TINT: Record<string, string> = {
-  advanced: "#ef4444",
   "column-bar": "#6d4bff",
   "line-area": "#28d9c5",
   combination: "#5b8def",
@@ -62,9 +58,7 @@ export function Gallery() {
     [query, group],
   );
 
-  const advanced = useMemo(() => (group === ALL || group === ADVANCED ? LAB.filter((item) => matchesLab(item, query)) : []), [query, group]);
-
-  const matchCount = advanced.length + groups.reduce((n, g) => n + g.items.length, 0);
+  const matchCount = groups.reduce((n, g) => n + g.items.length, 0);
   const filtered = query.trim() !== "" || group !== ALL;
 
   return (
@@ -91,9 +85,6 @@ export function Gallery() {
             <FilterChip active={group === ALL} onClick={() => setGroup(ALL)}>
               All
             </FilterChip>
-            <FilterChip tint={TINT[ADVANCED]} active={group === ADVANCED} onClick={() => setGroup(group === ADVANCED ? ALL : ADVANCED)}>
-              {LAB_NAME}
-            </FilterChip>
             {GROUPS.map((g) => (
               <FilterChip key={g.id} tint={TINT[g.id]} active={group === g.id} onClick={() => setGroup(group === g.id ? ALL : g.id)}>
                 {g.label}
@@ -103,24 +94,10 @@ export function Gallery() {
         </div>
       </div>
 
-      {groups.length === 0 && advanced.length === 0 ? (
+      {groups.length === 0 ? (
         <p className="py-16 text-center text-muted">No charts match “{query}”. Try another keyword.</p>
       ) : (
         <div className="space-y-12">
-          {advanced.length > 0 && (
-            <section aria-labelledby={`gh-${ADVANCED}`}>
-              <div className="mb-4 border-b border-line pb-2.5">
-                <h2 id={`gh-${ADVANCED}`} className="text-sm font-semibold uppercase tracking-[0.08em] text-muted">
-                  {LAB_NAME}
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {advanced.map((item) => (
-                  <AdvancedTile key={item.slug} item={item} />
-                ))}
-              </div>
-            </section>
-          )}
           {groups.map((g) => (
             <section key={g.id} aria-labelledby={`gh-${g.id}`}>
               <div className="mb-4 border-b border-line pb-2.5">
@@ -128,7 +105,7 @@ export function Gallery() {
                   {g.label}
                 </h2>
               </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {g.items.map((item) => (
                   <Tile key={item.slug} item={item} group={g.id} />
                 ))}
@@ -187,20 +164,6 @@ function Tile({ item, group }: { item: ChartMeta; group: string }) {
             </span>
           ))}
         </div>
-      </div>
-    </Link>
-  );
-}
-
-function AdvancedTile({ item }: { item: LabItem }) {
-  return (
-    <Link href={`/advanced/${item.slug}`} className={tileClass}>
-      <div className="relative grid aspect-[16/9] place-items-center overflow-hidden bg-[#0c0b14] p-4">
-        <LabArt slug={item.slug} className="h-full w-full opacity-85 transition duration-300 group-hover:opacity-100" />
-      </div>
-      <div className="px-4 py-3">
-        <h3 className="truncate text-sm font-semibold text-ink">{item.title}</h3>
-        <p className="mt-0.5 line-clamp-2 min-h-9 text-xs leading-[1.125rem] text-muted">{item.tagline}</p>
       </div>
     </Link>
   );

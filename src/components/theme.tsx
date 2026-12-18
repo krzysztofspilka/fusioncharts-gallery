@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { ChartMode } from "@/lib/skins";
 
-export const THEME_STORAGE_KEY = "fc-theme";
+const THEME_STORAGE_KEY = "fc-theme";
 
 export const themeInitScript = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
@@ -25,7 +25,7 @@ function getServerSnapshot(): ChartMode {
   return "dark";
 }
 
-export function setTheme(next: ChartMode): void {
+function setTheme(next: ChartMode): void {
   document.documentElement.dataset.theme = next;
   try {
     localStorage.setItem(THEME_STORAGE_KEY, next);

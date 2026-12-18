@@ -1,9 +1,9 @@
 import { Gallery } from "@/components/Gallery";
-import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/components/PageHeader";
 
 export default function HomePage() {
   return (
-    <div className={`${PAGE_CONTAINER} py-10`}>
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-10">
       <PageHeader title="Charts" subtitle="High-performance, beautiful charts for your app" />
       <div className="mt-10">
         <Gallery />

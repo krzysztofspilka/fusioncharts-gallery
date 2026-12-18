@@ -12,7 +12,7 @@ import { markHydrated } from "@/lib/fusion";
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   useEffect(markHydrated, []);
-  const showNav = pathname?.startsWith("/c/") ?? false;
+  const showNav = pathname === "/" || (pathname?.startsWith("/c/") ?? false);
 
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);

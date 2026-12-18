@@ -1,0 +1,30 @@
+/* Each rotor group carries a transparent circle the length of a blade, so its box is centred on the hub. */
+.rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: offshore-wind-spin 4s linear infinite;
+}
+
+.streak {
+  stroke-dasharray: 10 26;
+  animation: offshore-wind-streak 2.6s linear infinite;
+}
+
+@keyframes offshore-wind-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes offshore-wind-streak {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotor,
+  .streak {
+    animation: none;
+  }
+}

@@ -1,5 +1,4 @@
 import { expect, test, type Page, type ViewportSize } from "@playwright/test";
-import { LAB } from "@/lib/lab";
 import { collectErrors } from "./helpers";
 
 const narrow = (viewport: ViewportSize | null) => (viewport?.width ?? 0) < 1024;
@@ -10,33 +9,6 @@ async function openMapList(page: Page, viewport: ViewportSize | null) {
 
 async function openControls(page: Page, viewport: ViewportSize | null) {
   if (narrow(viewport)) await page.getByRole("button", { name: "Customize", exact: true }).click();
-}
-
-test("demos page opens with every advanced demo", async ({ page }) => {
-  await page.goto("/");
-  const first = page.locator("section[aria-labelledby^='gh-']").first();
-  await expect(first.getByRole("heading", { name: "Advanced", level: 2 })).toBeVisible();
-  for (const item of LAB) await expect(first.locator(`a[href="/advanced/${item.slug}"]`)).toBeVisible();
-  await page.getByRole("button", { name: "Advanced", exact: true }).click();
-  await expect(page.locator("section[aria-labelledby^='gh-']")).toHaveCount(1);
-});
-
-test("old Off the Charts links redirect", async ({ page }) => {
-  await page.goto("/off-the-charts/hedge-fund");
-  await expect(page).toHaveURL(/\/advanced\/hedge-fund$/);
-  await page.goto("/off-the-charts");
-  await expect(page.getByRole("heading", { name: "Charts", exact: true, level: 1 })).toBeVisible();
-});
-
-for (const item of LAB) {
-  test(`advanced demo ${item.slug} renders without errors`, async ({ page }) => {
-    const errors = collectErrors(page);
-    await page.goto(`/advanced/${item.slug}`);
-    await expect(page.getByRole("heading", { name: item.title, level: 1 })).toBeVisible();
-    await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
-    await page.waitForTimeout(1500);
-    expect(errors).toEqual([]);
-  });
 }
 
 test("map explorer searches and renders a map from the CDN", async ({ page, viewport }) => {
@@ -101,7 +73,7 @@ test("map explorer navigates by continent with versions under each country", asy
 
 test("chart builder applies a preset and exports code for every framework", async ({ page, viewport }) => {
   const errors = collectErrors(page);
-  await page.goto("/chart-builder");
+  await page.goto("/theme-editor");
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
   await openControls(page, viewport);
   await page.getByRole("button", { name: "Paper" }).click();
@@ -129,7 +101,7 @@ test("chart builder applies a preset and exports code for every framework", asyn
 
 test("chart builder offers verified accessible styles with vision simulation", async ({ page, viewport }) => {
   const errors = collectErrors(page);
-  await page.goto("/chart-builder");
+  await page.goto("/theme-editor");
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
   await openControls(page, viewport);
   await page.getByRole("radio", { name: "Accessible" }).click();
@@ -147,7 +119,7 @@ const PAPER = "main .fc-canvas svg rect[fill='#faf6ee'], main .fc-canvas svg rec
 test("on mobile the chart builder shows the chart first and keeps it in view while customizing", async ({ page, viewport }) => {
   test.skip(!narrow(viewport), "mobile layout");
   const errors = collectErrors(page);
-  await page.goto("/chart-builder");
+  await page.goto("/theme-editor");
   const preview = page.getByRole("img", { name: /chart preview$/ });
   await expect(preview.locator("svg").first()).toBeVisible({ timeout: 30_000 });
   expect((await preview.boundingBox())?.y ?? Infinity).toBeLessThan((viewport?.height ?? 0) * 0.7);
@@ -218,7 +190,7 @@ test("on mobile the map explorer shows the map first and lists maps in a drawer"
 
 test("on desktop the builder and map explorer keep their side columns", async ({ page, viewport }) => {
   test.skip(narrow(viewport), "desktop layout");
-  await page.goto("/chart-builder");
+  await page.goto("/theme-editor");
   const controls = page.getByRole("complementary", { name: "Customize" });
   const preview = page.getByRole("img", { name: /chart preview$/ });
   await expect(controls.getByRole("button", { name: "Paper" })).toBeVisible();

@@ -1,0 +1,141 @@
+/* Rank Race tile: a four-stage bar race. Each bar slides to its new rank and stretches; the cycle then settles back. */
+
+@keyframes race-a {
+  0%,
+  14% {
+    transform: none;
+  }
+  25%,
+  39% {
+    transform: translateY(18px) scaleX(0.9733);
+  }
+  50%,
+  64% {
+    transform: translateY(36px) scaleX(1.0);
+  }
+  75%,
+  89% {
+    transform: translateY(36px) scaleX(1.0133);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes race-b {
+  0%,
+  14% {
+    transform: none;
+  }
+  25%,
+  39% {
+    transform: translateY(-18px) scaleX(1.2344);
+  }
+  50%,
+  64% {
+    transform: translateY(-18px) scaleX(1.2969);
+  }
+  75%,
+  89% {
+    transform: translateY(0px) scaleX(1.3125);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes race-c {
+  0%,
+  14% {
+    transform: none;
+  }
+  25%,
+  39% {
+    transform: translateY(0px) scaleX(1.0566);
+  }
+  50%,
+  64% {
+    transform: translateY(-18px) scaleX(1.4528);
+  }
+  75%,
+  89% {
+    transform: translateY(-36px) scaleX(1.6415);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes race-d {
+  0%,
+  14% {
+    transform: none;
+  }
+  25%,
+  39% {
+    transform: translateY(18px) scaleX(1.0233);
+  }
+  50%,
+  64% {
+    transform: translateY(18px) scaleX(1.0698);
+  }
+  75%,
+  89% {
+    transform: translateY(0px) scaleX(1.3023);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes race-e {
+  0%,
+  14% {
+    transform: none;
+  }
+  25%,
+  39% {
+    transform: translateY(-18px) scaleX(1.4688);
+  }
+  50%,
+  64% {
+    transform: translateY(-18px) scaleX(1.625);
+  }
+  75%,
+  89% {
+    transform: translateY(0px) scaleX(1.6875);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.a {
+  animation: race-a 6.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 16px 0;
+}
+
+.b {
+  animation: race-b 6.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 16px 0;
+}
+
+.c {
+  animation: race-c 6.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 16px 0;
+}
+
+.d {
+  animation: race-d 6.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 16px 0;
+}
+
+.e {
+  animation: race-e 6.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 16px 0;
+}
