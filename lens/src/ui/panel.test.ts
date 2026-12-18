@@ -98,7 +98,7 @@ describe('panel: rendering from state', () => {
     expect(dialog.hidden).toBe(false);
     expect(dialog.getAttribute('aria-modal')).toBe('false');
     expect(root.querySelector('h2')?.textContent).toBe('Revenue by month');
-    expect(root.querySelector('#fl-scope')?.textContent).toBe('Visible series · 2 complete months');
+    expect(root.querySelector('#fl-scope')?.textContent).toBe('Visible series, 2 complete months');
     const labelled = (dialog.getAttribute('aria-labelledby') ?? '').split(' ');
     expect(labelled.map((id) => root.getElementById(id)?.textContent)).toEqual(['Lens', 'Revenue by month']);
     expect(root.getElementById(dialog.getAttribute('aria-describedby') ?? '')).not.toBeNull();
@@ -205,6 +205,17 @@ describe('panel: rendering from state', () => {
     expect(answer.getAttribute('data-status')).toBe(status);
     expect(answer.querySelector('h3')?.textContent).toBe(heading);
     expect(answer.querySelector('.fl-headline')?.textContent).toBe('March has no value for East.');
+    // An answer Lens declines is not a checked figure and rests on no source values.
+    expect((answer.querySelector('.fl-answer-kind') as HTMLElement).hidden).toBe(true);
+    expect((answer.querySelector('.fl-rests') as HTMLElement).hidden).toBe(true);
+  });
+
+  it('tags a worked-out answer Checked and says what it rests on', () => {
+    const { root } = mountOpen();
+    const answer = root.querySelector('.fl-answer') as HTMLElement;
+    expect((answer.querySelector('.fl-answer-kind') as HTMLElement).hidden).toBe(false);
+    expect(answer.querySelector('.fl-kind-tag')?.textContent).toBe('Checked');
+    expect((answer.querySelector('.fl-rests') as HTMLElement).hidden).toBe(false);
   });
 
   it('opens the selection for an answer that asks for input', () => {
@@ -219,7 +230,7 @@ describe('panel: rendering from state', () => {
     const toggle = root.querySelector('.fl-evidence .fl-section-toggle') as HTMLButtonElement;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.textContent).toContain('Source values');
-    expect(toggle.textContent).toContain('4 values · 0 missing');
+    expect(toggle.textContent).toContain('4 values, 0 missing');
     const body = root.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement;
     expect(body.hidden).toBe(true);
     // A closed table is not drawn at all.
@@ -235,7 +246,7 @@ describe('panel: rendering from state', () => {
     openSources(root);
     const table = root.querySelector('.fl-evidence table') as HTMLTableElement;
     expect(table.caption?.textContent).toContain('Revenue by month');
-    expect(table.caption?.textContent).toContain('4 values · 0 missing');
+    expect(table.caption?.textContent).toContain('4 values, 0 missing');
     const headers = all(table, 'thead th');
     expect(headers.map((node) => node.textContent)).toEqual(['Month', 'Revenue', 'Source']);
     expect(headers.every((node) => node.getAttribute('scope') === 'col')).toBe(true);
@@ -834,7 +845,7 @@ describe('panel: announcements', () => {
 
     // Redraws of the same answer do not announce again.
     controller.patch({ revision: 2 });
-    controller.patch({ evidenceSummary: '4 values · 1 missing' });
+    controller.patch({ evidenceSummary: '4 values, 1 missing' });
     controller.patch({ answer: makeAnswer() });
     expect(live.firstChild).toBe(announced);
 
@@ -1450,8 +1461,8 @@ describe('panel: what Lens can check here', () => {
     expect(rows.map((row) => row.querySelector('.fl-check-name')?.textContent)).toEqual([
       'Change',
       'Summary',
-      'Ranking · not available here',
-      'Breakdown · not available here',
+      'Ranking, not available here',
+      'Breakdown, not available here',
     ]);
     expect(rows.map((row) => row.querySelector('.fl-check-text')?.textContent)).toEqual([
       'How much did revenue change from Feb to Mar?',
@@ -1646,7 +1657,7 @@ describe('panel: the modal surface', () => {
     const outline = (root: ShadowRoot) => visible(root, '.fl-body > *').map((node) => node.className);
     expect(outline(modal.root)).toEqual(outline(drawer.root));
     expect(modal.root.querySelector('.fl-headline')?.textContent).toBe(drawer.root.querySelector('.fl-headline')?.textContent);
-    expect(modal.root.querySelector('#fl-scope')?.textContent).toBe('Visible series · 2 complete months');
+    expect(modal.root.querySelector('#fl-scope')?.textContent).toBe('Visible series, 2 complete months');
   });
 
   it('keeps Tab inside: past the last control comes the first, and back', () => {

@@ -234,8 +234,8 @@ export function showValue(env: Env, field: string, value: string, style: 'bare' 
   return grain ? showDate(env, value, grain, style) : categoryLabel(value);
 }
 
-/** How an observation made of several field values is written: "March 2026 · West". */
-const KEY_SEPARATOR = ' · ';
+/** How an observation made of several field values is written: "March 2026, West". */
+const KEY_SEPARATOR = ', ';
 
 /**
  * Where an operand sits. With an identity each part is shown by its own field; without

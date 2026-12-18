@@ -264,8 +264,8 @@ describe('Formatter.sourceRef', () => {
   it('names a chart point by series and category', () => {
     expect(
       en.sourceRef({ kind: 'point', revision: 1, row: 5, seriesIndex: 0, categoryIndex: 2, series: 'West', category: 'Mar' }),
-    ).toBe('West · Mar');
+    ).toBe('West, Mar');
     expect(en.sourceRef({ kind: 'point', revision: 1, row: 1, seriesIndex: 0, categoryIndex: 1, category: 'Feb' })).toBe('Feb');
-    expect(en.sourceRef({ kind: 'point', revision: 1, row: 4, seriesIndex: 1, categoryIndex: 3 })).toBe('Series 2 · Point 4');
+    expect(en.sourceRef({ kind: 'point', revision: 1, row: 4, seriesIndex: 1, categoryIndex: 3 })).toBe('Series 2, Point 4');
   });
 });

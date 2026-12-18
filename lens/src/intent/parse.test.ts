@@ -204,17 +204,17 @@ describe('parseQuestion: the corpus', () => {
     for (const family of [COMPARE, CONTRIBUTION, RANK, SUMMARY, CAUSAL, FORECAST]) expect(family.length).toBeGreaterThanOrEqual(7);
   });
 
-  it.each(COMPARE)('compare · %s · %s', expectOperation);
-  it.each(CONTRIBUTION)('contribution · %s · %s', expectOperation);
-  it.each(RANK)('rank · %s · %s', expectOperation);
-  it.each(SUMMARY)('summary · %s · %s', expectOperation);
-  it.each(CAUSAL)('causal · %s · %s', expectOperation);
+  it.each(COMPARE)('compare, %s, %s', expectOperation);
+  it.each(CONTRIBUTION)('contribution, %s, %s', expectOperation);
+  it.each(RANK)('rank, %s, %s', expectOperation);
+  it.each(SUMMARY)('summary, %s, %s', expectOperation);
+  it.each(CAUSAL)('causal, %s, %s', expectOperation);
 
-  it.each(FORECAST)('forecast · %s · %s', (view, text) => {
+  it.each(FORECAST)('forecast, %s, %s', (view, text) => {
     expect(parse(view, text)).toMatchObject({ kind: 'estimate', method: 'forecast' });
   });
 
-  it.each(WHAT_IF)('what-if · %s · %s', (view, text) => {
+  it.each(WHAT_IF)('what-if, %s, %s', (view, text) => {
     const intent = parse(view, text);
     expect(intent).toMatchObject({ kind: 'unsupported', category: 'forecast' });
     if (intent.kind !== 'unsupported') return;
@@ -222,7 +222,7 @@ describe('parseQuestion: the corpus', () => {
     expect(intent.message).toMatch(/observed/);
   });
 
-  it.each(UNRECOGNIZED)('unrecognized · %j', (text) => {
+  it.each(UNRECOGNIZED)('unrecognized, %j', (text) => {
     expect(parse('revenue', text)).toEqual({ kind: 'unrecognized' });
   });
 

@@ -11,7 +11,7 @@ const source = (id: string, overrides: Partial<WorkspaceSource> = {}): Workspace
   included: true,
   canInclude: true,
   status: 'ready',
-  scopeLabel: 'Visible series · 2 complete months',
+  scopeLabel: 'Visible series, 2 complete months',
   facts: [{ label: 'Metric', value: 'Revenue (USD)' }, { label: 'Current to', value: 'March 2026' }],
   finding: { question: 'How much did revenue change?', headline: `Finding of ${id}.`, status: 'ok', tool: 'compare' },
   note: null,
@@ -94,7 +94,7 @@ describe('workspace: the review', () => {
     const { root } = mount();
     const cards = all(root, '.fl-ws-source');
     expect(cards.map((card) => card.querySelector('.fl-ws-source-title')?.textContent)).toEqual(['Monthly revenue', 'Revenue by region', 'Open tickets']);
-    expect(cards[0]?.querySelector('.fl-ws-source-meta')?.textContent).toBe('Chart · Visible series · 2 complete months');
+    expect(cards[0]?.querySelector('.fl-ws-source-meta')?.textContent).toBe('Chart, Visible series, 2 complete months');
     expect(cards[1]?.querySelector('.fl-ws-source-meta')?.textContent).toContain('Rows');
     expect(all(cards[0] as HTMLElement, 'dt').map((node) => node.textContent)).toEqual(['Metric', 'Current to']);
     expect(cards[0]?.querySelector('.fl-ws-source-finding')?.textContent).toBe('Finding of a.');
@@ -149,7 +149,7 @@ describe('workspace: investigating a source', () => {
     const open = root.querySelector('.fl-ws-open') as HTMLElement;
     expect(open.hidden).toBe(false);
     expect(open.querySelector('.fl-title')?.textContent).toBe('Monthly revenue');
-    expect(open.querySelector('.fl-meta')?.textContent).toBe('Visible series · 2 complete months');
+    expect(open.querySelector('.fl-meta')?.textContent).toBe('Visible series, 2 complete months');
     expect(open.querySelector('.fl-investigation .fl-headline')?.textContent).toBe('Answer for a.');
     expect(visible(open, '.fl-checks .fl-check').length).toBe(3);
     expect(all(root, '.fl-ws-source')[0]?.getAttribute('data-active')).toBe('true');

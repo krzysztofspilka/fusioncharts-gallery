@@ -88,7 +88,7 @@ describe('Budget and Actual declared as versions of the same figures', () => {
     expect(tiles.map((tile) => [tile.id, tile.label, tile.value, tile.detail])).toEqual([
       ['latest', 'Spend', '$3,556,700', 'Actual'],
       ['change', 'Difference', '+$155,000 (+4.6%)', 'against Budget'],
-      ['leader', 'Largest rise', 'Food and beverage', '+$85,800 \u00b7 Budget to Actual'],
+      ['leader', 'Largest rise', 'Food and beverage', '+$85,800, Budget to Actual'],
     ]);
     for (const tile of tiles) {
       expect(run(tile.request).result.status, tile.id).toBe('ok');

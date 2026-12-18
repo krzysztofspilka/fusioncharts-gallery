@@ -591,7 +591,7 @@ describe('summary', () => {
       fields: { month: monthField, region: regionField },
       min: {
         ...revenueSummary.min,
-        key: '2026-03 · West',
+        key: '2026-03, West',
         identity: [
           { field: 'month', value: '2026-03' },
           { field: 'region', value: 'West' },
@@ -599,7 +599,7 @@ describe('summary', () => {
       },
     };
     expect(render(composite).sentences[1]?.text).toBe(
-      'The lowest is $105,000 (March 2026 · West) and the highest is $130,000 (April 2026).',
+      'The lowest is $105,000 (March 2026, West) and the highest is $130,000 (April 2026).',
     );
   });
 });
@@ -863,7 +863,7 @@ describe('chart origin', () => {
   it('locates operands by series and category', () => {
     const answer = render(acceptanceFromChart, chart);
     expect(answer.headline).toBe(ACCEPTANCE_HEADLINE);
-    expect(answer.operands.rows.map((row) => row.source)).toEqual(['West · Feb', 'East · Feb', 'West · Mar', 'East · Mar']);
+    expect(answer.operands.rows.map((row) => row.source)).toEqual(['West, Feb', 'East, Feb', 'West, Mar', 'East, Mar']);
     expect(answer.operands.rows[2]?.ref).toEqual({
       kind: 'point',
       revision: 4,

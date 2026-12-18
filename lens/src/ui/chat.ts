@@ -54,7 +54,7 @@ export interface CreateChatPanelOptions {
   onCopy?: () => void;
 }
 
-const WORDING = { lens: 'Lens', ai: 'AI wording · Lens figures' } as const;
+const WORDING = { lens: 'Lens', ai: 'AI wording, Lens figures' } as const;
 const CORRECTED = 'Corrected: a figure in the AI wording did not match what Lens computed, so Lens’s own sentence is shown (dotted underline).';
 const EXPIRED = 'The data changed after this answer. Ask again to check it against the current data.';
 const INTRO = 'Ask about the data in this view. Lens answers from the values on screen and computes every figure in this browser.';

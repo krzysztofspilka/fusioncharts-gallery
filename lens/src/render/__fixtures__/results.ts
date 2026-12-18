@@ -853,8 +853,8 @@ export const receivablesAcrossDates: SummaryResult = (() => {
     { field: 'as_of', value: date },
     { field: 'customer', value: who },
   ];
-  const min: Operand = { ...operand('2026-02-28 · Customer C', '80000', [row(2)]), identity: at('2026-02-28', 'Customer C') };
-  const max: Operand = { ...operand('2026-03-31 · Customer A', '240000', [row(3)]), identity: at('2026-03-31', 'Customer A') };
+  const min: Operand = { ...operand('2026-02-28, Customer C', '80000', [row(2)]), identity: at('2026-02-28', 'Customer C') };
+  const max: Operand = { ...operand('2026-03-31, Customer A', '240000', [row(3)]), identity: at('2026-03-31', 'Customer A') };
   return {
     version: 1,
     revision: 1,

@@ -221,7 +221,7 @@ describe('rank: repeated groups', () => {
     const dataset: DatasetOptions = { fields: { revenue: { role: 'measure', aggregation: 'sum' } } };
     const result = failed(runOperation(buildModel({ rows, dataset }), { tool: 'rank', measure: 'revenue', by: 'region' }));
     expect(result.code).toBe('missing-value');
-    expect(result.missing).toEqual([{ group: 'West · SMB', period: '2026-03' }]);
+    expect(result.missing).toEqual([{ group: 'West, SMB', period: '2026-03' }]);
   });
 
   it('counts the gaps it could not list', () => {

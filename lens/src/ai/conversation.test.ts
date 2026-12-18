@@ -47,7 +47,7 @@ describe('local answers (ai.mode "off")', () => {
     expect(turn.state).toBe('answered');
     expect(turn.wording).toBe('lens');
     expect(replyOf(state)).toContain('$15,000');
-    expect(turn.provenance).toMatch(/^Rests on \d+ source values · revision 1 · computed in this browser$/);
+    expect(turn.provenance).toMatch(/^Rests on \d+ source values, revision 1, computed in this browser$/);
     expect(turn.results).toHaveLength(1);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(activity).toEqual([{ type: 'chat', event: 'answer', mode: 'local', outcome: 'answer', corrected: false }]);
@@ -89,7 +89,7 @@ describe('AI wording, Lens figures (ai.mode "host")', () => {
     conversation.ask('How are we doing?');
     const state = await settled(conversation);
     const turn = lastTurn(state);
-    expect(state.status).toMatch(/AI wording · every figure computed by Lens/);
+    expect(state.status).toMatch(/AI wording, every figure computed by Lens/);
     expect(turn.state).toBe('answered');
     expect(turn.wording).toBe('ai');
     expect(turn.corrected).toBe(false);

@@ -18,7 +18,7 @@ import type { Decimal } from '../core/decimal';
 import { compareTimeKeys, periodKey, shiftPeriod } from '../core/time';
 import {
   DUPLICATE_KEY_REASON, KEY_SEPARATOR, addingVerdict, checkCurrency, distinctKeys, getGroupField, getMeasure,
-  getSliceField, getTimeField, identityFields, identityOf, listSliceFields, own, periodsOn, plural, resolveSlice,
+  getSliceField, getTimeField, identityFields, identityKey, identityOf, listSliceFields, own, periodsOn, plural, resolveSlice,
   sourcesOf, spreadOverTime, unmappedSeries, varyingField, versionFields, whyNotAdded, withinCompletePeriod,
 } from '../ops/shared';
 import type { FieldInfo, MeasureInfo } from '../ops/shared';
@@ -396,7 +396,18 @@ export function buildSeries(model: DataModel, input: SeriesInput): SeriesOutcome
     // Every key must add up the same groups, or the totals are not about the same thing.
     const identity = identityFields(model, measure, field, fixed, true);
     if (identity.length > 0) {
-      const sets = keys.map((key) => new Set((groups.get(key) as number[]).map((row) => identityOf(identity, row))));
+      // Rows are matched by key; the label names a gap in the message.
+      const labels = new Map<string, string>();
+      const sets = keys.map(
+        (key) =>
+          new Set(
+            (groups.get(key) as number[]).map((row) => {
+              const match = identityKey(identity, row);
+              if (!labels.has(match)) labels.set(match, identityOf(identity, row));
+              return match;
+            }),
+          ),
+      );
       const all = new Set(sets.flatMap((set) => [...set]));
       for (let i = 0; i < keys.length; i += 1) {
         const set = sets[i] as Set<string>;
@@ -405,7 +416,7 @@ export function buildSeries(model: DataModel, input: SeriesInput): SeriesOutcome
           return fail({
             status: 'needs-input',
             code: 'missing-value',
-            message: `${gap} has no ${measure.label} value at ${keys[i]}, so the totals at each ${field.label} do not cover the same ${identity.map((item) => item.label).join(' and ')}. A missing value is unknown, not zero.`,
+            message: `${labels.get(gap) as string} has no ${measure.label} value at ${keys[i]}, so the totals at each ${field.label} do not cover the same ${identity.map((item) => item.label).join(' and ')}. A missing value is unknown, not zero.`,
             hint: 'Supply the missing value (an explicit 0 if there was none), or choose one group.',
             metric: measure.metric,
           });

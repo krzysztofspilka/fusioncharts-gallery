@@ -275,8 +275,11 @@ export const createInlineView: CreateInlineViewFn = ({ container, state, control
       setText(question, shown.question);
       setHidden(question, shown.question === '');
       headline.update(shown);
-      setText(rests, shown.expired ? '' : restsOn(shown, next));
-      setHidden(rests, shown.expired);
+      // Only a worked-out answer is "Checked" and rests on source values; one Lens declines (a missing value, say) is neither.
+      const worked = shown.status === 'ok' && !shown.expired;
+      setHidden(kind, shown.status !== 'ok');
+      setText(rests, worked ? restsOn(shown, next) : '');
+      setHidden(rests, !worked);
     }
     const hasBrief = shown !== null && shown.brief !== '';
     const hasWork = shown !== null && (shown.work.length > 0 || shown.operands.rows.length > 0);

@@ -207,7 +207,7 @@ describe('compare: complete periods', () => {
     const model = buildModel({ rows, dataset });
     const result = failed(runOperation(model, request));
     expect(result.code).toBe('missing-value');
-    expect(result.missing).toEqual([{ group: 'East · B', period: '2026-02' }]);
+    expect(result.missing).toEqual([{ group: 'East, B', period: '2026-02' }]);
     // Product A is matched in both months, so it can be compared.
     const productA = ok(runOperation(model, { ...request, slice: { product: 'A' } }));
     expect([productA.prior.value, productA.current.value, productA.absolute]).toEqual(['30', '32', '2']);
@@ -557,7 +557,7 @@ describe('compare: both sides must be the same thing', () => {
     expect(ok(runOperation(buildModel({ rows, dataset }), request)).absolute).toBe('-20000');
     // Without the key every visible dimension counts, and the manager differs.
     const result = failed(runOperation(buildModel({ rows, dataset: { fields: dataset.fields } }), request));
-    expect(result.missing).toEqual([{ group: 'West · Ann', period: '2026-03' }, { group: 'West · Bo', period: '2026-02' }]);
+    expect(result.missing).toEqual([{ group: 'West, Ann', period: '2026-03' }, { group: 'West, Bo', period: '2026-02' }]);
   });
 
   it('is not available while the declared row key repeats', () => {

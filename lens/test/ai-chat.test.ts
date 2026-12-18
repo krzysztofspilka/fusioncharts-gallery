@@ -64,7 +64,7 @@ describe('view.chat()', () => {
     expect(chats()).toHaveLength(1);
     const root = chatRoot();
     expect(root.querySelector('.fl-chat-headline')?.textContent).toContain('$15,000');
-    expect(root.querySelector('.fl-chat-status')?.textContent).toBe('Local answers · computed in this browser');
+    expect(root.querySelector('.fl-chat-status')?.textContent).toBe('Local answers, computed in this browser');
     view.closeChat();
     expect(chats()).toHaveLength(0);
   });
@@ -84,7 +84,7 @@ describe('view.chat()', () => {
     await settle();
     expect(request).toHaveBeenCalledTimes(2);
     const root = chatRoot();
-    expect(root.querySelector('.fl-chat-by')?.textContent).toBe('AI wording · Lens figures');
+    expect(root.querySelector('.fl-chat-by')?.textContent).toBe('AI wording, Lens figures');
     expect(root.querySelector('.fl-chat-corrected')).not.toBeNull();
     expect(root.querySelector('.fl-chat-headline')?.textContent).not.toContain('20%');
     expect(JSON.stringify(payloads)).not.toMatch(/"rows":/);

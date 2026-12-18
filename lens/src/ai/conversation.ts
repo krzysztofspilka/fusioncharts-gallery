@@ -73,8 +73,8 @@ const PLACEHOLDER = {
   ai: 'Ask about this data',
 };
 const STATUS = {
-  local: 'Local answers · computed in this browser',
-  ai: 'AI wording · every figure computed by Lens',
+  local: 'Local answers, computed in this browser',
+  ai: 'AI wording, every figure computed by Lens',
   working: 'Checking…',
 };
 const NOTHING = 'This view cannot be analysed, so Lens cannot answer questions about it.';
@@ -537,7 +537,7 @@ export class Conversation implements ChatController {
       for (const point of item.result.inputs.points) for (const ref of point.sources) sources.add(`${ref.kind}:${ref.row}`);
     }
     const count = sources.size > 0 ? `Rests on ${plural(sources.size, 'source value', 'source values')}` : 'Rests on the source values in view';
-    return `${count} · revision ${turn.revision} · computed in this browser`;
+    return `${count}, revision ${turn.revision}, computed in this browser`;
   }
 
   private results(turn: Turn): ChatResultRef[] {

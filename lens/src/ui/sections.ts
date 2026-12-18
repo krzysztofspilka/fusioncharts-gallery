@@ -352,7 +352,7 @@ function createFieldsTable(context: PanelContext, variant: 'picker' | 'developer
       setText(part.name, field.label);
       if (field.label !== field.name) details.push(field.name);
     }
-    setText(part.detail, details.join(' · '));
+    setText(part.detail, details.join(', '));
     setHidden(part.detail, details.length === 0);
     setText(part.type, developer ? field.type : TYPE_LABELS[field.type]);
 
@@ -608,7 +608,7 @@ export function createChecksSection(context: PanelContext): ChecksSection {
     if (!part) return;
     part.row = row;
     setAttr(part.control, 'data-available', row.available ? 'true' : 'false');
-    setText(part.name, row.available || row.name === '' ? row.name : `${row.name} · not available here`);
+    setText(part.name, row.available || row.name === '' ? row.name : `${row.name}, not available here`);
     setHidden(part.name, row.name === '');
     setText(part.text, row.text);
     setAttr(part.control, 'aria-current', row.current ? 'true' : null);
@@ -791,8 +791,11 @@ export function createAnswerSection(context: PanelContext): AnswerSection {
     setText(question, answer.question);
     setHidden(question, answer.question === '');
     headline.update(answer);
-    setText(rests, answer.expired ? '' : restsOn(answer, state));
-    setHidden(rests, answer.expired);
+    // Only a worked-out answer is "Checked" and rests on source values; one Lens declines is neither.
+    const worked = answer.status === 'ok' && !answer.expired;
+    setHidden(kind, answer.status !== 'ok');
+    setText(rests, worked ? restsOn(answer, state) : '');
+    setHidden(rests, !worked);
     reconcile(
       scope,
       answer.scope,
@@ -1029,7 +1032,7 @@ export function createDeveloperSection(context: PanelContext): DeveloperSection 
     if (diagnostic.path) location.push(`Path ${diagnostic.path}`);
     if (diagnostic.field) location.push(`Field ${diagnostic.field}`);
     if (diagnostic.tool) location.push(`Tool ${diagnostic.tool}`);
-    setText(where as Element, location.join(' · '));
+    setText(where as Element, location.join(', '));
     setHidden(where as HTMLElement, location.length === 0);
   }
 

@@ -210,7 +210,8 @@ export function LensStage({ activeId, onSelect }: { activeId: string; onSelect: 
               <p className="absolute inset-0 grid place-items-center rounded-lg border border-line text-sm text-muted">This example did not load. Reload the page to try again.</p>
             )}
           </div>
-          <div ref={chat} className="peer mt-4 empty:hidden lg:hidden" />
+          {/* A fixed height: Lens fills the element and scrolls the conversation inside it. */}
+          <div ref={chat} className="peer mt-4 h-[min(70vh,520px)] empty:hidden lg:hidden" />
           <div className={cn("mt-4 hidden rounded-xl border border-dashed border-line p-4 text-center lg:peer-empty:hidden", example && "peer-empty:block")}>
             <button
               type="button"

@@ -8,7 +8,7 @@ import type { Decimal } from '../core/decimal';
 import type { Claim, DataModel, OperationResult, RankEntry, RankRequest, RankResult } from '../types';
 import {
   KEY_SEPARATOR, applySlice, checkCurrency, distinctKeys, duplicateKeyIssue, echoSlice, fixedObservations,
-  getGroupField, getMeasure, identityFields, identityOf, issue, listSliceFields, makeClaim, makeOperand,
+  getGroupField, getMeasure, identityFields, identityKey, identityOf, issue, listSliceFields, makeClaim, makeOperand,
   missingSentence, newFrame, placeInOrder, plural, registerField, resolveSlice, seriesIssue, sliceWithout, sumRows,
   text, unknownMeasure, unreconciledNotes, unreconciledPeriods, varyingField, versionFields, versionsIssue,
   whyNotAdded,
@@ -105,15 +105,20 @@ export function runRank(model: DataModel, raw: Raw): OperationResult {
     const identity = identityFields(model, measure, by, new Set<string>(Object.keys(sliced.slice)));
     if (identity.length > 0) {
       const members = new Map<string, Set<string>>();
-      const everything = new Set<string>();
+      // Every member's matching key, with its label for messages.
+      const everything = new Map<string, string>();
       for (const [label, rows] of groups) {
-        const held = new Set(rows.map((row) => identityOf(identity, row)));
+        const held = new Set<string>();
+        for (const row of rows) {
+          const key = identityKey(identity, row);
+          held.add(key);
+          if (!everything.has(key)) everything.set(key, identityOf(identity, row));
+        }
         members.set(label, held);
-        for (const member of held) everything.add(member);
       }
       const absent: Missing[] = [];
       for (const [label, held] of members) {
-        for (const member of everything) if (!held.has(member)) absent.push({ group: member, period: label });
+        for (const [member, name] of everything) if (!held.has(member)) absent.push({ group: name, period: label });
       }
       if (absent.length > 0) {
         return issue(frame, 'missing-value', `${missingSentence(absent, measure)}, so the ${by.label} values are not readings of the same things and are not ranked against each other.`, {
@@ -162,13 +167,15 @@ export function runRank(model: DataModel, raw: Raw): OperationResult {
     for (const { field, universe } of open) {
       const identity = identityFields(model, measure, field, sliceFixed);
       const members = new Map<string, Set<string>>();
+      const names = new Map<string, string>();
       for (const [label, rows] of groups) {
         for (const row of rows) {
-          const member = identity.length > 0 ? identityOf(identity, row) : label;
+          const member = identity.length > 0 ? identityKey(identity, row) : label;
           let valued = members.get(member);
           if (!valued) {
             valued = new Set<string>();
             members.set(member, valued);
+            names.set(member, identity.length > 0 ? identityOf(identity, row) : label);
           }
           const key = field.keys[row];
           const value = measure.column.values[row];
@@ -176,7 +183,7 @@ export function runRank(model: DataModel, raw: Raw): OperationResult {
         }
       }
       for (const [member, valued] of members) {
-        for (const key of universe) if (!valued.has(key)) gaps.push({ group: member, period: key });
+        for (const key of universe) if (!valued.has(key)) gaps.push({ group: names.get(member) as string, period: key });
       }
     }
     if (gaps.length > 0) {

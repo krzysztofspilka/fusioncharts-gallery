@@ -7,7 +7,7 @@
  *   Estimate    labelled estimates (forecasts, trend lines, anomalies, averages…), kept
  *               apart from the checked figures; each with its question, or why not here
  *   Ask         the question field, or the view's chat when it has one
- *   Chart · Table · Figures   what the body shows
+ *   Chart, Table, Figures   what the body shows
  *   Evidence    the population, the selection, the working, the source values
  *   Export      the brief, the source values, the mapping, and a host chart's picture
  *   Review      add this view to the review; open the workspace
@@ -896,7 +896,7 @@ export const createToolbar: CreateToolbarFn = (options) => {
     // The reason is read only while it applies: beside a working Show work it would be stray text.
     setHidden(workWhy, workable);
     setHidden(sourcesAction, state.evidence === null);
-    setText(basis, answer && !answer.expired ? restsOn(answer, state) : say('computedHere'));
+    setText(basis, answer && !answer.expired && answer.status === 'ok' ? restsOn(answer, state) : say('computedHere'));
   }
 
   // ── Export ──
@@ -1233,6 +1233,8 @@ export const createToolbar: CreateToolbarFn = (options) => {
       setText(question, answer.question);
       setHidden(question, answer.question === '');
       headline.update(answer);
+      // Only a worked-out answer is "Checked"; one Lens declines (a missing value, say) is not.
+      setHidden(answerKind, answer.status !== 'ok');
     }
     setHidden(notice, text === null);
     if (text) {
@@ -1279,8 +1281,9 @@ export const createToolbar: CreateToolbarFn = (options) => {
     setUnavailable(answerWork, !usable);
     setAttr(answerCopy, 'aria-describedby', answer?.expired ? expiredText.id : null);
     setAttr(answerWork, 'aria-describedby', answer?.expired ? expiredText.id : null);
-    setText(rests, usable ? restsOn(answer, state) : '');
-    setHidden(rests, !usable);
+    const worked = usable && answer.status === 'ok';
+    setText(rests, worked ? restsOn(answer, state) : '');
+    setHidden(rests, !worked);
   }
 
   // ── Table and key figures: in the subject's place, when the toolbar draws them ──

@@ -484,7 +484,7 @@ export interface MetricRef {
 export interface Operand {
   /**
    * compare, contribution, rank: the axis key or group label.
-   * summary min/max: the row's identifying values joined by " · " ("2026-02 · East").
+   * summary min/max: the row's identifying values joined by ", " ("2026-02, East").
    * summary total: "total".
    */
   key: string;
@@ -775,7 +775,7 @@ export interface Formatter {
   timeKey(key: string, grain: TimeGrain, style?: 'bare' | 'long' | 'short'): string;
   /** One raw source value as an evidence-table cell. Missing values render as an em dash. */
   cell(raw: unknown, field: FieldProfile): string;
-  /** "Row 3" for rows; "West · Mar" for chart points. */
+  /** "Row 3" for rows; "West, Mar" for chart points. */
   sourceRef(ref: SourceRef): string;
 }
 
@@ -1215,7 +1215,7 @@ export interface PanelState {
    */
   phase: 'working' | 'ready' | 'needs-mapping' | 'oversize' | 'unavailable';
   title: string;
-  /** For example "Visible series · 2 complete months". */
+  /** For example "Visible series, 2 complete months". */
   scopeLabel: string;
   /**
    * When the viewer may choose what the answer is about (a selection, or all loaded rows):
@@ -1240,7 +1240,7 @@ export interface PanelState {
   estimates?: EstimateMenuItem[];
   /** The authorized slice as a table: every source value the viewer may inspect. */
   evidence: EvidenceTable | null;
-  /** For example "4 values · 0 missing". */
+  /** For example "4 values, 0 missing". */
   evidenceSummary: string;
   developer: DeveloperView;
 }
@@ -1664,7 +1664,7 @@ export interface WorkspaceSource {
   /** False when including it would exceed `WorkspaceState.limit`. */
   canInclude: boolean;
   status: PanelState['phase'];
-  /** The population in view, for example "Visible series · 2 complete months". */
+  /** The population in view, for example "Visible series, 2 complete months". */
   scopeLabel: string;
   /** Cutoff, grain, unit and size, as label and value. */
   facts: ScopeLine[];
@@ -2161,7 +2161,7 @@ export interface ChatTurn {
   refusals: { message: string; hint?: string }[];
   /** How this turn came to be answered, when that needs saying ("The AI service did not respond…"). */
   note?: string;
-  /** "Rests on 12 source values · revision 3 · computed in this browser". Empty when nothing was computed. */
+  /** "Rests on 12 source values, revision 3, computed in this browser". Empty when nothing was computed. */
   provenance: string;
   results: ChatResultRef[];
   /** The labels this answer carries, in order: shown on the card ("Estimate"). Empty when nothing was computed. */

@@ -110,7 +110,7 @@ describe('toolbar: the strip', () => {
   it('states the population, and says when the data changed', () => {
     const { root, controller } = mount();
     const state = root.querySelector('.fl-tool-state') as HTMLElement;
-    expect(state.textContent).toBe('Visible series · 2 complete months');
+    expect(state.textContent).toBe('Visible series, 2 complete months');
     controller.patch({ answer: makeAnswer({ expired: true }) });
     expect(state.textContent).toBe('Data changed');
     expect(state.getAttribute('data-tone')).toBe('warning');
@@ -140,7 +140,7 @@ describe('toolbar: check and ask', () => {
     expect(items('check').map((item) => [item.querySelector('.fl-menu-label')?.textContent, item.querySelector('.fl-menu-detail')?.textContent, item.getAttribute('aria-disabled')])).toEqual([
       ['Change', 'How much did revenue change from Feb to Mar?', null],
       ['Summary', 'Summarize revenue', null],
-      ['Ranking · not available here', 'This view has one value per month, so there is nothing to rank.', 'true'],
+      ['Ranking, not available here', 'This view has one value per month, so there is nothing to rank.', 'true'],
     ]);
     expect(popup('check').textContent).toContain('It does not forecast or explain causes.');
   });

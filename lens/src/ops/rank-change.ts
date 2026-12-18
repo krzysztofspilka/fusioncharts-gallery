@@ -172,7 +172,7 @@ export function runRankChange(input: RankChangeInput): OperationResult {
     const [first] = absent;
     if (first) {
       missing.push(label);
-      for (const item of absent) gaps.push({ group: `${label} · ${item.group}`, period: item.period });
+      for (const item of absent) gaps.push({ group: `${label}, ${item.group}`, period: item.period });
       mismatched += 1;
       if (mismatched <= NOTED_GROUPS) {
         frame.notes.push(`${label} is left out: ${first.group} has no ${measure.label} value at ${first.period}, so its two sides are not the same thing.`);

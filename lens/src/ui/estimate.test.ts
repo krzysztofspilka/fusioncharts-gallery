@@ -57,7 +57,7 @@ function state(estimate: EstimateView | null, answer: PanelState['answer'] = nul
     answer,
     estimate,
     evidence: null,
-    evidenceSummary: '6 values · 0 missing',
+    evidenceSummary: '6 values, 0 missing',
     developer: { fields: [], tools: [], diagnostics: [], mappingJson: '{}', hasSessionMapping: false },
   };
 }

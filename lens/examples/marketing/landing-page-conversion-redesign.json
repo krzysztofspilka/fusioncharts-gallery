@@ -11,7 +11,7 @@
     "kind": "chart",
     "chartType": "line",
     "dataSource": {
-      "chart": { "caption": "Motor quote page: weekly conversion rate", "xAxisName": "Week starting", "yAxisName": "Conversion rate" },
+      "chart": { "caption": "Motor quote page: weekly conversion rate", "xAxisName": "Week starting", "yAxisName": "Conversion rate", "numberScaleValue": "0.01", "numberScaleUnit": "%", "defaultNumberScale": "", "decimals": "2" },
       "data": [
         { "label": "2026-09-07", "value": 0.0296 },
         { "label": "2026-09-14", "value": 0.0342 },

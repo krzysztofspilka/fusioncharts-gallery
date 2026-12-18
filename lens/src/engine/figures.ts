@@ -69,7 +69,7 @@ export function figures(analysis: Analysis, formatter: Formatter): Figure[] {
       id: 'latest',
       label: result.metric.label,
       value: formatter.measure(result.current.value, result.metric),
-      detail: scope ? `${current} · ${scope}` : current,
+      detail: scope ? `${current}, ${scope}` : current,
       tool: 'compare',
       request,
     });
@@ -121,7 +121,7 @@ export function figures(analysis: Analysis, formatter: Formatter): Figure[] {
           id: 'leader',
           label: leaders.length > 1 ? `Largest rise (tie of ${leaders.length})` : 'Largest rise',
           value: leader.operand.key,
-          detail: `${formatter.change(leader.operand.value, result.metric, { signed: true })} · ${from} to ${to}`,
+          detail: `${formatter.change(leader.operand.value, result.metric, { signed: true })}, ${from} to ${to}`,
           direction: 'up',
           tool: 'rank',
           request,
@@ -135,7 +135,7 @@ export function figures(analysis: Analysis, formatter: Formatter): Figure[] {
         id: 'leader',
         label: leaders.length > 1 ? `Highest (tie of ${leaders.length})` : 'Highest',
         value: leader.operand.key,
-        detail: scope ? `${figure} \u00b7 ${scope}` : figure,
+        detail: scope ? `${figure}, ${scope}` : figure,
         tool: 'rank',
         request,
       });

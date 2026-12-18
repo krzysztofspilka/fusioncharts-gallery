@@ -305,7 +305,7 @@ describe('a balance summarized', () => {
     const answer = render(receivablesAcrossDates);
     expect(texts(answer)).toEqual([
       'There are 6 values for 60-day-plus receivables; none are missing.',
-      'The lowest is $80,000 (February 28, 2026 · Customer C) and the highest is $240,000 (March 31, 2026 · Customer A).',
+      'The lowest is $80,000 (February 28, 2026, Customer C) and the highest is $240,000 (March 31, 2026, Customer A).',
     ]);
     expect(answer.notes).toEqual([
       'A balance such as 60-day-plus receivables is not added across dates. Choose one date to see its total.',

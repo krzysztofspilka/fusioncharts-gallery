@@ -475,16 +475,16 @@ export function evidenceTable(analysis: Analysis, formatter: Formatter): Evidenc
   };
 }
 
-/** "4 values · 0 missing" for the primary measure, or a row count when there is none. */
+/** "4 values, 0 missing" for the primary measure, or a row count when there is none. */
 export function evidenceSummary(analysis: Analysis): string {
   const { model } = analysis;
   const measure = model.view.measure ? model.fields[model.view.measure] : visibleFields(model).find((field) => field.role === 'measure');
   const plural = (count: number, word: string) => `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`;
   if (!measure) return plural(model.rowCount, 'row');
-  return `${plural(measure.counts.valid, 'value')} · ${measure.counts.missing.toLocaleString('en-US')} missing`;
+  return `${plural(measure.counts.valid, 'value')}, ${measure.counts.missing.toLocaleString('en-US')} missing`;
 }
 
-/** For example "Visible series · 2 complete months". */
+/** For example "Visible series, 2 complete months". */
 export function scopeLabel(analysis: Analysis, population?: string): string {
   const { model } = analysis;
   const origin = population ?? (model.origin === 'chart' ? 'Visible series' : 'Supplied rows');
@@ -499,18 +499,18 @@ export function scopeLabel(analysis: Analysis, population?: string): string {
       if (period && periods.complete.includes(period)) present.add(period);
     }
     const unit = periods.grain === 'month' ? ['complete month', 'complete months'] : ['complete day', 'complete days'];
-    return `${origin} · ${plural(present.size, unit[0] as string, unit[1] as string)}`;
+    return `${origin}, ${plural(present.size, unit[0] as string, unit[1] as string)}`;
   }
   const compare = eligibilityOf(analysis, 'compare')?.options?.axes[0];
   if (compare) {
     const count = compare.keys.length;
     if (compare.kind === 'time') {
       const unit = compare.grain === 'month' ? ['month', 'months'] : compare.grain === 'day' ? ['date', 'dates'] : ['observation', 'observations'];
-      return `${origin} · ${plural(count, unit[0] as string, unit[1] as string)}`;
+      return `${origin}, ${plural(count, unit[0] as string, unit[1] as string)}`;
     }
-    return `${origin} · ${plural(count, 'category', 'categories')}`;
+    return `${origin}, ${plural(count, 'category', 'categories')}`;
   }
-  return `${origin} · ${plural(model.rowCount, 'value', 'values')}`;
+  return `${origin}, ${plural(model.rowCount, 'value', 'values')}`;
 }
 
 /** A display title for a rows view, which has no caption of its own. */

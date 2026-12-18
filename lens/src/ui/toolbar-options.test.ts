@@ -613,7 +613,7 @@ describe('the Estimate menu', () => {
     expect(strip.slice(0, 4)).toEqual([BRAND, 'Check', 'Estimate', 'Ask']);
     tool('estimate').click();
     expect(root.getElementById('fl-menu-estimate')?.getAttribute('role')).toBe('menu');
-    expect(labels('estimate')).toEqual(['Forecast', 'Trend line', 'Correlation · not available here']);
+    expect(labels('estimate')).toEqual(['Forecast', 'Trend line', 'Correlation, not available here']);
     expect(items('estimate').map((item) => item.querySelector('.fl-menu-detail')?.textContent)).toEqual([
       'Where is revenue heading over the next 3 months?',
       'What is the trend of revenue?',
@@ -703,7 +703,7 @@ describe('the Estimate menu', () => {
     observer.report();
     expect(tool('estimate').getAttribute('data-shed')).toBe('true');
     tool('more').click();
-    expect(labels('more')).toEqual(expect.arrayContaining(['Forecast', 'Trend line', 'Correlation · not available here']));
+    expect(labels('more')).toEqual(expect.arrayContaining(['Forecast', 'Trend line', 'Correlation, not available here']));
     (items('more').find((item) => item.textContent?.startsWith('Trend line')) as HTMLButtonElement).click();
     expect(source.run).toHaveBeenCalledWith('trend');
   });

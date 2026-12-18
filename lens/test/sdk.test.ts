@@ -1021,7 +1021,7 @@ describe('figures, export and the review set', () => {
     expect(figures[0]).toMatchObject({ label: 'Revenue', value: '$105,000', detail: 'March 2026', tool: 'compare' });
     expect(figures[1]).toMatchObject({ label: 'Change', value: '−$15,000 (−12.5%)', detail: 'since February', direction: 'down' });
     expect(figures[2]).toMatchObject({ label: 'Largest fall', value: 'West', detail: '−$20,000', tool: 'contribution' });
-    expect(figures[3]).toMatchObject({ label: 'Highest', value: 'East', detail: '$55,000 \u00b7 March 2026', tool: 'rank' });
+    expect(figures[3]).toMatchObject({ label: 'Highest', value: 'East', detail: '$55,000, March 2026', tool: 'rank' });
     session.runFigure('driver');
     expect(session.getState().answer?.tool).toBe('contribution');
     expect(session.getState().answer?.headline).toContain('West fell $20,000');

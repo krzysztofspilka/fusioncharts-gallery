@@ -375,7 +375,7 @@ describe('a composed view: the sentence, the figure, the checks and the brief', 
   it('leads with what is being looked at, the population, and the verified sentence', () => {
     const { root } = compose();
     expect(root.querySelector('.fl-view-title')?.textContent).toBe('Revenue by month');
-    expect(root.querySelector('.fl-view-scope')?.textContent).toBe('Visible series · 2 complete months');
+    expect(root.querySelector('.fl-view-scope')?.textContent).toBe('Visible series, 2 complete months');
     expect(root.querySelector('.fl-answer-main .fl-question')?.textContent).toBe('How much did revenue change?');
     expect(root.querySelector('.fl-headline')?.textContent).toBe('Revenue fell by $15,000 (12.5%) from February to March.');
     // Nothing is announced for an answer that was there when the view was drawn.

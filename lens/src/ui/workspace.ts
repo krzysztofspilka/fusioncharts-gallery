@@ -216,7 +216,7 @@ function buildWorkspace(doc: Document, controller: WorkspaceController, scratch:
     setAttr(item, 'data-active', source.id === state.activeId ? 'true' : null);
     setAttr(item, 'data-included', source.included ? 'true' : null);
     setText(card.title, source.title);
-    setText(card.meta, [KIND_LABELS[source.kind], source.scopeLabel, STATUS_NOTES[source.status]].filter((part) => part !== '').join(' · '));
+    setText(card.meta, [KIND_LABELS[source.kind], source.scopeLabel, STATUS_NOTES[source.status]].filter((part) => part !== '').join(', '));
     // The finding is the source's own sentence; when there is none, the reason takes its place.
     setText(card.finding, source.finding ? source.finding.headline : (source.note ?? ''));
     setAttr(card.finding, 'data-kind', source.finding ? 'finding' : 'note');

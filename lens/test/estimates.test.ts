@@ -324,7 +324,7 @@ describe('the chat and the number guard', () => {
     const turn = conversation.getState().turns[0];
     expect(turn).toMatchObject({ state: 'answered', kinds: ['statistic'], results: [{ tool: 'statistics', kind: 'statistic', label: 'Average and median' }] });
     expect(turn?.copyText).toMatch(/\nStatistic: Over the 12 complete months/);
-    expect(turn?.provenance).toMatch(/^Rests on 12 source values · revision 1/);
+    expect(turn?.provenance).toMatch(/^Rests on 12 source values, revision 1/);
   });
 
   it('lets an estimate figure stand only in a sentence that says it is one', () => {

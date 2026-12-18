@@ -66,11 +66,11 @@ describe('summary: counts, minimum and maximum', () => {
   it('names the first source row for a tied extreme and says how many tie', () => {
     const result = ok(runOperation(buildModel({ rows: REVENUE_ROWS, dataset: REVENUE_DATASET }), { tool: 'summary', measure: 'revenue' }));
     expect(result.min).toEqual({
-      key: '2026-02 · East', value: '50000', sources: [row(1)], aggregated: false,
+      key: '2026-02, East', value: '50000', sources: [row(1)], aggregated: false,
       identity: [{ field: 'month', value: '2026-02' }, { field: 'region', value: 'East' }],
     });
     expect(result.max).toEqual({
-      key: '2026-02 · West', value: '70000', sources: [row(0)], aggregated: false,
+      key: '2026-02, West', value: '70000', sources: [row(0)], aggregated: false,
       identity: [{ field: 'month', value: '2026-02' }, { field: 'region', value: 'West' }],
     });
     expect(result.fields).toEqual({
@@ -303,7 +303,7 @@ describe('summary: a declared period as the slice', () => {
     expect(result.count).toEqual({ valid: 3, missing: 0 });
     expect(result.total?.value).toBe('490');
     expect(result.min).toMatchObject({
-      key: '2026-02-01 · West', value: '140',
+      key: '2026-02-01, West', value: '140',
       identity: [{ field: 'date', value: '2026-02-01' }, { field: 'region', value: 'West' }],
     });
     expect(result.filters).toEqual({ date: '2026-02' });

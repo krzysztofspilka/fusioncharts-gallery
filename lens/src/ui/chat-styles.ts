@@ -42,6 +42,10 @@ export const CHAT_CSS = `
   position: relative !important;
   height: 100%;
 }
+/* The chat's 100% height resolves against the root, so the root fills the host too; then the log scrolls. */
+:host([data-presentation="target"]) .fl-root {
+  height: 100%;
+}
 
 .fl-chat {
   display: flex;

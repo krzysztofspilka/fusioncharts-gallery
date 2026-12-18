@@ -9,6 +9,7 @@ import { DATASET, ROWS, makeHost, scripted } from '../ai/__fixtures__/chat';
 import { createChatDock } from '../ai/dock';
 import type { AiConfig } from '../types';
 import { createChatPanel } from './chat';
+import { CHAT_CSS } from './chat-styles';
 import { SHEET_QUERY } from './panel';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -45,7 +46,7 @@ describe('the chat panel', () => {
     panel.show(true);
     expect(shadow.activeElement?.id).toBe('fl-chat-input');
     expect($('.fl-chat-intro').hidden).toBe(false);
-    expect($('.fl-chat-status').textContent).toBe('Local answers · computed in this browser');
+    expect($('.fl-chat-status').textContent).toBe('Local answers, computed in this browser');
     expect($$('.fl-chat-suggest .fl-btn').length).toBeGreaterThan(0);
     expect($('.fl-chat').getAttribute('aria-labelledby')).toBe('fl-chat-name fl-chat-subject');
     expect($('.fl-chat-subject').textContent).toBe('Revenue by month');
@@ -59,7 +60,7 @@ describe('the chat panel', () => {
     expect(card.querySelector('.fl-chat-q')?.textContent).toBe('How did revenue change from February to March?');
     expect(card.querySelector('.fl-chat-by')?.textContent).toBe('Lens');
     expect(card.querySelector('.fl-chat-headline')?.textContent).toContain('$15,000');
-    expect(card.querySelector('.fl-chat-prov')?.textContent).toMatch(/Rests on \d+ source values · revision 1 · computed in this browser/);
+    expect(card.querySelector('.fl-chat-prov')?.textContent).toMatch(/Rests on \d+ source values, revision 1, computed in this browser/);
     const buttons = Array.from(card.querySelectorAll('button')).map((button) => button.textContent);
     expect(buttons).toEqual(['Show work', 'Copy']);
     const show = Array.from(card.querySelectorAll('button')).find((button) => button.textContent === 'Show work') as HTMLButtonElement;
@@ -80,8 +81,8 @@ describe('the chat panel', () => {
     await ask('How are we doing?');
     await settle();
     expect(live.textContent).toBe('Answer, AI wording with Lens figures: Revenue fell by $15,000 from February to March.');
-    expect($('.fl-chat-by').textContent).toBe('AI wording · Lens figures');
-    expect($('.fl-chat-status').textContent).toBe('AI wording · every figure computed by Lens');
+    expect($('.fl-chat-by').textContent).toBe('AI wording, Lens figures');
+    expect($('.fl-chat-status').textContent).toBe('AI wording, every figure computed by Lens');
   });
 
   it('marks a corrected reply and Lens’s replacement sentence by more than colour', async () => {
@@ -304,5 +305,12 @@ describe('docking beside the chart', () => {
     expect(chart.resizeTo).not.toHaveBeenCalled();
     dock.close();
     expect(target.childElementCount).toBe(0);
+  });
+});
+
+describe('a chat in a host element (ui.chat.target)', () => {
+  it('fills the element, so the conversation scrolls instead of growing the page', () => {
+    // The chat's height: 100% resolves against .fl-root, which the shared sheet resets to auto.
+    expect(CHAT_CSS).toMatch(/:host\(\[data-presentation="target"\]\) \.fl-root \{\s*height: 100%;/);
   });
 });

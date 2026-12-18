@@ -24,8 +24,10 @@ export const CONTRIBUTION_REASON = 'Add a complete partition of an additive meas
 export const DUPLICATE_KEY_REASON =
   'Some rows repeat the declared row key, so values cannot be matched or added without counting one twice.';
 
-/** Joins several field values into one key or label: "2026-03 · West". */
-export const KEY_SEPARATOR = ' · ';
+/** Joins several field values into one label: "2026-03, West". */
+export const KEY_SEPARATOR = ', ';
+/** Joins field values into a key for matching rows. No data value holds it, so two different rows never share a key. */
+const MATCH_SEPARATOR = '\u001f';
 /** Longest list of missing values carried by one issue; `missingCount` says how many there were. */
 export const MAX_LISTED = 50;
 /** Most addends listed on an aggregated operand; `sources` always lists every source. */
@@ -1162,8 +1164,13 @@ export function identityFields(
   });
 }
 
+/** A row's identity as a label, for messages: "2026-03, West". Never match rows by it: use identityKey. */
 export const identityOf = (fields: readonly FieldInfo[], row: number): string =>
   fields.map((field) => field.keys[row] ?? '').join(KEY_SEPARATOR);
+
+/** A row's identity for matching rows across groups or sides. Never shown: use identityOf for the label. */
+export const identityKey = (fields: readonly FieldInfo[], row: number): string =>
+  fields.map((field) => field.keys[row] ?? '').join(MATCH_SEPARATOR);
 
 /**
  * Entities present on one side and absent on the other. Each is reported against the
@@ -1175,11 +1182,20 @@ export function unmatched(
   b: { key: string; rows: readonly number[] },
 ): Missing[] {
   if (identity.length === 0) return [];
-  const inA = new Set(a.rows.map((row) => identityOf(identity, row)));
-  const inB = new Set(b.rows.map((row) => identityOf(identity, row)));
+  const labels = new Map<string, string>();
+  const keysOf = (rows: readonly number[]): Set<string> =>
+    new Set(
+      rows.map((row) => {
+        const key = identityKey(identity, row);
+        if (!labels.has(key)) labels.set(key, identityOf(identity, row));
+        return key;
+      }),
+    );
+  const inA = keysOf(a.rows);
+  const inB = keysOf(b.rows);
   const missing: Missing[] = [];
-  for (const group of inA) if (!inB.has(group)) missing.push({ group, period: b.key });
-  for (const group of inB) if (!inA.has(group)) missing.push({ group, period: a.key });
+  for (const key of inA) if (!inB.has(key)) missing.push({ group: labels.get(key) as string, period: b.key });
+  for (const key of inB) if (!inA.has(key)) missing.push({ group: labels.get(key) as string, period: a.key });
   return missing;
 }
 

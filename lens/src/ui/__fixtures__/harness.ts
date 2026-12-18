@@ -133,7 +133,7 @@ export function makeState(overrides: Partial<PanelState> = {}): PanelState {
     revision: 1,
     phase: 'ready',
     title: 'Revenue by month',
-    scopeLabel: 'Visible series · 2 complete months',
+    scopeLabel: 'Visible series, 2 complete months',
     suggestions: [
       { id: 's1', text: 'How much did revenue change?' },
       { id: 's2', text: 'What is the total revenue?' },
@@ -143,7 +143,7 @@ export function makeState(overrides: Partial<PanelState> = {}): PanelState {
     notice: null,
     answer: null,
     evidence: makeEvidence(4),
-    evidenceSummary: '4 values · 0 missing',
+    evidenceSummary: '4 values, 0 missing',
     developer: makeDeveloper(),
     ...overrides,
   };

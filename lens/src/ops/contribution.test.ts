@@ -399,7 +399,7 @@ describe('contribution: rows finer than the partition', () => {
     const result = failed(runOperation(buildModel({ rows, dataset }), FEB_MAR));
     expect(result.status).toBe('needs-input');
     expect(result.code).toBe('missing-value');
-    expect(result.missing).toEqual([{ group: 'West · SMB', period: '2026-03' }, { group: 'East · Mid', period: '2026-02' }]);
+    expect(result.missing).toEqual([{ group: 'West, SMB', period: '2026-03' }, { group: 'East, Mid', period: '2026-02' }]);
     expect(result.claims).toEqual([]);
     // The comparison of the same two months refuses for the same reason.
     const compared = failed(runOperation(buildModel({ rows, dataset }), { tool: 'compare', measure: 'revenue', axis: 'month', prior: '2026-02', current: '2026-03' }));
@@ -410,7 +410,7 @@ describe('contribution: rows finer than the partition', () => {
   it('refuses in the same way without a declared row key', () => {
     const { rowKey: _rowKey, ...undeclared } = dataset;
     const result = failed(runOperation(buildModel({ rows, dataset: undeclared }), FEB_MAR));
-    expect(result.missing).toEqual([{ group: 'West · SMB', period: '2026-03' }, { group: 'East · Mid', period: '2026-02' }]);
+    expect(result.missing).toEqual([{ group: 'West, SMB', period: '2026-03' }, { group: 'East, Mid', period: '2026-02' }]);
   });
 
   it('adds the finer rows when every combination is present in both periods', () => {

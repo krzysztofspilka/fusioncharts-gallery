@@ -93,7 +93,7 @@ describe('PHRASES.md', () => {
     for (const item of examples) expect(Object.keys(PHRASE_VIEWS), item.example).toContain(item.view);
   });
 
-  it.each(examples)('$section · $example', ({ example, view, reading }) => {
+  it.each(examples)('$section, $example', ({ example, view, reading }) => {
     const lexicon = PHRASE_VIEWS[view]?.lexicon;
     expect(lexicon, view).toBeDefined();
     if (!lexicon) return;

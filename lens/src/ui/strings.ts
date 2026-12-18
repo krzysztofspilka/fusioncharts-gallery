@@ -22,7 +22,7 @@ export const DEFAULT_STRINGS = {
   // Check
   check: 'Check',
   checkMenu: 'What Lens can check here',
-  checkUnavailable: '{name} · not available here',
+  checkUnavailable: '{name}, not available here',
   checkNone: 'Nothing can be checked for this view yet.',
   checkBoundary: BOUNDARY_TEXT,
   checkBoundaryEstimates: BOUNDARY_WITH_ESTIMATES,
@@ -30,7 +30,7 @@ export const DEFAULT_STRINGS = {
   // Estimate
   estimate: 'Estimate',
   estimateMenu: 'What Lens can estimate here',
-  estimateUnavailable: '{name} · not available here',
+  estimateUnavailable: '{name}, not available here',
   estimateNote: 'Estimates are not checked figures. Each is labelled as an estimate, with how it was made.',
   // What an answer is
   kindChecked: 'Checked',

@@ -310,7 +310,7 @@ function buildFormatter(locale: string): LensFormatter {
       : ref.seriesIndex > 0
         ? `Series ${ref.seriesIndex + 1}`
         : null;
-    return series ? `${series} · ${category}` : category;
+    return series ? `${series}, ${category}` : category;
   };
 
   const count: LensFormatter['count'] = (value) =>
