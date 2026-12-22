@@ -160,13 +160,6 @@ function Tile({ item, thumb }: { item: ChartMeta; thumb: string }) {
       <div className="px-4 py-3">
         <h3 className="truncate text-sm font-semibold text-ink">{item.title}</h3>
         <p className="mt-0.5 line-clamp-2 min-h-9 text-xs leading-[1.125rem] text-muted">{item.blurb}</p>
-        <div className="mt-2.5 flex flex-wrap gap-1">
-          {item.tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="rounded-md bg-surface2 px-1.5 py-0.5 text-[11px] font-medium text-muted">
-              {tag}
-            </span>
-          ))}
-        </div>
       </div>
     </Link>
   );
