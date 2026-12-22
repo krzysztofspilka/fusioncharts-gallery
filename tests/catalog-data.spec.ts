@@ -4,7 +4,15 @@ import { expect, test } from "@playwright/test";
 import { CHARTS, GROUPS } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
 import { buildDemo } from "@/lib/builders";
-import { codeFiles, installSteps, type Framework } from "@/lib/chart-export";
+import { codeFiles, installSteps, snippetFiles, type Framework, type SnippetSource } from "@/lib/chart-export";
+
+const mapSource = (map: string, title: string): SnippetSource => ({
+  title,
+  type: `maps/${map}`,
+  packs: ["maps"],
+  map,
+  config: { type: `maps/${map}`, dataSource: { chart: { caption: title }, data: [] } },
+});
 
 const FRAMEWORKS: Framework[] = ["react", "typescript", "angular", "javascript", "html"];
 
@@ -100,10 +108,13 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("maps outside the core package install fusionmaps", () => {
-    const steps = installSteps("france-map", "npm");
-    expect(steps[0].code).toContain("fusionmaps");
-    expect(codeFiles("france-map", "light", "react")[0].code).toContain('from "fusionmaps/maps/es/fusioncharts.france"');
-    expect(installSteps("world-choropleth", "npm")[0].code).not.toContain("fusionmaps");
+  test("the Charts page holds no map demos: maps have their own page", () => {
+    expect(CHARTS.filter((c) => c.type.startsWith("maps/"))).toEqual([]);
+    expect(GROUPS.map((g) => g.id)).not.toContain("maps");
+  });
+
+  test("map snippets import maps outside the core package from fusionmaps", () => {
+    expect(snippetFiles(mapSource("france", "France"), "react")[0].code).toContain('from "fusionmaps/maps/es/fusioncharts.france"');
+    expect(snippetFiles(mapSource("world", "World"), "react")[0].code).not.toContain("fusionmaps");
   });
 });

@@ -3,7 +3,6 @@ import { combinationContent } from "@/lib/catalog/content/combination";
 import { gaugesContent } from "@/lib/catalog/content/gauges";
 import { interactiveContent } from "@/lib/catalog/content/interactive";
 import { lineAreaContent } from "@/lib/catalog/content/line-area";
-import { mapsContent } from "@/lib/catalog/content/maps";
 import { pieDonutContent } from "@/lib/catalog/content/pie-donut";
 import { projectContent } from "@/lib/catalog/content/project";
 import { realtimeContent } from "@/lib/catalog/content/realtime";
@@ -19,7 +18,6 @@ const CONTENT: Record<string, ChartContent> = {
   ...gaugesContent,
   ...interactiveContent,
   ...lineAreaContent,
-  ...mapsContent,
   ...pieDonutContent,
   ...projectContent,
   ...realtimeContent,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import catalog from "@/lib/map-catalog.json";
 import { rng } from "@/lib/data";
 import { snippetFiles, type Framework } from "@/lib/chart-export";
@@ -98,6 +98,10 @@ const FRAMEWORKS: { id: Framework; label: string }[] = [
   { id: "html", label: "HTML" },
 ];
 
+const noSubscription = () => () => {};
+/** The map named in the address, as in /maps?map=asia. */
+const linkedMap = () => new URLSearchParams(window.location.search).get("map");
+
 export function MapExplorer() {
   const { mode } = useTheme();
   const [query, setQuery] = useState("");
@@ -112,7 +116,8 @@ export function MapExplorer() {
   const selected = BY_ALIAS.get(alias) ?? MAPS[0];
   const path = pathOf(selected);
 
-  function setAlias(next: string) {
+  /** Shows a map and opens its place in the list. */
+  function select(next: string) {
     const row = BY_ALIAS.get(next);
     if (!row) return;
     const p = pathOf(row);
@@ -124,6 +129,24 @@ export function MapExplorer() {
       if (row[2] === "country" && ((VERSIONS.get(row[0])?.length ?? 0) > 0 || (REGIONS.get(row[0])?.length ?? 0) > 0)) out.add(row[0]);
       return out;
     });
+  }
+
+  /** A reader's pick: shows the map and puts it in the address, so the view can be shared. */
+  function setAlias(next: string) {
+    if (!BY_ALIAS.has(next)) return;
+    select(next);
+    const url = new URL(window.location.href);
+    if (next === "world") url.searchParams.delete("map");
+    else url.searchParams.set("map", next);
+    window.history.replaceState(window.history.state, "", url);
+  }
+
+  // A link such as /maps?map=asia opens that map. The address is read once it is known on the client.
+  const linked = useSyncExternalStore(noSubscription, linkedMap, () => null);
+  const [arrivedAt, setArrivedAt] = useState<string | null>(null);
+  if (linked && linked !== arrivedAt && BY_ALIAS.has(linked)) {
+    setArrivedAt(linked);
+    select(linked);
   }
 
   function pickFromList(next: string) {

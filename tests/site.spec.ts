@@ -34,9 +34,10 @@ test("category chips filter the gallery without jumping the page", async ({ page
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, 400));
   const before = await page.evaluate(() => window.scrollY);
-  await page.getByRole("button", { name: "Maps", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Maps", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Gauges & KPI", exact: true }).click();
   await expect(page.locator("section[aria-labelledby^='gh-']")).toHaveCount(1);
-  await expect(page.locator('section[aria-labelledby="gh-maps"]')).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="gh-kpi"]')).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(before);
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page.locator("section[aria-labelledby^='gh-']").first()).toBeVisible();

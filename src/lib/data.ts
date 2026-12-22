@@ -49,15 +49,6 @@ const KAGI_CLOSES = (() => {
   });
 })();
 
-function entityBase(id: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i += 1) {
-    h ^= id.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return 120 + ((h >>> 0) % 880);
-}
-
 const DAY_MS = 86_400_000;
 const GANTT_ORIGIN = Date.UTC(2026, 0, 1);
 
@@ -334,8 +325,6 @@ function build(seed: number) {
       errors: [12, 9, 14, 11, 8, 13, 10, 7, 9, 12, 8, 6].map(j.int),
       latency: [182, 176, 190, 171, 168, 175, 162, 158, 166, 154, 160, 149].map(j.int),
     },
-
-    mapValue: (id: string) => j.int(entityBase(id)),
   };
 }
 

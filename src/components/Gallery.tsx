@@ -6,8 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { GROUPS, mapAlias, matchesQuery, type ChartMeta } from "@/lib/catalog";
 import { loadFusion } from "@/lib/fusion";
 import { cn } from "@/lib/cn";
-import { MiniGlyph } from "@/components/MiniGlyph";
-import { GlobeIcon, SearchIcon } from "@/components/Icon";
+import { SearchIcon } from "@/components/Icon";
 
 const ALL = "all";
 
@@ -27,16 +26,12 @@ const TINT: Record<string, string> = {
   project: "#818cf8",
 };
 
-const tintStyle = (group: string) => {
-  const c = TINT[group] ?? "#6d4bff";
-  return { backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${c} 28%, var(--surface-2)) 0%, color-mix(in srgb, ${c} 9%, var(--bg)) 100%)` };
-};
-
 function warmChart(item: ChartMeta) {
   void loadFusion(item.packs, mapAlias(item)).catch(() => undefined);
 }
 
-export function Gallery() {
+/** Thumbnail markup per slug, drawn on the server from each demo's data (see `lib/thumbs`). */
+export function Gallery({ thumbs }: { thumbs: Record<string, string> }) {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState(ALL);
 
@@ -107,9 +102,8 @@ export function Gallery() {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {g.items.map((item) => (
-                  <Tile key={item.slug} item={item} group={g.id} />
+                  <Tile key={item.slug} item={item} thumb={thumbs[item.slug] ?? ""} />
                 ))}
-                {g.id === "maps" && !query.trim() && <ExplorerTile />}
               </div>
             </section>
           ))}
@@ -145,14 +139,23 @@ function FilterChip({ active, onClick, tint, children }: { active: boolean; onCl
 const tileClass =
   "group block overflow-hidden rounded-xl border border-line bg-surface transition duration-200 ease-out hover:-translate-y-1 hover:border-brand/50 hover:shadow-[0_24px_48px_-24px_rgba(109,75,255,0.5)]";
 
-function Tile({ item, group }: { item: ChartMeta; group: string }) {
+const thumbClass = "aspect-[16/9] overflow-hidden border-b border-line bg-surface";
+
+/** Text in the markup is tiny on purpose: about 7 px at a typical tile width. */
+const thumbStyle = { fill: "var(--text-dim)", fontSize: 4 };
+
+function Tile({ item, thumb }: { item: ChartMeta; thumb: string }) {
   return (
     <Link href={`/c/${item.slug}`} className={tileClass} onPointerEnter={() => warmChart(item)} onFocus={() => warmChart(item)} onTouchStart={() => warmChart(item)}>
-      <div className="relative grid aspect-[16/9] place-items-center overflow-hidden border-b border-line" style={tintStyle(group)}>
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_120%_at_50%_0%,rgba(109,75,255,0.18),transparent_60%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        <div className="relative transition-transform duration-300 ease-out group-hover:scale-110">
-          <MiniGlyph type={item.type} className="h-20 w-36" />
-        </div>
+      <div className={thumbClass}>
+        <svg
+          viewBox="0 0 160 90"
+          aria-hidden="true"
+          focusable="false"
+          className="block h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          style={thumbStyle}
+          dangerouslySetInnerHTML={{ __html: thumb }}
+        />
       </div>
       <div className="px-4 py-3">
         <h3 className="truncate text-sm font-semibold text-ink">{item.title}</h3>
@@ -163,23 +166,6 @@ function Tile({ item, group }: { item: ChartMeta; group: string }) {
               {tag}
             </span>
           ))}
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function ExplorerTile() {
-  return (
-    <Link href="/maps" className={cn(tileClass, "border-dashed")}>
-      <div className="grid aspect-[16/9] place-items-center border-b border-line text-brand" style={tintStyle("maps")}>
-        <GlobeIcon size={44} />
-      </div>
-      <div className="px-4 py-3">
-        <h3 className="text-sm font-semibold text-ink">Maps</h3>
-        <p className="mt-0.5 line-clamp-2 min-h-9 text-xs leading-[1.125rem] text-muted">Browse and render any of the 2,000+ FusionCharts maps.</p>
-        <div className="mt-2.5 flex flex-wrap gap-1">
-          <span className="rounded-md bg-surface2 px-1.5 py-0.5 text-[11px] font-medium text-muted">all maps</span>
         </div>
       </div>
     </Link>

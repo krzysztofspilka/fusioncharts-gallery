@@ -4,10 +4,18 @@ import ts from "typescript";
 import { expect, test } from "@playwright/test";
 import { CHARTS } from "@/lib/catalog";
 import { buildChart } from "@/lib/builders";
-import { codeFiles, installSteps, type CodeFile } from "@/lib/chart-export";
+import { codeFiles, installSteps, snippetFiles, type CodeFile, type SnippetSource } from "@/lib/chart-export";
 import { CHART_TYPES, SAMPLE_DATA, exportFiles } from "@/lib/builder/theme";
 import { DEFAULT_PRESET } from "@/lib/builder/presets";
 import { REACT_FC_GUARD } from "@/lib/react-snippet";
+
+const mapSource = (map: string, title: string): SnippetSource => ({
+  title,
+  type: `maps/${map}`,
+  packs: ["maps"],
+  map,
+  config: { type: `maps/${map}`, dataSource: { chart: { caption: title }, data: [] } },
+});
 
 type ReactFramework = "react" | "typescript";
 
@@ -70,17 +78,23 @@ test.describe("React snippets", () => {
   });
 
   test("only import fusioncharts paths that exist in the installed package", () => {
-    const paths = new Set(ALL.flatMap(({ files }) => specifiers(chartCode(files))).filter((s) => s.startsWith("fusioncharts/")));
-    expect(paths.size).toBeGreaterThan(15);
+    // The Maps explorer's snippets for the two bundled maps import from fusioncharts too.
+    const mapFiles = [mapSource("world", "World"), mapSource("usa", "USA")].map((src) => snippetFiles(src, "react"));
+    const paths = new Set(
+      [...ALL.map(({ files }) => files), ...mapFiles].flatMap((files) => specifiers(chartCode(files))).filter((s) => s.startsWith("fusioncharts/")),
+    );
+    expect(paths.size).toBeGreaterThanOrEqual(15);
     expect([...paths].filter((p) => !resolvesInPackage(p))).toEqual([]);
   });
 
   test("import maps outside the core package from the fusionmaps ES folder", () => {
-    const maps = ALL.flatMap(({ files }) => specifiers(chartCode(files))).filter((s) => s.startsWith("fusionmaps/"));
-    expect(maps.length).toBeGreaterThan(0);
-    for (const spec of maps) expect(spec).toMatch(/^fusionmaps\/maps\/es\/fusioncharts\.[a-z0-9]+$/);
-    expect(chartCode(codeFiles("france-map", "light", "react"))).toContain('import France from "fusionmaps/maps/es/fusioncharts.france";');
-    expect(chartCode(codeFiles("world-choropleth", "light", "react"))).toContain('from "fusioncharts/maps/es/fusioncharts.world";');
+    // Map snippets come from the Maps explorer, which builds them from a source like this one.
+    const france = snippetFiles(mapSource("france", "France"), "react");
+    for (const spec of specifiers(chartCode(france)).filter((s) => s.startsWith("fusionmaps/"))) {
+      expect(spec).toMatch(/^fusionmaps\/maps\/es\/fusioncharts\.[a-z0-9]+$/);
+    }
+    expect(chartCode(france)).toContain('import France from "fusionmaps/maps/es/fusioncharts.france";');
+    expect(chartCode(snippetFiles(mapSource("world", "World"), "react"))).toContain('from "fusioncharts/maps/es/fusioncharts.world";');
   });
 
   test("carry every top-level dataSource key of the demo", () => {
@@ -136,7 +150,8 @@ test.describe("TypeScript snippets", () => {
       const where = d.file ? `${d.file.fileName.slice(root.length + 1)}:${d.file.getLineAndCharacterOfPosition(d.start ?? 0).line + 1}` : "";
       return `${where} ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`;
     });
-    expect(roots.length).toBeGreaterThan(300);
+    // Two files for each of the 120 chart demos, and more for the ones with helpers.
+    expect(roots.length).toBeGreaterThan(250);
     expect(errors).toEqual([]);
   });
 });

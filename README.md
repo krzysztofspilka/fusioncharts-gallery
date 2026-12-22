@@ -11,10 +11,10 @@ A live, interactive catalog of FusionCharts, built with Next.js.
 
 | Area | Route | What it is |
 | --- | --- | --- |
-| Charts | `/` and `/c/<slug>` | 142 chart and map demos covering every chart type in the `fusioncharts` package |
+| Charts | `/` and `/c/<slug>` | 120 chart demos covering every chart type in the `fusioncharts` package. Maps have their own page |
 | Dashboards | `/dashboards` and `/dashboards/<slug>` | Thirty complete screens that combine charts, live simulated data and interaction, filtered by category |
 | Lens | `/lens` | FusionLens, the FusionCharts add-on for analysis and chat, running live on example decisions from `lens/examples` |
-| Maps | `/maps` and `/maps/examples/<slug>` | Browse all 2,154 FusionCharts maps by continent, with a short wiki per map, plus twelve live map examples linked from the bottom of the sidebar |
+| Maps | `/maps` and `/maps/examples/<slug>` | Browse all 2,154 FusionCharts maps by continent, with a short wiki per map, plus twelve live map examples linked from the bottom of the sidebar. `/maps?map=<alias>` opens one map, and the address follows the map you pick |
 | Theme Editor | `/theme-editor` | Theme editor with styles, accessible palettes, data editing and theme export |
 | Solutions | `/solutions` | Twelve industries and how they use charts, as browse tiles with links to fitting dashboards |
 
@@ -83,6 +83,7 @@ src/
   lib/
     catalog/                demo metadata (groups/) and page copy (content/), split so the gallery bundle stays small
     builders/               turns a demo into a FusionCharts config and a data table
+    thumbs/                 gallery thumbnails: each demo's builder data drawn as SVG markup on the server
     data.ts                 seeded sample datasets
     chart-export.ts         code snippets and install steps for every framework
     react-snippet.ts        shared React snippet parts: default-import guard, type declarations, Next.js loader
@@ -91,7 +92,7 @@ src/
     dashboards.ts           dashboard catalog: category, audience, page copy and packs
     map-demos.ts            map example catalog: page copy and packs
     solutions.ts            the twelve industries and the dashboards each links to
-    map-entities.ts         region ids for the featured maps (generated snapshot)
+    map-entities.ts         state ids of the bundled usa map, used by Election Night
     map-catalog.json        names and parents of all 2,154 FusionMaps (generated snapshot)
     map-wiki/               one short description and fact per map, sharded by first letter and loaded on demand
 lens/                       the FusionLens SDK project, self-contained (own package.json, TypeScript and Vitest)
@@ -178,7 +179,7 @@ Map examples follow the dashboard pattern and use the same kit. Each opens with 
 - **Map markers.** `updateMarker` moves shape markers but not image markers or marker labels. Image markers are drawn at raw map units until their image loads, and are scaled with the map. Connectors are straight lines in a flat `markers.connectors` list.
 - **Annotations.** Use `showBelow: "0"` to draw above the map. A group keeps its first translation. Path annotations stroke with `fillColor` and ignore `borderColor`, and a path must write `Z M`, never `ZM`.
 - **Colour ranges.** A value above the last colour range draws white, so ranges are clamped.
-- **Old links.** `next.config.ts` redirects the former `/off-the-charts`, `/advanced` and `/chart-builder` URLs, and the two renamed dashboards.
+- **Old links.** `next.config.ts` redirects the former `/off-the-charts`, `/advanced` and `/chart-builder` URLs, the two renamed dashboards, and the former map demos (`/c/asia-map` and the like) to their map on `/maps`.
 
 ## Theme Editor accessibility
 

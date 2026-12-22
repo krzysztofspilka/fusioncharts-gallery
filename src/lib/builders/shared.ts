@@ -72,7 +72,6 @@ export const multiTable = (
 
 export const surface = (mode: ChartMode) => (mode === "dark" ? "#14161d" : "#ffffff");
 
-export const quiet = (mode: ChartMode) => (mode === "dark" ? "#222634" : "#e9edf5");
 
 export const flat3d = { use3DLighting: "0", showCanvasBg: "0", canvasBgAlpha: "0", showCanvasBase: "0" };
 

@@ -11,6 +11,19 @@ async function openControls(page: Page, viewport: ViewportSize | null) {
   if (narrow(viewport)) await page.getByRole("button", { name: "Customize", exact: true }).click();
 }
 
+test("former map demo pages open their map in the explorer, and the address follows the chosen map", async ({ page, viewport }) => {
+  const errors = collectErrors(page);
+  await page.goto("/c/asia-map");
+  await expect(page).toHaveURL(/\/maps\?map=asia$/);
+  await expect(page.getByRole("heading", { name: "Asia", level: 2 }).first()).toBeVisible();
+  await openMapList(page, viewport);
+  await page.getByLabel("Search maps").fill("france");
+  await page.getByRole("navigation", { name: "Maps" }).getByRole("button", { name: "France", exact: true }).click();
+  await expect(page).toHaveURL(/\/maps\?map=france$/);
+  await expect(page.getByRole("heading", { name: "France", level: 2 }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("map explorer searches and renders a map from the CDN", async ({ page, viewport }) => {
   const errors = collectErrors(page);
   await page.goto("/maps");

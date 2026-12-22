@@ -5,7 +5,6 @@ import { cartesianBuilders } from "@/lib/builders/cartesian";
 import { combinationBuilders } from "@/lib/builders/combination";
 import { distributionBuilders } from "@/lib/builders/distribution";
 import { gaugeBuilders, realtimeVariant } from "@/lib/builders/gauges";
-import { mapBuilder } from "@/lib/builders/maps";
 import { relationshipBuilders } from "@/lib/builders/relationship";
 import { timeBuilders } from "@/lib/builders/time";
 import { variantBuilders } from "@/lib/builders/variants";
@@ -23,7 +22,6 @@ const BY_TYPE: Record<string, Builder> = {
 };
 
 function builderFor(meta: ChartMeta): Builder | undefined {
-  if (meta.type.startsWith("maps/")) return mapBuilder;
   if (meta.variant === "realtime") return realtimeVariant(BY_TYPE[meta.type]);
   if (meta.variant && variantBuilders[meta.variant]) return variantBuilders[meta.variant];
   return BY_TYPE[meta.type];

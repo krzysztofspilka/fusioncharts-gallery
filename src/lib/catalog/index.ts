@@ -3,7 +3,6 @@ import { combination } from "@/lib/catalog/groups/combination";
 import { gauges } from "@/lib/catalog/groups/gauges";
 import { interactive } from "@/lib/catalog/groups/interactive";
 import { lineArea } from "@/lib/catalog/groups/line-area";
-import { maps } from "@/lib/catalog/groups/maps";
 import { pieDonut } from "@/lib/catalog/groups/pie-donut";
 import { project } from "@/lib/catalog/groups/project";
 import { realtime } from "@/lib/catalog/groups/realtime";
@@ -26,7 +25,6 @@ export const GROUPS: ChartGroup[] = [
   gauges,
   realtime,
   interactive,
-  maps,
   timeFinance,
   project,
 ];
