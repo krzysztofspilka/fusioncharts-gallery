@@ -1,5 +1,5 @@
 import type { ChartMeta } from "@/lib/catalog";
-import { fmt, legend, title, TICK } from "@/lib/thumbs/frame";
+import { fmt, legend, TICK } from "@/lib/thumbs/frame";
 import { labels, list, num, paint, str, type Raw } from "@/lib/thumbs/read";
 import {
   AXIS,
@@ -76,12 +76,12 @@ export function pie(meta: ChartMeta, ds: Raw): string {
   const is3d = t.endsWith("3d");
   const styled = meta.variant === "styled";
   const cx = 80;
-  const cy = is3d ? 47 : 50;
+  const cy = is3d ? 43 : 46;
   const r = is3d ? 27 : 24;
   const ry = is3d ? 0.58 : 1;
   const inner = donut ? r * 0.55 : 0;
   const parts = slices(data, styled ? (235 / 180) * Math.PI - Math.PI : TOP);
-  let out = title(meta.title);
+  let out = "";
 
   if (is3d) {
     const depth = 5.5;
@@ -133,7 +133,7 @@ export function funnel(meta: ChartMeta, ds: Raw): string {
   const max = Math.max(...data.map((d) => d.value));
   const total = data.reduce((a, d) => a + d.value, 0);
   const cx = 62;
-  const top = 15;
+  const top = 8;
   const bottom = 82;
   const wide = 74;
   let shapes = "";
@@ -165,7 +165,7 @@ export function funnel(meta: ChartMeta, ds: Raw): string {
       texts += text(cx + wide / 2 + 7.5, ly + 1.2, `${d.label} ${fmt(d.value, { pre: "$" })}`);
     });
   }
-  return title(meta.title) + shapes + stroke(lines, AXIS, 0.4) + g({ "font-size": 3.4 }, texts);
+  return shapes + stroke(lines, AXIS, 0.4) + g({ "font-size": 3.4 }, texts);
 }
 
 interface Node {
@@ -199,12 +199,12 @@ export function rings(meta: ChartMeta, ds: Raw): string {
   const root = hierarchy(meta, ds);
   const sun = meta.type === "sunburst";
   const cx = sun ? 64 : 80;
-  const cy = 50;
+  const cy = 46;
   const r0 = sun ? 9 : 11;
   const r1 = sun ? 21 : 22;
   const r2 = sun ? 33 : 32;
   const start = sun ? TOP : 0;
-  let out = title(meta.title);
+  let out = "";
   out += sun ? "" : fill(sector(cx, cy, 0, r0, 0, TAU), AXIS);
   const branches = slices(root.children.map((b) => ({ label: b.label, value: b.value, color: b.color })), start);
   const border = { stroke: SURFACE, "stroke-width": 0.7 };
@@ -237,13 +237,13 @@ export function radar(meta: ChartMeta, ds: Raw): string {
   const sets = list(ds.dataset).map((s, i) => ({ name: str(s.seriesname), values: list(s.data).map((d) => num(d.value)), color: SERIES[i] }));
   const max = Math.max(...sets.flatMap((s) => s.values));
   const cx = 80;
-  const cy = 47;
+  const cy = 43;
   const R = 26;
   const angle = (i: number) => TOP + (TAU * i) / cats.length;
   let web = "";
   for (const k of [0.25, 0.5, 0.75, 1]) web += poly(cats.map((_, i) => polar(cx, cy, R * k, angle(i))), true);
   const spokes = cats.map((_, i) => poly([[cx, cy], polar(cx, cy, R, angle(i))])).join("");
-  let out = title(meta.title) + stroke(web + spokes, GRID, 0.4);
+  let out = stroke(web + spokes, GRID, 0.4);
   for (const s of sets) {
     const pts = s.values.map((v, i) => polar(cx, cy, (R * v) / (max * 1.05), angle(i)));
     out += fill(poly(pts, true), s.color, 0.14) + stroke(poly(pts, true), s.color, 0.75, { "stroke-linejoin": "round" });
@@ -270,7 +270,7 @@ export function chord(meta: ChartMeta, ds: Raw): string {
   const total = flow.reduce((a, b) => a + b, 0);
   const pad = 0.12;
   const cx = 80;
-  const cy = 49;
+  const cy = 45;
   const R = 26;
   const span = TAU - pad * nodes.length;
   const arcs: { a0: number; a1: number; cursor: number }[] = [];
@@ -280,7 +280,7 @@ export function chord(meta: ChartMeta, ds: Raw): string {
     arcs.push({ a0: a, a1, cursor: a });
     a = a1 + pad;
   }
-  let out = title(meta.title);
+  let out = "";
   let ribbons = "";
   for (const l of links) {
     const s = arcs[index.get(l.from) ?? 0];
@@ -317,7 +317,7 @@ export function chord(meta: ChartMeta, ds: Raw): string {
 export function radialBar(meta: ChartMeta, ds: Raw): string {
   const data = list(ds.data).map((d) => ({ label: str(d.label), value: num(d.value) }));
   const cx = 92;
-  const cy = 50;
+  const cy = 46;
   const sweep = Math.PI * 1.5;
   let tracks = "";
   let bars = "";
@@ -328,5 +328,5 @@ export function radialBar(meta: ChartMeta, ds: Raw): string {
     bars += fill(sector(cx, cy, r - 4.2, r, TOP, TOP + (sweep * d.value) / 100), SERIES[i % SERIES.length]);
     texts += text(cx - 1.6, cy - r + 3.4, `${d.label} ${d.value}%`, { anchor: "end" });
   });
-  return title(meta.title) + fill(tracks, GRID) + bars + g({ "font-size": 3.3 }, texts);
+  return fill(tracks, GRID) + bars + g({ "font-size": 3.3 }, texts);
 }

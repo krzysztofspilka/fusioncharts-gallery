@@ -1,12 +1,12 @@
 import type { ChartMeta } from "@/lib/catalog";
 import type { ChartConfig } from "@/lib/builders";
-import { baseline, categoryLabelsX, fmt, labelWidth, linear, ticks, title, TICK, valueAxisY, type Box, type Unit } from "@/lib/thumbs/frame";
+import { baseline, categoryLabelsX, fmt, labelWidth, linear, ticks, TICK, valueAxisY, type Box, type Unit } from "@/lib/thumbs/frame";
 import { labels, list, num, paint, str, type Raw } from "@/lib/thumbs/read";
 import { AXIS, BRAND, CORAL, GREEN, GRID, MUTED, SERIES, fill, g, hline, n, poly, rect, stroke, text, vline, W, type Pt } from "@/lib/thumbs/svg";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const plotBox = (yUnit: Unit, t: ReturnType<typeof ticks>, y1 = 77): Box => ({ x0: 9.5 + labelWidth(t, yUnit), x1: W - 7, y0: 16, y1 });
+const plotBox = (yUnit: Unit, t: ReturnType<typeof ticks>, y1 = 77): Box => ({ x0: 9.5 + labelWidth(t, yUnit), x1: W - 7, y0: 9, y1 });
 
 export function candlestick(meta: ChartMeta, ds: Raw): string {
   const c = (ds.chart ?? {}) as Raw;
@@ -26,7 +26,6 @@ export function candlestick(meta: ChartMeta, ds: Raw): string {
     p.body += rect(x - w / 2, y(Math.max(b.o, b.c)), w, Math.max(0.6, Math.abs(y(b.o) - y(b.c))));
   });
   return (
-    title(meta.title) +
     valueAxisY(box, t, y, unit) +
     baseline(box) +
     categoryLabelsX(box, labels(ds), at) +
@@ -100,7 +99,6 @@ export function kagi(meta: ChartMeta, ds: Raw): string {
   });
   const dayLabels = segments.map((s) => s.day.replace("Day ", "D"));
   return (
-    title(meta.title) +
     valueAxisY(box, t, y, unit) +
     baseline(box) +
     categoryLabelsX(box, dayLabels, x) +
@@ -138,7 +136,7 @@ export function waterfall(meta: ChartMeta, ds: Raw): string {
     if (i < steps.length - 1) connectors += hline(at(i) + w / 2, at(i + 1) - w / 2, y(s.to));
     values += text(at(i), top - 1.4, fmt(s.sum ? s.to : s.to - s.from, unit), { anchor: "middle" });
   });
-  let out = title(meta.title) + valueAxisY(box, t, y, unit) + baseline(box) + categoryLabelsX(box, steps.map((s) => s.label), at);
+  let out = valueAxisY(box, t, y, unit) + baseline(box) + categoryLabelsX(box, steps.map((s) => s.label), at);
   for (const [color, d] of byColor) out += fill(d, color);
   return out + stroke(connectors, AXIS, 0.4, { "stroke-dasharray": "1 0.8" }) + g({ "font-size": 3 }, values);
 }
@@ -159,9 +157,9 @@ export function gantt(meta: ChartMeta, ds: Raw): string {
   const x0 = 36;
   const x1 = W - 6;
   const x = (d: number) => x0 + ((d - start) / (end - start)) * (x1 - x0);
-  const top = 26;
+  const top = 19;
   const rowH = (82 - top) / processes.length;
-  let out = title(meta.title);
+  let out = "";
   // Header rows: quarters, then months.
   out += fill(rect(6, 13, W - 12, top - 13), GRID, 0.7);
   let grid = `M6 ${top}H${W - 6}`;
@@ -204,7 +202,7 @@ export function timeseries(meta: ChartMeta, config: ChartConfig): string {
   const x = (i: number, count: number, a = box.x0, b = box.x1) => a + ((b - a) * i) / (count - 1);
   const step = Math.ceil(shown.length / 60);
   const pts: Pt[] = shown.filter((_, i) => i % step === 0).map(([, v], i, arr) => [x(i, arr.length), y(v)]);
-  let out = title(meta.title) + valueAxisY(box, t, y) + baseline(box);
+  let out = valueAxisY(box, t, y) + baseline(box);
   out += fill(`${poly(pts)}L${n(box.x1)} ${n(box.y1)}L${n(box.x0)} ${n(box.y1)}z`, BRAND, 0.12) + stroke(poly(pts), BRAND, 0.75, { "stroke-linejoin": "round" });
   // Month labels at the first sample of each month.
   let lastMonth = -1;

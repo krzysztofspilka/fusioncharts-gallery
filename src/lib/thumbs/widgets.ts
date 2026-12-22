@@ -1,5 +1,5 @@
 import type { ChartMeta } from "@/lib/catalog";
-import { fmt, live, title, TICK, type Unit } from "@/lib/thumbs/frame";
+import { fmt, live, TICK, type Unit } from "@/lib/thumbs/frame";
 import { list, num, opt, paint, str, type Raw } from "@/lib/thumbs/read";
 import {
   AMBER,
@@ -62,18 +62,18 @@ function gauge(ds: Raw, live: boolean): Gauge {
   };
 }
 
-const head = (meta: ChartMeta, gg: Gauge) => title(meta.title) + (gg.live ? live() : "");
+const head = (gg: Gauge) => (gg.live ? live() : "");
 
 const tickValues = (gg: Gauge, count: number) => Array.from({ length: count }, (_, i) => gg.lo + ((gg.hi - gg.lo) * i) / (count - 1));
 
 export function angular(meta: ChartMeta, ds: Raw, isLive: boolean): string {
   const gg = gauge(ds, isLive);
   const cx = 80;
-  const cy = 67;
+  const cy = 64;
   const R = 40;
   const r = 29;
   const angle = (v: number) => Math.PI + ((v - gg.lo) / (gg.hi - gg.lo)) * Math.PI;
-  let out = head(meta, gg);
+  let out = head(gg);
   for (const b of gg.bands) out += fill(sector(cx, cy, r, R, angle(b.min), angle(b.max)), b.color, 0.9);
   let minor = "";
   for (let v = gg.lo; v <= gg.hi; v += (gg.hi - gg.lo) / 25) {
@@ -106,10 +106,10 @@ export function linearGauge(meta: ChartMeta, ds: Raw, isLive: boolean): string {
   const gg = gauge(ds, isLive);
   const x0 = 18;
   const x1 = 142;
-  const y0 = 42;
+  const y0 = 30;
   const y1 = 50;
   const x = (v: number) => x0 + ((v - gg.lo) / (gg.hi - gg.lo)) * (x1 - x0);
-  let out = head(meta, gg);
+  let out = head(gg);
   for (const b of gg.bands) out += fill(rect(x(b.min), y0, x(b.max) - x(b.min), y1 - y0), b.color, 0.9);
   const values = tickValues(gg, 5);
   let ticksPath = "";
@@ -125,11 +125,11 @@ export function thermometer(meta: ChartMeta, ds: Raw, isLive: boolean): string {
   const gg = gauge(ds, isLive);
   const fillColor = paint(((ds.chart ?? {}) as Raw).thmFillColor, BRAND);
   const cx = 80;
-  const top = 17;
+  const top = 10;
   const bottom = 64;
   const y = (v: number) => bottom - ((v - gg.lo) / (gg.hi - gg.lo)) * (bottom - top - 3);
   const tube = `M${cx - 4} ${bottom}V${top + 4}a4 4 0 0 1 8 0V${bottom}`;
-  let out = head(meta, gg);
+  let out = head(gg);
   out += fill(`${tube}z`, GRID);
   out += fill(rect(cx - 2.6, y(gg.value), 5.2, bottom + 4 - y(gg.value)), fillColor);
   out += fill(dots([[cx, 70]], 6.4), fillColor);
@@ -147,11 +147,11 @@ export function bullet(meta: ChartMeta, ds: Raw): string {
   const values = tickValues(gg, 6);
   // Qualitative ranges in greys, darkest for the lowest range, so the measure and the target stand out.
   const shades = [0.75, 0.5, 0.28];
-  let out = title(meta.title);
+  let out = "";
   if (vertical) {
     const x0 = 74;
     const x1 = 88;
-    const y0 = 16;
+    const y0 = 9;
     const y1 = 78;
     const y = (v: number) => y1 - ((v - gg.lo) / (gg.hi - gg.lo)) * (y1 - y0);
     gg.bands.forEach((b, i) => (out += fill(rect(x0, y(b.max), x1 - x0, y(b.min) - y(b.max)), AXIS, shades[i] ?? 0.3)));
@@ -163,7 +163,7 @@ export function bullet(meta: ChartMeta, ds: Raw): string {
   }
   const x0 = 16;
   const x1 = 134;
-  const y0 = 38;
+  const y0 = 30;
   const y1 = 54;
   const x = (v: number) => x0 + ((v - gg.lo) / (gg.hi - gg.lo)) * (x1 - x0);
   gg.bands.forEach((b, i) => (out += fill(rect(x(b.min), y0, x(b.max) - x(b.min), y1 - y0), AXIS, shades[i] ?? 0.3)));
@@ -182,7 +182,7 @@ export function led(meta: ChartMeta, ds: Raw): string {
   const colorAt = (v: number) => gg.bands.find((b) => v >= b.min && v <= b.max)?.color ?? BRAND;
   const lit = new Map<string, string>();
   let off = "";
-  let out = title(meta.title);
+  let out = "";
   const [a0, a1] = vertical ? [78, 16] : [18, 132];
   const pos = (v: number) => a0 + ((v - gg.lo) / (gg.hi - gg.lo)) * (a1 - a0);
   const seg = (a1 - a0) / count;
@@ -209,7 +209,7 @@ export function bulb(meta: ChartMeta, ds: Raw, isLive: boolean): string {
   const gg = gauge(ds, isLive);
   const band = gg.bands.find((b) => gg.value >= b.min && gg.value <= b.max) ?? gg.bands[0];
   const color = band?.color ?? AMBER;
-  let out = head(meta, gg);
+  let out = head(gg);
   out += fill(dots([[80, 44]], 21), color, 0.14) + fill(dots([[80, 44]], 15.5), color);
   out += text(80, 73.5, fmt(gg.value, gg.unit), { anchor: "middle", size: 5.4, weight: 600, color: INK });
   return out + text(80, 80.5, band?.label ?? "", { anchor: "middle", size: 3.6 });
@@ -222,12 +222,12 @@ export function cylinder(meta: ChartMeta, ds: Raw, isLive: boolean): string {
   const x1 = 92;
   const rx = (x1 - x0) / 2;
   const ry = 3.4;
-  const top = 20;
+  const top = 13;
   const bottom = 70;
   const y = (v: number) => bottom - ((v - gg.lo) / (gg.hi - gg.lo)) * (bottom - top);
   const level = y(gg.value);
   const ellipse = (cy: number) => `M${x0} ${n(cy)}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0`;
-  let out = head(meta, gg);
+  let out = head(gg);
   out += fill(`M${x0} ${top}V${bottom}a${rx} ${ry} 0 0 0 ${2 * rx} 0V${top}z`, GRID);
   out += fill(`M${x0} ${n(level)}V${bottom}a${rx} ${ry} 0 0 0 ${2 * rx} 0V${n(level)}z`, color);
   out += fill(ellipse(level), shade(color, 0.3));
@@ -245,10 +245,10 @@ export function spark(meta: ChartMeta, ds: Raw): string {
   const unit: Unit = { pre: str(c.numberPrefix), suf: str(c.numberSuffix) };
   const x0 = 26;
   const x1 = 118;
-  const y0 = 34;
+  const y0 = 30;
   const y1 = 64;
   const step = (x1 - x0) / raw.length;
-  let out = title(meta.title);
+  let out = "";
   const periods = Math.ceil(raw.length / 4);
   for (let p = 0; p < periods; p += 2) out += fill(rect(x0 + step * 4 * p, y0 - 4, Math.min(step * 4, x1 - x0 - step * 4 * p), y1 - y0 + 8), GRID, 0.45);
 

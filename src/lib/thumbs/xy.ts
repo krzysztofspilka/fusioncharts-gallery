@@ -7,7 +7,6 @@ import {
   legend,
   linear,
   ticks,
-  title,
   TICK,
   valueAxisY,
   zoomTools,
@@ -24,7 +23,7 @@ function xyFrame(c: Raw, xs: number[], ys: number[], withLegend: boolean, xMax?:
   const xt = ticks(opt(c.xAxisMinValue) ?? Math.min(0, ...xs), xMax ?? Math.max(...xs), 5);
   const yt = ticks(opt(c.yAxisMinValue) ?? Math.min(0, ...ys), yMax ?? Math.max(...ys));
   const yUnit = unitOf(c);
-  const box: Box = { x0: 9.5 + labelWidth(yt, yUnit), x1: W - 7, y0: 16, y1: withLegend ? 71 : 77 };
+  const box: Box = { x0: 9.5 + labelWidth(yt, yUnit), x1: W - 7, y0: 9, y1: withLegend ? 71 : 77 };
   const sx = linear(xt, box.x0, box.x1);
   const sy = linear(yt, box.y1, box.y0);
   const chrome =
@@ -44,7 +43,7 @@ export function scatter(meta: ChartMeta, ds: Raw): string {
   }));
   const all = sets.flatMap((s) => s.pts);
   const { box, sx, sy, chrome } = xyFrame(c, all.map((p) => p[0]), all.map((p) => p[1]), sets.length > 1);
-  let out = title(meta.title) + chrome;
+  let out = chrome;
   const select = meta.type === "selectscatter";
   const sel = { x0: box.x0 + (box.x1 - box.x0) * 0.4, x1: box.x0 + (box.x1 - box.x0) * 0.78, y0: box.y0 + 4, y1: box.y0 + (box.y1 - box.y0) * 0.62 };
   const inside = ([x, y]: Pt) => x >= sel.x0 && x <= sel.x1 && y >= sel.y0 && y <= sel.y1;
@@ -78,7 +77,7 @@ export function bubble(meta: ChartMeta, ds: Raw): string {
   });
   const { sx, sy, chrome } = xyFrame(c, sets.map((s) => s.x), sets.map((s) => s.y), true, opt(c.xAxisMaxValue), opt(c.yAxisMaxValue));
   const zmax = Math.max(...sets.map((s) => s.z));
-  let out = title(meta.title) + chrome;
+  let out = chrome;
   for (const s of [...sets].sort((a, b) => b.z - a.z)) {
     out += fill(dots([[sx(s.x), sy(s.y)]], Math.sqrt(s.z / zmax) * 8.5), s.color, 0.72, { stroke: s.color, "stroke-width": 0.4 });
   }
@@ -101,11 +100,11 @@ export function spread(meta: ChartMeta, ds: Raw): string {
   const hi = Math.max(...all);
   const yt = box || meta.type === "errorline" ? ticks(lo - (hi - lo) * 0.1, hi) : ticks(0, hi);
   const withLegend = sets.length > 1;
-  const frame: Box = { x0: 9.5 + labelWidth(yt, unit), x1: W - 7, y0: 16, y1: withLegend ? 71 : 77 };
+  const frame: Box = { x0: 9.5 + labelWidth(yt, unit), x1: W - 7, y0: 9, y1: withLegend ? 71 : 77 };
   const sy = linear(yt, frame.y1, frame.y0);
   const band = (frame.x1 - frame.x0) / cats.length;
   const at = (i: number) => frame.x0 + band * (i + 0.5);
-  let out = title(meta.title) + valueAxisY(frame, yt, sy, unit) + baseline(frame) + categoryLabelsX(frame, cats, at);
+  let out = valueAxisY(frame, yt, sy, unit) + baseline(frame) + categoryLabelsX(frame, cats, at);
   let whiskers = "";
 
   if (box) {

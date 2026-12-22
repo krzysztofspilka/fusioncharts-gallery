@@ -12,7 +12,6 @@ import {
   scrollbarX,
   scrollbarY,
   ticks,
-  title,
   TICK,
   valueAxisX,
   valueAxisY,
@@ -72,7 +71,6 @@ interface Zone {
 }
 
 interface Plan {
-  title: string;
   cats: string[];
   series: Series[];
   legend: LegendItem[];
@@ -212,7 +210,6 @@ function plan(meta: ChartMeta, ds: Raw): Plan {
 
   const showValues = str(c.showValues) === "1";
   return {
-    title: meta.title,
     cats: t.startsWith("realtime") ? cats.map(() => "") : cats,
     series,
     legend: legendItems,
@@ -320,7 +317,7 @@ function draw(p: Plan): string {
   const leftw = p.horizontal ? Math.max(...p.cats.slice(0, count).map((c) => textWidth(c, TICK))) : labelWidth(pt, p.unit);
   const zoneW = p.zones.length ? Math.max(...p.zones.map((z) => textWidth(z.label, 3))) + 9 : 0;
   const rightw = sec.length ? labelWidth(st, p.sUnit) + 9.5 : p.horizontal && scroll ? 11 : Math.max(7, zoneW);
-  const box: Box = { x0: Math.max(16, 9.5 + leftw), x1: W - rightw, y0: 16, y1 };
+  const box: Box = { x0: Math.max(16, 9.5 + leftw), x1: W - rightw, y0: 9, y1 };
 
   const along = p.horizontal ? [box.y0, box.y1] : [box.x0, box.x1];
   const band = (along[1] - along[0]) / count;
@@ -479,7 +476,7 @@ function draw(p: Plan): string {
   }
   if (p.live) chrome += live();
 
-  return `${title(p.title)}${back}${marks}${chrome}${front}${legend(p.legend)}`;
+  return `${back}${marks}${chrome}${front}${legend(p.legend)}`;
 }
 
 /** Multi-axis line: one line per axis, each axis with its own tick column. */
@@ -503,12 +500,12 @@ export function multiAxis(meta: ChartMeta, ds: Raw): string {
   const box: Box = {
     x0: 6 + leftCols.reduce((s, a) => s + width(a), 0),
     x1: W - 6 - rightCols.reduce((s, a) => s + width(a), 0),
-    y0: 16,
+    y0: 9,
     y1: 71,
   };
   const band = (box.x1 - box.x0) / cats.length;
   const at = (i: number) => box.x0 + band * (i + 0.5);
-  let out = title(meta.title);
+  let out = "";
   let edge = box.x0;
   let redge = box.x1;
   prepared.forEach((a, k) => {
@@ -543,7 +540,7 @@ export function marimekko(meta: ChartMeta, ds: Raw): string {
   const totals = cats.map((_, i) => sets.reduce((a, s) => a + (s.values[i] ?? 0), 0));
   const sum = totals.reduce((a, b) => a + b, 0);
   const pt: Ticks = { lo: 0, hi: 100, values: [0, 25, 50, 75, 100] };
-  const box: Box = { x0: 9.5 + labelWidth(pt, { suf: "%" }), x1: W - 7, y0: 16, y1: 71 };
+  const box: Box = { x0: 9.5 + labelWidth(pt, { suf: "%" }), x1: W - 7, y0: 9, y1: 71 };
   const y = linear(pt, box.y1, box.y0);
   const width = box.x1 - box.x0;
   const paths = sets.map(() => "");
@@ -563,7 +560,6 @@ export function marimekko(meta: ChartMeta, ds: Raw): string {
     x += w;
   });
   return (
-    title(meta.title) +
     valueAxisY(box, pt, y, { suf: "%" }) +
     paths.map((d, k) => fill(d, sets[k].color)).join("") +
     baseline(box) +

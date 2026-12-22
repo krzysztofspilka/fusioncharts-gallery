@@ -1,4 +1,4 @@
-import { AXIS, DIM, GREEN, GRID, MUTED, dots, el, g, hline, n, points, rect, stroke, text, textWidth, W, type Pt } from "@/lib/thumbs/svg";
+import { AXIS, DIM, GREEN, GRID, dots, el, g, hline, n, points, rect, stroke, text, textWidth, W, type Pt } from "@/lib/thumbs/svg";
 
 /** The plot rectangle of a chart, in viewBox units. */
 export interface Box {
@@ -10,8 +10,6 @@ export interface Box {
 
 export const TICK = 3.6;
 const LEGEND_Y = 86;
-
-export const title = (s: string): string => text(7, 9.2, s, { size: 5, weight: 600, color: MUTED });
 
 /** Small "Live" tag in the top-right corner for streaming charts. */
 export const live = (): string =>

@@ -1,5 +1,5 @@
 import type { ChartMeta } from "@/lib/catalog";
-import { title, TICK } from "@/lib/thumbs/frame";
+import { TICK } from "@/lib/thumbs/frame";
 import { list, num, paint, str, type Raw } from "@/lib/thumbs/read";
 import { ACCENT, AMBER, AXIS, BLUE, CORAL, GRID, SERIES, fill, g, inkOn, mix, n, points, rect, shade, stroke, text, textWidth, W } from "@/lib/thumbs/svg";
 
@@ -27,11 +27,11 @@ export function heatmap(meta: ChartMeta, ds: Raw): string {
   const cells = list(list(ds.dataset)[0]?.data);
   const x0 = 22;
   const x1 = W - 7;
-  const y0 = 15;
+  const y0 = 8;
   const y1 = 68;
   const cw = (x1 - x0) / cols.length;
   const ch = (y1 - y0) / rows.length;
-  let out = title(meta.title);
+  let out = "";
   let values = "";
   for (const cell of cells) {
     const r = rows.indexOf(str(cell.rowid));
@@ -118,7 +118,7 @@ export function treemap(meta: ChartMeta, ds: Raw): string {
   }));
   const sums = branches.map((b) => b.leaves.reduce((a, l) => a + l.value, 0));
   const outer = squarify(sums, { x: 7, y: 15, w: W - 14, h: 68 });
-  let out = title(meta.title);
+  let out = "";
   let labelsOut = "";
   branches.forEach((b, bi) => {
     const r = outer[bi];
@@ -144,7 +144,7 @@ export function sankey(meta: ChartMeta, ds: Raw): string {
   for (let pass = 0; pass < nodes.length; pass++) for (const l of links) depth[index.get(l.to) ?? 0] = Math.max(depth[index.get(l.to) ?? 0], depth[index.get(l.from) ?? 0] + 1);
   const size = nodes.map((d) => Math.max(links.filter((l) => l.from === d.label).reduce((a, l) => a + l.value, 0), links.filter((l) => l.to === d.label).reduce((a, l) => a + l.value, 0)));
   const cols = Math.max(...depth) + 1;
-  const top = 17;
+  const top = 10;
   const span = 62;
   const gap = 4;
   const colTotals = Array.from({ length: cols }, (_, c) => size.filter((_, i) => depth[i] === c).reduce((a, b) => a + b, 0));
@@ -164,7 +164,7 @@ export function sankey(meta: ChartMeta, ds: Raw): string {
   }
   const outY = [...y];
   const inY = [...y];
-  let out = title(meta.title);
+  let out = "";
   for (const l of links) {
     const s = index.get(l.from) ?? 0;
     const t = index.get(l.to) ?? 0;
@@ -215,7 +215,7 @@ export function network(meta: ChartMeta, ds: Raw): string {
     lines += `M${n(sx)} ${n(sy)}L${n(ex)} ${n(ey)}`;
     heads += `M${n(ex)} ${n(ey)}L${n(ex - ux * 2.4 - uy * 1.1)} ${n(ey - uy * 2.4 + ux * 1.1)}L${n(ex - ux * 2.4 + uy * 1.1)} ${n(ey - uy * 2.4 - ux * 1.1)}z`;
   }
-  let out = title(meta.title) + stroke(lines, AXIS, 0.5) + fill(heads, AXIS);
+  let out = stroke(lines, AXIS, 0.5) + fill(heads, AXIS);
   for (const d of nodes) out += points([[d.x, d.y]], d.r, d.color, 0.92);
   return out + g({ "font-size": 3 }, nodes.map((d) => text(d.x, d.y + d.r + 3.4, d.label, { anchor: "middle" })).join(""));
 }
