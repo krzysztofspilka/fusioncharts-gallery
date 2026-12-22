@@ -204,6 +204,36 @@
   width: 100% !important;
 }
 
+/*
+ * FusionCharts toolbar buttons (zoom, pan, select, reset, export) are drawn white with grey icons, which glare on
+ * a dark page. They are restyled like the site's own controls in both themes. FusionCharts marks a button's state
+ * in its stroke: #e3e3e3 disabled, #b7b7b7 enabled, and a darker #9a9a9a icon on menu and mode buttons.
+ */
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > rect:first-child {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > path {
+  fill: var(--surface-2);
+  fill-opacity: 1;
+  stroke: var(--text-muted);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:has(> path[stroke="#e3e3e3"]) > rect:first-child {
+  stroke: var(--border);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > path[stroke="#e3e3e3"] {
+  stroke: var(--border-strong);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > path[stroke="#9a9a9a"] {
+  stroke: var(--text);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:not(:has(> path[stroke="#e3e3e3"])):hover > rect:first-child {
+  stroke: var(--brand-2);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:not(:has(> path[stroke="#e3e3e3"])):hover > path {
+  stroke: var(--text);
+}
+
 @layer components {
 
   .dash-rod {

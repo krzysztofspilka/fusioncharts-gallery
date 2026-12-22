@@ -66,8 +66,13 @@ function encodeState(state: State): string {
   return toBase64Url(JSON.stringify(shared));
 }
 
+/** A fresh editor: the default theme on the sample chart, previewed in the site's own mode. */
+function defaultState(siteMode: Mode): State {
+  return { presetId: DEFAULT_PRESET.id, theme: DEFAULT_PRESET.theme, type: "column", data: SAMPLE_DATA, title: DEFAULT_TITLE, mode: siteMode };
+}
+
 function initialState(siteMode: Mode): State {
-  const fallback: State = { presetId: DEFAULT_PRESET.id, theme: DEFAULT_PRESET.theme, type: "column", data: SAMPLE_DATA, title: DEFAULT_TITLE, mode: siteMode };
+  const fallback = defaultState(siteMode);
   if (typeof window === "undefined" || !window.location.hash.startsWith("#s=")) return fallback;
   try {
     const shared = JSON.parse(fromBase64Url(window.location.hash.slice(3))) as Shared;
@@ -119,7 +124,16 @@ export default function ChartBuilder() {
   }, [state]);
 
   const setTheme = (patch: Partial<Theme>) => setState((s) => ({ ...s, theme: { ...s.theme, ...patch } }));
+  /** The side panel's reset: undo your tweaks to the chosen preset. */
   const resetSettings = () => setState((s) => ({ ...s, theme: presetById(s.presetId).theme }));
+  /** The toolbar's reset: start over with the default theme, preview mode, vision and sample chart. */
+  const resetAll = () => {
+    setState(defaultState(siteMode));
+    setVision("normal");
+    setStyleTab("styles");
+    setBrand("#6d4bff");
+    setHarmony("vibrant");
+  };
   const palette = paletteFor(theme, mode);
   const setPalette = (next: string[]) =>
     setState((s) => ({ ...s, theme: mode === "dark" && s.theme.darkPalette ? { ...s.theme, darkPalette: next } : { ...s.theme, palette: next } }));
@@ -354,7 +368,8 @@ export default function ChartBuilder() {
           </div>
           <button
             type="button"
-            onClick={resetSettings}
+            onClick={resetAll}
+            title="Start over with the default theme and the sample chart"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink"
           >
             <ResetIcon size={14} /> Reset
