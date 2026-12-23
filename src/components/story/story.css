@@ -65,9 +65,6 @@ html:has(.story) {
 .story :is(a, button, summary, details, p, h1, h2, h3, li, blockquote, .story-plot) {
   pointer-events: auto;
 }
-.story .story-plot[data-orbit] {
-  pointer-events: none;
-}
 
 .story-sr {
   position: absolute;
@@ -314,8 +311,8 @@ html:has(.story) {
 /* Chapter openers: the number as a poster over the scene. */
 
 .story-opener {
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: 85vh;
+  min-height: 85svh;
   display: grid;
   align-items: end;
   padding: calc(var(--story-top) + 2rem) clamp(1.25rem, 5vw, 5rem) clamp(2.5rem, 9vh, 6rem);
@@ -374,7 +371,8 @@ html:has(.story) {
   bottom: 1.5rem;
   transition: opacity 400ms ease;
 }
-.story-step[data-past="true"] .story-say {
+/* On narrow screens only the line being read shows: the next waits until its screen arrives, the last fades. */
+.story-step:not([data-active="true"]) .story-say {
   opacity: 0;
 }
 /*
@@ -382,17 +380,13 @@ html:has(.story) {
  * whole, and still, before the story moves on. The chart shows only while pinned, so it never slides in or out.
  */
 .story-step[data-kind="chart"]:last-child {
-  min-height: 250vh;
-  min-height: 250svh;
+  min-height: 200vh;
+  min-height: 200svh;
 }
-/*
- * A chart that rides with the globe: the director sets its transform every frame. It is fixed to the screen, like the
- * stage, so moving it never adds to the page's scroll height.
- */
-.story-follow {
-  position: fixed;
-  inset: 0;
-  will-change: transform, opacity;
+/* A screen a long camera move eases into: taller, so the move takes about a full screen of scroll. */
+.story-step[data-slow] {
+  min-height: 160vh;
+  min-height: 160svh;
 }
 .story-step[data-kind="quote"] {
   justify-content: center;
@@ -441,8 +435,7 @@ html:has(.story) {
   color: var(--story-muted);
 }
 
-/* The chart layer: pinned, full screen, shown only on a chart's screens. It rises out of the mist, tilted a little in
-   space, and follows the pointer a touch. */
+/* The chart layer: pinned, full screen, shown only on a chart's screens, where it rises a little out of the mist. */
 .story-figure {
   position: sticky;
   top: 0;
@@ -474,9 +467,6 @@ html:has(.story) {
 }
 .story-figure[data-show="false"] .story-plot {
   transform: translateY(24px);
-}
-.story-plot[data-orbit] {
-  transform: none;
 }
 /* The population line writes itself in from the left as the reader scrolls through its pinned stretch (--draw, 0 to 1). */
 .story-figure[data-draw] .story-plot {
@@ -511,17 +501,6 @@ html:has(.story) {
 .story-figure[data-show="true"] .story-mist {
   opacity: 0.1;
 }
-/* A plain note under a chart's title, such as how its scale works. */
-.story-fignote {
-  display: block;
-  margin-top: 0.25rem;
-  font-family: var(--story-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
-  letter-spacing: 0;
-  color: var(--story-muted);
-}
 /* The chart's title, just above the picture area that layout.ts gives charts. */
 .story-figtitle {
   position: absolute;
@@ -534,30 +513,6 @@ html:has(.story) {
   letter-spacing: 0.01em;
   color: var(--story-ink);
   text-shadow: var(--story-shadow);
-}
-.story-key {
-  position: absolute;
-  left: 3%;
-  right: 3%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.375rem 1.25rem;
-  font-size: clamp(0.875rem, 1.1vw, 1rem);
-  font-weight: 700;
-  color: var(--story-ink);
-  text-shadow: var(--story-shadow);
-}
-.story-key li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-.story-key span {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 999px;
-  box-shadow: 0 0 10px currentColor;
 }
 
 @media (min-width: 1024px) {
@@ -572,7 +527,7 @@ html:has(.story) {
     max-width: min(30vw, 28rem);
     font-size: clamp(2rem, 2.8vw, 3rem);
   }
-  .story-step[data-past="true"] .story-say {
+  .story-step:not([data-active="true"]) .story-say {
     opacity: 1;
   }
   /* A chart screen's line stays beside its pinned chart for as long as the screen lasts. */
@@ -590,9 +545,6 @@ html:has(.story) {
     left: 37%;
     right: 3%;
     top: max(calc(var(--story-top) + 0.75rem), calc(17% - 3rem));
-  }
-  .story-figure[data-kind="deeptime"] .story-figtitle {
-    top: max(calc(var(--story-top) + 1.75rem), calc(17% - 4.5rem));
   }
 }
 

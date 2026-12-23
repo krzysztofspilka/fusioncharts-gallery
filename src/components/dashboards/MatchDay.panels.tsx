@@ -4,7 +4,7 @@ import { SIDE_COLOR, SIDE_INK } from "@/components/dashboards/MatchDay.pitch";
 import type { TeamStats } from "@/components/dashboards/MatchDay.stats";
 import type { ChartMode } from "@/lib/skins";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 
 export function useWidth(): [(node: HTMLDivElement | null) => void, number] {
   const [node, setNode] = useState<HTMLDivElement | null>(null);
@@ -30,7 +30,7 @@ export function RatingBadge({ value, large = false }: { value: number | null; la
   if (value === null) return null;
   return (
     <span
-      className={`inline-grid place-items-center rounded-md font-mono font-semibold tabular-nums text-[#14161d] ${large ? "h-8 min-w-12 px-2 text-base" : "h-4 min-w-7 px-1 text-[10px]"}`}
+      className={`inline-grid place-items-center rounded-md font-semibold tabular-nums text-[#14161d] ${large ? "h-8 min-w-12 px-2 text-base" : "h-5 min-w-8 px-1 text-[12px]"}`}
       style={{ background: ratingColor(value) }}
     >
       {value.toFixed(1)}
@@ -53,7 +53,7 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
       <div className={`pointer-events-none absolute left-2 top-1/2 h-[59%] w-[15.7%] -translate-y-1/2 border border-l-0 ${line}`} />
       <div className={`pointer-events-none absolute right-2 top-1/2 h-[59%] w-[15.7%] -translate-y-1/2 border border-r-0 ${line}`} />
       {match.teams.map((team, side) => (
-        <span key={team.short} className={`absolute top-2 hidden px-3 py-1.5 font-mono sm:block text-[10px] uppercase tracking-[0.12em] ${dark ? "text-[#8fb3a0]" : "text-[#4f7a62]"} ${side === 0 ? "left-2" : "right-2"}`}>
+        <span key={team.short} className={`absolute top-2 hidden px-3 py-1.5 text-[12px] font-medium sm:block ${dark ? "text-[#8fb3a0]" : "text-[#4f7a62]"} ${side === 0 ? "left-2" : "right-2"}`}>
           {team.short}
           {team.players.filter((p) => onPitch(p, minute)).length < 11 ? ", 10 men" : ""}
         </span>
@@ -77,16 +77,16 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
               >
                 <span className="relative">
                   <span
-                    className={`grid size-6 place-items-center rounded-full text-[11px] font-semibold shadow-sm ring-2 transition sm:size-8 sm:text-xs ${active ? "ring-ink" : "ring-transparent group-hover:ring-white/70 group-focus-visible:ring-ink"} ${p.starter ? "" : "rounded-md"}`}
+                    className={`grid size-6 place-items-center rounded-full text-[12px] font-semibold shadow-sm ring-2 transition sm:size-8 sm:text-[13px] ${active ? "ring-ink" : "ring-transparent group-hover:ring-white/70 group-focus-visible:ring-ink"} ${p.starter ? "" : "rounded-md"}`}
                     style={{ background: SIDE_COLOR[side], color: SIDE_INK[side] }}
                   >
                     {p.number}
                   </span>
-                  <span className="absolute -right-5 -top-2 hidden sm:block">
+                  <span className="absolute -right-6 -top-2.5 hidden sm:block">
                     <RatingBadge value={r} />
                   </span>
                 </span>
-                <span className={`hidden max-w-20 truncate rounded px-1 text-[10px] leading-4 sm:block ${active ? "bg-ink text-bg" : "bg-surface/80 text-ink"}`}>{p.short}</span>
+                <span className={`hidden max-w-24 truncate rounded px-1 text-[12px] leading-4 sm:block ${active ? "bg-ink text-bg" : "bg-surface/80 text-ink"}`}>{p.short}</span>
                 {/* The accessible name starts with the visible text, as WCAG 2.5.3 asks. Phones show only the number, so the name and rating follow. */}
                 <span className="sr-only sm:hidden">
                   {" "}
@@ -109,8 +109,6 @@ const COMPARE: { label: string; key: keyof TeamStats; format: (v: number) => str
   { label: "Corners", key: "corners", format: (v) => String(v) },
   { label: "Passes completed", key: "passes", format: (v) => String(v) },
   { label: "Pass accuracy", key: "accuracy", format: (v) => `${v.toFixed(1)}%`, pct: true },
-  { label: "Offsides", key: "offsides", format: (v) => String(v) },
-  { label: "Yellow cards", key: "yellow", format: (v) => String(v) },
   { label: "Red cards", key: "red", format: (v) => String(v) },
 ];
 
@@ -124,9 +122,9 @@ export function CompareList({ stats }: { stats: [TeamStats, TeamStats] }) {
         const lead = a === b ? -1 : a > b ? 0 : 1;
         return (
           <li key={row.label} className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between font-mono text-xs tabular-nums">
+            <div className="flex items-baseline justify-between text-sm tabular-nums">
               <span className={lead === 0 ? "font-semibold text-ink" : "text-muted"}>{row.format(a)}</span>
-              <span className="font-sans text-xs text-muted">{row.label}</span>
+              <span className="text-[13px] text-muted">{row.label}</span>
               <span className={lead === 1 ? "font-semibold text-ink" : "text-muted"}>{row.format(b)}</span>
             </div>
             <div className="flex h-1.5 gap-1">
@@ -172,7 +170,7 @@ function Marker({ e }: { e: TimelineEvent }) {
   if (e.kind === "red") return <span className="h-3.5 w-2.5 rounded-[2px] bg-[#e0475b]" aria-hidden />;
   if (e.kind === "goal") return <span className="size-3 rounded-full ring-2 ring-ink/70" style={{ background: SIDE_COLOR[e.side] }} aria-hidden />;
   if (e.kind === "chance") return <span className="size-3 rounded-full border-2" style={{ borderColor: SIDE_COLOR[e.side] }} aria-hidden />;
-  if (e.kind === "sub") return <span className="font-mono text-[10px] text-dim" aria-hidden>⇄</span>;
+  if (e.kind === "sub") return <span className="text-[12px] text-dim" aria-hidden>⇄</span>;
   return <span className="size-2 rounded-full bg-dim" aria-hidden />;
 }
 
@@ -187,13 +185,13 @@ function TimelineList({ match, minute, onSelect }: { match: Match; minute: numbe
         const { title, detail } = eventText(e, match);
         const body = (
           <>
-            <span className="w-11 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-dim">{e.label}</span>
+            <span className="w-12 shrink-0 pt-0.5 text-[13px] tabular-nums text-muted">{e.label}</span>
             <span className="grid h-5 w-3.5 shrink-0 place-items-center">
               <Marker e={e} />
             </span>
             <span className="min-w-0 flex-1">
               <span className={`block truncate text-sm ${e.kind === "goal" ? "font-semibold text-ink" : "text-ink"}`}>{title}</span>
-              <span className="block truncate text-xs text-muted">{detail}</span>
+              <span className="block truncate text-[13px] text-muted">{detail}</span>
             </span>
             {e.player && <span className="mt-1 size-2 shrink-0 rounded-full" style={{ background: SIDE_COLOR[e.side] }} aria-hidden />}
           </>
@@ -211,37 +209,6 @@ function TimelineList({ match, minute, onSelect }: { match: Match; minute: numbe
         );
       })}
     </ol>
-  );
-}
-
-export function TopRated({ match, minute, selected, onSelect }: { match: Match; minute: number; selected: string | null; onSelect: (id: string) => void }) {
-  const top = Object.values(match.players)
-    .map((p) => ({ p, r: ratingAt(match, p.id, minute) }))
-    .filter((x): x is { p: Player; r: number } => x.r !== null && (x.p.starter || x.p.on <= minute))
-    .sort((a, b) => b.r - a.r)
-    .slice(0, 6);
-  return (
-    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {top.map(({ p, r }) => (
-        <li key={p.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(p.id)}
-            aria-pressed={selected === p.id}
-            className={`flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition hover:border-line-strong ${selected === p.id ? "border-brand bg-brand/10" : "border-line"}`}
-          >
-            <span className="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold" style={{ background: SIDE_COLOR[p.side], color: SIDE_INK[p.side] }}>
-              {p.number}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm text-ink">{p.short}</span>
-              <span className="block truncate text-[11px] text-muted">{p.group}</span>
-            </span>
-            <RatingBadge value={r} />
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

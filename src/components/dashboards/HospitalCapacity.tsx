@@ -14,11 +14,7 @@ import {
   Panel,
   ScenarioButton,
   Segmented,
-  StatusBadge,
   StatusBar,
-  StatusIcon,
-  statusText,
-  TimeControl,
   TimeSeriesChart,
   useNarrow,
   useTick,
@@ -40,7 +36,6 @@ import {
   durationText,
   edCounts,
   endScenario,
-  ewsByGroup,
   funnel,
   HOSPITAL,
   incoming,
@@ -50,7 +45,6 @@ import {
   longestWait,
   minuteOfDay,
   orUtilization,
-  pacuBays,
   pacuHolds,
   roomHolds,
   SCEN_LEN,
@@ -63,7 +57,6 @@ import {
   siteKpis,
   SITES,
   staffedCount,
-  staffing,
   standDownSurge,
   startScenario,
   step,
@@ -78,11 +71,6 @@ import {
 import {
   arrivalsSource,
   C,
-  edBoxSource,
-  edFeed,
-  edPoints,
-  edStreamSource,
-  ewsSource,
   flowLinks,
   FORECAST_SCHEMA,
   forecastRows,
@@ -90,7 +78,6 @@ import {
   FUNNEL_COLORS,
   FUNNEL_STAGES,
   funnelSource,
-  gaugeSource,
   HEAT_STOPS,
   heatRows,
   heatSource,
@@ -98,11 +85,9 @@ import {
   orGanttSource,
   sankeySource,
   seasonSource,
-  transferSource,
-  turnSource,
   type ViewMode,
 } from "@/components/dashboards/HospitalCapacity.charts";
-import { BedGrid, HeatLegend, Key, LABEL, MapChart, PixelChart, Reading, ReplayBar, SeasonBar, SiteCard, StaffBullet, SurgePrompt } from "@/components/dashboards/HospitalCapacity.parts";
+import { BedGrid, HeatLegend, Key, MapChart, PixelChart, Reading, ReplayBar, SeasonBar, SiteCard, SurgePrompt } from "@/components/dashboards/HospitalCapacity.parts";
 import { SEASON_STATE, SEASON_WEEKS } from "@/components/dashboards/HospitalCapacity.real";
 
 const SEED = 20261217;
@@ -115,9 +100,14 @@ const REPLAY_MS = 600;
 /** The real season moves on a week every 15 s. Each week rebuilds the hospital at that week's load. */
 const SEASON_MS = 15_000;
 /** The on-screen area that gates each chart's updates, where it differs from the chart's own name. */
-const WATCH: Record<string, string> = { map: "incoming", gauge: "or", sankey: "flow" };
+const WATCH: Record<string, string> = { map: "incoming", sankey: "flow" };
 /** The replay opens on the week before Christmas 2025, as the flu wave takes off. */
 const START_WEEK = Math.max(0, SEASON_WEEKS.indexOf("2025-12-20"));
+const TIME_OPTIONS: { value: TimeRange; label: string }[] = [
+  { value: "live", label: "Live" },
+  { value: "24h", label: "24 h" },
+  { value: "replay", label: "Replay" },
+];
 
 type Charts = Record<string, FusionChartInstance | undefined>;
 
@@ -149,19 +139,19 @@ function scenarioLive(week: number): Live {
   return { sim, frames: [...frames.filter((f) => f.t >= sim.t - DAY), sim] };
 }
 
-const KPI_DEFS: { label: string; short: string; unit?: string; digits: number; upGood: boolean | null; pts?: boolean }[] = [
-  { label: "Hospital occupancy", short: "Occupancy", unit: "%", digits: 1, upGood: false, pts: true },
-  { label: "ED patients waiting", short: "ED waiting", digits: 0, upGood: false },
-  { label: "ED boarders", short: "ED boarders", digits: 0, upGood: false },
-  { label: "Ambulances in 30 min", short: "Ambulances", digits: 0, upGood: null },
-  { label: "Discharges due today", short: "Discharges", digits: 0, upGood: true },
-  { label: "Discharges before noon", short: "Before noon", unit: "%", digits: 0, upGood: true, pts: true },
-  { label: "Beds awaiting cleaning", short: "Beds to clean", digits: 0, upGood: false },
-  { label: "Transfer requests pending", short: "Transfers", digits: 0, upGood: false },
+const KPI_DEFS: { label: string; unit?: string; digits: number; upGood: boolean | null; pts?: boolean }[] = [
+  { label: "Occupancy", unit: "%", digits: 1, upGood: false, pts: true },
+  { label: "ED patients waiting", digits: 0, upGood: false },
+  { label: "ED boarders", digits: 0, upGood: false },
+  { label: "Ambulances in 30 min", digits: 0, upGood: null },
+  { label: "Discharges due today", digits: 0, upGood: true },
+  { label: "Discharges before noon", unit: "%", digits: 0, upGood: true, pts: true },
+  { label: "Beds to clean", digits: 0, upGood: false },
+  { label: "Transfer requests pending", digits: 0, upGood: false },
 ];
 
-/** The header tiles, by index into KPI_DEFS. ED waiting, discharges before noon and transfers have their own panels. */
-const KPI_SHOWN = [0, 2, 3, 4, 6];
+/** The header tiles, by index into KPI_DEFS. Discharges have their own panel. */
+const KPI_SHOWN = [0, 2, 3, 6];
 
 /** Status of a header number. `scale` widens the count thresholds for the six-hospital system view. */
 function kpiStatus(i: number, v: number, h: Hospital, wait6: boolean, scale = 1): Status {
@@ -194,14 +184,14 @@ function headlineOf(h: Hospital, wait6: boolean): { status: Status; title: strin
   const at = Math.floor(h.forecast.peakAt / DAY) === Math.floor(h.t / DAY) ? dayClock(h.forecast.peakAt).slice(4) : dayClock(h.forecast.peakAt);
   const ed = edCounts(h);
   const fc = h.flags.fc;
-  if (fc === "critical") return { status: "critical", title: `Forecast ${peak.toFixed(0)}% at ${at}`, detail: h.surge.active ? "Surge plan running" : "Above staffed beds, surge plan recommended" };
+  if (fc === "critical") return { status: "critical", title: `Forecast ${peak.toFixed(0)}% at ${at}`, detail: h.surge.active ? "Surge plan running" : "Above staffed beds" };
   if (wait6) {
     const lw = longestWait(h);
     return { status: "critical", title: "Patient waiting over 6 h for a bed", detail: `Longest wait ${durationText(lw.minutes)}` };
   }
-  if (ed.board > 15) return { status: "watch", title: `${ed.board} ED boarders`, detail: "Admitted patients waiting in the ED for a bed" };
-  if (fc === "watch") return { status: "watch", title: `Forecast ${peak.toFixed(0)}% at ${at}`, detail: "Occupancy expected above 95% in the next 12 h" };
-  return { status: "normal", title: "Beds flowing normally", detail: `Forecast peak ${peak.toFixed(0)}% in the next 12 h` };
+  if (ed.board > 15) return { status: "watch", title: `${ed.board} ED boarders`, detail: "Admitted, waiting for a bed" };
+  if (fc === "watch") return { status: "watch", title: `Forecast ${peak.toFixed(0)}% at ${at}`, detail: "Above 95% expected in 12 h" };
+  return { status: "normal", title: "Beds flowing normally", detail: `Forecast peak ${peak.toFixed(0)}% in 12 h` };
 }
 
 /** Spark values and the change against an hour ago (or a day ago in the 24 h view). */
@@ -249,8 +239,6 @@ export default function HospitalCapacity() {
   const [live, setLive] = useState<Live>(() => initLive(START_WEEK));
   const [replay, setReplay] = useState({ index: 0, playing: true });
   const [season, setSeason] = useState({ week: START_WEEK, playing: true });
-  // Bumped when the scenario or a new season week restarts the clock, so streaming charts start fresh.
-  const [epoch, setEpoch] = useState(0);
 
   const replaying = range === "replay";
   const scenarioOn = live.sim.scenario !== null;
@@ -266,10 +254,7 @@ export default function HospitalCapacity() {
   const liveWeek = live.sim.load.week;
   useEffect(() => {
     if (liveWeek === season.week) return;
-    const id = setTimeout(() => {
-      setLive(initLive(season.week));
-      setEpoch((e) => e + 1);
-    }, 120);
+    const id = setTimeout(() => setLive(initLive(season.week)), 120);
     return () => clearTimeout(id);
   }, [liveWeek, season.week]);
 
@@ -306,7 +291,6 @@ export default function HospitalCapacity() {
   // Gantt charts are redrawn from scratch on their cadence: setJSONData on a Gantt never settles.
   const every = (live: number, scenario: number) => Math.floor(view.t / (replaying ? 30 : view.scenario ? scenario : live));
   const arrivalsVersion = seen("incoming") ? `${version}|${wk}|${every(3, 12)}` : `${version}|hidden`;
-  const edVersion = seen("ed") ? `${version}-${range}-${epoch}${range === "live" ? "" : `|${range === "24h" ? every(30, 30) : every(2, 8)}`}` : `${version}|hidden`;
   const orVersion = seen("or") ? `${version}|${wk}|${every(5, 20)}` : `${version}|hidden`;
 
   const drop = useCallback((name: string) => {
@@ -333,8 +317,6 @@ export default function HospitalCapacity() {
   const kpis = viewMode === "campus" ? campus : system;
   const head = headlineOf(view, wait6);
   const funnelValues = funnel(view);
-  const staff = staffing(view);
-  const ews = ewsByGroup(view);
   const flows = useMemo(() => flowLinks(journeys(view)), [view]);
   const selectedLink = flows.find((l) => `${l.from}|${l.to}` === path) ?? null;
   const pathPatients = useMemo(() => (selectedLink ? journeys(view).filter(selectedLink.match).sort((a, b) => (b.left ?? b.adm) - (a.left ?? a.adm)) : []), [selectedLink, view]);
@@ -351,12 +333,10 @@ export default function HospitalCapacity() {
     const alert = view.ews.find((e) => e.bed === idx);
     return { bed, label: bedLabel(idx), alert: alert ? (view.ews.some((e) => e.bed === idx && e.kind === "sep") ? "sep" : "det") : null } as const;
   });
-  const edNow = edCounts(view);
 
   const heatKey = `${mode}|${narrow}|${viewMode}|${range}|${viewMode === "campus" ? unit : site}|${wk}|${Math.floor(view.t / (replaying ? 30 : view.scenario || range !== "1h" ? 10 : 5))}`;
   const mapKey = `${mode}|${narrow}|${viewMode}|${wk}|${Math.floor(view.t / (view.scenario ? 4 : 2))}`;
   const fiveKey = (s: Hospital) => `${version}|${s.load.week}|${Math.floor(s.t / 5)}`;
-  const xferKey = (s: Hospital) => `${version}|${s.load.week}|${Math.floor(s.t / 15)}`;
   const seasonKey = `${version}|${season.week}`;
   const state = seasonWeek(season.week);
 
@@ -365,38 +345,19 @@ export default function HospitalCapacity() {
     latest.current = view;
     const c = charts.current;
     const now = performance.now();
-    const put = (name: string, key: string, run: (chart: FusionChartInstance) => void, redraws = true) => {
+    const put = (name: string, key: string, run: (chart: FusionChartInstance) => void) => {
       const chart = c[name];
       if (!seen(WATCH[name] ?? name) || !alive(chart) || pushed.current[name] === key) return;
-      if (redraws && now - (busy.current[name] || 0) < 3000) return;
+      if (now - (busy.current[name] || 0) < 3000) return;
       run(chart);
       pushed.current[name] = key;
-      if (redraws) busy.current[name] = now;
+      busy.current[name] = now;
     };
     put("heat", heatKey, (ch) => ch.setJSONData(heatSource(view, range, viewMode, mode, narrow, viewMode === "campus" ? unit : site)));
     put("map", mapKey, (ch) => ch.setJSONData(mapSource(view, viewMode, mode, narrow)));
     put("funnel", `${version}|${funnelValues.join(",")}`, (ch) => ch.setJSONData(funnelSource(funnelValues, mode)));
     put("sankey", `${fiveKey(view)}|${path}`, (ch) => ch.setJSONData(sankeySource(flows, mode, narrow, path)));
-    put("gauge", `${version}|${util.toFixed(0)}`, (ch) => typeof ch.feedData === "function" && ch.feedData(`&value=${util.toFixed(1)}`), false);
-    put("edbox", fiveKey(view), (ch) => ch.setJSONData(edBoxSource(view, mode, narrow)));
-    put("turn", fiveKey(view), (ch) => ch.setJSONData(turnSource(view, mode, narrow)));
-    put("ews", `${version}|${ews.map((x) => x.join("-")).join(",")}`, (ch) => ch.setJSONData(ewsSource(ews, mode, narrow)));
-    put("xfer", xferKey(view), (ch) => ch.setJSONData(transferSource(view, mode, narrow)));
     put("season", seasonKey, (ch) => ch.setJSONData(seasonSource(season.week, mode, narrow)));
-
-    // The ED chart streams one column a tick while live. History windows redraw it from scratch through its version:
-    // a real-time chart updated before its first full draw retries on a timer and throws once disposed.
-    const ed = c.ed;
-    if (seen("ed") && alive(ed) && typeof ed.feedData === "function") {
-      if (range === "live") {
-        const fed = Number(pushed.current.ed || 0);
-        const fresh = view.recent.filter((x) => x.t > fed).slice(-30);
-        if (fresh.length && fed > 0) {
-          for (const x of fresh) ed.feedData(edFeed({ label: dayClock(x.t).slice(4), wait: x.k[1], treat: x.treat, board: x.k[2] }, Math.floor(x.t / 10) !== Math.floor((x.t - 1) / 10) || minuteOfDay(x.t) % 10 === 0));
-        }
-        pushed.current.ed = String(view.t);
-      }
-    }
   });
 
   const heatEvents = useMemo(
@@ -433,7 +394,6 @@ export default function HospitalCapacity() {
   };
   const play = () => {
     setLive(scenarioLive(live.sim.load.week));
-    setEpoch((e) => e + 1);
     setRange("live");
     setViewMode("campus");
     setPath(null);
@@ -454,38 +414,26 @@ export default function HospitalCapacity() {
   const unitStatusNow = unitStatus(units[unit].occ);
   const siteStatusNow = unitStatus(sites[site - 1]?.occ ?? 0);
   const rows = heatRows(viewMode, narrow);
-  const busiest = units
-    .map((u, i) => ({ i, occ: u.occ }))
-    .sort((a, b) => b.occ - a.occ)
-    .slice(0, 3);
-  const fullUnits = units.filter((u) => u.occ >= 100).length;
   const staffedNow = staffedCount(view);
+  const beforeNoon = view.day.exp ? (view.day.noon / view.day.exp) * 100 : 0;
 
   return (
     <div ref={root} className="@container flex flex-col gap-4 sm:gap-5">
-      {/* The replayed date sits with the controls on a wide dashboard, and leads the detail line where they would wrap. */}
-      <StatusBar
-        status={head.status}
-        title={head.title}
-        detail={
-          <>
-            <span className="@[63rem]:hidden">{dateOf(view.t, view.load.base).slice(5)}. </span>
-            {head.detail}
-          </>
-        }
-        meta={<span className="hidden @[63rem]:inline">{`${dateOf(view.t, view.load.base)} ${clockOf(view.t)}`}</span>}
-        label="Hospital status"
-      >
-        <Segmented
-          label="View"
-          options={[
-            { value: "campus", label: "Campus" },
-            { value: "system", label: "System" },
-          ]}
-          value={viewMode}
-          onChange={(v) => setViewMode(v)}
-        />
-        <TimeControl value={range} onChange={chooseRange} />
+      <StatusBar status={head.status} title={head.title} detail={`${dateOf(view.t, view.load.base)} ${clockOf(view.t)}. ${head.detail}`} label="Hospital status">
+        <span title="Show this hospital, or all six hospitals in the system">
+          <Segmented
+            label="View"
+            options={[
+              { value: "campus", label: "Campus" },
+              { value: "system", label: "System" },
+            ]}
+            value={viewMode}
+            onChange={(v) => setViewMode(v)}
+          />
+        </span>
+        <span title="Show the last 24 h, or replay them">
+          <Segmented label="Time range" options={TIME_OPTIONS} value={range} onChange={chooseRange} />
+        </span>
         <ScenarioButton playing={scenarioOn} progress={progress} onPlay={play} onStop={stop} label="Play surge" />
       </StatusBar>
 
@@ -514,15 +462,14 @@ export default function HospitalCapacity() {
         />
       )}
 
-      <KpiGrid count={5} oneRow>
+      <KpiGrid count={4} oneRow>
         {KPI_SHOWN.map((i) => {
           const def = KPI_DEFS[i];
           const value = kpis[i];
           const trend = trendOf(view, range, (k, sk) => (viewMode === "campus" ? k[i] : sk[i]));
           const status = viewMode === "campus" ? kpiStatus(i, value, view, wait6) : kpiStatus(i, value, view, false, 2);
-          const campusView = viewMode === "campus";
-          const note = i === 2 && campusView && lw.minutes > 0 ? `Longest ${durationText(lw.minutes)}` : i === 3 ? "Next 30 min" : i === 4 && campusView ? `${view.day.left} left` : undefined;
-          return <KpiTile key={def.label} label={def.short} value={fmt(value, def.digits)} unit={def.unit} delta={deltaOf(value, trend.then, def)} spark={trend.spark} status={status} note={note} />;
+          const note = i === 2 && viewMode === "campus" && lw.minutes > 0 ? `Longest ${durationText(lw.minutes)}` : undefined;
+          return <KpiTile key={def.label} label={def.label} value={fmt(value, def.digits)} unit={def.unit} delta={deltaOf(value, trend.then, def)} spark={trend.spark} status={status} note={note} />;
         })}
       </KpiGrid>
 
@@ -530,13 +477,7 @@ export default function HospitalCapacity() {
         <Panel
           className="xl:col-span-8"
           title={viewMode === "campus" ? "Bed census by unit" : "Bed census by hospital"}
-          subtitle="Scaled to real occupancy"
-          aside={
-            <div className="flex flex-wrap items-center gap-2">
-              {viewMode === "campus" && fullUnits > 0 && <StatusBadge status="critical" label={`${fullUnits} units full`} />}
-              <span className="text-xs text-muted">Click a row to see its beds</span>
-            </div>
-          }
+          aside={<span className="text-[13px] text-muted">Click a row to see its beds</span>}
         >
           <div data-watch="heat">
             <LiveChart
@@ -551,28 +492,15 @@ export default function HospitalCapacity() {
               events={heatEvents}
             />
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <HeatLegend stops={HEAT_STOPS[mode]} />
-            {viewMode === "campus" && (
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Fullest units now">
-                <span className="text-xs text-muted">Fullest now</span>
-                {busiest.map((b) => (
-                  <button key={b.i} type="button" aria-pressed={unit === b.i} className={cn(CONTROL, unit === b.i && "border-brand2 bg-control-selected")} onClick={() => setUnit(b.i)}>
-                    {UNITS[b.i].name}
-                    <span className="tabular-nums text-muted">{b.occ.toFixed(0)}%</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <HeatLegend stops={HEAT_STOPS[mode]} />
         </Panel>
 
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:col-span-4 xl:flex xl:flex-col">
           <Panel
+            simulated
             title={viewMode === "campus" ? "Unit beds" : "Hospital detail"}
-            subtitle={viewMode === "campus" ? "Every bed, updated every 30 s" : "Updated every 30 s"}
             aside={
-              <label className="flex items-center gap-2 text-xs text-muted">
+              <label className="flex items-center gap-2">
                 <span className="sr-only">{viewMode === "campus" ? "Choose a unit" : "Choose a hospital"}</span>
                 <select
                   className={cn(CONTROL, "max-w-[11rem]")}
@@ -594,7 +522,7 @@ export default function HospitalCapacity() {
               <SiteCard name={SITES[site - 1].name} beds={SITES[site - 1].beds} kpi={sites[site - 1]} status={siteStatusNow} />
             )}
           </Panel>
-          <Panel title="Alerts" subtitle="Newest first" className="min-h-0 flex-1" bodyClassName="min-h-0">
+          <Panel simulated title="Alerts" className="min-h-0 flex-1" bodyClassName="min-h-0">
             <div className="max-h-[320px] overflow-y-auto overscroll-contain pr-1 xl:max-h-[300px]" tabIndex={0} role="region" aria-label="Alert list">
               <AlertRail alerts={alerts} onSelect={selectAlert} empty="No alerts in this window" />
             </div>
@@ -604,12 +532,12 @@ export default function HospitalCapacity() {
         <Panel
           className="xl:col-span-12"
           title="Respiratory season"
-          subtitle={`Real data, CDC NHSN, ${SEASON_STATE}, 2025–26`}
+          subtitle={`${SEASON_STATE}, 2025–26`}
           aside={
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Reading label="Admissions" value={state.resp.toLocaleString("en-US")} note={`Flu ${state.flu.toLocaleString("en-US")}`} />
-              <Reading label="Beds occupied" value={state.occ.toFixed(1)} unit="%" note={`ICU ${state.icu.toFixed(1)}%`} />
-              <Reading label="ED visits" value={state.ed.toFixed(1)} unit="%" note="Real data, CDC NSSP" />
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Reading label="Admissions" value={state.resp.toLocaleString("en-US")} />
+              <Reading label="Beds occupied" value={state.occ.toFixed(1)} unit="%" />
+              <Reading label="ED visits" value={state.ed.toFixed(1)} unit="%" />
             </div>
           }
         >
@@ -625,12 +553,12 @@ export default function HospitalCapacity() {
               onReady={(chart) => keep("season", chart, seasonKey)}
             />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             <Key color={C.flu[mode]} label="Flu" />
             <Key color={C.covid[mode]} label="COVID-19" />
             <Key color={C.rsv[mode]} label="RSV" />
-            <Key color={C.stateOcc[mode]} label="Inpatient beds occupied" shape="line" />
-            <Key color={C.stateIcu[mode]} label="ICU beds occupied" shape="line" />
+            <Key color={C.stateOcc[mode]} label="Beds occupied" shape="line" />
+            <Key color={C.stateIcu[mode]} label="ICU occupied" shape="line" />
           </ul>
           <SeasonBar
             week={season.week}
@@ -643,12 +571,7 @@ export default function HospitalCapacity() {
           />
         </Panel>
 
-        <Panel
-          className="xl:col-span-7"
-          title="Occupancy forecast"
-          subtitle="Next 72 h against staffed beds, re-run every 15 min"
-          aside={<StatusBadge status={fcStatus} label={`Peak ${view.forecast.peak.toFixed(0)}% at ${peakAt}`} />}
-        >
+        <Panel simulated className="xl:col-span-8" title="Occupancy forecast" subtitle="Next 72 h against staffed beds">
           <div data-watch="forecast">
             <ForecastChart
               hidden={!seen("forecast")}
@@ -658,59 +581,41 @@ export default function HospitalCapacity() {
               label={`Line chart of patients in the hospital over the last day and forecast for the next 72 hours with an 80% range, against ${staffedNow} staffed beds. Peak ${view.forecast.peak.toFixed(0)}% at ${peakAt}`}
             />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             <Key color={C.census[mode]} label="Census" shape="line" />
-            <Key color={C.forecast[mode]} label="Forecast" shape="dash" />
-            <Key color={C.forecast[mode]} label="80% range" />
+            <Key color={C.forecast[mode]} label="Forecast, 80% range" shape="dash" />
             <Key color={C.staffed[mode]} label="Staffed beds" shape="dash" />
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Discharge pipeline" subtitle="Today, updated every minute">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1">
-            <div data-watch="funnel">
-              <LiveChart
-                packs={WIDGETS}
-                type="funnel"
-                label={`Funnel of today's discharges: ${funnelValues[0]} expected, ${funnelValues[1]} with an order written, ${funnelValues[2]} ready to leave, ${funnelValues[3]} left`}
-                className="h-[220px] w-full sm:h-[250px]"
-                version={version}
-                build={() => funnelSource(funnel(latest.current), mode)}
-                onChart={() => drop("funnel")}
-                onReady={(chart) => keep("funnel", chart, `${version}|${funnel(latest.current).join(",")}`)}
-              />
-            </div>
-            <div className="flex flex-col justify-center gap-4">
-              <ol className="flex flex-col gap-2 text-sm" aria-label="Discharge stages">
-                {FUNNEL_STAGES.map((stage, i) => (
-                  <li key={stage} className="flex items-center gap-2">
-                    <span className="size-2.5 shrink-0 rounded-sm" style={{ backgroundColor: FUNNEL_COLORS[mode][i] }} aria-hidden="true" />
-                    <span className="text-muted">{stage}</span>
-                    <span className="ml-auto text-base tabular-nums text-ink">{funnelValues[i]}</span>
-                    <span className="w-10 text-right text-xs tabular-nums text-dim">{funnelValues[0] ? Math.round((funnelValues[i] / funnelValues[0]) * 100) : 0}%</span>
-                  </li>
-                ))}
-              </ol>
-              <div className="grid grid-cols-3 gap-3 border-t border-line pt-3">
-                <Reading label="Before noon" value={view.day.exp ? ((view.day.noon / view.day.exp) * 100).toFixed(0) : "0"} unit="%" note="Target 30%" status={kpiStatus(5, campus[5], view, false)} />
-                <Reading label="Still to go" value={String(Math.max(0, funnelValues[0] - funnelValues[3]))} />
-                <Reading label="Pulled in" value={String(view.day.pulled)} note="From tomorrow" />
-              </div>
-            </div>
+        <Panel simulated className="xl:col-span-4" title="Discharges today">
+          <div data-watch="funnel">
+            <LiveChart
+              packs={WIDGETS}
+              type="funnel"
+              label={`Funnel of today's discharges: ${funnelValues[0]} expected, ${funnelValues[1]} with an order written, ${funnelValues[2]} ready to leave, ${funnelValues[3]} left`}
+              className="h-[220px] w-full sm:h-[240px]"
+              version={version}
+              build={() => funnelSource(funnel(latest.current), mode)}
+              onChart={() => drop("funnel")}
+              onReady={(chart) => keep("funnel", chart, `${version}|${funnel(latest.current).join(",")}`)}
+            />
+          </div>
+          <ol className="mt-3 flex flex-col gap-2 text-sm" aria-label="Discharge stages">
+            {FUNNEL_STAGES.map((stage, i) => (
+              <li key={stage} className="flex items-center gap-2">
+                <span className="size-3 shrink-0 rounded-sm" style={{ backgroundColor: FUNNEL_COLORS[mode][i] }} aria-hidden="true" />
+                <span className="text-muted">{stage}</span>
+                <span className="ml-auto text-base tabular-nums text-ink">{funnelValues[i]}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 border-t border-line pt-3">
+            <Reading label="Before noon" value={beforeNoon.toFixed(0)} unit="%" note="Target 30%" status={kpiStatus(5, campus[5], view, false)} />
           </div>
         </Panel>
 
-        <Panel
-          className="xl:col-span-7"
-          title="Incoming patients"
-          subtitle="Ambulances and accepted transfers, every 30 s"
-          aside={
-            <div className="flex gap-5">
-              <Reading label="Ambulances" value={String(ambulances.length)} note={`${campus[3]} in 30 min`} />
-              <Reading label="Transfers" value={String(arrivals.length - ambulances.length)} note="On the way or booked" />
-            </div>
-          }
-        >
+        <Panel simulated className="xl:col-span-5" title="Incoming patients">
           <div className="grid grid-cols-1 gap-3" data-watch="incoming">
             <div>
               <MapChart
@@ -719,8 +624,7 @@ export default function HospitalCapacity() {
                 build={() => mapSource(latest.current, viewMode, mode, narrow)}
                 onReady={(chart) => keep("map", chart, mapKey)}
               />
-              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Map key">
-                <Key color={C.home[mode]} label={HOSPITAL} shape="ring" />
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Map key">
                 {viewMode === "campus" ? (
                   <>
                     <Key color={C.amb[mode]} label="Ambulance" shape="triangle" />
@@ -748,82 +652,24 @@ export default function HospitalCapacity() {
         </Panel>
 
         <Panel
-          className="xl:col-span-5"
-          title="ED status"
-          subtitle={range === "24h" ? "Last 24 h by the hour" : range === "live" ? "Every 30 s, last 30 min" : "Last hour"}
-          aside={
-            <div className="flex gap-4">
-              <Reading label="Waiting" value={String(edNow.wait)} status={kpiStatus(1, edNow.wait, view, false)} />
-              <Reading label="Treating" value={String(edNow.treat)} />
-              <Reading label="Boarding" value={String(edNow.board)} status={kpiStatus(2, edNow.board, view, wait6)} />
-            </div>
-          }
-        >
-          <div data-watch="ed">
-            <LiveChart
-              packs={WIDGETS}
-              type="realtimestackedcolumn"
-              label="Stacked column chart of ED patients waiting, in treatment and boarding over time"
-              className="h-[210px] w-full"
-              version={edVersion}
-              build={() => edStreamSource(edPoints(view, range), range, mode, narrow)}
-              onChart={() => drop("ed")}
-              onReady={(chart) => keep("ed", chart, String(latest.current.t))}
-            />
-          </div>
-          <ul className="mb-3 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.wait[mode]} label="Waiting" />
-            <Key color={C.treat[mode]} label="In treatment" />
-            <Key color={C.board[mode]} label="Boarding" />
-          </ul>
-          <p className={LABEL}>Length of stay, last 40 patients per group</p>
-          <div data-watch="edbox">
-            <LiveChart
-              packs={POWER}
-              type="boxandwhisker2d"
-              label="Box and whisker chart of hours spent in the ED by acuity group and for admitted patients"
-              className="mt-1 h-[200px] w-full xl:h-[400px]"
-              version={version}
-              build={() => edBoxSource(latest.current, mode, narrow)}
-              onChart={() => drop("edbox")}
-              onReady={(chart) => keep("edbox", chart, fiveKey(latest.current))}
-            />
-          </div>
-        </Panel>
-
-        <Panel
-          className="xl:col-span-8"
+          simulated
+          className="xl:col-span-7"
           title="Operating rooms"
-          subtitle="Scheduled against actual, every minute"
           aside={
-            <div className="flex flex-wrap gap-5">
-              <Reading label="Recovery holds" value={String(recovery)} status={recovery >= 8 ? "watch" : "normal"} note={`${pacuBays(view)} bays staffed`} />
-              <Reading label="Rooms holding" value={String(holds)} status={holds >= 2 ? "watch" : "normal"} />
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Reading label="Utilization" value={util.toFixed(0)} unit="%" status={util < 70 ? "watch" : "normal"} note="Target 80%" />
+              <Reading label="Recovery holds" value={String(recovery)} status={recovery >= 8 ? "watch" : "normal"} />
               <Reading label="Cancelled" value={String(view.day.cancelled)} />
             </div>
           }
         >
-          {/* The gauge sits above the Gantt so the hours keep the full panel width. */}
-          <div className="flex flex-col gap-4" data-watch="or">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Reading label="Utilization today" value={util.toFixed(0)} unit="%" status={util < 70 ? "watch" : "normal"} note="Target 80% or more" />
-              <LiveChart
-                packs={WIDGETS}
-                type="angulargauge"
-                label={`Gauge of operating room utilization today, ${util.toFixed(0)}%`}
-                className="h-[150px] w-[15rem] shrink-0"
-                version={version}
-                build={() => gaugeSource(orUtilization(latest.current), mode)}
-                onChart={() => drop("gauge")}
-                onReady={(chart) => keep("gauge", chart, `${version}|${orUtilization(latest.current).toFixed(0)}`)}
-              />
-              <ul className="flex flex-col gap-1 text-xs text-muted" aria-label="Chart key">
-                <Key color={C.sched[mode]} label="Scheduled" />
-                <Key color={C.actual[mode]} label="Operated, on time" />
-                <Key color={C.late[mode]} label="Started late" />
-                <Key color={C.hold[mode]} label="Held for a recovery bay" />
-              </ul>
-            </div>
+          <div className="flex flex-col gap-3" data-watch="or">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+              <Key color={C.sched[mode]} label="Scheduled" />
+              <Key color={C.actual[mode]} label="On time" />
+              <Key color={C.late[mode]} label="Late" />
+              <Key color={C.hold[mode]} label="Held for recovery" />
+            </ul>
             <PixelChart
               packs={GANTT}
               type="gantt"
@@ -835,39 +681,16 @@ export default function HospitalCapacity() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Staffing" subtitle="Patients per nurse against target, every 15 min">
-          <ul className="flex flex-col gap-3 xl:gap-4">
-            {staff.map((g) => {
-              const st: Status = g.ratio > g.target * 1.15 ? "critical" : g.ratio > g.target ? "watch" : "normal";
-              return (
-                <li key={g.label} className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-2 xl:grid-cols-1 xl:gap-1">
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-ink">{g.label}</p>
-                    <p className={cn("flex items-center gap-1 text-[11px]", st === "normal" ? "text-muted" : statusText(st))}>
-                      <StatusIcon status={st} className="size-3" />
-                      {g.nurses} nurses, target {g.target}
-                    </p>
-                  </div>
-                  <StaffBullet ratio={g.ratio} target={g.target} bar={C.census[mode]} ink={C.ink[mode]} mode={mode} label={`${g.label}: ${g.ratio.toFixed(1)} patients per nurse against a target of ${g.target}`} />
-                </li>
-              );
-            })}
-          </ul>
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.census[mode]} label="Patients per nurse" />
-            <Key color={C.ink[mode]} label="Target" shape="line" />
-          </ul>
-        </Panel>
-
         <Panel
-          className="xl:col-span-7"
+          simulated
+          className="xl:col-span-12"
           title="Patient flow"
-          subtitle="Admitted or discharged in the last 24 h, every 5 min"
+          subtitle="Last 24 h"
           aside={
-            <label className="flex items-center gap-2 text-xs text-muted">
+            <label className="flex items-center gap-2">
               <span className="sr-only">Choose a path</span>
-              <select className={cn(CONTROL, "max-w-[14rem]")} value={path ?? ""} onChange={(e) => setPath(e.target.value || null)}>
-                <option value="">Click a band or pick a path</option>
+              <select className={cn(CONTROL, "max-w-[16rem]")} value={path ?? ""} onChange={(e) => setPath(e.target.value || null)} title="List the beds on one path">
+                <option value="">Pick a path</option>
                 {flows
                   .slice()
                   .sort((a, b) => b.value - a.value)
@@ -895,92 +718,42 @@ export default function HospitalCapacity() {
               events={sankeyEvents}
             />
           </div>
-          {selectedLink ? (
-            <div className="mt-3 rounded-xl border border-line bg-surface2/40 p-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+          {selectedLink && (
+            <div className="mt-3 border-t border-line pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-ink">
-                  {selectedLink.from} to {selectedLink.to}
+                  {selectedLink.from} to {selectedLink.to}, {pathPatients.length} patients
                 </p>
                 <button type="button" className={CONTROL} onClick={() => setPath(null)}>
                   Clear
                 </button>
               </div>
-              <p className="text-xs text-muted">{pathPatients.length} patients, by bed number</p>
-              <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
+              <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                 {pathPatients.slice(0, 10).map((j, k) => (
                   <li key={`${j.bed}-${j.adm}-${k}`} className="flex items-baseline justify-between gap-3 border-b border-line py-1">
-                    <span className="font-mono text-ink">{j.bed}</span>
+                    <span className="tabular-nums text-ink">{j.bed}</span>
                     <span className="truncate text-muted">
                       {j.left !== null ? `Left ${dayClock(j.left)}` : `In since ${dayClock(j.adm)}`}, {SERVICE_LABEL[j.svc]}
                     </span>
                   </li>
                 ))}
               </ul>
-              {pathPatients.length > 10 && <p className="mt-1 text-xs text-dim">{pathPatients.length - 10} more on this path</p>}
+              {pathPatients.length > 10 && <p className="mt-1 text-[13px] text-muted">{pathPatients.length - 10} more on this path</p>}
             </div>
-          ) : (
-            <p className="mt-2 text-xs text-muted">Bed numbers only, no names</p>
           )}
-        </Panel>
-
-        <Panel className="xl:col-span-5" title="Bed turnaround" subtitle="Discharge to bed ready, last 30 beds per group, every 5 min">
-          <div data-watch="turn">
-            <LiveChart
-              packs={POWER}
-              type="boxandwhisker2d"
-              label="Box and whisker chart of minutes from discharge to a clean bed for each unit group"
-              className="h-[300px] w-full sm:h-[340px]"
-              version={version}
-              build={() => turnSource(latest.current, mode, narrow)}
-              onChart={() => drop("turn")}
-              onReady={(chart) => keep("turn", chart, fiveKey(latest.current))}
-            />
-          </div>
-        </Panel>
-
-        <Panel className="xl:col-span-6" title="Deterioration and sepsis alerts" subtitle="Active early-warning alerts, every minute" value={String(view.ews.length)} unit="active">
-          <div data-watch="ews">
-            <LiveChart
-              packs={CHARTS}
-              type="mscolumn2d"
-              label="Column chart of active deterioration and sepsis alerts for each unit group"
-              className="h-[260px] w-full"
-              version={version}
-              build={() => ewsSource(ewsByGroup(latest.current), mode, narrow)}
-              onChart={() => drop("ews")}
-              onReady={(chart) => keep("ews", chart, `${version}|${ewsByGroup(latest.current).map((x) => x.join("-")).join(",")}`)}
-            />
-          </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.det[mode]} label="Deterioration" />
-            <Key color={C.sep[mode]} label="Sepsis screen" />
-          </ul>
-        </Panel>
-
-        <Panel className="xl:col-span-6" title="Transfers" subtitle="Requests by reason, last 24 h, every 15 min" value={String(campus[7])} unit="pending">
-          <div data-watch="xfer">
-            <LiveChart
-              packs={CHARTS}
-              type="stackedcolumn2d"
-              label="Stacked column chart of transfer requests by reason, accepted against declined"
-              className="h-[260px] w-full"
-              version={version}
-              build={() => transferSource(latest.current, mode, narrow)}
-              onChart={() => drop("xfer")}
-              onReady={(chart) => keep("xfer", chart, xferKey(latest.current))}
-            />
-          </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.accepted[mode]} label="Accepted" />
-            <Key color={C.declinedBed[mode]} label="Declined, no bed" />
-            <Key color={C.declinedOther[mode]} label="Declined, other" />
-          </ul>
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        Sources: CDC NHSN and CDC NSSP, public domain. {viewMode === "campus" ? `${HOSPITAL}, ${TOTAL_BEDS.toLocaleString("en-US")} beds,` : `${SYSTEM}, ${SITES.length + 1} hospitals,`} is
-        simulated at each week&rsquo;s real load{replaying ? ", in replay" : ", where 1 s is 1 min"}.
+      <p className="text-[13px] text-muted">
+        Real data:{" "}
+        <a href="https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/ua7e-t2fy" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          CDC NHSN
+        </a>{" "}
+        and{" "}
+        <a href="https://data.cdc.gov/Public-Health-Surveillance/NSSP-Emergency-Department-Visit-Trajectories-by-St/rdmq-nq56" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          CDC NSSP
+        </a>{" "}
+        weekly figures for {SEASON_STATE}. {viewMode === "campus" ? `${HOSPITAL}, ${TOTAL_BEDS.toLocaleString("en-US")} beds,` : `${SYSTEM},`} is simulated at each week&rsquo;s real load.
       </p>
     </div>
   );

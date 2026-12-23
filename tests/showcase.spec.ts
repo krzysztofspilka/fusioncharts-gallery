@@ -42,23 +42,27 @@ test("the story opens on a quotation and draws every chapter's chart without err
   for (const chapter of CHAPTERS) {
     const section = page.locator(`section#${chapter.id}`);
     await expect(section.getByRole("heading", { level: 2, name: chapter.headline })).toHaveCount(1);
-    await expect(section.getByText(chapter.line)).toHaveCount(1);
+    if (chapter.line) await expect(section.getByText(chapter.line)).toHaveCount(1);
     for (const screen of chapter.screens) {
       const text = screen.quote ? QUOTES[screen.quote].text : screen.line;
       if (text) await expect(section.getByText(text, { exact: false })).toHaveCount(1);
     }
     // Every chapter's data is in the page's HTML as tables.
     await expect(section.locator(`#${chapter.id}-data table`).first()).toBeAttached();
+    // Read each screen to its middle. On a chart screen, the chart is there, drawn, with marks in its plot.
     for (const step of await section.locator("[data-step]").all()) {
-      await readTo(page, `#${chapter.id} [data-step="${await step.getAttribute("data-step")}"]`, true);
+      const index = await step.getAttribute("data-step");
+      await readTo(page, `#${chapter.id} [data-step="${index}"]`, true);
       await page.waitForTimeout(200);
+      if ((await step.getAttribute("data-kind")) === "chart") {
+        await expect(section.locator(".story-chart svg").first()).toBeVisible({ timeout: 20_000 });
+        await expect.poll(() => section.locator(".story-chart svg path, .story-chart svg rect").count()).toBeGreaterThan(4);
+      }
     }
     // The big number, read once the chapter has been read; a number that counts has reached today's.
     await expect(section.locator(".story-stat-value")).toHaveText(chapter.number);
-    // A chapter with a chart gives it a text alternative, and reading through the screens draws it.
     if (chapter.screens.some((screen) => screen.chart)) {
       await expect(section.locator('.story-chart[role="img"]')).toHaveAttribute("aria-label", /.{40,}/);
-      await expect(section.locator(".story-chart svg").first()).toBeVisible({ timeout: 20_000 });
     } else {
       await expect(section.locator(".story-chart")).toHaveCount(0);
     }
@@ -195,7 +199,7 @@ test("the Markdown twin carries the whole story, its data, its quotations and it
   expect(body).toContain(QUOTES[OPENING.quote].text);
   for (const chapter of CHAPTERS) {
     expect(body).toContain(chapter.headline);
-    expect(body).toContain(chapter.line);
+    if (chapter.line) expect(body).toContain(chapter.line);
   }
   expect(body).toContain(`## ${CODA.label}`);
   expect(body).toContain("### Built with");

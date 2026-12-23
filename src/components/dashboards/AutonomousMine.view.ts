@@ -42,19 +42,8 @@ function cycleOf(p: Sample, mine: number | null): number {
   return w ? v / w : 0;
 }
 
-function utilOf(p: Sample, mine: number | null): number {
-  if (mine !== null) return p.util[mine];
-  let w = 0;
-  let v = 0;
-  MINES.forEach((m, k) => {
-    w += m.shovels.length;
-    v += p.util[k] * m.shovels.length;
-  });
-  return v / w;
-}
-
 /**
- * The five header tiles, most checked first. Rail and port have their own panels, so they have no tile.
+ * The four header tiles, most checked first. Rail and port have their own panels, so they have no tile.
  * `short` drops the words after each change and the notes, for two tiles a row on phones.
  */
 export function tiles(s: MineSim, idx: number, mine: number | null, wide: boolean, short = false): Tile[] {
@@ -84,7 +73,6 @@ export function tiles(s: MineSim, idx: number, mine: number | null, wide: boolea
   const cyc = cycleOf(cur, mine);
   const target = targetCycle(mine);
 
-  const util = utilOf(cur, mine);
   const safety = sum(cur.safety, mine);
   const lvOpen = s.lv && (mine === null || s.lv.mine === mine) && s.lv.until > t ? 1 : 0;
 
@@ -116,14 +104,6 @@ export function tiles(s: MineSim, idx: number, mine: number | null, wide: boolea
       delta: change(cyc - target, 1, w(" vs target"), false),
       spark: spark((p) => cycleOf(p, mine)),
       status: cyc > target * 1.3 ? "critical" : cyc > target * 1.12 ? "watch" : "normal",
-    },
-    {
-      label: "Shovel use",
-      value: util.toFixed(0),
-      unit: "%",
-      delta: change(util - utilOf(hour, mine), 1, w(" pts in 1 h"), true),
-      spark: spark((p) => utilOf(p, mine)),
-      status: util < 70 ? "watch" : "normal",
     },
     {
       label: "Safety events",

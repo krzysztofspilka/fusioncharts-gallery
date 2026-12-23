@@ -701,8 +701,6 @@ export interface RangeView {
   stats: Stats;
   contrib: number[];
   fee: number;
-  strat: { ret: number; vol: number }[];
-  corr: number[][];
 }
 
 export function rangeView(days: Day[], dd: number[], range: RangeId, today: string): RangeView {
@@ -716,17 +714,13 @@ export function rangeView(days: Day[], dd: number[], range: RangeId, today: stri
   if (points[points.length - 1].index !== to) points.push({ index: to, date: days[to].date, fund: (100 * days[to].fund) / base.fund, bench: (100 * days[to].bench) / base.bench, dd: dd[to] });
   const contrib = STRATEGIES.map(() => 0);
   let fee = 0;
-  const series = STRATEGIES.map(() => [] as number[]);
   for (let i = from + 1; i <= to; i++) {
     const g = days[i - 1].fund / base.fund;
     days[i].contrib.forEach((c, s) => {
       contrib[s] += c * g;
-      series[s].push(c / STRATEGIES[s].alloc);
     });
     fee += (days[i].contrib.reduce((a, b) => a + b, 0) - days[i].ret) * g;
   }
-  const bench = days.slice(from + 1, to + 1).map((d) => d.bret);
-  const all = [...series, bench];
   return {
     range,
     from,
@@ -735,66 +729,6 @@ export function rangeView(days: Day[], dd: number[], range: RangeId, today: stri
     stats: stats(days, dd, from, to),
     contrib,
     fee,
-    strat: series.map((s) => ({ ret: s.reduce((t, x) => t * (1 + x), 1) - 1, vol: std(s) * Math.sqrt(252) })),
-    corr: all.map((a) => all.map((b) => correlation(a, b))),
-  };
-}
-
-export interface Sparks {
-  mtd: number[];
-  qtd: number[];
-  ytd: number[];
-  sharpe: number[];
-  sortino: number[];
-  vol: number[];
-  dd: number[];
-  gross: number[];
-  net: number[];
-  lev: number[];
-  var95: number[];
-  beta: number[];
-  nav: { date: string; nav: number }[];
-}
-
-function cumulative(days: Day[], from: number): number[] {
-  return days.slice(from).map((d) => (d.fund / days[from].fund - 1) * 100);
-}
-
-function every<T>(xs: T[], n: number): T[] {
-  const out = xs.filter((_, i) => (xs.length - 1 - i) % n === 0);
-  return out;
-}
-
-export function sparks(days: Day[], dd: number[], today: string): Sparks {
-  const last = days.length - 1;
-  const start = Math.max(0, last - 252);
-  const window = (n: number, fn: (r: number[], b: number[]) => number) => {
-    const out: number[] = [];
-    for (let i = start; i <= last; i += 5) {
-      const s = days.slice(Math.max(1, i - n + 1), i + 1);
-      out.push(fn(s.map((d) => d.ret), s.map((d) => d.bret)));
-    }
-    return out;
-  };
-  const p = periodReturns(days, today);
-  const year = days.slice(start);
-  return {
-    mtd: cumulative(days, p.mtd.base),
-    qtd: cumulative(days, p.qtd.base),
-    ytd: every(cumulative(days, p.ytd.base), 2),
-    sharpe: window(63, sharpeOf),
-    sortino: window(63, sortinoOf),
-    vol: window(21, (r) => std(r) * Math.sqrt(252) * 100),
-    dd: every(dd.slice(start), 3).map((x) => x * 100),
-    gross: every(year, 3).map((d) => (d.gross * d.nav) / 1000),
-    net: every(year, 3).map((d) => d.net * 100),
-    lev: every(year, 3).map((d) => d.gross),
-    var95: every(year, 3).map((d) => d.var95 * 100),
-    beta: window(63, (r, b) => {
-      const v = std(b) ** 2;
-      return v ? covar(r, b) / v : 0;
-    }),
-    nav: every(year, 3).map((d) => ({ date: d.date, nav: d.nav })),
   };
 }
 

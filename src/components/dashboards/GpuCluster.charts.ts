@@ -1,4 +1,4 @@
-import { statusHex, toneHex, type TimeRange } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex, toneHex, type TimeRange } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   CAUSES,
@@ -7,33 +7,25 @@ import {
   CONTRACT_MW,
   coolingAt,
   DAY,
-  ERROR_TYPES,
   ETT_TARGET,
   FABRIC_COLS,
   FABRIC_ROWS,
-  FATAL,
   HOUR,
   INLET_CRITICAL,
   INLET_WATCH,
   jobAt,
   MIN,
-  nodeName,
   POSITIONS,
   powerAt,
   powerMean,
-  PRIORITIES,
   rackName,
   ROW_LETTERS,
   ROWS,
   SEC,
   stamp,
-  TEAMS,
   WATCH_MW,
   type Interruption,
-  type Lifecycle,
-  type Queue,
   type RackCell,
-  type Run,
   type Sim,
   type Switch,
 } from "@/components/dashboards/GpuCluster.sim";
@@ -60,13 +52,6 @@ export const SERIES = {
   tons: { dark: "#ff6b9d", light: "#d63d78" },
   checkpoint: { dark: "#5fdcc0", light: "#0f8f7c" },
 } as const;
-
-export const PRIORITY_COLORS: Record<ChartMode, string[]> = {
-  dark: ["#ff6b9d", "#8a6cff", "#5b8def"],
-  light: ["#d63d78", "#6d4bff", "#3d6fd8"],
-};
-
-/* Bands ----------------------------------------------------------------------------------- */
 
 export interface Band {
   label: string;
@@ -116,14 +101,6 @@ export const FABRIC_BANDS: Record<FabricView, Band[]> = {
   ],
 };
 
-export const GPU_ERR_BANDS: Band[] = [
-  { label: "None", min: 0, max: 0.5, dark: "#1c212c", light: "#eef1f6" },
-  { label: "1 to 9", min: 0.5, max: 9.5, dark: "#2d4b7a", light: "#c4d1f0" },
-  { label: "10 to 99", min: 9.5, max: 99.5, dark: "#5a55c8", light: "#9b8cf0" },
-  { label: "100 or more", min: 99.5, max: 999, dark: "#9b6dff", light: "#6d4bff" },
-  { label: "Uncorrected or reset", min: 999, max: 1e9, dark: "#ff5d6c", light: "#e5384c" },
-];
-
 export const bandColor = (b: Band, mode: ChartMode) => (mode === "dark" ? b.dark : b.light);
 
 const colorRange = (bands: Band[], mode: ChartMode) => ({
@@ -134,6 +111,7 @@ const colorRange = (bands: Band[], mode: ChartMode) => ({
 
 const heatBase = (mode: ChartMode, narrow: boolean) => ({
   ...chartSkin(mode),
+  ...DASH_CHART_TEXT,
   animation: "0",
   showLegend: "0",
   showPlotBorder: "1",
@@ -147,8 +125,8 @@ const heatBase = (mode: ChartMode, narrow: boolean) => ({
   chartLeftMargin: "0",
   chartRightMargin: "2",
   chartBottomMargin: "2",
-  labelFontSize: narrow ? "10" : "11",
-  valueFontSize: narrow ? "10" : "12",
+  labelFontSize: narrow ? "12" : "13",
+  valueFontSize: narrow ? "12" : "13",
   valueFontBold: "1",
   valueFontColor: ink(mode),
 });
@@ -226,7 +204,7 @@ export interface Markers {
 }
 
 export function jobSource(table: unknown, markers: Markers, window: number, mode: ChartMode, narrow: boolean) {
-  const text = { "font-family": FONT, fill: muted(mode), "font-size": 11 };
+  const text = { "font-family": FONT, fill: muted(mode), "font-size": 13 };
   const marker = (color: string) => ({
     marker: { fill: color, stroke: color },
     "marker:hover": { fill: color, stroke: color },
@@ -276,7 +254,7 @@ export function jobSource(table: unknown, markers: Markers, window: number, mode
         format: { suffix: " s" },
         min: 5.5,
         max: 8,
-        style: { title: text, "tick-text": text },
+        style: { title: text, label: text },
       },
       {
         plot: [{ value: "Throughput", type: "line", connectnulldata: false, style: { line: { "stroke-width": 1.8 } } }],
@@ -284,14 +262,14 @@ export function jobSource(table: unknown, markers: Markers, window: number, mode
         format: { suffix: "M" },
         min: 1.8,
         max: 3,
-        style: { title: text, "tick-text": text },
+        style: { title: text, label: text },
       },
     ],
     // FusionTime opens a long series on a short window of its own choosing, so the full day is asked for.
     // Shorter windows are left alone: FusionTime then widens its view as rows are fed.
     xAxis: {
       plot: "Time",
-      style: { "tick-text": text },
+      style: { "label-major": text, "label-minor": text, "label-context": text },
       timemarker,
       ...(window >= DAY ? { initialinterval: { from: stamp(markers.at - window), to: stamp(markers.at) } } : {}),
     },
@@ -307,8 +285,8 @@ export function jobSource(table: unknown, markers: Markers, window: number, mode
           padding: "8px",
           opacity: 1,
         },
-        text: { "font-family": FONT, "font-size": "12px", color: mode === "dark" ? "#c2c8d6" : "#d5dae4" },
-        header: { "font-family": FONT, "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": FONT, "font-size": "13px", color: mode === "dark" ? "#c2c8d6" : "#d5dae4" },
+        header: { "font-family": FONT, "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
   };
@@ -355,6 +333,7 @@ const labelOf = (b: number, spec: StreamSpec, narrow: boolean) => (b % (spec.lab
 function streamBase(mode: ChartMode, spec: StreamSpec) {
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     animation: "0",
     refreshInterval: "1",
     updateInterval: "0.5",
@@ -370,10 +349,8 @@ function streamBase(mode: ChartMode, spec: StreamSpec) {
     chartTopMargin: "10",
     chartLeftMargin: "2",
     chartRightMargin: "2",
-    xAxisNameFontSize: "11",
-    yAxisNameFontSize: "11",
     formatNumberScale: "0",
-    trendValueFontSize: "11",
+    trendValueFontSize: "13",
     trendValueBgColor: surface(mode),
     trendValueAlpha: "100",
   };
@@ -398,7 +375,7 @@ export function powerSource(points: PowerPoint[], spec: StreamSpec, mode: ChartM
       ...streamBase(mode, spec),
       chartBottomMargin: "30",
       pYAxisName: narrow ? "" : "Load, MW",
-      sYAxisName: narrow ? "" : "Swing over 10 s, MW",
+      sYAxisName: narrow ? "" : "Swing, MW",
       pYAxisMinValue: "0",
       pYAxisMaxValue: "25",
       sYAxisMinValue: "0",
@@ -408,7 +385,8 @@ export function powerSource(points: PowerPoint[], spec: StreamSpec, mode: ChartM
       decimals: "1",
       sDecimals: "1",
     },
-    categories: [{ category: points.map((p) => ({ label: labelOf(p.t, spec, narrow) })) }],
+    // The panel is half the row, so its time labels are spaced as on a phone.
+    categories: [{ category: points.map((p) => ({ label: labelOf(p.t, spec, true) })) }],
     dataset: [
       { seriesname: "IT load", color: SERIES.it[mode], data: points.map((p) => ({ value: p.it.toFixed(2) })) },
       { seriesname: "Facility load", color: SERIES.facility[mode], data: points.map((p) => ({ value: p.facility.toFixed(2) })) },
@@ -425,8 +403,8 @@ export function powerSource(points: PowerPoint[], spec: StreamSpec, mode: ChartM
   };
 }
 
-export function powerFeed(points: PowerPoint[], spec: StreamSpec, narrow: boolean): string {
-  return `&label=${points.map((p) => labelOf(p.t, spec, narrow)).join(",")}&value=${[
+export function powerFeed(points: PowerPoint[], spec: StreamSpec): string {
+  return `&label=${points.map((p) => labelOf(p.t, spec, true)).join(",")}&value=${[
     points.map((p) => p.it.toFixed(2)).join(","),
     points.map((p) => p.facility.toFixed(2)).join(","),
     points.map((p) => p.swing.toFixed(2)).join(","),
@@ -451,7 +429,6 @@ export function coolSource(points: CoolPoint[], spec: StreamSpec, mode: ChartMod
     chart: {
       ...streamBase(mode, spec),
       chartBottomMargin: "30",
-      yAxisName: narrow ? "" : "Water, °C",
       yAxisMinValue: "25",
       yAxisMaxValue: "45",
       numberSuffix: "°",
@@ -474,6 +451,7 @@ export function coolFeed(points: CoolPoint[], spec: StreamSpec, narrow: boolean)
 
 const gaugeBase = (mode: ChartMode) => ({
   ...chartSkin(mode),
+  ...DASH_CHART_TEXT,
   animation: "1",
   animationDuration: "0.4",
   showGaugeBorder: "0",
@@ -525,6 +503,7 @@ export function paretoSource(counts: number[], highlight: number | null, mode: C
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       chartBottomMargin: "30",
       animation: "1",
       showCumulativeLine: "1",
@@ -536,7 +515,6 @@ export function paretoSource(counts: number[], highlight: number | null, mode: C
       showLineValues: "0",
       sYAxisMaxValue: "100",
       sNumberSuffix: "%",
-      pYAxisName: narrow ? "" : "Interruptions",
       numDivLines: "4",
       plotSpacePercent: "35",
       labelDisplay: compact ? "rotate" : "auto",
@@ -580,182 +558,5 @@ export function fabricSource(view: FabricView, switches: Switch[], mode: ChartMo
       },
     ],
     colorRange: colorRange(FABRIC_BANDS[view], mode),
-  };
-}
-
-/* GPU errors ------------------------------------------------------------------------------ */
-
-const ERR_SHORT = ["Corrected", "Uncorrected", "Remap", "GPU link", "PCIe", "Reset"];
-const ERR_TINY = ["Corr.", "Uncorr.", "Remap", "Link", "PCIe", "Reset"];
-
-/** `compact` when the panel is narrower than about 500 px. */
-export function gpuErrSource(rows: { node: number; counts: number[] }[], mode: ChartMode, narrow: boolean, compact: boolean) {
-  return {
-    chart: {
-      ...heatBase(mode, narrow),
-      chartBottomMargin: "30",
-      labelFontSize: compact ? "10" : "11",
-      showValues: "1",
-    },
-    rows: { row: rows.map((r) => ({ id: `n${r.node}`, label: nodeName(r.node) })) },
-    columns: { column: ERROR_TYPES.map((_, i) => ({ id: `e${i}`, label: compact ? ERR_TINY[i] : ERR_SHORT[i] })) },
-    dataset: [
-      {
-        data: rows.flatMap((r) =>
-          r.counts.map((count, i) => ({
-            rowid: `n${r.node}`,
-            columnid: `e${i}`,
-            value: String(FATAL.includes(i) && count > 0 ? 1000 + count : count),
-            displayValue: count > 0 ? String(count) : " ",
-            showValue: count > 0 ? "1" : "0",
-            toolText: `<b>${nodeName(r.node)}</b>{br}${ERROR_TYPES[i]}: ${count} in 24 h`,
-          })),
-        ),
-      },
-    ],
-    colorRange: colorRange(GPU_ERR_BANDS, mode),
-  };
-}
-
-/* Node lifecycle -------------------------------------------------------------------------- */
-
-export const LIFE_SLICES = [
-  { key: "healthy", label: "Healthy" },
-  { key: "draining", label: "Draining" },
-  { key: "repair", label: "In repair" },
-  { key: "awaiting", label: "Awaiting replacement" },
-] as const;
-
-export const LIFE_COLORS: Record<ChartMode, string[]> = {
-  dark: ["#3dd68c", "#f5a623", "#5b8def", "#ff6b9d"],
-  light: ["#1fae6a", "#e08e0b", "#3d6fd8", "#d63d78"],
-};
-
-export function lifecycleSource(life: Lifecycle, mode: ChartMode) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "1",
-      showLegend: "0",
-      showLabels: "0",
-      showValues: "0",
-      showPercentValues: "0",
-      doughnutRadius: "70%",
-      pieRadius: "92%",
-      startingAngle: "75",
-      enableSlicing: "0",
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "2",
-      plotToolText: "<b>$label</b>{br}$value nodes",
-      centerLabel: "$label{br}$value",
-      defaultCenterLabel: `${life.healthy.toLocaleString("en-US")}{br}healthy`,
-      centerLabelFontSize: "14",
-      centerLabelColor: ink(mode),
-      chartTopMargin: "0",
-      chartBottomMargin: "30",
-    },
-    data: LIFE_SLICES.map((s, i) => ({ label: s.label, value: String(life[s.key]), color: LIFE_COLORS[mode][i] })),
-  };
-}
-
-/* Job queue ------------------------------------------------------------------------------- */
-
-const TEAM_SHORT = ["Pretrain", "Post", "Multi", "Evals", "Infer", "Safety"];
-
-export function queueSource(q: Queue, mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      yAxisName: narrow ? "" : "Pending jobs",
-      numDivLines: "3",
-      plotSpacePercent: "40",
-      labelDisplay: narrow ? "rotate" : "auto",
-      slantLabels: "1",
-      showSum: "1",
-      sumFontColor: ink(mode),
-      plotToolText: "<b>$label</b>{br}$seriesName priority: $dataValue",
-      chartTopMargin: "14",
-    },
-    categories: [{ category: TEAMS.map((t, i) => ({ label: TEAM_SHORT[i], toolText: t })) }],
-    dataset: PRIORITIES.map((p, pi) => ({ seriesname: p, color: PRIORITY_COLORS[mode][pi], data: q.pending.map((row) => ({ value: String(row[pi]) })) })),
-  };
-}
-
-export function waitSource(q: Queue, mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      yAxisName: narrow ? "" : "Wait, hours",
-      numDivLines: "3",
-      showMean: "0",
-      showAllOutliers: "0",
-      plotSpacePercent: "45",
-      numVisiblePlot: String(PRIORITIES.length),
-      upperBoxColor: PRIORITY_COLORS[mode][1],
-      lowerBoxColor: PRIORITY_COLORS[mode][2],
-      upperWhiskerColor: muted(mode),
-      lowerWhiskerColor: muted(mode),
-      medianColor: ink(mode),
-      medianThickness: "2",
-      showValues: "0",
-      plotToolText: "<b>$label priority</b>{br}Median $median h{br}Middle half $Q1 to $Q3 h{br}Longest $maxDataValue h",
-      chartTopMargin: "14",
-    },
-    categories: [{ category: PRIORITIES.map((p) => ({ label: p })) }],
-    dataset: [{ seriesname: "Wait", data: q.waits.map((w) => ({ value: w.join(",") })) }],
-  };
-}
-
-/* Capacity by team ------------------------------------------------------------------------ */
-
-/* Energy per run -------------------------------------------------------------------------- */
-
-export function energySource(runs: Run[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      pYAxisName: narrow ? "" : "MWh",
-      sYAxisName: narrow ? "" : "Tonnes CO₂e",
-      sYAxisNameFontColor: SERIES.tons[mode],
-      numDivLines: "3",
-      pYAxisMaxValue: "30000",
-      sYAxisMaxValue: "9000",
-      formatNumberScale: "1",
-      numberScaleValue: "1000",
-      numberScaleUnit: "k",
-      plotSpacePercent: "40",
-      labelDisplay: "wrap",
-      lineThickness: "2",
-      anchorRadius: "4",
-      anchorBgColor: SERIES.tons[mode],
-      anchorBorderColor: surface(mode),
-      chartTopMargin: "14",
-    },
-    categories: [{ category: runs.map((r) => ({ label: r.label })) }],
-    dataset: [
-      {
-        seriesname: "Energy",
-        renderAs: "column",
-        color: SERIES.mwh[mode],
-        data: runs.map((r) => ({ value: r.mwh.toFixed(0), color: r.live ? SERIES.live[mode] : SERIES.mwh[mode], toolText: `<b>${r.name}</b>{br}${Math.round(r.mwh).toLocaleString("en-US")} MWh` })),
-      },
-      {
-        seriesname: "Emissions",
-        renderAs: "line",
-        parentYAxis: "S",
-        color: SERIES.tons[mode],
-        data: runs.map((r) => ({ value: r.tons.toFixed(0), toolText: `<b>${r.name}</b>{br}About ${Math.round(r.tons).toLocaleString("en-US")} t CO₂e` })),
-      },
-    ],
   };
 }

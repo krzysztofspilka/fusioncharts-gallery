@@ -3,7 +3,7 @@ import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { CONTROL, fmtCompact, fmtInt, Kpi, KpiStrip, LiveChart, Panel, PlayPause, Segmented, StatusBar, useNarrow, useReducedMotion, useSimulation, type MapScale, type Status } from "@/components/dashboards/kit";
+import { fmtCompact, fmtInt, Kpi, KpiStrip, LiveChart, Panel, PlayPause, Segmented, StatusBar, useNarrow, useReducedMotion, useSimulation, type MapScale, type Status } from "@/components/dashboards/kit";
 import { distanceKm, type Fault } from "@/components/dashboards/EarthquakeWatch.geo";
 import { mmiAt, V_S } from "@/components/dashboards/EarthquakeWatch.model";
 import {
@@ -16,7 +16,6 @@ import {
   hourly,
   largest,
   lastHour,
-  latestNotable,
   QUAKES,
   REPLAY_DATE,
   SAMPLES,
@@ -31,7 +30,7 @@ import {
 } from "@/components/dashboards/EarthquakeWatch.sim";
 import { countyShades, GR_COLOR, GR_FIT_COLOR, grSource, HOUR_CLASSES, hourlySource, traceFeed, traceSource, type ColourBy } from "@/components/dashboards/EarthquakeWatch.charts";
 import { QuakeMap } from "@/components/dashboards/EarthquakeWatch.map";
-import { Callout, ChartKey, EventList, Glyph, LiveLayer, magTone, MapLegend, QuakeTip, StationLegend, type Filter } from "@/components/dashboards/EarthquakeWatch.parts";
+import { CGS_URL, ChartKey, COMCAT_URL, EventList, FAULTS_URL, Footnote, LiveLayer, magTone, MapLegend, QuakeTip, Source, StationLegend, type Filter } from "@/components/dashboards/EarthquakeWatch.parts";
 import { ScenarioView } from "@/components/dashboards/EarthquakeWatch.scenario";
 
 const SEED = 20250414;
@@ -62,14 +61,13 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
   const still = useReducedMotion();
   const [running, setRunning] = useState(true);
   const [speed, setSpeed] = useState<Speed>("60");
-  const [generation, setGeneration] = useState(0);
-  const [s, setS] = useSimulation<ReplayState>(() => createReplay(SEED), (cur) => step(cur, Number(speed)), TICK_MS, running);
+  const [s] = useSimulation<ReplayState>(() => createReplay(SEED), (cur) => step(cur, Number(speed)), TICK_MS, running);
   const [by, setBy] = useState<ColourBy>("age");
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<number | null>(null);
   const [tip, setTip] = useState<Quake | null>(null);
 
-  const chartVersion = `${mode}-${narrow}-${generation}`;
+  const chartVersion = `${mode}-${narrow}`;
   const [traceChart, traceReady] = useChart(chartVersion);
   const [hourChart, hourReady] = useChart(chartVersion);
   const [grChart, grReady] = useChart(chartVersion);
@@ -80,7 +78,6 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
   const quakes = shownQuakes(s);
   const picked = selected === null ? null : (quakes.find((q) => q.id === selected) ?? null);
   const focus = picked ?? autoFocus(s);
-  const notable = latestNotable(s);
   const top = largest(s);
   const hours = hourly(s);
   const hour = Math.min(23, Math.floor(s.t / 3600));
@@ -158,19 +155,11 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
     [quakes, s.t, s.wall, s.ringing, focus, selected, by, mode, narrow, still, pick],
   );
 
-  const restart = () => {
-    setSelected(null);
-    setS(createReplay(SEED + generation + 1));
-    setGeneration((g) => g + 1);
-    setRunning(true);
-  };
-
-  const headQuake = notable ?? top;
   // The headline follows the strongest quake of the last hour, not the latest small one.
   const lead = autoFocus(s);
   const status: Status = lead && lead.mag >= 4.5 ? "critical" : lead && lead.mag >= 3.5 ? "watch" : "normal";
   const title = lead ? `M${lead.mag.toFixed(1)}, ${lead.place}` : "Network quiet";
-  const detail = lead ? `${ago(s.t - lead.t)}. Real data replay, ${REPLAY_DATE}` : `Real data replay, ${REPLAY_DATE}`;
+  const detail = lead ? `${ago(s.t - lead.t)}, replaying ${REPLAY_DATE}` : `Replaying ${REPLAY_DATE}`;
 
   return (
     <>
@@ -187,24 +176,19 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
           ]}
         />
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
-        <button type="button" onClick={restart} className={CONTROL}>
-          <Glyph name="reset" />
-          Restart
-        </button>
       </StatusBar>
 
       <KpiStrip count={4}>
-        <Kpi label="Largest so far" value={top ? `M${top.mag.toFixed(1)}` : "None"} note={top ? `${clock(top.t).slice(0, 5)}, ${top.place}` : undefined} tone={top ? magTone(top.mag) : null} />
-        <Kpi label="Quakes so far" value={fmtInt(s.n)} note={`Of ${fmtInt(QUAKES.length)} that day, M0.5 or more`} />
-        <Kpi label="Last hour" value={fmtInt(recent)} note={lead && lead.mag >= 4 ? `Includes M${lead.mag.toFixed(1)} aftershocks` : "Background rate"} tone={lead && lead.mag >= 4 ? "warn" : null} />
-        <Kpi label="Felt reports" value={fmtCompact(feltReports(s))} note="Sent to USGS Did You Feel It?" />
+        <Kpi label="Largest so far" value={top ? `M${top.mag.toFixed(1)}` : "None"} note={top?.place} tone={top ? magTone(top.mag) : null} />
+        <Kpi label="Quakes so far" value={fmtInt(s.n)} note={`Of ${fmtInt(QUAKES.length)} that day`} />
+        <Kpi label="Last hour" value={fmtInt(recent)} tone={lead && lead.mag >= 4 ? "warn" : null} />
+        <Kpi label="Felt reports" value={fmtCompact(feltReports(s))} />
       </KpiStrip>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Epicentre map"
-          subtitle={`Real quakes, ${REPLAY_DATE}`}
           aside={
             <Segmented
               label="Colour quakes by"
@@ -226,20 +210,14 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
             overlay={overlay}
             faultNote={faultNote}
           >
-            {(scale) => (
-              <>
-                {headQuake && <Callout q={headQuake} t={s.t} label={notable ? "Latest notable quake" : "Largest so far today"} />}
-                {tip && scale && <QuakeTip q={tip} scale={scale} />}
-              </>
-            )}
+            {(scale) => tip && scale && <QuakeTip q={tip} scale={scale} />}
           </QuakeMap>
-          <MapLegend view="live" by={by} mode={mode} narrow={narrow} />
+          <MapLegend view="live" by={by} mode={mode} />
         </Panel>
 
         <Panel
           className="xl:col-span-4"
           title="Quakes"
-          subtitle={focus ? `Selected M${focus.mag.toFixed(1)}, ${selected === null ? "the strongest lately" : "picked by you"}` : "Newest first"}
           aside={
             <Segmented
               label="Show quakes"
@@ -261,7 +239,7 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
         </Panel>
       </div>
 
-      <Panel title="Live seismograph" subtitle={`Modelled traces, last ${TRACE_SECONDS} seconds`}>
+      <Panel title="Live seismograph" subtitle={`Last ${TRACE_SECONDS} seconds`} simulated>
         <LiveChart
           packs={TRACE_PACKS}
           type="realtimeline"
@@ -271,11 +249,11 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
           build={() => traceSource(s.trace, mode)}
           onReady={traceReady}
         />
-        <StationLegend focus={focus} t={s.t} peaks={s.peaks} mode={mode} />
+        <StationLegend peaks={s.peaks} mode={mode} />
       </Panel>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel className="xl:col-span-7" title="Quakes per hour" subtitle={`${REPLAY_DATE}, Pacific time`} value={fmtInt(hours[hour].count)} unit="this hour">
+        <Panel className="xl:col-span-7" title="Quakes per hour" subtitle="Pacific time">
           <LiveChart
             packs={CHART_PACKS}
             type="column2d"
@@ -307,9 +285,10 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        Quakes from the USGS ComCat catalog, replayed in order. Seismograph traces and shaking rings are modelled.
-      </p>
+      <Footnote>
+        Real data: quakes from <Source href={COMCAT_URL}>USGS ComCat</Source>, faults from <Source href={FAULTS_URL}>USGS</Source> and <Source href={CGS_URL}>CGS</Source>.
+        Seismograph traces and shaking rings are modelled.
+      </Footnote>
     </>
   );
 }

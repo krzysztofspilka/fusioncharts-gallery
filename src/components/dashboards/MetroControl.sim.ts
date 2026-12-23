@@ -26,7 +26,6 @@ import {
   stationOfStop,
   stationRate,
   STATIONS,
-  SUB_RATING,
   SUBSTATIONS,
   THROUGH,
   TRAIN_COUNT,
@@ -38,7 +37,7 @@ import {
 
 export const TICK_MS = 1000;
 const NORMAL_DT = 10;
-export const SCENARIO_DT = 30;
+const SCENARIO_DT = 30;
 export const SCENARIO_TICKS = 90;
 const FRAME_CAP = 420;
 const BUCKET = 300;
@@ -167,7 +166,7 @@ interface AlertItem {
   target: { kind: "station"; id: number } | { kind: "tunnel"; id: number } | { kind: "line"; id: number } | null;
 }
 
-export interface Headway {
+interface Headway {
   t: number;
   /** Actual interval, s. */
   v: number;
@@ -913,7 +912,7 @@ export function nextAction(s: Metro, id: ToolId): ToolAction | null {
   }
 }
 
-export const planCode = (tunnel: number) => `CP-${String(11 + tunnel * 3).padStart(2, "0")}`;
+const planCode = (tunnel: number) => `CP-${String(11 + tunnel * 3).padStart(2, "0")}`;
 
 /** Runs a tool's next action. Opens emergency mode first if it is not open. */
 export function applyTool(prev: Metro, id: ToolId, by: "you" | "script" = "you"): Metro {
@@ -1304,12 +1303,6 @@ export function lateStatus(late: number): Status {
 
 export function crowdStatus(d: number): Status {
   return d >= CROWD_SAFE ? "critical" : d >= CROWD_WATCH ? "watch" : "normal";
-}
-
-export function subStatus(mw: number, isolated: boolean): Status {
-  if (isolated) return "offline";
-  const pct = (mw / SUB_RATING) * 100;
-  return pct > 100 ? "critical" : pct > 85 ? "watch" : "normal";
 }
 
 export function tunnelStatus(smoke: number, temp: number): Status {

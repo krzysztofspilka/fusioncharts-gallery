@@ -16,7 +16,7 @@ export type ServiceId = "edge" | "gateway" | "search" | "auth" | "checkout" | "c
 
 export const TICK_MS = 500;
 export const DT = TICK_MS / 1000;
-export const WINDOW_SECONDS = 90;
+const WINDOW_SECONDS = 90;
 export const WINDOW = WINDOW_SECONDS / DT;
 export const HEAT_TICKS = 10;
 export const HEAT_COLS = 18;

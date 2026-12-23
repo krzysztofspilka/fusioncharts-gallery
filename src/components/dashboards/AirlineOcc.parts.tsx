@@ -9,7 +9,6 @@ import { AIRPORTS, FLEETS, flightName, HUB_CODES, HUBS, NET } from "@/components
 import { clock, estArr, estDep, findDay, shipOf, span, type Airborne, type HubNow, type LegRef, type PaxGroup, type Sim, type SwapPlan } from "@/components/dashboards/AirlineOcc.sim";
 import { SERIES } from "@/components/dashboards/AirlineOcc.charts";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
 
 /**
  * A block that reports whether it is on screen, or near it. Charts off screen skip their updates,
@@ -296,7 +295,7 @@ export const FlightsLayer = memo(function FlightsLayer({ flights, mode, focus }:
 }, (a, b) => b.frozen || (a.flights === b.flights && a.mode === b.mode && a.focus === b.focus));
 
 type Side = "left" | "right" | "top" | "bottom";
-const LABEL_SIDE: Record<string, Side> = { ATL: "right", ORD: "top", DFW: "left", DEN: "left", JFK: "right", LAX: "left", SEA: "right", MIA: "right" };
+const LABEL_SIDE: Record<string, Side> = { ATL: "right", ORD: "top", DFW: "left", DEN: "left", JFK: "right", LAX: "bottom", SEA: "right", MIA: "right" };
 /** On a phone the map is cropped to the United States, so the coastal hubs label inwards. */
 const LABEL_SIDE_NARROW: Record<string, Side> = { ...LABEL_SIDE, JFK: "top", LAX: "bottom" };
 const SHIFT: Record<Side, string> = {
@@ -315,7 +314,7 @@ export function HubLabels({ scale, now, selected, narrow }: { scale: number; now
           <span
             key={h.code}
             className={cn(
-              "absolute inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono text-[10px] leading-4 shadow-sm",
+              "absolute inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-xs font-medium leading-4 tabular-nums shadow-sm",
               selected === i ? "border-brand bg-surface text-ink" : "border-line bg-surface/85 text-ink",
             )}
             style={{ left: h.x * scale, top: h.y * scale, transform }}
@@ -352,7 +351,7 @@ export function Key({ color, label, kind = "box", alpha = 1 }: { color: string; 
 
 export function KeyList({ children, label = "Chart key", className }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <ul className={cn("mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted", className)} aria-label={label}>
+    <ul className={cn("mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -402,30 +401,23 @@ export function SwapBar({
   disabled: boolean;
 }) {
   const day = sel ? findDay(sim, sel.d) : null;
-  if (!sel || !day) {
-    return (
-      <p className="mt-3 rounded-xl border border-dashed border-line px-3 py-2.5 text-xs text-muted">
-        Click a flight to select it. Drag a flight onto another ship to test a tail swap and see the knock-on delay
-      </p>
-    );
-  }
+  if (!sel || !day) return null;
   const leg = sel.leg;
   const late = day.dep[leg];
   const tail = day.tail[leg];
   const saved = plan && plan.ok ? plan.before - plan.after : 0;
   return (
-    <div className="mt-3 grid gap-3 rounded-xl border border-line bg-surface2/50 p-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+    <div className="mt-3 grid gap-3 rounded-xl border border-line p-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
       <div className="min-w-0">
-        <p className={LABEL}>Selected flight</p>
-        <p className="mt-0.5 text-sm font-medium text-ink">
+        <p className="text-[15px] font-medium text-ink">
           {flightName(leg)}, {AIRPORTS[NET.org[leg]].code} to {AIRPORTS[NET.dst[leg]].code}
         </p>
-        <p className="text-xs text-muted">
+        <p className="text-sm text-muted">
           Ship {shipOf(tail)}, leaves {clock(estDep(day, leg))}
           {late >= 1 ? `, ${late} min late` : ", on time"}. Lands {clock(estArr(day, leg))}
         </p>
         {plan && (
-          <div className="mt-2 text-xs" aria-live="polite">
+          <div className="mt-2 text-sm" aria-live="polite">
             {plan.ok ? (
               <>
                 <p className="flex flex-wrap items-center gap-2 text-ink">
@@ -459,6 +451,7 @@ export function SwapBar({
         </label>
         <select
           id="airline-swap-target"
+          title="Pick the ship to move this flight to"
           className={cn(CONTROL, "max-w-[220px]")}
           value={target ?? ""}
           disabled={disabled}
@@ -474,10 +467,10 @@ export function SwapBar({
               </option>
             ))}
         </select>
-        <button type="button" className={cn(CONTROL, "border-brand bg-brand text-white")} disabled={disabled || !plan?.ok} onClick={onApply}>
+        <button type="button" title="Move the flight and its knock-on legs to the chosen ship" className={cn(CONTROL, "border-brand bg-brand text-white")} disabled={disabled || !plan?.ok} onClick={onApply}>
           Apply swap
         </button>
-        <button type="button" className={CONTROL} onClick={onClear}>
+        <button type="button" title="Deselect the flight" className={CONTROL} onClick={onClear}>
           Clear
         </button>
       </div>
@@ -489,12 +482,11 @@ export function PaxTable({ groups, title, onClose }: { groups: PaxGroup[]; title
   const shown = groups.slice(0, 7);
   const pax = groups.reduce((a, g) => a + g.size, 0);
   return (
-    <div className="mt-3 rounded-xl border border-line bg-surface2/50 p-3">
+    <div className="mt-3 rounded-xl border border-line p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className={LABEL}>Passengers on this band</p>
-          <p className="mt-0.5 text-sm font-medium text-ink">{title}</p>
-          <p className="text-xs text-muted">
+          <p className="text-[15px] font-medium text-ink">{title}</p>
+          <p className="text-[13px] text-muted">
             {pax} passengers in {groups.length} bookings
           </p>
         </div>
@@ -503,8 +495,8 @@ export function PaxTable({ groups, title, onClose }: { groups: PaxGroup[]; title
         </button>
       </div>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full min-w-[460px] text-left text-xs">
-          <thead className="text-dim">
+        <table className="w-full min-w-[460px] text-left text-sm">
+          <thead className="text-[13px] text-muted">
             <tr>
               <th scope="col" className="py-1 pr-3 font-medium">
                 Booking
@@ -523,7 +515,7 @@ export function PaxTable({ groups, title, onClose }: { groups: PaxGroup[]; title
           <tbody className="text-ink">
             {shown.map((g) => (
               <tr key={g.ref} className="border-t border-line align-top">
-                <td className="py-1.5 pr-3 font-mono">{g.ref}</td>
+                <td className="py-1.5 pr-3 tabular-nums">{g.ref}</td>
                 <td className="py-1.5 pr-3 tabular-nums">{g.size}</td>
                 <td className="py-1.5 pr-3">{g.tier}</td>
                 <td className="py-1.5 text-muted">
@@ -538,82 +530,8 @@ export function PaxTable({ groups, title, onClose }: { groups: PaxGroup[]; title
           </tbody>
         </table>
       </div>
-      {groups.length > shown.length && <p className="mt-1.5 text-xs text-dim">{groups.length - shown.length} more bookings not shown</p>}
+      {groups.length > shown.length && <p className="mt-1.5 text-[13px] text-muted">{groups.length - shown.length} more bookings not shown</p>}
     </div>
-  );
-}
-
-export function Reading({ label, value, unit, status }: { label: string; value: string; unit?: string; status?: Status | null }) {
-  return (
-    <div className="min-w-0">
-      <p className={LABEL}>{label}</p>
-      <p className={cn("mt-0.5 text-lg font-light tabular-nums", status && status !== "normal" ? statusText(status) : "text-ink")}>
-        {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
-      </p>
-    </div>
-  );
-}
-
-/** Aircraft by fleet type and state. */
-export function FleetTable({ sim, hub }: { sim: Sim; hub: number | null }) {
-  const day = sim.days[sim.days.length - 1];
-  const rows = FLEETS.map((f, fi) => {
-    const out = { service: 0, spare: 0, check: 0, down: 0 };
-    NET.tails.forEach((t, i) => {
-      if (t.fleet !== fi || (hub !== null && t.base !== hub)) return;
-      if (sim.aog[i] > sim.t) out.down += 1;
-      else if (t.role === "check") out.check += 1;
-      else if (t.role === "spare" && !(day.chains?.[i] ?? NET.chains[i]).length) out.spare += 1;
-      else out.service += 1;
-    });
-    return { name: f.name, ...out };
-  }).filter((r) => r.service + r.spare + r.check + r.down > 0);
-  return (
-    <table className="mt-1 w-full text-left text-xs">
-      <caption className="sr-only">Aircraft by fleet type</caption>
-      <thead className="text-dim">
-        <tr>
-          <th scope="col" className="py-1 font-medium">
-            Fleet
-          </th>
-          <th scope="col" className="py-1 text-right font-medium">
-            Flying
-          </th>
-          <th scope="col" className="py-1 text-right font-medium">
-            Spare
-          </th>
-          <th scope="col" className="py-1 text-right font-medium">
-            Check
-          </th>
-          <th scope="col" className="py-1 text-right font-medium">
-            U/S
-          </th>
-        </tr>
-      </thead>
-      <tbody className="tabular-nums text-ink">
-        {rows.map((r) => (
-          <tr key={r.name} className="border-t border-line">
-            <th scope="row" className="py-1 font-medium">
-              {r.name}
-            </th>
-            <td className="py-1 text-right">{r.service}</td>
-            <td className="py-1 text-right">{r.spare}</td>
-            <td className="py-1 text-right">{r.check}</td>
-            <td className="py-1 text-right">
-              {r.down > 0 ? (
-                <span className={cn("inline-flex items-center justify-end gap-1", statusText("critical"))}>
-                  <StatusIcon status="critical" className="size-3" />
-                  {r.down}
-                </span>
-              ) : (
-                <span className="text-dim">0</span>
-              )}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 

@@ -1,11 +1,10 @@
 /** FusionCharts data sources for the airline operations control dashboard. Pure functions of the simulation and the real day. */
-import { statusHex, type Status } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex, type Status } from "@/components/dashboards/kit";
 import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { AIRPORTS, baseRate, DAY, FLEETS, flightName, HUB_CODES, HUBS, MCT, NET, TAILS_AT } from "@/components/dashboards/AirlineOcc.net";
-import { REAL_DAY, realSum } from "@/components/dashboards/AirlineOcc.real";
+import { AIRPORTS, DAY, FLEETS, flightName, HUB_CODES, HUBS, MCT, NET, TAILS_AT } from "@/components/dashboards/AirlineOcc.net";
+import { REAL_DAY } from "@/components/dashboards/AirlineOcc.real";
 import {
-  allowedRate,
   at,
   CAUSES,
   chainOf,
@@ -17,23 +16,15 @@ import {
   DIV,
   F_AUTO,
   F_SWAP,
-  hourOf,
   IN,
   locationOf,
-  M_CAP,
   M_CAUSE,
-  M_ARR,
   M_CNX,
   M_DIV,
-  M_HOTEL,
-  M_MEAL,
-  M_REB,
   NETWORK,
   OUT,
   shipOf,
-  sums,
   type Day,
-  type FleetCounts,
   type HubNow,
   type Link,
   type Sim,
@@ -97,7 +88,7 @@ export function ganttRows(s: Sim, hub: number, fleet: number | null, narrow: boo
     const spare = all.filter((i) => NET.tails[i].role === "spare");
     const check = all.filter((i) => NET.tails[i].role === "check");
     const wide = FLEETS[f].wide;
-    const limit = fleet !== null ? (narrow ? 12 : 26) : narrow ? (wide ? 1 : 2) : wide ? 2 : 4;
+    const limit = fleet !== null ? (narrow ? 12 : 26) : narrow ? (wide ? 1 : 2) : wide ? 2 : 3;
     // One heavy-check aircraft is enough to show what a maintenance block looks like.
     const showCheck = fleet !== null || (!narrow && f === fleets.find((x) => TAILS_AT[hub][x].length));
     const picked = [...line.slice(0, limit), ...spare, ...(showCheck ? check.slice(0, 1) : [])];
@@ -187,7 +178,7 @@ const BAR_H = `${Math.round(BAR * 100)}%`;
 const BAR_TOP = `${Math.round(((1 - BAR) / 2) * 100)}%`;
 
 /** Row pitch of the Gantt in pixels. The component sizes the chart from it. */
-export const ganttRowPx = (narrow: boolean) => (narrow ? 26 : 23);
+export const ganttRowPx = (narrow: boolean) => (narrow ? 28 : 26);
 
 export interface GanttSelection {
   d: number;
@@ -270,6 +261,7 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
           topPadding: BAR_TOP,
           label: labelFor(day, leg, (real[1] - real[0]) * pxPerMin),
           fontColor: st === IN || st === CNX ? ink(mode) : "#0c0b14",
+          fontSize: "12",
           showBorder: isSel || swapped ? "1" : "0",
           borderColor: isSel ? SERIES.violet[mode] : GANTT_COLORS.swap(mode),
           borderThickness: isSel ? "3" : "1.5",
@@ -295,6 +287,7 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
           borderThickness: "1",
           label: (block[1] - block[0]) * pxPerMin > 50 ? "U/S" : "",
           fontColor: ink(mode),
+          fontSize: "12",
           toolText: `<b>Ship ${shipOf(tail)} unserviceable</b>{br}At ${AIRPORTS[s.aogAt[tail]].code} until about ${clock(s.aog[tail])}`,
         });
     }
@@ -313,6 +306,7 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
           topPadding: BAR_TOP,
           label: "Heavy maintenance check",
           fontColor: ink(mode),
+          fontSize: "12",
           showBorder: "0",
           toolText: `<b>Ship ${shipOf(tail)}</b>{br}In a scheduled heavy check, out of the plan today`,
         });
@@ -337,6 +331,7 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
           topPadding: BAR_TOP,
           label: (block[1] - block[0]) * pxPerMin > 40 ? "MX" : "",
           fontColor: ink(mode),
+          fontSize: "12",
           showBorder: "0",
           toolText: `<b>Ship ${shipOf(tail)}</b>{br}Overnight line maintenance, ${clock(block[0])} to ${clock(day.d * DAY + DAY + 270)}`,
         });
@@ -359,9 +354,9 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
       showSlackAsFill: "0",
       taskBarRoundRadius: "3",
       // FusionCharts draws task labels above the bar. A negative padding moves them into it.
-      taskLabelsPadding: String(-Math.round(0.6 * (narrow ? 10 : 10) + (BAR * ganttRowPx(narrow)) / 2)),
+      taskLabelsPadding: String(-Math.round(0.6 * 12 + (BAR * ganttRowPx(narrow)) / 2)),
       taskBarFillMix: "{light+0}",
-      baseFontSize: narrow ? "10" : "11",
+      baseFontSize: "12",
       baseFontColor: dim(mode),
       fontColor: ink(mode),
       categoryBgColor: head,
@@ -390,14 +385,14 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
       {
         bgColor: head,
         fontColor: ink(mode),
-        fontSize: narrow ? "10" : "11",
+        fontSize: "13",
         align: "left",
         category: dayCells(w).map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head, fontColor: ink(mode) })),
       },
       {
         bgColor: head,
         fontColor: dim(mode),
-        fontSize: narrow ? "10" : "11",
+        fontSize: "12",
         align: "center",
         category: hourCells(w, step).map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head, fontColor: dim(mode) })),
       },
@@ -406,12 +401,12 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
       headerText: "Ship",
       headerBgColor: head,
       headerFontColor: ink(mode),
-      headerFontSize: "11",
+      headerFontSize: "13",
       headerAlign: "left",
       headerVAlign: "middle",
       bgColor: surface(mode),
       fontColor: ink(mode),
-      fontSize: narrow ? "10" : "11",
+      fontSize: "12",
       align: "left",
       isBold: "0",
       process: rows.map((r) =>
@@ -426,9 +421,9 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
           datatable: {
             headerBgColor: head,
             headerFontColor: ink(mode),
-            headerFontSize: "11",
+            headerFontSize: "13",
             fontColor: dim(mode),
-            fontSize: "11",
+            fontSize: "12",
             bgColor: surface(mode),
             datacolumn: [
               {
@@ -535,6 +530,7 @@ export function causeSource(v: Float64Array, hub: number | null, mode: ChartMode
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       chartBottomMargin: "30",
       paletteColors: SERIES.violet[mode],
@@ -552,116 +548,10 @@ export function causeSource(v: Float64Array, hub: number | null, mode: ChartMode
       formatNumberScale: "1",
       labelDisplay: narrow ? "rotate" : "wrap",
       slantLabel: "1",
-      labelFontSize: narrow ? "10" : "11",
       plotToolText: "<b>$label</b>{br}$dataValue delay minutes",
       drawCrossLine: "0",
     },
     data: kinds.map(({ name, i }) => ({ label: short[i], value: String(Math.round(at(v, row, M_CAUSE + i))), toolText: `<b>${name}</b>{br}${fmt(at(v, row, M_CAUSE + i))} delay minutes` })),
-  };
-}
-
-/* ---------- Hub capacity ---------- */
-
-/** Real day: scheduled arrivals as columns against the flights that landed, per hub or per hour. */
-function realCapacitySource(s: Sim, hub: number | null, mode: ChartMode, narrow: boolean, base: Record<string, unknown>) {
-  const landed = { seriesName: "Landed", renderAs: "line", color: ink(mode), anchorBgColor: ink(mode), anchorBorderColor: surface(mode) };
-  if (hub === null) {
-    const from = s.t - 60;
-    const sched = HUB_CODES.map((c) => Math.round(realSum(c, "arrSched", from, s.t)));
-    const v = sums(s, from, s.t);
-    return {
-      chart: { ...base, plotToolText: "<b>$label</b>{br}$seriesName $dataValue in the last hour" },
-      categories: [{ category: HUB_CODES.map((c) => ({ label: c })) }],
-      dataset: [
-        { seriesName: "Scheduled arrivals", renderAs: "column", data: sched.map((v, h) => ({ value: String(v), color: SERIES.blue[mode], alpha: "100", toolText: `<b>${HUB_CODES[h]}</b>{br}${v} arrivals scheduled in the last hour` })) },
-        { ...landed, data: HUBS.map((_, h) => ({ value: String(Math.round(at(v, h, M_ARR))) })) },
-      ],
-    };
-  }
-  const now = s.t;
-  const first = Math.floor(now / 60) - (narrow ? 2 : 4);
-  const hours = Array.from({ length: narrow ? 8 : 12 }, (_, k) => first + k);
-  const code = HUB_CODES[hub];
-  return {
-    chart: { ...base, plotToolText: "<b>$label</b>{br}$seriesName $dataValue" },
-    categories: [{ category: hours.map((h) => ({ label: `${pad(((h % 24) + 24) % 24)}:00` })) }],
-    dataset: [
-      {
-        seriesName: "Scheduled arrivals",
-        renderAs: "column",
-        data: hours.map((h) => ({ value: String(Math.round(realSum(code, "arrSched", h * 60, h * 60 + 60))), color: SERIES.blue[mode], alpha: h * 60 + 60 <= now ? "55" : "100" })),
-      },
-      { ...landed, data: hours.map((h) => (h * 60 < now ? { value: String(Math.round(at(sums(s, h * 60, Math.min(now, h * 60 + 60)), hub, M_ARR))) } : { value: "" })) },
-    ],
-  };
-}
-
-export function capacitySource(s: Sim, hub: number | null, mode: ChartMode, narrow: boolean) {
-  const over = (sched: number, allowed: number) => (sched > allowed * 1.25 ? "critical" : sched > allowed ? "watch" : null);
-  const colOf = (st: string | null) => (st === "critical" ? statusHex("critical", mode) : st === "watch" ? statusHex("watch", mode) : SERIES.blue[mode]);
-  const base = {
-    ...chartSkin(mode),
-    ...quiet,
-    numDivLines: "3",
-    lineThickness: "2",
-    anchorRadius: "3",
-    drawCrossLine: "1",
-    plotSpacePercent: "35",
-    labelFontSize: narrow ? "10" : "11",
-    yAxisMinValue: "0",
-  };
-  if (s.real) return realCapacitySource(s, hub, mode, narrow, base);
-  if (hub === null) {
-    const hour = hourOf(s.t);
-    const sched = HUBS.map((_, h) => NET.arrHour[h][Math.min(29, hour)]);
-    const allowed = HUBS.map((_, h) => allowedRate(s, h, s.t));
-    return {
-      chart: { ...base, plotToolText: "<b>$label</b>{br}$seriesName $dataValue an hour" },
-      categories: [{ category: HUB_CODES.map((c) => ({ label: c })) }],
-      dataset: [
-        { seriesName: "Scheduled arrivals", renderAs: "column", data: sched.map((v, h) => ({ value: String(v), color: colOf(over(v, allowed[h])) })) },
-        { seriesName: "Allowed rate", renderAs: "line", color: ink(mode), anchorBgColor: ink(mode), anchorBorderColor: surface(mode), data: allowed.map((v) => ({ value: v.toFixed(1) })) },
-      ],
-    };
-  }
-  const now = s.t;
-  const d0 = Math.floor((now - 240) / DAY);
-  const hours: number[] = [];
-  const startHour = Math.floor((now - d0 * DAY) / 60) - (narrow ? 2 : 4);
-  for (let k = 0; k < (narrow ? 8 : 12); k++) hours.push(startHour + k);
-  const bucketCap = (t: number) => {
-    const v = sums(s, t, t + 60);
-    const n = 6;
-    const c = at(v, hub, M_CAP) / n;
-    return c > 0 ? c : 1;
-  };
-  return {
-    chart: { ...base, plotToolText: "<b>$label</b>{br}$seriesName $dataValue" },
-    categories: [{ category: hours.map((h) => ({ label: `${pad(((h % 24) + 24) % 24)}:00` })) }],
-    dataset: [
-      {
-        seriesName: "Scheduled arrivals",
-        renderAs: "column",
-        data: hours.map((h) => {
-          const t = d0 * DAY + h * 60;
-          const sched = NET.arrHour[hub][Math.max(0, Math.min(29, h))];
-          const allowed = t + 60 <= now ? baseRate(NET, hub, h) * bucketCap(t) : allowedRate(s, hub, Math.max(now, t + 30));
-          return { value: String(sched), color: colOf(over(sched, allowed)), alpha: t + 60 <= now ? "55" : "100" };
-        }),
-      },
-      {
-        seriesName: "Allowed rate",
-        renderAs: "line",
-        color: ink(mode),
-        anchorBgColor: ink(mode),
-        anchorBorderColor: surface(mode),
-        data: hours.map((h) => {
-          const t = d0 * DAY + h * 60;
-          const v = t + 60 <= now ? baseRate(NET, hub, h) * bucketCap(t) : allowedRate(s, hub, Math.max(now, t + 30));
-          return { value: v.toFixed(1) };
-        }),
-      },
-    ],
   };
 }
 
@@ -686,20 +576,20 @@ export interface CrewCell {
   tip: string;
 }
 
-export function crewSource(rows: { id: string; label: string }[], cols: { id: string; label: string }[], cells: CrewCell[], mode: ChartMode, narrow: boolean) {
+export function crewSource(rows: { id: string; label: string }[], cols: { id: string; label: string }[], cells: CrewCell[], mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       showValues: "1",
       valueFontColor: mode === "dark" ? "#ffffff" : "#14161d",
-      valueFontSize: narrow ? "9" : "10",
+      valueFontSize: "12",
       showPlotBorder: "1",
       plotBorderColor: surface(mode),
       plotBorderThickness: "2",
       plotBorderAlpha: "100",
       plotFillAlpha: "100",
-      labelFontSize: narrow ? "10" : "11",
       chartLeftMargin: "0",
       chartRightMargin: "4",
       chartTopMargin: "4",
@@ -777,12 +667,13 @@ export function sankeySource(links: Link[], hub: number, mode: ChartMode, narrow
   const source = {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       orientation: "horizontal",
       nodeWidth: "10",
       nodeSpacing: narrow ? "8" : "10",
       nodeLabelPosition: "start",
-      nodeLabelFontSize: narrow ? "10" : "11",
+      nodeLabelFontSize: narrow ? "12" : "13",
       nodeLabelFontColor: ink(mode),
       nodeLabelFontBold: "0",
       textOutline: "0",
@@ -810,61 +701,18 @@ export function sankeySource(links: Link[], hub: number, mode: ChartMode, narrow
   return { source, links: flows, total, missing };
 }
 
-/* ---------- Fleet status ---------- */
+/* ---------- Disruption ---------- */
 
-export const FLEET_PARTS = [
-  { key: "service", label: "In service" },
-  { key: "spare", label: "Spare" },
-  { key: "check", label: "Scheduled maintenance" },
-  { key: "down", label: "Unserviceable" },
-] as const;
-
-export function fleetColor(key: (typeof FLEET_PARTS)[number]["key"], mode: ChartMode): string {
-  return key === "service" ? SERIES.teal[mode] : key === "spare" ? SERIES.blue[mode] : key === "check" ? SERIES.violet[mode] : statusHex("critical", mode);
-}
-
-export function fleetSource(c: FleetCounts, mode: ChartMode, narrow: boolean) {
-  const total = c.service + c.spare + c.check + c.down;
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...quiet,
-      chartBottomMargin: "30",
-      showLabels: "0",
-      showPercentValues: "0",
-      enableSlicing: "0",
-      enableRotation: "0",
-      startingAngle: "90",
-      doughnutRadius: narrow ? "52%" : "62%",
-      pieRadius: narrow ? "70" : "82",
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "2",
-      defaultCenterLabel: `${fmt(total)}{br}aircraft`,
-      centerLabel: "$label{br}$value",
-      centerLabelFontSize: "13",
-      centerLabelColor: ink(mode),
-      centerLabelBold: "1",
-      plotToolText: "<b>$label</b>{br}$value aircraft, $percentValue",
-      use3DLighting: "0",
-      showShadow: "0",
-    },
-    data: FLEET_PARTS.map((p) => ({ label: p.label, value: String(c[p.key]), color: fleetColor(p.key, mode) })),
-  };
-}
-
-/* ---------- Disruption and recovery ---------- */
-
-export function disruptionSource(v: Float64Array, hub: number | null, mode: ChartMode, narrow: boolean) {
+export function disruptionSource(v: Float64Array, hub: number | null, mode: ChartMode) {
   const alpha = (h: number) => (hub === null || hub === h ? "100" : "30");
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       chartBottomMargin: "30",
       numDivLines: "3",
       plotSpacePercent: "40",
-      labelFontSize: narrow ? "10" : "11",
       yAxisMinValue: "0",
       adjustDiv: "1",
       plotToolText: "<b>$label</b>{br}$seriesName $dataValue",
@@ -874,41 +722,6 @@ export function disruptionSource(v: Float64Array, hub: number | null, mode: Char
       { seriesName: "Cancelled", color: SERIES.pink[mode], data: HUBS.map((_, h) => ({ value: String(at(v, h, M_CNX)), alpha: alpha(h) })) },
       { seriesName: "Diverted", color: SERIES.blue[mode], data: HUBS.map((_, h) => ({ value: String(at(v, h, M_DIV)), alpha: alpha(h) })) },
     ],
-  };
-}
-
-export const RECOVERY = [
-  { key: M_REB, label: "Rebooked", color: SERIES.violet },
-  { key: M_HOTEL, label: "Hotel vouchers", color: SERIES.teal },
-  { key: M_MEAL, label: "Meal vouchers", color: SERIES.lilac },
-] as const;
-
-export function recoverySource(s: Sim, from: number, to: number, hub: number | null, mode: ChartMode, narrow: boolean) {
-  const row = hub ?? NETWORK;
-  const total = to - from;
-  const step = total <= 90 ? 10 : total <= 14 * 60 ? 60 : 120;
-  const cells: { start: number; label: string }[] = [];
-  for (let t = Math.floor(from / step) * step; t < to; t += step) cells.push({ start: t, label: step < 60 ? clock(t) : clock(t).slice(0, 2) });
-  const max = narrow ? 8 : 14;
-  const shown = cells.slice(-max);
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...quiet,
-      chartBottomMargin: "30",
-      numDivLines: "3",
-      plotSpacePercent: "30",
-      labelFontSize: narrow ? "10" : "11",
-      yAxisMinValue: "0",
-      formatNumberScale: "1",
-      plotToolText: "<b>$label:00</b>{br}$seriesName $dataValue",
-    },
-    categories: [{ category: shown.map((c) => ({ label: c.label })) }],
-    dataset: RECOVERY.map((r) => ({
-      seriesName: r.label,
-      color: r.color[mode],
-      data: shown.map((c) => ({ value: String(Math.round(at(sums(s, c.start, c.start + step), row, r.key))) })),
-    })),
   };
 }
 

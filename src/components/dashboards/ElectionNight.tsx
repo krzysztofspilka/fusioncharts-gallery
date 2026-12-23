@@ -1,12 +1,12 @@
-import { CONTROL, Panel, Segmented, StatusBar, useTick } from "@/components/dashboards/kit";
+import { CONTROL, Panel, StatusBar, useTick } from "@/components/dashboards/kit";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState, type RefCallback } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { mapSource, needleSource, NEUTRAL, PARTIES, partyColor, raceSource, shade, TIER_LABEL } from "@/components/dashboards/ElectionNight.charts";
-import { Closest, Dot, PathsPanel, Ticker } from "@/components/dashboards/ElectionNight.panels";
+import { mapSource, needleSource, NEUTRAL, PARTIES, partyColor, raceSource, shade } from "@/components/dashboards/ElectionNight.charts";
+import { Closest, Dot, PathsPanel } from "@/components/dashboards/ElectionNight.panels";
 import {
   BY_ID,
   CLINCH,
@@ -31,7 +31,6 @@ import {
 } from "@/components/dashboards/ElectionNight.model";
 
 const TICK_MS = 100;
-const SPEEDS = [1, 2, 4].map((s) => ({ value: String(s), label: `${s}×` }));
 const MAP_PACKS: Pack[] = ["maps"];
 const CHART_PACKS: Pack[] = ["charts"];
 const GAUGE_PACKS: Pack[] = ["widgets"];
@@ -40,14 +39,12 @@ interface Night {
   /** Seconds into the replay at 1×. */
   s: number;
   playing: boolean;
-  speed: number;
   overrides: Overrides;
 }
 
 type Action =
   | { type: "tick" }
   | { type: "toggle" }
-  | { type: "speed"; speed: number }
   | { type: "seek"; minute: number }
   | { type: "end" }
   | { type: "flip"; id: string }
@@ -56,14 +53,12 @@ type Action =
 function reduce(night: Night, action: Action): Night {
   switch (action.type) {
     case "tick": {
-      const s = Math.min(LENGTH_S, night.s + (night.speed * TICK_MS) / 1000);
+      const s = Math.min(LENGTH_S, night.s + TICK_MS / 1000);
       return { ...night, s, playing: s < LENGTH_S };
     }
     case "toggle":
       if (night.playing) return { ...night, playing: false };
       return night.s >= LENGTH_S ? { ...night, s: 0, playing: true, overrides: {} } : { ...night, playing: true };
-    case "speed":
-      return { ...night, speed: action.speed };
     case "seek":
       return { ...night, s: secondAt(Math.max(START, Math.min(END, action.minute))) };
     case "end":
@@ -87,8 +82,8 @@ function reduce(night: Night, action: Action): Night {
 
 export default function ElectionNight() {
   const { mode } = useTheme();
-  const [night, dispatch] = useReducer(reduce, { s: 0, playing: true, speed: 1, overrides: {} });
-  const { s, playing, speed, overrides } = night;
+  const [night, dispatch] = useReducer(reduce, { s: 0, playing: true, overrides: {} });
+  const { s, playing, overrides } = night;
 
   useTick(() => dispatch({ type: "tick" }), TICK_MS, playing);
 
@@ -128,8 +123,7 @@ export default function ElectionNight() {
           {playing ? <PauseIcon /> : <PlayIcon />}
           {playing ? "Pause" : ended ? "Replay" : "Play"}
         </button>
-        <Segmented label="Speed" options={SPEEDS} value={String(speed)} onChange={(v) => dispatch({ type: "speed", speed: Number(v) })} />
-        <button type="button" onClick={() => dispatch({ type: "end" })} disabled={ended} className={CONTROL}>
+        <button type="button" onClick={() => dispatch({ type: "end" })} disabled={ended} title="Skip to the certified result" className={CONTROL}>
           <SkipIcon />
           Final result
         </button>
@@ -139,7 +133,7 @@ export default function ElectionNight() {
         <div className="grid grid-cols-2 items-center gap-x-5 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
           <PartyScore party={0} ev={tally.ev[0]} states={tally.states[0]} mode={mode} align="left" />
           <div className="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1">
-            <p className="mb-1 text-center text-xs font-medium text-ink">{MAJORITY} to win</p>
+            <p className="mb-1 text-center text-[13px] font-medium text-ink">{MAJORITY} to win</p>
             <div
               className="h-10"
               role="img"
@@ -157,14 +151,14 @@ export default function ElectionNight() {
         <Panel
           className="xl:col-span-8"
           title="Electoral map"
-          subtitle={whatIf ? `What-if, ${flips.size} ${flips.size === 1 ? "state" : "states"} changed` : "Real data replay, 5 November 2024"}
+          subtitle={whatIf ? `What-if, ${flips.size} ${flips.size === 1 ? "state" : "states"} changed` : undefined}
           aside={
             whatIf ? (
               <button type="button" onClick={() => dispatch({ type: "reset" })} aria-label="Reset to results" className={CONTROL}>
                 Reset<span className="hidden sm:inline"> to results</span>
               </button>
             ) : (
-              <span className="hidden text-xs text-dim sm:inline">Click a state to flip it</span>
+              <span className="hidden text-[13px] text-muted sm:inline">Click a state to flip it</span>
             )
           }
         >
@@ -176,7 +170,7 @@ export default function ElectionNight() {
           >
             {mapHeight > 0 && <UsMap dataSource={mapData} events={mapEvents} height={mapHeight} />}
           </div>
-          <Legend mode={mode} />
+          <Legend mode={mode} whatIf={whatIf} />
         </Panel>
 
         <div className="flex flex-col gap-4 sm:gap-5 xl:col-span-4">
@@ -184,28 +178,25 @@ export default function ElectionNight() {
             <Needle share={counted > 0 ? (votes[1] / counted) * 100 : 50} mode={mode} />
             <div className="mt-1 flex items-end justify-between gap-2">
               <Votes party={0} votes={votes} mode={mode} />
-              <p className="pb-1 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                {counted > 0 ? `Gap ${millions(Math.abs(votes[0] - votes[1]))}` : "No votes yet"}
-              </p>
               <Votes party={1} votes={votes} mode={mode} align="right" />
             </div>
           </Panel>
-          <Ticker shown={shown} mode={mode} />
+          <Closest shown={shown} />
         </div>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <div className="flex flex-col xl:col-span-5">
-          <Closest shown={shown} overrides={overrides} mode={mode} />
-        </div>
-        <div className="flex flex-col xl:col-span-7">
-          <PathsPanel paths={paths} tally={tally} mode={mode} />
-        </div>
-      </div>
+      <PathsPanel paths={paths} tally={tally} mode={mode} />
 
-      <p className="text-xs text-dim">
-        Certified results from the FEC and the Clerk of the House, checked against state certificates at the National Archives. Poll closing times
-        from PBS NewsHour and CBS News. Each state shows its certified count the moment its last polls close, not when it was counted.
+      <p className="text-[13px] text-muted">
+        Real data: certified results from the{" "}
+        <a href="https://www.fec.gov/documents/5645/2024presgeresults.xlsx" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          FEC
+        </a>{" "}
+        and the{" "}
+        <a href="https://clerk.house.gov/member_info/electionInfo/2024/statistics2024.pdf" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          Clerk of the House
+        </a>
+        . Poll closing times from PBS NewsHour and CBS News. Each state appears when its polls close.
       </p>
     </div>
   );
@@ -231,8 +222,7 @@ function headline(tally: Tally, whatIf: boolean, over: boolean): { title: string
 
 function Timeline({ minute, onSeek }: { minute: number; onSeek: (minute: number) => void }) {
   return (
-    <div className="mt-1 flex items-center gap-3 font-mono text-[11px] tabular-nums text-dim">
-      <span aria-hidden="true">{clock(START)}</span>
+    <div className="mt-1 flex items-center">
       <input
         type="range"
         min={START}
@@ -242,9 +232,9 @@ function Timeline({ minute, onSeek }: { minute: number; onSeek: (minute: number)
         onChange={(e) => onSeek(Number(e.target.value))}
         aria-label="Election night timeline"
         aria-valuetext={`${clock(minute)} Eastern`}
+        title="Drag through the night"
         className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
       />
-      <span aria-hidden="true">{clock(END)}</span>
     </div>
   );
 }
@@ -308,12 +298,12 @@ function Votes({ party, votes, mode, align = "left" }: { party: Party; votes: [n
   const sum = votes[0] + votes[1];
   return (
     <div className={align === "right" ? "text-right" : ""}>
-      <p className={`flex items-center gap-1.5 text-xs text-muted ${align === "right" ? "justify-end" : ""}`}>
+      <p className={`flex items-center gap-1.5 text-sm text-muted ${align === "right" ? "justify-end" : ""}`}>
         <Dot color={partyColor(party, mode)} className="size-2" />
         {PARTIES[party].short}
       </p>
-      <p className="text-2xl font-light tabular-nums tracking-tight text-ink">{sum ? `${((votes[party] / sum) * 100).toFixed(1)}%` : "–"}</p>
-      <p className="font-mono text-[11px] tabular-nums text-dim">{millions(votes[party])} votes</p>
+      <p className="text-[28px] font-light leading-tight tabular-nums tracking-tight text-ink">{sum ? `${((votes[party] / sum) * 100).toFixed(1)}%` : "–"}</p>
+      <p className="text-[13px] tabular-nums text-muted">{millions(votes[party])} votes</p>
     </div>
   );
 }
@@ -327,37 +317,39 @@ function PartyScore({ party, ev, states, mode, align }: { party: Party; ev: numb
         <span className="hidden sm:inline">{PARTIES[party].name}</span>
       </p>
       <p className="mt-1.5 text-4xl font-light leading-none tabular-nums tracking-tight text-ink">{ev}</p>
-      <p className="mt-1.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+      <p className="mt-1.5 whitespace-nowrap text-[13px] text-muted">
         {states} {states === 1 ? "state" : "states"}
-        <span className="hidden sm:inline">, {PARTIES[party].party}</span>
       </p>
     </div>
   );
 }
 
-function Legend({ mode }: { mode: ChartMode }) {
-  const tiers = ["Wide", "Clear", "Narrow"] as const;
+/** One line: each party's three shades as one swatch, then what a darker shade means. */
+function Legend({ mode, whatIf }: { mode: ChartMode; whatIf: boolean }) {
+  const tiers = ["Narrow", "Clear", "Wide"] as const;
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
+    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
       {([0, 1] as const).map((party) => (
         <span key={party} className="flex items-center gap-2">
-          <span className="font-medium text-ink">{PARTIES[party].short}</span>
-          {tiers.map((tier) => (
-            <span key={tier} className="flex items-center gap-1">
-              <Dot color={shade(party, tier, mode)} />
-              {TIER_LABEL[tier]}
-            </span>
-          ))}
+          <span className="flex" aria-hidden="true">
+            {tiers.map((tier) => (
+              <Dot key={tier} color={shade(party, tier, mode)} className="size-3 rounded-none first:rounded-l-sm last:rounded-r-sm" />
+            ))}
+          </span>
+          {PARTIES[party].short}
         </span>
       ))}
-      <span className="flex items-center gap-1">
-        <Dot color={NEUTRAL.open[mode]} className="size-2.5 ring-1 ring-line-strong ring-inset" />
+      <span>Darker, wider margin</span>
+      <span className="flex items-center gap-1.5">
+        <Dot color={NEUTRAL.open[mode]} className="size-3 ring-1 ring-line-strong ring-inset" />
         Polls open
       </span>
-      <span className="flex items-center gap-1">
-        <Dot color="transparent" className="size-2.5 ring-2 ring-ink ring-inset" />
-        Your pick
-      </span>
+      {whatIf && (
+        <span className="flex items-center gap-1.5">
+          <Dot color="transparent" className="size-3 ring-2 ring-ink ring-inset" />
+          Your pick
+        </span>
+      )}
     </div>
   );
 }

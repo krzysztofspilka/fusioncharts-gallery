@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { StatusDot, TONE_DOT, TONE_SOFT, type Tone } from "@/components/dashboards/kit";
+import { TONE_DOT, TONE_SOFT, type Tone } from "@/components/dashboards/kit";
 import {
   ARRIVAL_DAY,
   CHOICE_LABEL,
@@ -8,7 +8,6 @@ import {
   DT,
   hhmm,
   MILESTONES,
-  placeOf,
   span,
   type Choice,
   type CrewDef,
@@ -19,7 +18,7 @@ import {
   type Vitals,
 } from "@/components/dashboards/MarsMission.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 
 /**
  * Status text colours. The kit's light-mode amber and green fall just under 4.5:1 at small sizes,
@@ -33,8 +32,8 @@ const TEXT: Record<Tone, string> = {
 };
 
 /** A small status label, like the kit Badge but with the darker light-mode text above. */
-export function Chip({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium", TONE_SOFT[tone], TEXT[tone])}>{children}</span>;
+function Chip({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] font-medium", TONE_SOFT[tone], TEXT[tone])}>{children}</span>;
 }
 
 const STATUS_WORD: Record<Tone, string> = { ok: "Nominal", warn: "Watch", bad: "Alert", info: "Info" };
@@ -49,11 +48,11 @@ export function Reading({ label, value, unit, note, tone }: { label: string; val
   return (
     <div className="min-w-0">
       <dt className={LABEL}>{label}</dt>
-      <dd className={cn("mt-0.5 text-lg font-light tabular-nums leading-tight", tone ? TEXT[tone] : "text-ink")}>
+      <dd className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight", tone ? TEXT[tone] : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
       </dd>
-      {note && <dd className={cn("text-xs", tone ? TEXT[tone] : "text-dim")}>{note}</dd>}
+      {note && <dd className={cn("text-[13px]", tone ? TEXT[tone] : "text-muted")}>{note}</dd>}
     </div>
   );
 }
@@ -62,9 +61,9 @@ export function Key({ color, label, dashed, line }: { color: string; label: stri
   return (
     <li className="inline-flex items-center gap-1.5">
       {line || dashed ? (
-        <span className={cn("w-3.5 border-t-2", dashed && "border-dashed")} style={{ borderColor: color }} aria-hidden="true" />
+        <span className={cn("w-4 border-t-2", dashed && "border-dashed")} style={{ borderColor: color }} aria-hidden="true" />
       ) : (
-        <span className="size-2 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
+        <span className="size-2.5 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
       )}
       {label}
     </li>
@@ -73,7 +72,7 @@ export function Key({ color, label, dashed, line }: { color: string; label: stri
 
 export function KeyList({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -86,51 +85,26 @@ function activityText(v: Vitals): string {
   return v.until === null ? v.activity : `${v.activity} until ${hhmm(v.until)}`;
 }
 
+/** One crew member: status, heart rate and one line that says what is wrong, or what they are doing. */
 export function CrewCard({ def, v, status, spark }: { def: CrewDef; v: Vitals; status: { tone: Tone; reason: string }; spark: ReactNode }) {
-  const spo2Tone: Tone | null = v.spo2 < 92 ? "bad" : v.spo2 < 95 ? "warn" : null;
-  const doseTone: Tone | null = v.today > 5 ? "warn" : null;
-  const sleepTone: Tone | null = def.sleep < 5.5 ? "warn" : null;
+  const wrong = status.tone !== "ok" && status.reason;
   return (
     <li className={cn("flex min-w-0 flex-col rounded-xl border bg-surface p-3 transition-colors", BORDER[status.tone])}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">{def.name}</p>
-          <p className="truncate text-xs text-dim">
-            {def.role}, {placeOf(def, v.activity).toLowerCase()}
-          </p>
-        </div>
-        <Chip tone={status.tone}>
-          <StatusDot tone={status.tone} />
-          {STATUS_WORD[status.tone]}
-        </Chip>
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[15px] font-semibold text-ink" title={`${def.name}, ${def.role}`}>
+          {def.name}
+        </p>
+        <Chip tone={status.tone}>{STATUS_WORD[status.tone]}</Chip>
       </div>
       <div className="mt-2 flex items-center gap-3">
-        <p className="w-[76px] shrink-0 text-[26px] font-light leading-none tabular-nums tracking-tight text-ink">
+        <p className="w-[84px] shrink-0 text-[28px] font-light leading-none tabular-nums tracking-tight text-ink">
           {Math.round(v.hr)}
-          <span className="ml-1 text-xs text-dim">bpm</span>
+          <span className="ml-1 text-[13px] text-muted">bpm</span>
         </p>
         <div className="h-10 min-w-0 flex-1">{spark}</div>
       </div>
-      <dl className="mt-2 grid grid-cols-3 gap-2 border-t border-line pt-2">
-        <Stat label="SpO2" value={v.spo2.toFixed(1)} unit="%" tone={spo2Tone} />
-        <Stat label="Dose today" value={v.today.toFixed(2)} unit="mSv" tone={doseTone} />
-        <Stat label="Sleep" value={def.sleep.toFixed(1)} unit="h" tone={sleepTone} />
-      </dl>
-      <p className="mt-2 truncate text-xs text-muted">{activityText(v)}</p>
-      <p className={cn("text-xs", status.tone === "ok" ? "text-dim" : TEXT[status.tone])}>{status.reason || "All vitals in range"}</p>
+      <p className={cn("mt-2 truncate text-[13px]", wrong ? TEXT[status.tone] : "text-muted")}>{wrong ? status.reason : activityText(v)}</p>
     </li>
-  );
-}
-
-function Stat({ label, value, unit, tone }: { label: string; value: string; unit: string; tone: Tone | null }) {
-  return (
-    <div className="min-w-0">
-      <dt className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-dim">{label}</dt>
-      <dd className={cn("text-sm tabular-nums", tone ? TEXT[tone] : "text-ink")}>
-        {value}
-        <span className="ml-0.5 text-[11px] text-dim">{unit}</span>
-      </dd>
-    </div>
   );
 }
 
@@ -148,21 +122,21 @@ export function LightPath({ messages, tick, distance }: { messages: { n: number;
   return (
     <div className="relative h-[136px] overflow-hidden rounded-xl border border-line bg-surface2/60" aria-hidden="true">
       <div className="absolute inset-y-0 left-0 flex w-14 flex-col items-center justify-center gap-1">
-        <span className="size-5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#8fb8ff,#3b6fd8_60%,#1d3f8f)]" />
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Earth</span>
+        <span className="size-5 rounded-full bg-[#3b6fd8]" />
+        <span className="text-xs text-muted">Earth</span>
       </div>
       <div className="absolute inset-y-0 right-0 flex w-14 flex-col items-center justify-center gap-1">
         <svg viewBox="0 0 20 20" className="size-5 text-ink">
           <path d="M3 10h9l5-3v6l-5-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           <rect x="5" y="4" width="3" height="12" rx="0.5" fill="currentColor" opacity="0.5" />
         </svg>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">Ship</span>
+        <span className="text-xs text-muted">Ship</span>
       </div>
-      <p className="absolute inset-x-14 top-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-dim">{distance}</p>
+      <p className="absolute inset-x-14 top-2 text-center text-[13px] text-muted">{distance}</p>
       <div className="absolute inset-x-[28px] top-[50px] border-t border-dashed border-line-strong" />
       <div className="absolute inset-x-[28px] top-[90px] border-t border-dashed border-line-strong" />
-      <span className="absolute left-14 top-[26px] font-mono text-[10px] text-dim">To ship →</span>
-      <span className="absolute right-14 top-[102px] font-mono text-[10px] text-dim">← To Earth</span>
+      <span className="absolute left-14 top-[26px] text-xs text-muted">To ship →</span>
+      <span className="absolute right-14 top-[102px] text-xs text-muted">← To Earth</span>
       {messages.map(({ n, msg }) => (
         <span
           key={msg.id}
@@ -171,7 +145,7 @@ export function LightPath({ messages, tick, distance }: { messages: { n: number;
         >
           <span
             className={cn(
-              "absolute left-0 top-0 grid size-[18px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[10px] font-semibold tabular-nums shadow-sm",
+              "absolute left-0 top-0 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-xs font-semibold tabular-nums",
               DIR_COLOR[msg.dir],
               msg.kind === "order" && "ring-2 ring-[#e08e0b] ring-offset-1 ring-offset-surface2 dark:ring-[#f5a623]",
             )}
@@ -187,8 +161,7 @@ export function LightPath({ messages, tick, distance }: { messages: { n: number;
 /** The Jezero replay's sol slider. Moving it jumps the replay to the start of that sol. */
 export function SolScrubber({ sol, first, last, label, onSeek }: { sol: number; first: number; last: number; label: string; onSeek: (sol: number) => void }) {
   return (
-    <label className="mt-3 flex min-w-0 items-center gap-3">
-      <span className={cn(LABEL, "shrink-0")}>Sol {first}</span>
+    <label className="mt-3 flex min-w-0 items-center">
       <input
         type="range"
         min={0}
@@ -197,9 +170,9 @@ export function SolScrubber({ sol, first, last, label, onSeek }: { sol: number; 
         onChange={(e) => onSeek(Number(e.target.value))}
         aria-label="Replay sol"
         aria-valuetext={label}
-        className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--brand)]"
+        title={`Jump to any sol from ${first} to ${last}`}
+        className="h-8 min-w-0 flex-1 cursor-pointer accent-[var(--brand)] pointer-coarse:h-10"
       />
-      <span className={cn(LABEL, "shrink-0")}>Sol {last}</span>
     </label>
   );
 }
@@ -215,7 +188,10 @@ export function MessageTable({ rows, tick }: { rows: { n: number; msg: Message }
           </th>
           <th scope="col" className="pb-1 text-left font-normal">Message</th>
           <th scope="col" className="w-[74px] pb-1 text-right font-normal">Arrives</th>
-          <th scope="col" className="w-[64px] pb-1 text-right font-normal sm:w-[96px]">Reply</th>
+          <th scope="col" className="w-[64px] pb-1 text-right font-normal sm:w-[110px]">
+            <span className="sm:hidden">Reply</span>
+            <span className="hidden sm:inline">Earliest reply</span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -229,22 +205,19 @@ export function MessageTable({ rows, tick }: { rows: { n: number; msg: Message }
         {rows.map(({ n, msg }) => (
           <tr key={msg.id} className="border-t border-line align-top">
             <td className="py-1.5">
-              <span className={cn("grid size-[18px] place-items-center rounded-full text-[10px] font-semibold tabular-nums", DIR_COLOR[msg.dir])}>{n}</span>
+              <span className={cn("grid size-5 place-items-center rounded-full text-xs font-semibold tabular-nums", DIR_COLOR[msg.dir])}>{n}</span>
             </td>
             <td className="min-w-0 py-1.5 pr-2">
               <p className="truncate text-ink">{msg.title}</p>
-              <p className="truncate text-xs text-dim">
-                {msg.dir === "up" ? "Earth to ship" : "Ship to Earth"}, sent {clock(msg.sent)}
+              <p className="truncate text-[13px] text-muted">
+                {msg.dir === "up" ? "To the ship" : "To Earth"}, sent {clock(msg.sent)}
               </p>
             </td>
-            <td className="py-1.5 text-right font-mono tabular-nums">
+            <td className="py-1.5 text-right tabular-nums">
               <span className="block text-ink">{clock(msg.arrive)}</span>
-              <span className="block text-xs text-dim">in {span((msg.arrive - tick) * DT)}</span>
+              <span className="block text-[13px] text-muted">in {span((msg.arrive - tick) * DT)}</span>
             </td>
-            <td className="py-1.5 text-right font-mono tabular-nums">
-              <span className="block text-ink">{clock(msg.reply)}</span>
-              <span className="block text-xs text-dim">{msg.dir === "up" ? "at Earth" : "at ship"}</span>
-            </td>
+            <td className="py-1.5 text-right tabular-nums text-ink">{clock(msg.reply)}</td>
           </tr>
         ))}
       </tbody>
@@ -257,7 +230,7 @@ export const PhaseStrip = memo(function PhaseStrip({ day }: { day: number }) {
   const next = MILESTONES.filter((ms) => ms.day > day).slice(0, 3);
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
+      <div className="flex items-baseline justify-between gap-3 text-[13px] text-muted">
         <span>Launch</span>
         <span>Mars orbit, day {ARRIVAL_DAY}</span>
       </div>
@@ -281,17 +254,11 @@ export const PhaseStrip = memo(function PhaseStrip({ day }: { day: number }) {
         ))}
         <span className="absolute -top-1 h-5 w-0.5 -translate-x-1/2 rounded bg-ink" style={{ left: pct(day) }} aria-hidden="true" />
       </div>
-      <p className="mt-2 text-sm text-ink">
-        Cruise, day {day.toFixed(1)}
-        <span className="text-muted">, {(ARRIVAL_DAY - day).toFixed(1)} days to Mars orbit insertion</span>
-      </p>
-      <ul className="mt-3 grid gap-1.5 sm:grid-cols-3" aria-label="Next milestones">
+      <ul className="mt-3 space-y-1" aria-label="Next milestones">
         {next.map((ms) => (
-          <li key={ms.day} className="rounded-lg border border-line px-2.5 py-1.5">
-            <p className="truncate text-xs font-medium text-ink">{ms.name}</p>
-            <p className="font-mono text-[11px] tabular-nums text-dim">
-              Day {ms.day}, in {(ms.day - day).toFixed(1)} d
-            </p>
+          <li key={ms.day} className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="truncate text-ink">{ms.name}</span>
+            <span className="shrink-0 text-[13px] tabular-nums text-muted">in {(ms.day - day).toFixed(1)} days</span>
           </li>
         ))}
       </ul>
@@ -304,13 +271,12 @@ export function FlightLog({ entries }: { entries: LogEntry[] }) {
     <ol className="divide-y divide-line" aria-label="Flight log, newest first">
       {entries.map((e, i) => (
         <li key={`${e.tick}-${i}`} className="flex items-start gap-2.5 py-1.5 text-sm">
-          <span className="w-11 shrink-0 font-mono text-xs tabular-nums text-dim">{clock(e.tick)}</span>
+          <span className="w-12 shrink-0 text-[13px] tabular-nums text-muted">{clock(e.tick)}</span>
           <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", e.tone === "info" ? "bg-line-strong" : TONE_DOT[e.tone])} aria-hidden="true" />
           <span className="min-w-0 flex-1 text-muted">
             <span className="text-ink">{e.text}</span>
             {e.tone === "bad" && <span className="sr-only"> (alert)</span>}
           </span>
-          <span className="shrink-0 rounded border border-line px-1 font-mono text-[10px] uppercase tracking-[0.1em] text-dim">{e.from}</span>
         </li>
       ))}
     </ol>
@@ -361,12 +327,12 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
         <ol className="grid grid-cols-3 gap-2 self-start" aria-label="Order progress">
           {steps.map((s) => (
             <li key={s.label} className={cn("rounded-xl border px-3 py-2", s.done ? "border-brand/50 bg-brand/5" : "border-line")}>
-              <p className="flex items-center gap-1.5 text-xs font-medium text-ink">
+              <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
                 <span className={cn("size-1.5 rounded-full", s.done ? "bg-brand" : "bg-line-strong")} aria-hidden="true" />
                 {s.label}
               </p>
-              <p className="mt-0.5 font-mono text-sm tabular-nums text-ink">{clock(s.at)}</p>
-              <p className="font-mono text-[11px] tabular-nums text-dim">{s.done ? "Done" : `In ${span((s.at - m.tick) * DT)}`}</p>
+              <p className="mt-0.5 text-sm tabular-nums text-ink">{clock(s.at)}</p>
+              <p className="text-[13px] tabular-nums text-muted">{s.done ? "Done" : `In ${span((s.at - m.tick) * DT)}`}</p>
             </li>
           ))}
         </ol>
@@ -381,7 +347,7 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
             >
               <span className="text-sm font-semibold text-ink group-hover:text-brand">{CHOICE_LABEL[p.choice]}</span>
               {OPTION_NOTE[p.choice](p).map((line) => (
-                <span key={line} className="mt-0.5 text-xs text-muted">
+                <span key={line} className="mt-0.5 text-[13px] text-muted">
                   {line}
                 </span>
               ))}
@@ -390,32 +356,5 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
         </div>
       )}
     </section>
-  );
-}
-
-export function SunIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-      <circle cx="8" cy="8" r="3" />
-      <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" />
-    </svg>
-  );
-}
-
-export function FanIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="8" cy="8" r="1.3" />
-      <path d="M8 6.7C7 4.5 7.6 2.2 9.6 2.2c1.6 0 1.6 2.6-.4 4.6M9.3 8.4c2.3.6 4.4 2 3.6 3.8-.7 1.4-3 .4-3.9-2.3M6.8 8.8c-1.7 1.7-4 2.4-4.8.8-.7-1.5 1.5-2.7 4.3-2.1" />
-    </svg>
-  );
-}
-
-export function ResetIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-      <path d="M3 8a5 5 0 1 0 1.5-3.6" />
-      <path d="M3 2.5v2.5h2.5" />
-    </svg>
   );
 }

@@ -42,32 +42,11 @@ export interface Network {
   passes: number;
 }
 
-export interface Defence {
-  zones: number[][];
-  players: Node[];
-  compactness: number;
-  line: number;
-  actions: number;
-}
-
-export const COLS = 6;
-export const ROWS = 4;
-
 function median(values: number[]): number {
   if (!values.length) return 0;
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-}
-
-function zoneOf(x: number, y: number): [number, number] {
-  const c = Math.min(COLS - 1, Math.max(0, Math.floor((x / 100) * COLS)));
-  const r = Math.min(ROWS - 1, Math.max(0, Math.floor(((100 - y) / 100) * ROWS)));
-  return [r, c];
-}
-
-function emptyZones(): number[][] {
-  return Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => 0));
 }
 
 /** Minutes on the clock between coming on and going off, added time not counted, as match reports give them. */
@@ -116,22 +95,6 @@ export function playerStats(match: Match, pid: string, minute: number): PlayerSt
   return s;
 }
 
-export function touchZones(match: Match, pid: string, minute: number): number[][] {
-  const zones = emptyZones();
-  const add = (x: number, y: number) => {
-    const [r, c] = zoneOf(x, y);
-    zones[r][c] += 1;
-  };
-  for (const pass of match.passes) {
-    if (pass.minute > minute) break;
-    if (pass.from === pid) add(pass.x, pass.y);
-    else if (pass.to === pid && pass.ok) add(pass.ex, pass.ey);
-  }
-  match.defs.forEach((d) => d.minute <= minute && d.player === pid && add(d.x, d.y));
-  match.shots.forEach((s) => s.minute <= minute && s.player === pid && add(s.x, s.y));
-  return zones;
-}
-
 export function network(match: Match, side: Side, minute: number): Network {
   const sums = new Map<string, { x: number; y: number; n: number }>();
   const pairs = new Map<string, number>();
@@ -170,39 +133,6 @@ export function network(match: Match, side: Side, minute: number): Network {
     return { a, b, count };
   });
   return { nodes, links, verticality: completed ? (forward / completed) * 100 : 0, medianHeight: median(heights), passes: completed };
-}
-
-export function defence(match: Match, side: Side, minute: number): Defence {
-  const zones = emptyZones();
-  const sums = new Map<string, { x: number; y: number; n: number }>();
-  const lineX: number[] = [];
-  let actions = 0;
-  for (const d of match.defs) {
-    if (d.minute > minute) break;
-    if (d.side !== side) continue;
-    actions += 1;
-    const [r, c] = zoneOf(d.x, d.y);
-    zones[r][c] += 1;
-    const s = sums.get(d.player) ?? { x: 0, y: 0, n: 0 };
-    s.x += d.x;
-    s.y += d.y;
-    s.n += 1;
-    sums.set(d.player, s);
-    const role = match.players[d.player].role;
-    if (role === "CB" || role === "FB") lineX.push(d.x);
-  }
-  const players: Node[] = match.teams[side].players
-    .filter((pl) => sums.has(pl.id))
-    .map((pl) => {
-      const s = sums.get(pl.id) ?? { x: 0, y: 0, n: 1 };
-      return { id: pl.id, number: pl.number, x: s.x / s.n, y: s.y / s.n, count: s.n, sub: !pl.starter };
-    });
-  const outfield = players.filter((p) => match.players[p.id].role !== "GK");
-  const spread = outfield.length > 1 ? Math.max(...outfield.map((p) => p.x)) - Math.min(...outfield.map((p) => p.x)) : 0;
-  const width = outfield.length > 1 ? Math.max(...outfield.map((p) => p.y)) - Math.min(...outfield.map((p) => p.y)) : 0;
-  const compactness = 100 - (spread / 100) * (width / 100) * 100;
-  const line = lineX.length ? (lineX.reduce((a, b) => a + b, 0) / lineX.length / 100) * PITCH_LENGTH : 0;
-  return { zones, players, compactness, line, actions };
 }
 
 export interface TeamStats {

@@ -9,7 +9,6 @@ import {
   cduOf,
   clock,
   CDUS,
-  DAY,
   fmtMinutes,
   inletStatus,
   MIN,
@@ -26,7 +25,7 @@ import {
 } from "@/components/dashboards/GpuCluster.sim";
 import type { ChartMode } from "@/lib/skins";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 
 const GPU_WATCH = 72;
 const GPU_CRITICAL = 83;
@@ -47,17 +46,18 @@ export function Key({ color, label, line, dashed }: { color: string; label: stri
   );
 }
 
-export function BandKey({ bands, mode, label }: { bands: Band[]; mode: ChartMode; label: string }) {
+export function BandKey({ bands, mode, label, extra }: { bands: Band[]; mode: ChartMode; label: string; extra?: string }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label={label}>
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label={label}>
       {bands.map((b) => (
         <Key key={b.label} color={bandColor(b, mode)} label={b.label} />
       ))}
+      {extra && <li>{extra}</li>}
     </ul>
   );
 }
 
-export function Reading({ label, value, unit, status, color }: { label: string; value: string; unit?: string; status?: Status; color?: string }) {
+function Reading({ label, value, unit, status, color }: { label: string; value: string; unit?: string; status?: Status; color?: string }) {
   const alert = status && status !== "normal";
   return (
     <div className="min-w-0">
@@ -69,7 +69,7 @@ export function Reading({ label, value, unit, status, color }: { label: string; 
         {alert && <StatusIcon status={status} />}
         <span>
           {value}
-          {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+          {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
         </span>
       </p>
     </div>
@@ -183,7 +183,7 @@ export function RackDetail({ rack, cell, nodes, onRack }: { rack: number; cell: 
             Rack {rackName(rack)}
             {status !== "normal" && <StatusBadge status={status} />}
           </p>
-          <p className="text-xs text-muted">
+          <p className="text-[13px] text-muted">
             Row {ROW_LETTERS[Math.floor(rack / POSITIONS)]}, position {(rack % POSITIONS) + 1}, cooled by {CDUS[cduOf(rack)]}
           </p>
         </div>
@@ -202,11 +202,13 @@ export function RackDetail({ rack, cell, nodes, onRack }: { rack: number; cell: 
             return (
               <li key={n.node} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)]">
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-[11px] text-ink">{nodeName(n.node)}</p>
-                  <p className={cn("flex items-center gap-1 truncate text-[11px]", st === "normal" ? "text-dim" : statusText(st))}>
-                    {st !== "normal" && <StatusIcon status={st} className="size-3" />}
-                    {STATE_LABEL[n.state]}
-                  </p>
+                  <p className="truncate font-mono text-[13px] text-ink">{nodeName(n.node)}</p>
+                  {st !== "normal" && (
+                    <p className={cn("flex items-center gap-1 truncate text-[13px]", statusText(st))}>
+                      <StatusIcon status={st} className="size-3" />
+                      {STATE_LABEL[n.state]}
+                    </p>
+                  )}
                 </div>
                 <ol className="grid grid-cols-8 gap-0.5" aria-label={`GPU temperatures on ${nodeName(n.node)}`}>
                   {n.gpus.map((g, i) => {
@@ -215,7 +217,7 @@ export function RackDetail({ rack, cell, nodes, onRack }: { rack: number; cell: 
                       <li
                         key={i}
                         title={`GPU ${i + 1}: ${g === null ? "off" : `${g.toFixed(0)} °C`}`}
-                        className={cn("flex h-7 min-w-0 items-center justify-center rounded border font-mono text-[11px] tabular-nums", GPU_CELL[gs], gs === "watch" || gs === "critical" ? statusText(gs) : "")}
+                        className={cn("flex h-7 min-w-0 items-center justify-center rounded border font-mono text-xs tabular-nums", GPU_CELL[gs], gs === "watch" || gs === "critical" ? statusText(gs) : "")}
                       >
                         <span className="sr-only">GPU {i + 1} </span>
                         {g === null ? "Off" : g.toFixed(0)}
@@ -255,7 +257,7 @@ export function InterruptionList({ items, picked, now, onPick }: { items: Interr
               aria-pressed={on}
               onClick={() => onPick(e.id)}
               className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium transition",
+                "inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-[13px] font-medium transition pointer-coarse:h-10",
                 on ? "border-brand/60 bg-brand/10 text-ink" : "border-line text-muted hover:border-line-strong hover:text-ink",
               )}
             >
@@ -289,44 +291,11 @@ function InterruptionCard({ e, now }: { e: Interruption; now: number }) {
         {causeLabel(e.cause)} at {clock(e.start)}
       </p>
       <p className="mt-1.5 text-sm text-muted">{e.root}</p>
-      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-3 gap-3">
         <Fact label="Node">{e.node !== null ? nodeName(e.node) : "No node"}</Fact>
         <Fact label="Time to recover">{open ? `${fmtMinutes(now - e.start)} so far` : fmtMinutes(e.end - e.start)}</Fact>
-        <Fact label="Work redone">{fmtMinutes(Math.min(e.start, now) - e.ckpt)}</Fact>
         <Fact label="Training lost">{fmtMinutes(Math.min(e.end, now) - e.ckpt)}</Fact>
       </dl>
-      <p className="mt-3 text-xs text-muted">{e.fix}</p>
-    </div>
-  );
-}
-
-/** Minutes each interruption took out of the last 24 h: the checkpoint rollback plus the time down. */
-export function LostList({ items, now }: { items: Interruption[]; now: number }) {
-  const rows = items.map((e) => ({ e, lost: Math.max(0, Math.min(e.end, now) - Math.max(e.ckpt, now - DAY)) / MIN }));
-  const max = Math.max(30, ...rows.map((r) => r.lost));
-  return (
-    <div className="mt-4 border-t border-line pt-3">
-      <p className={cn(LABEL, "mb-2")}>Where the time went</p>
-      <ul className="grid grid-cols-1 gap-x-5 gap-y-1.5 sm:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-1" aria-label="Training time lost to each interruption in the last 24 hours">
-        {rows
-          .slice()
-          .reverse()
-          .map(({ e, lost }) => (
-            <li key={e.id} className="grid grid-cols-[2.6rem_minmax(0,1fr)_2.6rem] items-center gap-2 text-[11px]">
-              <span className="font-mono tabular-nums text-dim">{clock(e.start, false)}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-muted">{causeLabel(e.cause)}</span>
-                <span className="mt-0.5 block h-1.5 rounded-full bg-surface2">
-                  <span
-                    className={cn("block h-full rounded-full", e.end > now ? "bg-[#e5384c] dark:bg-[#ff5d6c]" : "bg-brand2")}
-                    style={{ width: `${(lost / max) * 100}%` }}
-                  />
-                </span>
-              </span>
-              <span className="text-right font-mono tabular-nums text-ink">{lost.toFixed(0)} min</span>
-            </li>
-          ))}
-      </ul>
     </div>
   );
 }
@@ -376,7 +345,7 @@ export function ReplayBar({
         aria-valuetext={`${clock(cursor)}, ${ago} minutes ago`}
         className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
       />
-      <p className="shrink-0 font-mono text-xs tabular-nums text-muted">
+      <p className="shrink-0 font-mono text-[13px] tabular-nums text-muted">
         {clock(cursor)}
         <span className="ml-2 text-dim">{atEnd ? "Caught up" : `${ago} min ago`}</span>
       </p>
@@ -393,25 +362,13 @@ export function ReturnBar({ value, watch, color, markColor, label }: { value: nu
         <div className="absolute inset-x-0 bottom-0 transition-[height] duration-700" style={{ height: at(value), background: color }} />
         <div className="absolute inset-x-0 border-t-2 border-dashed" style={{ bottom: at(watch), borderColor: markColor }} />
       </div>
-      <div className="relative w-8 font-mono text-[10px] text-dim" aria-hidden="true">
+      <div className="relative w-8 font-mono text-xs text-muted" aria-hidden="true">
         {[50, 40, 30].map((t) => (
           <span key={t} className="absolute left-0 translate-y-1/2" style={{ bottom: at(t) }}>
             {t}°
           </span>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** GPU-hours used against the allocation to date, on a scale of the month's allocation. HTML, because a bullet chart this thin would be mostly trial watermark. */
-export function UseBar({ used, toDate, alloc, color, ink, track, label }: { used: number; toDate: number; alloc: number; color: string; ink: string; track: string; label: string }) {
-  const at = (v: number) => `${alloc > 0 ? Math.max(0, Math.min(100, (v / alloc) * 100)) : 0}%`;
-  return (
-    <div role="img" aria-label={label} className="relative mt-1 h-4 overflow-hidden rounded-sm bg-surface2">
-      <span className="absolute inset-y-0 left-0" style={{ width: at(toDate), background: track }} />
-      <span className="absolute inset-y-[4px] left-0 rounded-r-sm" style={{ width: at(used), background: color }} />
-      <span className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: at(toDate), background: ink }} />
     </div>
   );
 }

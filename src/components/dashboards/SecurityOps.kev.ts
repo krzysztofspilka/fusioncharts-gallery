@@ -95,16 +95,6 @@ export function kevLatest(day: number, n: number): KevRow[] {
   return KEV_ROWS.slice(Math.max(0, end - n), end).reverse();
 }
 
-/** Additions whose due date falls within `days` from `day`, today included. */
-export function kevDueSoon(day: number, days: number): number {
-  let n = 0;
-  for (let i = kevUpTo(day - 30); i < kevUpTo(day); i++) {
-    const due = KEV_ROWS[i].due;
-    if (due >= day && due <= day + days) n++;
-  }
-  return n;
-}
-
 /** Additions in the last `span` days by CWE group. */
 export function kevGroups(day: number, span: number): number[] {
   const counts = KEV_GROUPS.map(() => 0);
@@ -112,20 +102,3 @@ export function kevGroups(day: number, span: number): number[] {
   return counts;
 }
 
-/** Additions in the last `span` days that CISA marks as used in ransomware campaigns. */
-export function kevRansomware(day: number, span: number): number {
-  let n = 0;
-  for (let i = kevUpTo(day - span); i < kevUpTo(day); i++) if (KEV_ROWS[i].ransomware) n++;
-  return n;
-}
-
-/** The median CVSS score of the additions in the last `span` days, or null when there are none. */
-export function kevMedian(day: number, span: number): number | null {
-  const scores = KEV_ROWS.slice(kevUpTo(day - span), kevUpTo(day))
-    .map((r) => r.score)
-    .filter((s) => s > 0)
-    .sort((a, b) => a - b);
-  if (!scores.length) return null;
-  const mid = scores.length >> 1;
-  return scores.length % 2 ? scores[mid] : (scores[mid - 1] + scores[mid]) / 2;
-}

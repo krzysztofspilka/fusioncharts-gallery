@@ -24,26 +24,6 @@ const ROLLOUT_AGO = 100;
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
-export const LANGS = ["TypeScript", "Go", "Python", "Kotlin", "Swift", "Java", "SQL"];
-const ACCEPT = [34, 31, 33, 27, 24, 29, 22];
-
-export const COMPONENTS = [
-  "Payment API",
-  "Ledger",
-  "Checkout flow",
-  "Search",
-  "Mobile apps",
-  "Sign-in",
-  "Notifications",
-  "Data pipelines",
-  "Reporting",
-  "Public API",
-  "Web app",
-  "Admin console",
-];
-
-export const DX_AXES = ["Flow", "Cognitive load", "Feedback loops", "Tooling", "Satisfaction"];
-
 /** Count fields of a day record, in the order of `DayRec.c`. */
 export const F = {
   deploys: 0,
@@ -859,4 +839,3 @@ export function storyClock(s: Sim, t: number): number | null {
   return x < 0 ? null : x;
 }
 
-export const acceptBase = ACCEPT;

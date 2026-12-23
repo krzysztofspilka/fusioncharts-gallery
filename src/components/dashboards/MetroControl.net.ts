@@ -16,8 +16,6 @@ const TURN = 240;
 /** Passengers a train carries at 100% load. */
 export const CAPACITY = 1000;
 const SUBS_PER_LINE = 10;
-/** Substation rating in MW. */
-export const SUB_RATING = 8;
 /** Nominal rail voltage, DC. */
 export const NOMINAL_V = 625;
 /**

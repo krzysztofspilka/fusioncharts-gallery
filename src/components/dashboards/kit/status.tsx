@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
 import { useTick } from "./hooks";
+import { Sparkline } from "./Sparkline";
 import { CONTROL, Segmented, TONE_SOFT, TONE_TEXT, toneHex, type Tone } from "./ui";
 
 /** The four states every dashboard uses. Never shown by colour alone: each carries an icon and a word. */
@@ -70,33 +71,14 @@ export function StatusBadge({ status, label, className }: { status: Status; labe
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium leading-5",
         tone ? cn(TONE_SOFT[tone], TONE_TEXT[tone]) : "bg-surface2 text-dim",
         className,
       )}
     >
-      <StatusIcon status={status} className="size-3" />
+      <StatusIcon status={status} />
       {label ?? STATUS_LABEL[status]}
     </span>
-  );
-}
-
-/** A tiny line for KPI tiles. Plain SVG: a chart instance this small costs more than it shows. */
-export function Sparkline({ values, className, status }: { values: number[]; className?: string; status?: Status }) {
-  if (values.length < 2) return <div className={cn("h-7", className)} aria-hidden="true" />;
-  let min = Infinity;
-  let max = -Infinity;
-  for (const v of values) {
-    if (v < min) min = v;
-    if (v > max) max = v;
-  }
-  const span = max - min || 1;
-  const step = 100 / (values.length - 1);
-  const points = values.map((v, i) => `${(i * step).toFixed(2)},${(26 - ((v - min) / span) * 24).toFixed(2)}`).join(" ");
-  return (
-    <svg viewBox="0 0 100 28" preserveAspectRatio="none" className={cn("h-7 w-full", status ? statusText(status) : "text-brand", className)} aria-hidden="true">
-      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
   );
 }
 
@@ -109,8 +91,9 @@ export interface Delta {
 }
 
 /**
- * A header tile: label, value, delta and sparkline. Put 4 to 6 of them in one `KpiGrid` row (docs/dashboards/DESIGN.md).
- * The sparkline shows from `sm`; on phones the tile keeps to the number and its change.
+ * A header tile: label, value, delta and sparkline. Put at most four of them in one `KpiGrid` row
+ * (docs/dashboards/DESIGN.md). The sparkline, a FusionCharts `sparkline`, shows from `sm`; on phones the tile keeps to
+ * the number and its change.
  */
 export function KpiTile({
   label,
@@ -131,16 +114,16 @@ export function KpiTile({
 }) {
   const deltaTone: Tone | null = delta?.good === undefined || delta.direction === "flat" ? null : delta.good ? "ok" : "bad";
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface px-4 py-3.5">
+    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface px-4 py-2.5">
       <dt className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="line-clamp-2 min-w-0 font-mono text-[11px] uppercase tracking-[0.08em] text-dim sm:tracking-[0.12em]">{label}</span>
+        <span className="line-clamp-2 min-w-0 text-[13px] leading-[18px] text-muted">{label}</span>
         {status && status !== "normal" && <StatusBadge status={status} />}
       </dt>
-      <dd className={cn("mt-1 truncate text-2xl font-light tabular-nums tracking-tight", status && status !== "normal" ? statusText(status) : "text-ink")}>
+      <dd className={cn("mt-0.5 truncate text-[1.75rem] font-medium leading-[30px] tabular-nums tracking-tight", status && status !== "normal" ? statusText(status) : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-sm text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-sm font-normal text-muted">{unit}</span>}
       </dd>
-      <dd className="mt-0.5 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+      <dd className="flex min-h-[18px] flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-[18px]">
         {delta && (
           <span className={cn("inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums", deltaTone ? TONE_TEXT[deltaTone] : "text-muted")}>
             <span aria-hidden="true">{delta.direction === "up" ? "▲" : delta.direction === "down" ? "▼" : "▶"}</span>
@@ -150,7 +133,7 @@ export function KpiTile({
         {note && <span className="min-w-0 truncate text-muted">{note}</span>}
       </dd>
       {spark && (
-        <dd className="mt-2 hidden sm:block">
+        <dd className="hidden sm:block">
           <Sparkline values={spark} status={status && status !== "normal" ? status : undefined} />
         </dd>
       )}
@@ -220,17 +203,17 @@ export function AlertRail({ alerts, empty = "No active alerts", onSelect, classN
         const body = (
           <>
             <span className="flex items-center justify-between gap-2">
-              <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em]", statusText(a.status))}>
-                <StatusIcon status={a.status} className="size-3" />
+              <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-semibold leading-5", statusText(a.status))}>
+                <StatusIcon status={a.status} />
                 {STATUS_LABEL[a.status]}
               </span>
-              <span className="font-mono text-[11px] tabular-nums text-dim">{a.time}</span>
+              <span className="text-[13px] leading-5 tabular-nums text-muted">{a.time}</span>
             </span>
-            <span className="mt-1 block text-sm font-medium text-ink">{a.title}</span>
-            {a.detail && <span className="mt-0.5 block text-xs leading-5 text-muted">{a.detail}</span>}
+            <span className="mt-0.5 block text-sm font-medium text-ink">{a.title}</span>
+            {a.detail && <span className="mt-0.5 block text-[13px] leading-5 text-muted">{a.detail}</span>}
           </>
         );
-        const frame = cn("block w-full rounded-lg border-l-2 bg-surface2/60 px-3 py-2 text-left", STATUS_BORDER[a.status]);
+        const frame = cn("block w-full rounded-lg border-l-2 bg-surface2/60 px-3 py-2.5 text-left", STATUS_BORDER[a.status]);
         return (
           <li key={a.id}>
             {onSelect ? (
@@ -342,7 +325,7 @@ export function StatusBar({
   title: string;
   /** One short line under the headline, about 60 characters at most. It is cut with an ellipsis, never wrapped. */
   detail?: ReactNode;
-  /** A clock or simulated-time stamp, shown in mono before the controls. */
+  /** A clock or simulated-time stamp, shown before the controls. */
   meta?: ReactNode;
   /** The section's accessible name, such as "Hospital status". */
   label?: string;
@@ -364,7 +347,7 @@ export function StatusBar({
       </div>
       {(meta || children) && (
         <div className="flex flex-wrap items-center gap-2">
-          {meta && <span className="mr-1 font-mono text-xs tabular-nums text-muted">{meta}</span>}
+          {meta && <span className="mr-1 text-sm tabular-nums text-muted">{meta}</span>}
           {children}
         </div>
       )}

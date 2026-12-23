@@ -44,28 +44,17 @@ import {
   DAY,
   DEP_TOLERANCE,
   deviation,
-  dwellByLine,
   estDep,
   ETA_CRITICAL,
   etaLevel,
-  FLEET_SIZE,
-  FLEET_WATCH,
-  fmtTemp,
   gateHours,
   LINES,
   metrics,
-  modalLastWeek,
-  modalToday,
-  MODES,
   quarterOf,
   quayText,
-  REEFER_DEV,
   REEFER_PLUGS,
-  reeferById,
-  rolling,
   sampled,
   scenarioMinutes,
-  scenarioPace,
   SCENARIO_SECONDS,
   SCENARIO_TICK_MS,
   SECTIONS,
@@ -73,7 +62,6 @@ import {
   stacks,
   step,
   stopScenario,
-  sumOver,
   T_LIVE,
   TERMINAL,
   testReberth,
@@ -86,7 +74,6 @@ import {
   WIND_LIMIT,
   worstLevel,
   YARD_COLS,
-  YARD_CRITICAL,
   YARD_WATCH,
   yardLevel,
   type Level,
@@ -102,10 +89,6 @@ import {
   craneStreamFeed,
   dayCells,
   craneStreamSource,
-  dwellSource,
-  FLEET_PARTS,
-  fleetFeed,
-  fleetSource,
   GANTT_ALPHA,
   GANTT_COLORS,
   GANTT_FOOT,
@@ -117,30 +100,22 @@ import {
   gateBoxSource,
   levelHex,
   mapSource,
-  MODE_COLORS,
-  modalSource,
   portSource,
-  progressSource,
-  reeferFeed,
-  reeferStreamSource,
   SERIES,
   STREAM,
-  thermoSource,
   valueFeed,
   vesselMarker,
   windFeed,
   windSource,
   EUROSTAT_COLOR,
   YARD_BANDS,
-  YEAR_COLORS,
   yardColor,
   yardSource,
-  type ProgressRow,
   type VesselMark,
 } from "@/components/dashboards/ContainerTerminal.charts";
 import { along, NARROW_WINDOW, remainingPath, SPEED_KMH, WIDE_WINDOW } from "@/components/dashboards/ContainerTerminal.geo";
 import { PORT_QUARTERS, PORT_SOURCES } from "@/components/dashboards/ContainerTerminal.data";
-import { BayPlan, BlockDetail, CraneSplit, CropMap, GanttFrame, Key, KeyList, LABEL, Lanes, MapLabels, Reading, ReberthBar, toStatus, type MapInstance } from "@/components/dashboards/ContainerTerminal.parts";
+import { BayPlan, BlockDetail, CropMap, GanttFrame, Key, KeyList, Lanes, MapLabels, Reading, ReberthBar, toStatus, type MapInstance } from "@/components/dashboards/ContainerTerminal.parts";
 
 const GANTT: Pack[] = ["gantt"];
 const CHARTS: Pack[] = ["charts"];
@@ -164,7 +139,7 @@ interface Slot {
 /** The element FusionCharts draws a chart into. */
 const boxOf = (chart: FusionChartInstance) => (chart as FusionChartInstance & { options?: { containerElement?: Element } }).options?.containerElement ?? null;
 
-const SOURCE_LINK = "underline decoration-dotted underline-offset-2 hover:text-ink";
+const SOURCE_LINK = "underline underline-offset-2 hover:text-ink";
 
 const signed = (n: number, digits = 0) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}`;
 const dir = (d: number, eps = 0.05): Delta["direction"] => (d > eps ? "up" : d < -eps ? "down" : "flat");
@@ -278,21 +253,9 @@ export default function ContainerTerminal() {
   const focusBlock = block ?? worstBlock;
   const issues = view.reefer.issues.slice().sort((a, b) => b.dev - a.dev);
   const focusReeferId = reefer ?? issues[0]?.id ?? blockReefers(view, 4 * YARD_COLS)[0].id;
-  const focusReefer = reeferById(view, focusReeferId) ?? reeferById(view, blockReefers(view, 4 * YARD_COLS)[0].id);
 
   const gateSpan = range === "24h" ? (narrow ? 12 : 24) : narrow ? 6 : 8;
   const gate = useMemo(() => gateHours(view, gateSpan), [view, gateSpan]);
-  const modalNow = useMemo(() => ({ today: modalToday(view), week: modalLastWeek(view) }), [view]);
-  const dwell = useMemo(() => dwellByLine(view), [view]);
-
-  const progressRows: ProgressRow[] = useMemo(() => {
-    const along = view.calls.filter((c) => c.state === "alongside" || c.state === "sailing").sort((a, b) => a.sec - b.sec);
-    const next = view.calls.filter((c) => c.state === "inbound" || c.state === "anchor").sort((a, b) => a.berth - b.berth)[0];
-    return [...along, ...(next ? [next] : [])].map((c) => {
-      const st = statuses.get(c.id);
-      return { call: c, dep: estDep(view, c), level: st?.level ?? "normal", word: st?.word ?? "", selected: c.id === focusCall?.id };
-    });
-  }, [view, statuses, focusCall]);
 
   /* ---------- Chart registry ---------- */
 
@@ -300,9 +263,9 @@ export default function ContainerTerminal() {
   const built = useRef<Record<string, number>>({});
   const version = `${mode}-${narrow ? "n" : "w"}`;
   const streamVersion = `${version}-${range}`;
-  const latest = useRef({ view, mode, narrow, range, focusCrane, focusBlock, focusReefer, blockVals, marks, gate, modalNow, dwell, progressRows, sel: focusCall?.id ?? null });
+  const latest = useRef({ view, mode, narrow, range, focusCrane, focusBlock, blockVals, marks, gate, sel: focusCall?.id ?? null });
   useEffect(() => {
-    latest.current = { view, mode, narrow, range, focusCrane, focusBlock, focusReefer, blockVals, marks, gate, modalNow, dwell, progressRows, sel: focusCall?.id ?? null };
+    latest.current = { view, mode, narrow, range, focusCrane, focusBlock, blockVals, marks, gate, sel: focusCall?.id ?? null };
   });
 
   // Charts off screen skip their updates, and catch up on the first tick back in view.
@@ -344,7 +307,7 @@ export default function ContainerTerminal() {
     slots.current = { yard: slots.current.yard, map: slots.current.map };
   }, [version]);
   useEffect(() => {
-    for (const k of ["crane", "wind", "reefer", "fleet"]) slots.current[k] = undefined;
+    for (const k of ["crane", "wind"]) slots.current[k] = undefined;
   }, [streamVersion]);
 
   const fast = scenario.playing || (range === "replay" && !!replay?.on);
@@ -387,8 +350,6 @@ export default function ContainerTerminal() {
     };
     stream("crane", String(focusCrane), () => craneStreamSource(view, focusCrane, spec, mode, narrow), (pts) => craneStreamFeed(view, focusCrane, spec, narrow, pts));
     stream("wind", "w", () => windSource(view, spec, mode, narrow), (pts) => windFeed(view, spec, narrow, pts));
-    stream("reefer", "r", () => reeferStreamSource(view, spec, mode, narrow), (pts) => reeferFeed(view, spec, narrow, pts));
-    stream("fleet", "f", () => fleetSource(view, spec, mode, narrow), (pts) => fleetFeed(view, spec, narrow, pts));
 
     // Bullets: restyle when a crane's state changes, otherwise just move the bar.
     view.cranes.forEach((q, i) => {
@@ -415,29 +376,9 @@ export default function ContainerTerminal() {
       }
     });
 
-    // Thermometer for the selected reefer.
-    const th = alive("thermo");
-    if (th && focusReefer) {
-      const struct = `${focusReefer.id}|${Math.abs(focusReefer.temp - focusReefer.setpoint) > REEFER_DEV}`;
-      if (th.struct === "") th.struct = struct;
-      if (th.struct !== struct && !(th.busy && nowMs - th.at < 4000)) {
-        th.busy = true;
-        th.chart.setJSONData(thermoSource(focusReefer.id, focusReefer.setpoint, focusReefer.temp, mode));
-        th.struct = struct;
-        th.data = focusReefer.temp.toFixed(1);
-        th.at = nowMs;
-      } else if (th.data !== focusReefer.temp.toFixed(1) && !th.busy) {
-        th.chart.feedData(valueFeed(focusReefer.temp));
-        th.data = focusReefer.temp.toFixed(1);
-      }
-    }
-
     const fiveMin = String(Math.floor(view.t / 5));
-    sync("progress", `${version}|${progressRows.map((r) => r.call.id).join(",")}`, progressRows.map((r) => `${r.call.done}${r.level}${r.selected}`).join("|"), fast ? 900 : 1800, () => progressSource(progressRows, view, mode, narrow));
     sync("gateBox", `${version}|${gateSpan}`, fiveMin, 0, () => gateBoxSource(gate, mode, narrow));
     sync("gateAdh", `${version}|${gateSpan}`, fiveMin, 0, () => adherenceSource(gate, mode, narrow));
-    sync("modal", version, String(Math.floor(view.t / 15)), 0, () => modalSource(modalNow.today, modalNow.week, mode, narrow ? 88 : 98));
-    sync("dwell", version, dwell.map((d) => d.days).join(","), 0, () => dwellSource(dwell, mode, narrow));
     sync("yard", `${mode}|${narrow}|${focusBlock}`, blockVals.map((v) => Math.round(v)).join(","), fast ? 1200 : 2500, () => yardSource(blockVals, focusBlock, mode, narrow));
 
     // Map: restyle on a theme change, otherwise move and recolour the vessel markers every 5 minutes.
@@ -473,7 +414,7 @@ export default function ContainerTerminal() {
         }
       }
     }
-  }, [view, mode, narrow, range, version, focusCrane, focusBlock, focusReefer, craneRates, progressRows, gate, gateSpan, modalNow, dwell, blockVals, marks, fast, focusCall]);
+  }, [view, mode, narrow, range, version, focusCrane, focusBlock, craneRates, gate, gateSpan, blockVals, marks, fast, focusCall]);
 
   /* ---------- Interactions ---------- */
 
@@ -481,17 +422,6 @@ export default function ContainerTerminal() {
     setSel(id);
     setTest((t) => (t && t.id !== id ? null : t));
   }, []);
-
-  const progressEvents = useMemo<FusionRenderProps["events"]>(
-    () => ({
-      dataplotClick: (_e, args) => {
-        const i = (args as { dataIndex?: number } | undefined)?.dataIndex;
-        const row = typeof i === "number" ? latest.current.progressRows[i] : undefined;
-        if (row) pickCall(row.call.id);
-      },
-    }),
-    [pickCall],
-  );
 
   const yardEvents = useMemo<FusionRenderProps["events"]>(
     () => ({
@@ -764,15 +694,9 @@ export default function ContainerTerminal() {
   const t = view.t;
   const sparkFrom = range === "24h" ? t - DAY : t - 60;
   const every = range === "24h" ? 30 : 2;
-  const craneSpark = useMemo(() => {
-    const per = Array.from({ length: 8 }, (_, k) => rolling(view, `m${k}` as SeriesKey, 60, sparkFrom, t, every));
-    return per[0].map((_, j) => per.reduce((a, p) => a + (p[j] ?? 0), 0));
-  }, [view, sparkFrom, t, every]);
   const sp = (k: SeriesKey, mean = false) => sampled(view, k, sparkFrom, t, every, mean);
 
   const ago = (k: SeriesKey) => valueAt(view, k, t - 60);
-  let craneBefore = 0;
-  for (let k = 0; k < 8; k++) craneBefore += sumOver(view, `m${k}` as SeriesKey, 60, t - 60);
   const utilBefore = ago("util");
   const pmhBefore = ago("pmh");
   const pluggedBefore = ago("plugged");
@@ -780,7 +704,6 @@ export default function ContainerTerminal() {
 
   const utilStatus = yardLevel(met.util);
   const truckStatus: Level = met.truckMedian > TRUCK_CRITICAL ? "critical" : met.truckMedian > TRUCK_WATCH ? "watch" : "normal";
-  const craneStatus: Level = met.paused ? "critical" : met.craneHour < 150 ? "watch" : "normal";
   const reeferStatus: Level = met.reeferDev > 0 || met.reeferPower > 0 ? "watch" : "normal";
   const misses = view.calls.filter((c) => c.state !== "departed" && estDep(view, c) - c.planDep > DEP_TOLERANCE);
   const pmhStatus: Level = misses.some((c) => c.state === "alongside") ? "watch" : "normal";
@@ -799,16 +722,13 @@ export default function ContainerTerminal() {
         : worst === "watch"
           ? { status: "watch", title: `Terminal running, ${ruleAlerts.length} ${ruleAlerts.length === 1 ? "item" : "items"} on watch`, detail: ruleAlerts[0].title }
         : { status: "normal", title: "Terminal running normally", detail: `${met.berthed} vessels alongside, ${met.inbound24} due in the next 24 h` };
-  const speed =
-    range === "replay" ? "is replaying recorded history" : scenario.playing ? `runs the scenario at ${scenarioPace(scenario.elapsed)} min a second` : "runs 1 min a second";
   const quarter = quarterOf(sim.quarter);
-  const yearAgo = PORT_QUARTERS.find((q) => q.id === `${Number(quarter.id.slice(0, 4)) - 1}${quarter.id.slice(4)}`);
-  const portChange = yearAgo ? (quarter.port / yearAgo.port - 1) * 100 : null;
 
   const rail: RailAlert[] = alertList.map((a) => ({ id: a.id, status: toStatus(a.level), time: when(a.t, t), title: a.title, detail: a.detail }));
 
   const focusCranes = focusCall ? cranesOf(view, focusCall).map((i) => ({ i, q: view.cranes[i] })) : [];
   const focusStatus = focusCall ? statuses.get(focusCall.id) : undefined;
+  const focusInbound = !!focusCall && (focusCall.state === "inbound" || focusCall.state === "anchor");
   const mapWin = narrow ? NARROW_WINDOW : WIDE_WINDOW;
   const ganttHeight = GANTT_HEAD + SECTIONS * ganttRowPx(narrow) + GANTT_FOOT;
   const testKey = testResult ? `${test?.id}|${test?.sec}|${test?.shift}` : "";
@@ -816,9 +736,6 @@ export default function ContainerTerminal() {
   const avgRate = craneRates.filter((_, i) => view.cranes[i].call).reduce((a, v, _, arr) => a + v / arr.length, 0);
   const windStatus: Level = met.paused ? "critical" : met.gust > WIND_CAUTION ? "watch" : "normal";
   const inbound = marks.slice(0, narrow ? 4 : 6);
-  const modalTotal = (v: number[]) => v.reduce((a, x) => a + x, 0) || 1;
-  const gateNow = gate[gate.length - 1];
-  const lastFull = gate.filter((h) => !h.partial).slice(-1)[0];
 
   const buildGantt = (width: number) => {
     const s = latest.current.view;
@@ -858,13 +775,13 @@ export default function ContainerTerminal() {
             className="h-2 w-full min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
             aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
           />
-          <span className="shrink-0 font-mono text-xs tabular-nums text-muted">
+          <span className="shrink-0 text-[13px] tabular-nums text-muted">
             {when(view.t, sim.t)} of {clock(sim.t)}
           </span>
         </section>
       )}
 
-      <KpiGrid count={5} oneRow>
+      <KpiGrid count={4} oneRow>
         <KpiTile label="Vessels at berth" value={String(met.berthed)} unit="of 3 berths" delta={{ text: `${met.inbound24} due in 24 h`, direction: "flat" }} spark={sp("berthed")} />
         <KpiTile
           label="Port moves/h"
@@ -873,14 +790,6 @@ export default function ContainerTerminal() {
           delta={pmhBefore !== null ? { text: `${signed(met.pmh - pmhBefore, 1)} in 1 h`, direction: dir(met.pmh - pmhBefore), good: met.pmh >= pmhBefore } : undefined}
           spark={sp("pmh")}
           status={toStatus(pmhStatus)}
-        />
-        <KpiTile
-          label="Crane moves, 1 h"
-          value={fmtInt(met.craneHour)}
-          unit="moves"
-          delta={{ text: `${signed(met.craneHour - craneBefore)} in 1 h`, direction: dir(met.craneHour - craneBefore, 0.5), good: met.craneHour >= craneBefore }}
-          spark={craneSpark}
-          status={toStatus(craneStatus)}
         />
         <KpiTile
           label="Yard utilization"
@@ -912,7 +821,7 @@ export default function ContainerTerminal() {
               <label htmlFor="port-vessel" className="sr-only">
                 Vessel
               </label>
-              <select id="port-vessel" className={cn(CONTROL, "min-w-0 max-w-full")} value={focusCall?.id ?? ""} onChange={(e) => pickCall(e.target.value)}>
+              <select id="port-vessel" title="Open a vessel, or click one in the plan" className={cn(CONTROL, "min-w-0 max-w-full")} value={focusCall?.id ?? ""} onChange={(e) => pickCall(e.target.value)}>
                 {view.calls
                   .filter((c) => estDep(view, c) > win.from && c.berth < win.to)
                   .sort((a, b) => a.berth - b.berth)
@@ -952,49 +861,38 @@ export default function ContainerTerminal() {
           <KeyList label="Berth plan key" className="mt-1">
             <Key color={GANTT_COLORS.alongside(mode)} label="Alongside" />
             <Key color={GANTT_COLORS.inbound(mode)} label="Due" alpha={GANTT_ALPHA.inbound / 100} />
-            <Key color={GANTT_COLORS.departed(mode)} label="Sailed" alpha={0.45} />
             <Key color={GANTT_COLORS.plan(mode)} label="Plan window" kind="line" />
             <Key color={levelHex("critical", mode)} label="Clash" />
-            <Key color={GANTT_COLORS.test(mode)} label="Re-berth test" alpha={0.6} />
-            <Key color={SERIES.violet[mode]} label="Now" kind="line" />
-          </KeyList>
-          <KeyList label="Milestone key" className="mt-1">
-            <Key color={levelHex("watch", mode)} label="ETA, shown when late" kind="tri" />
-            <Key color={SERIES.ink[mode]} label="All fast" kind="dot" />
-            <Key color={SERIES.ink[mode]} label="Sails" kind="star" />
-            <li className="text-dim">Open a vessel to see all three</li>
           </KeyList>
 
           {focusCall && (
             <div className="mt-4 grid gap-x-6 gap-y-5 border-t border-line pt-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-base font-semibold text-ink">{focusCall.vessel}</p>
-                  {focusStatus && <StatusBadge status={toStatus(focusStatus.level)} label={focusStatus.word} />}
+                  <p className="text-[15px] font-semibold text-ink">{focusCall.vessel}</p>
+                  {focusStatus && focusStatus.level !== "normal" && <StatusBadge status={toStatus(focusStatus.level)} label={focusStatus.word} />}
                 </div>
-                <p className="mt-0.5 text-xs text-muted">
-                  {LINES[focusCall.line].name}, {fmtInt(focusCall.teu)} TEU, {focusCall.loa} m
+                <p className="mt-0.5 text-[13px] text-muted">
+                  {LINES[focusCall.line].name}, {fmtInt(focusCall.teu)} TEU
                 </p>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
                   <Reading label="Quay" value={quayText(focusCall.sec, focusCall.len)} />
                   <Reading label="Moves" value={`${fmtInt(focusCall.done)} / ${fmtInt(focusCall.moves)}`} />
-                  <Reading label="ETA" value={when(focusCall.eta, t)} status={focusCall.state === "inbound" || focusCall.state === "anchor" ? etaLevel(focusCall.eta - focusCall.planEta) : null} note={`Plan ${when(focusCall.planEta, t)}, ${deviation(focusCall.eta - focusCall.planEta)}`} />
-                  <Reading label={focusCall.state === "inbound" || focusCall.state === "anchor" ? "Berths" : "All fast"} value={when(focusCall.berth, t)} note={`Plan ${when(focusCall.planBerth, t)}`} />
+                  {focusInbound ? (
+                    <Reading label="ETA" value={when(focusCall.eta, t)} status={etaLevel(focusCall.eta - focusCall.planEta)} note={`Plan ${when(focusCall.planEta, t)}`} />
+                  ) : (
+                    <Reading label="All fast" value={when(focusCall.berth, t)} note={`Plan ${when(focusCall.planBerth, t)}`} />
+                  )}
                   <Reading
                     label={focusCall.state === "departed" ? "Sailed" : "Sails"}
                     value={when(estDep(view, focusCall), t)}
                     status={estDep(view, focusCall) - focusCall.planDep > DEP_TOLERANCE && focusCall.state !== "departed" ? "critical" : null}
-                    note={`Plan ${when(focusCall.planDep, t)}${estDep(view, focusCall) - focusCall.planDep > 15 ? `, ${span(estDep(view, focusCall) - focusCall.planDep)} late` : ""}`}
+                    note={`Plan ${when(focusCall.planDep, t)}`}
                   />
-                  <Reading label="Cranes" value={String(focusCranes.length || focusCall.planCranes)} unit={focusCranes.length ? "working" : "planned"} />
                 </dl>
               </div>
               <div className="min-w-0">
-                <p className={cn(LABEL, "mb-2")}>Crane split</p>
-                <CraneSplit call={focusCall} cranes={focusCranes} rates={craneRates} />
-              </div>
-              <div className="min-w-0 lg:col-span-2">
-                <p className={cn(LABEL, "mb-2")}>Bay plan progress</p>
+                <p className="mb-2 text-[13px] text-muted">Bay plan progress</p>
                 <BayPlan call={focusCall} cranes={focusCranes} mode={mode} />
               </div>
               <div className="lg:col-span-2">
@@ -1005,17 +903,17 @@ export default function ContainerTerminal() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 xl:col-span-12"
+          className="md:col-span-2 xl:col-span-7"
           title="Port of Rotterdam"
           subtitle={`Real volumes, ${quarter.label} replayed`}
           value={(quarter.port / 1000).toFixed(2)}
           unit="M TEU"
           aside={
             <div className="flex items-center gap-2">
-              <label htmlFor="port-quarter" className="text-xs text-muted">
+              <label htmlFor="port-quarter" className="sr-only">
                 Quarter
               </label>
-              <select id="port-quarter" className={CONTROL} value={sim.quarter} onChange={(e) => pickQuarter(e.target.value)}>
+              <select id="port-quarter" title="Replay the terminal at this quarter's real volume" className={CONTROL} value={sim.quarter} onChange={(e) => pickQuarter(e.target.value)}>
                 {PORT_QUARTERS.map((q) => (
                   <option key={q.id} value={q.id}>
                     {q.label}
@@ -1029,36 +927,41 @@ export default function ContainerTerminal() {
             packs={CHARTS}
             type="mscombi2d"
             label={`Columns of containers handled by the port of Rotterdam each quarter from ${PORT_QUARTERS[0].label} to ${PORT_QUARTERS[PORT_QUARTERS.length - 1].label}, in TEU, with Eurostat's count as a line. ${quarter.label} is replayed`}
-            className="h-[240px] w-full"
+            className="h-[280px] w-full"
             version={`${version}|${sim.quarter}`}
             build={() => portSource(PORT_QUARTERS, sim.quarter, mode, narrow)}
             events={portEvents}
             interactive
           />
           <KeyList label="Port chart key">
-            {Object.entries(YEAR_COLORS).map(([year, c]) => (
-              <Key key={year} color={c[mode]} label={`Port count, ${year}`} />
-            ))}
             <Key color={EUROSTAT_COLOR[mode]} label="Eurostat count" kind="line" />
           </KeyList>
-          <p className="mt-2 text-xs text-muted">
-            {quarter.label} handled {(quarter.port / 1000).toFixed(2)} million TEU
-            {portChange !== null && `, ${portChange >= 0 ? "up" : "down"} ${Math.abs(portChange).toFixed(1)}% on ${yearAgo?.label}`}. Eurostat counts 2% to 4% fewer on its own definition.
-          </p>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Simulated, rules first" bodyClassName="min-h-[320px]">
-          <div className="relative flex max-h-[560px] min-h-[320px] flex-1 flex-col xl:max-h-none">
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pr-1 xl:absolute xl:inset-0">
-              <AlertRail alerts={rail} onSelect={onAlert} empty="No alerts, the terminal is running normally" />
-            </div>
-          </div>
+        <Panel className="md:col-span-2 xl:col-span-5" title="Crane wind" subtitle="Peak gust at crane height" simulated value={String(Math.round(met.gust))} unit="km/h" tone={windStatus === "critical" ? "bad" : windStatus === "watch" ? "warn" : null}>
+          <LiveChart
+            packs={WIDGETS}
+            type="realtimeline"
+            label={`Live line chart of peak gust and mean wind at crane height, with the caution zone from ${WIND_CAUTION} km/h and the crane stop limit at ${WIND_LIMIT} km/h`}
+            className="h-[280px] w-full"
+            version={streamVersion}
+            build={() => {
+              built.current.wind = view.t;
+              return windSource(view, STREAM[range], mode, narrow);
+            }}
+            onReady={keep("wind")}
+          />
+          <KeyList>
+            <Key color={SERIES.blue[mode]} label="Peak gust" kind="line" />
+            <Key color={SERIES.muted[mode]} label="Mean wind" kind="line" />
+          </KeyList>
         </Panel>
 
         <Panel
-          className="md:col-span-2 xl:col-span-8"
+          className="md:col-span-2 xl:col-span-7"
           title="Crane productivity"
-          subtitle="Simulated gross moves an hour, last 60 min"
+          subtitle="Gross moves an hour, last 60 min"
+          simulated
           value={avgRate.toFixed(1)}
           unit="avg / h"
           tone={met.paused ? "bad" : null}
@@ -1075,15 +978,17 @@ export default function ContainerTerminal() {
                     type="button"
                     onClick={() => setCrane(i)}
                     aria-pressed={focusCrane === i}
-                    className={cn("flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 py-0.5 text-left text-xs transition", focusCrane === i ? "bg-brand/10 ring-1 ring-brand/50" : "hover:bg-surface2")}
+                    title={`Show ${q.id} over time${c ? `, working ${c.vessel}` : ""}`}
+                    className={cn("flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 py-0.5 text-left text-sm transition", focusCrane === i ? "bg-brand/10 ring-1 ring-brand/50" : "hover:bg-surface2")}
                   >
-                    <span className="font-mono font-semibold text-ink">{q.id}</span>
-                    <span className={cn("inline-flex items-center gap-1", lvl === "normal" ? "text-dim" : statusText(toStatus(lvl)))}>
-                      {lvl !== "normal" && <StatusIcon status={toStatus(lvl)} className="size-3" />}
-                      {word}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-dim">{c ? c.vessel : "No vessel"}</span>
-                    <span className="font-mono tabular-nums text-ink">{rate.toFixed(0)}</span>
+                    <span className="font-semibold text-ink">{q.id}</span>
+                    {lvl !== "normal" && (
+                      <span className={cn("inline-flex items-center gap-1", statusText(toStatus(lvl)))}>
+                        <StatusIcon status={toStatus(lvl)} />
+                        {word}
+                      </span>
+                    )}
+                    <span className="ml-auto tabular-nums text-ink">{rate.toFixed(0)}</span>
                   </button>
                   <LiveChart
                     packs={WIDGETS}
@@ -1099,9 +1004,7 @@ export default function ContainerTerminal() {
             })}
           </ul>
           <div className="mt-3 border-t border-line pt-3">
-            <p className={LABEL}>
-              QC{String(focusCrane + 1).padStart(2, "0")} over time, moves an hour on a rolling {range === "24h" ? "60" : "15"} min
-            </p>
+            <p className="text-[13px] text-muted">QC{String(focusCrane + 1).padStart(2, "0")} over time</p>
             <LiveChart
               packs={WIDGETS}
               type="realtimeline"
@@ -1117,65 +1020,19 @@ export default function ContainerTerminal() {
             <KeyList>
               <Key color={SERIES.violet[mode]} label={`QC${String(focusCrane + 1).padStart(2, "0")}`} kind="line" />
               <Key color={SERIES.muted[mode]} label="Crane average" kind="line" dashed />
-              <Key color={levelHex("normal", mode)} label={`Target ${CRANE_TARGET}`} kind="line" dashed />
             </KeyList>
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Crane wind" subtitle="Simulated peak gust at crane height, each minute" value={String(Math.round(met.gust))} unit="km/h" tone={windStatus === "critical" ? "bad" : windStatus === "watch" ? "warn" : null}>
-          <LiveChart
-            packs={WIDGETS}
-            type="realtimeline"
-            label={`Live line chart of peak gust and mean wind at crane height, with the caution zone from ${WIND_CAUTION} km/h and the crane stop limit at ${WIND_LIMIT} km/h`}
-            className="h-[278px] w-full"
-            version={streamVersion}
-            build={() => {
-              built.current.wind = view.t;
-              return windSource(view, STREAM[range], mode, narrow);
-            }}
-            onReady={keep("wind")}
-          />
-          <KeyList>
-            <Key color={SERIES.blue[mode]} label="Peak gust" kind="line" />
-            <Key color={SERIES.muted[mode]} label="Mean wind" kind="line" />
-            <Key color={levelHex("watch", mode)} label="Caution zone" alpha={0.5} />
-            <Key color={levelHex("critical", mode)} label="Stop limit" kind="line" dashed />
-          </KeyList>
-          <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
-            <Reading label="Cranes" value={met.paused ? "Paused" : "Working"} status={met.paused ? "critical" : null} />
-            <Reading label="Mean" value={String(Math.round(met.mean))} unit="km/h" />
-            <Reading label="Limit" value={String(WIND_LIMIT)} unit="km/h" />
-          </dl>
+        <Panel className="md:col-span-2 xl:col-span-5" title="Alerts" bodyClassName="min-h-[320px]">
+          <div className="relative flex max-h-[560px] min-h-[320px] flex-1 flex-col xl:max-h-none">
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pr-1 xl:absolute xl:inset-0">
+              <AlertRail alerts={rail} onSelect={onAlert} empty="No alerts, the terminal is running normally" />
+            </div>
+          </div>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Vessel progress" subtitle="Simulated moves done and left, every minute">
-          <LiveChart
-            packs={CHARTS}
-            type="stackedbar2d"
-            interactive
-            label="Stacked bar chart of moves done and moves left for each vessel alongside and the next to berth. Click a bar to open the vessel"
-            className="h-[238px] w-full"
-            version={version}
-            build={() => progressSource(latest.current.progressRows, latest.current.view, mode, narrow)}
-            onReady={keep("progress")}
-            events={progressEvents}
-          />
-          <ul className="mt-2 space-y-1.5" aria-label="Projected completion">
-            {progressRows.map((r) => (
-              <li key={r.call.id}>
-                <button type="button" onClick={() => pickCall(r.call.id)} aria-pressed={r.selected} className={cn("flex min-h-8 w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border px-1.5 py-1 text-left text-xs transition", r.selected ? "border-brand/60" : "border-transparent hover:border-line")}>
-                  <span className="font-medium text-ink">{r.call.vessel}</span>
-                  <StatusBadge status={toStatus(r.level)} label={r.word} />
-                  <span className="ml-auto text-dim">
-                    {r.call.state === "inbound" || r.call.state === "anchor" ? `Berths ${when(r.call.berth, t)}` : `Done ${when(r.dep - 60, t)}`}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-12" title="Yard occupancy" subtitle="Simulated utilization per block, every minute">
+        <Panel className="md:col-span-2 xl:col-span-12" title="Yard occupancy" subtitle="Utilization per block" simulated>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div className="min-w-0">
               <LiveChart
@@ -1190,23 +1047,16 @@ export default function ContainerTerminal() {
                 events={yardEvents}
               />
               <KeyList label="Yard colours">
-                {YARD_BANDS.map((b, i) => (
-                  <Key key={b.label} color={yardColor(i, mode)} label={b.label} />
-                ))}
+                {YARD_BANDS.map((b, i) => (b.min < YARD_WATCH ? null : <Key key={b.label} color={yardColor(i, mode)} label={b.label} />))}
               </KeyList>
-              <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
-                <Reading label="Yard" value={met.util.toFixed(1)} unit="%" status={utilStatus} />
-                <Reading label="Over 85%" value={String(blockVals.filter((v) => v > YARD_WATCH).length)} unit="blocks" />
-                <Reading label="Over 92%" value={String(blockVals.filter((v) => v > YARD_CRITICAL).length)} unit="blocks" status={blockVals.some((v) => v > YARD_CRITICAL) ? "critical" : null} />
-              </dl>
             </div>
-            <div className="min-w-0 rounded-xl border border-line bg-surface2/30 p-3">
-              <BlockDetail index={focusBlock} util={blockVals[focusBlock]} grid={stacks(focusBlock, blockVals[focusBlock])} reefers={blockReefers(view, focusBlock)} onReefer={setReefer} selectedReefer={focusReeferId} />
+            <div className="min-w-0 rounded-xl border border-line p-3">
+              <BlockDetail index={focusBlock} util={blockVals[focusBlock]} grid={stacks(focusBlock, blockVals[focusBlock])} reefers={blockReefers(view, focusBlock)} selectedReefer={focusReeferId} />
             </div>
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Approaching vessels" subtitle="Simulated, next 3 days, positions every 5 min" aside={<p className="text-xs text-dim">Shape and colour show ETA against plan</p>}>
+        <Panel className="xl:col-span-6" title="Approaching vessels" subtitle="Next 3 days" simulated>
           <CropMap
             win={mapWin}
             label={`Map of the sea approaches to the terminal with ${marks.length} inbound vessels, marked by how late they are against plan. Click a vessel to open it in the berth plan`}
@@ -1217,23 +1067,19 @@ export default function ContainerTerminal() {
             labels={(scale) => <MapLabels scale={scale} marks={marks} selected={focusCall?.id ?? null} />}
           />
           <KeyList label="Map key">
-            <li className="inline-flex items-center gap-1.5">
-              <StatusIcon status="normal" className="size-3" /> Within 1 h
+            <li className={cn("inline-flex items-center gap-1.5", statusText("watch"))}>
+              <StatusIcon status="watch" /> 1 to 4 h late
             </li>
-            <li className="inline-flex items-center gap-1.5">
-              <StatusIcon status="watch" className="size-3" /> 1 to 4 h late
+            <li className={cn("inline-flex items-center gap-1.5", statusText("critical"))}>
+              <StatusIcon status="critical" /> Over {ETA_CRITICAL / 60} h late
             </li>
-            <li className="inline-flex items-center gap-1.5">
-              <StatusIcon status="critical" className="size-3" /> Over {ETA_CRITICAL / 60} h late
-            </li>
-            <Key color={SERIES.violet[mode]} label="Terminal" kind="diamond" />
           </KeyList>
           <ul className="mt-3 divide-y divide-line border-t border-line" aria-label="Inbound vessels">
             {inbound.map((m) => (
               <li key={m.call.id}>
-                <button type="button" onClick={() => pickCall(m.call.id)} aria-pressed={focusCall?.id === m.call.id} className={cn("flex min-h-8 w-full items-center gap-2 border-l-2 px-1.5 py-1.5 text-left text-xs transition", focusCall?.id === m.call.id ? "border-brand" : "border-transparent hover:bg-surface2")}>
+                <button type="button" onClick={() => pickCall(m.call.id)} aria-pressed={focusCall?.id === m.call.id} title={`Open ${m.call.vessel} in the berth plan`} className={cn("flex min-h-9 w-full items-center gap-2 border-l-2 px-1.5 py-1.5 text-left text-sm transition", focusCall?.id === m.call.id ? "border-brand" : "border-transparent hover:bg-surface2")}>
                   <span className="min-w-0 flex-1 truncate font-medium text-ink">{m.call.vessel}</span>
-                  <span className="hidden text-dim sm:inline">{m.call.state === "anchor" ? "At anchor" : `ETA ${when(m.call.eta, t)}`}</span>
+                  <span className="hidden text-muted sm:inline">{m.call.state === "anchor" ? "At anchor" : `ETA ${when(m.call.eta, t)}`}</span>
                   <StatusBadge status={toStatus(m.level)} label={deviation(m.dev)} />
                 </button>
               </li>
@@ -1241,212 +1087,45 @@ export default function ContainerTerminal() {
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Reefer monitoring" subtitle="Simulated set-point deviations and power alarms" value={String(reeferAlarms)} unit="in alarm" tone={reeferAlarms ? "warn" : null}>
+        <Panel
+          className="xl:col-span-6"
+          title="Truck gate"
+          subtitle={`Turnaround, last ${gateSpan} h`}
+          simulated
+          value={met.truckMedian.toFixed(0)}
+          unit="min median"
+          tone={truckStatus === "critical" ? "bad" : truckStatus === "watch" ? "warn" : null}
+        >
           <LiveChart
-            packs={WIDGETS}
-            type="realtimeline"
-            label={`Live line chart of reefers more than ${REEFER_DEV} degrees off their set-point and reefers without power`}
-            className="h-[210px] w-full"
-            version={streamVersion}
-            build={() => {
-              built.current.reefer = view.t;
-              return reeferStreamSource(view, STREAM[range], mode, narrow);
-            }}
-            onReady={keep("reefer")}
+            packs={POWER}
+            type="boxandwhisker2d"
+            label={`Box and whisker chart of truck turnaround minutes for each of the last ${gateSpan} hours`}
+            className="h-[240px] w-full"
+            version={`${version}-${gateSpan}`}
+            build={() => gateBoxSource(gate, mode, narrow)}
+            onReady={keep("gateBox")}
           />
-          <KeyList>
-            <Key color={SERIES.amber[mode]} label={`Over ${REEFER_DEV} °C off`} kind="line" />
-            <Key color={SERIES.pink[mode]} label="No power" kind="line" dashed />
-          </KeyList>
-          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_8.5rem] gap-4 border-t border-line pt-3">
-            <div className="min-w-0">
-              <p className={cn(LABEL, "mb-1.5")}>Reefers with an issue</p>
-              {issues.length ? (
-                <ul className="space-y-1" aria-label="Reefers with an issue">
-                  {issues.slice(0, 6).map((x) => {
-                    const lvl: Level = x.dev > REEFER_DEV ? "watch" : "normal";
-                    return (
-                      <li key={x.id}>
-                        <button type="button" onClick={() => setReefer(x.id)} aria-pressed={focusReeferId === x.id} className={cn("flex min-h-8 w-full items-center gap-2 rounded-md border px-2 py-1 text-left text-xs transition", focusReeferId === x.id ? "border-brand/60 bg-brand/5" : "border-line hover:border-line-strong")}>
-                          <span className="font-mono text-ink">{x.id}</span>
-                          <span className="hidden text-dim sm:inline">{x.kind === "power" ? "No power" : `Set ${fmtTemp(x.setpoint)}`}</span>
-                          <span className={cn("ml-auto inline-flex items-center gap-1 tabular-nums", lvl === "watch" ? statusText("watch") : "text-muted")}>
-                            {lvl === "watch" && <StatusIcon status="watch" className="size-3" />}+{x.dev.toFixed(1)} °C
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="flex items-center gap-2 text-xs text-muted">
-                  <StatusIcon status="normal" /> Every reefer within {REEFER_DEV} °C
-                </p>
-              )}
-            </div>
-            <div className="min-w-0 text-center">
-              <p className={cn(LABEL, "truncate")}>{focusReefer?.id}</p>
-              <LiveChart
-                packs={WIDGETS}
-                type="thermometer"
-                label={focusReefer ? `Thermometer of reefer ${focusReefer.id} at ${focusReefer.temp.toFixed(1)} degrees against a set-point of ${focusReefer.setpoint}` : "Reefer thermometer"}
-                className="mx-auto h-[220px] w-[130px]"
-                version={version}
-                build={() => {
-                  const r = latest.current.focusReefer;
-                  return thermoSource(r?.id ?? "", r?.setpoint ?? 2, r?.temp ?? 2, mode);
-                }}
-                onReady={keep("thermo")}
-              />
-              {focusReefer && <p className="text-[11px] text-dim">Set {fmtTemp(focusReefer.setpoint)}</p>}
-            </div>
-          </div>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-12" title="Truck gate" subtitle={`Simulated turnaround and slot adherence, last ${gateSpan} h`}>
-          <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <div className="min-w-0">
-              <LiveChart
-                packs={POWER}
-                type="boxandwhisker2d"
-                label={`Box and whisker chart of truck turnaround minutes for each of the last ${gateSpan} hours`}
-                className="h-[288px] w-full"
-                version={`${version}-${gateSpan}`}
-                build={() => gateBoxSource(gate, mode, narrow)}
-                onReady={keep("gateBox")}
-              />
-              <KeyList>
-                <Key color={SERIES.blue[mode]} label="Upper quarter" />
-                <Key color={SERIES.teal[mode]} label="Lower quarter" />
-                <Key color={SERIES.ink[mode]} label="Median" kind="line" />
-                <Key color={levelHex("watch", mode)} label={`Watch ${TRUCK_WATCH} min`} kind="line" dashed />
-              </KeyList>
-            </div>
-            <div className="min-w-0">
-              <p className={LABEL}>Arrived in their slot</p>
-              <LiveChart
-                packs={CHARTS}
-                type="column2d"
-                label="Column chart of the share of trucks that arrived inside their appointment slot, by hour"
-                className="mt-1 h-[222px] w-full"
-                version={`${version}-${gateSpan}`}
-                build={() => adherenceSource(gate, mode, narrow)}
-                onReady={keep("gateAdh")}
-              />
-              <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
-                <Reading label="Median now" value={met.truckMedian.toFixed(0)} unit="min" status={truckStatus} />
-                <Reading label="Trucks, 1 h" value={fmtInt(sumOver(view, "gN", 60))} note={lastFull ? `${lastFull.adherence.toFixed(0)}% in slot last full hour` : undefined} />
-              </dl>
-            </div>
-          </div>
-          {gateNow?.partial && <p className="mt-2 text-[11px] text-dim">The hour marked * is still running</p>}
-        </Panel>
-
-
-        <Panel className="xl:col-span-4" title="Automated fleet" subtitle="Simulated vehicles by state" value={String(met.fleet.work)} unit={`of ${FLEET_SIZE} working`}>
-          <LiveChart
-            packs={WIDGETS}
-            type="realtimestackedarea"
-            label="Live stacked area chart of automated vehicles working, idle, charging and faulted"
-            className="h-[248px] w-full"
-            version={streamVersion}
-            build={() => {
-              built.current.fleet = view.t;
-              return fleetSource(view, STREAM[range], mode, narrow);
-            }}
-            onReady={keep("fleet")}
-          />
-          <dl className="mt-3 grid grid-cols-4 gap-2 border-t border-line pt-3">
-            {FLEET_PARTS.map((p) => {
-              const v = p.key === "fWork" ? met.fleet.work : p.key === "fIdle" ? met.fleet.idle : p.key === "fCharge" ? met.fleet.charge : met.fleet.fault;
-              return <Reading key={p.label} label={p.label} value={String(v)} color={p.color[mode]} status={p.key === "fFault" && v >= FLEET_WATCH ? "watch" : null} />;
-            })}
-          </dl>
-        </Panel>
-
-        <Panel className="xl:col-span-4" title="Modal split" subtitle="Simulated boxes by mode">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-cols-1">
-            <LiveChart
-              packs={POWER}
-              type="multilevelpie"
-              label="Multi-level pie of boxes moved today and on the same day last week, each split into truck, rail and barge"
-              className="h-[258px] w-full"
-              version={version}
-              build={() => modalSource(latest.current.modalNow.today, latest.current.modalNow.week, mode, narrow ? 88 : 98)}
-              onReady={keep("modal")}
-            />
-            <table className="w-full self-center text-xs">
-              <caption className="sr-only">Share of boxes by mode, today against the same time last week</caption>
-              <thead>
-                <tr className={LABEL}>
-                  <th scope="col" className="pb-1 text-left font-normal">
-                    Mode
-                  </th>
-                  <th scope="col" className="pb-1 text-right font-normal">
-                    Today
-                  </th>
-                  <th scope="col" className="pb-1 text-right font-normal">
-                    Week ago
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {MODES.map((name, i) => {
-                  const a = (modalNow.today[i] / modalTotal(modalNow.today)) * 100;
-                  const b = (modalNow.week[i] / modalTotal(modalNow.week)) * 100;
-                  return (
-                    <tr key={name} className="border-t border-line">
-                      <th scope="row" className="py-1.5 text-left font-normal text-ink">
-                        <span className="mr-1.5 inline-block h-2 w-3 rounded-sm align-middle" style={{ backgroundColor: MODE_COLORS[i][mode] }} aria-hidden="true" />
-                        {name}
-                      </th>
-                      <td className="py-1.5 text-right font-mono tabular-nums text-ink">{a.toFixed(0)}%</td>
-                      <td className="py-1.5 text-right font-mono tabular-nums text-dim">{b.toFixed(0)}%</td>
-                    </tr>
-                  );
-                })}
-                <tr className="border-t border-line">
-                  <th scope="row" className="py-1.5 text-left font-normal text-dim">
-                    Boxes
-                  </th>
-                  <td className="py-1.5 text-right font-mono tabular-nums text-ink">{fmtInt(modalTotal(modalNow.today))}</td>
-                  <td className="py-1.5 text-right font-mono tabular-nums text-dim">{fmtInt(modalTotal(modalNow.week))}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-2 text-[11px] text-dim">Solid slices are today, faded slices the same time last week</p>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-4" title="Dwell time" subtitle="Simulated container-days by line">
+          <p className="mt-4 text-[13px] text-muted">Arrived in their slot</p>
           <LiveChart
             packs={CHARTS}
-            type="pareto2d"
-            label="Pareto chart of import container-days in the yard by shipping line, largest first, with the cumulative share as a line"
-            className="h-[258px] w-full"
-            version={version}
-            build={() => dwellSource(latest.current.dwell, mode, narrow)}
-            onReady={keep("dwell")}
+            type="column2d"
+            label="Column chart of the share of trucks that arrived inside their appointment slot, by hour"
+            className="mt-1 h-[200px] w-full"
+            version={`${version}-${gateSpan}`}
+            build={() => adherenceSource(gate, mode, narrow)}
+            onReady={keep("gateAdh")}
           />
-          <KeyList>
-            <Key color={SERIES.violet[mode]} label="Container-days" />
-            <Key color={SERIES.pink[mode]} label="Cumulative share" kind="line" />
-          </KeyList>
-          <p className="mt-2 text-xs text-muted">
-            {dwell[0].line} holds the most, {fmtInt(dwell[0].boxes)} boxes at {dwell[0].mean.toFixed(1)} days on average
-          </p>
         </Panel>
       </div>
-      <p className="text-xs text-dim">
-        Rotterdam&rsquo;s container volumes per quarter are real. {TERMINAL} is fictional and simulated, and its clock {speed}. Sources:{" "}
+      <p className="text-[13px] text-muted">
+        Rotterdam&rsquo;s container volumes per quarter are real. {TERMINAL} is fictional and simulated. Sources:{" "}
         <a href={PORT_SOURCES.port.url} target="_blank" rel="noreferrer" className={SOURCE_LINK}>
           {PORT_SOURCES.port.name}
-        </a>{" "}
-        and{" "}
+        </a>
+        ,{" "}
         <a href={PORT_SOURCES.eurostat.url} target="_blank" rel="noreferrer" className={SOURCE_LINK}>
           {PORT_SOURCES.eurostat.name}
         </a>
-        .
       </p>
     </div>
   );

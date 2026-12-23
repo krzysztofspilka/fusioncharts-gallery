@@ -20,7 +20,7 @@ import {
 } from "@/components/dashboards/RevenueDrilldown.data";
 import { DOWN, UP } from "@/components/dashboards/RevenueDrilldown.viz";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] font-medium text-muted";
 export const CARD = "rounded-2xl border border-line bg-surface";
 
 /** Text colour for a change. On the light theme it is a shade deeper than the chart colour, for 4.5:1 on tinted rows. */
@@ -69,14 +69,14 @@ export function Chips({ filters, onClear }: { filters: Filters; onClear: (dim: D
   if (filters.tier !== null) chips.push({ dim: "tier", label: "Tier", value: TIERS[filters.tier] });
   return (
     <div className={cn("flex flex-wrap items-center gap-2", !chips.length && "hidden")} aria-live="polite">
-      <span className="text-xs text-muted">{chips.length ? "Filtered by" : ""}</span>
+      <span className="text-[13px] text-muted">{chips.length ? "Filtered by" : ""}</span>
       {chips.map((c) => (
         <button
           key={c.dim}
           type="button"
           onClick={() => onClear(c.dim)}
           aria-label={`Clear ${c.label.toLowerCase()} filter ${c.value}`}
-          className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-brand2 bg-control-selected pl-3 pr-2 text-xs text-ink transition hover:border-brand pointer-coarse:h-10"
+          className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-brand2 bg-control-selected pl-3 pr-2 text-sm text-ink transition hover:border-brand pointer-coarse:h-10"
         >
           <span className="text-muted">{c.label}</span>
           <span className="font-medium">{c.value}</span>
@@ -86,7 +86,7 @@ export function Chips({ filters, onClear }: { filters: Filters; onClear: (dim: D
         </button>
       ))}
       {chips.length > 1 && (
-        <button type="button" onClick={() => onClear("all")} className="inline-flex h-8 cursor-pointer items-center px-1 text-xs font-medium text-brand underline-offset-2 hover:underline dark:text-[#a08bff]">
+        <button type="button" onClick={() => onClear("all")} className="inline-flex h-8 cursor-pointer items-center px-1 text-sm font-medium text-brand underline-offset-2 hover:underline dark:text-[#a08bff]">
           Clear all
         </button>
       )}
@@ -100,22 +100,17 @@ export interface Delta {
   good: boolean;
 }
 
-// Not the kit's Kpi: it lists several labelled deltas under the value, coloured with the chart palette.
-export function KpiCard({ mode, label, value, sub, deltas }: { mode: ChartMode; label: string; value: string; sub: string; deltas: Delta[] }) {
+// Not the kit's Kpi: its change is coloured with the chart palette and names what it is measured against.
+export function KpiCard({ mode, label, value, delta }: { mode: ChartMode; label: string; value: string; delta: Delta }) {
   return (
     <div className="flex min-w-0 flex-col gap-1 bg-surface px-4 py-3.5 sm:px-5">
-      <span className={LABEL}>{label}</span>
-      <span className="truncate text-2xl font-light tabular-nums tracking-tight text-ink">{value}</span>
-      <span className="truncate text-xs text-muted">{sub}</span>
-      <span className="mt-0.5 flex flex-col gap-0.5">
-        {deltas.map((d) => (
-          <span key={d.label} className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
-            <span className="text-dim">{d.label}</span>
-            <span style={{ color: tone(mode, d.good) }}>
-              {d.good ? "▲" : "▼"} {d.text}
-            </span>
-          </span>
-        ))}
+      <span className="text-[13px] text-muted">{label}</span>
+      <span className="truncate text-[1.75rem] font-medium leading-tight tabular-nums tracking-tight text-ink">{value}</span>
+      <span className="text-[13px] tabular-nums">
+        <span style={{ color: tone(mode, delta.good) }}>
+          {delta.good ? "▲" : "▼"} {delta.text}
+        </span>
+        <span className="text-muted"> {delta.label}</span>
       </span>
     </div>
   );
@@ -130,23 +125,6 @@ interface PnlRow {
   strong: boolean;
 }
 
-function Bar({ value, max, color, centred }: { value: number; max: number; color: string; centred: boolean }) {
-  const w = Math.min(100, (Math.abs(value) / (max || 1)) * 100);
-  if (!centred) {
-    return (
-      <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-surface2">
-        <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${w}%`, background: color }} />
-      </span>
-    );
-  }
-  return (
-    <span className="relative block h-1.5 w-full rounded-full bg-surface2">
-      <span className="absolute inset-y-[-2px] left-1/2 w-px bg-line-strong" />
-      <span className="absolute inset-y-0 rounded-full" style={{ width: `${w / 2}%`, background: color, left: value >= 0 ? "50%" : `${50 - w / 2}%` }} />
-    </span>
-  );
-}
-
 export function PnlTable({ mode, now, budgetBase, before, periodLabel }: { mode: ChartMode; now: Totals; budgetBase: Totals; before: Totals; periodLabel: string }) {
   const rows: PnlRow[] = [
     { label: "Revenue", actual: now.rev, budget: budgetBase.bud, prior: before.rev, cost: false, strong: true },
@@ -157,11 +135,10 @@ export function PnlTable({ mode, now, budgetBase, before, periodLabel }: { mode:
     { label: "General & admin", actual: now.ga, budget: budgetBase.budGa, prior: before.ga, cost: true, strong: false },
     { label: "EBITDA", actual: ebitda(now), budget: budgetEbitda(budgetBase), prior: ebitda(before), cost: false, strong: true },
   ];
-  const maxVar = Math.max(...rows.map((r) => Math.abs(r.budget ? (r.actual / r.budget - 1) * 100 : 0)), 1);
-  const head = "px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-dim";
+  const head = "px-3 py-2.5 text-[13px] font-normal text-muted";
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] border-collapse text-sm">
+      <table className="w-full min-w-[560px] border-collapse text-sm">
         <caption className="sr-only">Profit and loss for {periodLabel}</caption>
         <thead>
           <tr className="border-b border-line">
@@ -174,16 +151,13 @@ export function PnlTable({ mode, now, budgetBase, before, periodLabel }: { mode:
             <th scope="col" className={`${head} text-right`}>
               Budget
             </th>
-            <th scope="col" className={`${head} w-[22%] text-right`}>
-              vs budget
-            </th>
             <th scope="col" className={`${head} text-right`}>
-              Prior period
+              vs budget
             </th>
             <th scope="col" className={`${head} text-right`}>
               vs prior
             </th>
-            <th scope="col" className={`${head} w-[16%] text-right`}>
+            <th scope="col" className={`${head} text-right`}>
               % of revenue
             </th>
           </tr>
@@ -203,30 +177,15 @@ export function PnlTable({ mode, now, budgetBase, before, periodLabel }: { mode:
                 </th>
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-ink">{money(r.actual)}</td>
                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-muted">{money(r.budget)}</td>
-                <td className="px-3 py-2.5">
-                  <span className="flex items-center gap-3">
-                    <span className="flex-1">
-                      <Bar value={varPct} max={maxVar} color={tone(mode, goodBudget)} centred />
-                    </span>
-                    <span className="w-28 text-right font-mono text-xs tabular-nums" style={{ color: tone(mode, goodBudget) }}>
-                      {signedMoney(variance)} ({varPct >= 0 ? "+" : "−"}
-                      {Math.abs(varPct).toFixed(1)}%)
-                    </span>
-                  </span>
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums" style={{ color: tone(mode, goodBudget) }}>
+                  {signedMoney(variance)} ({varPct >= 0 ? "+" : "−"}
+                  {Math.abs(varPct).toFixed(1)}%)
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-muted">{money(r.prior)}</td>
-                <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums" style={{ color: tone(mode, goodPrior) }}>
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums" style={{ color: tone(mode, goodPrior) }}>
                   {priorPct >= 0 ? "+" : "−"}
                   {Math.abs(priorPct).toFixed(1)}%
                 </td>
-                <td className="px-3 py-2.5">
-                  <span className="flex items-center gap-2">
-                    <span className="flex-1">
-                      <Bar value={share} max={100} color={r.cost ? "#8990a2" : "#6d4bff"} centred={false} />
-                    </span>
-                    <span className="w-12 text-right font-mono text-xs tabular-nums text-muted">{share.toFixed(1)}%</span>
-                  </span>
-                </td>
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-muted">{share.toFixed(1)}%</td>
               </tr>
             );
           })}
@@ -247,7 +206,7 @@ export function RingLegend({ labels, colors, rows, selected, onPick }: { labels:
             aria-pressed={selected === i}
             onClick={() => onPick(i)}
             className={cn(
-              "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border px-2 text-left text-xs transition pointer-coarse:h-10",
+              "flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border px-2 text-left text-sm transition pointer-coarse:h-10",
               selected === i ? "border-brand2 bg-control-selected" : "border-transparent hover:bg-surface2",
               selected !== null && selected !== i && "opacity-60",
             )}
@@ -284,7 +243,6 @@ export function Movers({
   product: number | null;
   onPick: (m: Mover) => void;
 }) {
-  const max = Math.max(...[...up, ...down].map((m) => Math.abs(m.delta)), 0.01);
   const list = (title: string, rows: Mover[]) => (
     <div className="flex flex-col">
       <h3 className={`${LABEL} px-4 pb-1.5 pt-3 sm:px-5`}>{title}</h3>
@@ -299,22 +257,12 @@ export function Movers({
                 type="button"
                 onClick={() => onPick(m)}
                 aria-pressed={on}
-                className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_72px_auto] items-center gap-3 px-4 py-2 text-left transition sm:px-5 ${on ? "bg-brand/10 shadow-[inset_3px_0_0_var(--brand)]" : "hover:bg-surface2"}`}
+                className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 text-left transition sm:px-5 ${on ? "bg-brand/10 shadow-[inset_3px_0_0_var(--brand)]" : "hover:bg-surface2"}`}
                 title={`Filter to ${COUNTRIES[m.country].name} ${PRODUCTS[m.product]}`}
               >
-                <span className="min-w-0">
-                  <span className="block truncate text-sm text-ink">{COUNTRIES[m.country].name}</span>
-                  <span className="block truncate text-xs text-muted">{PRODUCTS[m.product]}</span>
-                </span>
-                <span className="block h-1.5 overflow-hidden rounded-full bg-surface2">
-                  <span className="block h-full rounded-full" style={{ width: `${(Math.abs(m.delta) / max) * 100}%`, background: tone(mode, good) }} />
-                </span>
-                <span className="text-right font-mono text-xs tabular-nums" style={{ color: tone(mode, good) }}>
+                <span className="min-w-0 truncate text-sm text-ink">{`${COUNTRIES[m.country].name}, ${PRODUCTS[m.product].toLowerCase()}`}</span>
+                <span className="text-right font-mono text-sm tabular-nums" style={{ color: tone(mode, good) }} title={`${m.pct >= 0 ? "+" : "−"}${Math.abs(m.pct).toFixed(1)}%`}>
                   {signedMoney(m.delta)}
-                  <span className="block text-[10px] text-dim">
-                    {m.pct >= 0 ? "+" : "−"}
-                    {Math.abs(m.pct).toFixed(1)}%
-                  </span>
                 </span>
               </button>
             </li>

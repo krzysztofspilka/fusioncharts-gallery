@@ -2,10 +2,8 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
 import { CONTROL, fmtInt, StatusBadge, StatusIcon, statusText, toneHex, type Status } from "@/components/dashboards/kit";
-import { C, CAR_KEYS, CAR_LABELS, safetyStatus, SAFETY_BANDS, ZONE_STEPS, zoneColor } from "@/components/dashboards/TaxiFleet.charts";
-import { CAR_STEP, clock, DAY_LABEL, MIN, type NearCar, type Shift, type Waiting } from "@/components/dashboards/TaxiFleet.sim";
-
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+import { C, CAR_KEYS, safetyStatus, SAFETY_BANDS, ZONE_STEPS, zoneColor } from "@/components/dashboards/TaxiFleet.charts";
+import { clock, MIN, type NearCar, type Shift, type Waiting } from "@/components/dashboards/TaxiFleet.sim";
 
 type Shape = "square" | "hex" | "circle" | "triangle" | "diamond" | "ring" | "line" | "dash" | "octagon";
 
@@ -39,72 +37,41 @@ export function Key({ color, label, shape = "square", value, stroke }: { color: 
   );
 }
 
-/** A live number with its line or swatch, used as a chart legend. */
-export function Reading({ color, label, value, unit, status, shape = "line" }: { color?: string; label: string; value: string; unit?: string; status?: Status; shape?: Shape }) {
-  const flagged = status && status !== "normal";
+/** What the map marks mean, on one line: the two zone states that need action, then the simulated car marks. */
+export function MapLegend({ mode, showCars }: { mode: ChartMode; showCars: boolean }) {
+  const flagged = ZONE_STEPS.filter((s) => s.status !== "normal");
   return (
-    <div className="min-w-0">
-      <p className="flex items-center gap-1.5 text-xs text-muted">
-        {color && <Mark color={color} shape={shape} />}
-        {flagged && <StatusIcon status={status} className="size-3" />}
-        <span className="truncate">{label}</span>
-      </p>
-      <p className={cn("mt-0.5 text-xl font-light tabular-nums leading-none tracking-tight", flagged ? statusText(status) : "text-ink")}>
-        {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
-      </p>
-    </div>
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted @[36rem]:flex-col @[36rem]:items-start" aria-label="Map key">
+      {flagged.map((s) => (
+        <li key={s.label} className={cn("inline-flex items-center gap-1.5", statusText(s.status))}>
+          <Mark color={zoneColor(s.upTo === Infinity ? 99 : s.upTo - 0.01, mode)} shape="hex" />
+          <StatusIcon status={s.status} className="size-3.5" />
+          {s.status === "watch" ? `Watch, ${s.label} per free car` : `Critical, ${s.label.toLowerCase()}`}
+        </li>
+      ))}
+      {showCars &&
+        CAR_KEYS.map((k, i) => (
+          <Key key={k} color={C[k][mode]} label={CAR_SHORT[i]} shape={i === 0 ? "circle" : i === 1 ? "triangle" : i === 2 ? "diamond" : "ring"} />
+        ))}
+    </ul>
   );
 }
 
-/** What the hexagons and car marks on the map mean. */
-export function MapLegend({ mode, showCars, counts }: { mode: ChartMode; showCars: boolean; counts: number[] | null }) {
-  return (
-    <div className="flex flex-col gap-3 text-xs text-muted">
-      <div className="min-w-0">
-        <p className={LABEL}>Demand ÷ free cars</p>
-        <ul className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1" aria-label="Zone colours">
-          {ZONE_STEPS.map((s) => (
-            <li key={s.label} className="inline-flex items-center gap-1.5">
-              <Mark color={zoneColor(s.upTo === Infinity ? 99 : s.upTo - 0.01, mode)} shape="hex" stroke={mode === "dark" ? "#454e63" : "#b8c1d1"} />
-              {s.status !== "normal" && <StatusIcon status={s.status} className="size-3" />}
-              <span className={s.status !== "normal" ? statusText(s.status) : undefined}>
-                {s.label}
-                {s.status !== "normal" && `, ${s.status === "watch" ? "Watch" : "Critical"}`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {showCars && (
-        <div className="min-w-0 shrink-0">
-          <p className={LABEL}>Simulated cars, one mark per {CAR_STEP}</p>
-          <ul className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1" aria-label="Car marks">
-            {CAR_KEYS.map((k, i) => (
-              <Key key={k} color={C[k][mode]} label={CAR_LABELS[i]} shape={i === 0 ? "circle" : i === 1 ? "triangle" : i === 2 ? "diamond" : "ring"} value={counts ? fmtInt(counts[i]) : undefined} />
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
-}
+/** Car states as the map key names them. */
+const CAR_SHORT = ["Free", "To pickup", "On trip", "On break"];
 
 const fmtWait = (seconds: number) => {
   const s = Math.round(seconds);
   return s < 60 ? `${s} s` : `${Math.floor(s / MIN)} min ${String(s % MIN).padStart(2, "0")} s`;
 };
 
-/** The selected zone: its open requests, the nearest free cars and the repositioning tool. */
+/** The selected zone: its real trips, open requests, nearest free cars and the repositioning tool. */
 export function ZoneCard({
-  name,
-  district,
+  picker,
   ratio,
   status,
   queue,
   near,
-  free,
-  incoming,
   moveN,
   onMoveN,
   etaNow,
@@ -112,17 +79,14 @@ export function ZoneCard({
   onSend,
   sendable,
   moved,
-  liveNote,
   real,
 }: {
-  name: string;
-  district: string;
+  /** The zone select, which doubles as the card's heading. */
+  picker: ReactNode;
   ratio: number;
   status: Status;
   queue: { total: number; items: Waiting[] };
   near: NearCar[];
-  free: number;
-  incoming: number;
   moveN: number;
   onMoveN: (n: number) => void;
   etaNow: number;
@@ -130,54 +94,36 @@ export function ZoneCard({
   onSend: () => void;
   sendable: boolean;
   moved: string | null;
-  liveNote: string | null;
-  /** Recorded trips from this zone: pickups so far, with the day's average fare, card tip and miles. */
-  real: { pickups: number; fare: number; tip: number; miles: number };
+  /** Recorded trips from this zone: pickups so far and the day's average fare. */
+  real: { pickups: number; fare: number };
 }) {
   const id = useId();
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
-      <div className="flex flex-wrap items-start justify-between gap-2 md:col-span-3">
-        <div className="min-w-0">
-          <p className="text-base font-semibold text-ink">{name}</p>
-          <p className="text-xs text-muted">{district}</p>
-        </div>
-        <StatusBadge status={status} label={`${ratio >= 9.95 ? "Over 10" : ratio.toFixed(1)} demand ÷ free cars`} />
-      </div>
-      {liveNote && <p className="text-xs text-muted md:col-span-3">{liveNote}</p>}
-      <section aria-labelledby={`${id}-real`} className="md:col-span-3">
-        <h4 id={`${id}-real`} className={LABEL}>
-          Real trips from here, {DAY_LABEL}
-        </h4>
-        <dl className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-          <RealStat label="Pickups so far" value={fmtInt(real.pickups)} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:col-span-3">
+        {picker}
+        <dl className="flex gap-6">
+          <RealStat label="Real pickups so far" value={fmtInt(real.pickups)} />
           <RealStat label="Average fare" value={`$${real.fare.toFixed(2)}`} />
-          <RealStat label="Card tip" value={`${Math.round(real.tip)}%`} />
-          <RealStat label="Average trip" value={`${real.miles.toFixed(1)} mi`} />
         </dl>
-      </section>
+        {status !== "normal" && <StatusBadge status={status} label={`${STATUS_WORD[status]}, ${ratio >= 9.95 ? "over 10" : ratio.toFixed(1)} riders per free car`} />}
+      </div>
 
       <section aria-labelledby={`${id}-q`}>
-        <div className="flex items-baseline justify-between gap-2">
-          <h4 id={`${id}-q`} className={LABEL}>
-            Open requests
-          </h4>
-          <span className="font-mono text-xs tabular-nums text-ink">{fmtInt(queue.total)}</span>
-        </div>
+        <h4 id={`${id}-q`} className="flex items-baseline justify-between gap-2 text-[13px] text-muted">
+          Open requests <span className="text-sm tabular-nums text-ink">{fmtInt(queue.total)}</span>
+        </h4>
         {queue.items.length === 0 ? (
-          <p className="mt-1.5 text-xs text-muted">Every request here has a car</p>
+          <p className="mt-1.5 text-sm text-muted">Every request has a car</p>
         ) : (
-          <ol className="mt-1.5 divide-y divide-line text-xs">
-            {queue.items.map((r) => {
+          <ol className="mt-1 divide-y divide-line text-sm">
+            {queue.items.slice(0, 3).map((r) => {
               const late = r.waited > 5 * MIN;
               return (
                 <li key={r.id} className="flex items-center justify-between gap-2 py-1.5">
-                  <span className="min-w-0 truncate text-muted">
-                    To {r.dest}
-                    {r.corp && <span className="ml-1.5 rounded bg-surface2 px-1 py-px text-[10px] text-ink">{r.corp}</span>}
-                  </span>
-                  <span className={cn("inline-flex shrink-0 items-center gap-1 font-mono tabular-nums", late ? statusText("watch") : "text-ink")}>
-                    {late && <StatusIcon status="watch" className="size-3" />}
+                  <span className="min-w-0 truncate text-muted">To {r.dest}</span>
+                  <span className={cn("inline-flex shrink-0 items-center gap-1 tabular-nums", late ? statusText("watch") : "text-ink")}>
+                    {late && <StatusIcon status="watch" className="size-3.5" />}
                     {fmtWait(r.waited)}
                   </span>
                 </li>
@@ -188,32 +134,24 @@ export function ZoneCard({
       </section>
 
       <section aria-labelledby={`${id}-n`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <h4 id={`${id}-n`} className={LABEL}>
-            Nearest free cars
-          </h4>
-          <span className="text-xs text-muted">
-            {free} here, {incoming} on the way
-          </span>
-        </div>
+        <h4 id={`${id}-n`} className="text-[13px] text-muted">
+          Nearest free cars
+        </h4>
         {near.length === 0 ? (
-          <p className="mt-1.5 text-xs text-muted">No free car nearby</p>
+          <p className="mt-1.5 text-sm text-muted">No free car nearby</p>
         ) : (
-          <ol className="mt-1.5 divide-y divide-line text-xs">
-            {near.map((c) => (
+          <ol className="mt-1 divide-y divide-line text-sm">
+            {near.slice(0, 3).map((c) => (
               <li key={c.car} className="flex items-center justify-between gap-2 py-1.5">
-                <span className="min-w-0 truncate text-muted">
-                  <span className="text-ink">{c.name}</span> {c.driver}
-                  {c.ev && <span className="ml-1.5 text-dim">EV {Math.round(c.battery)}%</span>}
-                </span>
-                <span className="shrink-0 font-mono tabular-nums text-ink">{c.eta.toFixed(0)} min</span>
+                <span className="min-w-0 truncate text-ink">{c.name}</span>
+                <span className="shrink-0 tabular-nums text-ink">{c.eta.toFixed(0)} min</span>
               </li>
             ))}
           </ol>
         )}
       </section>
 
-      <section aria-labelledby={`${id}-r`} className="rounded-xl border border-line bg-surface2/40 p-3">
+      <section aria-labelledby={`${id}-r`} className="rounded-xl border border-line p-3">
         <h4 id={`${id}-r`} className="text-sm font-medium text-ink">
           Reposition cars here
         </h4>
@@ -230,34 +168,36 @@ export function ZoneCard({
             aria-valuetext={`${moveN} cars`}
             className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
           />
-          <output htmlFor={`${id}-n-input`} className="w-16 shrink-0 text-right font-mono text-sm tabular-nums text-ink">
+          <output htmlFor={`${id}-n-input`} className="w-16 shrink-0 text-right text-sm tabular-nums text-ink">
             {moveN} cars
           </output>
         </div>
-        <dl className="mt-2 grid grid-cols-2 gap-2">
-          <div>
-            <dt className="text-[11px] text-muted">Predicted ETA now</dt>
-            <dd className="font-mono text-lg tabular-nums text-ink">{etaNow.toFixed(0)} min</dd>
-          </div>
-          <div>
-            <dt className="text-[11px] text-muted">With {moveN} more cars</dt>
-            <dd className={cn("font-mono text-lg tabular-nums", etaAfter < etaNow - 0.5 ? statusText("normal") : "text-ink")}>{etaAfter.toFixed(0)} min</dd>
-          </div>
-        </dl>
-        <button type="button" onClick={onSend} disabled={!sendable} className={cn(CONTROL, "mt-2 w-full justify-center")}>
+        <p className="mt-2 text-sm text-muted">
+          Pickup ETA <span className="tabular-nums text-ink">{etaNow.toFixed(0)} min</span> →{" "}
+          <span className={cn("tabular-nums", etaAfter < etaNow - 0.5 ? statusText("normal") : "text-ink")}>{etaAfter.toFixed(0)} min</span>
+        </p>
+        <button
+          type="button"
+          onClick={onSend}
+          disabled={!sendable}
+          title={sendable ? `Move ${moveN} free cars into this zone` : "Switch to Live to send cars"}
+          className={cn(CONTROL, "mt-2 w-full justify-center")}
+        >
           Send {moveN} cars
         </button>
-        {moved && <p className="mt-2 text-xs text-muted">{moved}</p>}
+        {moved && <p className="mt-2 text-[13px] text-muted">{moved}</p>}
       </section>
     </div>
   );
 }
 
+const STATUS_WORD: Record<Status, string> = { normal: "Normal", watch: "Watch", critical: "Critical", offline: "Offline" };
+
 function RealStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] text-muted">{label}</dt>
-      <dd className="font-mono text-sm tabular-nums text-ink">{value}</dd>
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className="text-base tabular-nums text-ink">{value}</dd>
     </div>
   );
 }
@@ -268,26 +208,19 @@ export function ShiftCard({ shift, onClose }: { shift: Shift; onClose: () => voi
   const rows: [string, ReactNode][] = [
     ["Trips today", fmtInt(shift.trips)],
     ["Earnings", `$${fmtInt(shift.earnings)}`],
-    ["Rating today", `${shift.rating.toFixed(2)} from ${fmtInt(shift.ratings)}`],
-    ["Lifetime rating", shift.lifetime.toFixed(2)],
+    ["Rating today", shift.rating.toFixed(2)],
     ["Acceptance", `${shift.accept.toFixed(0)}%`],
-    ["Safety events today", fmtInt(shift.safetyEvents)],
-    ["Hours online", shift.hours.toFixed(1)],
   ];
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-surface2/40 p-3">
+    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-line p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink">{shift.name}</p>
-          <p className="text-xs text-muted">
-            {shift.vehicle}
-            {shift.ev ? `, EV at ${Math.round(shift.battery)}%` : ""}
-          </p>
-          <p className="mt-0.5 text-xs text-muted">
+          <p className="text-[15px] font-semibold text-ink">{shift.name}</p>
+          <p className="text-[13px] text-muted">
             {shift.state} in {shift.zone}
           </p>
         </div>
-        <button type="button" onClick={onClose} className="min-h-8 shrink-0 rounded-md px-2 text-xs text-muted underline underline-offset-2 hover:text-ink">
+        <button type="button" onClick={onClose} className={cn(CONTROL, "shrink-0")} title="Close the shift card">
           Close
         </button>
       </div>
@@ -295,8 +228,8 @@ export function ShiftCard({ shift, onClose }: { shift: Shift; onClose: () => voi
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
         {rows.map(([k, v]) => (
           <div key={k} className="min-w-0">
-            <dt className="truncate text-[11px] text-muted">{k}</dt>
-            <dd className="font-mono text-sm tabular-nums text-ink">{v}</dd>
+            <dt className="truncate text-[13px] text-muted">{k}</dt>
+            <dd className="text-base tabular-nums text-ink">{v}</dd>
           </div>
         ))}
       </dl>
@@ -304,17 +237,18 @@ export function ShiftCard({ shift, onClose }: { shift: Shift; onClose: () => voi
   );
 }
 
+/** The bubble colours that need attention, and what a bubble's size means. */
 export function SafetyKey({ mode }: { mode: ChartMode }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Bubble colours">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Bubble key">
       {SAFETY_BANDS.map((b) => (
-        <li key={b.label} className="inline-flex items-center gap-1.5">
-          <Mark color={b.status === "normal" ? C.free[mode] : b.status === "watch" ? (mode === "dark" ? "#f5a623" : "#e08e0b") : mode === "dark" ? "#ff5d6c" : "#e5384c"} shape="circle" />
-          {b.status !== "normal" && <StatusIcon status={b.status} className="size-3" />}
+        <li key={b.label} className={cn("inline-flex items-center gap-1.5", statusText(b.status))}>
+          <Mark color={b.status === "watch" ? (mode === "dark" ? "#f5a623" : "#e08e0b") : mode === "dark" ? "#ff5d6c" : "#e5384c"} shape="circle" />
+          <StatusIcon status={b.status} className="size-3.5" />
           {b.label}
         </li>
       ))}
-      <li className="inline-flex items-center gap-1.5">Bubble size is trips today</li>
+      <li>Size is trips today</li>
     </ul>
   );
 }
@@ -348,7 +282,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
         aria-valuetext={`${clock(cursor)}, ${ago} minutes before the live feed paused`}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <p className="shrink-0 font-mono text-xs tabular-nums text-muted">
+      <p className="shrink-0 text-[13px] tabular-nums text-muted">
         {clock(cursor)}
         <span className="ml-2 text-dim">{atEnd ? "Latest" : `${ago} min earlier`}</span>
       </p>
@@ -370,24 +304,6 @@ export function SlaBullet({ value, sla, mode, label }: { value: number; sla: num
       <span className="absolute inset-y-0 right-0" style={{ left: `${at(sla)}%`, background: `${toneHex("ok", mode)}3d` }} />
       <span className="absolute inset-y-[6px] left-0 rounded-r-sm" style={{ width: `${at(value)}%`, background: ink }} />
       <span className="absolute inset-y-[2px] w-0.5 -translate-x-1/2 rounded-full" style={{ left: `${at(sla)}%`, background: ink }} />
-    </div>
-  );
-}
-
-/** Charger bays in use as an upright bar. HTML, because a gauge this small would be mostly watermark. */
-export function BaysBar({ used, total, color }: { used: number; total: number; color: string }) {
-  const pct = total > 0 ? Math.max(0, Math.min(100, (used / total) * 100)) : 0;
-  return (
-    <div className="flex h-[170px] gap-1.5" aria-hidden="true">
-      <div className="relative w-7 overflow-hidden rounded-md border border-line bg-surface2">
-        {/* No transition: the value moves every tick, and an animated height would lay out the page each frame. */}
-        <div className="absolute inset-x-0 bottom-0" style={{ height: `${pct}%`, background: color }} />
-      </div>
-      <div className="flex flex-col justify-between py-0.5 font-mono text-[10px] text-dim">
-        <span>{total}</span>
-        <span>{total / 2}</span>
-        <span>0</span>
-      </div>
     </div>
   );
 }

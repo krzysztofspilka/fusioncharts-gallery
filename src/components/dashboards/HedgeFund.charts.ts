@@ -1,4 +1,5 @@
 import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
+import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { REGIONS, STRATEGIES, type StrategyId } from "@/components/dashboards/HedgeFund.book";
 import {
@@ -68,6 +69,7 @@ export function navSource(view: RangeView, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MARK,
       ...ALIGN,
       showLabels: "0",
@@ -110,6 +112,7 @@ export function ddSource(view: RangeView, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MARK,
       ...ALIGN,
       showLegend: "0",
@@ -150,6 +153,7 @@ export function intradaySource(samples: Sample[], varUsd: number, range: number,
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MARK,
       refreshInterval: String(TICK_MS / 1000),
       updateInterval: String(TICK_MS / 2000),
@@ -195,6 +199,7 @@ export function gaugeSource(l: Limit, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       lowerLimit: "0",
       upperLimit: String(upper),
       numberSuffix: l.unit,
@@ -239,11 +244,15 @@ export function gaugeSource(l: Limit, mode: ChartMode) {
 
 const WINDOW = 150;
 
+/** Short names for the limit bars, so every label fits beside its bar. The full name is in the tooltip. */
+const LIMIT_SHORT: Record<string, string> = { net: "Net", name: "Single name", sector: "Sector", dd: "Drawdown", liq: "Illiquid", stress: "Stress loss" };
+
 export function utilSource(lims: Limit[], mode: ChartMode) {
   const top = Math.max(125, Math.ceil(Math.max(...lims.map((l) => l.util * 100)) / 25) * 25);
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MARK,
       numberSuffix: "%",
       decimals: "0",
@@ -252,17 +261,15 @@ export function utilSource(lims: Limit[], mode: ChartMode) {
       numDivLines: String(top / 25 - 1),
       yAxisValueDecimals: "0",
       showValues: "1",
-      valueFontSize: "10",
       valueFontColor: C.muted[mode],
-      plotSpacePercent: "42",
+      plotSpacePercent: "36",
       showLegend: "0",
-      labelFontSize: "11",
       chartTopMargin: "2",
       chartRightMargin: "16",
       animationDuration: "0.35",
     },
     data: lims.map((l) => ({
-      label: l.label,
+      label: LIMIT_SHORT[l.id] ?? l.label,
       value: (l.util * 100).toFixed(0),
       color: l.status === "ok" ? C.bench[mode] : statusColor(mode, l.status),
       toolText: `<b>${l.label}</b>{br}${l.note}{br}${l.value.toFixed(l.digits)}${l.unit} of ${l.limit}${l.unit} limit{br}Utilisation <b>${(l.util * 100).toFixed(0)}%</b>`,
@@ -271,7 +278,7 @@ export function utilSource(lims: Limit[], mode: ChartMode) {
       {
         line: [
           { startValue: "80", color: C.warn[mode], thickness: "1", dashed: "1", dashLen: "3", dashGap: "3", displayValue: " " },
-          { startValue: "100", color: C.down[mode], thickness: "1.5", displayValue: " " },
+          { startValue: "100", color: C.down[mode], thickness: "1.5", displayValue: "Limit" },
         ],
       },
     ],
@@ -292,8 +299,8 @@ export function waterfallSource(view: RangeView, mode: ChartMode, selected: Stra
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MARK,
-      valueFontSize: "10",
       numberSuffix: "%",
       decimals: "2",
       yAxisValueDecimals: "1",
@@ -323,6 +330,7 @@ export function exposureSource(rows: Expo[], labels: string[], mode: ChartMode, 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MARK,
       numberSuffix: "%",
       decimals: "1",
@@ -366,6 +374,7 @@ export function mapSource(rows: Expo[], mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       showLabels: "0",
       showLegend: "0",
       entityBorderColor: C.surface[mode],
@@ -396,129 +405,11 @@ export function mapSource(rows: Expo[], mode: ChartMode) {
   };
 }
 
-export function heatmapSource(corr: number[][], labels: string[], short: string[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...MARK,
-      showValues: "1",
-      valueFontSize: narrow ? "9" : "10",
-      valueFontColor: C.ink[mode],
-      decimals: "2",
-      showLegend: "0",
-      showPlotBorder: "1",
-      plotBorderColor: C.surface[mode],
-      plotBorderThickness: "2",
-      plotBorderAlpha: "100",
-      placeXAxisLabelsOnTop: "1",
-      labelDisplay: "wrap",
-      chartTopMargin: "4",
-      plotToolText: "$rowLabel vs $columnLabel <b>$value</b>",
-    },
-    rows: { row: labels.map((label, i) => ({ id: `r${i}`, label })) },
-    columns: { column: (narrow ? short : labels).map((label, i) => ({ id: `c${i}`, label })) },
-    dataset: [
-      {
-        data: corr.flatMap((row, i) =>
-          row.map((v, j) => ({ rowid: `r${i}`, columnid: `c${j}`, value: v.toFixed(2), displayValue: i === j ? " " : v.toFixed(2) })),
-        ),
-      },
-    ],
-    colorRange: {
-      gradient: "1",
-      minValue: "-1",
-      code: C.short[mode],
-      color: [
-        { code: C.track[mode], maxValue: "0" },
-        { code: C.long[mode], maxValue: "1" },
-      ],
-    },
-  };
-}
-
-export function bubbleSource(view: RangeView, mode: ChartMode, selected: StrategyId | null, capital: number[], fund: { vol: number; ret: number; nav: number }) {
-  const pts = [...view.strat.map((s) => ({ x: s.vol * 100, y: s.ret * 100 })), { x: fund.vol * 100, y: fund.ret * 100 }];
-  const xStep = Math.max(...pts.map((p) => p.x)) > 25 ? 10 : 5;
-  const xMax = Math.ceil(Math.max(...pts.map((p) => p.x)) / xStep) * xStep + xStep;
-  const span = Math.max(...pts.map((p) => p.y)) - Math.min(0, ...pts.map((p) => p.y));
-  const yStep = span > 40 ? 20 : span > 16 ? 10 : span > 6 ? 5 : 2;
-  const yMin = Math.floor(Math.min(0, ...pts.map((p) => p.y)) / yStep) * yStep - yStep;
-  const yMax = Math.ceil(Math.max(0, ...pts.map((p) => p.y)) / yStep) * yStep + yStep;
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...MARK,
-      xAxisName: "Volatility, annualised",
-      yAxisName: "Return on capital",
-      xAxisMinValue: "0",
-      xAxisMaxValue: String(xMax),
-      yAxisMinValue: String(yMin),
-      yAxisMaxValue: String(yMax),
-      numDivLines: String((yMax - yMin) / yStep - 1),
-      adjustDiv: "0",
-      numberSuffix: "%",
-      xNumberSuffix: "%",
-      decimals: "1",
-      yAxisValueDecimals: "0",
-      showLegend: "0",
-      showValues: "1",
-      valueFontSize: "10",
-      valueFontColor: C.ink[mode],
-      plotFillAlpha: "65",
-      showPlotBorder: "1",
-      plotBorderThickness: "1.5",
-      use3DLighting: "0",
-      bubbleScale: "1.1",
-      clipBubbles: "0",
-      chartTopMargin: "10",
-      chartRightMargin: "14",
-    },
-    categories: [
-      {
-        category: Array.from({ length: xMax / xStep + 1 }, (_, i) => ({ label: `${i * xStep}%`, x: String(i * xStep), showVerticalLine: "0" })),
-      },
-    ],
-    dataset: [
-      ...STRATEGIES.map((s, i) => ({
-        seriesname: s.short,
-        color: strategyColor(mode, i),
-        plotBorderColor: strategyColor(mode, i),
-        alpha: selected && selected !== s.id ? "25" : "70",
-        data: [
-          {
-            x: pts[i].x.toFixed(2),
-            y: pts[i].y.toFixed(2),
-            z: capital[i].toFixed(0),
-            displayValue: s.short,
-            toolText: `<b>${s.name}</b>{br}Return ${signed(pts[i].y, 1)}{br}Volatility ${pts[i].x.toFixed(1)}%{br}Capital $${capital[i].toFixed(0)}m`,
-          },
-        ],
-      })),
-      {
-        seriesname: "Fund",
-        color: C.ink[mode],
-        alpha: "12",
-        plotBorderColor: C.ink[mode],
-        plotBorderDashed: "1",
-        data: [
-          {
-            x: pts[6].x.toFixed(2),
-            y: pts[6].y.toFixed(2),
-            z: fund.nav.toFixed(0),
-            displayValue: "Fund",
-            toolText: `<b>Whole fund</b>{br}Return ${signed(pts[6].y, 1)}{br}Volatility ${pts[6].x.toFixed(1)}%{br}NAV $${fund.nav.toFixed(0)}m`,
-          },
-        ],
-      },
-    ],
-    trendlines: [{ line: [{ startValue: "0", color: C.dim[mode], alpha: "60", thickness: "1", displayValue: " " }] }],
-  };
-}
-
 export function stressSource(matrix: number[][], mode: ChartMode, active: ScenarioId) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MARK,
       numberPrefix: "$",
       numberSuffix: "m",

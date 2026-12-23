@@ -34,9 +34,7 @@ export const SOURCES: Source[] = [
 ];
 export const SRC = { endpoint: 0, network: 1, cloud: 2, identity: 3, email: 4 } as const;
 
-export type Tier = 1 | 2 | 3;
-export const TIER_LABEL: Record<Tier, string> = { 1: "Tier 1, business critical", 2: "Tier 2, important", 3: "Tier 3, standard" };
-
+type Tier = 1 | 2 | 3;
 export interface AssetGroup {
   id: string;
   name: string;
@@ -124,9 +122,6 @@ export const SLA = {
   respond: { critical: 60, high: 240, medium: 720 },
 } as const;
 export type SlaSeverity = keyof typeof SLA.detect;
-
-/** Coverage of the techniques the threat model ranks as priority. */
-export const COVERAGE_TARGET = 80;
 
 export interface TechniqueProfile {
   covered: boolean;

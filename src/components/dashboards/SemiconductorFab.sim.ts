@@ -79,7 +79,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 /* The fab ---------------------------------------------------------------------------------- */
 
 export const FAB = "Larkspur Fab 2";
-export const LOT_WAFERS = 25;
+const LOT_WAFERS = 25;
 const STARTS_PER_MONTH = 50000;
 /** Minutes between lot completions: 50,000 wafer starts a month is about 66 lots a day. */
 const LOT_GAP = DAY / ((STARTS_PER_MONTH * 12) / 365 / LOT_WAFERS);
@@ -140,7 +140,6 @@ export const chamberOf = (tool: number, c: number) => tool * 4 + c;
 export const toolOf = (ch: number) => ch >> 2;
 export const chamberName = (ch: number) => `${TOOLS[ch >> 2].name} ${CH_LETTERS[ch & 3]}`;
 const ALL_CHAMBERS: number[] = TOOLS.flatMap((t, i) => Array.from({ length: t.chambers }, (_, c) => chamberOf(i, c)));
-export const CHAMBER_COUNT = ALL_CHAMBERS.length;
 
 /** ET-14 chamber C, the chamber that drifts in the scenario. */
 export const DRIFT_TOOL = AREA_FIRST[1] + 13;
@@ -189,7 +188,6 @@ export const lcl = (p: Param) => p.target - 3 * p.sigma;
 export type Rule = "beyond" | "trend" | "twoOfThree";
 export const RULE_TEXT: Record<Rule, string> = { beyond: "Outside control limits", trend: "7 points in a row trending", twoOfThree: "2 of 3 points beyond 2 sigma" };
 export type ToolState = "run" | "idle" | "eng" | "pm" | "down";
-export const TOOL_STATES: ToolState[] = ["run", "idle", "eng", "pm", "down"];
 export const STATE_LABEL: Record<ToolState, string> = { run: "Productive", idle: "Standby", eng: "Engineering", pm: "Scheduled down", down: "Unscheduled down" };
 
 export type Sig = "random" | "edge" | "centre" | "ring";
@@ -513,13 +511,12 @@ function lotAt(n: number): LotRec {
 /** True when a lot lost more than 3 points of die yield against its product's usual yield. */
 export const failing = (l: { yield: number; base: number }) => l.yield < l.base - 3;
 
-/* Layers, cleanroom, defects --------------------------------------------------------------- */
+/* Layers --------------------------------------------------------------- */
 
-export const LAYERS = ["Isolation", "Well", "Gate", "Spacer", "Contact", "Metal 1", "Via 1", "Metal 2", "Via 2", "Top metal"];
 export const LAYER_TARGET = [7200, 7800, 8800, 7600, 8400, 8200, 7400, 8000, 7200, 8600];
 const GATE = 2;
 
-export function wipByLayer(f: Fab, t: number): number[] {
+function wipByLayer(f: Fab, t: number): number[] {
   const held = f.holds.filter((h) => h.scen).length * LOT_WAFERS;
   return LAYER_TARGET.map((target, i) => {
     let v = target * (1 + 0.075 * (vnoise(300 + i, t / 200) * 2 - 1));
@@ -529,65 +526,7 @@ export function wipByLayer(f: Fab, t: number): number[] {
   });
 }
 
-export const CLEAN_BAYS = ["Litho", "Etch", "Thin film", "Diffusion"];
-const CLEAN_BASE = [1900, 2600, 2300, 2100];
-export const PARTICLE_WATCH = 7000;
-export const PARTICLE_LIMIT = 10000;
-export const TEMP_SET = 22;
-export const RH_SET = 43.5;
-
-export interface Clean {
-  particles: number;
-  temp: number;
-  rh: number;
-}
-
-/** Cleanroom readings for a bay: particles of 0.1 µm and larger per m³, °C and % relative humidity. */
-export function cleanAt(f: Fab, bay: number, t: number): Clean {
-  let particles = CLEAN_BASE[bay] * (0.78 + 0.44 * vnoise(400 + bay, t / 18)) + 260 * (hash(bay, Math.floor(t), 401) - 0.5);
-  if (bay === 1) {
-    for (const o of f.outages) {
-      if (o.kind !== "clean" || TOOLS[toolOf(o.ch)].area !== 1) continue;
-      const s = t - o.from;
-      if (s >= 0 && s < 50) particles += 5600 * Math.sin((Math.PI * s) / 50) ** 2;
-    }
-  }
-  return {
-    particles: Math.round(particles),
-    temp: +(TEMP_SET + 0.075 * (vnoise(410 + bay, t / 40) * 2 - 1)).toFixed(3),
-    rh: +(RH_SET + 1.1 * (vnoise(420 + bay, t / 70) * 2 - 1)).toFixed(2),
-  };
-}
-
-export const particleStatus = (v: number): Status => (v >= PARTICLE_LIMIT ? "critical" : v >= PARTICLE_WATCH ? "watch" : "normal");
-export const tempStatus = (v: number): Status => (Math.abs(v - TEMP_SET) > 0.1 ? "watch" : "normal");
-export const rhStatus = (v: number): Status => (Math.abs(v - RH_SET) > 1.5 ? "watch" : "normal");
-
-export const DEFECTS = ["Particles", "Etch residue", "Scratches", "Bridging", "Voids", "Edge defects", "Other"];
-const DEFECT_RATE = [15, 8, 6, 4.4, 3.1, 2.3, 1.7];
-
-/** Inline inspection defects by type over the 24 full hours before t. */
-export function defects24(f: Fab, t: number): number[] {
-  const end = Math.floor(t / 60);
-  const counts = DEFECT_RATE.map((rate, type) => {
-    let n = 0;
-    for (let h = end - 24; h < end; h++) n += Math.round(rate * (0.65 + 0.7 * hash(type, h, 61)));
-    return n;
-  });
-  for (const b of f.bursts) if (b.t >= (end - 24) * 60 && b.t < end * 60) counts[b.type] += b.n;
-  return counts;
-}
-
-/* Equipment states and OEE ----------------------------------------------------------------- */
-
-/** Tools in each state for every area, in TOOL_STATES order. */
-export function equipmentStates(f: Fab, t: number): number[][] {
-  const out = AREAS.map(() => TOOL_STATES.map(() => 0));
-  TOOLS.forEach((tool, i) => {
-    out[tool.area][TOOL_STATES.indexOf(toolState(f, i, t))]++;
-  });
-  return out;
-}
+/* Tools down ---------------------------------------------------------------------------------- */
 
 function toolsDown(f: Fab, t: number): number {
   let n = 0;
@@ -596,38 +535,6 @@ function toolsDown(f: Fab, t: number): number {
     if (s === "down" || s === "pm") n++;
   }
   return n;
-}
-
-const THEORETICAL_MOVES = 52000;
-
-export interface Oee {
-  hour: number;
-  theoretical: number;
-  availability: number;
-  speed: number;
-  quality: number;
-  actual: number;
-}
-
-/** Wafer moves in the last full hour, from what the line could do to what it did. */
-export function oeeAt(f: Fab, t: number): Oee {
-  const hour = Math.floor(t / 60) * 60 - 60;
-  let down = 0;
-  let idle = 0;
-  for (const m of [hour + 10, hour + 30, hour + 50]) {
-    for (let i = 0; i < TOOL_COUNT; i++) {
-      const s = toolState(f, i, m);
-      if (s === "down" || s === "pm" || s === "eng") down++;
-      else if (s === "idle") idle++;
-    }
-  }
-  const n = TOOL_COUNT * 3;
-  const theoretical = THEORETICAL_MOVES;
-  const availability = Math.round(theoretical * (down / n));
-  const speed = Math.round(theoretical * (0.045 + 0.45 * (idle / n) + 0.012 * hash(hour, 71)));
-  const scenHolds = f.holds.filter((h) => h.scen && h.t < hour + 60).length;
-  const quality = Math.round(theoretical * (0.007 + 0.004 * hash(hour, 72) + 0.0016 * scenHolds));
-  return { hour, theoretical, availability, speed, quality, actual: theoretical - availability - speed - quality };
 }
 
 /* KPIs ------------------------------------------------------------------------------------- */

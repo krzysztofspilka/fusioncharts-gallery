@@ -3,15 +3,12 @@
  * (the organisation, a group, a team or one repository). Pure functions, no React.
  */
 import {
-  acceptBase,
   COMPANY,
-  COMPONENTS,
   ENGINEERS,
   F,
   FIELDS,
   GROUPS,
   hash01,
-  LANGS,
   rec,
   TEAMS,
   weekdayOf,
@@ -383,15 +380,6 @@ function gridChildren(scope: Scope): Child[] {
   return repoChildren(scope.team, scope);
 }
 
-/** Bars of the per-team panels: groups at organisation level, then one level down. */
-function splitChildren(scope: Scope): Child[] {
-  if (scope.kind === "org") return GROUPS.map((g) => ({ key: `g${g.index}`, label: g.name, scope: { kind: "group", group: g.index }, current: false }));
-  if (scope.kind === "group") return GROUPS[scope.group].teams.map((t) => teamChild(t, scope));
-  return repoChildren(scope.team, scope);
-}
-
-export const splitWord = (scope: Scope) => (scope.kind === "org" ? "By group" : scope.kind === "group" ? "By team" : "By repository");
-
 export function gridRows(sim: Sim, scope: Scope, t: number) {
   return gridChildren(scope).map((c) => {
     const m = metricsAt(sim, c.scope, t - 168, t);
@@ -401,70 +389,7 @@ export function gridRows(sim: Sim, scope: Scope, t: number) {
 
 /* PR cycle, review load, AI share of code ---------------------------------------------------------- */
 
-export function cycleRows(sim: Sim, scope: Scope, t: number) {
-  return splitChildren(scope).map((c) => ({ child: c, m: metricsAt(sim, c.scope, t - 168, t) }));
-}
-
-function lognormal(r: () => number, median: number, sigma: number): number {
-  const u = Math.max(1e-9, r());
-  const g = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
-  return median * Math.exp(sigma * g);
-}
-
-/** Time to first review for a sample of PRs merged in the last seven days, per child. */
-export function reviewRows(sim: Sim, scope: Scope, t: number) {
-  return splitChildren(scope).map((c, ci) => {
-    const parts = partsOf(c.scope);
-    const per = Math.max(5, Math.round(44 / parts.length));
-    const samples: number[] = [];
-    for (const p of parts) {
-      const a = windowAgg(sim, [p], t - 168, t);
-      const m = metricsOf(a);
-      const r = rec(sim, p.team, Math.floor((t - 1) / 24));
-      if (m.review === null || !r) continue;
-      let s = Math.floor(hash01(sim.seed, p.team, t, ci) * 4294967296);
-      const next = () => {
-        s = (s + 0x6d2b79f5) >>> 0;
-        let x = Math.imul(s ^ (s >>> 15), 1 | s);
-        x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-      };
-      for (let k = 0; k < per; k++) samples.push(Math.min(m.review * 2.6, lognormal(next, m.review * 0.85, r.revSpread * 0.7)));
-    }
-    return { child: c, samples };
-  });
-}
-
-export function shareRows(sim: Sim, scope: Scope, t: number) {
-  return splitChildren(scope).map((c) => {
-    const m = metricsAt(sim, c.scope, t - 168, t);
-    const total = m.lines[0] + m.lines[1] + m.lines[2];
-    return { child: c, lines: m.lines, ai: total > 0 ? (m.lines[1] + m.lines[2]) / total : 0 };
-  });
-}
-
 /* AI adoption ---------------------------------------------------------------------------------- */
-
-export function adoption(sim: Sim, scope: Scope, t: number) {
-  const d = Math.floor((t - 1) / 24);
-  let seats = 0;
-  let active = 0;
-  const num = LANGS.map(() => 0);
-  const den = LANGS.map(() => 0);
-  for (const team of teamsOf(scope)) {
-    const r = rec(sim, team, d);
-    if (!r) continue;
-    seats += r.seats;
-    active += r.active;
-    TEAMS[team].langs.forEach((w, l) => {
-      if (w <= 0) return;
-      num[l] += w * r.active * r.accept;
-      den[l] += w * r.active;
-    });
-  }
-  const accept = LANGS.map((name, l) => ({ name, rate: den[l] > 0 ? acceptBase[l] * (num[l] / den[l]) * (0.97 + 0.06 * hash01(sim.seed, l, d, 3)) : null }));
-  return { seats, active, engineers: engineersOf(scope), accept };
-}
 
 /* AI against outcomes -------------------------------------------------------------------------- */
 
@@ -522,78 +447,7 @@ export function safetySeries(sim: Sim, scope: Scope, t: number) {
 
 /* Defects ------------------------------------------------------------------------------------------- */
 
-export function defectsByComponent(sim: Sim, scope: Scope, t: number) {
-  const counts = COMPONENTS.map(() => 0);
-  const end = Math.floor(t / 24);
-  for (const p of partsOf(scope)) {
-    const comps = TEAMS[p.team].comps;
-    for (let d = end - 28; d < end; d++) {
-      const r = rec(sim, p.team, d);
-      if (!r || r.c[F.defects] === 0) continue;
-      const ws = comps.map(([c, w]) => w * (0.6 + 0.8 * hash01(sim.seed, p.team, d, c)));
-      const sum = ws.reduce((a, b) => a + b, 0);
-      comps.forEach(([c], i) => {
-        counts[c] += (r.c[F.defects] * p.w * p.cfr * ws[i]) / sum;
-      });
-    }
-  }
-  return COMPONENTS.map((name, i) => ({ name, count: Math.round(counts[i]) })).filter((x) => x.count > 0);
-}
-
 /* CI health ------------------------------------------------------------------------------------------ */
-
-const CI_SPEC: Record<Range, { n: number; mins: number }> = {
-  live: { n: 24, mins: 15 },
-  "1h": { n: 12, mins: 5 },
-  "24h": { n: 24, mins: 60 },
-  replay: { n: 24, mins: 60 },
-};
-
-export interface CiBucket {
-  start: number;
-  builds: number;
-  success: number | null;
-  p50: number | null;
-  p95: number | null;
-}
-
-export function ciBuckets(sim: Sim, scope: Scope, range: Range, t: number): CiBucket[] {
-  const { n, mins } = CI_SPEC[range];
-  const parts = partsOf(scope);
-  const end = t * 60;
-  const out: CiBucket[] = [];
-  for (let k = n; k >= 1; k--) {
-    const start = end - k * mins;
-    let builds = 0;
-    let failed = 0;
-    let p50 = 0;
-    let p95 = 0;
-    for (const p of parts) {
-      // A 60-minute bucket is one hour; shorter buckets split their hour evenly.
-      const hour = Math.floor(start / 60);
-      const r = rec(sim, p.team, Math.floor(hour / 24));
-      if (!r) continue;
-      const w = hoursOf(sim, r).w[hour % 24];
-      const load = Math.min(1.6, w * 24 * 0.6);
-      const h1 = hash01(sim.seed, p.team, start, 5);
-      const h2 = hash01(sim.seed, p.team, start, 6);
-      const b = r.c[F.builds] * w * (mins / 60) * p.w * (0.8 + 0.4 * h1);
-      builds += b;
-      failed += b * (r.c[F.builds] > 0 ? r.c[F.buildsFailed] / r.c[F.builds] : 0) * (0.4 + 1.2 * h2);
-      p50 += b * r.p50 * (0.92 + 0.18 * load + 0.1 * h2);
-      p95 += b * r.p95 * (0.86 + 0.35 * load + 0.25 * h1);
-    }
-    // Every team runs nightly builds, so a bucket is only empty before the history starts.
-    out.push({
-      start,
-      builds,
-      success: builds > 0 ? Math.max(0, 1 - failed / builds) : null,
-      p50: builds > 0 ? p50 / builds : null,
-      p95: builds > 0 ? p95 / builds : null,
-    });
-  }
-  return out;
-}
 
 /* Commit rhythm -------------------------------------------------------------------------------------- */
 
@@ -631,26 +485,6 @@ export function rhythm(sim: Sim, scope: Scope, t: number) {
 }
 
 /* Developer experience ------------------------------------------------------------------------------- */
-
-export function pulses(sim: Sim, scope: Scope, t: number) {
-  const today = Math.floor((t - 1) / 24);
-  const teams = teamsOf(scope);
-  const found: { day: number; scores: number[] }[] = [];
-  for (let d = today; d >= sim.day0 && found.length < 2; d--) {
-    const first = rec(sim, teams[0], d);
-    if (!first?.dx) continue;
-    const sum = [0, 0, 0, 0, 0];
-    let w = 0;
-    for (const team of teams) {
-      const r = rec(sim, team, d);
-      if (!r?.dx) continue;
-      r.dx.forEach((v, k) => (sum[k] += v * TEAMS[team].size));
-      w += TEAMS[team].size;
-    }
-    found.push({ day: d, scores: sum.map((s) => s / w) });
-  }
-  return { current: found[0] ?? null, previous: found[1] ?? null };
-}
 
 /* Hero ------------------------------------------------------------------------------------------------ */
 

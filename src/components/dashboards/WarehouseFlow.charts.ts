@@ -1,4 +1,4 @@
-import { fmtInt } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, fmtInt } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   AREAS,
@@ -10,13 +10,10 @@ import {
   planOut,
   SLOT_WEIGHTS,
   SLOTS,
-  TICK_MS,
   trendHours,
   waveName,
-  WINDOW,
   ZONES,
   type Projection,
-  type Sample,
   type Tone,
   type WhState,
 } from "@/components/dashboards/WarehouseFlow.sim";
@@ -50,11 +47,6 @@ const HEAT_ALARM = {
   light: { warn: "#f2bd5e", bad: "#f0909a" },
 };
 
-const BAND = {
-  dark: { target: "#1f4b3a", warn: "#5a4318" },
-  light: { target: "#c7ecd9", warn: "#f6dfb5" },
-};
-
 export const HEAT_BANDS = [
   { min: 0, max: 75, label: "Light", key: "calm" },
   { min: 75, max: 100, label: "Busy", key: "busy" },
@@ -69,13 +61,9 @@ export function heatColor(mode: ChartMode, key: (typeof HEAT_BANDS)[number]["key
 
 const surface = (mode: ChartMode) => (mode === "dark" ? "#14161d" : "#ffffff");
 const quiet = {
+  ...DASH_CHART_TEXT,
   animation: "0",
   showLegend: "0",
-};
-
-const cadence = {
-  refreshInterval: String(TICK_MS / 1000),
-  updateInterval: String(TICK_MS / 2000),
 };
 
 export function nodeTones(s: WhState, proj: Projection[], d2sTone: Tone | null, yardTone: Tone | null, stagingTone: Tone | null): Record<string, Tone> {
@@ -149,7 +137,7 @@ export function sankeySource(s: WhState, mode: ChartMode, tones: Record<string, 
       nodeWidth: "12",
       nodeSpacing: "12",
       nodeLabelPosition: "start",
-      nodeLabelFontSize: "12",
+      nodeLabelFontSize: "13",
       nodeLabelFontBold: "0",
       textOutline: "0",
       nodeLabelFontColor: SERIES.ink[mode],
@@ -197,12 +185,10 @@ export function wavesSource(s: WhState, proj: Projection[], mode: ChartMode) {
       yAxisMaxValue: "4000",
       yAxisMinValue: "0",
       yAxisName: "Units",
-      yAxisNameFontSize: "11",
       formatNumberScale: "1",
       numberScaleValue: "1000",
       numberScaleUnit: "K",
       decimals: "1",
-      labelFontSize: "11",
       chartLeftMargin: "0",
       chartRightMargin: "10",
       chartTopMargin: "4",
@@ -231,16 +217,13 @@ export function labourSource(s: WhState, need: number[], mode: ChartMode, tones:
       ...quiet,
       numDivLines: "3",
       yAxisMinValue: "0",
-      yAxisName: "Associates",
-      yAxisNameFontSize: "11",
+      // 12 px, the floor: eight area names share the panel's width.
+      labelFontSize: "12",
       plotSpacePercent: "45",
       showValues: "0",
-      xAxisName: "Area",
-      xAxisNameFontSize: "11",
       chartLeftMargin: "0",
       chartRightMargin: "4",
       chartTopMargin: "14",
-      labelFontSize: "11",
       labelDisplay: compact ? "rotate" : "auto",
       slantLabel: compact ? "1" : "0",
       drawCrossLine: "0",
@@ -302,7 +285,7 @@ export function heatSource(s: WhState, mode: ChartMode) {
       ...chartSkin(mode),
       ...quiet,
       showValues: "1",
-      valueFontSize: "10",
+      valueFontSize: "12",
       valueFontColor: SERIES.ink[mode],
       showPlotBorder: "1",
       plotBorderColor: surface(mode),
@@ -310,14 +293,12 @@ export function heatSource(s: WhState, mode: ChartMode) {
       plotBorderAlpha: "100",
       plotFillAlpha: "100",
       showLegend: "0",
-      labelFontSize: "11",
       chartLeftMargin: "0",
       chartRightMargin: "0",
       chartTopMargin: "0",
       chartBottomMargin: "0",
-      xAxisName: "% load by aisle or port",
       labelFontColor: SERIES.ink[mode],
-      xAxisNameFontSize: "11",
+      labelDisplay: "none",
       showHoverEffect: "1",
       plotHoverEffect: "1",
       hoverColor: SERIES.ink[mode],
@@ -336,102 +317,7 @@ export function heatSource(s: WhState, mode: ChartMode) {
   };
 }
 
-const showLabel = (smp: Sample) => (smp.show ? "1" : "0");
-
-export function liveSource(s: WhState, mode: ChartMode) {
-  const samples = s.samples;
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...cadence,
-      animation: "0",
-      numDisplaySets: String(WINDOW),
-      showRealTimeValue: "0",
-      showLegend: "0",
-      numDivLines: "3",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "7000",
-      yAxisName: "Units / h",
-      yAxisNameFontSize: "11",
-      xAxisName: "Last 60 min (simulated)",
-      xAxisNameFontSize: "11",
-      labelDisplay: "none",
-      formatNumberScale: "0",
-      thousandSeparatorPosition: "3",
-      lineThickness: "2",
-      drawAnchors: "0",
-      chartLeftMargin: "2",
-      chartRightMargin: "4",
-      chartTopMargin: "10",
-      plotToolText: "$seriesName, $label<br><b>$dataValue</b> units/h",
-    },
-    categories: [{ category: samples.map((smp) => ({ label: smp.label, showLabel: showLabel(smp) })) }],
-    dataset: [
-      liveSeries("Received", SERIES.recv[mode], samples.map((smp) => smp.recv)),
-      liveSeries("Picked", SERIES.pick[mode], samples.map((smp) => smp.pick)),
-      liveSeries("Shipped", SERIES.ship[mode], samples.map((smp) => smp.ship)),
-    ],
-  };
-}
-
-function liveSeries(name: string, color: string, values: number[]) {
-  return { seriesname: name, color, anchorBgColor: color, anchorBorderColor: color, data: values.map((v) => ({ value: String(v) })) };
-}
-
-export function liveFeed(s: WhState): string {
-  const smp = s.samples[s.samples.length - 1];
-  return `&label=${smp.label}&showLabel=${showLabel(smp)}&value=${smp.recv}|${smp.pick}|${smp.ship}`;
-}
-
-export function doorSource(value: number, mode: ChartMode, label: string) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...cadence,
-      animation: "1",
-      lowerLimit: "0",
-      upperLimit: "100",
-      numberSuffix: "%",
-      showValue: "0",
-      showTickMarks: "1",
-      showTickValues: "0",
-      majorTMNumber: "5",
-      minorTMNumber: "1",
-      majorTMHeight: "4",
-      minorTMHeight: "2",
-      majorTMColor: SERIES.plan[mode],
-      minorTMColor: SERIES.plan[mode],
-      tickValueDistance: "2",
-      ticksBelowGauge: "1",
-      gaugeFillMix: "{light-0}",
-      gaugeFillRatio: "100",
-      showGaugeBorder: "0",
-      pointerRadius: "7",
-      pointerBgColor: SERIES.ink[mode],
-      pointerBorderColor: surface(mode),
-      pointerBorderThickness: "2",
-      pointerOnTop: "1",
-      chartLeftMargin: "8",
-      chartRightMargin: "12",
-      chartTopMargin: "10",
-      chartBottomMargin: "4",
-      baseFontSize: "10",
-      toolText: `${label}<br><b>$value%</b> doors occupied`,
-    },
-    colorRange: {
-      color: [
-        { minValue: "0", maxValue: "65", code: NEUTRAL[mode].calm, label: "" },
-        { minValue: "65", maxValue: "85", code: BAND[mode].target, label: "" },
-        { minValue: "85", maxValue: "100", code: BAND[mode].warn, label: "" },
-      ],
-    },
-    pointers: { pointer: [{ value: String(Math.round(value)) }] },
-  };
-}
-
-export const valueFeed = (v: number) => `&value=${Math.round(v)}`;
-
-/** Hours label as two digits: the panel sits beside Dock doors, too narrow for "04:00" under every column. */
+/** Units received and shipped each hour against the ship plan. Hours are two digits, so a phone fits every label. */
 export function trendSource(s: WhState, mode: ChartMode) {
   const hours = trendHours(s);
   const now = Math.floor(s.t / 60);
@@ -446,31 +332,20 @@ export function trendSource(s: WhState, mode: ChartMode) {
     chart: {
       ...chartSkin(mode),
       ...quiet,
-      showLegend: "0",
       drawCrossLine: "1",
       crossLineAnimation: "0",
       numDivLines: "3",
-      pYAxisMinValue: "0",
-      pYAxisMaxValue: "6000",
-      sYAxisMinValue: "0",
-      sYAxisMaxValue: "4",
-      pYAxisName: "Units",
-      sYAxisName: "Dock-to-stock (h)",
-      pYAxisNameFontSize: "11",
-      sYAxisNameFontSize: "11",
-      sNumberSuffix: " h",
-      sDecimals: "1",
-      sForceDecimals: "1",
+      yAxisMinValue: "0",
+      yAxisMaxValue: "6000",
+      yAxisName: "Units per hour",
       formatNumberScale: "0",
       thousandSeparatorPosition: "3",
       plotSpacePercent: "35",
       lineThickness: "2",
-      xAxisName: "Hour of day (simulated)",
-      xAxisNameFontSize: "11",
+      xAxisName: "Hour of day",
       chartLeftMargin: "2",
       chartRightMargin: "2",
       chartTopMargin: "10",
-      labelFontSize: "11",
     },
     categories: [{ category: hours.map((h) => ({ label: hourLabel(h).slice(0, 2) })) }],
     dataset: [
@@ -487,22 +362,6 @@ export function trendSource(s: WhState, mode: ChartMode) {
         lineThickness: "2",
         data: hours.map((h) => ({ value: String(planOut(h)) })),
       },
-      {
-        seriesname: "Dock-to-stock",
-        renderAs: "line",
-        parentYAxis: "S",
-        color: SERIES.ink[mode],
-        lineThickness: "1.5",
-        drawAnchors: "1",
-        anchorRadius: "3",
-        anchorBgColor: SERIES.ink[mode],
-        anchorBorderColor: surface(mode),
-        data: hours.map((h) => {
-          const b = byHour.get(h);
-          return b && h <= now && b.d2sN ? { value: (b.d2sSum / b.d2sN).toFixed(2) } : { value: "" };
-        }),
-      },
     ],
-    trendlines: [{ line: [{ startValue: "2", parentYAxis: "S", color: tone(mode, "warn"), dashed: "1", thickness: "1", alpha: "70", displayValue: " " }] }],
   };
 }

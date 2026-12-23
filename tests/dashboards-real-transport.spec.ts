@@ -73,7 +73,7 @@ test.describe("taxi fleet replays New York's busiest taxi day", () => {
     await timeRanges(page, { toggle: replay.getByRole("button").first(), slider: page.getByRole("slider", { name: "Replay position" }) });
 
     await page.getByRole("combobox", { name: /^Zone/ }).selectOption({ label: "JFK Airport" });
-    await expect(page.getByText("Real trips from here, 1 November 2025")).toBeVisible();
+    await expect(page.getByText("Real pickups so far")).toBeVisible();
     const cars = page.getByRole("slider", { name: "Cars to move" });
     await cars.focus();
     await page.keyboard.press("ArrowRight");
@@ -83,9 +83,7 @@ test.describe("taxi fleet replays New York's busiest taxi day", () => {
     const driver = region(page, "Driver quality").getByRole("combobox");
     await driver.selectOption({ index: 1 });
     await expect(driver).not.toHaveValue("");
-    const safety = region(page, "Safety telematics").getByRole("radio", { name: "Speeding" });
-    await safety.click();
-    await expect(safety).toHaveAttribute("aria-checked", "true");
+    await expect(region(page, "Driver quality").getByText("Safety score")).toBeVisible();
 
     await scenario(page, "Play concert surge");
     expect(errors).toEqual([]);
@@ -146,7 +144,9 @@ test.describe("airline operations control replays eight real US hubs", () => {
     await open(page, "airline-occ");
     await expect(region(page, "Operations status")).toContainText(/Real flights, Sun 22 June 2025, \d\d:\d\d ET/);
     await expect(page.getByText("Departures D15", { exact: true })).toBeVisible();
-    await expect(page.locator('section[aria-label^="Aircraft rotations"]')).toContainText("Simulated airline, ships based at ATL");
+    const rotations = page.locator('section[aria-label^="Aircraft rotations"]');
+    await expect(rotations).toContainText("Ships based at ATL");
+    await expect(rotations).toContainText("Simulated");
     const note = page.locator("main p", { hasText: "Hub flights are real, from 22 June 2025" });
     await expect(note.getByRole("link", { name: "BTS on-time data" })).toBeVisible();
     await expect(note.getByRole("link", { name: "TSA checkpoint numbers" })).toBeVisible();

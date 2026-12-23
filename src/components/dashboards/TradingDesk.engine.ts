@@ -41,9 +41,6 @@ export const STEP_MS = 500;
 const STEP_S = 5;
 /** Simulated seconds between intraday samples. */
 const SAMPLE_S = 15;
-/** Simulated seconds between KPI sparkline points. */
-const KPI_S = 30;
-const KPI_POINTS = 60;
 const DAY_S = CLOSE_S - OPEN_S;
 const START_S = 13 * 3600 + 20 * 60;
 const SEED = 114;
@@ -254,7 +251,6 @@ export class Desk {
   /** Intraday values and the day's running average for every instrument, one sample every `SAMPLE_S` from the open. */
   pathP: number[][] = [];
   pathV: number[][] = [];
-  kpiPath: { y2: number[]; y10: number[]; eur: number[]; brent: number[]; pnl: number[] } = { y2: [], y10: [], eur: [], brent: [], pnl: [] };
   /** 1 is a normal market. It rises after a decision and falls in the quiet before one. */
   stress = 1;
 
@@ -316,7 +312,6 @@ export class Desk {
     );
     this.pathP = this.last.slice(0, N).map((p) => [p]);
     this.pathV = this.last.slice(0, N).map((p) => [p]);
-    this.kpiPath = { y2: [], y10: [], eur: [], brent: [], pnl: [] };
     this.news = [];
     this.alerts = [];
     this.markers = [];
@@ -459,18 +454,6 @@ export class Desk {
         this.pathP[i].push(this.last[i]);
         this.pathV[i].push(round(this.sumP[i] / this.sumN, SECURITIES[i].digits + 1));
       }
-    }
-    if (sinceOpen % KPI_S === 0) {
-      // New arrays rather than pushes, so a reader can tell by reference whether a sparkline changed.
-      const p = this.kpiPath;
-      const add = (arr: number[], v: number) => [...arr.slice(-(KPI_POINTS - 1)), v];
-      this.kpiPath = {
-        y2: add(p.y2, this.last[KEY.y2]),
-        y10: add(p.y10, this.last[KEY.y10]),
-        eur: add(p.eur, this.last[KEY.eur]),
-        brent: add(p.brent, this.last[KEY.brent]),
-        pnl: add(p.pnl, this.risk().dayPnl),
-      };
     }
 
     this.moveNews();

@@ -3,6 +3,7 @@ import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import { cn } from "@/lib/cn";
 import { FusionRender } from "@/components/FusionRender";
+import { withChartText } from "./chartText";
 import { useChartsReady } from "./hooks";
 
 export interface LiveChartProps {
@@ -30,6 +31,7 @@ export interface LiveChartProps {
  * A chart that renders once and is then updated through its instance.
  * React never diffs its dataSource on a tick, which keeps fast dashboards cheap:
  * the simulation pushes new values straight to FusionCharts.
+ * Its text is 13 px or more, `DASH_CHART_TEXT`, in the first draw and in every data source pushed later.
  */
 export const LiveChart = memo(
   function LiveChart({ version = "", ...props }: LiveChartProps) {
@@ -41,7 +43,7 @@ export const LiveChart = memo(
 );
 
 function Mounted({ packs, map = null, type, label, className, build, onChart, onReady, events, interactive = false }: Omit<LiveChartProps, "version">) {
-  const [dataSource] = useState(build);
+  const [dataSource] = useState(() => withChartText(build(), type));
   const latest = useRef({ onChart, onReady });
   useEffect(() => {
     latest.current = { onChart, onReady };
@@ -57,6 +59,7 @@ function Mounted({ packs, map = null, type, label, className, build, onChart, on
   }, []);
 
   function handleRender(chart: FusionChartInstance) {
+    keepChartText(chart, type);
     latest.current.onChart?.(chart);
     let drawn = false;
     const ready = () => {
@@ -89,4 +92,12 @@ function Mounted({ packs, map = null, type, label, className, build, onChart, on
       />
     </div>
   );
+}
+
+/** Data the dashboard pushes later through `setJSONData` or `setChartData` keeps the dashboard's text sizes too. */
+function keepChartText(chart: FusionChartInstance, type: string) {
+  const setJSONData = chart.setJSONData.bind(chart);
+  const setChartData = chart.setChartData.bind(chart);
+  chart.setJSONData = (data) => setJSONData(withChartText(data, type));
+  chart.setChartData = (data, format) => setChartData(!format || format.toLowerCase() === "json" ? withChartText(data, type) : data, format);
 }

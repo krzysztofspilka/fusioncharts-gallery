@@ -1,4 +1,4 @@
-import { statusHex, toneHex } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex, toneHex } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   CIRCUITS,
@@ -6,7 +6,6 @@ import {
   LINKS,
   MIX,
   PROVIDERS,
-  REGION_NAMES,
   SERVICES,
   SGT_LIMIT,
   SGTS,
@@ -38,10 +37,28 @@ const rule = (mode: ChartMode) => (mode === "dark" ? "#353b4a" : "#d5dae4");
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 /** One colour per source in MIX order: wind, solar, gas, nuclear, hydro, biomass, imports, other. */
-export const MIX_COLORS: Record<ChartMode, string[]> = {
+const MIX_COLORS: Record<ChartMode, string[]> = {
   dark: ["#28d9c5", "#f7d046", "#8b93a7", "#8a6cff", "#5b8def", "#ff9f5a", "#b9a8ff", "#ff6b9d"],
   light: ["#0fb5a4", "#c99a06", "#7a8194", "#6d4bff", "#3f6fd8", "#d9671c", "#9b85f0", "#e0457f"],
 };
+
+/**
+ * The sources the generation chart draws, as indexes into MIX. Hydro and biomass are small beside the rest,
+ * so they join Other and the key fits on one line.
+ */
+const MIX_SHOWN: { name: string; parts: number[] }[] = [
+  { name: MIX[0], parts: [0] },
+  { name: MIX[1], parts: [1] },
+  { name: MIX[2], parts: [2] },
+  { name: MIX[3], parts: [3] },
+  { name: MIX[6], parts: [6] },
+  { name: MIX[7], parts: [4, 5, 7] },
+];
+
+/** The generation chart's key: each drawn source with its colour. */
+export const mixKey = (mode: ChartMode) => MIX_SHOWN.map((m) => ({ name: m.name, color: MIX_COLORS[mode][m.parts[m.parts.length - 1]] }));
+
+const mixValues = (r: MixRow) => MIX_SHOWN.map((m) => m.parts.reduce((a, i) => a + r.mix[i], 0));
 
 export const SERIES = {
   freq: { dark: "#b9a8ff", light: "#6d4bff" },
@@ -260,10 +277,10 @@ export function networkSource(level: Level, fr: Frame, mode: ChartMode, narrow: 
       showLegend: "0",
       showPlotBorder: "1",
       plotBorderThickness: "1",
-      baseFontSize: narrow ? "9" : "11",
+      baseFontSize: "12",
       baseFontColor: ink(mode),
       valueFontColor: ink(mode),
-      valueFontSize: narrow ? "9" : "10",
+      valueFontSize: "12",
       valueBgColor: surface(mode),
       valueBgAlpha: "85",
       chartTopMargin: "6",
@@ -284,6 +301,7 @@ const cadence = { refreshInterval: String(TICK_MS / 1000), updateInterval: Strin
 function streamBase(mode: ChartMode, narrow: boolean, count: number) {
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     ...cadence,
     animation: "0",
     numDisplaySets: String(count),
@@ -291,8 +309,6 @@ function streamBase(mode: ChartMode, narrow: boolean, count: number) {
     showLegend: "0",
     labelDisplay: "none",
     showLabels: "1",
-    xAxisNameFontSize: "11",
-    yAxisNameFontSize: "11",
     chartLeftMargin: narrow ? "4" : "2",
     chartRightMargin: "6",
     chartTopMargin: "10",
@@ -353,67 +369,6 @@ export function freqSource(points: Point[], mode: ChartMode, narrow: boolean, co
 
 export const freqFeed = (p: Point) => `&label=${clock(p.t, false)}&showLabel=${p.show ? "1" : "0"}&value=${p.v.toFixed(3)}`;
 
-const gaugeBase = (mode: ChartMode) => ({
-  ...chartSkin(mode),
-  ...cadence,
-  showGaugeBorder: "0",
-  gaugeFillMix: "{light-0}",
-  gaugeFillRatio: "100",
-  majorTMColor: muted(mode),
-  minorTMColor: muted(mode),
-  majorTMAlpha: "70",
-  minorTMAlpha: "45",
-  animation: "1",
-  animationDuration: "0.35",
-});
-
-export function dialSource(f: number, mode: ChartMode) {
-  const t = (s: "ok" | "warn" | "bad") => toneHex(s, mode);
-  return {
-    chart: {
-      ...gaugeBase(mode),
-      lowerLimit: "49.4",
-      upperLimit: "50.6",
-      showValue: "0",
-      decimals: "1",
-      forceTickValueDecimals: "1",
-      tickValueDecimals: "1",
-      gaugeOriginX: "122",
-      gaugeOriginY: "106",
-      gaugeOuterRadius: "74",
-      gaugeInnerRadius: "59",
-      majorTMNumber: "7",
-      minorTMNumber: "1",
-      majorTMHeight: "7",
-      minorTMHeight: "4",
-      tickValueDistance: "5",
-      placeTicksInside: "0",
-      pivotRadius: "6",
-      pivotFillColor: ink(mode),
-      pivotFillAlpha: "100",
-      showPivotBorder: "0",
-      chartTopMargin: "0",
-      chartBottomMargin: "30",
-      chartLeftMargin: "4",
-      chartRightMargin: "4",
-      plotToolText: "Frequency <b>$value Hz</b>",
-      numberSuffix: "",
-    },
-    colorRange: {
-      color: [
-        { minValue: "49.4", maxValue: "49.5", code: t("bad") },
-        { minValue: "49.5", maxValue: "49.8", code: t("warn"), alpha: "90" },
-        { minValue: "49.8", maxValue: "50.2", code: t("ok"), alpha: "80" },
-        { minValue: "50.2", maxValue: "50.5", code: t("warn"), alpha: "90" },
-        { minValue: "50.5", maxValue: "50.6", code: t("bad") },
-      ],
-    },
-    dials: { dial: [{ value: f.toFixed(3), bgColor: ink(mode), borderAlpha: "0", baseWidth: "7", topWidth: "1", rearExtension: "0" }] },
-  };
-}
-
-export const valueFeed = (v: number, digits = 3) => `&value=${v.toFixed(digits)}`;
-
 // ---------------------------------------------------------------- generation mix
 
 const gw = (mw: number) => (Math.max(0, mw) / 1000).toFixed(2);
@@ -450,12 +405,12 @@ export function mixSource(rows: MixRow[], mode: ChartMode, narrow: boolean, labe
         }),
       },
     ],
-    dataset: MIX.map((name, i) => ({ seriesname: name, color: MIX_COLORS[mode][i], data: rows.map((r) => ({ value: gw(r.mix[i]) })) })),
+    dataset: mixKey(mode).map((m, i) => ({ seriesname: m.name, color: m.color, data: rows.map((r) => ({ value: gw(mixValues(r)[i]) })) })),
   };
 }
 
 export const mixFeed = (r: MixRow, show: boolean, prev: number, trips: number[], mode: ChartMode) =>
-  `${tripIn(prev, r.t, trips) ? `&vline=1&vLineLabel=Trip&vLineColor=${tripColor(mode)}&vLineDashed=1&vLineThickness=1` : ""}&label=${clock(r.t, false)}&showLabel=${show ? "1" : "0"}&value=${r.mix.map(gw).join("|")}`;
+  `${tripIn(prev, r.t, trips) ? `&vline=1&vLineLabel=Trip&vLineColor=${tripColor(mode)}&vLineDashed=1&vLineThickness=1` : ""}&label=${clock(r.t, false)}&showLabel=${show ? "1" : "0"}&value=${mixValues(r).map(gw).join("|")}`;
 
 // ---------------------------------------------------------------- interconnectors
 
@@ -464,6 +419,7 @@ export function linksSource(fr: Frame, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       chartBottomMargin: "30",
       animation: "0",
       showValues: "1",
@@ -477,14 +433,13 @@ export function linksSource(fr: Frame, mode: ChartMode, narrow: boolean) {
       numberSuffix: " MW",
       decimals: "0",
       valueFontColor: ink(mode),
-      valueFontSize: "10",
+      valueFontSize: "12",
       placeValuesInside: "0",
       plotSpacePercent: "38",
       showZeroPlane: "1",
       zeroPlaneColor: ink(mode),
       zeroPlaneAlpha: "45",
       zeroPlaneThickness: "1",
-      labelFontSize: narrow ? "10" : "11",
       chartLeftMargin: "0",
       chartRightMargin: "10",
       plotToolText: "$label{br}<b>$displayValue</b>",
@@ -548,6 +503,7 @@ export function heatSource(cells: HeatCell[], mode: ChartMode, narrow: boolean, 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showValues: "0",
       showLegend: "0",
@@ -560,7 +516,7 @@ export function heatSource(cells: HeatCell[], mode: ChartMode, narrow: boolean, 
       chartLeftMargin: "0",
       chartRightMargin: "2",
       chartBottomMargin: "30",
-      labelFontSize: narrow ? "9" : "10",
+      labelFontSize: "12",
       showHoverEffect: "1",
       plotFillHoverAlpha: "80",
       xAxisLabelsOnTop: "0",
@@ -590,73 +546,13 @@ export function heatSource(cells: HeatCell[], mode: ChartMode, narrow: boolean, 
   };
 }
 
-// ---------------------------------------------------------------- fault level
-
-export function faultSource(level: Level, fr: Frame, mode: ChartMode, narrow: boolean, picked: string | null) {
-  const subs = LEVEL_SUBS[level].map((id) => SUB_BY_ID[id]);
-  const top = level === "400" ? 70 : level === "275" ? 45 : 35;
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "0",
-      showLegend: "0",
-      yAxisMinValue: "0",
-      yAxisMaxValue: String(top),
-      setAdaptiveYMin: "0",
-      numDivLines: "4",
-      numberSuffix: " kA",
-      decimals: "1",
-      labelDisplay: "rotate",
-      slantLabel: "1",
-      labelFontSize: narrow ? "9" : "10",
-      chartLeftMargin: "30",
-      plotSpacePercent: "35",
-      lineThickness: "2",
-      drawAnchors: "1",
-      anchorRadius: "3",
-      anchorBorderThickness: "0",
-      chartRightMargin: "8",
-      plotToolText: "$label{br}$seriesName <b>$dataValue</b>",
-    },
-    categories: [{ category: subs.map((s) => ({ label: s.name.split(" ")[0] })) }],
-    dataset: [
-      {
-        seriesname: "Fault level",
-        renderAs: "column",
-        data: subs.map((s) => {
-          const kA = fr.fault[SUB_INDEX[s.id]];
-          const ratio = kA / s.breaker;
-          const color = ratio > 1 ? statusHex("critical", mode) : ratio > 0.9 ? statusHex("watch", mode) : SERIES.fault[mode];
-          return {
-            value: kA.toFixed(1),
-            color,
-            alpha: picked && picked !== s.id ? "45" : "100",
-            toolText: `<b>${s.name}</b>{br}Fault level ${kA.toFixed(1)} kA{br}Breaker rating ${s.breaker} kA, ${Math.round(ratio * 100)}% used`,
-          };
-        }),
-      },
-      {
-        seriesname: "Breaker rating",
-        renderAs: "line",
-        color: ink(mode),
-        alpha: "55",
-        dashed: "1",
-        dashLen: "4",
-        dashGap: "3",
-        anchorBgColor: ink(mode),
-        data: subs.map((s) => ({ value: String(s.breaker) })),
-      },
-    ],
-  };
-}
-
 // ---------------------------------------------------------------- response holding
 
 export function responseSource(held: number[][], req: number[], mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       chartBottomMargin: "30",
       animation: "1",
       animationDuration: "0.4",
@@ -670,7 +566,7 @@ export function responseSource(held: number[][], req: number[], mode: ChartMode,
       thousandSeparatorPosition: "3",
       decimals: "0",
       plotSpacePercent: "45",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       labelDisplay: narrow ? "rotate" : "auto",
       slantLabel: "1",
       lineThickness: "2",
@@ -722,6 +618,7 @@ export function costSource(cost: number[], mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       chartBottomMargin: "30",
       animation: "1",
       animationDuration: "0.4",
@@ -742,7 +639,7 @@ export function costSource(cost: number[], mode: ChartMode, narrow: boolean) {
       plotSpacePercent: "40",
       connectorDashed: "1",
       connectorColor: muted(mode),
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       chartRightMargin: "8",
       plotToolText: "$label{br}<b>$displayValue</b>",
     },
@@ -764,19 +661,15 @@ export function circuitSource(ci: number, rows: MinuteRow[], fr: Frame, mode: Ch
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       chartBottomMargin: "30",
       animation: "0",
       showLegend: "0",
-      pYAxisMinValue: "0",
-      pYAxisMaxValue: String(Math.ceil((r * 1.3) / 500) * 500),
-      sYAxisMinValue: "-5",
-      sYAxisMaxValue: "20",
+      yAxisMinValue: "0",
+      yAxisMaxValue: String(Math.ceil((r * 1.3) / 500) * 500),
       setAdaptiveYMin: "0",
-      setAdaptiveSYMin: "0",
       numDivLines: "4",
-      pYAxisName: narrow ? "" : "Amps",
-      sYAxisName: narrow ? "" : "Ambient °C",
-      sNumberSuffix: " °C",
+      yAxisName: narrow ? "" : "Amps",
       formatNumberScale: "0",
       thousandSeparatorPosition: "3",
       decimals: "0",
@@ -815,15 +708,6 @@ export function circuitSource(ci: number, rows: MinuteRow[], fr: Frame, mode: Ch
         dashGap: "2",
         lineThickness: "1.5",
         data: [...pts.map((row) => ({ value: (r * row.dlr[region]).toFixed(0) })), { value: (r * fr.dlr[region]).toFixed(0) }],
-      },
-      {
-        seriesname: `Ambient, ${REGION_NAMES[region].toLowerCase()}`,
-        renderAs: "line",
-        parentYAxis: "S",
-        color: SERIES.ambient[mode],
-        alpha: "70",
-        lineThickness: "1.5",
-        data: [...pts.map((row) => ({ value: row.amb[region].toFixed(1) })), { value: fr.amb[region].toFixed(1) }],
       },
     ],
   };

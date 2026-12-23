@@ -13,12 +13,9 @@ const FUNCTIONS: Fn[] = [
   { code: "BOOK", name: "Order book", panel: "book" },
   { code: "VOL", name: "Option volatility", panel: "vol" },
   { code: "MAP", name: "Market map", panel: "map" },
-  { code: "MOVERS", name: "Market movers", panel: "movers" },
   { code: "CLOSES", name: "Daily closes", panel: "world" },
-  { code: "NEWS", name: "News", panel: "news" },
   { code: "FED", name: "Fed decisions", panel: "calendar" },
   { code: "CURVE", name: "Yield curve", panel: "curve" },
-  { code: "FX", name: "Currency matrix", panel: "fx" },
   { code: "POS", name: "Positions", panel: "blotter" },
   { code: "ALERTS", name: "Alerts", panel: "alerts" },
   { code: "BUY", name: "Buy ticket", panel: "ticket" },
@@ -49,7 +46,7 @@ function byName(token: string): string | null {
   return hit ? hit.symbol : null;
 }
 
-/** Reads a command such as `EURUSD`, `NEWS`, `BRENT VOL` or `BUY 5M EUR/USD 1.0850`. */
+/** Reads a command such as `EURUSD`, `CURVE`, `BRENT VOL` or `BUY 5M EUR/USD 1.0850`. */
 export function parse(text: string): Parsed | null {
   const tokens = text.toUpperCase().replace(/\//g, "").replace(/[@,$]/g, " ").split(/\s+/).filter(Boolean);
   if (!tokens.length) return null;

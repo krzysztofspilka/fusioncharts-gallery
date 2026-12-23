@@ -1,13 +1,11 @@
-import { toneHex, type Status, type TimeRange } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, toneHex, type Status, type TimeRange } from "@/components/dashboards/kit";
 import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   clockOf,
   DAY,
   DEST_LABEL,
-  ED_LOS_GROUPS,
   ganttStamp,
-  GROUPS,
   HOME,
   HOSPITAL,
   incoming,
@@ -23,8 +21,6 @@ import {
   siteKpis,
   SOURCE_LABEL,
   stamp,
-  TRANSFER_TYPES,
-  transferStats,
   UNITS,
   unitStats,
   type Dest,
@@ -152,6 +148,7 @@ export function heatSource(s: Hospital, range: TimeRange, viewMode: ViewMode, mo
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showValues: "0",
@@ -161,8 +158,8 @@ export function heatSource(s: Hospital, range: TimeRange, viewMode: ViewMode, mo
       plotBorderAlpha: "100",
       mapByPercent: "0",
       xAxisPosition: "top",
-      labelFontSize: narrow ? "9" : "10",
-      yAxisValueFontSize: narrow ? "9" : "11",
+      labelFontSize: "12",
+      yAxisValueFontSize: "12",
       yAxisValueFontColor: C.muted[mode],
       chartTopMargin: "0",
       chartBottomMargin: LOGO_ROOM,
@@ -222,7 +219,7 @@ export function forecastRows(s: Hospital): (string | number | null)[][] {
 }
 
 export function forecastSource(table: unknown, s: Hospital, mode: ChartMode, narrow: boolean) {
-  const text = { "font-family": "Inter, system-ui, sans-serif", fill: C.muted[mode], "font-size": narrow ? "10px" : "11px" };
+  const text = { "font-family": "Inter, system-ui, sans-serif", fill: C.muted[mode], "font-size": narrow ? "12px" : "13px" };
   const staffed = s.forecast.pts[0]?.staffed ?? 1000;
   return {
     data: table,
@@ -244,8 +241,8 @@ export function forecastSource(table: unknown, s: Hospital, mode: ChartMode, nar
       outputTimeFormat: { minute: "%a %H:%M", hour: "%a %H:%M" },
       style: {
         container: { "background-color": mode === "dark" ? "#1b1e27" : "#14161d", border: `1px solid ${mode === "dark" ? "#353b4a" : "#14161d"}`, "border-radius": "6px", padding: "8px", opacity: 1 },
-        text: { "font-family": "Inter, system-ui, sans-serif", "font-size": "12px", color: mode === "dark" ? "#e8ebf2" : "#ffffff" },
-        header: { "font-family": "Inter, system-ui, sans-serif", "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": "Inter, system-ui, sans-serif", "font-size": "13px", color: mode === "dark" ? "#e8ebf2" : "#ffffff" },
+        header: { "font-family": "Inter, system-ui, sans-serif", "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
     yAxis: [
@@ -270,109 +267,6 @@ export function forecastSource(table: unknown, s: Hospital, mode: ChartMode, nar
       timemarker: [{ start: stamp(s.t, s.load.base), label: "Now", timeFormat: "%Y-%m-%d %H:%M", style: { marker: { fill: C.ink[mode], stroke: C.ink[mode], opacity: 0.15 } } }],
       style: { "tick-text": text },
     },
-  };
-}
-
-/* ED status */
-
-const ED_KEYS = ["Waiting", "In treatment", "Boarding"];
-const edColors = (mode: ChartMode) => [C.wait[mode], C.treat[mode], C.board[mode]];
-
-export interface EdPoint {
-  label: string;
-  wait: number;
-  treat: number;
-  board: number;
-}
-
-/** ED counts for the chosen window: the live stream, the last hour minute by minute, or the last day by the hour. */
-export function edPoints(s: Hospital, range: TimeRange): EdPoint[] {
-  if (range === "24h") {
-    const out: EdPoint[] = [];
-    const end = Math.floor(s.t / 60) * 60;
-    for (let k = 23; k >= 0; k--) {
-      const x = nearest(s.five, end - k * 60);
-      if (x) out.push({ label: clockOf(x.t).slice(0, 2) + "h", wait: x.k[1], treat: x.treat, board: x.k[2] });
-    }
-    return out;
-  }
-  const span = range === "1h" || range === "replay" ? 60 : 30;
-  return s.recent.filter((x) => x.t > s.t - span).map((x) => ({ label: clockOf(x.t), wait: x.k[1], treat: x.treat, board: x.k[2] }));
-}
-
-export function edStreamSource(points: EdPoint[], range: TimeRange, mode: ChartMode, narrow: boolean) {
-  const every = range === "24h" ? (narrow ? 6 : 3) : narrow ? 15 : 10;
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      refreshInterval: "1",
-      updateInterval: "1",
-      numDisplaySets: String(Math.max(points.length, range === "live" ? 30 : points.length)),
-      showRealTimeValue: "0",
-      showLegend: "0",
-      labelDisplay: "none",
-      showLabels: "1",
-      numDivLines: "3",
-      yAxisMinValue: "0",
-      plotSpacePercent: "18",
-      chartBottomMargin: LOGO_ROOM,
-      yAxisName: narrow ? "" : "Patients",
-      yAxisNameFontSize: "11",
-      plotToolText: "<b>$seriesName</b>{br}$label: $dataValue",
-      paletteColors: edColors(mode).join(","),
-    },
-    categories: [{ category: points.map((p, i) => ({ label: p.label, showLabel: i % every === 0 ? "1" : "0" })) }],
-    dataset: ED_KEYS.map((name, i) => ({
-      seriesname: name,
-      color: edColors(mode)[i],
-      data: points.map((p) => ({ value: String([p.wait, p.treat, p.board][i]) })),
-    })),
-  };
-}
-
-export function edFeed(p: EdPoint, showLabel: boolean): string {
-  return `&label=${p.label}&showLabel=${showLabel ? "1" : "0"}&value=${p.wait}|${p.treat}|${p.board}`;
-}
-
-export function edBoxSource(s: Hospital, mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      yAxisName: narrow ? "" : "Hours in the ED",
-      // A box plot scrolls by itself once a box gets narrower than 40 px. Every group stays in view instead.
-      numVisiblePlot: String(ED_LOS_GROUPS.length),
-      yAxisNameFontSize: "11",
-      yAxisMinValue: "0",
-      numDivLines: "3",
-      showMean: "0",
-      showAllOutliers: "0",
-      upperBoxColor: C.treat[mode],
-      lowerBoxColor: C.treat[mode],
-      upperBoxAlpha: "70",
-      lowerBoxAlpha: "45",
-      upperWhiskerColor: C.muted[mode],
-      lowerWhiskerColor: C.muted[mode],
-      medianColor: C.ink[mode],
-      medianThickness: "2",
-      showValues: "0",
-      plotSpacePercent: "45",
-      labelFontSize: narrow ? "10" : "11",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label</b>{br}Median $median h{br}Middle half $q1 to $q3 h",
-    },
-    categories: [{ category: ED_LOS_GROUPS.map((label) => ({ label })) }],
-    dataset: [
-      {
-        seriesname: "Length of stay",
-        data: s.edLos.map((list, i) => {
-          const v = list.length >= 2 ? list : [ED_LOS_GROUPS[i] === "Admitted" ? 8 : 3, ED_LOS_GROUPS[i] === "Admitted" ? 9 : 4];
-          return { value: v.join(",") };
-        }),
-      },
-    ],
   };
 }
 
@@ -454,6 +348,7 @@ export function mapSource(s: Hospital, viewMode: ViewMode, mode: ChartMode, narr
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showLabels: "0",
@@ -497,12 +392,15 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, wi
   const to = from + 150;
   const head = C.surface2[mode];
   const ticks: { start: string; end: string; label: string }[] = [];
-  for (let m = from; m < to; m += 30) ticks.push({ start: ganttStamp(m, s.load.base), end: ganttStamp(Math.min(to, m + 30), s.load.base), label: m + 30 > to || (narrow && m % 60 !== 0) ? "" : clockOf(m) });
+  // Below about 560 px a half-hour column is too narrow for its time, so the columns go hourly.
+  const step = narrow || (width ?? 0) < 560 ? 60 : 30;
+  for (let m = from; m < to; m += step) ticks.push({ start: ganttStamp(m, s.load.base), end: ganttStamp(Math.min(to, m + step), s.load.base), label: m + step > to ? "" : clockOf(m) });
   const labels = list.length ? list.map((x) => (x.kind === "amb" ? `${x.label}, ESI ${x.esi}` : x.label.replace("Transfer from ", "From "))) : ["No arrivals due"];
-  const share = ganttWidth(width, ["Arriving", ...labels], narrow ? 10 : 11);
+  const share = ganttWidth(width, ["Arriving", ...labels], narrow ? 12 : 13);
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
@@ -518,8 +416,8 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, wi
       showFullDataTable: "0",
       categoryBgColor: head,
       categoryFontColor: C.muted[mode],
-      categoryFontSize: "10",
-      processFontSize: narrow ? "10" : "11",
+      categoryFontSize: "12",
+      processFontSize: narrow ? "12" : "13",
       vGridLineAlpha: "8",
       hoverBandAlpha: "0",
       showHoverEffect: "0",
@@ -529,7 +427,7 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, wi
     categories: [{ bgColor: head, category: ticks.map((x) => ({ ...x, bgColor: head, fontColor: C.muted[mode] })) }],
     processes: {
       headerText: "Arriving",
-      headerFontSize: "11",
+      headerFontSize: "13",
       headerFontColor: C.muted[mode],
       headerBgColor: head,
       bgColor: C.surface[mode],
@@ -564,6 +462,7 @@ export function funnelSource(values: [number, number, number, number], mode: Cha
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       streamlinedData: "1",
@@ -627,10 +526,11 @@ export function sankeySource(links: FlowLink[], mode: ChartMode, narrow: boolean
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       orientation: "horizontal",
       nodeLabelPosition: narrow ? "inside" : "start",
-      nodeLabelFontSize: narrow ? "9" : "11",
+      nodeLabelFontSize: narrow ? "12" : "13",
       nodeLabelFontColor: C.ink[mode],
       nodeLabelFontBold: "0",
       textOutline: "0",
@@ -698,10 +598,11 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
-      ...(width ? { ganttWidthPercent: ganttWidth(width, ["Room", ...Array.from({ length: ROOMS }, (_, r) => ROOM_LABEL(r))], 10) } : {}),
+      ...(width ? { ganttWidthPercent: ganttWidth(width, ["Room", ...Array.from({ length: ROOMS }, (_, r) => ROOM_LABEL(r))], 12) } : {}),
       useVerticalScrolling: "0",
       canvasBorderAlpha: "0",
       showTaskName: "0",
@@ -710,8 +611,8 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
       gridResizeBarAlpha: "0",
       categoryBgColor: head,
       categoryFontColor: C.muted[mode],
-      categoryFontSize: "10",
-      processFontSize: "10",
+      categoryFontSize: "12",
+      processFontSize: "12",
       vGridLineAlpha: "8",
       hoverBandAlpha: "0",
       showHoverEffect: "0",
@@ -721,7 +622,7 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
     categories: [{ bgColor: head, category: hours.map((x) => ({ ...x, bgColor: head, fontColor: C.muted[mode] })) }],
     processes: {
       headerText: "Room",
-      headerFontSize: "10",
+      headerFontSize: "12",
       headerFontColor: C.muted[mode],
       headerBgColor: head,
       bgColor: C.surface[mode],
@@ -731,144 +632,6 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
     },
     tasks: { task: tasks },
     trendlines: minuteOfDay(t) >= 7 * 60 && minuteOfDay(t) < 19 * 60 ? [{ line: [{ start: ganttStamp(t, s.load.base), displayValue: "Now", color: hex(C.ink[mode]), thickness: "1", alpha: "60", dashed: "1" }] }] : [],
-  };
-}
-
-export function gaugeSource(value: number, mode: ChartMode) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      lowerLimit: "0",
-      upperLimit: "100",
-      numberSuffix: "%",
-      showValue: "0",
-      gaugeInnerRadius: "70%",
-      gaugeOuterRadius: "100%",
-      majorTMNumber: "5",
-      majorTMColor: C.muted[mode],
-      majorTMAlpha: "40",
-      minorTMNumber: "0",
-      tickValueDistance: "4",
-      tickValueStep: "2",
-      showGaugeBorder: "0",
-      pivotRadius: "5",
-      pivotFillColor: C.ink[mode],
-      chartTopMargin: "4",
-      chartBottomMargin: LOGO_ROOM,
-      chartLeftMargin: "4",
-      chartRightMargin: "4",
-      plotToolText: "Operating rooms in use $value% of staffed time today",
-    },
-    colorRange: {
-      color: [
-        { minValue: "0", maxValue: "70", code: toneHex("bad", mode), alpha: "70" },
-        { minValue: "70", maxValue: "80", code: toneHex("warn", mode), alpha: "70" },
-        { minValue: "80", maxValue: "100", code: toneHex("ok", mode), alpha: "70" },
-      ],
-    },
-    dials: { dial: [{ value: num(value), bgColor: C.ink[mode], borderAlpha: "0", baseWidth: "6", radius: "78%" }] },
-  };
-}
-
-/* Staffing */
-
-/* Bed turnaround */
-
-export function turnSource(s: Hospital, mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      yAxisName: narrow ? "" : "Minutes to bed ready",
-      numVisiblePlot: String(GROUPS.length),
-      yAxisNameFontSize: "11",
-      yAxisMinValue: "0",
-      numDivLines: "3",
-      showMean: "0",
-      showAllOutliers: "0",
-      upperBoxColor: C.actual[mode],
-      lowerBoxColor: C.actual[mode],
-      upperBoxAlpha: "70",
-      lowerBoxAlpha: "40",
-      upperWhiskerColor: C.muted[mode],
-      lowerWhiskerColor: C.muted[mode],
-      medianColor: C.ink[mode],
-      medianThickness: "2",
-      plotSpacePercent: "40",
-      labelDisplay: "rotate",
-      slantLabel: "1",
-      labelFontSize: "10",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label</b>{br}Median $median min{br}Middle half $q1 to $q3 min",
-      trendValueFontSize: "10",
-    },
-    categories: [{ category: GROUPS.map((g) => ({ label: narrow ? g.label.split(" ")[0] : g.label })) }],
-    dataset: [{ seriesname: "Turnaround", data: s.turn.map((list) => ({ value: (list.length >= 2 ? list : [60, 75]).join(",") })) }],
-    trendlines: [{ line: [{ startValue: "90", color: toneHex("warn", mode), displayValue: "Target 90", dashed: "1", thickness: "1", valueOnRight: "1" }] }],
-  };
-}
-
-/* Early warning alerts */
-
-export function ewsSource(counts: [number, number][], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showValues: "1",
-      valueFontSize: "10",
-      placeValuesInside: "0",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "6",
-      numDivLines: "2",
-      adjustDiv: "0",
-      yAxisName: narrow ? "" : "Active alerts",
-      yAxisNameFontSize: "11",
-      plotSpacePercent: "35",
-      labelDisplay: narrow ? "rotate" : "wrap",
-      slantLabel: "1",
-      labelFontSize: "10",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label</b>{br}$seriesName: $dataValue",
-    },
-    categories: [{ category: GROUPS.map((g) => ({ label: narrow ? g.label.split(" ")[0] : g.label })) }],
-    dataset: [
-      { seriesname: "Deterioration", color: C.det[mode], data: counts.map((c) => ({ value: String(c[0]) })) },
-      { seriesname: "Sepsis screen", color: C.sep[mode], data: counts.map((c) => ({ value: String(c[1]) })) },
-    ],
-  };
-}
-
-/* Transfers */
-
-export function transferSource(s: Hospital, mode: ChartMode, narrow: boolean) {
-  const stats = transferStats(s);
-  const names = ["Accepted", "Declined, no bed", "Declined, other"];
-  const colors = [C.accepted[mode], C.declinedBed[mode], C.declinedOther[mode]];
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showValues: "0",
-      showSum: "1",
-      sumFontSize: "10",
-      yAxisMinValue: "0",
-      numDivLines: "3",
-      yAxisName: narrow ? "" : "Requests, last 24 h",
-      yAxisNameFontSize: "11",
-      plotSpacePercent: "38",
-      labelDisplay: narrow ? "rotate" : "wrap",
-      slantLabel: "1",
-      labelFontSize: "10",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label</b>{br}$seriesName: $dataValue",
-    },
-    categories: [{ category: TRANSFER_TYPES.map((label) => ({ label })) }],
-    dataset: names.map((seriesname, k) => ({ seriesname, color: colors[k], data: stats.map((x) => ({ value: String(x[k]) })) })),
   };
 }
 
@@ -903,6 +666,7 @@ export function seasonSource(week: number, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showValues: "0",
@@ -917,7 +681,7 @@ export function seasonSource(week: number, mode: ChartMode, narrow: boolean) {
       adjustDiv: "0",
       plotSpacePercent: "25",
       labelDisplay: "none",
-      labelFontSize: "10",
+      labelFontSize: "12",
       lineThickness: "2",
       anchorRadius: "2.5",
       drawAnchors: "1",

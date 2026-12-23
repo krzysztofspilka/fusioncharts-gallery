@@ -1,13 +1,10 @@
-import { statusHex, type Status } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex, type Status } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { mapHover } from "@/lib/map-hover";
 import { CELLS, ROWS, TACTICS } from "@/components/dashboards/SecurityOps.attack";
-import { ANALYSTS, COUNTRIES, COVERAGE_TARGET, DATE, GROUPS, HQ, NL, PROFILE, SEVERITY_LABEL, SEVERITIES, SLA, SOURCES, TIER_LABEL, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
+import { COUNTRIES, DATE, HQ, NL, PROFILE, SEVERITY_LABEL, SEVERITIES, SLA, SOURCES, type SlaSeverity } from "@/components/dashboards/SecurityOps.data";
 import {
   clock,
-  clockS,
-  COVERAGE,
-  hourOf,
   incidentsOf,
   LIVE_DT,
   span,
@@ -15,7 +12,6 @@ import {
   TICK_MS,
   type GNode,
   type Incident,
-  type Period,
   type Point,
   type Soc,
 } from "@/components/dashboards/SecurityOps.sim";
@@ -59,22 +55,6 @@ export const GAP_COLOR: Record<ChartMode, string> = { dark: "#171a22", light: "#
 export const HATCH_COLOR: Record<ChartMode, string> = { dark: "#6a7186", light: "#99a1b3" };
 export const incidentHex = (mode: ChartMode) => statusHex("critical", mode);
 
-export const LOAD_BANDS = [
-  { min: -0.5, max: 2.5, label: "0 to 2" },
-  { min: 2.5, max: 5.5, label: "3 to 5" },
-  { min: 5.5, max: 8.5, label: "6 to 8" },
-  { min: 8.5, max: 100, label: "9 or more" },
-];
-export const LOAD_COLORS: Record<ChartMode, string[]> = {
-  dark: ["#1b3436", "#1f6b64", "#27a596", "#7eeedb"],
-  light: ["#ddf3ef", "#93ddd1", "#2fb3a1", "#0b6e63"],
-};
-
-export const TIER_COLORS: Record<ChartMode, Record<Tier, string>> = {
-  dark: { 1: "#7a5cf0", 2: "#3f69c9", 3: "#4a5366" },
-  light: { 1: "#6d4bff", 2: "#3b6fd6", 3: "#5d6779" },
-};
-
 export const ORIGIN_COLORS: Record<ChartMode, string> = { dark: "#5b8def", light: "#3b78e7" };
 
 /* ---------------------------------------------------------------- ATT&CK heat map */
@@ -87,6 +67,7 @@ export function heatSource(s: Soc, mode: ChartMode, highlight: Set<number>, sele
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showValues: "0",
       showLegend: "0",
@@ -96,6 +77,7 @@ export function heatSource(s: Soc, mode: ChartMode, highlight: Set<number>, sele
       plotBorderAlpha: "100",
       plotFillAlpha: "100",
       valueFontColor: HATCH_COLOR[mode],
+      // The hatch that marks a technique with no detection is drawn with glyphs: a pattern, not text to read.
       valueFontSize: "8",
       valueFontBold: "0",
       chartTopMargin: "0",
@@ -104,7 +86,7 @@ export function heatSource(s: Soc, mode: ChartMode, highlight: Set<number>, sele
       chartRightMargin: "0",
       canvasPadding: "0",
       xAxisPosition: "top",
-      labelFontSize: compact ? "10" : "11",
+      labelFontSize: compact ? "12" : "13",
       labelFontColor: text(mode),
       showYAxisLabels: "0",
       showHoverEffect: "1",
@@ -162,6 +144,7 @@ const cadence = { refreshInterval: String(TICK_MS / 1000), updateInterval: Strin
 function streamChart(mode: ChartMode, narrow: boolean, sets: number) {
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     ...cadence,
     animation: "0",
     numDisplaySets: String(sets),
@@ -173,8 +156,6 @@ function streamChart(mode: ChartMode, narrow: boolean, sets: number) {
     chartLeftMargin: "2",
     chartRightMargin: "6",
     chartTopMargin: "10",
-    xAxisNameFontSize: "11",
-    yAxisNameFontSize: "11",
     formatNumberScale: "0",
     yAxisNameFontColor: text(mode),
     xAxisName: narrow ? "" : " ",
@@ -201,20 +182,20 @@ export function ingestionSeries(s: Soc, range: Range): Series {
     return { points: out, sets: out.length, caption: "Last 24 h, 15 min average" };
   }
   return {
-    points: s.stream.map((p, i) => ({ label: streamLabel(p, s.stream[i - 1]), show: showStreamLabel(p, s.stream[i - 1]), v: p.eps })),
+    points: s.stream.map((p, i) => ({ label: streamLabel(p), show: showStreamLabel(p, s.stream[i - 1]), v: p.eps })),
     sets: STREAM_N,
     caption: s.scenario ? "Every 40 s of the scenario" : `Every ${LIVE_DT} s, last 5 min`,
   };
 }
 
-/** Live points are 5 s apart and get a label each minute. Scenario points are 40 s apart and get one every 10 minutes. */
+/** Live points are 5 s apart and get a label every two minutes. Scenario points are 40 s apart and get one every 10 minutes. */
 function showStreamLabel(p: Point, prev: Point | undefined): boolean {
   if (!prev) return false;
-  const period = p.t - prev.t > 10 ? 600 : 60;
+  const period = p.t - prev.t > 10 ? 600 : 120;
   return Math.floor(p.t / period) > Math.floor(prev.t / period);
 }
 
-const streamLabel = (p: Point, prev: Point | undefined) => (prev && p.t - prev.t > 10 ? clock(p.t) : clockS(p.t));
+const streamLabel = (p: Point) => clock(p.t);
 
 export function ingestionSource(s: Soc, range: Range, mode: ChartMode, narrow: boolean) {
   const series = ingestionSeries(s, range);
@@ -222,7 +203,6 @@ export function ingestionSource(s: Soc, range: Range, mode: ChartMode, narrow: b
     chart: {
       ...streamChart(mode, narrow, series.sets),
       chartBottomMargin: "30",
-      yAxisName: narrow ? "" : "Thousand events / s",
       yAxisMinValue: "0",
       yAxisMaxValue: "180",
       plotFillAlpha: "78",
@@ -243,46 +223,10 @@ export function ingestionSource(s: Soc, range: Range, mode: ChartMode, narrow: b
 }
 
 export function ingestionFeed(p: Point, prev: Point | undefined): string {
-  return `&label=${streamLabel(p, prev)}&showLabel=${showStreamLabel(p, prev) ? 1 : 0}&value=${p.eps.map((v) => (v / 1000).toFixed(1)).join("|")}`;
+  return `&label=${streamLabel(p)}&showLabel=${showStreamLabel(p, prev) ? 1 : 0}&value=${p.eps.map((v) => (v / 1000).toFixed(1)).join("|")}`;
 }
 
 /* ---------------------------------------------------------------- alerts by severity */
-
-export function severitySeries(s: Soc, range: Range): { cols: { label: string; show: boolean; sev: number[] }[]; sets: number; per: string } {
-  if (range === "24h") {
-    const cols: { label: string; show: boolean; sev: number[] }[] = [];
-    for (let i = 0; i + 12 <= s.buckets.length; i += 12) {
-      const group = s.buckets.slice(i, i + 12);
-      cols.push({ label: clock(group[0].t), show: (i / 12) % 4 === 0, sev: [0, 1, 2, 3].map((k) => group.reduce((a, b) => a + b.sev[k], 0)) });
-    }
-    return { cols, sets: cols.length, per: "hour" };
-  }
-  const recent = s.buckets.slice(-12);
-  return { cols: recent.map((b, i) => ({ label: clock(b.t), show: i % 3 === 0, sev: b.sev })), sets: 12, per: "5 min" };
-}
-
-export function severitySource(s: Soc, range: Range, mode: ChartMode, narrow: boolean) {
-  const series = severitySeries(s, range);
-  return {
-    chart: {
-      ...streamChart(mode, narrow, series.sets),
-      chartBottomMargin: "30",
-      yAxisName: narrow ? "" : `Alerts per ${series.per}`,
-      yAxisMinValue: "0",
-      yAxisMaxValue: range === "24h" ? "160" : "20",
-      plotSpacePercent: "28",
-      plotToolText: "$seriesName{br}$label, <b>$dataValue</b> alerts",
-    },
-    categories: [{ category: series.cols.map((c) => ({ label: c.label, showLabel: c.show ? "1" : "0" })) }],
-    dataset: SEVERITIES.map((sev, k) => ({ seriesname: SEVERITY_LABEL[sev], color: SEVERITY_COLORS[mode][k], data: series.cols.map((c) => ({ value: String(c.sev[k]) })) })),
-  };
-}
-
-export function severityFeed(b: Period, index: number): string {
-  return `&label=${clock(b.t)}&showLabel=${index % 3 === 0 ? 1 : 0}&value=${b.sev.join("|")}`;
-}
-
-/* ---------------------------------------------------------------- funnel */
 
 export function funnelSource(f: { events: number; alerts: number; triaged: number; incidents: number; confirmed: number }, mode: ChartMode, narrow: boolean) {
   const stages: [string, number, string][] = [
@@ -296,6 +240,7 @@ export function funnelSource(f: { events: number; alerts: number; triaged: numbe
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       is2D: "1",
@@ -310,7 +255,6 @@ export function funnelSource(f: { events: number; alerts: number; triaged: numbe
       plotBorderAlpha: "100",
       plotFillAlpha: "100",
       showPlotBorder: "1",
-      labelFontSize: "11",
       labelFontColor: ink(mode),
       baseFontColor: ink(mode),
       valueFontColor: ink(mode),
@@ -332,7 +276,7 @@ export function funnelSource(f: { events: number; alerts: number; triaged: numbe
 
 /* ---------------------------------------------------------------- attack origins */
 
-export function originStatus(s: Soc, i: number): Status {
+function originStatus(s: Soc, i: number): Status {
   if (i === NL && flagged(s)) return "critical";
   return s.origins.suspicious[i] >= 60 ? "watch" : "normal";
 }
@@ -348,6 +292,7 @@ export function mapSource(s: Soc, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLabels: "0",
       showLegend: "0",
@@ -399,103 +344,6 @@ export function mapSource(s: Soc, mode: ChartMode) {
         ? [{ from: "NL", to: "HQ", color: statusHex("critical", mode), alpha: "90", thickness: "2", dashed: "1", dashLen: "5", dashGap: "3", tooltext: "Impossible-travel sign-in to dana.whitlow" }]
         : [],
     },
-  };
-}
-
-/* ---------------------------------------------------------------- coverage radar */
-
-export function radarSource(mode: ChartMode, narrow: boolean) {
-  const purple = mode === "dark" ? "#8a6cff" : "#6d4bff";
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "100",
-      numDivLines: "3",
-      numberSuffix: "%",
-      showYAxisValues: "0",
-      radarFillColor: surface(mode),
-      radarBorderColor: grid(mode),
-      radarBorderAlpha: "100",
-      radarSpikeColor: grid(mode),
-      radarSpikeAlpha: "100",
-      divLineColor: grid(mode),
-      divLineAlpha: "100",
-      plotFillAlpha: "28",
-      plotBorderThickness: "2",
-      anchorRadius: "3",
-      anchorBorderThickness: "0",
-      labelFontSize: narrow ? "9" : "10",
-      chartTopMargin: "4",
-      chartBottomMargin: "30",
-      chartLeftMargin: "4",
-      chartRightMargin: "4",
-      plotToolText: "$label{br}$seriesName <b>$dataValue</b>",
-    },
-    categories: [{ category: TACTICS.map((t) => ({ label: t.short })) }],
-    dataset: [
-      {
-        seriesname: "Target",
-        color: text(mode),
-        plotFillAlpha: "0",
-        plotBorderDashed: "1",
-        plotBorderThickness: "1",
-        anchorAlpha: "0",
-        data: TACTICS.map(() => ({ value: String(COVERAGE_TARGET) })),
-      },
-      {
-        seriesname: "Covered",
-        color: purple,
-        anchorBgColor: purple,
-        data: COVERAGE.byTactic.map((v) => ({ value: v.toFixed(0) })),
-      },
-    ],
-  };
-}
-
-/* ---------------------------------------------------------------- targeted assets */
-
-export function treemapSource(counts: number[], mode: ChartMode, narrow: boolean) {
-  const total = counts.reduce((a, b) => a + b, 0);
-  const order = GROUPS.map((g, i) => ({ g, i, n: counts[i] })).sort((a, b) => b.n - a.n);
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      algorithm: "squarified",
-      showParent: "0",
-      showChildLabels: "1",
-      horizontalPadding: "0",
-      verticalPadding: "0",
-      plotBorderThickness: "2",
-      plotBorderColor: surface(mode),
-      labelFontColor: "#ffffff",
-      labelFontSize: narrow ? "10" : "11",
-      labelGlow: "0",
-      showLegend: "0",
-      showNavigationBar: "0",
-      hideTitle: "1",
-      plotToolText: "<b>$label</b>{br}$dataValue alerts in the last hour",
-      chartTopMargin: "0",
-      chartBottomMargin: "30",
-      chartLeftMargin: "0",
-      chartRightMargin: "0",
-    },
-    data: [
-      {
-        label: "All assets",
-        value: String(Math.max(1, total)),
-        fillcolor: surface2(mode),
-        data: order.map(({ g, n }) => ({
-          label: n / Math.max(1, total) >= 0.045 ? `${g.short} ${n}` : " ",
-          value: String(Math.max(0.6, n)),
-          fillcolor: TIER_COLORS[mode][g.tier],
-          tooltext: `<b>${g.name}</b>{br}${n} alert${n === 1 ? "" : "s"} in the last hour{br}${TIER_LABEL[g.tier]}{br}${fmt(g.assets)} assets`,
-        })),
-      },
-    ],
   };
 }
 
@@ -610,6 +458,7 @@ export function ganttSource(inc: Incident, now: number, mode: ChartMode, narrow:
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
@@ -636,7 +485,7 @@ export function ganttSource(inc: Incident, now: number, mode: ChartMode, narrow:
       showTaskStartDate: "0",
       showTaskEndDate: "0",
       showPercentLabel: "0",
-      baseFontSize: narrow ? "10" : "11",
+      baseFontSize: narrow ? "12" : "13",
       baseFontColor: text(mode),
       taskLabelsFontColor: ink(mode),
       trendlinesBelowTasks: "1",
@@ -646,17 +495,17 @@ export function ganttSource(inc: Incident, now: number, mode: ChartMode, narrow:
       chartRightMargin: "4",
       scrollToDate: stamp(from),
     },
-    categories: [{ bgColor: header, fontColor: text(mode), fontSize: "10", align: "left", category: blocks.map((b) => ({ ...b, bgColor: header, fontColor: text(mode) })) }],
+    categories: [{ bgColor: header, fontColor: text(mode), fontSize: "12", align: "left", category: blocks.map((b) => ({ ...b, bgColor: header, fontColor: text(mode) })) }],
     processes: {
       headerText: "Step",
       headerBgColor: header,
       headerFontColor: ink(mode),
-      headerFontSize: "11",
+      headerFontSize: "13",
       headerAlign: "left",
       headerVAlign: "middle",
       bgColor: header,
       fontColor: ink(mode),
-      fontSize: narrow ? "10" : "11",
+      fontSize: narrow ? "12" : "13",
       align: "left",
       process: rowsUsed.map((r, i) => ({ id: `p${i}`, label: r, bgColor: header, fontColor: ink(mode) })),
     },
@@ -689,6 +538,7 @@ export function graphSource(inc: Incident, contained: Record<string, number>, mo
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       viewMode: "1",
       enableLink: "0",
@@ -710,7 +560,7 @@ export function graphSource(inc: Incident, contained: Record<string, number>, mo
       showLegend: "0",
       showPlotBorder: "1",
       plotBorderThickness: "2",
-      baseFontSize: narrow ? "10" : "11",
+      baseFontSize: narrow ? "12" : "13",
       baseFontColor: ink(mode),
       chartTopMargin: "6",
       chartBottomMargin: "6",
@@ -785,7 +635,7 @@ export function responseRows(s: Soc, sev: SlaSeverity): (string | number)[][] {
 
 export function responseSource(table: unknown, sev: SlaSeverity, mode: ChartMode, narrow: boolean) {
   const t = { text: text(mode), ink: ink(mode), grid: grid(mode), surface: surface(mode), surface2: surface2(mode) };
-  const style = { "font-family": FONT, fill: t.text, "font-size": narrow ? 10 : 11 };
+  const style = { "font-family": FONT, fill: t.text, "font-size": narrow ? 12 : 13 };
   const detect = mode === "dark" ? "#28d9c5" : "#0fa596";
   const respond = mode === "dark" ? "#8a6cff" : "#6d4bff";
   const amber = statusHex("watch", mode);
@@ -808,7 +658,7 @@ export function responseSource(table: unknown, sev: SlaSeverity, mode: ChartMode
         min: 0,
         format: { suffix: "" },
         referenceLine: [ref(`${SLA.detect[sev]} min target`, SLA.detect[sev])],
-        style: { title: style, "tick-text": style, "grid-line": { stroke: t.grid } },
+        style: { title: style, label: style, "grid-line": { stroke: t.grid } },
       },
       {
         plot: [{ value: "Time to respond", type: "line", style: { line: { "stroke-width": 2 } } }],
@@ -816,17 +666,17 @@ export function responseSource(table: unknown, sev: SlaSeverity, mode: ChartMode
         min: 0,
         format: { suffix: "" },
         referenceLine: [ref(`${SLA.respond[sev]} min target`, SLA.respond[sev])],
-        style: { title: style, "tick-text": style, "grid-line": { stroke: t.grid } },
+        style: { title: style, label: style, "grid-line": { stroke: t.grid } },
       },
     ],
-    xAxis: { plot: "Week", timemarker: [], style: { "tick-text": style } },
+    xAxis: { plot: "Week", timemarker: [], style: { "label-major": style, "label-minor": style, "label-context": style } },
     crossline: { style: { line: { stroke: t.text, opacity: 0.6 } } },
     tooltip: {
       outputTimeFormat: { day: "Week of %-d %b" },
       style: {
         container: { "background-color": mode === "dark" ? "#1b1e27" : "#14161d", border: `1px solid ${mode === "dark" ? "#353b4a" : "#14161d"}`, "border-radius": "6px", padding: "8px", opacity: 1 },
-        text: { "font-family": FONT, "font-size": "12px", color: mode === "dark" ? "#c2c8d6" : "#ffffff" },
-        header: { "font-family": FONT, "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": FONT, "font-size": "13px", color: mode === "dark" ? "#c2c8d6" : "#ffffff" },
+        header: { "font-family": FONT, "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
   };
@@ -847,15 +697,14 @@ export function kevWeeklySource(weeks: KevWeek[], mode: ChartMode, narrow: boole
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       numDivLines: "3",
       plotSpacePercent: "30",
       yAxisMinValue: "0",
       yAxisMaxValue: String(Math.max(10, Math.ceil((busiest + 1) / 5) * 5)),
-      yAxisName: narrow ? "" : "CVEs added",
-      yAxisNameFontSize: "11",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       labelDisplay: "none",
       chartTopMargin: "10",
       chartBottomMargin: "30",
@@ -880,15 +729,15 @@ export function kevGroupSource(counts: number[], mode: ChartMode, narrow: boolea
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showValues: "1",
       valueFontColor: ink(mode),
-      valueFontSize: "11",
       numDivLines: "2",
       showYAxisValues: "0",
       divLineAlpha: "0",
       plotSpacePercent: "32",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       maxLabelWidthPercent: "60",
       chartTopMargin: "0",
       chartBottomMargin: "30",
@@ -898,63 +747,5 @@ export function kevGroupSource(counts: number[], mode: ChartMode, narrow: boolea
       plotToolText: "$label{br}<b>$dataValue</b> added in 90 days",
     },
     data: order.map((o) => ({ label: o.name, value: String(o.n), color: CWE_COLORS[mode][o.i] })),
-  };
-}
-
-/* ---------------------------------------------------------------- analyst load */
-
-export function loadSource(s: Soc, mode: ChartMode, narrow: boolean) {
-  const first = s.load.hour - 23;
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showValues: "0",
-      showLegend: "0",
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "1",
-      plotBorderAlpha: "100",
-      plotFillAlpha: "100",
-      chartTopMargin: "0",
-      chartBottomMargin: "30",
-      chartLeftMargin: "0",
-      chartRightMargin: "0",
-      canvasPadding: "0",
-      labelFontSize: narrow ? "9" : "10",
-      labelDisplay: "none",
-      showHoverEffect: "1",
-      plotFillHoverAlpha: "80",
-    },
-    rows: { row: ANALYSTS.map((a, i) => ({ id: `a${i}`, label: a.name })) },
-    columns: {
-      column: Array.from({ length: 24 }, (_, j) => {
-        const h = Math.round(hourOf((first + j) * 3600));
-        return { id: `h${j}`, label: j === 23 ? "Now" : j % 4 === 3 ? String(h).padStart(2, "0") : " " };
-      }),
-    },
-    dataset: [
-      {
-        data: ANALYSTS.flatMap((a, i) =>
-          s.load.rows[i].flatMap((v, j) =>
-            v === null
-              ? []
-              : [
-                  {
-                    rowid: `a${i}`,
-                    columnid: `h${j}`,
-                    value: String(v),
-                    toolText: `<b>${a.name}</b>{br}${clock((first + j) * 3600)} hour{br}${v} open case${v === 1 ? "" : "s"}`,
-                  },
-                ],
-          ),
-        ),
-      },
-    ],
-    colorRange: {
-      gradient: "0",
-      minValue: "0",
-      color: LOAD_BANDS.map((b, i) => ({ minValue: String(b.min), maxValue: String(b.max), code: LOAD_COLORS[mode][i], label: b.label })),
-    },
   };
 }

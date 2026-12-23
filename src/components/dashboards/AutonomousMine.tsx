@@ -13,6 +13,7 @@ import {
   StatusBadge,
   StatusBar,
   StatusIcon,
+  statusText,
   TimeControl,
   toneHex,
   useNarrow,
@@ -29,10 +30,9 @@ import {
   createMine,
   dayClock,
   DAYS_WATCH,
-  FLEET,
   fmtDays,
-  PARTS,
   PORT_CAPACITY,
+  mapStateIndex,
   reroute,
   type Sample,
   SCENARIO_BEATS,
@@ -51,15 +51,6 @@ import {
 import {
   bridgeParts,
   bridgeSource,
-  CRUSHER_COLOR,
-  crusherFeed,
-  crushersOf,
-  crusherSource,
-  cycleRows,
-  cycleSource,
-  FLEET_COLOR,
-  fleetFeed,
-  fleetSource,
   gradeSource,
   gradeTarget,
   gradeValue,
@@ -70,9 +61,6 @@ import {
   MINE_COLOR,
   minesOf,
   nominated,
-  PART_COLOR,
-  payloadBins,
-  payloadSource,
   pitSource,
   railSource,
   STATE_COLOR,
@@ -85,7 +73,6 @@ import { tiles } from "@/components/dashboards/AutonomousMine.view";
 const SEED = 8;
 const CHARTS: Pack[] = ["charts"];
 const POWER: Pack[] = ["powercharts"];
-const WIDGETS: Pack[] = ["widgets"];
 
 interface Entry {
   chart: FusionChartInstance;
@@ -187,19 +174,14 @@ export default function AutonomousMine() {
   /* Panels. */
 
   const wide = range === "24h";
-  const live = range === "live";
-  const streamPoints = useMemo(() => (wide ? span(96, 15) : span(60)), [wide, span]);
-  const streamEvery = wide ? 180 : 10;
   const gradePoints = useMemo(() => {
     const list = range === "24h" ? span(96, 15) : range === "1h" ? span(13, 5) : span(25, 5);
     return list.map((p) => ({ t: p.t, v: gradeValue(p, site) }));
   }, [range, span, site]);
-  const gradeEvery = range === "24h" ? 180 : range === "1h" ? 15 : 30;
+  const gradeEvery = range === "24h" ? 360 : range === "1h" ? 30 : 60;
   const kpis = tiles(sim, idx, site, wide, narrow);
-  const rows = cycleRows(sim, at, site);
   const bridge = bridgeParts(sim, site);
-  const bins = payloadBins(sim, at, site);
-  const healthMax = narrow ? 16 : 28;
+  const healthMax = narrow ? 12 : 20;
   const health = healthTrucks(sim, site, healthMax);
   const flagged = health
     .flatMap((i) =>
@@ -209,7 +191,6 @@ export default function AutonomousMine() {
     .filter((x) => x.st !== "normal")
     .sort((a, b) => RANK[b.st] - RANK[a.st])
     .slice(0, 4);
-  const lastHour = useMemo(() => span(60), [span]);
 
   const tonnesFrom = range === "24h" ? at - 1440 : range === "1h" ? at - 60 : shiftStart(at);
   const tonnesPlanTo = range === "live" || range === "replay" ? shiftStart(at) + 720 : at;
@@ -231,15 +212,11 @@ export default function AutonomousMine() {
   /* Versions: a chart is rebuilt when its version changes and redrawn when its key changes. */
 
   const base = `${mode}-${narrow}`;
-  const streamVersion = `${base}-${range}-${site}`;
   const selKey = sel ? `${sel.kind}${sel.i}` : "-";
   const every = (n: number) => String(Math.floor(at / n));
   const keys = {
     map: `${frame.t}-${pit}-${selKey}`,
-    fleet: replay || range !== "live" ? `${idx}-${range}` : "",
-    cycle: `${every(5)}-${site}`,
     bridge: `${every(15)}-${site}`,
-    payload: `${every(5)}-${site}`,
     rail: `${sim.t}-${site}-${sim.trains.filter((x) => x.held).length}`,
     port: every(5),
     grade: `${every(5)}-${range}-${site}`,
@@ -280,28 +257,10 @@ export default function AutonomousMine() {
 
     redraw("map", base, keys.map, drawMap);
 
-    // Real-time charts stream new minutes when live and are redrawn for the other views.
-    for (const name of ["fleet", "crusher"] as const) {
-      const e = entry(name, streamVersion);
-      if (!e) continue;
-      if (live) {
-        for (const p of sim.samples.slice(-6)) {
-          if (p.t <= e.t) continue;
-          e.chart.feedData(name === "fleet" ? fleetFeed(p, site, streamEvery) : crusherFeed(p, site, streamEvery));
-          e.t = p.t;
-        }
-      } else if (e.key !== keys.fleet) {
-        e.chart.setChartData(name === "fleet" ? fleetSource(streamPoints, site, mode, narrow, streamEvery) : crusherSource(streamPoints, site, mode, narrow, streamEvery), "json");
-        e.key = keys.fleet;
-      }
-    }
-
-    redraw("cycle", base, keys.cycle, () => cycleSource(rows, mode, narrow));
     redraw("bridge", base, keys.bridge, () => bridgeSource(bridge, mode, narrow));
-    redraw("payload", base, keys.payload, () => payloadSource(bins, mode, narrow));
     redraw("rail", base, keys.rail, () => railSource(sim, site, mode, narrow));
     redraw("grade", base, keys.grade, () => gradeSource(gradePoints, site, mode, narrow, gradeEvery));
-    redraw("health", "health", keys.health, () => healthSource(sim, health, mode, narrow));
+    redraw("health", "health", keys.health, () => healthSource(sim, health, mode));
   });
 
   const events = useMemo<Record<string, FusionRenderProps["events"]>>(
@@ -334,11 +293,9 @@ export default function AutonomousMine() {
   const stop = () => setSim((s) => stopScenario(s));
   const doReroute = (si: number) => setSim((s) => reroute(s, si, "Operator"));
 
-  const hour = (n: number) => (wide ? "24 h" : n === 60 ? "last hour" : `${n} min`);
-  const crushers = crushersOf(site);
   const lowGrade = MINES.map((_, g) => g).filter((g) => cur.days[g] < DAYS_WATCH);
   const pitConds = conditions(sim, pit).filter((c) => c.mine === pit);
-  const speed = playing ? "120 times real time during the scenario" : "30 times real time";
+  const mapStates = new Set(sim.trucks.filter((_, i) => TRUCKS[i].mine === pit).map((tr) => mapStateIndex(tr)));
   const beatAt = sim.script ? sim.script.tick : -1;
 
   return (
@@ -375,7 +332,7 @@ export default function AutonomousMine() {
         />
       )}
       {(playing || (sim.ended !== null && sim.t - sim.ended < 30)) && (
-        <ol aria-label="Scenario steps" className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-2xl border border-line bg-surface px-4 py-3 text-xs sm:px-5">
+        <ol aria-label="Scenario steps" className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-2xl border border-line bg-surface px-4 py-3 text-[13px] sm:px-5">
           {SCENARIO_BEATS.map((b, k) => {
             const next = SCENARIO_BEATS[k + 1]?.tick ?? Infinity;
             const done = !playing || beatAt >= next;
@@ -390,7 +347,7 @@ export default function AutonomousMine() {
         </ol>
       )}
 
-      <KpiGrid count={5} oneRow>
+      <KpiGrid count={4} oneRow>
         {kpis.map((k) => (
           <KpiTile
             key={k.label}
@@ -409,16 +366,8 @@ export default function AutonomousMine() {
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
-          title="Pit map"
-          subtitle={replay ? `${MINES[pit].name}, replay at ${clock(at)}` : `${MINES[pit].name}, ${dayClock(at)}, every 2 s`}
-          aside={
-            <div className="flex flex-wrap items-center justify-end gap-1.5">
-              {pitConds.slice(0, 2).map((c) => (
-                <StatusBadge key={c.text} status={c.status} label={c.text} />
-              ))}
-              {pitConds.length === 0 && <StatusBadge status="normal" label="Running to plan" />}
-            </div>
-          }
+          title={`Pit map, ${MINES[pit].name}`}
+          aside={pitConds[0] && <StatusBadge status={pitConds[0].status} label={pitConds[0].text} />}
         >
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_250px]">
             <div className="min-w-0">
@@ -433,13 +382,13 @@ export default function AutonomousMine() {
                 onReady={keep("map", base, keys.map)}
                 events={events.map}
               />
-              <MapLegend mode={mode} />
+              <MapLegend mode={mode} states={mapStates} />
             </div>
-            <div className="min-w-0 rounded-xl border border-line bg-surface2/40 p-3">
+            <div className="min-w-0 rounded-xl border border-line p-4">
               {sel?.kind === "truck" ? (
                 <TruckDetail sim={sim} i={sel.i} mode={mode} onClose={() => setSel(null)} onShovel={(si) => setSel({ kind: "shovel", i: si })} />
               ) : sel?.kind === "shovel" ? (
-                <ShovelDetail sim={sim} si={sel.i} samples={lastHour} onClose={() => setSel(null)} onReroute={() => doReroute(sel.i)} canAct={!replay} />
+                <ShovelDetail sim={sim} si={sel.i} onClose={() => setSel(null)} onReroute={() => doReroute(sel.i)} canAct={!replay} />
               ) : (
                 <PitSummary sim={sim} pit={pit} onShovel={(si) => setSel({ kind: "shovel", i: si })} onTruck={(i) => setSel({ kind: "truck", i })} />
               )}
@@ -447,7 +396,7 @@ export default function AutonomousMine() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle={replay ? `Up to ${clock(at)}` : "Newest first"} bodyClassName="min-h-0 xl:relative">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" bodyClassName="min-h-0 xl:relative">
           <div className="max-h-[440px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} aria-label="Alert list">
             <AlertRail alerts={alerts} onSelect={openAlert} empty="No alerts in this view" />
           </div>
@@ -456,7 +405,7 @@ export default function AutonomousMine() {
         <Panel
           className="md:col-span-2 xl:col-span-6"
           title="Tonnes against plan"
-          subtitle={range === "24h" ? "Last 24 h by shift, every 5 min" : range === "1h" ? "Last hour, every 5 min" : `${shiftName(at)}, every 5 min`}
+          subtitle={range === "24h" ? "Last 24 h" : range === "1h" ? "Last hour" : shiftName(at)}
           aside={
             <Keys label="Tonnes key" className="max-w-[320px] justify-end">
               {minesOf(site).map((m) => (
@@ -477,70 +426,10 @@ export default function AutonomousMine() {
           />
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Fleet state" subtitle={live ? "Live, a point a minute" : `Trucks by state, ${hour(60)}`}>
-          <Keys label="Fleet state key" className="mb-2">
-            {FLEET.map((f, k) => (
-              <Key key={f} color={FLEET_COLOR[k][mode]} label={f} />
-            ))}
-          </Keys>
-          <LiveChart
-            packs={WIDGETS}
-            type="realtimestackedarea"
-            label="Stacked area chart of the truck fleet by state, a point a minute"
-            className="h-[230px] w-full"
-            version={streamVersion}
-            build={() => {
-              built.current.fleet = streamPoints[streamPoints.length - 1]?.t ?? sim.t;
-              return fleetSource(streamPoints, site, mode, narrow, streamEvery);
-            }}
-            onReady={keep("fleet", streamVersion, keys.fleet)}
-          />
-        </Panel>
-
-        <Panel className="xl:col-span-6" title="Crusher throughput" subtitle={live ? "Live, a point a minute" : `Tonnes an hour, ${hour(60)}`}>
-          <Keys label="Crusher key" className="mb-2">
-            {crushers.map(({ c, i }) => (
-              <Key key={c.name} color={CRUSHER_COLOR[i][mode]} label={c.name} line />
-            ))}
-          </Keys>
-          <LiveChart
-            packs={WIDGETS}
-            type="realtimeline"
-            label="Line chart of tonnes an hour through each primary crusher, a point a minute"
-            className="h-[230px] w-full"
-            version={streamVersion}
-            build={() => {
-              built.current.crusher = streamPoints[streamPoints.length - 1]?.t ?? sim.t;
-              return crusherSource(streamPoints, site, mode, narrow, streamEvery);
-            }}
-            onReady={keep("crusher", streamVersion, keys.fleet)}
-          />
-        </Panel>
-
-        <Panel className="xl:col-span-6" title="Haul cycle breakdown" subtitle={`${site === null ? "By mine" : "By route"}, last hour, every 5 min`}>
-          <Keys label="Cycle phase key" className="mb-2">
-            {PARTS.map((p, k) => (
-              <Key key={p} color={PART_COLOR[k][mode]} label={p} />
-            ))}
-          </Keys>
-          <LiveChart
-            packs={CHARTS}
-            type="stackedbar2d"
-            label="Stacked bar chart of the average haul cycle split into its five phases"
-            className="h-[230px] w-full"
-            version={base}
-            build={() => cycleSource(rows, mode, narrow)}
-            onReady={keep("cycle", base, keys.cycle)}
-          />
-        </Panel>
-
         <Panel
-          className="xl:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Cycle time bridge"
-          subtitle="Today against target, every 15 min"
-          value={(bridge.today.reduce((a, b) => a + b, 0)).toFixed(1)}
-          unit="min"
-          tone={bridge.today.reduce((a, b) => a + b, 0) > bridge.target.reduce((a, b) => a + b, 0) * 1.08 ? "warn" : null}
+          subtitle="Today against target"
         >
           <Keys label="Bridge key" className="mb-2">
             <Key color={toneHex("bad", mode)} label="Slower than target" />
@@ -558,32 +447,8 @@ export default function AutonomousMine() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 xl:col-span-6"
-          title="Payload distribution"
-          subtitle="Loads in the last 2 h, every 5 min"
-          value={bins.mean.toFixed(0)}
-          unit="t avg"
-        >
-          <Keys label="Payload key" className="mb-2">
-            <Key color={toneHex("warn", mode)} label={`Underload ${bins.under}`} />
-            <Key color={STATE_COLOR.loaded[mode]} label="In band" />
-            <Key color={toneHex("bad", mode)} label={`Overload ${bins.over}`} />
-          </Keys>
-          <LiveChart
-            packs={CHARTS}
-            type="column2d"
-            label="Histogram of truck payloads in 4 tonne bins around the 230 tonne nominal, with the underload and overload bands marked"
-            className="h-[230px] w-full"
-            version={base}
-            build={() => payloadSource(bins, mode, narrow)}
-            onReady={keep("payload", base, keys.payload)}
-          />
-        </Panel>
-
-        <Panel
           className="md:col-span-2 xl:col-span-7"
           title="Rail network"
-          subtitle="Trains on 1,700 km of track, every minute"
           aside={
             <Keys label="Rail key" className="justify-end">
               <li className="inline-flex items-center gap-1.5">
@@ -612,24 +477,12 @@ export default function AutonomousMine() {
             build={() => railSource(sim, site, mode, narrow)}
             onReady={keep("rail", base, keys.rail)}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Trains by state">
-            <li>{sim.trains.filter((x) => x.st === "loaded").length} loaded</li>
-            <li>{sim.trains.filter((x) => x.st === "empty").length} empty</li>
-            <li>{sim.trains.filter((x) => x.st === "wait" || x.st === "load").length} at load-outs</li>
-            <li>{sim.trains.filter((x) => x.st === "unload").length} unloading</li>
-            <li>{sim.trains.filter((x) => x.st === "shop").length} in maintenance</li>
-            {sim.trains.some((x) => x.held) && (
-              <li className="inline-flex items-center gap-1">
-                <StatusBadge status="watch" label={`${sim.trains.filter((x) => x.held).length} held`} />
-              </li>
-            )}
-          </ul>
         </Panel>
 
         <Panel
           className="md:col-span-2 xl:col-span-5"
           title="Port stockpiles"
-          subtitle="By grade against ships nominated, every 5 min"
+          subtitle="Days of shipping by grade"
           aside={lowGrade.length ? <StatusBadge status="watch" label={`${lowGrade.length} under ${DAYS_WATCH} days`} /> : undefined}
         >
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Stockpiles by grade">
@@ -639,35 +492,32 @@ export default function AutonomousMine() {
               const st: Status = days < DAYS_WATCH ? "watch" : "normal";
               return (
                 <li key={m.grade} className={cn("flex min-w-0 flex-col items-center rounded-xl border px-1.5 pb-2 pt-1.5 text-center", site === g ? "border-brand/60 bg-brand/5" : "border-line")}>
-                  <span className="text-xs font-medium text-ink">{m.grade}</span>
+                  <span className="text-sm font-medium text-ink">{m.grade}</span>
                   <StockBar
                     label={`${m.grade} stockpile at port, ${Math.round(cur.stock[g] / 1000)} thousand tonnes of ${Math.round(PORT_CAPACITY[g] / 1000)}`}
                     value={cur.stock[g]}
                     max={PORT_CAPACITY[g]}
                     color={st === "watch" ? toneHex("warn", mode) : MINE_COLOR[g][mode]}
                   />
-                  <span className={cn("mt-1 text-lg font-light tabular-nums leading-tight", st === "watch" ? "" : "text-ink")}>
+                  <span className={cn("mt-1 inline-flex items-center gap-1 text-[1.75rem] font-light tabular-nums leading-tight", st === "watch" ? statusText("watch") : "text-ink")}>
+                    {st === "watch" && <StatusIcon status="watch" className="size-4" />}
                     {fmtDays(days)}
-                    <span className="ml-1 text-xs text-dim">days</span>
+                    <span className="ml-1 text-sm text-muted">days</span>
                   </span>
-                  {st === "watch" ? <StatusBadge status="watch" label="Under 3 days" /> : <span className="text-[11px] text-dim">{Math.round(cur.stock[g] / 1000)} kt</span>}
-                  <span className="mt-0.5 text-[11px] text-dim">
-                    {nom.ships} ships, {Math.round(nom.tonnes / 1000)} kt due
+                  <span className="text-[13px] text-muted">
+                    {nom.ships} ships due
                   </span>
-                  <span className={cn("text-[11px]", cur.stock[g] < nom.tonnes ? "text-muted" : "text-dim")}>Covers {Math.round((cur.stock[g] / Math.max(1, nom.tonnes)) * 100)}%</span>
-                  {sim.port.ships[g] > 1 && <span className="text-[11px] text-muted">{sim.port.ships[g]} ships loading</span>}
                 </li>
               );
             })}
           </ul>
-          <p className="mt-2 text-xs text-muted">Days of shipping is the stockpile divided by the daily ship rate</p>
         </Panel>
 
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Equipment health"
-          subtitle={`${site === null ? `${health.length} trucks with the highest readings` : `${MINES[site].name} trucks`}, every 3 min`}
-          aside={<span className="text-xs text-muted">Click a cell to open the truck</span>}
+          subtitle={site === null ? `${health.length} trucks with the highest readings` : `${MINES[site].name} trucks`}
+          aside={<span className="text-[13px] text-muted">Click a cell to open its truck</span>}
         >
           <Keys label="Health colour key" className="mb-2">
             {heatKey(mode).map((k) => (
@@ -681,17 +531,17 @@ export default function AutonomousMine() {
             label="Heat map of three sensor readings for each truck, coloured from normal to critical. Click a cell to open the truck"
             className="h-[214px] w-full"
             version="health"
-            build={() => healthSource(sim, health, mode, narrow)}
+            build={() => healthSource(sim, health, mode)}
             onReady={keep("health", "health", keys.health)}
             events={events.health}
           />
           <ul className="mt-2 flex flex-wrap gap-2" aria-label="Flagged sensors">
             {flagged.length === 0 ? (
-              <li className="text-xs text-muted">No sensor outside its normal band</li>
+              <li className="text-sm text-muted">No sensor outside its normal band</li>
             ) : (
               flagged.map((f) => (
                 <li key={`${f.i}${f.key}`}>
-                  <button type="button" onClick={() => setSel({ kind: "truck", i: f.i })} className="inline-flex min-h-8 items-center gap-2 rounded-lg border border-control-line bg-control px-2.5 py-1 text-xs text-ink transition hover:bg-control-hover">
+                  <button type="button" onClick={() => setSel({ kind: "truck", i: f.i })} className="inline-flex min-h-8 items-center gap-2 rounded-lg border border-control-line bg-control px-2.5 py-1 text-sm text-ink transition hover:bg-control-hover">
                     <StatusBadge status={f.st} />
                     {TRUCKS[f.i].name} {f.key === "eng" ? "engine" : f.key === "tyre" ? "tyre" : "vibration"} {f.key === "vib" ? f.v.toFixed(1) : Math.round(f.v)}
                     {f.key === "eng" ? " °C" : f.key === "tyre" ? " psi" : " mm/s"}
@@ -705,7 +555,7 @@ export default function AutonomousMine() {
         <Panel
           className="md:col-span-2 xl:col-span-4"
           title="Ore grade"
-          subtitle={`${site === null ? "All mines, blended" : MINES[site].grade}, every 5 min`}
+          subtitle={site === null ? "All mines, blended" : MINES[site].grade}
           value={gradePoints.length ? gradePoints[gradePoints.length - 1].v.toFixed(2) : "-"}
           unit="% Fe"
           tone={gradePoints.length && Math.abs(gradePoints[gradePoints.length - 1].v - gradeTarget(site)) > 0.5 ? "warn" : null}
@@ -728,9 +578,7 @@ export default function AutonomousMine() {
       <p className="sr-only" aria-live="polite">
         {playing ? `Scenario step ${Math.min(SCENARIO_TICKS, beatAt)} of ${SCENARIO_TICKS}` : ""}
       </p>
-      <p className="text-xs text-dim">
-        {COMPANY} remote operations is simulated. Its clock runs at {speed}.
-      </p>
+      <p className="text-[13px] text-muted">Simulated: {COMPANY} and its mines, run 30 times faster than real time.</p>
     </div>
   );
 }

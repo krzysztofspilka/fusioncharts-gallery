@@ -13,7 +13,6 @@ import {
   Panel,
   PlayPause,
   ScenarioButton,
-  StatusBadge,
   StatusBar,
   StatusIcon,
   statusText,
@@ -46,7 +45,6 @@ import {
   dateLabel,
   dayOf,
   dayStart,
-  fleetCounts,
   hubNow,
   M_A14,
   M_ARR,
@@ -54,7 +52,6 @@ import {
   M_D0,
   M_DEP,
   M_DIV,
-  M_REB,
   METRICS,
   misconnectRisk,
   NETWORK,
@@ -79,16 +76,12 @@ import {
 import {
   BANDS,
   A14_TARGET,
-  capacitySource,
   causeSource,
   CREW_BANDS,
   CREW_FILL,
   crewSource,
   D15_TARGET,
   disruptionSource,
-  FLEET_PARTS,
-  fleetColor,
-  fleetSource,
   GANTT_COLORS,
   ganttRowPx,
   ganttRows,
@@ -96,8 +89,6 @@ import {
   hubMarkers,
   mapSource,
   otpStatus,
-  RECOVERY,
-  recoverySource,
   sankeySource,
   SERIES,
   type CrewCell,
@@ -106,17 +97,14 @@ import {
 import {
   CropMap,
   FixedChart,
-  FleetTable,
   FlightsLayer,
   HubSelect,
   HubLabels,
   Key,
   KeyList,
-  LABEL,
   NARROW_WINDOW,
   OtpBullet,
   PaxTable,
-  Reading,
   SwapBar,
   OnScreen,
   WIDE_WINDOW,
@@ -125,7 +113,7 @@ import {
 
 const GANTT: Pack[] = ["gantt"];
 /** Parts whose updates pause while they are off screen. */
-type Part = "gantt" | "map" | "fleet" | "sankey" | "crew" | "causes" | "cap" | "disr" | "rec";
+type Part = "gantt" | "map" | "sankey" | "crew" | "causes" | "disr";
 const CHARTS: Pack[] = ["charts"];
 const POWER: Pack[] = ["powercharts"];
 
@@ -256,7 +244,6 @@ export default function AirlineOcc() {
   const alertList = useMemo(() => alerts(view, nowHubs, crew), [view, nowHubs, crew]);
   const flights = useMemo(() => airborne(view, hub), [view, hub]);
   const links = useMemo(() => tightLinks(view, focusHub), [view, focusHub]);
-  const fleetNow = useMemo(() => fleetCounts(view, hub), [view, hub]);
   const extra = useMemo(() => {
     if (!sel) return [] as number[];
     const day = view.days.find((d) => d.d === sel.d);
@@ -286,9 +273,9 @@ export default function AirlineOcc() {
   const version = `${mode}-${narrow ? "n" : "w"}`;
   const ganttVersion = `${version}-${focusHub}-${fleet}-${gantt.rows.length}`;
   const ganttHeight = 72 + gantt.rows.length * ganttRowPx(narrow);
-  const latest = useRef({ view, mode, narrow, hub, focusHub, fleet, gantt, gw, winSums, win, sel, target, nowHubs, sankey, fleetNow, range });
+  const latest = useRef({ view, mode, narrow, hub, focusHub, fleet, gantt, gw, winSums, win, sel, target, nowHubs, sankey, range });
   useEffect(() => {
-    latest.current = { view, mode, narrow, hub, focusHub, fleet, gantt, gw, winSums, win, sel, target, nowHubs, sankey, fleetNow, range };
+    latest.current = { view, mode, narrow, hub, focusHub, fleet, gantt, gw, winSums, win, sel, target, nowHubs, sankey, range };
   });
 
   const keep = useCallback(
@@ -331,12 +318,9 @@ export default function AirlineOcc() {
     const t = String(view.t);
     const filt = `${hub}|${range}|${mode}|${narrow}`;
     sync("causes", `${filt}|${view.real}`, t, fast ? 2000 : 6000, () => causeSource(winSums, hub, mode, narrow, view.real));
-    sync("cap", `${filt}|${focusHub}|${view.real}`, t, fast ? 2000 : 6000, () => capacitySource(view, hub, mode, narrow));
     sync("crew", `${filt}|${focusHub}`, t, fast ? 1500 : 5000, () => crewData(view, hub, mode, narrow));
     if (sankey.links.length) sync("sankey", `${filt}|${focusHub}`, t, fast ? 1500 : 4000, () => sankey.source);
-    sync("fleet", filt, `${fleetNow.service}|${fleetNow.spare}|${fleetNow.down}`, fast ? 2000 : 8000, () => fleetSource(fleetNow, mode, narrow));
-    sync("disr", filt, t, fast ? 2000 : 6000, () => disruptionSource(winSums, hub, mode, narrow));
-    sync("rec", filt, t, fast ? 2500 : 8000, () => recoverySource(view, win.from, view.t + 1, hub, mode, narrow));
+    sync("disr", filt, t, fast ? 2000 : 6000, () => disruptionSource(winSums, hub, mode));
 
     const map = slots.current.map?.chart as MapInstance | undefined;
     if (map && !map.disposed && onScreen.map !== false) {
@@ -355,7 +339,7 @@ export default function AirlineOcc() {
         slot.at = nowMs;
       }
     }
-  }, [view, mode, narrow, hub, focusHub, range, winSums, win.from, sankey, fleetNow, nowHubs, fast, onScreen]);
+  }, [view, mode, narrow, hub, focusHub, range, winSums, sankey, nowHubs, fast, onScreen]);
 
   /* ---------- Interactions ---------- */
 
@@ -555,15 +539,10 @@ export default function AirlineOcc() {
       ? scheduledDay(hub)
       : scheduledIn(win.from, t + 1, hub);
   const d0 = pct(at(winSums, row, M_D0), deps);
-  const a14 = pct(at(winSums, row, M_A14), at(winSums, row, M_ARR));
   const d0Hour = pct(at(hourSums, row, M_D0), at(hourSums, row, M_DEP));
-  const a14Hour = pct(at(hourSums, row, M_A14), at(hourSums, row, M_ARR));
   const d0Prev = pct(at(prevSums, row, M_D0), at(prevSums, row, M_DEP));
-  const a14Prev = pct(at(prevSums, row, M_A14), at(prevSums, row, M_ARR));
   const d0Delta = range === "1h" ? d0Hour - d0Prev : d0Hour - d0;
-  const a14Delta = range === "1h" ? a14Hour - a14Prev : a14Hour - a14;
   const cnx = at(winSums, row, M_CNX);
-  const oosNow = fleetNow.down;
   const riskNow = hub === null ? risk.pax : risk.perHub[hub];
   const ago = (key: "risk") => {
     const list = seriesOf(view, key, row, t - 65, t - 55);
@@ -576,15 +555,12 @@ export default function AirlineOcc() {
   const sparks = {
     deps: bucketSeries(view, sparkFrom, t + 1, row, (b, r) => b[r * METRICS + M_DEP]),
     d0: rollingShare(view, sparkFrom, t + 1, row, M_D0, M_DEP),
-    a14: rollingShare(view, sparkFrom, t + 1, row, M_A14, M_ARR),
     cnx: cumulative(view, sparkFrom, t + 1, row, M_CNX),
     risk: seriesOf(view, "risk", row, sparkFrom, t),
   };
   const d0Status: Status = otpStatus(d0, "d15");
-  const a14Status: Status = otpStatus(a14, "a14");
   const cnxShare = scheduled ? (cnx / scheduled) * 100 : 0;
   const cnxStatus: Status = cnxShare > 3 ? "critical" : cnxShare > 1 ? "watch" : "normal";
-  const oosStatus: Status = oosNow >= (hub === null ? 20 : 6) ? "critical" : oosNow >= (hub === null ? 12 : 3) ? "watch" : "normal";
   const riskStatus: Status = riskNow >= (hub === null ? 2000 : 600) ? "critical" : riskNow >= (hub === null ? 1100 : 300) ? "watch" : "normal";
 
   /* ---------- Headline ---------- */
@@ -608,7 +584,6 @@ export default function AirlineOcc() {
           title: `${ruleAlerts.length} ${ruleAlerts.length === 1 ? "issue needs" : "issues need"} the duty director`,
           detail: now,
         };
-  const speed = scenario.playing ? (t < dayStart(dayOf(storm?.start ?? 0)) + 15 * 60 ? "The scenario runs 8 min a second" : "The scenario runs the night at 25 min a second") : "Live replays it at 1 min a second";
 
   const rail: RailAlert[] = alertList.map((a) => ({ id: a.id, status: toStatus(a.level), time: clock(a.t), title: a.title, detail: a.detail }));
   const onAlert = (id: string) => {
@@ -635,7 +610,6 @@ export default function AirlineOcc() {
       )
     : [];
   const groups = flowLinks.flatMap((l) => paxOf(view, l)).slice(0, 60);
-  const rebookedAtHub = at(sums(view, dayStart(dayOf(t)), t + 1), focusHub, M_REB);
   const candidates = useMemo(() => {
     const set = new Set<number>(gantt.rows.filter((r) => !r.group && NET.tails[r.tail].role !== "check").map((r) => r.tail));
     for (const f of FLEETS.keys()) for (const i of TAILS_AT[focusHub][f]) if (NET.tails[i].role === "spare") set.add(i);
@@ -643,7 +617,7 @@ export default function AirlineOcc() {
   }, [gantt.rows, focusHub]);
 
   const mapWin = narrow ? NARROW_WINDOW : WIDE_WINDOW;
-  const capNow = view.cap[focusHub];
+  const bands = [...sankey.links.filter((f) => f.key === "miss"), ...sankey.links.filter((f) => f.key !== "miss" && !f.key.endsWith("Other")).sort((x, y) => y.pax - x.pax).slice(0, 5)];
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -656,7 +630,7 @@ export default function AirlineOcc() {
       {range === "replay" && replay && (
         <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
           <PlayPause running={replayOn} onToggle={() => setReplayOn((r) => !r)} />
-          <label htmlFor="airline-replay" className={cn(LABEL, "shrink-0")}>
+          <label htmlFor="airline-replay" className="shrink-0 text-[13px] text-muted">
             Replay
           </label>
           <input
@@ -673,23 +647,21 @@ export default function AirlineOcc() {
             className="w-full accent-[var(--brand)]"
             aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
           />
-          <span className="shrink-0 font-mono text-xs tabular-nums text-ink">
+          <span className="shrink-0 text-[13px] tabular-nums text-ink">
             {clock(replay.t)} of {clock(sim.t)}
           </span>
         </div>
       )}
 
-      <KpiGrid count={5} oneRow>
+      <KpiGrid count={4} oneRow>
         <KpiTile
           label="Flights operated"
           value={fmtInt(deps)}
           unit={`/ ${fmtInt(scheduled)}`}
           delta={{ text: `${fmtInt(at(hourSums, row, M_DEP))} last hour`, direction: "flat" }}
           spark={sparks.deps}
-          note={win.label}
         />
         <KpiTile label="Departures D15" value={d0.toFixed(1)} unit="%" delta={{ text: `${signed(d0Delta, 1)} pts, 1 h`, direction: d0Delta > 0.05 ? "up" : d0Delta < -0.05 ? "down" : "flat", good: d0Delta > 0 }} spark={sparks.d0} status={d0Status} />
-        <KpiTile label="Arrivals A14" value={a14.toFixed(1)} unit="%" delta={{ text: `${signed(a14Delta, 1)} pts, 1 h`, direction: a14Delta > 0.05 ? "up" : a14Delta < -0.05 ? "down" : "flat", good: a14Delta > 0 }} spark={sparks.a14} status={a14Status} />
         <KpiTile
           label="Cancellations"
           value={fmtInt(cnx)}
@@ -705,13 +677,14 @@ export default function AirlineOcc() {
         <Panel
           className="md:col-span-2 xl:col-span-12"
           title="Aircraft rotations"
-          subtitle={`Simulated airline, ships based at ${HUB_CODES[focusHub]}${fleet === null ? "" : `, ${FLEETS[fleet].name}`}${gantt.hidden ? `, ${gantt.hidden} more not shown` : ""}`}
+          subtitle={`Ships based at ${HUB_CODES[focusHub]}. Drag a flight onto another ship to test a swap`}
+          simulated
           aside={
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="airline-fleet" className="sr-only">
                 Fleet
               </label>
-              <select id="airline-fleet" className={cn(CONTROL, "max-w-[220px]")} value={fleet ?? ""} onChange={(e) => setFleet(e.target.value === "" ? null : Number(e.target.value))}>
+              <select id="airline-fleet" title="Show one fleet type" className={cn(CONTROL, "max-w-[220px]")} value={fleet ?? ""} onChange={(e) => setFleet(e.target.value === "" ? null : Number(e.target.value))}>
                 <option value="">All fleets</option>
                 {FLEETS.map((f, i) =>
                   TAILS_AT[focusHub][i].length ? (
@@ -753,14 +726,10 @@ export default function AirlineOcc() {
             )}
           </OnScreen>
           <KeyList label="Gantt key">
-            <Key color={GANTT_COLORS.normal(mode)} label="On time" />
             <Key color={GANTT_COLORS.watch(mode)} label="15 to 59 min late" />
-            <Key color={GANTT_COLORS.critical(mode)} label="60 min or more late, or diverted" />
-            <Key color={GANTT_COLORS.cancelled(mode)} label="Cancelled, CNX" alpha={0.5} />
+            <Key color={GANTT_COLORS.critical(mode)} label="60+ min late or diverted" />
+            <Key color={GANTT_COLORS.cancelled(mode)} label="Cancelled" alpha={0.5} />
             <Key color={GANTT_COLORS.planned(mode)} label="Planned times" />
-            <Key color={GANTT_COLORS.mx(mode)} label="Maintenance" alpha={0.5} />
-            <Key color={GANTT_COLORS.swap(mode)} label="Swapped, ⇄" kind="ring" />
-            <Key color={SERIES.violet[mode]} label="Now" kind="line" />
           </KeyList>
           <SwapBar
             sim={view}
@@ -778,7 +747,7 @@ export default function AirlineOcc() {
           />
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Rules first, then the log" bodyClassName="min-h-[320px]">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" bodyClassName="min-h-[320px]">
           <div className="relative flex max-h-[560px] min-h-[320px] flex-1 flex-col xl:max-h-none">
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pr-1 xl:absolute xl:inset-0">
               <AlertRail alerts={rail} onSelect={onAlert} empty="No alerts, the operation is running normally" />
@@ -789,8 +758,7 @@ export default function AirlineOcc() {
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Network map"
-          subtitle={`${fmtInt(flights.length)} simulated flights airborne${hub === null ? "" : ` to or from ${HUB_CODES[hub]}`}`}
-          aside={<p className="text-xs text-dim">{real ? "Hubs coloured by real departure delay" : "Hubs coloured by departure delay"}</p>}
+          subtitle={real ? "Hubs by real departure delay, with simulated flights" : "Hubs by departure delay, with simulated flights"}
         >
           <OnScreen name="map" onSeen={seen}>
             <CropMap
@@ -806,25 +774,21 @@ export default function AirlineOcc() {
             />
           </OnScreen>
           <KeyList>
-            <Key color={SERIES.teal[mode]} label="Flight on time" kind="dot" />
-            <Key color={mode === "dark" ? "#f5a623" : "#c77700"} label="Flight 15+ min late" kind="ring" />
-            <li className="inline-flex items-center gap-1.5">
-              <StatusIcon status="normal" className="size-3" /> Under 15 min
+            <li className={cn("inline-flex items-center gap-1.5", statusText("watch"))}>
+              <StatusIcon status="watch" /> Hub 15 to 40 min late
             </li>
-            <li className="inline-flex items-center gap-1.5">
-              <StatusIcon status="watch" className="size-3" /> 15 to 40 min
+            <li className={cn("inline-flex items-center gap-1.5", statusText("critical"))}>
+              <StatusIcon status="critical" /> Over 40 min
             </li>
-            <li className="inline-flex items-center gap-1.5">
-              <StatusIcon status="critical" className="size-3" /> Over 40 min
-            </li>
+            <Key color={mode === "dark" ? "#f5a623" : "#c77700"} label="Late flight" kind="ring" />
           </KeyList>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-7" title="Hub on-time performance" subtitle={real ? `${win.label}, all airlines, against target` : `${win.label}, against target`}>
+        <Panel className="md:col-span-2 xl:col-span-7" title="Hub on-time performance" subtitle={real ? `${win.label}, all airlines` : win.label}>
           <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
             <span />
-            <span className={LABEL}>D15, target {D15_TARGET}%</span>
-            <span className={LABEL}>A14, target {A14_TARGET}%</span>
+            <span className="text-[13px] text-muted">Departures, {D15_TARGET}% target</span>
+            <span className="text-[13px] text-muted">Arrivals, {A14_TARGET}% target</span>
             {HUBS.map((h, i) => {
               const v0 = pct(at(winSums, i, M_D0), at(winSums, i, M_DEP));
               const v14 = pct(at(winSums, i, M_A14), at(winSums, i, M_ARR));
@@ -833,8 +797,8 @@ export default function AirlineOcc() {
                 const st = otpStatus(v, kind);
                 return (
                   <div className={cn("flex min-w-0 items-center gap-1.5", dimmed && "opacity-50")}>
-                    <span className={cn("inline-flex w-12 shrink-0 items-center gap-1 text-xs tabular-nums", statusText(st))}>
-                      <StatusIcon status={st} className="size-3" />
+                    <span className={cn("inline-flex w-14 shrink-0 items-center gap-1 text-sm tabular-nums", statusText(st))}>
+                      <StatusIcon status={st} />
                       {v.toFixed(0)}%
                     </span>
                     <OtpBullet
@@ -856,7 +820,8 @@ export default function AirlineOcc() {
                     type="button"
                     onClick={() => pickHub(hub === i ? null : i)}
                     aria-pressed={hub === i}
-                    className={cn("flex min-h-8 items-center rounded-md border px-1.5 text-left font-mono text-xs font-semibold text-ink transition", hub === i ? "border-brand2 bg-control-selected" : "border-transparent hover:bg-control-hover", dimmed && "opacity-60")}
+                    title={hub === i ? "Show every hub" : `Filter the screen to ${h.code}`}
+                    className={cn("flex min-h-8 items-center rounded-md border px-1.5 text-left text-sm font-semibold text-ink transition", hub === i ? "border-brand2 bg-control-selected" : "border-transparent hover:bg-control-hover", dimmed && "opacity-60")}
                   >
                     {h.code}
                   </button>
@@ -868,33 +833,33 @@ export default function AirlineOcc() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-5" title="Fleet status" subtitle={hub === null ? "Simulated, all 900 aircraft, now" : `Simulated, ships based at ${HUB_CODES[hub]}, now`}>
-          <OnScreen name="fleet" onSeen={seen}>
-            <LiveChart packs={CHARTS} type="doughnut2d" label="Doughnut of all aircraft by state, now" className="h-[220px] w-full" version={version} build={() => fleetSource(latest.current.fleetNow, mode, narrow)} onReady={keep("fleet")} />
+        <Panel className="md:col-span-2 xl:col-span-5" title="Crew legality" subtitle={hub === null ? "Tightest crew by base and hour" : `Ten tightest crews at ${HUB_CODES[hub]}`} simulated>
+          <OnScreen name="crew" onSeen={seen}>
+            <LiveChart
+              packs={POWER}
+              type="heatmap"
+              label={hub === null ? "Heat map of minutes left to the duty limit for the tightest crew finishing duty at each base, hour by hour" : `Heat map of minutes left to the duty limit for the ten tightest crews at ${HUB_CODES[hub]}, hour by hour`}
+              className="h-[330px] w-full"
+              version="crew"
+              build={() => crewData(latest.current.view, latest.current.hub, latest.current.mode, latest.current.narrow)}
+              onReady={keep("crew")}
+            />
           </OnScreen>
-          <ul className="mt-2 grid grid-cols-2 gap-2" aria-label="Fleet status counts">
-            {FLEET_PARTS.map((p) => (
-              <li key={p.key} className="flex items-center gap-2 rounded-lg bg-surface2/60 px-2.5 py-1.5">
-                <span className="h-2 w-3 shrink-0 rounded-sm" style={{ backgroundColor: fleetColor(p.key, mode) }} aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate text-xs text-muted">{p.label}</span>
-                <span className={cn("font-mono text-sm tabular-nums", p.key === "down" && fleetNow.down > 0 ? statusText(oosStatus === "normal" ? "watch" : oosStatus) : "text-ink")}>{fleetNow[p.key]}</span>
-              </li>
+          <KeyList label="Heat map colours">
+            {CREW_BANDS.slice(0, 2).map((b, i) => (
+              <Key key={b.key} color={CREW_FILL[mode][i]} label={b.label} />
             ))}
-          </ul>
-          <FleetTable sim={view} hub={hub} />
+          </KeyList>
         </Panel>
 
         <Panel
-          className="md:col-span-2 xl:col-span-7"
+          className="md:col-span-2 xl:col-span-12"
           title="Connections at risk"
-          subtitle={`Simulated, tight connections at ${HUB_CODES[focusHub]}, next 3 h`}
-          aside={
-            <div className="flex gap-5">
-              <Reading label="At risk" value={fmtInt(sankey.total)} unit="pax" status={sankey.total > 300 ? "watch" : null} />
-              <Reading label="Will miss" value={fmtInt(sankey.missing)} unit="pax" status={sankey.missing > 0 ? "critical" : null} />
-              <Reading label="Rebooked today" value={fmtInt(rebookedAtHub)} unit="pax" />
-            </div>
-          }
+          subtitle={`Tight connections at ${HUB_CODES[focusHub]}, next 3 h`}
+          simulated
+          value={fmtInt(sankey.missing)}
+          unit="pax will miss"
+          tone={sankey.missing > 0 ? "bad" : null}
         >
           <OnScreen name="sankey" onSeen={seen} className="relative">
             <LiveChart
@@ -917,117 +882,50 @@ export default function AirlineOcc() {
             )}
           </OnScreen>
           <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Show the passengers on a band">
-            {sankey.links
-              .filter((f) => !f.key.endsWith("Other"))
-              .map((f) => (
+            {bands.map((f) => (
                 <button
                   key={f.key}
                   type="button"
+                  title="List the bookings on this band"
                   aria-pressed={flow === f.key}
                   onClick={() => setFlow((cur) => (cur === f.key ? null : f.key))}
                   className={cn(CONTROL, flow === f.key && "border-brand2 bg-control-selected")}
                 >
-                  {f.key === "miss" && <StatusIcon status="critical" className="size-3" />}
-                  {f.from === HUB_CODES[focusHub] ? f.to : f.from}
-                  <span className="tabular-nums text-dim">{f.pax}</span>
+                  {f.key === "miss" && <StatusIcon status="critical" />}
+                  {f.key === "miss" ? "Will miss" : f.from === HUB_CODES[focusHub] ? f.to : f.from}
+                  <span className="tabular-nums text-muted">{f.pax}</span>
                 </button>
               ))}
           </div>
           {flowInfo && groups.length > 0 && <PaxTable groups={groups} title={`${flowInfo.from} to ${flowInfo.to}`} onClose={() => setFlow(null)} />}
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-5" title="Crew legality" subtitle={hub === null ? "Simulated, tightest crew by base and hour" : `Simulated, ten tightest crews at ${HUB_CODES[hub]}, by hour`}>
-          <OnScreen name="crew" onSeen={seen}>
-            <LiveChart
-              packs={POWER}
-              type="heatmap"
-              label={hub === null ? "Heat map of minutes left to the duty limit for the tightest crew finishing duty at each base, hour by hour" : `Heat map of minutes left to the duty limit for the ten tightest crews at ${HUB_CODES[hub]}, hour by hour`}
-              className="h-[330px] w-full"
-              version="crew"
-              build={() => crewData(latest.current.view, latest.current.hub, latest.current.mode, latest.current.narrow)}
-              onReady={keep("crew")}
-            />
-          </OnScreen>
-          <KeyList label="Heat map colours">
-            {CREW_BANDS.map((b, i) => (
-              <Key key={b.key} color={CREW_FILL[mode][i]} label={b.label} />
-            ))}
-          </KeyList>
-        </Panel>
-
         <Panel className="xl:col-span-6" title="Delay causes" subtitle={real ? `Arrival delay minutes, ${win.label.toLowerCase()}` : `Delay minutes, ${win.label.toLowerCase()}`}>
           <OnScreen name="causes" onSeen={seen}>
-            <LiveChart packs={CHARTS} type="pareto2d" label="Pareto chart of delay minutes by cause, with the cumulative share as a line" className="h-[250px] w-full" version={`${version}-${real ? "real" : "sim"}`} build={() => causeSource(latest.current.winSums, latest.current.hub, mode, narrow, latest.current.view.real)} onReady={keep("causes")} />
+            <LiveChart packs={CHARTS} type="pareto2d" label="Pareto chart of delay minutes by cause, with the cumulative share as a line" className="h-[240px] w-full" version={`${version}-${real ? "real" : "sim"}`} build={() => causeSource(latest.current.winSums, latest.current.hub, mode, narrow, latest.current.view.real)} onReady={keep("causes")} />
           </OnScreen>
-          <KeyList>
-            <Key color={SERIES.violet[mode]} label="Delay minutes" />
-            <Key color={SERIES.teal[mode]} label="Cumulative share" kind="line" />
-          </KeyList>
-        </Panel>
-
-        <Panel
-          className="xl:col-span-6"
-          title="Hub capacity"
-          subtitle={hub === null ? (real ? "Arrivals in the last hour, every hub" : "Arrivals this hour, every hub") : `Arrivals per hour at ${HUB_CODES[hub]}`}
-          aside={!real && capNow < 0.97 ? <StatusBadge status={capNow <= 0.6 ? "critical" : "watch"} label={`${HUB_CODES[focusHub]} at ${Math.round(capNow * 100)}%`} /> : undefined}
-        >
-          <OnScreen name="cap" onSeen={seen}>
-            <LiveChart
-              packs={CHARTS}
-              type="mscombi2d"
-              label={real ? "Columns of scheduled arrivals against a line for the flights that landed" : "Columns of scheduled arrivals against a line for the arrival rate allowed"}
-              className="h-[250px] w-full"
-              version={`${version}-${real ? "real" : "sim"}`}
-              build={() => capacitySource(latest.current.view, latest.current.hub, mode, narrow)}
-              onReady={keep("cap")}
-            />
-          </OnScreen>
-          {real ? (
-            <KeyList>
-              <Key color={SERIES.blue[mode]} label="Scheduled arrivals" />
-              <Key color={SERIES.ink[mode]} label="Landed" kind="line" />
-            </KeyList>
-          ) : (
-            <KeyList>
-              <Key color={SERIES.blue[mode]} label="Scheduled arrivals" />
-              <Key color={GANTT_COLORS.watch(mode)} label="Over the allowed rate" />
-              <Key color={SERIES.ink[mode]} label="Allowed rate" kind="line" />
-            </KeyList>
-          )}
         </Panel>
 
         <Panel className="xl:col-span-6" title="Disruption" subtitle={`Per hub, ${win.label.toLowerCase()}`} value={fmtInt(at(winSums, NETWORK, M_CNX) + at(winSums, NETWORK, M_DIV))} unit="flights">
           <OnScreen name="disr" onSeen={seen}>
-            <LiveChart packs={CHARTS} type="stackedcolumn2d" label="Stacked columns of cancelled and diverted flights for each hub" className="h-[250px] w-full" version={version} build={() => disruptionSource(latest.current.winSums, latest.current.hub, mode, narrow)} onReady={keep("disr")} />
+            <LiveChart packs={CHARTS} type="stackedcolumn2d" label="Stacked columns of cancelled and diverted flights for each hub" className="h-[240px] w-full" version={version} build={() => disruptionSource(latest.current.winSums, latest.current.hub, mode)} onReady={keep("disr")} />
           </OnScreen>
           <KeyList>
             <Key color={SERIES.pink[mode]} label="Cancelled" />
             <Key color={SERIES.blue[mode]} label="Diverted" />
           </KeyList>
         </Panel>
-
-        <Panel className="xl:col-span-6" title="Customer recovery" subtitle={`Simulated, ${hub === null ? "network" : HUB_CODES[hub]}, ${win.label.toLowerCase()}`} value={fmtInt(at(winSums, row, M_REB))} unit="rebooked">
-          <OnScreen name="rec" onSeen={seen}>
-            <LiveChart packs={CHARTS} type="stackedcolumn2d" label="Stacked columns of customer recovery actions, by hour" className="h-[250px] w-full" version={version} build={() => recoverySource(latest.current.view, latest.current.win.from, latest.current.view.t + 1, latest.current.hub, mode, narrow)} onReady={keep("rec")} />
-          </OnScreen>
-          <KeyList>
-            {RECOVERY.map((r) => (
-              <Key key={r.label} color={r.color[mode]} label={r.label} />
-            ))}
-          </KeyList>
-        </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        Hub flights are real, from {REAL_DAY.label}, the busiest day at TSA checkpoints up to then. The airline is simulated. {speed}. Sources:{" "}
-        <a href={REAL_SOURCES[0].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+      <p className="text-[13px] text-muted">
+        Hub flights are real, from {REAL_DAY.label}. The airline is simulated. Sources:{" "}
+        <a href={REAL_SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {REAL_SOURCES[0].name}
-        </a>{" "}
-        and{" "}
-        <a href={REAL_SOURCES[1].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+        </a>
+        ,{" "}
+        <a href={REAL_SOURCES[1].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {REAL_SOURCES[1].name}
         </a>
-        .
       </p>
     </div>
   );
@@ -1035,8 +933,9 @@ export default function AirlineOcc() {
 
 /** Heat map cells: the tightest crew per base per hour, or the ten tightest crews at one base. */
 function crewData(s: Sim, hub: number | null, mode: "dark" | "light", narrow: boolean) {
-  const hours = narrow ? 8 : 12;
-  const first = Math.floor(s.t / 60) - (narrow ? 2 : 4);
+  // Few enough hours that each cell holds its value at 12 px.
+  const hours = narrow ? 6 : 8;
+  const first = Math.floor(s.t / 60) - (narrow ? 1 : 2);
   const cols = Array.from({ length: hours }, (_, k) => {
     const h = first + k;
     return { id: `h${k}`, label: `${String(((h % 24) + 24) % 24).padStart(2, "0")}`, from: h * 60, to: h * 60 + 60 };
@@ -1081,5 +980,5 @@ function crewData(s: Sim, hub: number | null, mode: "dark" | "light", narrow: bo
     }
     if (!rows.length) rows.push({ id: "none", label: "No crews" });
   }
-  return crewSource(rows, cols, cells, mode, narrow);
+  return crewSource(rows, cols, cells, mode);
 }

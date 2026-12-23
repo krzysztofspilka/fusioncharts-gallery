@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import { AlertRail, CONTROL, Panel, Segmented, StatusBadge, type Alert, type Status } from "@/components/dashboards/kit";
 import { clockLabel } from "@/components/dashboards/TradingDesk.book";
 import { security } from "@/components/dashboards/TradingDesk.data";
-import { compactMoney, signedMoney, VAR_LIMIT, type DeskAlert } from "@/components/dashboards/TradingDesk.engine";
+import { signedMoney, VAR_LIMIT, type DeskAlert } from "@/components/dashboards/TradingDesk.engine";
 import { useDesk, useDeskRead } from "@/components/dashboards/TradingDesk.hooks";
 import { dirClass, LABEL, money, move, units } from "@/components/dashboards/TradingDesk.theme";
 
@@ -13,54 +13,31 @@ export const Positions = memo(function Positions({ onPick }: { onPick: (s: strin
   const { rows, risk } = useDeskRead((d) => ({ rows: d.positionRows(), risk: d.risk() }), 2000, (d) => `${d.version}|${d.tradeVersion}`, "", 500);
   const use = risk.var95 / VAR_LIMIT;
   const varStatus: Status = use >= 1 ? "critical" : use >= 0.8 ? "watch" : "normal";
-  const net = rows.reduce((a, r) => a + r.value, 0);
   return (
-    <Panel title="Positions" subtitle="Simulated book on real prices" className="h-full">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        <Figure label="Gross" value={compactMoney(risk.gross)} />
-        <Figure label="Net dollar" value={compactMoney(risk.usd)} />
-        <Figure label="Net energy" value={compactMoney(risk.energy)} />
-        <div className="min-w-0">
-          <dt className={LABEL}>VaR 95%, 1 day</dt>
-          <dd className="mt-0.5 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-sm text-ink tabular-nums">{compactMoney(risk.var95)}</span>
-            {varStatus !== "normal" && <StatusBadge status={varStatus} label={varStatus === "critical" ? "Over limit" : "Near limit"} />}
-          </dd>
-          <dd className="mt-1.5 h-1 rounded-full bg-surface2" aria-hidden="true">
-            <span
-              className={cn(
-                "block h-full w-full origin-left rounded-full transition-transform duration-500",
-                varStatus === "critical" ? "bg-[#e5384c] dark:bg-[#ff5d6c]" : varStatus === "watch" ? "bg-[#e08e0b] dark:bg-[#f5a623]" : "bg-brand/70",
-              )}
-              style={{ transform: `scaleX(${Math.min(1, use)})` }}
-            />
-          </dd>
-          <dd className="mt-1 font-mono text-[11px] text-dim">Limit {compactMoney(VAR_LIMIT)}</dd>
-        </div>
-      </dl>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full font-mono text-xs tabular-nums">
+    <Panel
+      title="Positions"
+      subtitle="On real prices"
+      simulated
+      className="h-full"
+      aside={varStatus !== "normal" ? <StatusBadge status={varStatus} label={varStatus === "critical" ? "VaR over limit" : "VaR near limit"} /> : undefined}
+    >
+      <div className="overflow-x-auto">
+        <table className="w-full font-mono text-[13px] tabular-nums">
           <thead>
-            <tr className="text-[11px] uppercase tracking-[0.08em] text-dim">
-              <th scope="col" className="py-1.5 pl-2 text-left font-normal">
+            <tr className="font-sans text-[13px] text-muted">
+              <th scope="col" className="py-2 pl-2 text-left font-normal">
                 Code
               </th>
-              <th scope="col" className="py-1.5 text-right font-normal">
+              <th scope="col" className="py-2 text-right font-normal">
                 Position
               </th>
-              <th scope="col" className="hidden py-1.5 text-right font-normal sm:table-cell">
-                Avg cost
-              </th>
-              <th scope="col" className="hidden py-1.5 text-right font-normal sm:table-cell">
+              <th scope="col" className="hidden py-2 text-right font-normal sm:table-cell">
                 Last
               </th>
-              <th scope="col" className="hidden py-1.5 text-right font-normal sm:table-cell">
-                Value
-              </th>
-              <th scope="col" className="py-1.5 text-right font-normal">
+              <th scope="col" className="py-2 text-right font-normal">
                 Day P&amp;L
               </th>
-              <th scope="col" className="py-1.5 pr-2 text-right font-normal">
+              <th scope="col" className="py-2 pr-2 text-right font-normal">
                 Total P&amp;L
               </th>
             </tr>
@@ -68,19 +45,17 @@ export const Positions = memo(function Positions({ onPick }: { onPick: (s: strin
           <tbody>
             {rows.map((r) => (
               <tr key={r.symbol} className="border-t border-line">
-                <th scope="row" className="py-1.5 pl-2 text-left font-normal">
+                <th scope="row" className="py-2 pl-2 text-left font-normal">
                   <button type="button" onClick={() => onPick(r.symbol)} className="font-semibold text-ink underline-offset-2 hover:underline" aria-label={`${r.label}, ${security(r.symbol).name}`}>
                     {r.label}
                   </button>
                 </th>
-                <td className={cn("py-1.5 text-right", r.qty < 0 ? "text-muted" : "text-ink")}>{units(r.qty)}</td>
-                <td className="hidden py-1.5 text-right text-muted sm:table-cell">{r.avg.toFixed(security(r.symbol).digits)}</td>
-                <td className="hidden py-1.5 text-right text-ink sm:table-cell">
-                  {r.last.toFixed(security(r.symbol).digits)} <span className={cn("hidden text-[11px] md:inline", dirClass(r.change))}>{move(security(r.symbol), r.change)}</span>
+                <td className={cn("py-2 text-right", r.qty < 0 ? "text-muted" : "text-ink")}>{units(r.qty)}</td>
+                <td className="hidden py-2 text-right text-ink sm:table-cell">
+                  {r.last.toFixed(security(r.symbol).digits)} <span className={cn("hidden md:inline", dirClass(r.change))}>{move(security(r.symbol), r.change)}</span>
                 </td>
-                <td className="hidden py-1.5 text-right text-muted sm:table-cell">{compactMoney(r.value)}</td>
-                <td className={cn("py-1.5 text-right", dirClass(r.dayPnl))}>{signedMoney(r.dayPnl)}</td>
-                <td className={cn("py-1.5 pr-2 text-right", dirClass(r.totalPnl))}>{signedMoney(r.totalPnl)}</td>
+                <td className={cn("py-2 text-right", dirClass(r.dayPnl))}>{signedMoney(r.dayPnl)}</td>
+                <td className={cn("py-2 pr-2 text-right", dirClass(r.totalPnl))}>{signedMoney(r.totalPnl)}</td>
               </tr>
             ))}
           </tbody>
@@ -91,8 +66,6 @@ export const Positions = memo(function Positions({ onPick }: { onPick: (s: strin
               </th>
               <td />
               <td className="hidden sm:table-cell" />
-              <td className="hidden sm:table-cell" />
-              <td className="hidden py-2 text-right sm:table-cell">{compactMoney(net)}</td>
               <td className={cn("py-2 text-right font-semibold", dirClass(risk.dayPnl))}>{signedMoney(risk.dayPnl)}</td>
               <td className={cn("py-2 pr-2 text-right font-semibold", dirClass(risk.totalPnl))}>{signedMoney(risk.totalPnl)}</td>
             </tr>
@@ -102,15 +75,6 @@ export const Positions = memo(function Positions({ onPick }: { onPick: (s: strin
     </Panel>
   );
 });
-
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className={LABEL}>{label}</dt>
-      <dd className="mt-0.5 font-mono text-sm text-ink tabular-nums">{value}</dd>
-    </div>
-  );
-}
 
 /* Order ticket ---------------------------------------------------------------------------- */
 
@@ -156,7 +120,7 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
   };
 
   return (
-    <Panel title="Order ticket" subtitle="Simulated, no real orders" className="h-full">
+    <Panel title="Order ticket" subtitle="No real orders" simulated className="h-full">
       <form onSubmit={submit} className="flex flex-col gap-3" aria-label={`Order ticket for ${s.label}`}>
         <TicketQuote symbol={symbol} />
         <div className="flex flex-wrap items-center gap-2">
@@ -217,7 +181,7 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
             {side === "buy" ? "Buy" : "Sell"} {Number.isFinite(n) && n > 0 ? units(n) : ""} {s.label}
           </button>
         </div>
-        <p role="status" className={cn("min-h-4 text-xs", result && !result.ok ? "text-[#bb1f35] dark:text-[#ff5d6c]" : "text-muted")}>
+        <p role="status" className={cn("min-h-5 text-[13px]", result && !result.ok ? "text-[#bb1f35] dark:text-[#ff5d6c]" : "text-muted")}>
           {result?.text}
         </p>
       </form>
@@ -226,7 +190,7 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
           <p className={LABEL}>Working</p>
           <ul className="mt-1 space-y-1">
             {trades.orders.map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-2 font-mono text-xs tabular-nums">
+              <li key={o.id} className="flex items-center justify-between gap-2 font-mono text-[13px] tabular-nums">
                 <span className="text-ink">
                   {o.side === "buy" ? "Buy" : "Sell"} {units(o.qty)} {security(o.symbol).label} at {o.limit.toFixed(security(o.symbol).digits)}
                 </span>
@@ -241,9 +205,9 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
       <div className="mt-auto border-t border-line pt-2">
         <p className={LABEL}>Recent fills</p>
         <ul className="mt-1 space-y-1">
-          {trades.fills.length === 0 && <li className="text-xs text-dim">No fills yet today</li>}
+          {trades.fills.length === 0 && <li className="text-[13px] text-muted">No fills yet today</li>}
           {trades.fills.map((f) => (
-            <li key={f.id} className="flex justify-between gap-2 font-mono text-xs tabular-nums">
+            <li key={f.id} className="flex justify-between gap-2 font-mono text-[13px] tabular-nums">
               <span className="text-dim">{clockLabel(f.t)}</span>
               <span className="text-ink">
                 {f.side === "buy" ? "Bought" : "Sold"} {units(f.qty)} {security(f.symbol).label}
@@ -263,7 +227,7 @@ function TicketQuote({ symbol }: { symbol: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 rounded-lg bg-surface2 px-3 py-2">
       <span className="font-mono text-sm font-semibold text-ink">{security(symbol).label}</span>
-      <span className="font-mono text-xs tabular-nums">
+      <span className="font-mono text-[13px] tabular-nums">
         <span className="text-dim">Bid</span> <span className="text-ink">{q.bid.toFixed(security(symbol).digits)}</span>
         <span className="ml-3 text-dim">Ask</span> <span className="text-ink">{q.ask.toFixed(security(symbol).digits)}</span>
       </span>
@@ -277,7 +241,7 @@ function Estimate({ symbol, side, qty, limit }: { symbol: string; side: "buy" | 
   const px = limit ?? (side === "buy" ? q.ask : q.bid);
   const est = Number.isFinite(qty) && qty > 0 && px > 0 ? (s.perUsd ? qty : qty * px) : null;
   return (
-    <p className="text-xs text-muted">
+    <p className="text-[13px] text-muted">
       Value <span className="font-mono text-ink tabular-nums">{est === null ? "–" : money(est, 0)}</span>
     </p>
   );

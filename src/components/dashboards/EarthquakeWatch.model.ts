@@ -77,7 +77,7 @@ export function radiusKm(mag: number, depth: number, mmi: number): number {
 const ruptureKm = (mag: number) => 10 ** (-3.55 + 0.74 * mag);
 
 /** Energy compared with Northridge, as a factor. */
-export const energyVsNorthridge = (mag: number) => 10 ** (1.5 * (mag - NORTHRIDGE_MAG));
+const energyVsNorthridge = (mag: number) => 10 ** (1.5 * (mag - NORTHRIDGE_MAG));
 
 /** Seconds after the quake starts that ShakeAlert's alert goes out. */
 export const alertSeconds = (depth: number) => Math.hypot(STATION_KM, depth) / V_P + PROCESSING_S;

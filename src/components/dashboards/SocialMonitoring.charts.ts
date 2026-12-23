@@ -1,7 +1,6 @@
-import { toneHex } from "@/components/dashboards/kit";
-import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
+import { DASH_CHART_TEXT, toneHex } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { BRANDS, CITIES, COUNTRIES, EMOTIONS, PLATFORMS, SENTIMENTS, TOPICS, type Mix } from "@/components/dashboards/SocialMonitoring.data";
+import { BRANDS, PLATFORMS, SENTIMENTS, TOPICS, type Mix } from "@/components/dashboards/SocialMonitoring.data";
 import { minuteOfDay, TICK_MS, type Marker } from "@/components/dashboards/SocialMonitoring.sim";
 
 /** Platform colours, in PLATFORMS order. Checked as a categorical set in both themes. */
@@ -29,7 +28,7 @@ const round = (n: number) => String(Math.round(n));
 
 const cadence = { refreshInterval: String(TICK_MS / 1000), updateInterval: String(TICK_MS / 2000) };
 
-const quiet = (mode: ChartMode) => ({ ...chartSkin(mode), animation: "0", showLegend: "0", drawCrossLine: "0" });
+const quiet = (mode: ChartMode) => ({ ...chartSkin(mode), ...DASH_CHART_TEXT, animation: "0", showLegend: "0", drawCrossLine: "0" });
 
 /* Mention stream. */
 
@@ -63,6 +62,7 @@ function categories(points: StreamPoint[], mode: ChartMode, every: number) {
 
 const streamChart = (mode: ChartMode) => ({
   ...chartSkin(mode),
+  ...DASH_CHART_TEXT,
   animation: "0",
   showLegend: "0",
   labelDisplay: "none",
@@ -113,9 +113,6 @@ export function liveSource(points: StreamPoint[], mode: ChartMode, narrow: boole
       drawAnchors: "0",
       anchorRadius: "0",
       yAxisName: narrow ? "" : "Mentions per minute",
-      yAxisNameFontSize: "11",
-      xAxisName: narrow ? "" : "Last 30 minutes, simulated",
-      xAxisNameFontSize: "11",
       plotToolText: "$label, $seriesName<br><b>$dataValue</b> a minute",
     },
     categories: categories(points, mode, narrow ? 10 : 5),
@@ -130,7 +127,7 @@ export function liveFeed(p: StreamPoint, mode: ChartMode, narrow: boolean): stri
 }
 
 /** 1 h, 24 h and replay: stacked columns by platform with the expected range as two dashed lines. */
-export function historySource(points: StreamPoint[], mode: ChartMode, narrow: boolean, every: number, axis: string) {
+export function historySource(points: StreamPoint[], mode: ChartMode, narrow: boolean, every: number) {
   const colors = PLATFORM_COLORS[mode];
   const line = (name: string, pick: (p: StreamPoint) => number) => ({
     seriesname: name,
@@ -151,9 +148,6 @@ export function historySource(points: StreamPoint[], mode: ChartMode, narrow: bo
       showPlotBorder: "0",
       drawAnchors: "0",
       yAxisName: narrow ? "" : "Mentions per minute",
-      yAxisNameFontSize: "11",
-      xAxisName: narrow ? "" : axis,
-      xAxisNameFontSize: "11",
       plotToolText: "$label, $seriesName<br><b>$dataValue</b> a minute",
     },
     categories: categories(points, mode, every),
@@ -197,50 +191,9 @@ export function pulseFeed(p: { t: number; label: string; sent: Mix }, narrow: bo
   return `&label=${p.label}&showLabel=${showLabel(p.t, narrow ? 15 : 10)}&value=${round(p.sent[2])}|${round(p.sent[1])}|${round(p.sent[0])}`;
 }
 
-export function dialSource(value: number, mode: ChartMode) {
-  const tick = mode === "dark" ? "#6a7186" : "#8990a2";
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...cadence,
-      lowerLimit: "-100",
-      upperLimit: "100",
-      showValue: "0",
-      showGaugeBorder: "0",
-      gaugeFillMix: "{light-0}",
-      gaugeFillRatio: "100",
-      gaugeInnerRadius: "76%",
-      majorTMNumber: "5",
-      minorTMNumber: "4",
-      majorTMHeight: "6",
-      minorTMHeight: "3",
-      majorTMColor: tick,
-      minorTMColor: tick,
-      tickValueDistance: "5",
-      pivotRadius: "5",
-      pivotFillColor: ink(mode),
-      pivotFillAlpha: "100",
-      showPivotBorder: "0",
-      chartTopMargin: "2",
-      chartBottomMargin: "30",
-      animation: "1",
-      animationDuration: "0.35",
-      plotToolText: "Net sentiment <b>$value</b>",
-    },
-    colorRange: {
-      color: [
-        { minValue: "-100", maxValue: "-30", code: toneHex("bad", mode), alpha: "90" },
-        { minValue: "-30", maxValue: "0", code: toneHex("warn", mode), alpha: "90" },
-        { minValue: "0", maxValue: "100", code: toneHex("ok", mode), alpha: "85" },
-      ],
-    },
-    dials: { dial: [{ value: round(value), bgColor: ink(mode), borderAlpha: "0", baseWidth: "6", topWidth: "1", rearExtension: "0" }] },
-  };
-}
-
 /* Share of voice. */
 
-export function marimekkoSource(byPlatform: number[][], mode: ChartMode, narrow: boolean) {
+export function marimekkoSource(byPlatform: number[][], mode: ChartMode) {
   const colors = BRAND_COLORS[mode];
   return {
     chart: {
@@ -260,7 +213,7 @@ export function marimekkoSource(byPlatform: number[][], mode: ChartMode, narrow:
       yAxisMaxValue: "100",
       labelDisplay: "rotate",
       slantLabels: "1",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: "12",
       chartTopMargin: "6",
       chartLeftMargin: "2",
       chartRightMargin: "4",
@@ -285,6 +238,7 @@ export function treemapSource(tiles: TopicTile[], selected: number | null, mode:
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       drawCrossLine: "0",
       algorithm: "squarified",
@@ -292,6 +246,7 @@ export function treemapSource(tiles: TopicTile[], selected: number | null, mode:
       showParent: "0",
       showNavigationBar: "0",
       showChildLabels: "1",
+      // Topic names wrap inside small tiles at 13 px.
       labelFontSize: "12",
       labelFontColor: mode === "dark" ? "#ffffff" : "#14161d",
       labelFontBold: "0",
@@ -299,7 +254,7 @@ export function treemapSource(tiles: TopicTile[], selected: number | null, mode:
       showLegend: "1",
       legendPosition: "bottom",
       legendCaption: "Net sentiment change in the last hour",
-      legendCaptionFontSize: "11",
+      legendCaptionFontSize: "13",
       legendCaptionFontColor: muted(mode),
       legendScaleLineThickness: "0",
       legendPointerColor: ink(mode),
@@ -365,14 +320,14 @@ export function sankeySource(d: FlowData, mode: ChartMode, narrow: boolean) {
       nodeWidth: "10",
       nodePadding: narrow ? "4" : "8",
       nodeLabelPosition: "outside",
-      nodeLabelFontSize: narrow ? "11" : "12",
+      nodeLabelFontSize: narrow ? "12" : "13",
       nodeLabelFontColor: ink(mode),
       nodeLabelFontBold: "0",
       textOutline: "0",
       nodeAlpha: "100",
       enableDrag: "0",
       chartLeftMargin: "4",
-      chartRightMargin: narrow ? "56" : "70",
+      chartRightMargin: narrow ? "66" : "74",
       chartTopMargin: "8",
       chartBottomMargin: "30",
       plotToolText: "$fromNodeLabel to $toNodeLabel<br><b>$value</b> mentions in 15 min",
@@ -388,230 +343,3 @@ export function sankeySource(d: FlowData, mode: ChartMode, narrow: boolean) {
     ],
   };
 }
-
-/* Emotion profile. */
-
-export function radarSource(a: { name: string; values: number[]; color: string }, b: { name: string; values: number[]; color: string }, mode: ChartMode) {
-  return {
-    chart: {
-      ...quiet(mode),
-      numberSuffix: "%",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "50",
-      numDivLines: "4",
-      radarFillColor: mode === "dark" ? "#1b1e27" : "#f6f7fa",
-      radarBorderColor: mode === "dark" ? "#353b4a" : "#d8dce5",
-      radarSpikeColor: mode === "dark" ? "#353b4a" : "#d8dce5",
-      plotFillAlpha: "22",
-      showPlotBorder: "1",
-      plotBorderThickness: "2",
-      plotBorderAlpha: "100",
-      anchorRadius: "3",
-      drawAnchors: "1",
-      chartTopMargin: "4",
-      chartBottomMargin: "30",
-      plotToolText: "$seriesName, $label<br><b>$dataValue</b> of emotional mentions",
-    },
-    categories: [{ category: EMOTIONS.map((label) => ({ label })) }],
-    dataset: [a, b].map((x) => ({
-      seriesname: x.name,
-      color: x.color,
-      plotBorderColor: x.color,
-      anchorBgColor: x.color,
-      anchorBorderColor: x.color,
-      data: x.values.map((v) => ({ value: v.toFixed(1) })),
-    })),
-  };
-}
-
-/* Influential authors. */
-
-export interface AuthorDot {
-  handle: string;
-  platform: number;
-  followers: number;
-  engagement: number;
-  mentions: number;
-  net: number;
-}
-
-const FOLLOWER_TICKS: [number, string][] = [
-  [3, "1K"],
-  [4, "10K"],
-  [5, "100K"],
-  [6, "1M"],
-];
-
-export function bubbleSource(dots: AuthorDot[], mode: ChartMode, narrow: boolean) {
-  const color = (net: number) => (net <= -20 ? toneHex("bad", mode) : net >= 20 ? toneHex("ok", mode) : NEUTRAL[mode]);
-  const groups: { name: string; test: (d: AuthorDot) => boolean; color: string }[] = [
-    { name: "Mostly negative", test: (d) => d.net <= -20, color: color(-50) },
-    { name: "Mixed", test: (d) => d.net > -20 && d.net < 20, color: color(0) },
-    { name: "Mostly positive", test: (d) => d.net >= 20, color: color(50) },
-  ];
-  return {
-    chart: {
-      ...quiet(mode),
-      chartBottomMargin: "30",
-      xAxisMinValue: "2.8",
-      xAxisMaxValue: "6.4",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "12",
-      numberSuffix: "%",
-      xAxisName: narrow ? "" : "Followers",
-      yAxisName: narrow ? "" : "Engagement rate",
-      xAxisNameFontSize: "11",
-      yAxisNameFontSize: "11",
-      numDivLines: "3",
-      plotFillAlpha: "70",
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "1",
-      bubbleScale: narrow ? "0.7" : "0.9",
-      drawQuadrant: "1",
-      quadrantXVal: "4.7",
-      quadrantYVal: "4",
-      quadrantLineColor: muted(mode),
-      quadrantLineAlpha: "50",
-      quadrantLineThickness: "1",
-      quadrantLineIsDashed: "1",
-      quadrantLabelTL: "Engaged niche",
-      quadrantLabelTR: "Big voices",
-      quadrantLabelBL: "Background",
-      quadrantLabelBR: "Wide reach",
-      quadrantLabelFontColor: muted(mode),
-      quadrantLabelFontSize: "10",
-      chartTopMargin: "8",
-      chartRightMargin: "10",
-      plotToolText: "<b>$name</b><br>$seriesName<br>$zValue mentions in the last hour<br>Engagement $yValue",
-    },
-    categories: [{ category: FOLLOWER_TICKS.map(([x, label]) => ({ label, x: String(x), showVerticalLine: "0" })) }],
-    dataset: groups.map((g) => ({
-      seriesname: g.name,
-      color: g.color,
-      data: dots.filter(g.test).map((d) => ({
-        x: Math.log10(d.followers).toFixed(2),
-        y: d.engagement.toFixed(1),
-        z: round(Math.max(1, d.mentions)),
-        name: `${d.handle}, ${PLATFORMS[d.platform]}, ${d.followers >= 1e6 ? `${(d.followers / 1e6).toFixed(1)}M` : `${Math.round(d.followers / 1000)}K`} followers`,
-      })),
-    })),
-  };
-}
-
-/* Geography. */
-
-export interface HotCity {
-  city: number;
-  count: number;
-  excess: number;
-  negative: number;
-}
-
-export function mapSource(counts: number[], cities: HotCity[], selected: number | null, mode: ChartMode) {
-  const max = Math.max(1, ...counts);
-  const land = mode === "dark" ? "#262b38" : "#e3e7ef";
-  const brand = BRAND_COLORS[mode][0];
-  // Lower-case keys, as `rangeColor` reads them; FusionCharts takes either case.
-  const range = {
-    gradient: "1",
-    minvalue: "0",
-    code: mode === "dark" ? "#2e2a52" : "#e5defe",
-    startLabel: "Few",
-    endLabel: "Most",
-    color: [{ maxvalue: round(max), code: brand }],
-  };
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      drawCrossLine: "0",
-      showLabels: "0",
-      showLegend: "0",
-      legendPosition: "bottom",
-      legendCaption: "Mentions in the last 15 min",
-      legendCaptionFontSize: "11",
-      legendCaptionFontColor: muted(mode),
-      legendScaleLineThickness: "0",
-      nullEntityColor: land,
-      nullEntityAlpha: "100",
-      entityBorderColor: surface(mode),
-      entityBorderThickness: "0.5",
-      ...mapHover(mode),
-      showMarkerLabels: "0",
-      showMarkerToolTip: "1",
-      markerBorderColor: surface(mode),
-      markerBorderThickness: "1.5",
-      markerFillAlpha: "85",
-      chartTopMargin: "0",
-      chartBottomMargin: "0",
-      chartLeftMargin: "0",
-      chartRightMargin: "0",
-    },
-    colorRange: range,
-    data: COUNTRIES.map((c, i) => ({
-      id: c.id,
-      value: round(counts[i]),
-      ...hoverFill(rangeColor(round(counts[i]), range), mode),
-      toolText: `<b>${c.name}</b>{br}${Math.round(counts[i]).toLocaleString("en-US")} mentions in 15 min`,
-      ...(selected === i ? { borderColor: ink(mode), borderThickness: "2" } : {}),
-    })),
-    // An empty marker list breaks the map's hover search, so leave it out when no city is hot.
-    ...(cities.length === 0 ? {} : { markers: {
-      items: cities.map((h) => {
-        const c = CITIES[h.city];
-        const hot = h.negative >= 0.4;
-        return {
-          id: `city${h.city}`,
-          shapeid: "circle",
-          x: c.x.toFixed(1),
-          y: c.y.toFixed(1),
-          radius: (4 + Math.min(14, Math.sqrt(h.excess) / 6)).toFixed(1),
-          fillcolor: hot ? toneHex("bad", mode) : toneHex("warn", mode),
-          tooltext: `<b>${c.name}</b>{br}${Math.round(h.count).toLocaleString("en-US")} mentions in 15 min{br}${Math.round(h.negative * 100)}% negative`,
-        };
-      }),
-    } }),
-  };
-}
-
-/* Owned content funnel. */
-
-export const FUNNEL_STAGES = ["Impressions", "Engagements", "Link clicks", "Conversions"];
-
-/** Slice widths use a log scale so every stage stays readable. The labels carry the real numbers. */
-export function funnelSource(totals: number[], mode: ChartMode) {
-  const colors = BRAND_COLORS[mode];
-  const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(Math.round(n)));
-  return {
-    chart: {
-      ...quiet(mode),
-      is2D: "1",
-      streamlinedData: "1",
-      useSameSlantAngle: "1",
-      showPercentValues: "0",
-      showValues: "1",
-      showLabels: "1",
-      labelDistance: "8",
-      valueFontColor: ink(mode),
-      labelFontColor: muted(mode),
-      plotFillAlpha: "90",
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "2",
-      chartTopMargin: "4",
-      chartBottomMargin: "30",
-    },
-    data: FUNNEL_STAGES.map((label, i) => ({
-      label,
-      value: Math.log10(Math.max(10, totals[i])).toFixed(3),
-      displayValue: `${label} ${fmt(totals[i])}`,
-      toolText: `${label}<br><b>${fmt(totals[i])}</b> today${i ? `<br>${((totals[i] / Math.max(1, totals[i - 1])) * 100).toFixed(1)}% of ${FUNNEL_STAGES[i - 1].toLowerCase()}` : ""}`,
-      color: colors[0],
-      alpha: String(100 - i * 18),
-    })),
-  };
-}
-
-/* Care response SLA. */
-

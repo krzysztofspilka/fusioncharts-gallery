@@ -24,7 +24,7 @@ export const ROWS = 16;
 export const POSITIONS = 16;
 export const RACKS = ROWS * POSITIONS;
 const NODES_PER_RACK = 8;
-export const NODES = RACKS * NODES_PER_RACK;
+const NODES = RACKS * NODES_PER_RACK;
 const GPUS_PER_NODE = 8;
 export const GPUS = NODES * GPUS_PER_NODE;
 const JOB_NODES = 1920;
@@ -36,7 +36,7 @@ export const WATCH_MW = CONTRACT_MW * 0.95;
 export const INLET_WATCH = 32;
 export const INLET_CRITICAL = 35;
 export const CDU_WATCH = 42;
-export const FABRIC_WATCH = 90;
+const FABRIC_WATCH = 90;
 export const ETT_TARGET = 90;
 const HEALTHY_WATCH = 0.99;
 const CKPT = 10 * MIN;
@@ -565,7 +565,7 @@ export function rackDetail(sim: Sim, r: number, t: number): NodeDetail[] {
 
 /* Lifecycle ------------------------------------------------------------------------------- */
 
-export interface Lifecycle {
+interface Lifecycle {
   healthy: number;
   draining: number;
   repair: number;
@@ -573,7 +573,7 @@ export interface Lifecycle {
   spares: number;
 }
 
-export function lifecycleAt(sim: Pick<Sim, "moves">, t: number): Lifecycle {
+function lifecycleAt(sim: Pick<Sim, "moves">, t: number): Lifecycle {
   const counts: Record<NodeState, number> = { job: 0, spare: 0, pool: 0, draining: 0, repair: 0, awaiting: 0 };
   for (const s of LAYOUT.base) counts[s]++;
   const over = statesAt(sim, t);
@@ -695,8 +695,6 @@ export function fabricAt(sim: Pick<Sim, "events">, t: number): Switch[] {
 
 /* GPU errors ------------------------------------------------------------------------------ */
 
-export const ERROR_TYPES = ["Memory, corrected", "Memory, uncorrected", "Row remap", "GPU link", "PCIe", "Driver reset"];
-export const FATAL = [1, 5];
 const SLOT = 10 * MIN;
 
 function randomBursts(slot: number): Burst[] {
@@ -743,14 +741,6 @@ export function errorsAt(sim: Sim, t: number): Map<number, number[]> {
   return out;
 }
 
-export function topErrorNodes(errors: Map<number, number[]>, count = 10): { node: number; counts: number[] }[] {
-  const score = (c: number[]) => c[1] * 1e6 + (c[5] + c[2]) * 300 + c[0] + (c[3] + c[4]) * 20;
-  return [...errors.entries()]
-    .map(([n, counts]) => ({ node: n, counts }))
-    .sort((a, b) => score(b.counts) - score(a.counts) || a.node - b.node)
-    .slice(0, count);
-}
-
 export function rackErrors(errors: Map<number, number[]>): { corrected: number[]; fatal: number[] } {
   const corrected = new Array<number>(RACKS).fill(0);
   const fatal = new Array<number>(RACKS).fill(0);
@@ -764,8 +754,6 @@ export function rackErrors(errors: Map<number, number[]>): { corrected: number[]
 
 /* Job queue ------------------------------------------------------------------------------- */
 
-export const TEAMS = ["Pretraining", "Post-training", "Multimodal", "Evals", "Inference research", "Safety"];
-export const PRIORITIES = ["High", "Normal", "Low"];
 const QUEUE_BASE = [
   [1, 3, 3],
   [2, 6, 4],
@@ -780,14 +768,14 @@ const WAIT_RANGE: [number, number][] = [
   [1.5, 22],
 ];
 
-export interface Queue {
+interface Queue {
   pending: number[][];
   waits: number[][];
   total: number;
   high: number;
 }
 
-export function queueAt(t: number): Queue {
+function queueAt(t: number): Queue {
   const m = Math.floor(t / MIN);
   const pending = QUEUE_BASE.map((row, i) =>
     row.map((b, p) => Math.max(0, Math.round(b * (0.75 + 0.55 * (0.5 + 0.5 * smooth(i * 3 + p + 60, m / 25))) + (hash(m, i, p) - 0.5) * 1.4))),
@@ -803,74 +791,6 @@ export function queueAt(t: number): Queue {
   const total = pending.flat().reduce((a, b) => a + b, 0);
   const high = pending.reduce((a, row) => a + row[0], 0);
   return { pending, waits, total, high };
-}
-
-/* Capacity by team ------------------------------------------------------------------------ */
-
-const ALLOC_K = [11212, 186, 150, 84, 56, 38];
-const USE_RATE = [0.932, 1.08, 0.82, 1.12, 0.64, 0.9];
-
-export interface TeamUse {
-  team: string;
-  alloc: number;
-  toDate: number;
-  used: number;
-}
-
-export function capacityAt(t: number): TeamUse[] {
-  const hour = Math.floor(t / HOUR) * HOUR;
-  const d = new Date(hour);
-  const start = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
-  const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  const f = clamp((hour - start) / (days * DAY), 0.02, 1);
-  return TEAMS.map((team, i) => {
-    const toDate = ALLOC_K[i] * f;
-    return { team, alloc: ALLOC_K[i], toDate, used: toDate * USE_RATE[i] * (1 + 0.01 * smooth(70 + i, hour / DAY)) };
-  });
-}
-
-/* Energy per run -------------------------------------------------------------------------- */
-
-/** Tonnes of CO2e per MWh. Older runs used a site on a dirtier grid. */
-const LIVE_T_PER_MWH = 0.31;
-const RUNS = [
-  { label: "KW3 7B", name: "Kitewing 3, 7B", mwh: 214, factor: 0.42 },
-  { label: "KW3 70B", name: "Kitewing 3, 70B", mwh: 3410, factor: 0.42 },
-  { label: "KW3 400B", name: "Kitewing 3, 400B", mwh: 20380, factor: 0.38 },
-  { label: "KW4 pilot", name: "Kitewing 4 pilot", mwh: 655, factor: 0.33 },
-];
-const DAILY_MWH = 458.4;
-
-export interface Run {
-  label: string;
-  name: string;
-  mwh: number;
-  tons: number;
-  live: boolean;
-}
-
-const localDay = (t: number) => Math.floor((t - new Date(t).getTimezoneOffset() * MIN) / DAY);
-
-/** Updated once a day: the running total for the live run counts whole days. */
-export function runsAt(sim: Sim, t: number): Run[] {
-  const now = DAILY_MWH * (RUN_DAY + Math.max(0, localDay(t) - localDay(sim.t0)));
-  return [...RUNS.map((r) => ({ ...r, live: false })), { label: "KW4 main", name: `${MODEL}, to date`, mwh: now, factor: LIVE_T_PER_MWH, live: true }].map(
-    ({ factor, ...r }) => ({ ...r, tons: r.mwh * factor }),
-  );
-}
-
-/** Energy since local midnight, MWh, in 15-minute steps. */
-export function todayMwh(sim: Pick<Sim, "events">, t: number): number {
-  const d = new Date(t);
-  const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const q = 15 * MIN;
-  let mwh = 0;
-  for (let s = midnight; s < t; s += q) {
-    const span = Math.min(q, t - s);
-    const mid = s + span / 2;
-    mwh += ((itMean(sim, mid) + overheadMw(sim, mid)) * span) / HOUR;
-  }
-  return mwh;
 }
 
 /* Cluster summary ------------------------------------------------------------------------- */

@@ -74,9 +74,36 @@ Rank every element on the screen in this order, most important first. Cut from t
 Top to bottom, the screen reads in the same order, with two exceptions. The controls sit in the status bar at the very
 top, and the KPI row comes before the primary row. One footnote line closes the dashboard.
 
+## Simple and readable
+
+Less on screen, in bigger type.
+
+- **One idea per panel.** A panel answers one question. A second chart or a second story becomes its own panel, or goes.
+- **At most one subtitle line.** Say what the chart shows. For made-up data, use `<Panel simulated>` and its small
+  Simulated tag, never a sentence.
+- **Legends of one line,** or labels on the lines and bars themselves.
+- **At most four KPI tiles.**
+- **One row of controls,** labelled with verbs, such as "Play storm" or "Show alerts".
+- **One provenance footnote line** at the bottom of the dashboard, with the data's source and what is simulated.
+- **Type minimums.**
+
+  | Text | Size |
+  | --- | --- |
+  | Body and table text | 14 px, `text-sm` |
+  | Secondary text: subtitles, notes, KPI labels, alert details | 13 px, `text-[13px]` |
+  | Tiny axis-like labels, the absolute minimum | 12 px, `text-xs` |
+  | Panel titles | 15 px semibold, built into `Panel` |
+  | KPI values | 28 to 30 px, built into `KpiTile` and `Kpi` |
+  | Controls: `CONTROL`, `Segmented` | 14 px, built in |
+  | Status bar title | 16 px, built into `StatusBar` |
+  | Chart text | 13 px: spread `DASH_CHART_TEXT` into every chart's options |
+
+  No all-caps or letter-spaced labels, no mono for labels, no gradients, and no pulsing dots unless something needs
+  action now. Text keeps 4.5:1 contrast in both themes: use `text-ink` and `text-muted` for text, never `text-dim`.
+
 ## What to remove
 
-- **A second row of KPI tiles.** Keep 4 to 6 tiles. Drop the ones the "What matters most" list doesn't mention first.
+- **A second row of KPI tiles.** Keep at most four tiles. Drop the ones the "What matters most" list doesn't mention first.
 - **KPIs that restate a chart.** If a panel's header value or the chart right below shows the same number, the tile goes.
   For example a Frequency tile above a frequency chart, or an Active alarms tile above an alarm list.
 - **Duplicate KPIs.** Two tiles for the same measure, such as flights operated and departures, become one.
@@ -102,9 +129,9 @@ Every rule maps to a component in `src/components/dashboards/kit`. Use these rat
 | --- | --- | --- |
 | Status and controls bar | `StatusBar` | Icon and headline with one detail line. Controls go in as children, a clock in `meta` |
 | KPI row | `KpiGrid` with `oneRow` and `count` 4, 5 or 6 | One row from about 800 px of dashboard width, measured on the grid itself |
-| KPI tile | `KpiTile` | Sparklines show from `sm`. Keep notes to a few words |
+| KPI tile | `KpiTile` | Its `spark` is a FusionCharts `sparkline`, shown from `sm`. Keep notes to a few words |
 | KPI strip in one card | `KpiStrip` with `count`, and `Kpi` | Same one-row behaviour. Drop any hand-written `nth-child` border classes |
-| Panel | `Panel` | Title and mono subtitle. A header value and an `aside` are optional |
+| Panel | `Panel` | Title and one subtitle line. `simulated`, a header value and an `aside` are optional |
 | Button or native select | `CONTROL` | One class for both. A select gets the chevron and right padding |
 | Two to six short options | `Segmented` | Longer lists become a select |
 | Time range | `TimeControl` | Live and replay ranges |
@@ -128,7 +155,7 @@ Every rule maps to a component in `src/components/dashboards/kit`. Use these rat
 
 ## KPI row
 
-- One row of at most 6 tiles, usually 4 to 6: `<KpiGrid count={5} oneRow>`. A short summary strip of 3 is fine.
+- One row of at most four tiles: `<KpiGrid count={4} oneRow>`. A short summary strip of 3 is fine.
 - Order tiles by importance, left to right. The first tile is the number the audience checks first.
 - A tile shows a value with its unit and delta. Its note is a few words, never a sentence.
 - Use a tile's `status` for Watch and Critical states. Colour never carries the state alone: the kit adds the icon and
@@ -148,8 +175,8 @@ All spacing is on the 4 px scale. Use these exact classes.
 | Status bar | Built into `StatusBar`: `px-4 py-3 sm:px-5`, `gap-x-6 gap-y-3` |
 | Controls side by side | `flex flex-wrap items-center gap-2` |
 | Rows inside a panel | `space-y-3`, or `gap-3` in a grid |
-| Label above a control | `mb-1.5 text-xs text-muted` |
-| Footnote line | `text-xs text-dim`, the last child of the root |
+| Label above a control | `mb-1.5 text-[13px] text-muted` |
+| Footnote line | `text-[13px] text-muted`, the last child of the root |
 
 Chart heights come from the same scale, in steps of 40 px from 240 px to 440 px. Don't use odd values such as 13 px,
 and don't nest a `Panel` inside a `Panel`.

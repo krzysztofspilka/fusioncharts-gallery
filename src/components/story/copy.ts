@@ -75,16 +75,19 @@ export interface Screen {
   chart?: boolean;
   /** Which of the chart's items this screen's line is about: the chart lights it and dims the rest. */
   focus?: number;
+  /** A taller screen, so a long camera move into it eases over about a full screen of scroll. */
+  slow?: boolean;
   quote?: QuoteKey;
 }
 
 export interface ChapterCopy {
-  id: "earth" | "us" | "reach" | "many" | "online" | "minds";
+  id: "earth" | "reach" | "many" | "minds";
   /** The opening number, as a poster, and its unit beneath it. */
   number: string;
   unit: string;
   headline: string;
-  line: string;
+  /** One supporting line under the headline, if the number and headline need it. */
+  line?: string;
   scene: SceneKey;
   screens: Screen[];
   /** The big number counts with the points of light on the globe, from 1960's population to today's. */
@@ -92,8 +95,8 @@ export interface ChapterCopy {
 }
 
 /**
- * Six chapters in the order they happened, each a plain dated statement with one image, and one chart at most. On each
- * screen a fact appears once: the big number, its unit and the headline carry it, and the line below adds something new.
+ * Four chapters in the order they happened, each one strong scene. On each screen a fact appears once: the big number,
+ * its unit and the headline carry it, and the line below adds something new.
  */
 export const CHAPTERS: ChapterCopy[] = [
   {
@@ -103,36 +106,23 @@ export const CHAPTERS: ChapterCopy[] = [
     headline: "The Earth formed",
     line: "Our story began.",
     scene: "earth",
-    screens: [{ scene: "earth-dark", line: "For almost all of that time, no one was there to see it." }],
-  },
-  {
-    id: "us",
-    number: "300,000",
-    unit: "years ago",
-    headline: "Our species appeared",
-    line: "The oldest known Homo sapiens fossils come from Jebel Irhoud, in Morocco.",
-    scene: "us",
-    // One line per column of the chart, in order: each lights its own column and dims the rest.
+    // Earth's history squeezed into one day, then a zoom into its last minute. Each line names what its zoom shows.
     screens: [
-      { scene: "us-chart", chart: true, focus: 0, line: "This is how long ago the Earth formed." },
-      { scene: "us-chart", chart: true, focus: 1, line: "Our species has been here for less than a ten-thousandth of that time." },
-      { scene: "us-chart", chart: true, focus: 2, line: "Writing began over 5,000 years ago, to keep count of grain and animals." },
-      { scene: "us-chart", chart: true, focus: 3, line: "Powered flight is just 123 years old." },
-      { scene: "us-chart", chart: true, focus: 4, line: "The first steps on the Moon were 57 years ago." },
+      { scene: "earth-day", chart: true, focus: 0, line: "If the Earth's history were one day, everything human would happen just before midnight." },
+      { scene: "earth-day", chart: true, focus: 1, line: "Our species would arrive about 6 seconds before midnight." },
     ],
   },
   {
     id: "reach",
-    number: "1903",
-    unit: "the first powered flight",
-    headline: "We took to the sky",
-    line: "On 17 December, it flew 120 feet.",
+    number: "1969",
+    unit: "first steps on another world",
+    headline: "We reached the Moon",
     scene: "reach",
+    // One long pull-back: from the Earth, out to the Moon at its true distance and size, then out to the Pale Blue Dot.
     screens: [
-      { scene: "reach-moon", line: "66 years later, people walked on the Moon." },
-      { scene: "reach-launch", line: "Voyager 1 left Earth in 1977, for Jupiter and Saturn." },
-      { scene: "reach-far", line: "In November 2026 it was one light-day away." },
-      { scene: "reach-dot", quote: "paleblue" },
+      { scene: "reach-moon", slow: true, line: "At its true size and distance, the Moon is 30 Earth widths away." },
+      { scene: "reach-voyager", chart: true, line: "Voyager 1 is now about 67,000 times as far." },
+      { scene: "reach-dot", slow: true, quote: "paleblue" },
     ],
   },
   {
@@ -146,26 +136,15 @@ export const CHAPTERS: ChapterCopy[] = [
     screens: [{ scene: "many-chart", chart: true, line: "The World Bank's count, every year since 1960." }],
   },
   {
-    id: "online",
-    number: "74%",
-    unit: "of people are online",
-    headline: "We connect",
-    line: "In 2005 it was 16%.",
-    scene: "online",
-    screens: [{ scene: "online-chart", chart: true, line: "That is about 6 billion people." }],
-  },
-  {
     id: "minds",
     number: "1950",
-    unit: "Alan Turing's question",
+    unit: "Alan Turing asks if machines can think",
     headline: "Machines learn",
-    line: "Can machines think?",
     scene: "minds",
-    screens: [{ scene: "minds-chart", chart: true, line: "From a question to Nobel prizes in 74 years." }],
+    screens: [{ scene: "minds-chart", chart: true, line: "From a question to a Nobel prize in 74 years." }],
   },
 ];
 
-/** The ending: Turing's last sentence, then the folded sources, the footer, and the name, huge, cut by the page's edge. */
 export const CODA = {
   id: "coda",
   label: "Closing words",
@@ -203,7 +182,7 @@ export const BUILT_WITH: { software: Credit[]; data: Credit[] } = {
     { name: "Instrument Serif", role: "Quotation type, through Fontsource", licence: "SIL Open Font License 1.1", url: "https://fontsource.org/fonts/instrument-serif" },
   ],
   data: [
-    { name: "World Bank, World Development Indicators", role: "World population and internet use", licence: "CC BY 4.0", url: "https://datacatalog.worldbank.org/public-licenses" },
+    { name: "World Bank, World Development Indicators", role: "World population", licence: "CC BY 4.0", url: "https://datacatalog.worldbank.org/public-licenses" },
     { name: "Natural Earth", role: "The globe's land", licence: "Public domain", url: "https://www.naturalearthdata.com/about/terms-of-use/" },
     { name: "Dates and facts", role: "From museums, journals and space agencies", licence: "Facts, each cited to its sources above" },
     { name: "Quotations", role: "Three short quotations", licence: "Each cited to its source above" },

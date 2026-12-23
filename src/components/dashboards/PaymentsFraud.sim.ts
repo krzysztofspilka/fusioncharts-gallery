@@ -105,7 +105,7 @@ const tailOf = (curve: Curve) => {
   return (x: number) => (above(curve, Math.max(0, Math.min(1000, x))) - hi) / (lo - hi);
 };
 /** Share of each crowd that scores at or above `x`. */
-export const tail = { genuine: tailOf(GENUINE), fraud: tailOf(FRAUD), test: tailOf(TESTING) };
+const tail = { genuine: tailOf(GENUINE), fraud: tailOf(FRAUD), test: tailOf(TESTING) };
 
 export const BUCKET = 50;
 export const BUCKETS = 1000 / BUCKET;

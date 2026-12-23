@@ -13,9 +13,7 @@ import {
   Panel,
   ScenarioButton,
   Segmented,
-  StatusBadge,
   StatusBar,
-  statusText,
   TimeControl,
   useNarrow,
   useReducedMotion,
@@ -45,14 +43,10 @@ import {
   TICK_MS,
 } from "@/components/dashboards/EngineeringProductivity.sim";
 import {
-  adoption,
   alertsAt,
   bubbles,
-  ciBuckets,
   compare,
   completeDay,
-  cycleRows,
-  defectsByComponent,
   engineersOf,
   gridRows,
   HERO_DAYS,
@@ -60,67 +54,34 @@ import {
   kpiSeries,
   metricsAt,
   ORG,
-  pulses,
-  reviewRows,
   rhythm,
   safetySeries,
   scopeKey,
   scopeName,
-  shareRows,
-  splitWord,
   type HeroRow,
   type KpiPoint,
   type Scope,
 } from "@/components/dashboards/EngineeringProductivity.metrics";
 import {
-  acceptSource,
-  AUTHORS,
   bubbleGroups,
   bubbleSource,
   C,
   CFR_BANDS,
-  CI_CRITICAL,
-  CI_WATCH,
-  ciLabel,
-  ciSource,
-  cycleSource,
-  defectsSource,
   DORA_BANDS,
-  gaugeSource,
   gridSource,
   heroMarkers,
   heroSource,
   NO_DATA,
-  radarSource,
-  reviewSource,
   RHYTHM_AFTER,
   RHYTHM_WORK,
   rhythmSource,
   safetySource,
-  shareSource,
-  STAGES,
-  valueFeed,
   type HeroMarker,
 } from "@/components/dashboards/EngineeringProductivity.charts";
-import { BandKey, CompareTable, DrillPath, Key, LABEL, Note, Ramp, Reading, ReplayBar, ScopeSelect, SeatsBar, TimeChart } from "@/components/dashboards/EngineeringProductivity.parts";
+import { BandKey, CompareTable, DrillPath, Key, Note, Ramp, Reading, ReplayBar, ScopeSelect, TimeChart } from "@/components/dashboards/EngineeringProductivity.parts";
 
 const POWER: Pack[] = ["powercharts"];
 const CHARTS: Pack[] = ["charts"];
-const WIDGETS: Pack[] = ["widgets"];
-
-const SPARK_WORDS: Record<TimeRange, string> = {
-  live: "30 days",
-  replay: "30 days",
-  "24h": "14 days",
-  "1h": "24 hours",
-};
-
-const CI_WORDS: Record<TimeRange, string> = {
-  live: "Every 15 min, last 6 hours",
-  "1h": "Every 5 min, last hour",
-  "24h": "Hourly, last 24 hours",
-  replay: "Hourly, 24 hours to the replay point",
-};
 
 const REPLAY_DAYS = 56;
 
@@ -190,19 +151,12 @@ export default function EngineeringProductivity() {
 
   const kpi = useMemo(() => kpiSeries(sim, scope, range, viewT), [sim, scope, range, viewT]);
   const grid = useMemo(() => gridRows(sim, scope, viewT), [sim, scope, viewT]);
-  const cycle = useMemo(() => cycleRows(sim, scope, viewT), [sim, scope, viewT]);
-  const review = useMemo(() => reviewRows(sim, scope, viewT), [sim, scope, viewT]);
-  const ci = useMemo(() => ciBuckets(sim, scope, range, viewT), [sim, scope, range, viewT]);
   // Daily panels only read finished days, so they are worked out once a day.
   const daily = useMemo(
     () => ({
-      share: shareRows(sim, scope, dayT),
       bubble: bubbles(sim, scope, dayT),
       safety: safetySeries(sim, scope, dayT),
-      defects: defectsByComponent(sim, scope, dayT),
       rhythm: rhythm(sim, scope, dayT),
-      adopt: adoption(sim, scope, dayT),
-      dx: pulses(sim, scope, dayT),
     }),
     [sim.id, sk, dayT], // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -235,35 +189,12 @@ export default function EngineeringProductivity() {
   );
 
   const gridSig = grid.map((r) => r.bands.join("") + (scope.kind === "org" ? "" : r.m.perDay.toFixed(1) + (r.m.lead ?? 0).toFixed(0) + (r.m.cfr ?? 0).toFixed(2) + (r.m.recover ?? 0).toFixed(1) + (r.m.rework ?? 0).toFixed(3))).join("|");
-  const ciLabels = ci.map((b) => ciLabel(b.start, range, (d) => dayText(sim, d)));
-  const pulseLabels = {
-    current: daily.dx.current ? `Pulse ${dayText(sim, daily.dx.current.day)}` : "This month",
-    previous: daily.dx.previous ? `Pulse ${dayText(sim, daily.dx.previous.day)}` : "Last month",
-  };
   const safetyRows = daily.safety.map((r) => ({ label: dayText(sim, r.day), human: r.human, agent: r.agent }));
-  const ciSuccess = (() => {
-    let b = 0;
-    let ok = 0;
-    for (const x of ci) {
-      if (x.success === null) continue;
-      b += x.builds;
-      ok += x.builds * x.success;
-    }
-    return b > 0 ? (ok / b) * 100 : null;
-  })();
-
   const specs: Record<string, Spec> = {
     grid: { key: `${version}|${sk}|${gridSig}`, make: () => gridSource(grid, scope.kind === "org", mode, narrow) },
-    cycle: { key: `${version}|${sk}|${viewT}`, make: () => cycleSource(cycle, mode, narrow) },
-    review: { key: `${version}|${sk}|${viewT}`, make: () => reviewSource(review, mode, narrow) },
-    accept: { key: `${version}|${sk}|${dayT}`, make: () => acceptSource(daily.adopt.accept, mode, narrow) },
-    share: { key: `${version}|${sk}|${dayT}`, make: () => shareSource(daily.share, mode, narrow) },
     bubble: { key: `${version}|${sk}|${dayT}`, make: () => bubbleSource(daily.bubble.points, daily.bubble.fit, scope.kind !== "org", mode, narrow) },
     safety: { key: `${version}|${sk}|${dayT}`, make: () => safetySource(safetyRows, mode, narrow) },
-    defects: { key: `${version}|${sk}|${dayT}`, make: () => defectsSource(daily.defects, mode, narrow) },
-    ci: { key: `${version}|${sk}|${range}|${viewT}`, make: () => ciSource(ci, ciLabels, mode, narrow) },
     rhythm: { key: `${version}|${sk}|${dayT}`, make: () => rhythmSource(daily.rhythm.grid, mode, narrow) },
-    radar: { key: `${version}|${sk}|${daily.dx.current?.day ?? 0}`, make: () => radarSource(daily.dx.current?.scores ?? [0, 0, 0, 0, 0], daily.dx.previous?.scores ?? null, pulseLabels, mode, narrow) },
   };
   /** The build a LiveChart uses when it mounts. It records the key it was built with, so the first update is not a redraw. */
   const mount = (name: string) => {
@@ -295,12 +226,6 @@ export default function EngineeringProductivity() {
       if (!slot || slot.key === spec.key) continue;
       slot.chart.setJSONData(spec.make());
       slot.key = spec.key;
-    }
-    const g = slots.current.gauge;
-    const gk = ciSuccess === null ? "" : ciSuccess.toFixed(1);
-    if (g && ciSuccess !== null && g.key !== gk) {
-      g.chart.feedData(valueFeed(ciSuccess));
-      g.key = gk;
     }
     const h = hero.current;
     if (h) {
@@ -415,7 +340,6 @@ export default function EngineeringProductivity() {
 
   const now = kpi.now;
   const prev = kpi.prev;
-  const line = (pick: (k: KpiPoint) => number | null) => kpi.spark.map((k) => pick(k) ?? 0);
   const hourly = range === "1h";
   const weekly = range === "live" || range === "replay";
   const deploysValue = (k: KpiPoint) => (hourly ? k.m.deploys : k.m.perDay);
@@ -433,14 +357,7 @@ export default function EngineeringProductivity() {
   };
   const scopeLabel = scopeName(scope);
   const level = scope.kind === "org" ? `All ${TEAMS.length} teams` : scope.kind === "group" ? `${scopeLabel} teams` : `${TEAMS[scope.team].name} repositories`;
-  const shareNow = (() => {
-    const m = now.m.lines;
-    const t = m[0] + m[1] + m[2];
-    return t > 0 ? ((m[1] + m[2]) / t) * 100 : null;
-  })();
   const agentNoRev = daily.safety[daily.safety.length - 1]?.agent ?? null;
-  const defectTotal = daily.defects.reduce((a, b) => a + b.count, 0);
-  const ciStatus: Status = ciSuccess === null ? "offline" : ciSuccess < CI_CRITICAL ? "critical" : ciSuccess < CI_WATCH ? "watch" : "normal";
   const fit = daily.bubble.fit;
 
   return (
@@ -458,34 +375,31 @@ export default function EngineeringProductivity() {
           scope={scope}
           onScope={setScope}
           aside={
-            <p className="text-xs text-muted">
+            <p className="text-[13px] text-muted">
               <span className="tabular-nums text-ink">{fmtInt(engineersOf(scope))}</span> engineers
             </p>
           }
         />
       )}
 
-      <KpiGrid count={5} oneRow>
+      <KpiGrid count={4} oneRow>
         <KpiTile
           label="Deploys"
           value={hourly ? fmtInt(now.m.deploys) : now.m.perDay >= 10 ? fmtInt(now.m.perDay) : now.m.perDay.toFixed(1)}
           unit={hourly ? "/ h" : "/ day"}
           delta={delta(deploysValue(prev), deploysValue(now), "rel", true)}
-          spark={line(deploysValue)}
           note={wide(windowNote)}
         />
-        <KpiTile label="Lead time" value={leadV.value} unit={leadV.unit} delta={delta(prev.m.lead, now.m.lead, "abs", false, " h")} spark={line((k) => k.m.lead)} note={wide("Median")} />
+        <KpiTile label="Lead time" value={leadV.value} unit={leadV.unit} delta={delta(prev.m.lead, now.m.lead, "abs", false, " h")} note={wide("Median")} />
         <KpiTile
           label="Failure rate"
           value={pctText(now.m.cfr)}
           unit={now.m.cfr === null ? undefined : "%"}
           delta={delta(prev.m.cfr, now.m.cfr, "pt", false)}
-          spark={line((k) => k.m.cfr)}
           status={cfrStatus}
           note={cfrStatus === "watch" ? "Above 15%" : wide("Limit 15%")}
         />
-        <KpiTile label="Recovery time" value={recV.value} unit={recV.unit} delta={delta(prev.m.recover, now.m.recover, "abs", false, " h")} spark={line((k) => k.m.recover)} note={wide("Median")} />
-        <KpiTile label="AI-assisted PRs" value={pctText(now.m.aiShare, 0)} unit={now.m.aiShare === null ? undefined : "%"} delta={delta(prev.m.aiShare, now.m.aiShare, "pt", undefined)} spark={line((k) => k.m.aiShare)} note={wide("Of merged PRs")} />
+        <KpiTile label="Recovery time" value={recV.value} unit={recV.unit} delta={delta(prev.m.recover, now.m.recover, "abs", false, " h")} note={wide("Median")} />
       </KpiGrid>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
@@ -507,7 +421,7 @@ export default function EngineeringProductivity() {
             <TimeChart
               version={heroVersion}
               label={`Time series of the five DORA metrics for ${scopeLabel} over 26 weeks, one panel each, with release and policy markers`}
-              className="h-[560px] w-full sm:h-[600px]"
+              className="h-[560px] w-full sm:h-[600px] xl:h-[720px]"
               rows={() => {
                 const rows = heroRows(sim, scope, heroFrom, heroEnd, iso);
                 cfrCeil.current = ceilFor(rows);
@@ -522,7 +436,7 @@ export default function EngineeringProductivity() {
               }}
             />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             {!narrow && <Key color={C.release[mode]} label="Release" line />}
             <Key color={C.policy[mode]} label="Policy change" line />
             <Key color={C.rollout[mode]} label="AI rollout" line />
@@ -540,7 +454,7 @@ export default function EngineeringProductivity() {
               )}
               {cmp ? (
                 <>
-                  <p className="text-xs text-dim">
+                  <p className="text-[13px] text-muted">
                     Before is the 4 weeks to {dayText(sim, cmp.before.to)}. After is {dayText(sim, cmp.after.from)} to {dayText(sim, cmp.after.to)}. Both are marked on the chart
                   </p>
                   <CompareTable
@@ -563,7 +477,7 @@ export default function EngineeringProductivity() {
             type="heatmap"
             interactive
             label={`Heat map of DORA performance, Elite to Low, for each of ${level.toLowerCase()} on five metrics. Click a row to open it`}
-            className="h-[660px] w-full"
+            className="h-[880px] w-full"
             version="grid"
             build={() => mount("grid")}
             onChart={drop("grid")}
@@ -585,119 +499,7 @@ export default function EngineeringProductivity() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="PR cycle time" subtitle={`${splitWord(scope)}, last 7 days, hourly`}>
-          <LiveChart
-            packs={CHARTS}
-            type="stackedbar2d"
-            label="Stacked bar chart of median PR cycle time, split into its four stages"
-            className="h-[300px] w-full"
-            version={version}
-            build={() => mount("cycle")}
-            onChart={drop("cycle")}
-            onReady={ready("cycle")}
-          />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            {STAGES.map((s) => (
-              <Key key={s.label} color={s.color[mode]} label={s.label} />
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-4" title="Review load" subtitle={`${splitWord(scope)}, last 7 days, hourly`}>
-          <LiveChart
-            packs={POWER}
-            type="boxandwhisker2d"
-            label="Box and whisker chart of hours from opening a PR to its first review"
-            className="h-[300px] w-full"
-            version={version}
-            build={() => mount("review")}
-            onChart={drop("review")}
-            onReady={ready("review")}
-          />
-          <Note>Hours from opening a PR to its first review</Note>
-        </Panel>
-
-        <Panel
-          className="md:col-span-2 xl:col-span-6"
-          title="Commit rhythm"
-          subtitle="Last 4 weeks by weekday and hour, daily"
-          aside={
-            <div className="text-right">
-              <Reading label="After hours" value={(daily.rhythm.share * 100).toFixed(1)} unit="%" />
-              {daily.rhythm.prevShare !== null && <p className="text-[11px] text-dim">Was {(daily.rhythm.prevShare * 100).toFixed(1)}% the 4 weeks before</p>}
-            </div>
-          }
-        >
-          <LiveChart
-            packs={POWER}
-            type="heatmap"
-            label="Heat map of commits by weekday and hour over the last four weeks. After-hours cells use an amber scale"
-            className="h-[250px] w-full"
-            version="rhythm"
-            build={() => mount("rhythm")}
-            onChart={drop("rhythm")}
-            onReady={ready("rhythm")}
-          />
-          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5">
-            <Ramp bands={RHYTHM_WORK} mode={mode} from="Working hours" to="busy" />
-            <Ramp bands={RHYTHM_AFTER} mode={mode} from="After hours" to="busy" />
-          </div>
-        </Panel>
-
-        <Panel className="xl:col-span-6" title="AI adoption" subtitle="Seats and suggestions, daily">
-          <div className="grid grid-cols-2 gap-3">
-            <Reading label="Active users" value={fmtInt(daily.adopt.active)} unit={`of ${fmtInt(daily.adopt.seats)} seats`} color={C.deploys[mode]} />
-            <Reading label="Engineers" value={fmtInt(daily.adopt.engineers)} />
-          </div>
-          <SeatsBar
-            active={daily.adopt.active}
-            seats={daily.adopt.seats}
-            engineers={daily.adopt.engineers}
-            color={C.deploys[mode]}
-            ink={mode === "dark" ? "#e8ebf2" : "#14161d"}
-            label={`${daily.adopt.active} active AI users against ${daily.adopt.seats} seats, out of ${daily.adopt.engineers} engineers`}
-          />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Bullet key">
-            <Key color={C.deploys[mode]} label="Active in 7 days" />
-            <Key color={mode === "dark" ? "#e8ebf2" : "#14161d"} label="Seats assigned" line />
-          </ul>
-          <p className={cn(LABEL, "mt-4")}>Suggestions accepted by language</p>
-          <LiveChart
-            packs={CHARTS}
-            type="bar2d"
-            label="Bar chart of the share of AI suggestions accepted for each programming language"
-            className="h-[230px] w-full"
-            version={version}
-            build={() => mount("accept")}
-            onChart={drop("accept")}
-            onReady={ready("accept")}
-          />
-        </Panel>
-
-        <Panel
-          className="xl:col-span-6"
-          title="AI share of code"
-          subtitle={`${splitWord(scope)}, merged lines, last 7 days, daily`}
-          aside={<Reading label="AI share" value={shareNow === null ? "–" : shareNow.toFixed(0)} unit="%" />}
-        >
-          <LiveChart
-            packs={CHARTS}
-            type="stackedcolumn2d"
-            label="100% stacked column chart of merged lines, split by who wrote them"
-            className="h-[300px] w-full"
-            version={version}
-            build={() => mount("share")}
-            onChart={drop("share")}
-            onReady={ready("share")}
-          />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            {AUTHORS.map((a) => (
-              <Key key={a.label} color={a.color[mode]} label={a.label} />
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel className="xl:col-span-6" title="AI against outcomes" subtitle="Each bubble is a team, last 7 days, daily">
+        <Panel className="md:col-span-2 xl:col-span-8" title="AI against outcomes" subtitle="Each bubble is a team, click one for its history">
           <LiveChart
             packs={CHARTS}
             type="bubble"
@@ -710,15 +512,13 @@ export default function EngineeringProductivity() {
             onReady={ready("bubble")}
             events={bubbleEvents}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Change failure rate colours">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Change failure rate colours">
             {CFR_BANDS.map((b) => (
               <Key key={b.label} color={b.color[mode]} label={b.label} />
             ))}
             <Key color={mode === "dark" ? "#9098aa" : "#5a6175"} label="Trend" line dashed />
           </ul>
-          <Note>
-            {fit ? `Each 10 points of AI share goes with ${fit.b >= 0 ? "+" : "−"}${Math.abs(fit.b * 10).toFixed(1)} h of cycle time. ` : ""}Click a bubble for that team&apos;s DORA history
-          </Note>
+          {fit && <Note>Each 10 points of AI share goes with {fit.b >= 0 ? "+" : "−"}{Math.abs(fit.b * 10).toFixed(1)} h of cycle time</Note>}
         </Panel>
 
         <Panel
@@ -737,100 +537,38 @@ export default function EngineeringProductivity() {
             onChart={drop("safety")}
             onReady={ready("safety")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             <Key color={C.human[mode]} label="Human PRs" line />
             <Key color={C.agent[mode]} label="Agent PRs" line />
             <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label="Agent limit 5%" line dashed />
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Defects by component" subtitle="Escaped to production, last 28 days, daily" value={fmtInt(defectTotal)} unit="defects">
-          <LiveChart
-            packs={CHARTS}
-            type="pareto2d"
-            label="Pareto chart of escaped defects by component with the cumulative share as a line"
-            className="h-[300px] w-full"
-            version={version}
-            build={() => mount("defects")}
-            onChart={drop("defects")}
-            onReady={ready("defects")}
-          />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.defects[mode]} label="Defects" />
-            <Key color={C.cumulative[mode]} label="Cumulative share" line />
-          </ul>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-8" title="CI health" subtitle={CI_WORDS[range]}>
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
-            <div className="min-w-0">
-              <LiveChart
-                packs={POWER}
-                type="errorbar2d"
-                label="Error bar chart of median build duration, with the bar reaching up to the 95th percentile"
-                className="h-[270px] w-full"
-                version={version}
-                build={() => mount("ci")}
-                onChart={drop("ci")}
-                onReady={ready("ci")}
-              />
-              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-                <Key color={C.ci[mode]} label="Median build" />
-                <Key color={mode === "dark" ? "#9098aa" : "#5a6175"} label="Up to the 95th percentile" line />
-              </ul>
-            </div>
-            <div className="flex min-w-0 flex-col items-center border-t border-line pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-              <p className={LABEL}>Pipeline success</p>
-              <LiveChart
-                packs={WIDGETS}
-                type="angulargauge"
-                label={`Angular gauge of pipeline success rate, ${ciSuccess === null ? "no builds" : `${ciSuccess.toFixed(1)}%`}`}
-                className="h-[150px] w-full max-w-[14rem]"
-                version={version}
-                build={() => {
-                  const v = ciSuccess ?? 100;
-                  built.current.gauge = v.toFixed(1);
-                  return gaugeSource(v, mode);
-                }}
-                onChart={drop("gauge")}
-                onReady={ready("gauge")}
-              />
-              <p className={cn("-mt-2 text-2xl font-light tabular-nums tracking-tight", ciStatus === "normal" || ciStatus === "offline" ? "text-ink" : statusText(ciStatus))}>
-                {ciSuccess === null ? "–" : ciSuccess.toFixed(1)}
-                <span className="ml-1 text-sm text-dim">%</span>
-              </p>
-              <StatusBadge status={ciStatus} label={ciStatus === "normal" ? "Healthy" : ciStatus === "offline" ? "No builds" : `Below ${ciStatus === "critical" ? CI_CRITICAL : CI_WATCH}%`} className="mt-1" />
-              <p className="mt-2 text-center text-xs text-dim">
-                {fmtInt(ci.reduce((a, b) => a + b.builds, 0))} builds in this window
-              </p>
-            </div>
-          </div>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-4" title="Developer experience" subtitle="Monthly pulse, % favourable">
+        <Panel
+          className="md:col-span-2 xl:col-span-6"
+          title="Commit rhythm"
+          subtitle="Last 4 weeks by weekday and hour, daily"
+          aside={<Reading label="After hours" value={(daily.rhythm.share * 100).toFixed(1)} unit="%" />}
+        >
           <LiveChart
             packs={POWER}
-            type="radar"
-            label="Radar chart of the five pulse survey scores, this survey against the one before"
-            className="h-[290px] w-full"
-            version={version}
-            build={() => mount("radar")}
-            onChart={drop("radar")}
-            onReady={ready("radar")}
+            type="heatmap"
+            label="Heat map of commits by weekday and hour over the last four weeks. After-hours cells use an amber scale"
+            className="h-[250px] w-full"
+            version="rhythm"
+            build={() => mount("rhythm")}
+            onChart={drop("rhythm")}
+            onReady={ready("rhythm")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.now[mode]} label={pulseLabels.current} />
-            <Key color={C.before[mode]} label={pulseLabels.previous} line dashed />
-          </ul>
-          <Note>Higher is better on every axis</Note>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5">
+            <Ramp bands={RHYTHM_WORK} mode={mode} from="Working hours" to="busy" />
+            <Ramp bands={RHYTHM_AFTER} mode={mode} from="After hours" to="busy" />
+          </div>
         </Panel>
       </div>
 
-      <p className="text-xs leading-5 text-dim">
-        {COMPANY} engineering is simulated, and all names and figures are fictional. Magnitudes follow public DORA research for a {fmtInt(ENGINEERS)}-engineer organisation.{" "}
-        Tile trend lines cover {SPARK_WORDS[range]}
-        {scenario.playing ? ", and the scenario runs at 12 hours a second" : ""}. Individual views are off, because these metrics are for team reflection rather than ranking
-        people.
+      <p className="text-[13px] text-muted">
+        {COMPANY} engineering is simulated, and all names and figures are fictional. Magnitudes follow public DORA research for a {fmtInt(ENGINEERS)}-engineer organisation.
       </p>
     </div>
   );

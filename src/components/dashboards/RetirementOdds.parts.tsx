@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 const PACKS: Pack[] = ["charts", "widgets"];
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] font-medium text-muted";
 
 /** Follows `value`, but changes at most once every `ms`. Keeps chart redraws calm while a slider is dragged. */
 export function useThrottled<T>(value: T, ms: number): T {
@@ -97,10 +97,10 @@ export function Slider({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-[13px] text-muted">
+        <label htmlFor={id} className="text-sm text-muted">
           {label}
         </label>
-        <span className="text-[13px] font-medium tabular-nums text-ink">{format(value)}</span>
+        <span className="text-sm font-medium tabular-nums text-ink">{format(value)}</span>
       </div>
       <input
         id={id}
@@ -120,7 +120,7 @@ export function Slider({
 export function Group({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-2.5", className)}>
-      <legend className={cn(LABEL, "mb-2.5")}>{title}</legend>
+      <legend className="mb-2.5 text-sm font-semibold text-ink">{title}</legend>
       {children}
     </fieldset>
   );
@@ -140,32 +140,18 @@ export function Key({ color, label, kind = "box", alpha = 1 }: { color: string; 
 }
 
 export function Legend({ children, className }: { children: ReactNode; className?: string }) {
-  return <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted", className)}>{children}</ul>;
-}
-
-/** A small label and value pair for stat rows under charts. */
-export function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="min-w-0 bg-surface px-3 py-2">
-      <dt className={cn(LABEL, "truncate")}>{label}</dt>
-      <dd className={cn("mt-0.5 truncate text-sm font-medium tabular-nums", tone ?? "text-ink")}>{value}</dd>
-    </div>
-  );
-}
-
-export function Stats({ children, className }: { children: ReactNode; className?: string }) {
-  return <dl className={cn("grid gap-px overflow-hidden rounded-xl border border-line bg-line", className)}>{children}</dl>;
+  return <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted", className)}>{children}</ul>;
 }
 
 /** Shown in a panel header while that panel's runs are catching up with the inputs. */
 export function Updating({ on }: { on: boolean }) {
   if (!on) return null;
-  return <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-dim">Updating</span>;
+  return <span className="text-[13px] text-muted">Updating</span>;
 }
 
 export function Placeholder({ className, text }: { className: string; text: string }) {
   return (
-    <div className={cn("grid place-items-center rounded-xl bg-surface2 text-xs text-dim", className)}>
+    <div className={cn("grid place-items-center rounded-xl bg-surface2 text-[13px] text-muted", className)}>
       <span className="animate-pulse">{text}</span>
     </div>
   );

@@ -18,12 +18,11 @@ export type DrillAction = { type: "open"; level: number; scope: string } | { typ
 
 const PACKS: Pack[] = ["charts", "powercharts"];
 const DISPOSE_AFTER_MS = 80;
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 const LEVELS = [
-  { name: "Regions", chart: "Doughnut", hint: "Click a region to open its countries." },
-  { name: "Countries", chart: "Column", hint: "Click a country to open its product lines." },
-  { name: "Product lines", chart: "Pie", hint: "Press Back to climb one level." },
+  { name: "Regions", hint: "Click a region to open its countries" },
+  { name: "Countries", hint: "Click a country to open its product lines" },
+  { name: "Product lines", hint: "Press Back to climb one level" },
 ];
 
 interface Live {
@@ -129,7 +128,7 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
       <section className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface" aria-labelledby="drill-title">
         <header className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
           <div className="min-w-0">
-            <h2 id="drill-title" className="text-sm font-semibold text-ink">
+            <h2 id="drill-title" className="text-[15px] font-semibold text-ink">
               Drill-down
             </h2>
             <nav aria-label="Drill path" className="mt-1">
@@ -146,22 +145,8 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
                 ))}
               </ol>
             </nav>
-            <p className="mt-1 text-sm text-muted">{LEVELS[level].hint}</p>
           </div>
-          <ol className="flex shrink-0 gap-1" aria-label="Levels">
-            {LEVELS.map((l, i) => (
-              <li
-                key={l.name}
-                aria-current={i === level ? "step" : undefined}
-                className={`flex flex-col rounded-lg border px-2.5 py-1.5 ${i === level ? "border-brand bg-brand/10" : "border-line"}`}
-              >
-                <span className={`font-mono text-[10px] uppercase tracking-[0.12em] ${i === level ? "text-ink" : "text-dim"}`}>
-                  L{i + 1}: {l.chart}
-                </span>
-                <span className={`text-xs ${i === level ? "text-ink" : "text-muted"}`}>{l.name}</span>
-              </li>
-            ))}
-          </ol>
+          <p className="text-[13px] text-muted sm:text-right">{LEVELS[level].hint}</p>
         </header>
         <div
           role="img"
@@ -187,11 +172,10 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
 
       <section className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface" aria-labelledby="tree-title">
         <header className="border-b border-line p-4 sm:px-5">
-          <h2 id="tree-title" className="text-sm font-semibold text-ink">
+          <h2 id="tree-title" className="text-[15px] font-semibold text-ink">
             Whole tree
           </h2>
-          <p className={`mt-0.5 ${LABEL}`}>Region, country, product line</p>
-          <p className="mt-1 text-sm text-muted">Click any ring to filter the workspace.</p>
+          <p className="mt-0.5 text-[13px] text-muted">Click any ring to filter the workspace</p>
         </header>
         <div role="img" aria-label="Sunburst of revenue by region, country and product line" className="h-[360px] p-2 sm:h-[400px] sm:p-3">
           <FusionRender key={`${mode}-sun`} packs={PACKS} type="sunburst" width="100%" height="100%" dataFormat="json" dataSource={sunData} events={sunEvents} />

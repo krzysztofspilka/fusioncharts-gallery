@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { CONTROL, StatusIcon, statusText, TONE_DOT, TONE_SOFT, useChartsReady, type Status } from "@/components/dashboards/kit";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+const LABEL = "text-[13px] text-muted";
 
 export function Reading({ label, value, unit, note, status, className }: { label: string; value: string; unit?: string; note?: ReactNode; status?: Status | null; className?: string }) {
   const flagged = status && status !== "normal";
@@ -14,16 +14,16 @@ export function Reading({ label, value, unit, note, status, className }: { label
       <dd className={cn("mt-0.5 flex items-center gap-1 truncate text-lg font-light tabular-nums leading-tight", flagged ? statusText(status) : "text-ink")}>
         {flagged && <StatusIcon status={status} />}
         {value}
-        {unit && <span className="text-xs text-dim">{unit}</span>}
+        {unit && <span className="text-sm text-muted">{unit}</span>}
       </dd>
-      {note && <dd className="truncate text-xs text-muted">{note}</dd>}
+      {note && <dd className="truncate text-[13px] text-muted">{note}</dd>}
     </div>
   );
 }
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted", className)}>
+    <ul aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted", className)}>
       {children}
     </ul>
   );
@@ -100,7 +100,7 @@ export function ConfirmButton({
     );
   return (
     <div role="group" aria-label={`Confirm: ${detail}`} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <p className="text-[11px] leading-4 text-muted" aria-live="polite">
+      <p className="text-[13px] leading-5 text-muted" aria-live="polite">
         {detail}
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -149,7 +149,7 @@ export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { i
         aria-valuetext={label}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <span className="shrink-0 font-mono text-xs tabular-nums text-muted">{label}</span>
+      <span className="shrink-0 text-[13px] tabular-nums text-muted">{label}</span>
     </section>
   );
 }
@@ -160,40 +160,18 @@ export function EmptyNote({ children }: { children: ReactNode }) {
 
 export function Card({ title, aside, onClose, children }: { title: string; aside?: ReactNode; onClose: () => void; children: ReactNode }) {
   return (
-    <section aria-label={title} className="rounded-xl border border-line bg-surface2/40 p-3">
+    <section aria-label={title} className="rounded-xl border border-line p-3">
       <header className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h4 className="text-sm font-semibold text-ink">{title}</h4>
+          <h4 className="text-[15px] font-semibold text-ink">{title}</h4>
           {aside}
         </div>
-        <button type="button" onClick={onClose} className="min-h-8 rounded-md px-2 text-xs text-muted transition hover:bg-surface2 hover:text-ink">
+        <button type="button" onClick={onClose} className={CONTROL}>
           Close
         </button>
       </header>
       {children}
     </section>
-  );
-}
-
-/** A substation's load as a small level meter. Anything not normal also gets its status icon. */
-export function SubBar({ pct, status, title }: { pct: number; status: Status; title: string }) {
-  return (
-    <span className="relative block h-7 w-full overflow-hidden rounded bg-surface2" title={title}>
-      {status === "offline" ? (
-        <span className="absolute inset-0 grid place-items-center rounded border border-dashed border-line-strong">
-          <StatusIcon status="offline" className="size-3" />
-        </span>
-      ) : (
-        <span
-          className={cn(
-            "absolute inset-x-0 bottom-0 rounded-sm",
-            status === "critical" ? "bg-[#e5384c] dark:bg-[#ff5d6c]" : status === "watch" ? "bg-[#e08e0b] dark:bg-[#f5a623]" : "bg-[#7c5cff]/70 dark:bg-[#8a6cff]/70",
-          )}
-          style={{ height: `${Math.max(4, Math.min(100, pct))}%` }}
-        />
-      )}
-      {status !== "normal" && status !== "offline" && <StatusIcon status={status} className="absolute left-0.5 top-0.5 size-3" />}
-    </span>
   );
 }
 

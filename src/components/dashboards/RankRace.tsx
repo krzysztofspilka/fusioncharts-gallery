@@ -1,4 +1,4 @@
-import { CONTROL, Panel, Segmented, TONE_TEXT, useLive } from "@/components/dashboards/kit";
+import { CONTROL, Panel, TONE_TEXT, useLive } from "@/components/dashboards/kit";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { FusionRender } from "@/components/FusionRender";
@@ -7,20 +7,14 @@ import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import { CAMPAIGN_COUNT, COVERAGE, EVENTS, labelAt, LEAD_CHANGES, monthLabel, snapshot, SPAN, type Snapshot } from "@/components/dashboards/RankRace.data";
-import { historySource, money, percent, raceSource, treeSource, type Metric } from "@/components/dashboards/RankRace.charts";
+import { historySource, money, percent, raceSource, treeSource } from "@/components/dashboards/RankRace.charts";
 
 const FRAME_MS = 80;
 const MONTH_MS = 900;
 const TREE_EVERY = 6;
-const SPEEDS = [0.5, 1, 2].map((s) => ({ value: String(s), label: `${s}×` }));
-const METRICS: { value: Metric; label: string }[] = [
-  { value: "raised", label: "Raised" },
-  { value: "share", label: "Share" },
-];
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 type Kind = "race" | "tree" | "history";
-type Build = (snap: Snapshot, mode: ChartMode, metric: Metric, compact: boolean) => object;
+type Build = (snap: Snapshot, mode: ChartMode, compact: boolean) => object;
 type Ready = (kind: Kind, chart: FusionChartInstance | null, mode: ChartMode) => void;
 type Target = { chart: FusionChartInstance; mode: ChartMode };
 type Live = FusionChartInstance & { ref?: Element };
@@ -33,7 +27,7 @@ const release = (chart: FusionChartInstance) => {
 
 const BUILD: Record<Kind, Build> = {
   race: raceSource,
-  tree: (snap, mode, _metric, compact) => treeSource(snap, mode, compact),
+  tree: treeSource,
   history: (snap, mode) => historySource(snap, mode),
 };
 
@@ -47,8 +41,8 @@ const MOMENTS = [
 
 // Not the kit's LiveChart: it reports each chart by kind and theme, and disposes its own instance on unmount.
 const LiveChart = memo(
-  function LiveChart({ kind, mode, t, metric, onReady }: { kind: Kind; mode: ChartMode; t: number; metric: Metric; onReady: Ready }) {
-    const [dataSource] = useState(() => BUILD[kind](snapshot(t), mode, metric, isCompact()));
+  function LiveChart({ kind, mode, t, onReady }: { kind: Kind; mode: ChartMode; t: number; onReady: Ready }) {
+    const [dataSource] = useState(() => BUILD[kind](snapshot(t), mode, isCompact()));
     const instance = useRef<FusionChartInstance | null>(null);
     useLayoutEffect(
       () => () => {
@@ -82,29 +76,14 @@ export default function RankRace() {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [ready, setReady] = useState(false);
-  const [speed, setSpeed] = useState(1);
-  const [metric, setMetric] = useState<Metric>("raised");
-  const [cost, setCost] = useState<{ ms: number; fps: number } | null>(null);
   const tRef = useRef(0);
-  const metricRef = useRef<Metric>("raised");
   const targets = useRef<Record<Kind, Target | null>>({ race: null, tree: null, history: null });
   const counters = useRef({ frame: 0, historyMonth: -1 });
-  const samples = useRef<{ ms: number; at: number }[]>([]);
 
   const paint = useCallback((kind: Kind, snap: Snapshot) => {
     const target = targets.current[kind];
     if (!target) return;
-    const start = performance.now();
-    target.chart.setChartData(BUILD[kind](snap, target.mode, metricRef.current, isCompact()), "json");
-    if (kind !== "race") return;
-    const end = performance.now();
-    const list = samples.current;
-    list.push({ ms: end - start, at: end });
-    if (list.length > 24) list.shift();
-    if (list.length >= 6 && list.length % 6 === 0) {
-      const span = (list[list.length - 1].at - list[0].at) / 1000;
-      setCost({ ms: list.reduce((a, s) => a + s.ms, 0) / list.length, fps: span > 0 ? (list.length - 1) / span : 0 });
-    }
+    target.chart.setChartData(BUILD[kind](snap, target.mode, isCompact()), "json");
   }, []);
 
   const draw = useCallback(
@@ -132,10 +111,7 @@ export default function RankRace() {
         return;
       }
       targets.current[kind] = chart ? { chart, mode: chartMode } : null;
-      if (kind === "race") {
-        samples.current = [];
-        setReady(Boolean(chart));
-      }
+      if (kind === "race") setReady(Boolean(chart));
       if (chart) paint(kind, snapshot(tRef.current));
     },
     [paint],
@@ -160,7 +136,7 @@ export default function RankRace() {
       acc += now - last;
       last = now;
       if (acc >= FRAME_MS) {
-        const next = Math.min(SPAN, tRef.current + (Math.min(acc, 250) / MONTH_MS) * speed);
+        const next = Math.min(SPAN, tRef.current + Math.min(acc, 250) / MONTH_MS);
         acc = 0;
         tRef.current = next;
         draw(next, next >= SPAN);
@@ -174,17 +150,11 @@ export default function RankRace() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, ready, live, speed, draw]);
+  }, [playing, ready, live, draw]);
 
   const toggle = () => {
     if (!playing && tRef.current >= SPAN) seek(0);
     setPlaying((p) => !p);
-  };
-
-  const pickMetric = (m: Metric) => {
-    metricRef.current = m;
-    setMetric(m);
-    paint("race", snapshot(tRef.current));
   };
 
   const snap = snapshot(t);
@@ -207,68 +177,60 @@ export default function RankRace() {
       </section>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Panel
-          title="Bar chart race"
-          subtitle={metric === "raised" ? "Net receipts, real FEC data" : "Share of receipts, real FEC data"}
-          aside={<Segmented label="Measure" options={METRICS} value={metric} onChange={pickMetric} />}
-        >
+        <Panel title="Bar chart race" subtitle="Net receipts">
           <div role="img" aria-label={`Bar chart race of 2024 presidential campaign receipts, ${snap.label}. ${leader.name} leads.`} className="h-[400px] sm:h-[440px]">
-            <LiveChart key={`race-${mode}`} kind="race" mode={mode} t={t} metric={metric} onReady={onReady} />
+            <LiveChart key={`race-${mode}`} kind="race" mode={mode} t={t} onReady={onReady} />
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-4 sm:flex-nowrap">
+          <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
             <button type="button" onClick={toggle} aria-pressed={!playing && !ended} className={cn(CONTROL, "shrink-0")}>
               <Glyph kind={playing ? "pause" : ended ? "replay" : "play"} />
               {playing ? "Pause" : ended ? "Replay" : "Play"}
             </button>
-            <div className="order-last flex w-full min-w-0 items-center gap-3 sm:order-none sm:flex-1">
-              <span className="whitespace-nowrap font-mono text-xs text-dim tabular-nums">{monthLabel(0)}</span>
-              <input
-                type="range"
-                min={0}
-                max={SPAN}
-                step={0.01}
-                value={t}
-                aria-label="Month"
-                aria-valuetext={snap.label}
-                onChange={(e) => {
-                  setPlaying(false);
-                  seek(Number(e.target.value));
-                }}
-                className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
-              />
-              <span className="whitespace-nowrap font-mono text-xs text-dim tabular-nums">{monthLabel(SPAN)}</span>
-            </div>
-            <div className="ml-auto shrink-0 sm:ml-0">
-              <Segmented label="Speed" options={SPEEDS} value={String(speed)} onChange={(v) => setSpeed(Number(v))} />
-            </div>
+            <input
+              type="range"
+              min={0}
+              max={SPAN}
+              step={0.01}
+              value={t}
+              aria-label="Month"
+              aria-valuetext={snap.label}
+              title="Drag to any month"
+              onChange={(e) => {
+                setPlaying(false);
+                seek(Number(e.target.value));
+              }}
+              className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
+            />
           </div>
         </Panel>
 
-        <Panel title="Share of receipts" subtitle={`${snap.label}, by campaign`}>
+        <Panel title="Share of receipts">
           <div className="relative h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1">
             <div role="img" aria-label={`Treemap of each campaign's share of receipts, ${snap.label}`} className="absolute inset-0">
-              <LiveChart key={`tree-${mode}`} kind="tree" mode={mode} t={t} metric={metric} onReady={onReady} />
+              <LiveChart key={`tree-${mode}`} kind="tree" mode={mode} t={t} onReady={onReady} />
             </div>
           </div>
         </Panel>
       </div>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Panel title="Share history" subtitle={`${monthLabel(0)} to ${snap.label}`}>
+        <Panel title="Share history">
           <div role="img" aria-label={`Each campaign's share of receipts from ${monthLabel(0)} to ${snap.label}`} className="h-[280px] sm:h-[360px]">
-            <LiveChart key={`history-${mode}`} kind="history" mode={mode} t={t} metric={metric} onReady={onReady} />
+            <LiveChart key={`history-${mode}`} kind="history" mode={mode} t={t} onReady={onReady} />
           </div>
         </Panel>
 
-        <Panel title="Key moments" subtitle="Click one to jump to its date">
+        <Panel title="Key moments">
           <MomentList current={moment} reached={t} onSeek={seek} />
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        Net receipts of the {CAMPAIGN_COUNT} campaigns that took in over $3 million, {COVERAGE}% of the total, from their FEC filings. Between filings,
-        totals move in a straight line.{" "}
-        {cost ? `Each frame redraws the race with setChartData() in ${cost.ms.toFixed(1)} ms, at ${Math.round(cost.fps)} frames a second.` : "Each frame redraws the race with setChartData()."}
+      <p className="text-[13px] text-muted">
+        Real data:{" "}
+        <a href="https://www.fec.gov/data/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          FEC filings
+        </a>{" "}
+        of the {CAMPAIGN_COUNT} campaigns over $3 million, {COVERAGE}% of all receipts. Months between filings are interpolated.
       </p>
     </div>
   );
@@ -287,9 +249,10 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
             <button
               type="button"
               onClick={() => onSeek(m.t)}
+              title={`Jump to ${labelAt(m.t)}`}
               className={`flex min-h-8 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition ${active ? "bg-surface2 text-ink" : ahead ? "text-dim hover:bg-surface2 hover:text-ink" : "text-muted hover:bg-surface2 hover:text-ink"}`}
             >
-              <span className="w-16 shrink-0 font-mono text-xs text-dim tabular-nums">{labelAt(m.t)}</span>
+              <span className="w-20 shrink-0 text-[13px] text-dim tabular-nums">{labelAt(m.t)}</span>
               {m.color && !hidden ? (
                 <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: m.color }} aria-hidden="true" />
               ) : (
@@ -305,16 +268,16 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
   );
 });
 
-// Not the kit's Kpi: it has a colour swatch and a monospaced note. Hairlines on its top and left edges divide the strip; the strip clips the outer ones.
+// Not the kit's Kpi: it has a colour swatch. Hairlines on its top and left edges divide the strip; the strip clips the outer ones.
 function Kpi({ label, value, note, swatch, tone, wide }: { label: string; value: string; note: string; swatch?: string; tone?: "up" | "down"; wide?: boolean }) {
   return (
     <div className={cn("px-4 py-3.5 shadow-[-1px_0_0_0_var(--border),0_-1px_0_0_var(--border)] sm:px-5 sm:py-4", wide && "col-span-2 sm:col-span-1")}>
-      <p className={LABEL}>{label}</p>
-      <p className="mt-1 flex items-center gap-2 text-2xl font-light tracking-tight text-ink tabular-nums sm:text-3xl">
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className="mt-1 flex items-center gap-2 text-[28px] font-light leading-tight tracking-tight text-ink tabular-nums sm:text-3xl">
         {swatch && <span className="h-3 w-3 shrink-0 rounded-[3px]" style={{ background: swatch }} aria-hidden="true" />}
         {value}
       </p>
-      <p className={cn("mt-0.5 font-mono text-xs tabular-nums", tone === "up" ? TONE_TEXT.ok : tone === "down" ? TONE_TEXT.bad : "text-dim")}>{note}</p>
+      <p className={cn("mt-0.5 text-[13px] tabular-nums", tone === "up" ? TONE_TEXT.ok : tone === "down" ? TONE_TEXT.bad : "text-muted")}>{note}</p>
     </div>
   );
 }

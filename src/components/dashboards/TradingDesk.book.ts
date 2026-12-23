@@ -39,7 +39,7 @@ export interface BookDrive {
   activity: number;
 }
 
-export const DEPTH = 20;
+const DEPTH = 20;
 const TAPE = 24;
 
 export function clockLabel(seconds: number): string {

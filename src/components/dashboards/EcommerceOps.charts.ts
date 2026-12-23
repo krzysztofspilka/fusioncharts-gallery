@@ -4,8 +4,7 @@
  */
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { mapHover } from "@/lib/map-hover";
-import type { Status } from "@/components/dashboards/kit";
-import { statusHex } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex, type Status } from "@/components/dashboards/kit";
 
 export type Currency = "USD" | "EUR";
 
@@ -19,11 +18,6 @@ export const BRAND_COLORS: Record<ChartMode, string[]> = {
 export const PROVIDER_COLORS: Record<ChartMode, string[]> = {
   dark: ["#8a6cff", "#28d9c5", "#5b8def", "#f5a623", "#ff6b9d"],
   light: ["#6d4bff", "#0f9e8e", "#3d6fd8", "#c97c08", "#d63d72"],
-};
-
-export const STAGE_COLORS: Record<ChartMode, string[]> = {
-  dark: ["#f5a623", "#8a6cff", "#5b8def", "#28d9c5"],
-  light: ["#d98a0b", "#6d4bff", "#3d6fd8", "#0f9e8e"],
 };
 
 export const C = {
@@ -62,7 +56,7 @@ export function money(v: number, cur: Currency, small = false): string {
 const scale = { formatNumberScale: "1", numberScaleValue: "1000,1000,1000", numberScaleUnit: "k,M,B" };
 
 function base(mode: ChartMode, extra: Record<string, string> = {}) {
-  return { ...chartSkin(mode), baseFont: FONT, animation: "0", ...extra };
+  return { ...chartSkin(mode), ...DASH_CHART_TEXT, baseFont: FONT, animation: "0", ...extra };
 }
 
 // ---------------------------------------------------------------- sales stream (FusionTime)
@@ -89,7 +83,7 @@ export interface StreamOptions {
 
 export function streamSource(table: unknown, o: StreamOptions) {
   const { mode } = o;
-  const text = { "font-family": FONT, fill: C.muted[mode], "font-size": "11px" };
+  const text = { "font-family": FONT, fill: C.muted[mode], "font-size": "13px" };
   const ink = C.ink[mode];
   return {
     data: table,
@@ -129,7 +123,7 @@ export function streamSource(table: unknown, o: StreamOptions) {
             },
           ]
         : [],
-      style: { "tick-text": text, "tick-mark": { stroke: C.grid[mode] } },
+      style: { "label-major": text, "label-minor": text, "label-context": text, "tick-mark": { stroke: C.grid[mode] } },
     },
     yAxis: [
       {
@@ -145,15 +139,15 @@ export function streamSource(table: unknown, o: StreamOptions) {
         ],
         title: "",
         format: { prefix: sym(o.cur) },
-        style: { "tick-text": text },
+        style: { label: text },
       },
     ],
     tooltip: {
       outputTimeFormat: { minute: "%a %-d %b, %H:%M" },
       style: {
         container: { "background-color": mode === "dark" ? "#1b1e27" : "#14161d", border: `1px solid ${mode === "dark" ? "#353b4a" : "#14161d"}`, "border-radius": "6px", padding: "8px", opacity: 1 },
-        text: { "font-family": FONT, "font-size": "12px", color: mode === "dark" ? "#c2c8d6" : "#d5dae4" },
-        header: { "font-family": FONT, "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": FONT, "font-size": "13px", color: mode === "dark" ? "#c2c8d6" : "#d5dae4" },
+        header: { "font-family": FONT, "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
   };
@@ -177,6 +171,7 @@ export function mapSource(points: MapPoint[], mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLabels: "0",
       showLegend: "0",
@@ -228,15 +223,13 @@ export function heatSource(
     chart: {
       ...base(mode),
       showLegend: "0",
-      showValues: narrow ? "0" : "1",
-      valueFontColor: mode === "dark" ? "#ffffff" : "#14161d",
-      valueFontSize: "10",
+      showValues: "0",
       xAxisPosition: "top",
       plotBorderColor: C.surface[mode],
       plotBorderThickness: "2",
       showPlotBorder: "1",
       plotBorderAlpha: "100",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       canvasPadding: "0",
       chartLeftMargin: "0",
       chartRightMargin: "0",
@@ -274,40 +267,6 @@ export function heatSource(
 
 // ---------------------------------------------------------------- funnel
 
-export function funnelSource(stages: { label: string; value: number; display: string; tip: string }[], mode: ChartMode, narrow: boolean) {
-  const shades = mode === "dark" ? ["#b9a8ff", "#9f88ff", "#8a6cff", "#7354f0", "#28d9c5"] : ["#9b85f5", "#8366f2", "#6d4bff", "#5634e8", "#0f9e8e"];
-  return {
-    chart: {
-      ...base(mode),
-      chartBottomMargin: "30",
-      showLegend: "0",
-      is2D: "1",
-      isHollow: "0",
-      streamlinedData: "1",
-      useSameSlantAngle: "0",
-      showLabels: "1",
-      showValues: "1",
-      showPercentValues: "0",
-      labelDistance: narrow ? "4" : "8",
-      enableSmartLabels: "1",
-      labelFontSize: "10",
-      labelFontColor: C.muted[mode],
-      valueFontColor: C.ink[mode],
-      plotFillAlpha: "92",
-      showPlotBorder: "1",
-      plotBorderColor: C.surface[mode],
-      plotBorderThickness: "2",
-      chartLeftMargin: "4",
-      chartRightMargin: "4",
-      plotToolText: "$label",
-    },
-    // Drawn on a compressed scale (value to the power 0.3) so the late stages stay visible; labels carry the real numbers.
-    data: stages.map((s, i) => ({ label: s.label, value: Math.max(1, s.value ** 0.3).toFixed(3), color: shades[i], toolText: s.tip, displayValue: s.display })),
-  };
-}
-
-// ---------------------------------------------------------------- hero products (Pareto)
-
 export interface ParetoItem {
   label: string;
   value: number;
@@ -315,7 +274,7 @@ export interface ParetoItem {
   tip: string;
 }
 
-export function paretoSource(items: ParetoItem[], mode: ChartMode, cur: Currency, narrow: boolean) {
+export function paretoSource(items: ParetoItem[], mode: ChartMode, cur: Currency) {
   return {
     chart: {
       ...base(mode),
@@ -333,11 +292,7 @@ export function paretoSource(items: ParetoItem[], mode: ChartMode, cur: Currency
       sNumberSuffix: "%",
       showSecondaryLimits: "1",
       showDivLineSecondaryValue: "1",
-      showLabels: narrow ? "0" : "1",
-      labelDisplay: "rotate",
-      slantLabel: "1",
-      labelFontSize: "10",
-      maxLabelHeight: "92",
+      showLabels: "0",
       plotSpacePercent: "28",
       plotToolText: "$label",
     },
@@ -389,7 +344,7 @@ export function bubbleSource(groups: { name: string; status: Status; points: Bub
       quadrantLabelBL: "Thin and slow",
       quadrantLabelBR: "Overstocked",
       quadrantLabelFontColor: C.muted[mode],
-      quadrantLabelFontSize: "11",
+      quadrantLabelFontSize: "13",
       bubbleScale: "0.6",
       negativeColor: C.muted[mode],
       plotFillAlpha: "70",
@@ -467,71 +422,6 @@ export const feedOf = (label: string, values: number[], digits = 0) => `&label=$
 
 // ---------------------------------------------------------------- marketing
 
-export function marketingSource(rows: { name: string; short: string; spend: number; roas: number }[], mode: ChartMode, cur: Currency, narrow: boolean) {
-  return {
-    chart: {
-      ...base(mode),
-      ...scale,
-      chartBottomMargin: "30",
-      numberPrefix: sym(cur),
-      sNumberSuffix: "×",
-      sDecimals: "0",
-      sYAxisMinValue: "0",
-      pYAxisName: "",
-      sYAxisName: "",
-      numDivLines: "3",
-      showLegend: "0",
-      plotSpacePercent: "40",
-      labelFontSize: "11",
-      lineThickness: "2",
-      anchorRadius: "3.5",
-      anchorBgColor: C.teal[mode],
-      anchorBorderColor: C.surface[mode],
-      anchorBorderThickness: "1.5",
-      labelDisplay: "auto",
-    },
-    categories: [{ category: rows.map((r) => ({ label: narrow ? r.short : r.name })) }],
-    dataset: [
-      { seriesname: "Spend", color: C.violet[mode], data: rows.map((r) => ({ value: Math.round(r.spend).toString(), toolText: `${r.name}: ${money(r.spend, cur)} spent today` })) },
-      {
-        seriesname: "Return on ad spend",
-        renderAs: "line",
-        parentYAxis: "S",
-        color: C.teal[mode],
-        data: rows.map((r) => ({ value: r.roas.toFixed(2), toolText: `${r.name}: ${r.roas.toFixed(1)}× return on spend` })),
-      },
-    ],
-  };
-}
-
-// ---------------------------------------------------------------- fulfilment
-
-export const STAGES = ["Waiting to pick", "Waiting to pack", "Waiting for carrier", "Shipped in the last hour"];
-
-export function fulfilSource(rows: { name: string; stages: number[] }[], mode: ChartMode) {
-  return {
-    chart: {
-      ...base(mode),
-      ...scale,
-      chartBottomMargin: "30",
-      showLegend: "0",
-      numDivLines: "3",
-      plotSpacePercent: "34",
-      labelFontSize: "11",
-      showSum: "0",
-      plotToolText: "$label, $seriesName: $dataValue orders",
-    },
-    categories: [{ category: rows.map((r) => ({ label: r.name })) }],
-    dataset: STAGES.map((s, i) => ({
-      seriesname: s,
-      color: STAGE_COLORS[mode][i],
-      data: rows.map((r) => ({ value: Math.round(r.stages[i]).toString() })),
-    })),
-  };
-}
-
-// ---------------------------------------------------------------- revenue bridge
-
 export function bridgeSource(parts: { plan: number; traffic: number; conversion: number; aov: number }, mode: ChartMode, cur: Currency, narrow: boolean) {
   const step = (label: string, v: number, text: string) => ({
     label,
@@ -548,7 +438,6 @@ export function bridgeSource(parts: { plan: number; traffic: number; conversion:
       numberPrefix: sym(cur),
       showValues: "1",
       valueFontColor: C.ink[mode],
-      valueFontSize: "11",
       showSumAtEnd: "0",
       numVisiblePlot: "5",
       connectorColor: C.muted[mode],
@@ -556,7 +445,6 @@ export function bridgeSource(parts: { plan: number; traffic: number; conversion:
       connectorDashed: "1",
       numDivLines: "3",
       plotSpacePercent: "38",
-      labelFontSize: "11",
     },
     data: [
       { label: "Plan", value: Math.round(parts.plan).toString(), color: C.blue[mode], displayValue: money(parts.plan, cur), toolText: `Plan to now: ${money(parts.plan, cur)}` },
@@ -582,40 +470,3 @@ export interface SitePoint {
   err: number;
 }
 
-export function siteSource(points: SitePoint[], mode: ChartMode, display: number) {
-  return {
-    chart: {
-      ...base(mode),
-      chartBottomMargin: "30",
-      numDisplaySets: String(display),
-      showRealTimeValue: "0",
-      showLegend: "0",
-      drawAnchors: "0",
-      lineThickness: "2",
-      labelStep: String(Math.max(1, Math.round(display / 3))),
-      pYAxisMinValue: "0",
-      pYAxisMaxValue: "4",
-      sYAxisMinValue: "0",
-      sYAxisMaxValue: "1.5",
-      numDivLines: "3",
-      pNumberSuffix: " s",
-      sNumberSuffix: "%",
-      pDecimals: "1",
-      sDecimals: "1",
-      forceDecimals: "1",
-      pYAxisName: "",
-      sYAxisName: "",
-      plotToolText: "$seriesName $dataValue at $label",
-    },
-    categories: [{ category: points.map((p) => ({ label: p.label })) }],
-    dataset: [
-      { seriesname: "p95 page load", color: C.violet[mode], parentYAxis: "P", data: points.map((p) => ({ value: p.p95.toFixed(2) })) },
-      { seriesname: "Error rate", color: C.teal[mode], parentYAxis: "S", data: points.map((p) => ({ value: p.err.toFixed(2) })) },
-    ],
-    trendlines: [
-      {
-        line: [{ startValue: "3", color: statusHex("watch", mode), thickness: "1.5", dashed: "1", dashLen: "4", dashGap: "3", displayValue: " ", parentYAxis: "P" }],
-      },
-    ],
-  };
-}

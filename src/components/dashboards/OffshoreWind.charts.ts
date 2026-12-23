@@ -1,7 +1,6 @@
-import { statusHex, toneHex } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex, toneHex } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
-  CATEGORIES,
   clock,
   COLS,
   CTV_HS,
@@ -21,7 +20,6 @@ import {
   STATE_STATUS,
   TURBINES,
   VESSELS,
-  type Category,
   type Farm,
   type Job,
   type JobPhase,
@@ -49,14 +47,6 @@ export const SERIES: Record<string, Pair> = {
   surface2: { dark: "#1b1e27", light: "#f1f3f8" },
   planned: { dark: "#4a5066", light: "#c2c8d6" },
   work: { dark: "#5b8def", light: "#3b6fd8" },
-};
-
-export const CATEGORY_COLOR: Record<Category, Pair> = {
-  gearbox: { dark: "#ff6b9d", light: "#d9467c" },
-  converter: { dark: "#9b6dff", light: "#7a52f0" },
-  pitch: { dark: "#5b8def", light: "#3b6fd8" },
-  yaw: { dark: "#28d9c5", light: "#0b8f82" },
-  wind: { dark: "#6a7186", light: "#a3aabb" },
 };
 
 /** Marker shape for each turbine state, so the map never shows state by colour alone. */
@@ -132,6 +122,7 @@ export function mapSource(f: Farm, mode: ChartMode, selected: number | null, nar
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       xAxisMinValue: String(MAP_BOX.x0),
@@ -244,6 +235,7 @@ export function curveSource(f: Farm, mode: ChartMode, selected: number | null, n
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       xAxisMinValue: "0",
@@ -256,8 +248,6 @@ export function curveSource(f: Farm, mode: ChartMode, selected: number | null, n
       showVerticalDivLines: "1",
       xAxisName: "Wind at the rotor, m/s",
       yAxisName: "MW",
-      xAxisNameFontSize: "11",
-      yAxisNameFontSize: "11",
       showRegressionLine: "0",
       chartTopMargin: "8",
       chartRightMargin: "8",
@@ -318,6 +308,7 @@ export function outputSource(points: OutPoint[], now: number, labelEvery: number
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       drawAnchors: "0",
@@ -326,7 +317,6 @@ export function outputSource(points: OutPoint[], now: number, labelEvery: number
       yAxisMaxValue: String(GAUGE_MAX),
       numDivLines: "3",
       yAxisName: "MW",
-      yAxisNameFontSize: "11",
       labelDisplay: "none",
       plotFillAlpha: "22",
       showPlotBorder: "0",
@@ -383,74 +373,17 @@ export function outputSource(points: OutPoint[], now: number, labelEvery: number
   };
 }
 
-/* Grid export ---------------------------------------------------------------------------------- */
-
-/** Top of the export scale, MW: a little over the farm's capacity. */
+/** Top of the output scale, MW: a little over the farm's capacity. */
 const GAUGE_MAX = Math.ceil((EXPORT_LIMIT * 1.15) / 100) * 100;
-
-export function exportGauge(exp: number, limit: number, mode: ChartMode) {
-  const t = SERIES;
-  const bands =
-    limit < EXPORT_LIMIT
-      ? [
-          { minValue: "0", maxValue: String(limit), code: t.planned[mode], alpha: "100" },
-          { minValue: String(limit), maxValue: String(EXPORT_LIMIT), code: toneHex("warn", mode), alpha: "75" },
-          { minValue: String(EXPORT_LIMIT), maxValue: String(GAUGE_MAX), code: toneHex("bad", mode), alpha: "75" },
-        ]
-      : [
-          { minValue: "0", maxValue: String(EXPORT_LIMIT), code: t.planned[mode], alpha: "100" },
-          { minValue: String(EXPORT_LIMIT), maxValue: String(GAUGE_MAX), code: toneHex("bad", mode), alpha: "75" },
-        ];
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "1",
-      animationDuration: "0.3",
-      lowerLimit: "0",
-      upperLimit: String(GAUGE_MAX),
-      showValue: "0",
-      gaugeStartAngle: "200",
-      gaugeEndAngle: "-20",
-      gaugeInnerRadius: "76%",
-      gaugeOuterRadius: "100%",
-      majorTMNumber: "5",
-      minorTMNumber: "2",
-      majorTMColor: t.muted[mode],
-      minorTMColor: t.muted[mode],
-      majorTMAlpha: "50",
-      minorTMAlpha: "30",
-      majorTMHeight: "6",
-      minorTMHeight: "3",
-      tickValueDistance: "4",
-      placeTicksInside: "0",
-      showGaugeBorder: "0",
-      gaugeFillMix: "{light-0}",
-      gaugeFillRatio: "100",
-      pivotRadius: "5",
-      pivotFillColor: t.ink[mode],
-      showPivotBorder: "0",
-      chartTopMargin: "6",
-      chartBottomMargin: "30",
-      chartLeftMargin: "6",
-      chartRightMargin: "6",
-      formatNumberScale: "0",
-      plotToolText: "Export <b>$value MW</b>",
-    },
-    colorRange: { color: bands },
-    dials: { dial: [{ value: num(Math.min(GAUGE_MAX, exp), 0), bgColor: t.ink[mode], borderAlpha: "0", baseWidth: "6", topWidth: "1", radius: "86%" }] },
-    trendPoints: {
-      point: [{ startValue: String(limit), useMarker: "1", markerColor: hex(limit < EXPORT_LIMIT ? toneHex("warn", mode) : t.ink[mode]), markerBorderColor: hex(t.surface[mode]), markerRadius: "6", displayValue: " ", color: t.ink[mode], thickness: "2", alpha: "90" }],
-    },
-  };
-}
 
 /* Wake losses ---------------------------------------------------------------------------------- */
 
-export function wakeSource(now: number[], avg: number[], avgLabel: string, farmNow: number, front: number, mode: ChartMode) {
+export function wakeSource(now: number[], avg: number[], avgLabel: string, front: number, mode: ChartMode) {
   const max = Math.max(10, ...now, ...avg);
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisMinValue: "0",
@@ -462,8 +395,8 @@ export function wakeSource(now: number[], avg: number[], avgLabel: string, farmN
       plotSpacePercent: "38",
       chartTopMargin: "10",
       chartBottomMargin: "30",
-      xAxisName: "Row",
-      xAxisNameFontSize: "11",
+      xAxisName: "Row, ▸ is upwind",
+      labelDisplay: "none",
       plotToolText: "Row $label, $seriesName <b>$dataValue</b>",
     },
     categories: [{ category: ROW_NAMES.map((r, i) => ({ label: i === front ? `${r} ▸` : r })) }],
@@ -471,7 +404,6 @@ export function wakeSource(now: number[], avg: number[], avgLabel: string, farmN
       { seriesname: "Now", color: SERIES.now[mode], data: now.map((v) => ({ value: num(v, 1) })) },
       { seriesname: avgLabel, color: SERIES.avg[mode], data: avg.map((v) => ({ value: num(v, 1) })) },
     ],
-    trendlines: [{ line: [{ startValue: num(farmNow, 1), color: hex(SERIES.ink[mode]), alpha: "45", dashed: "1", thickness: "1", displayValue: " ", toolText: `Farm average now ${farmNow.toFixed(1)}%` }] }],
   };
 }
 
@@ -497,6 +429,7 @@ export function metSource(points: MetPoint[], now: number, labelEvery: number, m
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       drawAnchors: "0",
@@ -508,8 +441,6 @@ export function metSource(points: MetPoint[], now: number, labelEvery: number, m
       numDivLines: "3",
       pYAxisName: "Wind, m/s",
       sYAxisName: "Waves, m",
-      pYAxisNameFontSize: "11",
-      sYAxisNameFontSize: "11",
       pYAxisNameFontColor: t.wind[mode],
       sYAxisNameFontColor: t.hs[mode],
       labelDisplay: "none",
@@ -659,7 +590,7 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
   });
   const processes = [{ id: "access", label: narrow ? "Sea" : "Crew transfer window" }, ...rows.map(({ job }) => ({ id: job.id, label: narrow ? idOf(job.turbine) : `${idOf(job.turbine)} ${job.task.toLowerCase()}` }))];
   const statusWords = rows.map(({ phase }) => (narrow || compact ? PHASE_SHORT[phase] : PHASE_LABEL[phase]));
-  const fontPx = narrow ? 10 : 11;
+  const fontPx = narrow ? 12 : 13;
   const gridPx =
     columnPx([narrow ? "Turbine" : "Job", ...processes.map((x) => x.label)], fontPx) +
     columnPx(["Status", "Closed", ...statusWords], fontPx) +
@@ -667,6 +598,7 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
@@ -678,7 +610,7 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
       showPercentLabel: "0",
       taskBarRoundRadius: "3",
       taskBarFillMix: "{light+0}",
-      baseFontSize: narrow ? "10" : "11",
+      baseFontSize: narrow ? "12" : "13",
       baseFontColor: dim,
       categoryBgColor: head,
       ganttLineColor: t.grid[mode],
@@ -700,19 +632,19 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
       plotToolText: "$label",
     },
     categories: [
-      { bgColor: head, fontColor: ink, fontSize: narrow ? "10" : "11", align: "left", category: days.map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head, fontColor: ink })) },
-      { bgColor: head, fontColor: dim, fontSize: "10", align: "left", category: hours.map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head, fontColor: dim })) },
+      { bgColor: head, fontColor: ink, fontSize: narrow ? "12" : "13", align: "left", category: days.map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head, fontColor: ink })) },
+      { bgColor: head, fontColor: dim, fontSize: "12", align: "left", category: hours.map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head, fontColor: dim })) },
     ],
     processes: {
       headerText: narrow ? "Turbine" : "Job",
       headerBgColor: head,
       headerFontColor: ink,
-      headerFontSize: "11",
+      headerFontSize: narrow ? "12" : "13",
       headerAlign: "left",
       headerVAlign: "middle",
       bgColor: t.surface[mode],
       fontColor: ink,
-      fontSize: narrow ? "10" : "11",
+      fontSize: narrow ? "12" : "13",
       align: "left",
       isBold: "0",
       process: processes,
@@ -720,10 +652,10 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
     datatable: {
       headerBgColor: head,
       headerFontColor: ink,
-      headerFontSize: "11",
+      headerFontSize: narrow ? "12" : "13",
       headerAlign: "left",
       fontColor: dim,
-      fontSize: narrow ? "10" : "11",
+      fontSize: narrow ? "12" : "13",
       align: "left",
       bgColor: t.surface[mode],
       datacolumn: [
@@ -751,44 +683,5 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
     },
     tasks: { task: tasks },
     trendlines: now > from && now < to ? [{ line: [{ start: ganttDate(now), displayValue: "Now", color: hex(SERIES.now[mode]), thickness: "2", alpha: "90" }] }] : [],
-  };
-}
-
-/* Alarms by turbine ---------------------------------------------------------------------------- */
-
-export function alarmsSource(rows: { turbine: number; counts: Record<Category, number> }[], mode: ChartMode) {
-  // Whole-number ticks: a count axis with 0.5 steps reads oddly.
-  const most = Math.max(0, ...rows.map((r) => CATEGORIES.reduce((a, c) => a + r.counts[c.id], 0)));
-  const top = most <= 6 ? Math.max(4, most + 1) : Math.ceil((most + 1) / 4) * 4;
-  return {
-    chart: {
-      yAxisMaxValue: String(top),
-      numDivLines: String(top <= 7 ? top - 1 : 3),
-      adjustDiv: "0",
-      yAxisValueDecimals: "0",
-      forceYAxisValueDecimals: "1",
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showValues: "0",
-      showSum: "1",
-      sumValueFontColor: SERIES.muted[mode],
-      sumValueFontSize: "11",
-      decimals: "0",
-      yAxisMinValue: "0",
-      plotSpacePercent: rows.length < 5 ? "62" : "34",
-      dataEmptyMessage: " ",
-      chartTopMargin: "4",
-      chartRightMargin: "20",
-      chartBottomMargin: "30",
-      showHoverEffect: "1",
-      plotToolText: "$label, $seriesName <b>$dataValue</b>",
-    },
-    categories: [{ category: rows.map((r) => ({ label: idOf(r.turbine) })) }],
-    dataset: CATEGORIES.map((c) => ({
-      seriesname: c.label,
-      color: CATEGORY_COLOR[c.id][mode],
-      data: rows.map((r) => ({ value: r.counts[c.id] ? String(r.counts[c.id]) : "" })),
-    })),
   };
 }

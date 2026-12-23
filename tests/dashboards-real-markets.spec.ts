@@ -88,14 +88,11 @@ test.describe("trading desk replays real market days", () => {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
     await expect(live(page).locator('section[aria-label="Daily chart"] h3')).toContainText("WTI");
 
-    const movers = panel(page, "Market movers");
-    await movers.getByRole("radio", { name: "Unusual" }).click();
-    await expect(movers).toContainText("Today's move in usual days");
-    const news = panel(page, "News");
-    const scope = news.getByRole("radiogroup", { name: "News scope" });
-    await scope.getByRole("radio").nth(1).click();
-    await expect(scope.getByRole("radio").nth(1)).toBeChecked();
-    await scope.getByRole("radio", { name: "All" }).click();
+    // The command bar's functions jump to their panel.
+    await command.click();
+    await command.fill("CURVE");
+    await command.press("Enter");
+    await expect(live(page).getByRole("status").filter({ hasText: "Yield curve" })).toHaveCount(1);
 
     await live(page).getByRole("button", { name: "Pause the feed" }).click();
     await live(page).getByRole("button", { name: "Resume the feed" }).click();

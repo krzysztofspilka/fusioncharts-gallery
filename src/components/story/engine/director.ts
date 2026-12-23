@@ -162,7 +162,8 @@ export class Director {
       const a = list[i];
       const b = list[i + 1];
       if (probe <= b.y) {
-        const t = smooth((clamp((probe - a.y) / Math.max(1, b.y - a.y)) - 0.2) / 0.6);
+        // Each anchor holds still for the first and last tenth of the way; the move eases across the 80% between.
+        const t = smooth((clamp((probe - a.y) / Math.max(1, b.y - a.y)) - 0.1) / 0.8);
         return blend(SCENES[a.key], SCENES[b.key], t);
       }
     }
@@ -179,7 +180,7 @@ export class Director {
     let chapter = this.chapters[0]?.id ?? "";
     for (const c of this.chapters) if (c.top <= scrollY + vh * 0.5) chapter = c.id;
     const pinned: Record<string, boolean> = {};
-    for (const s of this.scrollies) pinned[s.id] = scrollY >= s.top - 2 && scrollY + vh <= s.bottom - vh * 0.45;
+    for (const s of this.scrollies) pinned[s.id] = scrollY >= s.top - 2 && scrollY + vh <= s.bottom - vh * 0.3;
     return { chapter, steps, pinned };
   }
 
@@ -226,7 +227,6 @@ export class Director {
         userTilt: this.rotator?.tilt ?? 0,
         intro,
       });
-      this.placeFollowers();
       this.placeDraws(scrollY, vh);
       this.placeHandle();
       this.placeMarks(scene);
@@ -248,28 +248,6 @@ export class Director {
   };
 
   /**
-   * Keeps a chart drawn round the globe, such as the ring of people online, centred on the globe at every scroll
-   * position: it is moved and scaled to the globe's place and size on screen, and fades as the globe grows or shrinks
-   * away from the size it was drawn for. Followers are fixed to the screen, so only the canvas's place is read.
-   */
-  private placeFollowers() {
-    const view = this.stage?.view;
-    const list = this.root.querySelectorAll<HTMLElement>("[data-follow]");
-    if (!view || !list.length) return;
-    const canvas = this.canvas.getBoundingClientRect();
-    for (const el of list) {
-      const cx = Number(el.dataset.cx);
-      const cy = Number(el.dataset.cy);
-      const r = Number(el.dataset.r) || 1;
-      const k = view.r / r;
-      const dx = canvas.left + view.x - cx;
-      const dy = canvas.top + view.y - cy;
-      el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${k.toFixed(4)})`;
-      el.style.opacity = String(clamp(1 - Math.abs(k - 1) * 2.5) * (view.on > 0.5 ? 1 : 0));
-    }
-  }
-
-  /**
    * A chart that draws with the scroll, such as the population line, is written in over the first half of its pinned
    * stretch, so it is always complete well before the picture hides, and never races the reader.
    */
@@ -287,6 +265,8 @@ export class Director {
     const el = this.options.handle;
     const view = this.stage?.view;
     if (!el || !view) return;
+    // Where the globe is drawn, for the slow-scroll checks that the camera never jumps.
+    el.dataset.view = `${view.x.toFixed(1)},${view.y.toFixed(1)},${view.r.toFixed(2)}`;
     const usable = view.on > 0.5 && view.r > 24;
     el.style.visibility = usable ? "visible" : "hidden";
     if (!usable) return;
@@ -309,7 +289,6 @@ export class Director {
     const stage = this.stage;
     if (!stage || !this.marks.size) return;
     const v = stage.view;
-    const route = stage.route();
     const edge = this.canvas.clientWidth;
     const put = (key: string, x: number, y: number, opacity: number, centre = false) => {
       const el = this.marks.get(key);
@@ -341,13 +320,15 @@ export class Director {
     }
     // Below the globe on wide screens; above it on narrow ones, where the chapter's words sit below.
     put("year", v.x, v.narrow ? v.y - v.r - 54 : v.y + v.r + 18, s.people > 0.5 ? (1 - s.horizon) * v.on : 0, true);
-    put("moon", v.x + v.r * 1.75, v.y - v.r * 0.55 - v.r * 0.27 - 22, s.moon * v.on);
-    const routeOn = stage.routeOn * clear;
-    put("earth", v.x + 12, v.y - 8, v.r < 12 ? Math.max(routeOn, s.beam) * v.on : 0);
-    put("jupiter", route.jupiter[0], route.jupiter[1] + 26, routeOn);
-    put("saturn", route.saturn[0], route.saturn[1] + 24, routeOn);
-    put("helio", route.helio[0] + 14, route.helio[1] - 30, routeOn * s.veil * clamp((s.path - route.at.helio + 0.08) / 0.1));
-    put("probe", route.probe[0] - 12, route.probe[1] - 30, routeOn * clamp((s.path - 0.95) * 20));
+    const m = stage.marks;
+    const lunar = s.lunar * s.moon * clear * v.on;
+    put("moon", m.moon[0], m.moon[1] - m.moon[2] - 30, lunar, true);
+    const mid: [number, number] = [(m.start[0] + m.moon[0]) / 2, (m.start[1] + m.moon[1]) / 2];
+    put("distance", v.narrow ? mid[0] + 14 : mid[0], v.narrow ? mid[1] : mid[1] - 34, clamp((s.trace - 0.85) * 7) * lunar, !v.narrow);
+    const earthOn = lunar;
+    put("earth", v.narrow ? v.x + v.r + 10 : v.x, v.narrow ? v.y - 8 : v.y + v.r + 14, earthOn * v.on, !v.narrow);
+    // The Pale Blue Dot's label, beside the dot.
+    put("dot", v.x - 10, v.y + 12, v.r < 12 ? s.beam * v.on : 0, true);
   }
 
   /** Asks for a frame now. */

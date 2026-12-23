@@ -2,18 +2,14 @@
  * Chart configuration builders for the metro control centre. Pure functions of the frame,
  * so the component can redraw a chart from any recorded moment.
  */
-import { statusHex, toneHex, type Status } from "@/components/dashboards/kit";
-import { rng } from "@/lib/data";
+import { DASH_CHART_TEXT, statusHex, toneHex, type Status } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   clock,
   DAY,
-  demandFactor,
-  demandRate,
   LINES,
   loopPos,
   STATIONS,
-  SUB_RATING,
   trackOf,
   trainNumber,
   TRAIN_LINE,
@@ -32,7 +28,6 @@ import {
   tunnelStatus,
   type Bucket,
   type Frame,
-  type Headway,
   type Incident,
   type StepId,
   type ToolId,
@@ -155,7 +150,7 @@ export function schematicSource(frame: Frame, mode: ChartMode, picked: Picked, n
       text: line.code,
       x: "3.2",
       y: String(y0),
-      fontSize: narrow ? "10" : "11",
+      fontSize: "13",
       color: focus ? surface(mode) : color,
       bgColor: focus ? color : undefined,
       borderColor: color,
@@ -185,13 +180,13 @@ export function schematicSource(frame: Frame, mode: ChartMode, picked: Picked, n
         allowDrag: "0",
         toolText: `<b>${st.name}</b>, ${line.name}{br}Platforms ${dOut.toFixed(1)} and ${dIn.toFixed(1)} people per m²${crowd !== "normal" ? `{br}${crowd === "critical" ? "Above the safe level" : "Busy"}` : ""}{br}Click for crowding, assets and CCTV`,
       });
-      // Long lines stagger their labels so neighbours don't touch.
-      const low = line.n > 30 && a % 2 === 1;
+      // Every other label sits higher, so 12 px codes on neighbouring stations don't touch.
+      const low = a % 2 === 1;
       labels.push({
         text: st.code,
         x: x.toFixed(2),
         y: String(y0 - (low ? 10.6 : 7.4)),
-        fontSize: narrow ? "9" : "9.5",
+        fontSize: "12",
         color: sel ? ink(mode) : dim(mode),
         allowDrag: "0",
       });
@@ -298,6 +293,7 @@ export function schematicSource(frame: Frame, mode: ChartMode, picked: Picked, n
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       viewMode: "1",
       enableLink: "0",
@@ -307,7 +303,8 @@ export function schematicSource(frame: Frame, mode: ChartMode, picked: Picked, n
       use3DLighting: "0",
       xAxisMinValue: "0",
       xAxisMaxValue: "100",
-      yAxisMinValue: "2",
+      // Room under the last line for its staggered station codes, clear of the trial watermark.
+      yAxisMinValue: "-2",
       yAxisMaxValue: "92",
       showYAxisValues: "0",
       showXAxisValues: "0",
@@ -320,10 +317,10 @@ export function schematicSource(frame: Frame, mode: ChartMode, picked: Picked, n
       showPlotBorder: "1",
       plotBorderThickness: "1.8",
       plotBorderAlpha: "100",
-      baseFontSize: narrow ? "9" : "10",
+      baseFontSize: "12",
       baseFontColor: ink(mode),
       valueFontColor: ink(mode),
-      valueFontSize: "9",
+      valueFontSize: "12",
       chartTopMargin: "4",
       // The trial watermark sits in the bottom 28 px, under the last line's station codes.
       chartBottomMargin: "28",
@@ -396,6 +393,7 @@ export function trainGraphSource(frames: Frame[], t0: Float64Array, line: Line, 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       compactDataMode: "1",
       dataSeparator: "|",
@@ -406,7 +404,6 @@ export function trainGraphSource(frames: Frame[], t0: Float64Array, line: Line, 
       yAxisMaxValue: line.length.toFixed(1),
       numDivLines: "5",
       yAxisName: narrow ? "" : `km from ${terminus}`,
-      yAxisNameFontSize: "11",
       showYAxisValues: "1",
       forceYAxisValueDecimals: "0",
       showLegend: "0",
@@ -447,6 +444,7 @@ export function trainCountSource(buckets: Bucket[], line: Line, mode: ChartMode,
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       compactDataMode: "1",
       dataSeparator: "|",
@@ -454,7 +452,6 @@ export function trainCountSource(buckets: Bucket[], line: Line, mode: ChartMode,
       allowPinMode: "0",
       yAxisMinValue: "0",
       yAxisName: narrow ? "" : "Trains",
-      yAxisNameFontSize: "11",
       showLegend: "0",
       plotToolText: "$seriesName, $label, $dataValue trains",
     },
@@ -462,97 +459,6 @@ export function trainCountSource(buckets: Bucket[], line: Line, mode: ChartMode,
     dataset: [
       { seriesname: "Timetable", color: SERIES.planned[mode], dashed: "1", dashLen: "4", dashGap: "3", lineThickness: "2", data: buckets.map((b) => b.planned[line.id]).join("|") },
       { seriesname: "Running", color: LINE_COLORS[mode][line.id], lineThickness: "2", data: buckets.map((b) => b.running[line.id]).join("|") },
-    ],
-  };
-}
-
-/* ---------------------------------------------------------------- headways */
-
-function sampleValues(values: number[], max = 260): string {
-  if (!values.length) return "";
-  const stride = Math.max(1, Math.ceil(values.length / max));
-  const out: string[] = [];
-  for (let i = 0; i < values.length; i += stride) out.push((values[i] / 60).toFixed(2));
-  return out.join(",");
-}
-
-export interface BoxGroup {
-  label: string;
-  scheduled: number;
-  actual: number[];
-}
-
-/** Live and 1 h: one group per line over the window. */
-export function headwayGroups(headways: Headway[][], from: number, to: number): BoxGroup[] {
-  return LINES.map((line) => ({
-    label: line.code,
-    scheduled: line.headway,
-    actual: headways[line.id].filter((h) => h.t > from && h.t <= to).map((h) => h.v),
-  }));
-}
-
-/** 24 h: one group per hour for a line. Hours before the page opened come from the day's pattern. */
-export function headwayByHour(headways: Headway[][], line: Line, now: number, seed: number): BoxGroup[] {
-  const out: BoxGroup[] = [];
-  const endHour = Math.floor(now / 3600);
-  for (let h = endHour - 23; h <= endHour; h++) {
-    const mid = h * 3600 + 1800;
-    if (demandRate(mid) <= 0) continue;
-    const live = headways[line.id].filter((x) => x.t >= h * 3600 && x.t < (h + 1) * 3600).map((x) => x.v);
-    const off = 1 + Math.max(0, 1 - demandFactor(mid)) * 0.9;
-    const scheduled = live.length >= 20 ? line.headway : line.headway * off;
-    let actual = live;
-    if (live.length < 20) {
-      const r = rng(seed * 977 + line.id * 131 + ((h % 24) + 24));
-      actual = Array.from({ length: 60 }, () => {
-        const g = (r() + r() + r() - 1.5) * 0.28;
-        return scheduled * Math.max(0.35, 1 + g + (r() < 0.04 ? 0.9 + r() : 0));
-      });
-    }
-    out.push({ label: pad(((h % 24) + 24) % 24), scheduled, actual });
-  }
-  return out;
-}
-
-export function headwaySource(groups: BoxGroup[], mode: ChartMode, narrow: boolean, unit: string) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...quiet,
-      showLegend: "0",
-      chartBottomMargin: "34",
-      yAxisName: narrow ? "" : "Minutes between trains",
-      yAxisNameFontSize: "11",
-      yAxisMinValue: "0",
-      showMean: "0",
-      showSD: "0",
-      showAllOutliers: "0",
-      plotSpacePercent: groups.length > 8 ? "30" : "45",
-      // Every group on screen: FusionCharts would otherwise scroll the plot once boxes get narrow. It counts each box, two to a group.
-      numVisiblePlot: String(groups.length * 2),
-      drawCustomLegendIcon: "0",
-      upperWhiskerColor: dim(mode),
-      lowerWhiskerColor: dim(mode),
-      upperWhiskerThickness: "1",
-      lowerWhiskerThickness: "1",
-      showPlotBorder: "0",
-      plotToolText: `<b>$seriesName, $label ${unit}</b>{br}Median $median min{br}Middle half $Q1 to $Q3 min{br}Range $minDataValue to $maxDataValue min`,
-      labelFontSize: narrow ? "10" : "11",
-    },
-    categories: [{ category: groups.map((g) => ({ label: g.label })) }],
-    dataset: [
-      {
-        seriesname: "Scheduled",
-        upperBoxColor: SERIES.planned[mode],
-        lowerBoxColor: SERIES.planned[mode],
-        data: groups.map((g) => ({ value: [g.scheduled, g.scheduled, g.scheduled, g.scheduled, g.scheduled].map((v) => (v / 60).toFixed(2)).join(",") })),
-      },
-      {
-        seriesname: "Actual",
-        upperBoxColor: mode === "dark" ? "#8a6cff" : "#7c5cff",
-        lowerBoxColor: mode === "dark" ? "#5b8def" : "#4c7be8",
-        data: groups.map((g) => ({ value: sampleValues(g.actual) || (g.scheduled / 60).toFixed(2) })),
-      },
     ],
   };
 }
@@ -606,11 +512,12 @@ export function heatSource(frame: Frame, line: Line, mode: ChartMode, narrow: bo
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showValues: "1",
       valueFontColor: mode === "dark" ? "#e8ebf2" : "#14161d",
-      valueFontSize: narrow ? "10" : "9",
+      valueFontSize: "12",
       showPlotBorder: "1",
       plotBorderThickness: "2",
       plotBorderColor: surface(mode),
@@ -621,7 +528,6 @@ export function heatSource(frame: Frame, line: Line, mode: ChartMode, narrow: bo
       chartBottomMargin: "30",
       chartLeftMargin: "0",
       chartRightMargin: "0",
-      labelFontSize: "10",
       // Station codes stand upright at every width, so none wraps onto two lines.
       labelDisplay: narrow ? "auto" : "rotate",
       showHoverEffect: "1",
@@ -646,13 +552,13 @@ export function gateSource(buckets: Bucket[], mode: ChartMode, narrow: boolean, 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       ...cadence,
       numDisplaySets: String(Math.max(6, buckets.length)),
       showRealTimeValue: "0",
       chartBottomMargin: "32",
       yAxisName: narrow ? "" : "Per 5 min",
-      yAxisNameFontSize: "11",
       formatNumberScale: "1",
       numberScaleValue: "1000",
       numberScaleUnit: "k",
@@ -687,159 +593,7 @@ export function halfHours(buckets: Bucket[]): Bucket[] {
   return out;
 }
 
-/* ---------------------------------------------------------------- traction */
-
-export function loadGaugeSource(value: number, mode: ChartMode, label: string) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      lowerLimit: "0",
-      upperLimit: "120",
-      numberSuffix: "%",
-      showValue: "1",
-      valueFontSize: "15",
-      valueFontColor: ink(mode),
-      valueBelowPivot: "1",
-      gaugeFillMix: "{light+0}",
-      gaugeOuterRadius: "60",
-      gaugeInnerRadius: "46",
-      pivotRadius: "5",
-      pivotFillColor: ink(mode),
-      showPivotBorder: "0",
-      majorTMNumber: "4",
-      minorTMNumber: "2",
-      tickValueDistance: "6",
-      tickValueStep: "1",
-      showTickValues: "1",
-      majorTMColor: dim(mode),
-      minorTMColor: dim(mode),
-      showGaugeBorder: "0",
-      chartTopMargin: "4",
-      chartBottomMargin: "34",
-      toolText: label,
-    },
-    colorRange: {
-      color: [
-        { minValue: "0", maxValue: "85", code: mode === "dark" ? "#2f6b55" : "#a6dcc3" },
-        { minValue: "85", maxValue: "100", code: toneHex("warn", mode) },
-        { minValue: "100", maxValue: "120", code: toneHex("bad", mode) },
-      ],
-    },
-    dials: { dial: [{ value: value.toFixed(0), bgColor: ink(mode), borderAlpha: "0", baseWidth: "5", radius: "55", toolText: label }] },
-  };
-}
-
-export function voltGaugeSource(value: number, mode: ChartMode, label: string) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      lowerLimit: "0",
-      upperLimit: "750",
-      numberSuffix: " V",
-      showValue: "1",
-      valueFontSize: "15",
-      valueFontColor: ink(mode),
-      valueBelowPivot: "1",
-      gaugeFillMix: "{light+0}",
-      gaugeOuterRadius: "60",
-      gaugeInnerRadius: "46",
-      pivotRadius: "5",
-      pivotFillColor: ink(mode),
-      showPivotBorder: "0",
-      majorTMNumber: "4",
-      minorTMNumber: "2",
-      tickValueDistance: "6",
-      showTickValues: "1",
-      majorTMColor: dim(mode),
-      minorTMColor: dim(mode),
-      showGaugeBorder: "0",
-      chartTopMargin: "4",
-      chartBottomMargin: "34",
-      toolText: label,
-    },
-    colorRange: {
-      color: [
-        { minValue: "0", maxValue: "480", code: mode === "dark" ? "#4a5063" : "#c9ced9" },
-        { minValue: "480", maxValue: "560", code: toneHex("warn", mode) },
-        { minValue: "560", maxValue: "690", code: mode === "dark" ? "#2f6b55" : "#a6dcc3" },
-        { minValue: "690", maxValue: "750", code: toneHex("warn", mode) },
-      ],
-    },
-    dials: { dial: [{ value: value.toFixed(0), bgColor: ink(mode), borderAlpha: "0", baseWidth: "5", radius: "55", toolText: label }] },
-  };
-}
-
 export const valueFeed = (v: number, digits = 0) => `&value=${v.toFixed(digits)}`;
-
-export function lineLoadSource(points: { t: number; mw: ArrayLike<number> }[], mode: ChartMode, narrow: boolean, live: boolean, labelEvery: number) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      ...quiet,
-      ...cadence,
-      numDisplaySets: String(Math.max(10, points.length)),
-      showRealTimeValue: "0",
-      chartBottomMargin: "32",
-      drawAnchors: "0",
-      lineThickness: "2",
-      yAxisName: narrow ? "" : "MW",
-      yAxisNameFontSize: "11",
-      yAxisMinValue: "0",
-      labelDisplay: "none",
-      showLabels: "1",
-      decimals: "1",
-      plotToolText: "$seriesName, $label{br}$dataValue MW",
-      ...(live ? {} : { dataStreamUrl: "" }),
-    },
-    categories: [{ category: points.map((p, i) => ({ label: i % labelEvery === 0 ? clock(p.t) : "" })) }],
-    dataset: LINES.map((l) => ({ seriesname: l.name, color: LINE_COLORS[mode][l.id], data: points.map((p) => ({ value: p.mw[l.id].toFixed(1) })) })),
-  };
-}
-
-export const lineLoadFeed = (t: number, mw: ArrayLike<number>, showLabel: boolean) =>
-  `&label=${showLabel ? clock(t) : ""}&value=${Array.from({ length: LINES.length }, (_, i) => mw[i].toFixed(1)).join("|")}`;
-
-/* ---------------------------------------------------------------- station assets */
-
-export const ASSET_COLORS = (mode: ChartMode) => [statusHex("normal", mode), statusHex("critical", mode), mode === "dark" ? "#6b7385" : "#8b93a7"];
-
-export function assetSource(counts: [number, number, number], mode: ChartMode) {
-  const total = counts[0] + counts[1] + counts[2];
-  const colors = ASSET_COLORS(mode);
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showLabels: "0",
-      showValues: "0",
-      showPercentValues: "0",
-      enableSlicing: "0",
-      enableRotation: "0",
-      startingAngle: "90",
-      doughnutRadius: "44",
-      pieRadius: "64",
-      defaultCenterLabel: `${((counts[0] / total) * 100).toFixed(1)}%{br}available`,
-      centerLabel: "$label{br}$value",
-      centerLabelBold: "1",
-      centerLabelFontSize: "14",
-      centerLabelColor: ink(mode),
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "2",
-      plotToolText: "$label, $value of $unformattedSum",
-      chartTopMargin: "0",
-      chartBottomMargin: "30",
-    },
-    data: [
-      { label: "Available", value: String(counts[0]), color: colors[0] },
-      { label: "Faulty", value: String(counts[1]), color: colors[1] },
-      { label: "Maintenance", value: String(counts[2]), color: colors[2] },
-    ],
-  };
-}
 
 /* ---------------------------------------------------------------- tunnel environment */
 
@@ -860,11 +614,12 @@ export function tunnelBarSource(kind: "temp" | "smoke", values: ArrayLike<number
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       chartBottomMargin: "30",
       showValues: "1",
       valueFontColor: ink(mode),
-      valueFontSize: "11",
+      valueFontSize: "12",
       decimals: temp ? "1" : "2",
       forceDecimals: "1",
       yAxisValueDecimals: "0",
@@ -902,6 +657,7 @@ export function detrainSource(detrained: number, onboard: number, mode: ChartMod
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       lowerLimit: "0",
       upperLimit: String(max),
@@ -1017,6 +773,7 @@ export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...quiet,
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
@@ -1028,7 +785,7 @@ export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: 
       showPercentLabel: "0",
       showSlackAsFill: "0",
       taskBarRoundRadius: "3",
-      baseFontSize: narrow ? "10" : "11",
+      baseFontSize: "12",
       baseFontColor: dim(mode),
       fontColor: ink(mode),
       categoryBgColor: head,
@@ -1046,17 +803,17 @@ export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: 
       chartRightMargin: "0",
       showToolTip: "1",
     },
-    categories: [{ bgColor: head, fontColor: dim(mode), fontSize: "10", align: "center", category: cats.map((c) => ({ ...c, bgColor: head, fontColor: dim(mode) })) }],
+    categories: [{ bgColor: head, fontColor: dim(mode), fontSize: "12", align: "center", category: cats.map((c) => ({ ...c, bgColor: head, fontColor: dim(mode) })) }],
     processes: {
       headerText: "Step",
       headerBgColor: head,
       headerFontColor: ink(mode),
-      headerFontSize: "11",
+      headerFontSize: "13",
       headerAlign: "left",
       headerVAlign: "middle",
       bgColor: surface(mode),
       fontColor: ink(mode),
-      fontSize: narrow ? "10" : "11",
+      fontSize: "12",
       align: "left",
       isBold: "0",
       process: STEP_IDS.map((id) => ({ id, label: STEP_LABEL[id] })),
@@ -1064,9 +821,9 @@ export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: 
     datatable: {
       headerBgColor: head,
       headerFontColor: ink(mode),
-      headerFontSize: "11",
+      headerFontSize: "13",
       fontColor: ink(mode),
-      fontSize: narrow ? "10" : "11",
+      fontSize: "12",
       bgColor: surface(mode),
       datacolumn: [
         {
@@ -1089,5 +846,4 @@ export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: 
 
 /* ---------------------------------------------------------------- small helpers for the view */
 
-export const subPct = (mw: number) => (mw / SUB_RATING) * 100;
 ;

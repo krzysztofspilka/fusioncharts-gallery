@@ -115,10 +115,10 @@ export const SHARE_HISTORY = CAMPAIGNS.map((c) => ({
  * committee's change of name is on its FEC statement of organisation, amended on 21 July 2024.
  */
 export const EVENTS = [
-  { t: tOfDay(379), label: "Iowa Republican caucuses", short: "Iowa caucuses" },
-  { t: tOfDay(429), label: "Super Tuesday", short: "Super Tuesday" },
-  { t: tOfDay(568), label: "Biden withdraws, Harris takes over", short: "Biden withdraws" },
-  { t: tOfDay(675), label: "Election Day", short: "Election Day" },
+  { t: tOfDay(379), label: "Iowa Republican caucuses" },
+  { t: tOfDay(429), label: "Super Tuesday" },
+  { t: tOfDay(568), label: "Biden withdraws, Harris takes over" },
+  { t: tOfDay(675), label: "Election Day" },
 ];
 
 export interface LeadChange {

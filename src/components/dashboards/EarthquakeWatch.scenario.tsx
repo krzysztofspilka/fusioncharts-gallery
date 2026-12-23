@@ -8,7 +8,6 @@ import { CITIES, kmPerUnit, PRESETS, project, toPolyline, type Point, type Prese
 import {
   alertSeconds,
   buildScenario,
-  energyVsNorthridge,
   impactOf,
   level,
   MAG_MAX,
@@ -25,11 +24,11 @@ import {
 import { arrivalSource, countyShades, INK, mmiColor, P_WAVE, peopleSource, S_WAVE, SURFACE, warningSource } from "@/components/dashboards/EarthquakeWatch.charts";
 import { PEOPLE_TOTAL } from "@/components/dashboards/EarthquakeWatch.data";
 import { cityShown, QuakeMap } from "@/components/dashboards/EarthquakeWatch.map";
-import { ChartKey, Glyph, MapLegend } from "@/components/dashboards/EarthquakeWatch.parts";
+import { CENSUS_URL, CGS_URL, ChartKey, FAULTS_URL, Footnote, MapLegend, Source } from "@/components/dashboards/EarthquakeWatch.parts";
 
 const BAR_PACKS: Pack[] = ["charts"];
 const DEFAULT_DEPTH = 10;
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "text-[13px] text-muted";
 
 type Phase = "idle" | "running" | "done";
 
@@ -41,14 +40,6 @@ interface Place {
 }
 
 const placeOf = (p: Preset): Place => ({ at: project(p.lat, p.lon), depth: p.depth, preset: p });
-
-const energyText = (e: number) => {
-  if (e >= 1.5) return `About ${e >= 10 ? fmtInt(e) : e.toFixed(1)} times the energy of Northridge`;
-  if (e > 0.67) return "About the energy of Northridge";
-  return `About 1/${fmtInt(1 / e)} of the energy of Northridge`;
-};
-
-const coord = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(3)}° ${v >= 0 ? pos : neg}`;
 
 /* The overlay drawn on the map while a scenario is set, in base units. */
 
@@ -133,7 +124,7 @@ function zoneImage(sc: Scenario, impact: Impact): ZoneImage | null {
   return { href: canvas.toDataURL("image/png"), x: x0, y: y0, w: cols * step, h: rows * step };
 }
 
-const BADGE_H = 15;
+const BADGE_H = 18;
 
 /** The clock card's corner, kept free of city badges. */
 const CLOCK_BOX = { w: 190, h: 96 };
@@ -186,8 +177,8 @@ function ScenarioLayer({
   const placed: { x: number; y: number; w: number; h: number }[] = zoneLabels.map((z) => ({
     x: (sc.epicentre.x + (nx * z.km) / k) * scale.s + scale.tx,
     y: (sc.epicentre.y + (ny * z.km) / k) * scale.s + scale.ty - 8,
-    w: 30,
-    h: 14,
+    w: 34,
+    h: 16,
   }));
   const clock = narrow ? CLOCK_BOX_NARROW : CLOCK_BOX;
   if (live) placed.push({ x: size.w - clock.w / 2, y: 0, w: clock.w, h: clock.h });
@@ -200,7 +191,7 @@ function ScenarioLayer({
       if (!reached && !warned) continue;
       const lv = level(c.mmi);
       const text = reached ? roman(lv) : `${Math.max(0, Math.ceil(c.sArrival - t))} s`;
-      const w = 10 + text.length * 6.2;
+      const w = 12 + text.length * 7.6;
       const cx = c.city.x * scale.s + scale.tx;
       const cy = c.city.y * scale.s + scale.ty;
       const free = (y: number) => !placed.some((o) => Math.abs(o.x - cx) < (o.w + w) / 2 + 2 && y < o.y + o.h + 2 && o.y < y + BADGE_H + 2);
@@ -210,7 +201,7 @@ function ScenarioLayer({
       badges.push(
         <g key={c.city.name} transform={`translate(${(cx - scale.tx) / scale.s} ${(spot - scale.ty) / scale.s}) scale(${1 / scale.s})`}>
           <rect x={-w / 2} y={0} width={w} height={BADGE_H} rx={4} fill={reached ? mmiColor(Math.max(3, lv)) : halo} stroke={reached ? halo : ink} strokeWidth={1} />
-          <text x={0} y={BADGE_H / 2 + 3.6} textAnchor="middle" fontSize={10} fontWeight={700} fill={reached ? (lv >= 9 ? "#ffffff" : "#14161d") : ink} fontFamily="ui-monospace, monospace">
+          <text x={0} y={BADGE_H / 2 + 4.2} textAnchor="middle" fontSize={12} fontWeight={700} fill={reached ? (lv >= 9 ? "#ffffff" : "#14161d") : ink} fontFamily="ui-monospace, monospace">
             {text}
           </text>
         </g>,
@@ -239,7 +230,7 @@ function ScenarioLayer({
               x={sc.epicentre.x + nx * r}
               y={sc.epicentre.y + ny * r + px(4)}
               textAnchor="middle"
-              fontSize={px(10.5)}
+              fontSize={px(12)}
               fontWeight={700}
               fill={ink}
               stroke={halo}
@@ -263,12 +254,12 @@ function ScenarioLayer({
           <circle cx={sc.epicentre.x} cy={sc.epicentre.y} r={sFront / k} stroke={sColor} strokeOpacity={0.3} strokeWidth={9} vectorEffect="non-scaling-stroke" />
           <circle cx={sc.epicentre.x} cy={sc.epicentre.y} r={sFront / k} stroke={S_WAVE[mode]} strokeWidth={2.4} vectorEffect="non-scaling-stroke" />
           {(pFront / k) * scale.s > 24 && (
-            <text x={sc.epicentre.x} y={sc.epicentre.y - pFront / k - px(5)} textAnchor="middle" fontSize={px(10)} fontWeight={700} fill={P_WAVE[mode]} stroke={halo} strokeWidth={px(3)} paintOrder="stroke">
+            <text x={sc.epicentre.x} y={sc.epicentre.y - pFront / k - px(5)} textAnchor="middle" fontSize={px(12)} fontWeight={700} fill={P_WAVE[mode]} stroke={halo} strokeWidth={px(3)} paintOrder="stroke">
               P
             </text>
           )}
           {(sFront / k) * scale.s > 24 && (
-            <text x={sc.epicentre.x} y={sc.epicentre.y - sFront / k - px(6)} textAnchor="middle" fontSize={px(11)} fontWeight={700} fill={sColor} stroke={halo} strokeWidth={px(3)} paintOrder="stroke">
+            <text x={sc.epicentre.x} y={sc.epicentre.y - sFront / k - px(6)} textAnchor="middle" fontSize={px(13)} fontWeight={700} fill={sColor} stroke={halo} strokeWidth={px(3)} paintOrder="stroke">
               S
             </text>
           )}
@@ -324,7 +315,6 @@ const Builder = memo(function Builder({
   onRun: () => void;
   onClear: () => void;
 }) {
-  const energy = energyVsNorthridge(mag);
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -334,7 +324,7 @@ const Builder = memo(function Builder({
           </label>
           <output htmlFor="eq-mag" className="font-mono leading-none font-semibold tracking-tight text-ink tabular-nums" aria-live="polite">
             <span className="text-2xl text-muted">M</span>
-            <span className="text-6xl">{mag.toFixed(1)}</span>
+            <span className="text-5xl">{mag.toFixed(1)}</span>
           </output>
         </div>
         <input
@@ -345,19 +335,14 @@ const Builder = memo(function Builder({
           step={0.1}
           value={mag}
           onChange={(e) => onMag(Number(e.target.value))}
+          title={`Magnitude ${MAG_MIN} to ${MAG_MAX}`}
           className="mt-3 h-10 w-full cursor-pointer accent-brand"
           aria-valuetext={`Magnitude ${mag.toFixed(1)}`}
         />
-        <div className="flex justify-between font-mono text-[11px] text-dim" aria-hidden="true">
-          {[4, 5, 6, 7, 8].map((m) => (
-            <span key={m}>{m}</span>
-          ))}
-        </div>
-        <p className="mt-2 text-sm text-muted">{energyText(energy)}</p>
       </div>
 
       <div>
-        <p className={LABEL}>Or pick a historic quake</p>
+        <p className={LABEL}>Historic quakes</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {PRESETS.map((p) => {
             const on = preset?.id === p.id;
@@ -367,10 +352,11 @@ const Builder = memo(function Builder({
                 type="button"
                 onClick={() => onPreset(p)}
                 aria-pressed={on}
+                title={`Replay the ${p.year} ${p.label} quake, M${p.mag.toFixed(1)}`}
                 className={cn(CONTROL, "h-auto min-w-0 flex-col items-start gap-0 py-1.5 text-left", on && "border-brand2 bg-control-selected text-ink")}
               >
                 <span className="w-full truncate font-medium">{p.label}</span>
-                <span className="font-mono text-[11px] text-muted">
+                <span className="text-[13px] text-muted tabular-nums">
                   {p.year}, M{p.mag.toFixed(1)}
                 </span>
               </button>
@@ -379,27 +365,17 @@ const Builder = memo(function Builder({
         </div>
       </div>
 
-      <div>
-        <p className={LABEL}>Epicentre</p>
-        {sc ? (
-          <div className="mt-1.5">
-            <p className="text-base font-semibold text-ink">{sc.fault ?? "No mapped fault nearby"}</p>
-            <p className="font-mono text-xs text-muted tabular-nums">
-              {coord(sc.lat, "N", "S")}, {coord(sc.lon, "E", "W")}, {sc.depth.toFixed(1)} km deep
-            </p>
-          </div>
-        ) : (
-          <p className="mt-1.5 text-sm text-muted">Click the map to drop one</p>
-        )}
-      </div>
-
       <div className="flex gap-2">
-        <button type="button" onClick={onRun} disabled={!sc || phase === "running"} className={cn(CONTROL, "h-12 flex-1 justify-center border-brand bg-brand text-base font-semibold text-white disabled:opacity-60")}>
-          <Glyph name="quake" className="size-4" />
+        <button
+          type="button"
+          onClick={onRun}
+          disabled={!sc || phase === "running"}
+          title={`Play the waves ${TIME_SCALE} times faster than real time`}
+          className={cn(CONTROL, "h-12 flex-1 justify-center border-brand bg-brand text-base font-semibold text-white disabled:opacity-60")}
+        >
           {phase === "running" ? "Running" : phase === "done" ? "Run again" : "Run scenario"}
         </button>
-        <button type="button" onClick={onClear} disabled={!sc} className={cn(CONTROL, "h-12 justify-center")}>
-          <Glyph name="clear" />
+        <button type="button" onClick={onClear} disabled={!sc} title="Remove the epicentre" className={cn(CONTROL, "h-12 justify-center")}>
           Clear
         </button>
       </div>
@@ -551,24 +527,24 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
 
   return (
     <>
-      <StatusBar status={status} title={title} detail={detail} meta={phase === "idle" ? undefined : `+${Math.floor(t)} s`} label="Scenario status">
+      <StatusBar status={status} title={title} detail={detail} label="Scenario status">
         {switcher}
       </StatusBar>
 
       <KpiStrip count={4}>
-        <Kpi label="Rupture length" value={sc ? fmtInt(sc.ruptureKm) : "None"} unit={sc ? "km" : undefined} note="From the magnitude" />
-        <Kpi label="Strong shaking" value={impact ? fmtCompact(impact.strongArea) : "None"} unit={impact ? "km²" : undefined} note="Area at MMI VI or more" tone={impact && impact.strongArea > 20000 ? "warn" : null} />
+        <Kpi label="Rupture length" value={sc ? fmtInt(sc.ruptureKm) : "None"} unit={sc ? "km" : undefined} />
+        <Kpi label="Strong shaking, MMI VI+" value={impact ? fmtCompact(impact.strongArea) : "None"} unit={impact ? "km²" : undefined} tone={impact && impact.strongArea > 20000 ? "warn" : null} />
         <Kpi
-          label="People in it"
+          label="People in strong shaking"
           value={impact ? fmtCompact(strong) : "None"}
-          note={impact ? `${((strong / PEOPLE_TOTAL) * 100).toFixed(0)}% of Californians` : "2020 Census"}
+          note={impact ? `${((strong / PEOPLE_TOTAL) * 100).toFixed(0)}% of Californians` : undefined}
           tone={strong > 1e6 ? "bad" : strong > 0 ? "warn" : null}
         />
-        <Kpi label="Energy" value={impact ? (impact.energy >= 1 ? `${impact.energy >= 10 ? fmtInt(impact.energy) : impact.energy.toFixed(1)}×` : `1/${fmtInt(1 / impact.energy)}`) : "None"} note="Compared with Northridge, 1994" />
+        <Kpi label="Energy against Northridge" value={impact ? (impact.energy >= 1 ? `${impact.energy >= 10 ? fmtInt(impact.energy) : impact.energy.toFixed(1)}×` : `1/${fmtInt(1 / impact.energy)}`) : "None"} />
       </KpiStrip>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel className="xl:col-span-8" title="Epicentre map" subtitle={sc ? `Rupture ${fmtInt(sc.ruptureKm)} km, alert at ${alert.toFixed(0)} s` : "Click anywhere to drop an epicentre"}>
+        <Panel className="xl:col-span-8" title="Epicentre map">
           <QuakeMap
             mode={mode}
             narrow={narrow}
@@ -583,21 +559,21 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
               <div className="pointer-events-none absolute top-2 right-2 rounded-lg border border-line bg-surface/95 px-2.5 py-1.5 text-right sm:top-3 sm:right-3 sm:px-3 sm:py-2" role="status">
                 <p className={cn(LABEL, "hidden sm:block")}>Since the quake</p>
                 <p className="font-mono text-xl font-semibold text-ink tabular-nums sm:text-3xl">+{Math.floor(t)} s</p>
-                <p className="text-[11px] text-muted sm:text-xs">{t >= alert ? `Alert at ${alert.toFixed(0)} s` : "Waiting for stations"}</p>
+                <p className="text-xs text-muted sm:text-[13px]">{t >= alert ? `Alert at ${alert.toFixed(0)} s` : "Waiting for stations"}</p>
               </div>
             )}
             {!sc && <p className="pointer-events-none absolute top-3 left-3 rounded-lg border border-line bg-surface/95 px-3 py-2 text-sm text-ink">Click the map to drop an epicentre</p>}
           </QuakeMap>
-          <MapLegend view="whatif" by="age" mode={mode} narrow={narrow} />
+          <MapLegend view="whatif" by="age" mode={mode} />
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Scenario" subtitle={`Waves play ${TIME_SCALE} times faster`}>
+        <Panel className="xl:col-span-4" title="Scenario">
           <Builder mag={mag} preset={preset} sc={sc} phase={phase} onMag={onMag} onPreset={onPreset} onRun={onRun} onClear={onClear} />
         </Panel>
       </div>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-3">
-        <Panel title="People by shaking level" subtitle="Model estimate, not a forecast">
+        <Panel title="People by shaking level">
           <div className="relative">
             <ImpactChart
               type="bar2d"
@@ -609,9 +585,8 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
             />
             {!impact && <Empty>Drop an epicentre to see who would feel it</Empty>}
           </div>
-          <p className="mt-2 text-xs text-muted">People from the 2020 Census, where they live</p>
         </Panel>
-        <Panel title="Warning time by city" subtitle="Model estimate, not a forecast">
+        <Panel title="Warning time by city" subtitle={impact ? `Alert at ${impact.alert.toFixed(0)} s` : undefined}>
           <div className="relative">
             <ImpactChart
               type="bar2d"
@@ -623,9 +598,8 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
             />
             {!impact && <Empty>Drop an epicentre to see warning times</Empty>}
           </div>
-          <p className="mt-2 text-xs text-muted">{impact ? `Alert at ${impact.alert.toFixed(0)} s, as ShakeAlert works` : "S-wave arrival minus alert time"}</p>
         </Panel>
-        <Panel title="Wave arrival" subtitle="Model estimate, not a forecast">
+        <Panel title="Wave arrival">
           <div className="relative">
             <ImpactChart
               type="scatter"
@@ -641,15 +615,15 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
             items={[
               { label: `P wave, ${V_P} km/s`, color: P_WAVE[mode], kind: "line" },
               { label: `S wave, ${V_S} km/s`, color: mode === "dark" ? "#ff6b9d" : "#d93a72", kind: "line" },
-              { label: "City", color: INK[mode], kind: "dot" },
             ]}
           />
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        Shaking from Atkinson, Worden and Wald (2014). Rupture length from Wells and Coppersmith (1994). Historic quakes from USGS ComCat. People from the 2020 Census.
-      </p>
+      <Footnote>
+        Real data: faults from <Source href={FAULTS_URL}>USGS</Source> and <Source href={CGS_URL}>CGS</Source>, people from the <Source href={CENSUS_URL}>2020 Census</Source>. Shaking
+        is a model estimate, not a forecast.
+      </Footnote>
     </>
   );
 }

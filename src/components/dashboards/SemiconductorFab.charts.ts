@@ -1,4 +1,4 @@
-import { statusHex, toneHex, type Status } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   AREAS,
@@ -6,33 +6,21 @@ import {
   BINS,
   CH_LETTERS,
   chamberName,
-  CLEAN_BAYS,
-  clock,
   dateLabel,
-  DEFECTS,
   DIE_CELLS,
   FAULT_CRITICAL,
   FAULT_WATCH,
   GRID,
-  LAYER_TARGET,
-  LAYERS,
   lcl,
   PARAMS,
-  PARTICLE_LIMIT,
-  PARTICLE_WATCH,
   PRODUCTS,
-  RH_SET,
   RULE_TEXT,
   stamp,
   STATE_LABEL,
-  TEMP_SET,
-  TOOL_STATES,
   TOOLS,
   ucl,
-  type Clean,
   type Flow,
   type LotRec,
-  type Oee,
   type Outage,
   type Point,
   type ToolState,
@@ -66,15 +54,7 @@ export const PRODUCT_COLORS: Record<ChartMode, string[]> = {
   light: ["#6d4bff", "#0e9f90", "#3b6fd9"],
 };
 
-export const STATE_COLORS: Record<ChartMode, Record<ToolState, string>> = {
-  dark: { run: "#28d9c5", idle: "#5b8def", eng: "#b9a8ff", pm: "#6b7385", down: "#ff6b9d" },
-  light: { run: "#0e9f90", idle: "#3b6fd9", eng: "#8f74f0", pm: "#a3aab8", down: "#d93f75" },
-};
 
-export const BAY_COLORS: Record<ChartMode, string[]> = {
-  dark: ["#8a6cff", "#f5a623", "#28d9c5", "#ff6b9d"],
-  light: ["#6d4bff", "#c27c00", "#0e9f90", "#d93f75"],
-};
 
 export const BIN_COLORS: Record<ChartMode, string[]> = {
   dark: ["#2a6b5f", "#f5a623", "#b9a8ff", "#ff6b9d", "#5b8def"],
@@ -103,7 +83,6 @@ const FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
 /** Room under the axis labels for the trial watermark, which FusionCharts draws in the bottom-left corner. */
 const LOGO_ROOM = "30";
 const num = (n: number, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString();
-const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 const PARAM_COLOR = ["cd", "ov", "th"];
 
 /* SPC (FusionTime, three stacked canvases) ------------------------------------------------- */
@@ -135,7 +114,7 @@ export interface SpcInput {
 }
 
 export function spcSource(table: unknown, s: SpcInput, mode: ChartMode, narrow: boolean) {
-  const text = { "font-family": FONT, fill: C.muted[mode], "font-size": narrow ? "10px" : "11px" };
+  const text = { "font-family": FONT, fill: C.muted[mode], "font-size": narrow ? "12px" : "13px" };
   const bad = statusHex("critical", mode);
   const watch = statusHex("watch", mode);
   const limit = (label: string, value: number) => ({
@@ -157,7 +136,7 @@ export function spcSource(table: unknown, s: SpcInput, mode: ChartMode, narrow: 
         { label: narrow ? "" : "Mean", value: p.target, style: { marker: { stroke: C.dim[mode], "stroke-dasharray": "2 3", "stroke-width": 1 }, text } },
         limit("LCL", lcl(p)),
       ],
-      style: { title: text, "tick-text": text, "grid-line": { stroke: C.grid[mode] } },
+      style: { title: text, label: text, "grid-line": { stroke: C.grid[mode] } },
     };
   });
   const byKey = new Map(s.points.map((p) => [`${p.ch}|${p.k}`, p]));
@@ -221,12 +200,12 @@ export function spcSource(table: unknown, s: SpcInput, mode: ChartMode, narrow: 
       outputTimeFormat: { minute: "%d %b %H:%M", hour: "%d %b %H:%M", day: "%d %b %H:%M" },
       style: {
         container: { "background-color": mode === "dark" ? "#1b1e27" : "#14161d", border: `1px solid ${mode === "dark" ? "#353b4a" : "#14161d"}`, "border-radius": "6px", padding: "8px", opacity: 1 },
-        text: { "font-family": FONT, "font-size": "12px", color: mode === "dark" ? "#e8ebf2" : "#ffffff" },
-        header: { "font-family": FONT, "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": FONT, "font-size": "13px", color: mode === "dark" ? "#e8ebf2" : "#ffffff" },
+        header: { "font-family": FONT, "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
     yAxis: axes,
-    xAxis: { plot: "Time", timemarker: times, style: { "tick-text": text } },
+    xAxis: { plot: "Time", timemarker: times, style: { "label-major": text, "label-minor": text, "label-context": text } },
     dataMarker: markers,
   };
 }
@@ -345,10 +324,11 @@ export function toolHeatSource(bay: number, cells: Cell[], picked: number[], mod
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showValues: "1",
-      valueFontSize: narrow ? "10" : "12",
+      valueFontSize: narrow ? "12" : "13",
       valueFontColor: C.ink[mode],
       valueFontBold: "0",
       showPlotBorder: "1",
@@ -360,8 +340,8 @@ export function toolHeatSource(bay: number, cells: Cell[], picked: number[], mod
       showHoverEffect: "1",
       mapByPercent: "0",
       xAxisPosition: "top",
-      labelFontSize: narrow ? "10" : "11",
-      yAxisValueFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
+      yAxisValueFontSize: narrow ? "12" : "13",
       yAxisValueFontColor: C.muted[mode],
       chartTopMargin: "0",
       chartBottomMargin: LOGO_ROOM,
@@ -404,6 +384,7 @@ export function compareSource(labels: string[], a: { name: string; values: numbe
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       drawAnchors: "0",
@@ -412,9 +393,7 @@ export function compareSource(labels: string[], a: { name: string; values: numbe
       yAxisMinValue: "0",
       yAxisMaxValue: "100",
       labelDisplay: "none",
-      labelFontSize: "10",
       yAxisName: narrow ? "" : "Fault score",
-      yAxisNameFontSize: "11",
       chartTopMargin: "8",
       chartBottomMargin: LOGO_ROOM,
       plotToolText: "<b>$seriesName</b>{br}$label: $dataValue",
@@ -462,6 +441,7 @@ export function trendSource(lots: LotRec[], mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       compactDataMode: "1",
       dataSeparator: sep,
@@ -482,8 +462,6 @@ export function trendSource(lots: LotRec[], mode: ChartMode, narrow: boolean) {
       numDivLines: "3",
       numberSuffix: "%",
       yAxisName: narrow ? "" : "Die yield",
-      yAxisNameFontSize: "11",
-      labelFontSize: "10",
       chartTopMargin: "8",
       chartBottomMargin: LOGO_ROOM,
       toolTipSepChar: " ",
@@ -515,10 +493,11 @@ export function sankeySource(flows: Flow[], culprit: string | null, mode: ChartM
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       orientation: "horizontal",
       nodeLabelPosition: narrow ? "inside" : "start",
-      nodeLabelFontSize: narrow ? "9" : "11",
+      nodeLabelFontSize: narrow ? "12" : "13",
       nodeLabelFontColor: C.ink[mode],
       nodeLabelFontBold: "0",
       textOutline: "0",
@@ -537,312 +516,3 @@ export function sankeySource(flows: Flow[], culprit: string | null, mode: ChartM
     links: flows.map((l) => ({ from: l.from, to: l.to, value: String(l.value), ...(selected === `${l.from}|${l.to}` ? { alpha: "80" } : {}) })),
   };
 }
-
-/* Equipment states ------------------------------------------------------------------------- */
-
-export function statesSource(counts: number[][], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      stack100Percent: "1",
-      showLegend: "0",
-      showValues: "0",
-      showPercentInToolTip: "0",
-      numDivLines: "4",
-      numberSuffix: "%",
-      plotSpacePercent: "34",
-      labelFontSize: narrow ? "10" : "11",
-      chartTopMargin: "4",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label</b>{br}$seriesName: $dataValue tools",
-    },
-    categories: [{ category: AREAS.map((a) => ({ label: a.name })) }],
-    dataset: TOOL_STATES.map((s, si) => ({
-      seriesname: STATE_LABEL[s],
-      color: STATE_COLORS[mode][s],
-      data: counts.map((row) => ({ value: String(row[si]) })),
-    })),
-  };
-}
-
-/* OEE loss bridge ------------------------------------------------------------------------- */
-
-export function oeeSource(o: Oee, mode: ChartMode, narrow: boolean) {
-  const loss = (label: string, v: number, what: string) => ({
-    label,
-    value: String(-v),
-    color: mode === "dark" ? "#ff6b9d" : "#d93f75",
-    displayValue: `−${fmt(v)}`,
-    toolText: `<b>${label}</b>{br}${fmt(v)} moves lost to ${what}`,
-  });
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showValues: narrow ? "0" : "1",
-      valueFontColor: C.ink[mode],
-      valueFontSize: "11",
-      showSumAtEnd: "0",
-      numVisiblePlot: "5",
-      connectorColor: C.muted[mode],
-      connectorAlpha: "60",
-      connectorDashed: "1",
-      numDivLines: "3",
-      plotSpacePercent: "34",
-      labelFontSize: narrow ? "9" : "10",
-      labelDisplay: "wrap",
-      formatNumberScale: "1",
-      numberScaleValue: "1000",
-      numberScaleUnit: "k",
-      decimals: "1",
-      yAxisMinValue: "0",
-      chartTopMargin: "14",
-      chartBottomMargin: LOGO_ROOM,
-    },
-    data: [
-      { label: "Theoretical", value: String(o.theoretical), color: C.th[mode], displayValue: fmt(o.theoretical), toolText: `<b>Theoretical</b>{br}${fmt(o.theoretical)} wafer moves an hour` },
-      loss("Availability", o.availability, "tools that were not available"),
-      loss("Speed", o.speed, "standby and slow recipes"),
-      loss("Quality", o.quality, "rework and scrap"),
-      { label: "Actual", isSum: "1", color: C.ov[mode], displayValue: fmt(o.actual), toolText: `<b>Actual</b>{br}${fmt(o.actual)} wafer moves, ${((o.actual / o.theoretical) * 100).toFixed(1)}% OEE` },
-    ],
-  };
-}
-
-/* WIP by layer ----------------------------------------------------------------------------- */
-
-export const wipStatus = (v: number, target: number): Status => (v > target * 1.12 ? "critical" : v > target * 1.06 || v < target * 0.88 ? "watch" : "normal");
-
-export function wipSource(wip: number[], mode: ChartMode, narrow: boolean, compact: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      numDivLines: "3",
-      plotSpacePercent: "30",
-      labelDisplay: narrow || compact ? "rotate" : "auto",
-      slantLabels: "1",
-      labelFontSize: narrow ? "9" : "10",
-      formatNumberScale: "1",
-      numberScaleValue: "1000",
-      numberScaleUnit: "k",
-      decimals: "1",
-      yAxisMinValue: "0",
-      yAxisName: narrow ? "" : "Wafers",
-      yAxisNameFontSize: "11",
-      chartTopMargin: "8",
-      chartBottomMargin: LOGO_ROOM,
-      lineThickness: "2",
-      drawAnchors: "1",
-      anchorRadius: "2.5",
-    },
-    categories: [{ category: LAYERS.map((label) => ({ label })) }],
-    dataset: [
-      {
-        seriesname: "Waiting",
-        renderAs: "column",
-        color: C.wip[mode],
-        data: wip.map((v, i) => {
-          const st = wipStatus(v, LAYER_TARGET[i]);
-          return { value: String(v), color: st === "normal" ? C.wip[mode] : statusHex(st, mode), toolText: `<b>${LAYERS[i]}</b>{br}${fmt(v)} wafers waiting{br}Target ${fmt(LAYER_TARGET[i])}` };
-        }),
-      },
-      {
-        seriesname: "Target",
-        renderAs: "line",
-        color: C.target[mode],
-        dashed: "1",
-        dashLen: "4",
-        dashGap: "3",
-        anchorBgColor: C.target[mode],
-        anchorBorderColor: C.target[mode],
-        data: LAYER_TARGET.map((v) => ({ value: String(v), toolText: `Target ${fmt(v)} wafers` })),
-      },
-    ],
-  };
-}
-
-/* Cycle time ------------------------------------------------------------------------------- */
-
-export function cycleSource(values: number[][], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showMean: "1",
-      meanIconColor: C.ink[mode],
-      meanIconShape: "polygon",
-      meanIconSides: "4",
-      meanIconRadius: "4",
-      showAllOutliers: "1",
-      outlierIconColor: C.b[mode],
-      outlierIconShape: "triangle",
-      outlierIconRadius: "4",
-      upperBoxColor: C.box[mode],
-      lowerBoxColor: C.box[mode],
-      upperBoxAlpha: "70",
-      lowerBoxAlpha: "40",
-      upperWhiskerColor: C.muted[mode],
-      lowerWhiskerColor: C.muted[mode],
-      medianColor: C.ink[mode],
-      medianThickness: "2",
-      showValues: "0",
-      numDivLines: "3",
-      plotSpacePercent: "50",
-      yAxisName: narrow ? "" : "Days",
-      yAxisNameFontSize: "11",
-      yAxisMinValue: "30",
-      yAxisMaxValue: "62",
-      labelFontSize: "11",
-      chartTopMargin: "8",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label</b>{br}Median $median days{br}Middle half $q1 to $q3 days",
-    },
-    categories: [{ category: PRODUCTS.map((p) => ({ label: p.name })) }],
-    dataset: [{ seriesname: "Cycle time", data: values.map((v) => ({ value: v.join(",") })) }],
-  };
-}
-
-/* Defect Pareto ---------------------------------------------------------------------------- */
-
-export function paretoSource(counts: number[], rising: number | null, mode: ChartMode, narrow: boolean, compact: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showCumulativeLine: "1",
-      lineColor: C.cumulative[mode],
-      lineThickness: "2",
-      anchorBgColor: C.cumulative[mode],
-      anchorBorderColor: C.surface[mode],
-      anchorRadius: "3",
-      showLineValues: "0",
-      sYAxisMaxValue: "100",
-      sNumberSuffix: "%",
-      pYAxisName: narrow ? "" : "Defects",
-      pYAxisNameFontSize: "11",
-      numDivLines: "3",
-      plotSpacePercent: "30",
-      labelDisplay: narrow || compact ? "rotate" : "wrap",
-      slantLabels: "1",
-      labelFontSize: narrow ? "9" : "10",
-      showValues: narrow ? "0" : "1",
-      valueFontColor: C.ink[mode],
-      placeValuesInside: "0",
-      chartTopMargin: "12",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label</b>{br}$dataValue defects in 24 h",
-    },
-    data: DEFECTS.map((label, i) => ({ label, value: String(counts[i]), color: i === rising ? statusHex("watch", mode) : C.defect[mode] })),
-  };
-}
-
-/* Cleanroom -------------------------------------------------------------------------------- */
-
-export interface CleanPoint {
-  t: number;
-  values: Clean[];
-}
-
-export function cleanSource(points: CleanPoint[], live: boolean, mode: ChartMode, narrow: boolean) {
-  const every = Math.max(1, Math.round(points.length / (narrow ? 4 : 6)));
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      refreshInterval: "1",
-      updateInterval: "1",
-      numDisplaySets: String(live ? 60 : Math.max(2, points.length)),
-      showRealTimeValue: "0",
-      showLegend: "0",
-      labelDisplay: "none",
-      showLabels: "1",
-      numDivLines: "3",
-      lineThickness: "1.6",
-      drawAnchors: "0",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "11000",
-      formatNumberScale: "1",
-      numberScaleValue: "1000",
-      numberScaleUnit: "k",
-      decimals: "1",
-      yAxisName: narrow ? "" : "Particles per m³",
-      yAxisNameFontSize: "11",
-      chartTopMargin: "10",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$seriesName bay</b>{br}$label: $dataValue particles",
-    },
-    categories: [{ category: points.map((p, i) => ({ label: clock(p.t), showLabel: i % every === 0 ? "1" : "0" })) }],
-    dataset: CLEAN_BAYS.map((name, b) => ({ seriesname: name, color: BAY_COLORS[mode][b], data: points.map((p) => ({ value: String(p.values[b].particles) })) })),
-    trendlines: [
-      {
-        line: [
-          { startValue: String(PARTICLE_LIMIT), color: statusHex("critical", mode), dashed: "1", thickness: "1", alpha: "70", displayValue: narrow ? " " : "Class limit", valueOnRight: "1" },
-          { startValue: String(PARTICLE_WATCH), color: statusHex("watch", mode), dashed: "1", thickness: "1", alpha: "60", displayValue: narrow ? " " : "Watch", valueOnRight: "1" },
-        ],
-      },
-    ],
-  };
-}
-
-export function cleanFeed(p: CleanPoint, showLabel: boolean): string {
-  return `&label=${clock(p.t)}&showLabel=${showLabel ? "1" : "0"}&value=${p.values.map((v) => v.particles).join("|")}`;
-}
-
-export function gaugeSource(kind: "temp" | "rh", value: number, mode: ChartMode, label: string) {
-  const temp = kind === "temp";
-  const set = temp ? TEMP_SET : RH_SET;
-  const band = temp ? 0.1 : 1.5;
-  const span = temp ? 0.2 : 3;
-  const ok = mode === "dark" ? "#1f5a4c" : "#bfe6da";
-  const warn = toneHex("warn", mode);
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      lowerLimit: num(set - span, 2),
-      upperLimit: num(set + span, 2),
-      numberSuffix: temp ? "°" : "%",
-      decimals: "1",
-      forceDecimals: "1",
-      showValue: "0",
-      showTickValues: "1",
-      showLimits: "1",
-      majorTMNumber: "5",
-      minorTMNumber: "0",
-      majorTMHeight: "3",
-      tickValueDistance: "1",
-      tickMarkDistance: "1",
-      majorTMColor: C.dim[mode],
-      baseFontSize: "9",
-      baseFontColor: C.muted[mode],
-      ticksBelowGauge: "1",
-      gaugeFillMix: "{light+0}",
-      gaugeBorderAlpha: "0",
-      showGaugeBorder: "0",
-      pointerRadius: "6",
-      pointerBgColor: C.ink[mode],
-      pointerBorderColor: C.surface[mode],
-      pointerBorderThickness: "1",
-      showPointerShadow: "0",
-      chartTopMargin: "4",
-      chartBottomMargin: "30",
-      chartLeftMargin: "10",
-      chartRightMargin: "14",
-      gaugeHeight: "9",
-      toolText: label,
-    },
-    colorRange: {
-      color: [
-        { minValue: num(set - span, 2), maxValue: num(set - band, 2), code: warn, alpha: "55" },
-        { minValue: num(set - band, 2), maxValue: num(set + band, 2), code: ok },
-        { minValue: num(set + band, 2), maxValue: num(set + span, 2), code: warn, alpha: "55" },
-      ],
-    },
-    pointers: { pointer: [{ value: num(Math.min(set + span, Math.max(set - span, value)), temp ? 3 : 2), toolText: label }] },
-  };
-}
-

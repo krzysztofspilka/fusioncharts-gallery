@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { STREAM_SCHEMA, streamSource, type StreamOptions } from "@/components/dashboards/EcommerceOps.charts";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 
 // ---------------------------------------------------------------- small pieces
 
@@ -47,7 +47,7 @@ export function Reading({ label, value, unit, status }: { label: string; value: 
       <p className={LABEL}>{label}</p>
       <p className={cn("mt-0.5 text-lg font-light tabular-nums leading-tight tracking-tight", status && status !== "normal" ? statusText(status) : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
       </p>
     </div>
   );
@@ -68,13 +68,13 @@ export function SlaBullet({ value, colors, label }: { value: number; colors: { b
         <span className="absolute inset-y-[6px] left-0 rounded-r-sm" style={{ width: at(value), background: colors.ink }} />
         <span className="absolute inset-y-[2px] w-0.5 -translate-x-1/2 rounded-full" style={{ left: at(95), background: colors.ink }} />
       </div>
-      <span className="w-12 shrink-0 text-right font-mono text-xs tabular-nums text-ink">{value.toFixed(1)}%</span>
+      <span className="w-14 shrink-0 text-right font-mono text-sm tabular-nums text-ink">{value.toFixed(1)}%</span>
     </div>
   );
 }
 
 /** Thin horizontal bar for small lists. HTML, because a chart this small is all watermark. */
-export function Bar({ value, max, color, className }: { value: number; max: number; color: string; className?: string }) {
+function Bar({ value, max, color, className }: { value: number; max: number; color: string; className?: string }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   return (
     <span className={cn("block h-1.5 w-full overflow-hidden rounded-full bg-surface2", className)} aria-hidden="true">
@@ -126,7 +126,7 @@ export function ReplayBar({
         aria-valuetext={label}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-brand"
       />
-      <span className="shrink-0 font-mono text-xs tabular-nums text-ink">{label}</span>
+      <span className="shrink-0 font-mono text-[13px] tabular-nums text-ink">{label}</span>
     </div>
   );
 }
@@ -327,14 +327,10 @@ export interface SkuView {
   warehouses: { name: string; units: number }[];
 }
 
-export function SkuDetail({ sku, color, onClear }: { sku: SkuView | null; color: string; onClear: () => void }) {
-  if (!sku)
-    return (
-      <p className="rounded-xl border border-dashed border-line px-3 py-3 text-sm text-muted">Click a bubble to see that SKU&apos;s stock in each warehouse</p>
-    );
+export function SkuDetail({ sku, color, onClear }: { sku: SkuView; color: string; onClear: () => void }) {
   const max = Math.max(1, ...sku.warehouses.map((w) => w.units));
   return (
-    <div className="rounded-xl border border-line bg-surface2/50 p-3" aria-live="polite">
+    <div className="mt-3 rounded-xl border border-line bg-surface2/50 p-3" aria-live="polite">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink">{sku.name}</p>
@@ -349,25 +345,25 @@ export function SkuDetail({ sku, color, onClear }: { sku: SkuView | null; color:
           </button>
         </div>
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
+      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] sm:grid-cols-4">
         <div>
-          <dt className="text-dim">Units left</dt>
+          <dt className="text-muted">Units left</dt>
           <dd className="tabular-nums text-ink">{Math.round(sku.stock).toLocaleString("en-US")}</dd>
         </div>
         <div>
-          <dt className="text-dim">Cover</dt>
+          <dt className="text-muted">Cover</dt>
           <dd className="tabular-nums text-ink">{sku.cover}</dd>
         </div>
         <div>
-          <dt className="text-dim">Sold through</dt>
+          <dt className="text-muted">Sold through</dt>
           <dd className="tabular-nums text-ink">{sku.sold}</dd>
         </div>
         <div>
-          <dt className="text-dim">Revenue today</dt>
+          <dt className="text-muted">Revenue today</dt>
           <dd className="tabular-nums text-ink">{sku.revenue}</dd>
         </div>
       </dl>
-      <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1.5 text-xs sm:grid-cols-2" aria-label="Stock by warehouse">
+      <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1.5 text-[13px] sm:grid-cols-2" aria-label="Stock by warehouse">
         {sku.warehouses.map((w) => (
           <li key={w.name} className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-2">
             <span className="truncate text-muted">{w.name}</span>

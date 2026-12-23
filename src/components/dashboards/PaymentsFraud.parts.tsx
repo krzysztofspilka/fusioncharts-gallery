@@ -11,25 +11,9 @@ import {
   type LogEntry,
 } from "@/components/dashboards/PaymentsFraud.sim";
 
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "text-[13px] text-muted";
 
-/** A live number with a line swatch, used as the legend of a chart. */
-export function Reading({ color, label, value, unit, tone }: { color: string; label: string; value: string; unit?: string; tone?: Tone | null }) {
-  return (
-    <div className="min-w-0">
-      <p className="flex items-center gap-1.5 text-xs text-muted">
-        <span className="h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
-        {label}
-      </p>
-      <p className={cn("mt-0.5 text-xl font-light tabular-nums leading-none tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
-        {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
-      </p>
-    </div>
-  );
-}
-
-export function Key({ color, label, dashed = false, value }: { color: string; label: string; dashed?: boolean; value?: string }) {
+export function Key({ color, label, dashed = false }: { color: string; label: string; dashed?: boolean }) {
   return (
     <li className="inline-flex min-w-0 items-center gap-1.5">
       {dashed ? (
@@ -38,7 +22,6 @@ export function Key({ color, label, dashed = false, value }: { color: string; la
         <span className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
       )}
       <span className="truncate">{label}</span>
-      {value && <span className="ml-auto pl-1 font-mono tabular-nums text-ink">{value}</span>}
     </li>
   );
 }
@@ -56,14 +39,12 @@ export function LeverRow({
   on,
   onToggle,
   effect,
-  activity,
 }: {
   title: string;
   detail: string;
   on: boolean;
   onToggle: () => void;
   effect: Effect;
-  activity?: string;
 }) {
   const id = useId();
   const fraudTone: Tone | null = Math.round(effect.fraudStopped) > 0 ? "ok" : Math.round(effect.fraudStopped) < 0 ? "bad" : null;
@@ -71,19 +52,16 @@ export function LeverRow({
   return (
     <li className={cn("rounded-xl border px-3 py-2.5 transition", on ? "border-brand/50 bg-brand/[0.06]" : "border-line bg-surface")}>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p id={`${id}-t`} className="text-sm font-medium text-ink">
-            {title}
-          </p>
-          <p className="text-xs text-dim">{detail}</p>
-        </div>
+        <p id={`${id}-t`} className="min-w-0 text-sm font-medium text-ink" title={detail}>
+          {title}
+        </p>
         <button
           type="button"
           role="switch"
           aria-checked={on}
           aria-labelledby={`${id}-t`}
           onClick={onToggle}
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1 text-xs font-medium text-muted transition hover:text-ink pointer-coarse:h-10"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1 text-[13px] font-medium text-muted transition hover:text-ink pointer-coarse:h-10"
         >
           <span className="w-6 text-right">{on ? "On" : "Off"}</span>
           <span className={cn("relative inline-flex h-5 w-9 items-center rounded-full border transition", on ? "border-brand bg-brand" : "border-control-line bg-control")} aria-hidden="true">
@@ -91,39 +69,17 @@ export function LeverRow({
           </span>
         </button>
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-3">
+      <dl className="mt-1.5 grid grid-cols-2 gap-x-3">
         <div className="flex min-w-0 flex-col-reverse">
-          <dt className="truncate text-[11px] text-muted">Fraud stopped a minute</dt>
-          <dd className={cn("font-mono text-sm tabular-nums", fraudTone ? TONE_TEXT[fraudTone] : "text-ink")}>
-            {signed(effect.fraudStopped)}
-            {!on && <span className="ml-1.5 font-sans text-[10px] text-dim">if on</span>}
-          </dd>
+          <dt className="text-[13px] text-muted">Fraud stopped</dt>
+          <dd className={cn("font-mono text-base tabular-nums", fraudTone ? TONE_TEXT[fraudTone] : "text-ink")}>{signed(effect.fraudStopped)}</dd>
         </div>
         <div className="flex min-w-0 flex-col-reverse">
-          <dt className="truncate text-[11px] text-muted">Good customers declined</dt>
-          <dd className={cn("font-mono text-sm tabular-nums", goodTone ? TONE_TEXT[goodTone] : "text-ink")}>
-            {signed(effect.goodDeclined)}
-            {!on && <span className="ml-1.5 font-sans text-[10px] text-dim">if on</span>}
-          </dd>
+          <dt className="text-[13px] text-muted">Good declined</dt>
+          <dd className={cn("font-mono text-base tabular-nums", goodTone ? TONE_TEXT[goodTone] : "text-ink")}>{signed(effect.goodDeclined)}</dd>
         </div>
       </dl>
-      {activity && <p className="mt-1.5 text-[11px] text-muted">{activity}</p>}
     </li>
-  );
-}
-
-/** A slim bullet bar: qualitative bands, the live value and a target tick. */
-export function MiniBullet({ min, max, target, bands, value, label }: { min: number; max: number; target: number; bands: [number, Tone][]; value: number; label: string }) {
-  const at = (v: number) => `${((Math.min(max, Math.max(min, v)) - min) / (max - min)) * 100}%`;
-  return (
-    <span role="img" aria-label={label} className="relative mt-2 block h-3 w-full overflow-hidden rounded-[3px]">
-      {bands.map(([to, tone], i) => {
-        const left = at(i === 0 ? min : bands[i - 1][0]);
-        return <span key={to} className={cn("absolute inset-y-0 opacity-25", TONE_DOT[tone])} style={{ left, width: `calc(${at(to)} - ${left})` }} />;
-      })}
-      <span className="absolute inset-y-[4px] left-0 rounded-r-sm bg-ink transition-[width] duration-700 ease-out" style={{ width: at(value) }} />
-      <span className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink" style={{ left: at(target) }} />
-    </span>
   );
 }
 
@@ -166,20 +122,12 @@ export const HealthTable = memo(function HealthTable({
               <th scope="col" className={cn(LABEL, "py-2 pr-2 font-normal")}>
                 {view === "issuers" ? "Issuer" : "Acquirer"}
               </th>
-              <th scope="col" className={cn(LABEL, "hidden py-2 pr-2 text-right font-normal sm:table-cell")}>
-                Share
-              </th>
               <th scope="col" className={cn(LABEL, "py-2 pr-2 text-right font-normal")}>
                 Approval
               </th>
               <th scope="col" className={cn(LABEL, "py-2 pr-2 text-right font-normal")}>
                 p95
               </th>
-              {view === "issuers" && (
-                <th scope="col" className={cn(LABEL, "hidden py-2 pr-2 text-right font-normal md:table-cell")}>
-                  Timeouts
-                </th>
-              )}
               <th scope="col" className={cn(LABEL, "hidden py-2 pl-3 font-normal sm:table-cell")}>
                 Status
               </th>
@@ -193,22 +141,16 @@ export const HealthTable = memo(function HealthTable({
                 <tr key={p.id} className="border-b border-line last:border-0">
                   <th scope="row" className="py-2 pr-2 text-left font-medium text-ink">
                     {p.name}
-                    <span className={cn("mt-0.5 flex items-center gap-1.5 text-xs font-medium sm:hidden", TONE_TEXT[s.tone])}>
+                    <span className={cn("mt-0.5 flex items-center gap-1.5 text-[13px] font-medium sm:hidden", TONE_TEXT[s.tone])}>
                       <StatusDot tone={s.tone} />
                       {s.text}
                     </span>
                   </th>
-                  <td className="hidden py-2 pr-2 text-right font-mono text-xs tabular-nums text-muted sm:table-cell">{h.share.toFixed(1)}%</td>
-                  <td className={cn("py-2 pr-2 text-right font-mono text-xs tabular-nums", aTone ? TONE_TEXT[aTone] : "text-ink")}>{h.approval.toFixed(1)}%</td>
-                  <td className={cn("whitespace-nowrap py-2 pr-2 text-right font-mono text-xs tabular-nums", lTone ? TONE_TEXT[lTone] : "text-ink")}>{fmtInt(h.p95)} ms</td>
-                  {view === "issuers" && (
-                    <td className={cn("hidden py-2 pr-2 text-right font-mono text-xs tabular-nums md:table-cell", h.timeouts > 5 ? TONE_TEXT.bad : "text-muted")}>
-                      {h.timeouts < 0.1 ? "<0.1%" : `${h.timeouts.toFixed(0)}%`}
-                    </td>
-                  )}
+                  <td className={cn("py-2 pr-2 text-right font-mono tabular-nums", aTone ? TONE_TEXT[aTone] : "text-ink")}>{h.approval.toFixed(1)}%</td>
+                  <td className={cn("whitespace-nowrap py-2 pr-2 text-right font-mono tabular-nums", lTone ? TONE_TEXT[lTone] : "text-ink")}>{fmtInt(h.p95)} ms</td>
                   <td className="hidden py-2 pl-3 sm:table-cell">
-                    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium", TONE_TEXT[s.tone])}>
-                      <StatusDot tone={s.tone} pulse={s.tone === "bad"} />
+                    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium", TONE_TEXT[s.tone])}>
+                      <StatusDot tone={s.tone} />
                       {s.text}
                     </span>
                   </td>
@@ -229,12 +171,12 @@ export const AlertLog = memo(function AlertLog({ log }: { log: LogEntry[] }) {
         <ol>
         {log.map((e) => (
           <li key={e.id} className="flex gap-3 border-b border-line py-2 text-sm transition duration-500 last:border-0 starting:-translate-y-1 starting:opacity-0">
-            <span className="shrink-0 pt-px font-mono text-xs tabular-nums text-dim">{clockOf(e.sec)}</span>
+            <span className="shrink-0 pt-px font-mono text-[13px] tabular-nums text-muted">{clockOf(e.sec)}</span>
             <span className={cn("mt-[7px] size-1.5 shrink-0 rounded-full", e.tone ? TONE_DOT[e.tone] : "bg-line-strong")} aria-hidden="true" />
             <span className="min-w-0">
               <span className={e.tone === "bad" ? "font-medium text-ink" : "text-muted"}>{e.text}</span>
               {e.detail?.map((d) => (
-                <span key={d} className="mt-0.5 block text-xs text-dim">
+                <span key={d} className="mt-0.5 block text-[13px] text-muted">
                   {d}
                 </span>
               ))}

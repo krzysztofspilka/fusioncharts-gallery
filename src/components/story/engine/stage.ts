@@ -1,6 +1,6 @@
-import { addArcs, addDust, addField, addStars, addThread, DUST_POINTS, earthMap, emptySet, type PointSet } from "@/components/story/engine/geo";
+import { addArcs, addDust, addField, addStars, DUST_POINTS, earthMap, emptySet, type PointSet } from "@/components/story/engine/geo";
 import { apply, clamp, galaxyMatrix, lerp, seeded, transpose, unit, viewMatrix } from "@/components/story/engine/math";
-import { HORIZON_TOP, NARROW_BELOW, ROUTE_POINTS, voyagerRoute, type Route } from "@/components/story/layout";
+import { HORIZON_TOP, LUNAR, MOON, NARROW_BELOW } from "@/components/story/layout";
 import type { SceneState } from "@/components/story/engine/scenes";
 import { POINTS_FRAG, POINTS_VERT, QUAD_VERT, SKY_FRAG } from "@/components/story/engine/shaders";
 
@@ -63,9 +63,9 @@ function link(gl: WebGLRenderingContext, vert: string, frag: string, names: stri
 const SKY_UNIFORMS = [
   "uRes", "uTime", "uIntro", "uGlobe", "uInv", "uSunW", "uSunV", "uSunOn", "uDim", "uGlass", "uCities", "uDots", "uFlare",
   "uNebula", "uLiquid", "uMist", "uFlash", "uBeam", "uScroll", "uOcean", "uLand", "uRim", "uNebA", "uNebB", "uEarth", "uEarthReady",
-  "uDotN", "uNoise", "uMoon", "uJupiter", "uSaturn", "uVeil",
+  "uDotN", "uNoise", "uMoon", "uLunar", "uLunarDir",
 ];
-const POINT_UNIFORMS = ["uRes", "uGlobe", "uRot", "uGal", "uTime", "uDpr", "uDim", "uScroll", "uMotion", "uIntro", "uK", "uK2", "uK3", "uPath"];
+const POINT_UNIFORMS = ["uRes", "uGlobe", "uRot", "uGal", "uTime", "uDpr", "uDim", "uScroll", "uMotion", "uIntro", "uK", "uK2", "uK3"];
 
 function texture(gl: WebGLRenderingContext, unitIndex: number, filter: number, wrap: number): WebGLTexture | null {
   const tex = gl.createTexture();
@@ -78,6 +78,9 @@ function texture(gl: WebGLRenderingContext, unitIndex: number, filter: number, w
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
   return tex;
 }
+
+/** Between two sizes, evenly in proportion: a zoom from 300 px to 3 px feels as even as one from 30 px to 3. */
+const geo = (a: number, b: number, t: number) => (a > 0 && b > 0 ? a * Math.pow(b / a, t) : lerp(a, b, t));
 
 /**
  * The WebGL stage behind the story: one full-screen pass for the sky, the globe and the things the copy names, then the
@@ -111,11 +114,8 @@ export class Stage {
   private disposed = false;
   /** Frames drawn, for tests and the performance check. */
   frames = 0;
-  /** Voyager's route in CSS pixels, and in backing pixels with y up for the shader. Both change only on resize. */
-  private routeCss: Route = { points: [], at: { jupiter: 0, saturn: 0, helio: 0 } };
-  private routeGl = new Float32Array(ROUTE_POINTS * 2);
-  /** How much of Voyager's route shows: it appears only once the globe has reached the route's start. */
-  routeOn = 0;
+  /** Where the line to the Moon starts and where the Moon was last drawn, in CSS pixels, for the page's labels. */
+  marks = { start: [0, 0] as [number, number], moon: [0, 0, 0] as [number, number, number] };
   /** Where the globe was last drawn. */
   view: GlobeView = { x: 0, y: 0, r: 0, on: 0, lon: 0, lat: 0, narrow: false };
 
@@ -180,7 +180,6 @@ export class Stage {
     addDust(set, DUST_POINTS, map.isLand);
     addArcs(set, this.phone ? 40 : 56);
     addField(set, this.phone ? 8 : 12, this.phone ? 40 : 56);
-    addThread(set, this.phone ? 320 : 520);
     this.upload(set);
     this.earthReady = 1;
   }
@@ -217,11 +216,6 @@ export class Stage {
       this.canvas.width = w;
       this.canvas.height = h;
     }
-    this.routeCss = voyagerRoute(cssW, cssH);
-    this.routeCss.points.forEach(([x, y], i) => {
-      this.routeGl[i * 2] = x * this.dpr;
-      this.routeGl[i * 2 + 1] = h - y * this.dpr;
-    });
   }
 
   /**
@@ -254,7 +248,14 @@ export class Stage {
     const W = this.width;
     const H = this.height;
     const [x, y, r] = this.narrow ? s.narrow : s.wide;
-    const own: [number, number, number] = [x * W, (1 - y) * H, r * Math.min(W, H)];
+    let own: [number, number, number] = [x * W, (1 - y) * H, r * Math.min(W, H)];
+    // At true scale the Earth is as small as it must be for the Moon, 60 Earth radii away, to fit on screen.
+    if (s.lunar > 0.001) {
+      const l = this.narrow ? LUNAR.narrow : LUNAR.wide;
+      const span = l.span * (this.narrow ? H : W);
+      const scale: [number, number, number] = [l.earth[0] * W, (1 - l.earth[1]) * H, span / MOON.distance];
+      own = [lerp(own[0], scale[0], s.lunar), lerp(own[1], scale[1], s.lunar), geo(own[2], scale[2], s.lunar)];
+    }
     if (s.horizon <= 0.001) return own;
     const R = 0.9 * Math.max(W, H);
     const top = (this.narrow ? HORIZON_TOP.narrow : HORIZON_TOP.wide) * H;
@@ -266,13 +267,6 @@ export class Stage {
   /** A point given as fractions of the stage from the top left, in backing pixels with y up. */
   private at(p: readonly [number, number]): [number, number] {
     return [p[0] * this.width, (1 - p[1]) * this.height];
-  }
-
-  /** Voyager's route in CSS pixels from the top left, for labels: where it starts and ends, and its waypoints. */
-  route() {
-    const { points, at } = this.routeCss;
-    const along = (f: number) => points[Math.round(f * (points.length - 1))] ?? [0, 0];
-    return { earth: points[0] ?? [0, 0], jupiter: along(at.jupiter), saturn: along(at.saturn), helio: along(at.helio), probe: points[points.length - 1] ?? [0, 0], at };
   }
 
   render(s: SceneState, input: FrameInput) {
@@ -290,7 +284,6 @@ export class Stage {
     const gl = this.gl;
     const W = this.width;
     const H = this.height;
-    const minRes = Math.min(W, H);
     const [gx, gy, gr] = this.placement(s);
     const lonView = s.lon + (this.spinAngle * 180) / Math.PI + input.userLon;
     const tiltView = clamp(s.tilt + input.userTilt, -85, 85);
@@ -304,16 +297,6 @@ export class Stage {
     const sxy = Math.hypot(sunV[0], sunV[1]) || 1;
     const dotN = clamp(Math.round((gr / this.dpr) * 0.75 / 24) * 24, 120, 480);
     const time = this.motion ? this.clock : 12;
-    // The route belongs to the scene, not to the globe: it starts where Earth sits for the voyage, and shows only once
-    // the globe is there, so no line ever runs from a moving Earth.
-    const route = this.route();
-    const toGl = (p: readonly number[]): [number, number] => [p[0] * this.dpr, H - p[1] * this.dpr];
-    const start = toGl(route.earth);
-    const arrived = 1 - clamp((Math.hypot(gx - start[0], gy - start[1]) - 2) / (0.03 * minRes));
-    this.routeOn = s.planets * arrived * s.on;
-    const helio = toGl(route.helio);
-    const veilCentre = this.at([-0.25, 1.15]);
-    const planetR = minRes * (this.narrow ? 0.03 : 0.026);
 
     gl.viewport(0, 0, W, H);
     gl.disable(gl.BLEND);
@@ -345,14 +328,19 @@ export class Stage {
     gl.uniform3fv(u.uNebB, s.nebB);
     gl.uniform1f(u.uEarthReady, this.earthReady);
     gl.uniform1f(u.uDotN, dotN);
-    gl.uniform4f(u.uMoon, gx + gr * 1.75, gy + gr * 0.55, gr * 0.27, s.moon * s.on);
-    // Each planet sits just above the route, so the line passes close by it, as a flyby does, not through it.
-    const jupiter = toGl(route.jupiter);
-    const saturn = toGl(route.saturn);
-    gl.uniform4f(u.uJupiter, jupiter[0], jupiter[1] + planetR * 1.6, planetR, this.routeOn);
-    gl.uniform4f(u.uSaturn, saturn[0], saturn[1] + planetR * 1.4, planetR * 0.8, this.routeOn);
-    // The heliopause shows as the spacecraft nears it.
-    gl.uniform4f(u.uVeil, veilCentre[0], veilCentre[1], Math.hypot(helio[0] - veilCentre[0], helio[1] - veilCentre[1]), s.veil * this.routeOn * clamp((s.path - route.at.helio + 0.08) / 0.1));
+    // The Moon at its true distance and size: 60.3 Earth radii away, 27% of the Earth's width, on the side LUNAR gives.
+    // The Moon's direction on screen, with y turned up for GL.
+    const towards = (this.narrow ? LUNAR.narrow : LUNAR.wide).towards;
+    const moonDir: [number, number] = [towards[0], -towards[1]];
+    const moonX = gx + moonDir[0] * MOON.distance * gr;
+    const moonY = gy + moonDir[1] * MOON.distance * gr;
+    const moonR = Math.max(gr * MOON.radius, 1.2 * this.dpr);
+    gl.uniform4f(u.uMoon, moonX, moonY, moonR, s.moon * s.on);
+    gl.uniform4f(u.uLunar, s.trace, s.moon * s.lunar * s.on * (1 - 0.6 * s.dim), 0, 0);
+    gl.uniform2f(u.uLunarDir, moonDir[0], moonDir[1]);
+    const cssY = (yGl: number) => (H - yGl) / css;
+    this.marks.start = [(gx + moonDir[0] * gr) / css, cssY(gy + moonDir[1] * gr)];
+    this.marks.moon = [moonX / css, cssY(moonY), moonR / css];
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.earth);
     gl.uniform1i(u.uEarth, 0);
@@ -381,9 +369,8 @@ export class Stage {
     gl.uniform1f(p.uMotion, this.motion ? 1 : 0);
     gl.uniform1f(p.uIntro, input.intro);
     gl.uniform4f(p.uK, s.stars, s.dust, s.form, s.arcs * s.on);
-    gl.uniform4f(p.uK2, s.field * s.on, s.path, this.routeOn, 0);
+    gl.uniform4f(p.uK2, s.field * s.on, 0, 0, 0);
     gl.uniform4f(p.uK3, s.share, s.people, s.net, s.netTint);
-    gl.uniform2fv(p.uPath, this.routeGl);
     this.drawPoints();
     this.frames++;
   }

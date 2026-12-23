@@ -1,9 +1,9 @@
 import { alignY, apply, DEG, seeded, unit, type Vec3 } from "@/components/story/engine/math";
 
 /*
- * The geometry the stage draws: a land texture made from world-atlas, and the point sets for stars, stardust, arcs,
- * magnetic field lines and the thread to Voyager. Cities place the night lights, the arcs and the birth sparks. They
- * are decoration, not data, so they carry no figures of their own.
+ * The geometry the stage draws: a land texture made from world-atlas, and the point sets for stars, stardust, arcs and
+ * magnetic field lines. Cities place the night lights and the arcs. They are decoration, not data, so they carry no
+ * figures of their own.
  */
 
 /** Large cities, as [latitude, longitude, region]: 0 Asia, 1 Africa, 2 the rest of the world. */
@@ -94,7 +94,7 @@ export async function earthMap(width: number): Promise<EarthMap> {
 }
 
 /** Point kinds, as the points shader tells them apart. */
-const KIND = { star: 0, dust: 1, arc: 2, field: 3, thread: 4 } as const;
+const KIND = { star: 0, dust: 1, arc: 2, field: 3 } as const;
 
 /** One batch of points: two positions and four extra values each, as the points shader reads them. */
 export interface PointSet {
@@ -209,11 +209,4 @@ export function addField(set: PointSet, meridians: number, perLine: number) {
       }
     }
   });
-}
-
-/** Voyager's route: positions are worked out in the shader from the route's points; the last point is the spacecraft. */
-export function addThread(set: PointSet, count: number) {
-  // Every fourth point is marked, so the stretch still ahead can be drawn as faint, evenly spaced dots.
-  for (let i = 0; i < count; i++) push(set, [0, 0, 0], [0, 0, 0], KIND.thread, i % 4 === 0 ? 1 : 0, i / (count - 1), 0);
-  push(set, [0, 0, 0], [0, 0, 0], KIND.thread, 1, 1, 1);
 }

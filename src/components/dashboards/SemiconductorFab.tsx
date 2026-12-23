@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
@@ -12,11 +12,9 @@ import {
   LiveChart,
   Panel,
   ScenarioButton,
-  Segmented,
   StatusBadge,
   StatusBar,
   StatusIcon,
-  statusText,
   TimeControl,
   useNarrow,
   useTick,
@@ -28,41 +26,31 @@ import {
   AREAS,
   BAYS,
   bayOfTool,
-  CHAMBER_COUNT,
   chamberName,
   chamberOf,
-  CLEAN_BAYS,
-  cleanAt,
   clock,
   commonality,
   createFab,
   dateLabel,
   DAY,
   dayClock,
-  DEFECTS,
-  defects24,
   DRIFT_CH,
   DRIFT_TOOL,
   endScenario,
-  equipmentStates,
   FAB,
   failing,
   faultAt,
+  FAULT_WATCH,
   faultStatus,
-  LAYER_TARGET,
-  LAYERS,
   lastPoints,
   LIVE_MS,
   LIVE_START,
   lotFromPoint,
   lotFromRecord,
-  oeeAt,
   PARAMS,
-  particleStatus,
   pointAt,
   pointsBetween,
   PRODUCTS,
-  rhStatus,
   RULE_TEXT,
   SCEN_MS,
   SCEN_STEPS,
@@ -71,49 +59,32 @@ import {
   startScenario,
   STATE_LABEL,
   step,
-  tempStatus,
   TOOL_COUNT,
-  TOOL_STATES,
-  TOOLS,
   toolOf,
   toolState,
   waferMap,
   waferYields,
-  wipByLayer,
   type Fab,
   type LotRec,
   type LotView,
 } from "@/components/dashboards/SemiconductorFab.sim";
 import {
-  BAY_COLORS,
   C,
-  cleanFeed,
-  cleanSource,
   compareSource,
-  cycleSource,
   FAULT_BANDS,
-  gaugeSource,
-  oeeSource,
-  paretoSource,
   PRODUCT_COLORS,
   sankeySource,
-  statesSource,
-  STATE_COLORS,
   toolHeatSource,
   trendSource,
   waferSource,
-  wipSource,
-  wipStatus,
   type SpcInput,
 } from "@/components/dashboards/SemiconductorFab.charts";
 import { BandKey, Key, LotCard, Reading, ReplayBar, SpcChart, WaferStrip } from "@/components/dashboards/SemiconductorFab.parts";
 import {
   bayCells,
   bayChambers,
-  cleanPoints,
   compareSeries,
   culpritOf,
-  cycleValues,
   deltaOf,
   fmtKpi,
   headlineOf,
@@ -125,13 +96,11 @@ import {
   SPAN,
   SPAN_TEXT,
   trendOf,
-  zStatus,
 } from "@/components/dashboards/SemiconductorFab.view";
 
 const SEED = 20261217;
 const POWER: Pack[] = ["powercharts"];
 const CHARTS: Pack[] = ["charts"];
-const WIDGETS: Pack[] = ["widgets"];
 const ZOOM: Pack[] = ["zoomline"];
 const REPLAY_MS = 600;
 
@@ -167,7 +136,6 @@ const COMMON_WINDOWS = [
   { value: "43200", label: "Last 30 days" },
 ];
 
-const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 type LotBasis = Pick<LotView, "seed" | "sig" | "sev" | "base">;
 const lotKeyOf = (l: LotBasis) => `${l.seed}|${l.sig}|${l.sev.toFixed(3)}|${l.base}`;
@@ -198,8 +166,8 @@ function cachedMap(lot: LotBasis, w: number): ReturnType<typeof waferMap> {
 }
 
 
-/** The five header tiles, by their index in KPI_DEFS, most checked first. WIP, cycle time and tools down have their own panels. */
-const KPI_SHOWN = [2, 1, 6, 7, 0];
+/** The four header tiles, by their index in KPI_DEFS, most checked first. */
+const KPI_SHOWN = [2, 1, 6, 7];
 
 export default function SemiconductorFab() {
   const { mode } = useTheme();
@@ -215,9 +183,6 @@ export default function SemiconductorFab() {
   const [link, setLink] = useState<string | null>(null);
   const [brush, setBrush] = useState<{ from: number; to: number } | null>(null);
   const [commonWindow, setCommonWindow] = useState("4320");
-  const [cleanBay, setCleanBay] = useState(1);
-  // Bumped when the scenario starts, so streaming charts start fresh.
-  const [epoch, setEpoch] = useState(0);
 
   const replaying = range === "replay";
   const scenario = live.sim.scenario !== null;
@@ -280,24 +245,12 @@ export default function SemiconductorFab() {
   const selectedFlow = common.flows.find((f) => `${f.from}|${f.to}` === link) ?? null;
   const flowLots = useMemo(() => (selectedFlow ? windowLots.filter((l) => selectedFlow.lots.includes(l.id)).sort((a, b) => b.t - a.t) : []), [selectedFlow, windowLots]);
 
-  const states = useMemo(() => equipmentStates(view, view.t), [view]);
-  const hourKey = Math.floor(view.t / 60);
-  const oee = oeeAt(view, view.t);
-  const wip = wipByLayer(view, view.t);
-  const cycles = cycleValues(view);
-  const defects = defects24(view, view.t);
-  const rising = view.bursts.some((b) => b.t > view.t - DAY && b.type === 5) ? DEFECTS.indexOf("Edge defects") : null;
-  const cleanNow = CLEAN_BAYS.map((_, b) => cleanAt(view, b, view.t));
-  const totalDown = states.reduce((a, row) => a + row[3] + row[4], 0);
-  const oeePct = (oee.actual / oee.theoretical) * 100;
-
   /* Chart registry ------------------------------------------------------------------------- */
 
   const charts = useRef<Charts>({});
   const pushed = useRef<Record<string, string>>({});
   const busy = useRef<Record<string, number>>({});
   const latest = useRef(view);
-  const fed = useRef(0);
 
   const scen = view.scenario !== null;
   const every = (liveMin: number, scenMin: number) => Math.floor(view.t / (scen ? scenMin : liveMin));
@@ -308,14 +261,6 @@ export default function SemiconductorFab() {
     compare: `${version}|${primary}|${partner}|${range}|${Math.floor(view.t / cmp.step)}`,
     trend: `${version}|${trendLots.length}|${trendLots[trendLots.length - 1]?.id}`,
     sankey: `${version}|${common.flows.map((f) => `${f.to}${f.value}`).join(",")}|${link}|${brushKey}`,
-    states: `${version}|${every(15, 15)}|${view.outages.length}`,
-    oee: `${version}|${oee.hour}|${oee.quality}`,
-    wip: `${version}|${every(5, 5)}`,
-    cycle: `${version}|${hourKey}`,
-    pareto: `${version}|${hourKey}|${view.bursts.length}`,
-    clean: `${version}|${range}|${range === "24h" ? Math.floor(view.t / 15) : view.t}`,
-    temp: `${version}|${cleanBay}|${cleanNow[cleanBay].temp}`,
-    rh: `${version}|${cleanBay}|${cleanNow[cleanBay].rh}`,
   };
   const keysRef = useRef(keys);
 
@@ -355,24 +300,6 @@ export default function SemiconductorFab() {
     // Updating the trend resets its zoom, so it holds still while a range is selected.
     if (!brush) put("trend", (ch) => ch.setJSONData(trendSource(trendLots, mode, narrow)));
     put("sankey", (ch) => ch.setJSONData(sankeySource(common.flows, culprit?.to ?? null, mode, narrow, link)));
-    put("states", (ch) => ch.setJSONData(statesSource(states, mode, narrow)));
-    put("oee", (ch) => ch.setJSONData(oeeSource(oee, mode, narrow)));
-    put("wip", (ch) => ch.setJSONData(wipSource(wip, mode, narrow, true)));
-    put("cycle", (ch) => ch.setJSONData(cycleSource(cycles, mode, narrow)));
-    put("pareto", (ch) => ch.setJSONData(paretoSource(defects, rising, mode, narrow, true)));
-    put("temp", (ch) => typeof ch.feedData === "function" && ch.feedData(`&value=${cleanNow[cleanBay].temp}`), false);
-    put("rh", (ch) => typeof ch.feedData === "function" && ch.feedData(`&value=${cleanNow[cleanBay].rh}`), false);
-
-    // The cleanroom chart streams one point a simulated minute while live. History windows redraw it.
-    const clean = c.clean;
-    if (alive(clean) && typeof clean.feedData === "function") {
-      if (range === "live") {
-        if (fed.current > 0 && view.t > fed.current) {
-          for (let t = Math.max(fed.current + 1, view.t - 5); t <= view.t; t++) clean.feedData(cleanFeed({ t, values: CLEAN_BAYS.map((_, b) => cleanAt(view, b, t)) }, t % 10 === 0));
-        }
-        fed.current = view.t;
-      } else put("clean", (ch) => ch.setJSONData(cleanSource(cleanPoints(view, range), false, mode, narrow)));
-    }
   });
 
   /* Events --------------------------------------------------------------------------------- */
@@ -467,8 +394,6 @@ export default function SemiconductorFab() {
     setWafer(null);
     setLink(null);
     setBrush(null);
-    setCleanBay(1);
-    setEpoch((e) => e + 1);
   };
   const stop = () => setLive((l) => ({ ...l, sim: endScenario(l.sim) }));
 
@@ -493,13 +418,11 @@ export default function SemiconductorFab() {
 
   const primaryFault = faultAt(view, primary, view.t);
   const partnerFault = faultAt(view, partner, view.t);
-  const latestZ = latestPoint?.z ?? [0, 0, 0];
   const spcInput: SpcInput = { points, violations, outages: chamberOutages, from: view.t - span, to: view.t, selected: selectedPoint };
   const spcKey = `${primary}|${range}|${points[0]?.k}|${points[points.length - 1]?.k}|${Math.floor(view.t / (span >= DAY ? 30 : 10))}|${violations.length}|${chamberOutages.map((o) => `${o.kind}${o.to}`).join(",")}|${selectedPoint}|${replaying ? view.t : ""}`;
   const commonFrom = brush ? brush.from : view.t - Number(commonWindow);
   const commonTo = brush ? brush.to : view.t;
   const progress = scenarioProgress(sim);
-  const statesTotal = states.map((row) => row.reduce((a, b) => a + b, 0));
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -519,7 +442,7 @@ export default function SemiconductorFab() {
         />
       )}
 
-      <KpiGrid count={5} oneRow>
+      <KpiGrid count={4} oneRow>
         {KPI_SHOWN.map((i) => {
           const def = KPI_DEFS[i];
           const value = kpis[i] ?? 0;
@@ -545,8 +468,7 @@ export default function SemiconductorFab() {
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
-          title="SPC charts"
-          subtitle={`${AREAS[TOOLS[toolOf(primary)].area].step} on ${chamberName(primary)}, ${SPAN_TEXT[range]}, per lot`}
+          title={`SPC charts, ${chamberName(primary)}`}
         >
           <SpcChart
             input={spcInput}
@@ -556,27 +478,15 @@ export default function SemiconductorFab() {
             onPick={pickTime}
             label={`Three stacked SPC charts, one per measurement, for each lot run on ${chamberName(primary)}. Control limits and rule violations are marked. Click a point to open that lot's wafer maps`}
           />
-          {/* The latest reading of each measurement, coloured as its line, so it doubles as the chart's key. */}
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3" aria-label="Latest lot">
-            {PARAMS.map((p, i) => (
-              <Reading
-                key={p.short}
-                label={p.name}
-                value={latestPoint ? latestPoint.v[i].toFixed(2) : "No lots"}
-                unit={latestPoint ? p.unit : undefined}
-                status={latestPoint ? zStatus(latestZ[i]) : undefined}
-                color={C[["cd", "ov", "th"][i]][mode]}
-              />
-            ))}
-          </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
               <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label="Control limits" shape="dash" />
-              <Key color={mode === "dark" ? "#f5a623" : "#e08e0b"} label="W marks a rule break, ! a point outside the limits" shape="dot" />
+              <Key color={mode === "dark" ? "#f5a623" : "#e08e0b"} label="Rule break" shape="dot" />
             </ul>
-            <label className="flex items-center gap-2 text-xs text-muted">
-              <span>Click a point, or pick a lot</span>
+            <label className="flex items-center gap-2">
+              <span className="sr-only">Lot</span>
               <select
+                title="Pick a lot to open its wafer maps, or click a point on the chart"
                 className={cn(CONTROL, "min-w-0 max-w-[14rem]")}
                 value={lotPick?.kind === "point" && lotPick.ch === primary ? String(lotPick.k) : ""}
                 onChange={(e) => {
@@ -608,7 +518,7 @@ export default function SemiconductorFab() {
                         setLotPick({ kind: "point", ch: v.ch, k: v.k });
                         setWafer(null);
                       }}
-                      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-control-line bg-control px-2.5 py-1 text-xs text-ink hover:bg-control-hover"
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-control-line bg-control px-2.5 py-1 text-sm text-ink hover:bg-control-hover"
                     >
                       <StatusIcon status={v.rule === "beyond" ? "critical" : "watch"} className="size-3" />
                       {PARAMS[v.p].short}, {RULE_TEXT[v.rule].toLowerCase()}, {clock(v.t)}
@@ -621,7 +531,13 @@ export default function SemiconductorFab() {
           )}
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Wafer map" subtitle={lotView ? `Die test bins, wafer ${waferIndex + 1} of lot ${lotView.id}` : "Die test bins"}>
+        <Panel
+          className="md:col-span-2 xl:col-span-4"
+          title="Wafer map"
+          subtitle={lotView ? `Wafer ${waferIndex + 1} of lot ${lotView.id}` : undefined}
+          value={map ? map.yield.toFixed(1) : undefined}
+          unit="% pass"
+        >
           {lotView && map ? (
             <div className="flex flex-col gap-4">
               <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-1">
@@ -634,15 +550,12 @@ export default function SemiconductorFab() {
                     build={() => waferSource(map.bins, mode, `${lotView.id}, wafer ${waferIndex + 1}`)}
                     {...reg("wafer")}
                   />
-                  <p className="mt-1 text-center text-xs text-muted">
-                    Wafer {waferIndex + 1}: <span className="tabular-nums text-ink">{map.yield.toFixed(1)}%</span> of {map.bins.length} dies pass
-                  </p>
                 </div>
                 <LotCard lot={lotView} status={lotPointStatus} mode={mode} />
               </div>
               <WaferStrip yields={yields} base={lotView.base} selected={waferIndex} onSelect={setWafer} />
               {lotPick && (
-                <button type="button" className="min-h-8 self-start text-xs text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLotPick(null)}>
+                <button type="button" className="min-h-8 self-start text-[13px] text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLotPick(null)}>
                   Follow the latest lot on {chamberName(primary)}
                 </button>
               )}
@@ -655,11 +568,11 @@ export default function SemiconductorFab() {
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Tool health"
-          subtitle="Fault score per tool and chamber, every minute"
+          subtitle="Fault score by chamber"
           aside={
-            <label className="flex items-center gap-2 text-xs text-muted">
+            <label className="flex items-center gap-2">
               <span className="sr-only">Choose a bay</span>
-              <select className={cn(CONTROL, "min-w-0 max-w-[15rem]")} value={bay} onChange={(e) => setBay(Number(e.target.value))}>
+              <select title="Pick a bay" className={cn(CONTROL, "min-w-0 max-w-[15rem]")} value={bay} onChange={(e) => setBay(Number(e.target.value))}>
                 {AREAS.map((a, ai) => (
                   <optgroup key={a.name} label={a.name}>
                     {BAYS.map((b, bi) =>
@@ -687,20 +600,17 @@ export default function SemiconductorFab() {
                 events={toolEvents}
                 {...reg("tools")}
               />
-              <div className="mt-3 flex flex-col gap-2">
-                <BandKey bands={FAULT_BANDS[mode]} label="Fault score bands" />
-                <p className="text-xs text-muted">Click a chamber to chart it and compare it with the last one</p>
-              </div>
+              <BandKey bands={FAULT_BANDS[mode].filter((b) => b.min < 0 || b.min >= FAULT_WATCH)} label="Fault score bands" />
             </div>
             <div className="flex min-w-0 flex-col gap-3 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
               <div className="flex flex-col gap-3">
-                <div className="grid grid-cols-2 gap-3 rounded-xl bg-surface2/60 p-3">
+                <div className="grid grid-cols-2 gap-3">
                   <Reading label={chamberName(primary)} value={String(Math.round(primaryFault))} status={faultStatus(primaryFault)} color={C.a[mode]} note={STATE_LABEL[toolStateOf(view, primary)]} />
                   <Reading label={chamberName(partner)} value={String(Math.round(partnerFault))} status={faultStatus(partnerFault)} color={C.b[mode]} note={STATE_LABEL[toolStateOf(view, partner)]} />
                 </div>
-                <label className="flex items-center gap-2 text-xs text-muted">
+                <label className="flex items-center gap-2 text-sm text-muted">
                   <span className="shrink-0">Compare with</span>
-                  <select className={cn(CONTROL, "w-full min-w-0")} value={partner} onChange={(e) => setPartner(Number(e.target.value))}>
+                  <select title="The chamber to compare with" className={cn(CONTROL, "w-full min-w-0")} value={partner} onChange={(e) => setPartner(Number(e.target.value))}>
                     {(chambersInBay.includes(partner) ? chambersInBay : [partner, ...chambersInBay])
                       .filter((x) => x !== primary)
                       .map((x) => (
@@ -727,7 +637,7 @@ export default function SemiconductorFab() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" bodyClassName="min-h-0">
           <div className="max-h-[420px] overflow-y-auto overscroll-contain pr-1" tabIndex={0} role="region" aria-label="Alert list">
             <AlertRail alerts={alerts} onSelect={selectAlert} empty="No alerts in this window" />
           </div>
@@ -748,10 +658,10 @@ export default function SemiconductorFab() {
                   pushed.current.trend = "";
                 }}
               >
-                Clear the selected range
+                Clear range
               </button>
             ) : (
-              <span className="text-xs text-muted">Drag across the chart to filter commonality</span>
+              <span className="text-[13px] text-muted">Drag across to filter commonality</span>
             )
           }
         >
@@ -766,7 +676,7 @@ export default function SemiconductorFab() {
             events={trendEvents}
             {...reg("trend")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             {PRODUCTS.map((p, i) => (
               <Key key={p.code} color={PRODUCT_COLORS[mode][i]} label={p.name} shape="line" />
             ))}
@@ -777,14 +687,14 @@ export default function SemiconductorFab() {
         <Panel
           className="md:col-span-2 xl:col-span-6"
           title="Commonality analysis"
-          subtitle={brush ? `Failing lots, ${dateLabel(commonFrom)} ${clock(commonFrom)} to ${dateLabel(commonTo)} ${clock(commonTo)}` : "Failing lots, product to step to tool to chamber"}
+          subtitle={brush ? `Failing lots, ${dateLabel(commonFrom)} ${clock(commonFrom)} to ${dateLabel(commonTo)} ${clock(commonTo)}` : "Failing lots, product to chamber"}
           aside={
             <div className="flex flex-wrap items-center gap-2">
               {culprit && <StatusBadge status="critical" label={`${culprit.to}, ${culprit.value} lots`} />}
               {!brush && (
-                <label className="flex items-center gap-2 text-xs text-muted">
+                <label className="flex items-center gap-2">
                   <span className="sr-only">Window</span>
-                  <select className={CONTROL} value={commonWindow} onChange={(e) => setCommonWindow(e.target.value)}>
+                  <select title="How far back to look for failing lots" className={CONTROL} value={commonWindow} onChange={(e) => setCommonWindow(e.target.value)}>
                     {COMMON_WINDOWS.map((w) => (
                       <option key={w.value} value={w.value}>
                         {w.label}
@@ -817,12 +727,12 @@ export default function SemiconductorFab() {
                 <p className="text-sm font-medium text-ink">
                   {selectedFlow.from} to {selectedFlow.to}
                 </p>
-                <button type="button" className="min-h-8 px-1 text-xs text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLink(null)}>
+                <button type="button" className="min-h-8 px-1 text-[13px] text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLink(null)}>
                   Clear
                 </button>
               </div>
-              <p className="text-xs text-muted">{flowLots.length} failing lots, newest first. Click a lot to open its wafer maps</p>
-              <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
+              <p className="text-[13px] text-muted">{flowLots.length} failing lots. Click one for its wafer maps</p>
+              <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
                 {flowLots.slice(0, 10).map((l) => (
                   <li key={l.id}>
                     <button type="button" onClick={() => openRecord(l)} className="flex min-h-8 w-full items-center justify-between gap-3 border-b border-line py-1 text-left hover:text-ink">
@@ -834,114 +744,16 @@ export default function SemiconductorFab() {
                   </li>
                 ))}
               </ul>
-              {flowLots.length > 10 && <p className="mt-1 text-xs text-dim">{flowLots.length - 10} more on this path</p>}
+              {flowLots.length > 10 && <p className="mt-1 text-[13px] text-muted">{flowLots.length - 10} more on this path</p>}
             </div>
           ) : (
-            <p className="mt-2 text-xs text-muted">
-              {common.failing.length} lots more than 3 points below their product baseline. Click a band to list them
-            </p>
+            <p className="mt-2 text-[13px] text-muted">{common.failing.length} failing lots. Click a band to list them</p>
           )}
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Equipment states" subtitle="Share of tools by state, every 15 min" value={String(totalDown)} unit="down">
-          <LiveChart packs={CHARTS} type="stackedbar2d" label="Stacked bar chart of the share of tools in each equipment state for every tool group" className="h-[280px] w-full" version={version} build={() => statesSource(equipmentStates(latest.current, latest.current.t), mode, narrow)} {...reg("states")} />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            {TOOL_STATES.map((s, si) => (
-              <Key key={s} color={STATE_COLORS[mode][s]} label={STATE_LABEL[s]} value={String(states.reduce((a, row) => a + row[si], 0))} />
-            ))}
-          </ul>
-          <p className="sr-only">{AREAS.map((a, i) => `${a.name}: ${states[i][0]} of ${statesTotal[i]} productive`).join(". ")}</p>
-        </Panel>
-
-        <Panel className="xl:col-span-4" title="OEE loss bridge" subtitle={`Wafer moves, ${clock(oee.hour)} to ${clock(oee.hour + 60)}, hourly`} value={oeePct.toFixed(1)} unit="% OEE">
-          <LiveChart packs={POWER} type="waterfall2d" label={`Waterfall chart from ${fmt(oee.theoretical)} theoretical wafer moves to ${fmt(oee.actual)} actual, with one bar for each loss`} className="h-[280px] w-full" version={version} build={() => oeeSource(oeeAt(latest.current, latest.current.t), mode, narrow)} {...reg("oee")} />
-          <div className="mt-2 grid grid-cols-3 gap-3">
-            <Reading label="Availability" value={(100 - (oee.availability / oee.theoretical) * 100).toFixed(1)} unit="%" />
-            <Reading label="Speed" value={(100 - (oee.speed / (oee.theoretical - oee.availability)) * 100).toFixed(1)} unit="%" />
-            <Reading label="Quality" value={(100 - (oee.quality / (oee.theoretical - oee.availability - oee.speed)) * 100).toFixed(1)} unit="%" />
-          </div>
-        </Panel>
-
-        <Panel className="xl:col-span-4" title="WIP by layer" subtitle="Wafers waiting against line balance, every 5 min" value={fmt(wip.reduce((a, b) => a + b, 0))} unit="wafers">
-          <LiveChart packs={CHARTS} type="mscombi2d" label="Column chart of wafers waiting at each process layer with the target line balance as a line" className="h-[280px] w-full" version={version} build={() => wipSource(wipByLayer(latest.current, latest.current.t), mode, narrow, true)} {...reg("wip")} />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.wip[mode]} label="Waiting" />
-            <Key color={C.target[mode]} label="Target" shape="dash" />
-            {wip.some((v, i) => wipStatus(v, LAYER_TARGET[i]) !== "normal") && (
-              <li className="inline-flex items-center gap-1.5">
-                <StatusIcon status="watch" className="size-3" />
-                {LAYERS.filter((_, i) => wipStatus(wip[i], LAYER_TARGET[i]) !== "normal").join(", ")} off balance
-              </li>
-            )}
-          </ul>
-        </Panel>
-
-        <Panel className="xl:col-span-4" title="Cycle time" subtitle="Days per lot by product, last 40 lots, hourly">
-          <LiveChart packs={POWER} type="boxandwhisker2d" label="Box and whisker chart of cycle time in days for the last 40 lots of each product" className="h-[280px] w-full" version={version} build={() => cycleSource(cycleValues(latest.current), mode, narrow)} {...reg("cycle")} />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.box[mode]} label="Middle half" />
-            <Key color={C.ink[mode]} label="Median" shape="line" />
-            <Key color={C.b[mode]} label="Hot or slow lot" shape="dot" />
-          </ul>
-        </Panel>
-
-        <Panel className="xl:col-span-4" title="Defect Pareto" subtitle="Inline inspection, last 24 h, hourly" value={fmt(defects.reduce((a, b) => a + b, 0))} unit="defects">
-          <LiveChart packs={CHARTS} type="pareto2d" label="Pareto chart of inspection defects by type with the cumulative share" className="h-[280px] w-full" version={version} build={() => paretoSource(defects24(latest.current, latest.current.t), rising, mode, narrow, true)} {...reg("pareto")} />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.defect[mode]} label="Defects" />
-            <Key color={C.cumulative[mode]} label="Cumulative share" shape="line" />
-            {rising !== null && (
-              <li className="inline-flex items-center gap-1.5">
-                <StatusIcon status="watch" className="size-3" />
-                Edge defects rising
-              </li>
-            )}
-          </ul>
-        </Panel>
-
-        <Panel
-          className="xl:col-span-4"
-          title="Cleanroom"
-          subtitle={range === "24h" ? "Particles per bay, last 24 h" : "Particles per bay, every minute"}
-          aside={<Segmented label="Bay for the gauges" options={CLEAN_BAYS.map((b, i) => ({ value: String(i), label: b }))} value={String(cleanBay)} onChange={(v) => setCleanBay(Number(v))} />}
-        >
-          <LiveChart
-            packs={WIDGETS}
-            type="realtimeline"
-            label="Real-time line chart of particle counts of 0.1 micron and larger per cubic metre in each bay"
-            className="h-[190px] w-full"
-            version={`${version}-${range === "live" ? "live" : "history"}-${epoch}`}
-            build={() => cleanSource(cleanPoints(latest.current, range), range === "live", mode, narrow)}
-            onChart={() => drop("clean")}
-            onReady={(chart) => {
-              keep("clean", chart);
-              fed.current = latest.current.t;
-            }}
-          />
-          <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Particles per bay">
-            {CLEAN_BAYS.map((b, i) => {
-              const st = particleStatus(cleanNow[i].particles);
-              return (
-                <li key={b} className={cn("inline-flex items-center gap-1.5", st !== "normal" && statusText(st))}>
-                  <span className="h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: BAY_COLORS[mode][i] }} aria-hidden="true" />
-                  {st !== "normal" && <StatusIcon status={st} className="size-3" />}
-                  {b} <span className="tabular-nums text-ink">{fmt(cleanNow[i].particles)}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            <GaugeRow label={`${CLEAN_BAYS[cleanBay]} temperature`} value={`${cleanNow[cleanBay].temp.toFixed(2)} °C`} status={tempStatus(cleanNow[cleanBay].temp)}>
-              <LiveChart packs={WIDGETS} type="hlineargauge" label={`Linear gauge of ${CLEAN_BAYS[cleanBay]} bay temperature, ${cleanNow[cleanBay].temp.toFixed(2)} °C against a 22.0 °C set point`} className="h-[66px] w-full" version={`${version}-${cleanBay}`} build={() => gaugeSource("temp", cleanAt(latest.current, cleanBay, latest.current.t).temp, mode, "Temperature")} {...reg("temp")} />
-            </GaugeRow>
-            <GaugeRow label={`${CLEAN_BAYS[cleanBay]} humidity`} value={`${cleanNow[cleanBay].rh.toFixed(1)}%`} status={rhStatus(cleanNow[cleanBay].rh)}>
-              <LiveChart packs={WIDGETS} type="hlineargauge" label={`Linear gauge of ${CLEAN_BAYS[cleanBay]} bay relative humidity, ${cleanNow[cleanBay].rh.toFixed(1)}% against a 43.5% set point`} className="h-[66px] w-full" version={`${version}-${cleanBay}`} build={() => gaugeSource("rh", cleanAt(latest.current, cleanBay, latest.current.t).rh, mode, "Humidity")} {...reg("rh")} />
-            </GaugeRow>
-          </div>
-        </Panel>
       </div>
-      <p className="text-xs text-dim">
-        {FAB} is a simulated 300 mm fab of {TOOL_COUNT} tools with {fmt(CHAMBER_COUNT)} chambers. {scen && !replaying ? "In the scenario, 1 s is 8 simulated minutes" : RANGE_NOTE[range]}.
+      <p className="text-[13px] text-muted">
+        Simulated: {FAB}, a 300 mm fab of {TOOL_COUNT} tools. {scen && !replaying ? "In the scenario, 1 s is 8 fab minutes" : RANGE_NOTE[range]}.
       </p>
     </div>
   );
@@ -949,19 +761,4 @@ export default function SemiconductorFab() {
 
 function toolStateOf(f: Fab, ch: number) {
   return toolState(f, toolOf(ch), f.t);
-}
-
-function GaugeRow({ label, value, status, children }: { label: string; value: string; status: Status; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <p className="flex items-center justify-between gap-2 text-[11px]">
-        <span className="truncate text-muted">{label}</span>
-        <span className={cn("inline-flex items-center gap-1 tabular-nums", status === "normal" ? "text-ink" : statusText(status))}>
-          {status !== "normal" && <StatusIcon status={status} className="size-3" />}
-          {value}
-        </span>
-      </p>
-      {children}
-    </div>
-  );
 }

@@ -4,17 +4,14 @@
  */
 import type { Status } from "@/components/dashboards/kit";
 import {
-  BASE_EFF,
   BRANDS,
   brandOfCell,
-  CHANNELS,
   cellOf,
   CLOCK_CITY,
   DAY,
   FLOOR,
   FX_EUR,
   NB,
-  NCH,
   NK,
   NP,
   NS,
@@ -289,32 +286,6 @@ export function heatGrid(s: Shop, l: Lens) {
 
 // ---------------------------------------------------------------- funnel
 
-export function funnel(s: Shop, l: Lens) {
-  const cells = cellsFor(l.brand, l.store);
-  const rows = rowsBefore(s, l.end, WINDOW_MINUTES[l.range]);
-  let S = 0;
-  let O = 0;
-  let pay = 0;
-  for (const r of rows) {
-    S += sumOf(r.sessions, cells);
-    O += sumOf(r.orders, cells);
-    pay += successFor(r.success, r.routed, cells).rate;
-  }
-  pay = rows.length ? pay / rows.length : 97.6;
-  // Checkout counts attempts, so a failing provider shows up as a drop from checkout to paid.
-  const paidRate = 0.6 * (pay / (BASE_EFF * 100));
-  const checkout = O / paidRate;
-  const cart = checkout / 0.46;
-  const view = Math.max(cart / 0.22, S * 0.55);
-  const values = [S, view, cart, checkout, O];
-  const labels = ["Sessions", "Product view", "Add to cart", "Checkout", "Paid"];
-  return labels.map((label, i) => {
-    const prev = i === 0 ? values[0] : values[i - 1];
-    const step = i === 0 ? 100 : (values[i] / Math.max(1, prev)) * 100;
-    return { label, value: values[i], step, ofSessions: (values[i] / Math.max(1, S)) * 100 };
-  });
-}
-
 // ---------------------------------------------------------------- hero products
 
 /** Share of each brand's sales that the chosen storefront makes, over some rows. Scales SKU revenue. */
@@ -482,34 +453,6 @@ export function realtimePoints(s: Shop, l: Lens): { decl: DeclinePoint[]; site: 
 }
 
 // ---------------------------------------------------------------- marketing, fulfilment, bridge
-
-export function marketing(s: Shop, l: Lens) {
-  const cells = cellsFor(l.brand, l.store);
-  const fx = fxOf(l.cur);
-  return CHANNELS.map((ch, i) => {
-    let spend = 0;
-    let attr = 0;
-    for (const c of cells) {
-      spend += s.spend[c * NCH + i];
-      attr += s.attr[c * NCH + i];
-    }
-    return { name: ch.name, short: ch.short, spend: spend * fx, roas: spend > 0 ? attr / spend : 0 };
-  });
-}
-
-/** Open orders by stage per warehouse, and what each shipped in the last hour. */
-export function fulfilment(s: Shop, l: Lens) {
-  const cells = cellsFor(l.brand, l.store);
-  const rows = WAREHOUSES.map((w) => ({ name: w.name, stages: [0, 0, 0, 0], today: 0 }));
-  const hour = rowsBefore(s, s.t, 60);
-  for (const c of cells) {
-    const x = STOREFRONTS[storeOfCell(c)].wh;
-    for (let k = 0; k < 3; k++) rows[x].stages[k] += s.pipe[c * 4 + k];
-    for (const r of hour) rows[x].stages[3] += r.ship[c];
-    rows[x].today += s.pipe[c * 4 + 3];
-  }
-  return l.store === null ? rows : rows.filter((_, x) => x === STOREFRONTS[l.store as number].wh);
-}
 
 export function bridge(s: Shop, l: Lens) {
   const cells = cellsFor(l.brand, l.store);

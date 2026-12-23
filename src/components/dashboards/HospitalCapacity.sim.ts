@@ -57,14 +57,14 @@ export const SOURCE_LABEL: Record<Source, string> = { ed: "Emergency dept", or: 
 export const DEST_LABEL: Record<Dest, string> = { home: "Home", care: "Home with care", snf: "Skilled nursing", rehab: "Rehab facility", other: "Other hospital" };
 export const BLOCK_LABEL: Record<Block, string> = { staffing: "Closed for staffing", repair: "Under repair", isolation: "Isolation", surge: "Surge bed, closed" };
 
-export interface GroupDef {
+interface GroupDef {
   id: string;
   label: string;
   /** Patients per nurse the unit group aims for. */
   target: number;
 }
 
-export const GROUPS: GroupDef[] = [
+const GROUPS: GroupDef[] = [
   { id: "icu", label: "Critical care", target: 2 },
   { id: "sdu", label: "Step-down", target: 3 },
   { id: "tele", label: "Telemetry", target: 4 },
@@ -195,7 +195,7 @@ const REFERRERS: { name: string; x: number; y: number }[] = [
   { name: "Elmstead", x: 390, y: 260 },
 ];
 
-export const TRANSFER_TYPES = ["Cardiac", "Stroke", "Trauma", "Critical care", "Surgical", "Medical"];
+const TRANSFER_TYPES = ["Cardiac", "Stroke", "Trauma", "Critical care", "Surgical", "Medical"];
 const TRANSFER_MIX = [0.24, 0.14, 0.1, 0.18, 0.16, 0.18];
 const TRANSFER_CARE: [Service, [number, number, number]][] = [
   ["card", [0.45, 0.35, 0.2]],
@@ -206,7 +206,7 @@ const TRANSFER_CARE: [Service, [number, number, number]][] = [
   ["med", [0, 0.15, 0.85]],
 ];
 
-export const ED_LOS_GROUPS = ["ESI 1–2", "ESI 3", "ESI 4–5", "Admitted"];
+const ED_LOS_GROUPS = ["ESI 1–2", "ESI 3", "ESI 4–5", "Admitted"];
 
 /* State */
 
@@ -577,7 +577,7 @@ function scenarioDrivers(s: Hospital) {
 }
 
 /** Recovery bays with a nurse. On the scenario Monday two recovery nurses are off sick. */
-export function pacuBays(s: Hospital): number {
+function pacuBays(s: Hospital): number {
   return s.scenario ? PACU_BAYS - 6 : PACU_BAYS;
 }
 
@@ -1608,7 +1608,7 @@ export function systemKpis(s: Hospital, campus = campusKpis(s)): Kpis {
 }
 
 /** Nurse staffing by unit group: patients per nurse against the group's target. */
-export function staffing(s: Hospital) {
+function staffing(s: Hospital) {
   const census = groupCensus(s);
   return GROUPS.map((g, i) => {
     const nurses = s.nurses[i] + s.floats[i];
@@ -1616,15 +1616,9 @@ export function staffing(s: Hospital) {
   });
 }
 
-export function ewsByGroup(s: Hospital): [number, number][] {
+function ewsByGroup(s: Hospital): [number, number][] {
   const out: [number, number][] = GROUPS.map(() => [0, 0]);
   for (const e of s.ews) out[UNITS[unitOfBed(e.bed)].group][e.kind === "det" ? 0 : 1] += 1;
-  return out;
-}
-
-export function transferStats(s: Hospital): [number, number, number][] {
-  const out: [number, number, number][] = TRANSFER_TYPES.map(() => [0, 0, 0]);
-  for (const e of s.xferLog) if (e.t >= s.t - DAY) out[e.type][e.out] += 1;
   return out;
 }
 

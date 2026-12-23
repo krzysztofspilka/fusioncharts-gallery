@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import type { FusionRenderProps } from "@/lib/fusion";
 import { clock, compass, MIN } from "@/components/dashboards/OffshoreWind.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+const LABEL = "text-[13px] text-muted";
 
 /** A chart key entry: a line, a dashed line, a square or a marker shape, then its words. */
 export function Key({ color, label, line, dashed, shape, hollow, value }: { color: string; label: string; line?: boolean; dashed?: boolean; shape?: { sides: number; angle: number }; hollow?: boolean; value?: string }) {
@@ -57,35 +57,26 @@ export function Reading({ label, value, unit, status, color, className }: { labe
         {color && <span className="h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />}
         <span className="truncate">{label}</span>
       </p>
-      <p className={cn("mt-0.5 flex items-center gap-1 text-lg font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
-        {flagged && <StatusIcon status={status} />}
+      <p className={cn("mt-0.5 flex items-center gap-1 text-[1.75rem] font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
+        {flagged && <StatusIcon status={status} className="size-4" />}
         {value}
-        {unit && <span className="text-xs text-dim">{unit}</span>}
+        {unit && <span className="text-sm text-muted">{unit}</span>}
       </p>
     </div>
   );
 }
 
 /** Wind direction for the map corner: the arrow points the way the wind blows. */
-export function Compass({ dir, wind, gust }: { dir: number; wind: number; gust: number }) {
+export function Compass({ dir }: { dir: number }) {
   return (
-    <div className="pointer-events-none flex w-fit items-center gap-2 max-sm:mt-2 sm:absolute sm:bottom-2 sm:right-2 rounded-lg border border-line bg-surface/85 px-2 py-1.5 backdrop-blur-sm" aria-hidden="true">
-      <svg viewBox="0 0 40 40" className="size-9 shrink-0 text-muted">
+    <div className="pointer-events-none flex w-fit items-center gap-2 max-sm:mt-2 sm:absolute sm:bottom-2 sm:right-2 rounded-lg border border-line bg-surface px-2 py-1.5" aria-hidden="true">
+      <svg viewBox="0 0 40 40" className="size-8 shrink-0 text-muted">
         <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeOpacity="0.35" />
-        <text x="20" y="8.5" textAnchor="middle" className="fill-current font-mono text-[6px]">
-          N
-        </text>
         <g transform={`rotate(${dir + 180} 20 20)`} className="text-ink">
           <path d="M20 8 25 20 21.2 18.6 21.2 31 18.8 31 18.8 18.6 15 20Z" fill="currentColor" />
         </g>
       </svg>
-      <div className="leading-tight">
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-dim">From {compass(dir)}</p>
-        <p className="text-sm tabular-nums text-ink">
-          {wind.toFixed(1)} <span className="text-[11px] text-dim">m/s</span>
-        </p>
-        <p className="font-mono text-[11px] tabular-nums text-dim">Gusts {gust.toFixed(0)}</p>
-      </div>
+      <p className="text-[13px] text-muted">Wind from {compass(dir)}</p>
     </div>
   );
 }
@@ -120,7 +111,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
         aria-valuetext={`${clock(cursor)}, ${agoText}`}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <p className="shrink-0 font-mono text-xs tabular-nums text-muted">
+      <p className="shrink-0 text-[13px] tabular-nums text-muted">
         <span className="text-ink">{clock(cursor)}</span> {agoText}
       </p>
     </section>
@@ -229,35 +220,21 @@ const LayerChart = memo(
   (a, b) => a.source === b.source && a.width === b.width && a.height === b.height,
 );
 
-/** Energy exported today against the budget by now, on a scale a little past the day budget. HTML, because a bullet chart this thin would be mostly trial watermark. */
-export function EnergyBar({ mwh, target, budget, color, ink, track, over, label }: { mwh: number; target: number; budget: number; color: string; ink: string; track: string; over: string; label: string }) {
-  const top = budget * 1.1;
-  const at = (v: number) => `${Math.max(0, Math.min(100, (v / top) * 100))}%`;
-  return (
-    <div role="img" aria-label={label} className="relative h-6 overflow-hidden rounded-sm" style={{ background: track }}>
-      <span className="absolute inset-y-0 right-0" style={{ left: at(budget), background: over }} />
-      <span className="absolute inset-y-[7px] left-0 rounded-r-sm" style={{ width: at(mwh), background: color }} />
-      <span className="absolute inset-y-[3px] w-[3px] -translate-x-1/2 rounded-full" style={{ left: at(target), background: ink }} />
-    </div>
-  );
-}
-
 const LINK_CLASS = "underline decoration-dotted underline-offset-2 hover:text-ink";
 
-/** The footnote: what is real, where it comes from and what is simulated. */
-export function Sources({ speed, word }: { speed: number; word: string }) {
+/** The footnote: what is real, what is simulated, and the sources. */
+export function Sources() {
   return (
-    <p className="text-xs text-dim">
-      Real replay of Beatrice, 84 turbines of 7 MW in the Moray Firth, on the day Britain set a wind record and through a storm night. The farm&apos;s
-      output and weather are real. What happens on each turbine is simulated. The clock runs at {speed} times real time, and tile changes cover the last {word}. Sources:{" "}
+    <p className="text-[13px] text-muted">
+      Real replay of Beatrice&apos;s output and weather, with simulated turbines and crews. Sources:{" "}
       <a href="https://bmrs.elexon.co.uk" target="_blank" rel="noreferrer" className={LINK_CLASS}>
         Elexon BMRS
       </a>
-      , BSC open data licence, and{" "}
+      ,{" "}
       <a href="https://open-meteo.com" target="_blank" rel="noreferrer" className={LINK_CLASS}>
         Open-Meteo
       </a>{" "}
-      with ERA5 from Copernicus, CC BY 4.0.
+      (Copernicus ERA5).
     </p>
   );
 }

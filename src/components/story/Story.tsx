@@ -139,7 +139,7 @@ const Chapter = memo(function Chapter({
           <h2 id={`${chapter.id}-title`} className="story-title story-reveal">
             {chapter.headline}
           </h2>
-          <p className="story-lede story-reveal">{chapter.line}</p>
+          {chapter.line && <p className="story-lede story-reveal">{chapter.line}</p>}
         </div>
       </header>
 
@@ -155,6 +155,7 @@ const Chapter = memo(function Chapter({
               data-kind={s.quote ? "quote" : s.chart ? "chart" : "line"}
               data-active={step === i}
               data-past={i < step}
+              data-slow={s.slow || undefined}
             >
               {s.quote ? <QuoteScreen quote={quotes[s.quote]} /> : <p className="story-say story-scrim">{s.line}</p>}
             </div>
@@ -177,8 +178,7 @@ const Chapter = memo(function Chapter({
               </div>
             </div>
             <figcaption id={`${chapter.id}-figure`} className="story-figtitle">
-              {chapter.figure.title}
-              {chapter.figure.kind === "deeptime" && <span className="story-fignote">{chapter.figure.note}</span>}
+              {chapter.figure.kind === "day" ? chapter.figure.zooms[Math.min(focus, chapter.figure.zooms.length - 1)].title : chapter.figure.title}
             </figcaption>
             <SrTables id={tableId} tables={chapter.tables} />
           </figure>
@@ -390,20 +390,14 @@ export function Story({ model }: { model: StoryModel }) {
           <span data-mark="moon" className="story-mark">
             Moon
           </span>
+          <span data-mark="distance" className="story-mark">
+            384,400 km
+          </span>
           <span data-mark="earth" className="story-mark">
             Earth
           </span>
-          <span data-mark="jupiter" className="story-mark">
-            Jupiter <em>5 March 1979</em>
-          </span>
-          <span data-mark="saturn" className="story-mark">
-            Saturn <em>12 November 1980</em>
-          </span>
-          <span data-mark="helio" className="story-mark">
-            Heliopause <em>25 August 2012</em>
-          </span>
-          <span data-mark="probe" className="story-mark">
-            Voyager 1 <em>18 November 2026</em>
+          <span data-mark="dot" className="story-mark">
+            Earth <em>14 February 1990</em>
           </span>
         </div>
         <div

@@ -7,7 +7,7 @@ import { PAL, toneColor, type Tone, type TrendSpec } from "@/components/dashboar
 import type { Alarm, Csf, CsfState, Priority } from "@/components/dashboards/NuclearPlant.sim";
 
 export const PACKS: Pack[] = ["charts", "powercharts", "widgets"];
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 
 export interface Built {
   source: object;
@@ -61,10 +61,10 @@ export function Reading({ label, value, unit, tone = 0, mode }: { label: string;
   return (
     <div className="min-w-0">
       <p className={LABEL}>{label}</p>
-      <p className="mt-0.5 flex items-baseline gap-1.5 text-lg font-light tabular-nums leading-tight tracking-tight" style={tone ? { color: PAL[mode][tone] } : undefined}>
+      <p className="mt-0.5 flex items-baseline gap-1.5 text-2xl font-light tabular-nums leading-tight tracking-tight" style={tone ? { color: PAL[mode][tone] } : undefined}>
         {tone ? <Badge priority={tone} mode={mode} small /> : null}
         <span className={tone ? "font-normal" : "text-ink"}>{value}</span>
-        <span className="text-xs text-dim">{unit}</span>
+        <span className="text-sm text-muted">{unit}</span>
       </p>
     </div>
   );
@@ -72,7 +72,7 @@ export function Reading({ label, value, unit, tone = 0, mode }: { label: string;
 
 // Not the kit's Kpi: grey when normal, with the alarm-priority colour, tint and badge of the control-room design.
 // It sits in the kit's KpiStrip, so it draws the same hairlines on its top and left edges.
-export function Kpi({ label, value, unit, note, tone, mode }: { label: string; value: string; unit: string; note: string; tone: Tone; mode: ChartMode }) {
+export function Kpi({ label, value, unit, note, tone, mode }: { label: string; value: string; unit: string; note?: string; tone: Tone; mode: ChartMode }) {
   const color = tone ? PAL[mode][tone] : undefined;
   return (
     <div
@@ -86,11 +86,13 @@ export function Kpi({ label, value, unit, note, tone, mode }: { label: string; v
         <span className={`text-[28px] font-light leading-none tracking-tight tabular-nums ${tone ? "font-normal" : "text-ink"}`} style={{ color }}>
           {value}
         </span>
-        <span className="text-sm text-dim">{unit}</span>
+        <span className="text-sm text-muted">{unit}</span>
       </dd>
-      <dd className="mt-1 truncate text-xs" style={{ color: color ?? undefined }}>
-        <span className={tone ? "" : "text-dim"}>{note}</span>
-      </dd>
+      {note && (
+        <dd className="mt-1 truncate text-[13px]" style={{ color: color ?? undefined }}>
+          <span className={tone ? "" : "text-muted"}>{note}</span>
+        </dd>
+      )}
     </div>
   );
 }
@@ -135,6 +137,7 @@ export function CsfTile({ csf, mode }: { csf: Csf; mode: ChartMode }) {
   const color = tone ? PAL[mode][tone] : undefined;
   return (
     <li
+      title={csf.detail}
       className="flex min-w-0 flex-col gap-1 rounded-xl border px-3 py-2.5 transition-colors duration-300"
       style={{
         borderColor: color ?? "var(--border)",
@@ -142,21 +145,12 @@ export function CsfTile({ csf, mode }: { csf: Csf; mode: ChartMode }) {
       }}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-[13px] font-semibold text-ink">{csf.name}</span>
-        {tone ? (
-          <Badge priority={tone} mode={mode} small />
-        ) : (
-          <span
-            className="size-2 shrink-0 rounded-full"
-            style={{ backgroundColor: csf.state === "sat" ? PAL[mode].ok : PAL[mode].soft, opacity: csf.state === "sat" ? 0.75 : 1 }}
-            aria-hidden="true"
-          />
-        )}
+        <span className="truncate text-sm font-semibold text-ink">{csf.name}</span>
+        {tone ? <Badge priority={tone} mode={mode} small /> : null}
       </span>
-      <span className="text-xs font-medium" style={{ color: color ?? "var(--text-muted)" }}>
+      <span className="text-[13px] font-medium" style={{ color: color ?? "var(--text-muted)" }}>
         {CSF_WORD[csf.state]}
       </span>
-      <span className="truncate font-mono text-[11px] tabular-nums text-dim">{csf.detail}</span>
     </li>
   );
 }
@@ -175,16 +169,18 @@ export function AlarmRow({ alarm, mode, onAck }: { alarm: Alarm; mode: ChartMode
       >
         <Badge priority={alarm.priority} mode={mode} blink={unacked && !cleared} />
         <span className="min-w-0">
-          <span className={`block truncate text-[13px] leading-tight ${alarm.priority === 1 && !cleared ? "font-semibold text-ink" : "text-ink"}`}>{alarm.text}</span>
-          <span className="mt-0.5 block truncate font-mono text-[11px] text-dim">
+          <span className={`block text-sm leading-tight ${alarm.priority === 1 && !cleared ? "font-semibold text-ink" : "text-ink"}`}>{alarm.text}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted">
             {alarm.tag}, {alarm.value}
           </span>
         </span>
         <span className="flex flex-col items-end gap-0.5">
-          <span className="font-mono text-[11px] tabular-nums text-dim">{alarm.time}</span>
-          <span className="text-[10px] font-medium uppercase tracking-[0.12em]" style={{ color: unacked ? PAL[mode][alarm.priority] : "var(--text-dim)" }}>
-            {cleared ? "Cleared" : unacked ? "New" : "Ack"}
-          </span>
+          <span className="font-mono text-[13px] tabular-nums text-muted">{alarm.time}</span>
+          {(cleared || unacked) && (
+            <span className="text-[13px] font-medium" style={{ color: unacked ? PAL[mode][alarm.priority] : "var(--text-muted)" }}>
+              {cleared ? "Cleared" : "New"}
+            </span>
+          )}
         </span>
       </button>
     </li>
@@ -209,20 +205,21 @@ function Swatch({ color, dashed, width = 1.5 }: { color: string; dashed?: boolea
 
 export function Legend({ spec, mode }: { spec: TrendSpec; mode: ChartMode }) {
   return (
-    <ul className="mb-1 flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-muted" aria-label="Legend">
-      {spec.series.map((s) => (
+    <ul className="mb-1 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted" aria-label="Legend">
+      {(spec.legend ?? spec.series).map((s) => (
         <li key={s.name} className="inline-flex items-center gap-1.5">
           <Swatch color={s.color} dashed={s.dashed} width={s.width} />
           {s.name}
-          <span className="text-dim">{s.unit}</span>
         </li>
       ))}
-      {(spec.lines ?? []).map((l) => (
-        <li key={l.label} className="inline-flex items-center gap-1.5">
-          <Swatch color={toneColor(mode, l.tone)} dashed width={1} />
-          <span className="text-dim">{l.label}</span>
-        </li>
-      ))}
+      {(spec.lines ?? [])
+        .filter((l) => !l.onChart)
+        .map((l) => (
+          <li key={l.label} className="inline-flex items-center gap-1.5">
+            <Swatch color={toneColor(mode, l.tone)} dashed width={1} />
+            {l.label}
+          </li>
+        ))}
     </ul>
   );
 }

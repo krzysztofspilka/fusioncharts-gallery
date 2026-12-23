@@ -42,7 +42,7 @@ export const EXPORT_LIMIT = INSTALLED;
 const CUT_IN = 3;
 export const CUT_OUT = 25;
 export const CTV_HS = 1.5;
-export const CABLE_MAX = 90;
+const CABLE_MAX = 90;
 export const GBX_WARN = 75;
 const GBX_TRIP = 85;
 /** Daily energy budget at the export point, MWh: a 40% capacity factor. Simulated. */
@@ -1023,37 +1023,6 @@ export function bucketize(samples: Sample[], from: number, to: number, size: num
     });
   }
   return out;
-}
-
-export type Category = "wind" | "gearbox" | "pitch" | "converter" | "yaw";
-
-export const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "gearbox", label: "Gearbox" },
-  { id: "converter", label: "Converter" },
-  { id: "pitch", label: "Pitch" },
-  { id: "yaw", label: "Yaw and performance" },
-  { id: "wind", label: "High-wind stop" },
-];
-
-const CATEGORY_OF: Partial<Record<Kind, Category>> = { wind: "wind", gbx: "gearbox", gbxw: "gearbox", conv: "converter", pitch: "pitch", yaw: "yaw", perf: "yaw" };
-
-/** Alarms raised on each turbine between `from` and `to`, the turbines with most first. */
-export function alarmsByTurbine(s: Sim, from: number, to: number, top: number): { turbine: number; counts: Record<Category, number>; total: number }[] {
-  const map = new Map<number, Record<Category, number>>();
-  for (const e of s.log) {
-    if (e.turbine < 0 || e.t <= from || e.t > to) continue;
-    const c = CATEGORY_OF[e.kind];
-    if (!c) continue;
-    const row = map.get(e.turbine) ?? { wind: 0, gearbox: 0, pitch: 0, converter: 0, yaw: 0 };
-    row[c] += 1;
-    map.set(e.turbine, row);
-  }
-  const weight = (r: Record<Category, number>) => r.gearbox * 3 + r.converter * 3 + r.pitch * 2 + r.yaw * 2 + r.wind;
-  return [...map.entries()]
-    .map(([turbine, counts]) => ({ turbine, counts, total: counts.wind + counts.gearbox + counts.pitch + counts.converter + counts.yaw, w: weight(counts) }))
-    .sort((a, b) => b.w - a.w || b.total - a.total || a.turbine - b.turbine)
-    .slice(0, top)
-    .map(({ turbine, counts, total }) => ({ turbine, counts, total }));
 }
 
 /** The upwind row for the current wind, so the wake panel can say which row takes the wind first. */

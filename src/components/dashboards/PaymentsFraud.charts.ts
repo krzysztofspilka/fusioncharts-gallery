@@ -1,4 +1,4 @@
-import { toneHex, type Tone } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, toneHex, type Tone } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   approvalOf,
@@ -66,6 +66,7 @@ function categories(samples: Sample[], mode: ChartMode, narrow: boolean) {
 function streamBase(mode: ChartMode, narrow: boolean) {
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     ...cadence,
     animation: "0",
     numDisplaySets: String(WINDOW),
@@ -74,8 +75,6 @@ function streamBase(mode: ChartMode, narrow: boolean) {
     labelDisplay: "none",
     showLabels: "1",
     numDivLines: "3",
-    xAxisName: narrow ? "" : `Last ${WINDOW} s`,
-    xAxisNameFontSize: "11",
     chartLeftMargin: "2",
     chartRightMargin: "2",
     chartTopMargin: "12",
@@ -96,8 +95,6 @@ export function streamSource(net: Net, mode: ChartMode, narrow: boolean) {
       sYAxisName: narrow ? "" : "Approval rate",
       pYAxisNameFontColor: C.tps[mode],
       sYAxisNameFontColor: C.approval[mode],
-      pYAxisNameFontSize: "11",
-      sYAxisNameFontSize: "11",
       pYAxisMinValue: "0",
       pYAxisMaxValue: String(CAPACITY),
       sYAxisMinValue: "70",
@@ -143,8 +140,6 @@ export function declinesSource(net: Net, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...streamBase(mode, narrow),
-      yAxisName: narrow ? "" : "Declines / s",
-      yAxisNameFontSize: "11",
       yAxisMinValue: "0",
       formatNumberScale: "1",
       numberScaleValue: "1000",
@@ -175,14 +170,12 @@ export function scoreSource(net: Net, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       logBase: "10",
       showLegend: "0",
-      yAxisName: narrow ? "" : "Payments, last minute (log)",
-      yAxisNameFontSize: "11",
       xAxisName: narrow ? "" : "Fraud score",
       chartBottomMargin: narrow ? LOGO_ROOM : "6",
-      xAxisNameFontSize: "11",
       plotSpacePercent: "18",
       labelDisplay: "none",
       formatNumberScale: "1",
@@ -217,17 +210,10 @@ export function tradeoffSource(points: ThresholdPoint[], threshold: number, mode
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
-      pYAxisName: narrow ? "" : "Good customers declined / min",
-      sYAxisName: narrow ? "" : "Fraud stopped",
-      pYAxisNameFontColor: C.good[mode],
-      sYAxisNameFontColor: C.fraud[mode],
-      pYAxisNameFontSize: "11",
-      sYAxisNameFontSize: "11",
-      xAxisName: narrow ? "" : "Block threshold",
       chartBottomMargin: narrow ? LOGO_ROOM : "6",
-      xAxisNameFontSize: "11",
       sYAxisMinValue: "0",
       sYAxisMaxValue: "100",
       sNumberSuffix: "%",
@@ -237,6 +223,7 @@ export function tradeoffSource(points: ThresholdPoint[], threshold: number, mode
       numberScaleValue: "1000",
       numberScaleUnit: "k",
       plotSpacePercent: "35",
+      labelDisplay: "wrap",
       lineThickness: "2",
       drawAnchors: "1",
       anchorRadius: "4",
@@ -302,6 +289,7 @@ export function heatSource(net: Net, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showValues: "1",
@@ -309,7 +297,7 @@ export function heatSource(net: Net, mode: ChartMode, narrow: boolean) {
       forceDecimals: "1",
       numberSuffix: "%",
       valueFontColor: mode === "dark" ? "#ffffff" : "#14161d",
-      valueFontSize: narrow ? "10" : "11",
+      valueFontSize: narrow ? "12" : "13",
       showPlotBorder: "1",
       plotBorderThickness: "2",
       plotBorderColor: C.surface[mode],
@@ -327,18 +315,3 @@ export function heatSource(net: Net, mode: ChartMode, narrow: boolean) {
     colorRange: { gradient: "1", minValue: "0", code: HEAT[mode].low, color: HEAT[mode].color },
   };
 }
-
-export interface BulletSpec {
-  min: number;
-  max: number;
-  target: number;
-  /** Upper edge of each band, in order, with the band's tone. */
-  bands: [number, Tone][];
-}
-
-export const BULLETS: Record<"tps" | "approval" | "fraud" | "good", BulletSpec> = {
-  tps: { min: 0, max: CAPACITY, target: 5500, bands: [[4500, "ok"], [5500, "warn"], [CAPACITY, "bad"]] },
-  approval: { min: 80, max: 100, target: TARGET.approval, bands: [[90, "bad"], [TARGET.approval, "warn"], [100, "ok"]] },
-  fraud: { min: 0, max: 20, target: TARGET.fraudBps, bands: [[TARGET.fraudBps, "ok"], [12, "warn"], [20, "bad"]] },
-  good: { min: 0, max: 1, target: TARGET.goodPct, bands: [[TARGET.goodPct, "ok"], [0.5, "warn"], [1, "bad"]] },
-};

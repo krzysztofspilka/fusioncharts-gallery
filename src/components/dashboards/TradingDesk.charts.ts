@@ -1,5 +1,6 @@
+import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { askAt, bidAt, clockLabel, DEPTH, type Book } from "@/components/dashboards/TradingDesk.book";
+import { clockLabel } from "@/components/dashboards/TradingDesk.book";
 import { TENORS, type Market, type Security } from "@/components/dashboards/TradingDesk.data";
 import type { Marker } from "@/components/dashboards/TradingDesk.engine";
 import { COLORS, FONT, move, px } from "@/components/dashboards/TradingDesk.theme";
@@ -13,7 +14,7 @@ const BOTTOM = "34";
 
 export function dailySource(s: Security, market: Market, table: unknown, mode: ChartMode, narrow: boolean) {
   const c = COLORS[mode];
-  const text = { "font-family": FONT, fill: c.text };
+  const text = { "font-family": FONT, fill: c.text, "font-size": 13 };
   const marker = (color: string) => ({
     marker: { fill: color, stroke: color },
     "marker:hover": { fill: color, stroke: color },
@@ -39,7 +40,7 @@ export function dailySource(s: Security, market: Market, table: unknown, mode: C
       },
     },
     caption: { text: "" },
-    legend: { enabled: narrow ? 0 : 1, style: { text: { ...text, "font-size": 12, "font-weight": "normal" } } },
+    legend: { enabled: narrow ? 0 : 1, style: { text: { ...text, "font-weight": "normal" } } },
     yAxis: [
       {
         plot: [
@@ -51,18 +52,18 @@ export function dailySource(s: Security, market: Market, table: unknown, mode: C
         ],
         title: narrow ? "" : s.kind === "yield" ? "Yield" : "Close",
         format: s.kind === "price" ? { prefix: "$" } : s.kind === "yield" ? { suffix: "%" } : {},
-        style: { title: text, "tick-text": text },
+        style: { title: text, label: text },
       },
       {
         plot: [{ value: s.kind === "yield" ? "Change, bp" : "Change, %", type: "column", style: { column: { opacity: 0.7 } } }],
-        title: narrow ? "" : "Daily change",
+        title: "",
         format: s.kind === "yield" ? { suffix: " bp" } : { suffix: "%" },
-        style: { title: text, "tick-text": text },
+        style: { title: text, label: text },
       },
     ],
     xAxis: {
       plot: "Date",
-      style: { "tick-text": text },
+      style: { "label-major": text, "label-minor": text, "label-context": text },
       timemarker: market.events.map((e) => ({
         start: e.date,
         timeFormat: "%Y-%m-%d",
@@ -94,7 +95,7 @@ export function dailySource(s: Security, market: Market, table: unknown, mode: C
       standardrangeselector: {
         enabled: 1,
         style: {
-          "button-text": { ...text, "font-size": 12 },
+          "button-text": text,
           "button-text:hover": { fill: c.strong },
           "button-text:active": { fill: c.brand, "font-weight": 600 },
           separator: { stroke: c.grid },
@@ -106,8 +107,8 @@ export function dailySource(s: Security, market: Market, table: unknown, mode: C
       outputTimeFormat: { day: "%a, %b %-d, %Y" },
       style: {
         container: { "background-color": c.tipBg, border: `1px solid ${c.tipBorder}`, "border-radius": "6px", padding: "8px", opacity: 1 },
-        text: { "font-family": FONT, "font-size": "12px", color: c.tipText },
-        header: { "font-family": FONT, "font-size": "12px", "font-weight": 600, color: c.tipHead, padding: "0 0 4px" },
+        text: { "font-family": FONT, "font-size": "13px", color: c.tipText },
+        header: { "font-family": FONT, "font-size": "13px", "font-weight": 600, color: c.tipHead, padding: "0 0 4px" },
       },
     },
   };
@@ -145,6 +146,7 @@ export function intradaySource(s: Security, d: IntradayData, mode: ChartMode, na
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       refreshInterval: "1.5",
       updateInterval: "1.5",
@@ -196,62 +198,6 @@ export function intradayFeeds(s: Security, d: IntradayData, from: number, mode: 
   return out;
 }
 
-/* Market depth -------------------------------------------------------------------------------- */
-
-function cumulative(sizes: number[]): number[] {
-  let sum = 0;
-  return sizes.map((s) => (sum += s));
-}
-
-export function depthSource(s: Security, book: Book, mode: ChartMode) {
-  const c = COLORS[mode];
-  const money = (v: number) => px(s, v);
-  const cumBids = cumulative(book.bids);
-  const cumAsks = cumulative(book.asks);
-  const shown = (level: number) => (level === 4 || level === 14 ? "1" : "0");
-  const bidCats = Array.from({ length: DEPTH }, (_, i) => ({ label: money(bidAt(book, DEPTH - 1 - i)), showLabel: shown(DEPTH - 1 - i) }));
-  const askCats = Array.from({ length: DEPTH }, (_, i) => ({ label: money(askAt(book, i)), showLabel: shown(i) }));
-  const mid = (bidAt(book, 0) + askAt(book, 0)) / 2;
-  const blank = Array.from({ length: DEPTH }, () => ({ value: "" }));
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      drawAnchors: "0",
-      paletteColors: `${c.bull},${c.bear}`,
-      plotFillAlpha: "22",
-      showPlotBorder: "1",
-      plotBorderThickness: "2",
-      plotBorderAlpha: "100",
-      numDivLines: "3",
-      chartTopMargin: "12",
-      chartBottomMargin: BOTTOM,
-      chartLeftMargin: "4",
-      chartRightMargin: "12",
-      plotToolText: `<b>$seriesName</b>{br}$label{br}$value ${s.unit}`,
-      labelDisplay: "none",
-      drawCrossLine: "0",
-      showVLineLabelBorder: "0",
-      vLineLabelBgAlpha: "0",
-      vLineLabelColor: c.text,
-    },
-    categories: [
-      {
-        category: [
-          ...bidCats,
-          { vline: "true", linePosition: "0.5", label: `Mid ${money(mid)}`, labelPosition: "0", labelHAlign: "center", showLabelBackground: "0", color: c.text, alpha: "60", dashed: "1", thickness: "1" },
-          ...askCats,
-        ],
-      },
-    ],
-    dataset: [
-      { seriesname: "Bids", color: c.bull, plotBorderColor: c.bull, data: [...cumBids.slice().reverse().map((v) => ({ value: String(v) })), ...blank] },
-      { seriesname: "Asks", color: c.bear, plotBorderColor: c.bear, data: [...blank, ...cumAsks.map((v) => ({ value: String(v) }))] },
-    ],
-  };
-}
-
 /* Market map (treemap) -------------------------------------------------------------------------- */
 
 export interface MapTile {
@@ -271,6 +217,7 @@ export function mapSource(tiles: MapTile[], groups: string[], selected: string, 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       drawCrossLine: "0",
       algorithm: "squarified",
@@ -278,7 +225,7 @@ export function mapSource(tiles: MapTile[], groups: string[], selected: string, 
       showParent: "1",
       showNavigationBar: "0",
       showChildLabels: "1",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       labelFontColor: c.heatText,
       labelFontBold: "0",
       labelGlow: "0",
@@ -345,6 +292,7 @@ export function curveSource(today: number[], month: number[], mode: ChartMode, n
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       numberSuffix: "%",
@@ -396,6 +344,7 @@ export function smileSource(smile: number[][], mode: ChartMode, narrow: boolean)
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       numberSuffix: "%",

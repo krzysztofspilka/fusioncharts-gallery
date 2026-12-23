@@ -10,7 +10,7 @@ export const MAP_PACKS: Pack[] = ["maps"];
 export type Tone = "up" | "down" | "warn" | null;
 
 // Not the kit's TONE_TEXT: this fund uses up, down and warn tones with its own light-mode colours.
-export const TONE_TEXT: Record<Exclude<Tone, null>, string> = {
+const TONE_TEXT: Record<Exclude<Tone, null>, string> = {
   up: "text-[#0f7a47] dark:text-[#3dd68c]",
   down: "text-[#bb1f35] dark:text-[#ff5d6c]",
   warn: "text-[#965a00] dark:text-[#f5a623]",
@@ -30,8 +30,6 @@ export function money(v: number, digits = 1): string {
   if (Number(Math.abs(v).toFixed(digits)) === 0) return `$${s}m`;
   return `${v > 0 ? "+" : "−"}$${s}m`;
 }
-
-export const MONO_LABEL = "font-mono text-[10.5px] uppercase tracking-[0.14em] text-dim";
 
 interface ChartProps {
   type: string;
@@ -101,6 +99,7 @@ export const Frozen = memo(
 export function Panel({
   title,
   meta,
+  simulated,
   aside,
   className,
   flush = false,
@@ -108,13 +107,14 @@ export function Panel({
 }: {
   title: string;
   meta?: string;
+  simulated?: boolean;
   aside?: ReactNode;
   className?: string;
   flush?: boolean;
   children: ReactNode;
 }) {
   return (
-    <KitPanel title={title} subtitle={meta} aside={aside} className={className} bodyClassName={flush ? "-mx-4 -mb-4 border-t border-line sm:-mx-5 sm:-mb-5" : undefined}>
+    <KitPanel title={title} subtitle={meta} simulated={simulated} aside={aside} className={className} bodyClassName={flush ? "-mx-4 -mb-4 border-t border-line sm:-mx-5 sm:-mb-5" : undefined}>
       {children}
     </KitPanel>
   );

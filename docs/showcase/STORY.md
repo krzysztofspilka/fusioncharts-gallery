@@ -6,30 +6,32 @@ Read this before changing the story. A later director's pass should start from t
 
 ## The storyline
 
+The story is four chapters, one strong scene each, about half the length of the version before: 14,495 px at 1440 × 900 (16.1 screens, from 27,635) and 13,843 px at 390 × 844 (16.4 screens, from 26,165), measured from the opening to the wordmark.
+
 | Screen | Words | Image | Chart |
 | --- | --- | --- | --- |
-| Opening | The page's `h1`, "FusionCharts 4.3", then Rosling's quotation | The globe's rim of light rising below, calm stars | None |
-| 1. The Earth formed | 4.54 billion years ago. Our story began. Then: "For almost all of that time, no one was there to see it." | Stardust gathers into the Earth as the reader scrolls | None |
-| 2. Our species appeared | 300,000 years ago, Jebel Irhoud. Then five short lines, one per column: the Earth formed 4.54 billion years ago; our species, 300,000; writing, over 5,000; the first flight, 123; the Moon, 57 | The globe in firelight | Columns on a logarithmic scale, "How long ago, in years". Each line lights its own column with its age and dims the rest. Five plain gridlines at 100, 10,000, 1 million, 100 million and 10 billion years, with the note "Each line is 100 times further back than the one below it" |
-| 3. We took to the sky | 17 December 1903, 120 feet. 66 years later, the Moon. Voyager 1 left in 1977; one light-day away in November 2026. Then Sagan | The Moon appears; Earth pulls back to a dot at the start of Voyager's route; the spacecraft, a small point of light, flies the one smooth route past Jupiter and Saturn and through the heliopause; the Pale Blue Dot beam, with Earth still where the voyage began | None |
-| 4. We populate the land | The big number counts with the lights, from 3.0 billion in 1960 to 8.2 billion in 2025; each point of light is three million people | Points of light multiply over the land, with the year beside the globe. Number, year and lights come from one function (`countAt` in `geo.ts`) and the same World Bank series | A thin glowing line over a faint haze, drawn by the scroll through its pinned stretch, with 3 and 6 billion marked and the last point at 8.2 billion |
-| 5. We connect | 74% of people are online. In 2005 it was 16% | The night side, dark, then its cities light up | A ring round the globe: the share online. It settles round the globe, holds for most of a screen, and leaves with it |
-| 6. Machines learn | 1950, Turing's question. Nobel prizes in 2024 | A glass globe and a network of violet and white | Points on a line of years: six milestones |
-| Ending | Turing's last sentence, then the folded Sources line | The globe as a horizon | None. Below the site footer, a huge "FUSIONCHARTS" wordmark closes the page, the full width of the screen, its lower third cut off by the page's bottom edge |
+| Opening | The page's `h1`, "FusionCharts 4.3", then Rosling's quotation | The globe's rim of light rising below, turning, calm stars | None |
+| 1. The Earth formed | 4.54 billion years ago. Our story began. If the Earth's history were one day, everything human would happen just before midnight. Our species would arrive about 6 seconds before midnight | Stardust gathers into the Earth; then the globe in firelight | A FusionCharts linear gauge in two honest linear zooms: the whole day, then the last minute, with "Our species, 5.7 s" marked |
+| 2. We reached the Moon | 1969, first steps on another world. At its true size and distance, the Moon is 30 Earth widths away. Voyager 1 is now about 67,000 times as far. Then Sagan | One long, slow pull-back: the Earth shrinks until the Moon fits at its true distance (60.3 Earth radii) and size (27% of the Earth's width), a line tracing out to it labelled 384,400 km; then the Moon goes, and the Earth becomes the Pale Blue Dot, a few pixels in one soft band of sunlight, labelled 14 February 1990, still, behind Sagan's words | A bar chart on one linear scale: the Moon's 384,400 km, too short to see, beside Voyager 1's one light-day, 25.9 billion km |
+| 3. We populate the land | The big number counts with the lights, 3.0 billion in 1960 to 8.2 billion in 2025; each point of light is three million people | Points of light multiply over the land, the year beside the globe. Number, year and lights come from one function (`countAt` in `geo.ts`) and the World Bank series | A thin glowing line over a faint haze, drawn by the scroll, with 3 and 6 billion marked and the last point at 8.2 billion |
+| 4. Machines learn | 1950, Alan Turing asks if machines can think. From a question to Nobel prizes in 74 years | A glass globe and a network of violet and white | Six milestones joined by one quiet line through the years, each named |
+| Ending | Turing's last sentence, then the folded Sources line | The globe as a horizon | None. Below the site footer, a huge "FUSIONCHARTS" wordmark closes the page, cut by its bottom edge |
 
-Every chart has a different form, each the one that suits its fact. A chart rises a little out of the mist as it fades in, and never moves towards the reader.
+Every chart has a different form. A chart rises a little out of the mist as it fades in, and never moves towards the reader.
 
 ### What was cut, and why
 
 | Cut | Why |
 | --- | --- |
 | The "fusioncharts 4.3" hero, with its masked cosmos and black-hole lettering | The user asked to open on the quotation instead |
-| What the universe is made of, and what a body is made of (two doughnuts) | Abstract, and two doughnuts in a row; the story now starts with the Earth |
+| What the universe is made of, and what a body is made of (two doughnuts) | Abstract, and two doughnuts in a row |
 | Earth's axis laser, its orbit and the daylight chart | Seasons are not a beat on the timeline |
-| Life expectancy, and electricity | Two more rising lines next to the population line; the opening quotation was the life chapter's |
-| The Voyager 1 distance chart | A second line next to the population line; Voyager stays as the scene |
+| Life expectancy, electricity, and the 74% online ring | Halving the story: one chapter about people is enough |
+| The log-scale columns of how long ago | A log axis made 4.54 billion and 300,000 look about the same; the one-day clock shows the scale on plain linear zooms |
+| The "Our species appeared" chapter and the writing and Moon zooms of the day | Halving the story: the Earth's chapter keeps the day and its last minute; the Moon has its own chapter. The twin's table keeps the whole clock |
+| Voyager 1's route past Jupiter and Saturn, through the heliopause | Unclear and fast on screen; the Voyager bar chart tells the distance, and the Pale Blue Dot is now a still |
 | The Sagan "star-stuff", Armstrong, Lovelace and Tukey quotations | Fewer words, more silence |
-| The first life on Earth and Newton's Principia as beats | Not confirmed by two independent sources in time; left out rather than shipped thin |
+| The first life on Earth and Newton's Principia as beats | Not confirmed by two independent sources in time |
 
 ## The numbers and their sources
 
@@ -40,12 +42,13 @@ Every number has two independent sources, read on 23 December 2026. World Bank s
 | Age of the Earth | 4.54 billion years, give or take 50 million | USGS, Age of the Earth | Natural History Museum, London |
 | Our species | About 300,000 years | Smithsonian Human Origins | Nature, Hublin et al. 2017 (315,000 ± 34,000) |
 | Writing | Before 3200 BC, cuneiform, for accounts | British Museum | The Met, "The Origins of Writing" |
-| First powered flight | 17 December 1903, 120 feet | Smithsonian National Air and Space Museum (also gives 12 seconds) | US National Park Service |
-| People who walked on the Moon | 12, 1969 to 1972 | NASA Science | Royal Museums Greenwich |
-| Voyager 1 | Jupiter 5 March 1979, Saturn 12 November 1980, heliopause 25 August 2012, one light-day 18 November 2026 | NASA | LASP; Johns Hopkins APL; The Planetary Society |
+| The Pale Blue Dot | Taken by Voyager 1 on 14 February 1990 | NASA | The Planetary Society |
 | World population | 3.02 billion in 1960; 6 billion passed in 1999; 8 billion in 2023; 8.22 billion in 2025 | World Bank, SP.POP.TOTL (from UN World Population Prospects) | US Census Bureau, 8.09 billion on 1 January 2025 |
-| Internet use | 15.7% in 2005, 74.1% in 2025 | World Bank, IT.NET.USER.ZS (from the ITU) | ITU Facts and Figures 2025, 74%; Kepios, 73.9% |
 | Milestones in machines that learn | 1950, 1956, 1997, 2016, 2020, 2024 | Computer History Museum; Stanford Encyclopedia; IBM; NobelPrize.org | Nature; BBC; the Dartmouth proposal |
+| The Moon's distance | 384,400 km on average | NASA Science, Moon facts; NASA Moon fact sheet (0.3844 million km) | Royal Museums Greenwich |
+| The Moon's size | Radius 1,737.4 km, 0.2727 of the Earth's 6,371 km | NASA Moon fact sheet; NASA Earth fact sheet | NASA Science, Moon facts (about 1,740 km, "less than a third of the width of Earth"). A non-NASA second source was not found in time |
+| The one-day clock | Our species 5.7 s before midnight; in the twin's table also writing 0.099 s and the Moon 0.0011 s | Years ago ÷ 4.54 billion × 86,400 s | Unit test |
+| Voyager 1 against the Moon | One light-day, 299,792.458 km/s × 86,400 s = 25.9 billion km (173.14 AU), reached 18 November 2026; about 67,000 times the Moon's 384,400 km | NASA JPL; NIST (the speed of light, exact) | EarthSky; BIPM; unit test |
 
 The data live in `src/lib/real-data/story.ts`, shaped like every real-data module, so the site-wide unit test checks them.
 
@@ -76,10 +79,9 @@ The sources section and the Markdown twin list every library, font and dataset w
 
 - **First paint.** The stage's CSS background is the opening frame: a violet-black gradient, calm stars and the globe's rim of light at the foot. The WebGL canvas fades in over it in 1.4 s. The heading fades in first, then the quotation; the scroll cue breathes twice and rests.
 - **Scroll.** The director eases the scene between anchors. Things that grow between two screens grow with the scroll: stardust gathering into the Earth, the points of light multiplying, Voyager's flight.
-- **Voyager's route.** One smooth curve through Earth, Jupiter, Saturn, the turn out of the plane, the heliopause and the spacecraft today (`voyagerRoute` in `layout.ts`), resampled to 48 evenly spaced points that the shader reads. The spacecraft is drawn on that same curve, so it never leaves the line. The flown stretch is a fine bright line; the stretch ahead, faint dots. The route starts at a fixed point, where Earth sits on every voyage screen, and it appears only once the globe has arrived there.
-- **Charts round the globe.** The ring of people online is drawn for the globe's orbit place, and the director moves and scales it to the globe's on-screen centre and radius every frame (`data-follow`), so the two are concentric at every scroll position. Its screen is taller (`hold`), so the pair holds for most of a screen.
+- **The camera.** Between two scenes, a globe's place moves evenly and its size changes evenly in proportion, so a zoom from the whole globe to a dot never rushes at one end. The true-scale scenes carry the place the stage gives the Earth at true scale, so easing in and out never swells the globe on the way. The globe handle publishes the globe's place (`data-view`) for the slow-scroll checks.
 - **Reveals.** Words fade up from the dark over 1.8 s, as a class set once by an IntersectionObserver. They use opacity and a small rise only, so the compositor runs them.
-- **Pacing.** A chart shows only while its picture is pinned, with time left to fade out before it moves: it is never seen sliding in or out. A chapter's last chart screen is 250svh, so the chart holds still for about a screen. Leaving takes 350 ms, arriving 1.6 s. On wide screens a chart screen's line is sticky beside it. `pace.mjs` in the scratch checks (wheel steps of 100 px) found no chart moving while visible, and at least 24 px clear of the header.
+- **Pacing.** A chart shows only while its picture is pinned, with time left to fade out before it moves: it is never seen sliding in or out. A chapter's last chart screen is 200svh, so a single chart holds still for about 0.7 of a screen. Leaving takes 350 ms, arriving 1.6 s. On wide screens a chart screen's line is sticky beside it. `pace.mjs` in the scratch checks (wheel steps of 100 px) found no chart moving while visible, and at least 24 px clear of the header.
 - **The opening globe** turns at 0.1 radians a second, by elapsed time, so it stays smooth at the capped frame rate; it does not turn under reduced motion.
 - **Charts.** A chart draws in once and holds still. Its mist thins over 3 s. The population line writes itself in from the left over 4.5 s. Where a chapter's lines each name one item of its chart (`focus` in `copy.ts`), the chart lights that item and dims the rest, so the words and the picture always say the same thing.
 - **Reduced motion.** Nothing moves on its own. The scene still follows the scroll, and charts appear drawn.
@@ -128,14 +130,20 @@ The story is one React island fed one prop.
 | Model | `model.ts` | Built at build time from the copy and `src/lib/real-data/story.ts`: each chapter's figure, alt text, tables, demos, sources and notes |
 | Island | `Story.tsx` | The stage, the opening, the chapters, the coda, the gallery, the sources and the pause control. It creates the director and passes it the place callback |
 | Charts | `StoryCharts.tsx`, `charts.ts` | One component and one configuration per figure kind. `Plot` stops the wheel reaching FusionCharts |
-| Layout | `layout.ts` | Where charts and the orbit globe sit, shared by the scene and the charts, and Voyager's route |
+| Layout | `layout.ts` | Where charts sit, and the true scale of the Moon (`MOON`, `LUNAR`), shared by the scene and the charts |
 | Stage | `engine/stage.ts` | The WebGL context, buffers and textures; `render(scene, input)` draws one frame. It owns resolution and adaptive quality |
-| Shaders | `engine/shaders.ts` | `SKY_FRAG` draws the sky, the globe and the named things in one pass, then the grade. `POINTS_VERT` draws every particle: stars, stardust and people, arcs, field lines, Voyager's route and the spacecraft on it |
+| Shaders | `engine/shaders.ts` | `SKY_FRAG` draws the sky, the globe and the named things in one pass, then the grade. `POINTS_VERT` draws every particle: stars, stardust and people, arcs and field lines |
 | Scenes | `engine/scenes.ts` | `SceneState` and `SCENES`: one state per `data-scene` anchor in the page. To change what a screen shows, change its scene |
 | Director | `engine/director.ts` | Measures anchors and steps, turns scroll into a blended scene, reports the reader's place, schedules frames within the budget, and lays the HTML labels over the scene |
 | Rotator | `engine/rotator.ts` | Drag, inertia and keys for the globe |
 | Geography | `engine/geo.ts` | The land map from Natural Earth, and the point sets |
 | Twin | `twin.ts` | The Markdown twin at `/index.md`, from the same model |
+
+Two scenes go beyond the globe:
+
+- **The Moon at true scale.** Scenes with `lunar` move the Earth to where the whole Earth–Moon gap fits on screen (`LUNAR` and `MOON` in `layout.ts`); the Moon is drawn at 60.3 Earth radii and 27% of the Earth's size, across the screen on wide screens and up it on narrow ones. `trace` draws the line from the Earth to the Moon.
+
+- **The one-day gauge.** The seconds zooms run forward from minus the zoom's length to 0 at midnight: FusionCharts places a linear gauge's trend labels as if a reversed scale were not reversed, so the scale is never reversed.
 
 To add a screen: add it to a chapter's `screens` in `copy.ts` with a new scene key, add that key to `SCENES`, and, if it names a new thing, add a uniform to `SKY_FRAG` and set it in `Stage.render`. Keep to the budget: measure idle CPU with the browser's own process tree, not every Chromium on the machine.
 

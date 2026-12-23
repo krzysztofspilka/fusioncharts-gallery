@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionRenderProps } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import { BIN_COLORS, SPC_SCHEMA, spcRows, spcSource, type SpcInput } from "@/components/dashboards/SemiconductorFab.charts";
-import { BASE_MS, BINS, chamberName, clock, dayClock, LOT_WAFERS, minuteOfMs, PRODUCTS, SIG_LABEL, type LotView } from "@/components/dashboards/SemiconductorFab.sim";
+import { BASE_MS, BINS, chamberName, clock, dayClock, minuteOfMs, PRODUCTS, SIG_LABEL, type LotView } from "@/components/dashboards/SemiconductorFab.sim";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -17,7 +17,7 @@ function tooltipMinutes(text: string): number[] {
   });
 }
 
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "text-[13px] text-muted";
 
 /** False once FusionCharts has disposed an instance: dispose strips its methods. */
 export function Key({ color, label, shape = "square", value }: { color: string; label: string; shape?: "square" | "line" | "dash" | "dot"; value?: string }) {
@@ -48,18 +48,18 @@ export function Reading({ label, value, unit, status, note, color }: { label: st
         {flagged && <StatusIcon status={status} className="size-3" />}
         <span className="truncate">{label}</span>
       </p>
-      <p className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
+      <p className={cn("mt-0.5 text-[1.75rem] font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
       </p>
-      {note && <p className="mt-0.5 truncate text-xs text-muted">{note}</p>}
+      {note && <p className="mt-0.5 truncate text-[13px] text-muted">{note}</p>}
     </div>
   );
 }
 
 export function BandKey({ bands, label }: { bands: { code: string; label: string }[]; label: string }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label={label}>
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label={label}>
       {bands.map((b) => (
         <Key key={b.label} color={b.code} label={b.label} />
       ))}
@@ -94,7 +94,7 @@ export function ReplayBar({ index, count, playing, time, onToggle, onSeek }: { i
           className="h-2 min-w-0 flex-1 cursor-pointer accent-brand"
           aria-valuetext={time}
         />
-        <span className="w-[5.5rem] shrink-0 text-right font-mono text-sm tabular-nums text-ink">{time}</span>
+        <span className="w-[5.5rem] shrink-0 text-right text-sm tabular-nums text-ink">{time}</span>
       </label>
     </div>
   );
@@ -177,20 +177,19 @@ export function LotCard({ lot, status, mode }: { lot: LotView; status: Status; m
           {status !== "normal" && <StatusBadge status={status} />}
           {lot.hold && <StatusBadge status="watch" label="On hold" />}
         </p>
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted">
           {prod.name}, {dayClock(lot.t)}
         </p>
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-[13px] text-muted">
         Ran on {chamberName(lot.ch)}. Signature {SIG_LABEL[lot.sig].toLowerCase()}
         {lot.hold ? `. On hold since ${clock(lot.hold.t)}, ${/^[A-Z]{2,}/.test(lot.hold.reason) ? lot.hold.reason : lot.hold.reason.toLowerCase()}` : ""}
       </p>
-      <div className="grid grid-cols-3 gap-3 rounded-xl bg-surface2/60 p-3">
+      <div className="grid grid-cols-2 gap-3">
         <Reading label="Lot yield" value={lot.yield.toFixed(1)} unit="%" status={drop > 3 ? "watch" : "normal"} />
         <Reading label="Baseline" value={lot.base.toFixed(1)} unit="%" />
-        <Reading label="Wafers" value={String(LOT_WAFERS)} />
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Test bins">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted" aria-label="Test bins">
         {BINS.map((b, i) => (
           <Key key={b} color={BIN_COLORS[mode][i]} label={b} />
         ))}
@@ -215,7 +214,7 @@ export function WaferStrip({ yields, base, selected, onSelect }: { yields: numbe
   };
   return (
     <div>
-      <p className={cn(LABEL, "mb-1.5")}>Wafers in this lot, die yield</p>
+      <p className={cn(LABEL, "mb-1.5")}>Die yield by wafer</p>
       <div className="grid grid-cols-5 gap-1 sm:grid-cols-9" role="radiogroup" aria-label="Wafer">
         {yields.map((y, w) => {
           const st = yieldTone(y, base);
@@ -230,11 +229,11 @@ export function WaferStrip({ yields, base, selected, onSelect }: { yields: numbe
               onClick={() => onSelect(w)}
               onKeyDown={(e) => onKeyDown(e, w)}
               className={cn(
-                "flex h-9 flex-col items-center justify-center rounded-md border text-[11px] leading-none tabular-nums transition pointer-coarse:h-10",
+                "flex h-10 flex-col items-center justify-center rounded-md border text-xs leading-none tabular-nums transition",
                 w === selected ? "border-brand2 bg-control-selected text-ink" : "border-control-line bg-control text-muted hover:bg-control-hover",
               )}
             >
-              <span className="text-[10px] text-dim">{w + 1}</span>
+              <span className="text-xs text-dim">{w + 1}</span>
               <span className={cn("mt-0.5 inline-flex items-center gap-0.5", st !== "normal" && statusText(st))}>
                 {st !== "normal" && <StatusIcon status={st} className="size-2.5" />}
                 {y.toFixed(0)}

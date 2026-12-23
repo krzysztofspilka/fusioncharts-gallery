@@ -1,7 +1,6 @@
+import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { EVENTS, monthLabel, SHARE_HISTORY, SPAN, TOP, type Entry, type Snapshot } from "@/components/dashboards/RankRace.data";
-
-export type Metric = "raised" | "share";
 
 /** Millions of dollars as "$8.7M", "$463M" or "$1.14B". */
 export const money = (m: number) => (m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : m >= 100 ? `$${m.toFixed(0)}M` : `$${m.toFixed(1)}M`);
@@ -11,21 +10,16 @@ const ink = (mode: ChartMode) => (mode === "dark" ? "#e8ebf2" : "#14161d");
 const surface = (mode: ChartMode) => (mode === "dark" ? "#14161d" : "#ffffff");
 const live = (e: Entry) => e.value >= 0.05;
 
-/** A campaign colour deep enough to read as text on a white chart. */
-function textTone(hex: string, mode: ChartMode): string {
-  if (mode === "dark") return hex;
-  return `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.55).toString(16).padStart(2, "0")).join("")}`;
-}
 const tag = (e: Entry) => `${e.name} (${e.party})`;
 
-export function raceSource(snap: Snapshot, mode: ChartMode, metric: Metric, compact: boolean) {
+export function raceSource(snap: Snapshot, mode: ChartMode, compact: boolean) {
   const rows = snap.entries.filter(live).slice(0, TOP);
   const leader = rows[0];
-  const value = (e: Entry) => (metric === "raised" ? e.value : e.share);
   const color = ink(mode);
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showValues: "1",
       showLegend: "0",
@@ -33,15 +27,15 @@ export function raceSource(snap: Snapshot, mode: ChartMode, metric: Metric, comp
       numDivLines: "0",
       divLineAlpha: "0",
       yAxisMinValue: "0",
-      yAxisMaxValue: String(value(leader) * 1.18),
+      yAxisMaxValue: String(leader.value * 1.18),
       adjustDiv: "0",
       plotSpacePercent: "24",
       showToolTip: "0",
       showHoverEffect: "0",
       drawCrossLine: "0",
-      labelFontSize: "13",
+      labelFontSize: "14",
       labelFontColor: color,
-      valueFontSize: "12",
+      valueFontSize: "14",
       valueFontBold: "1",
       valueFontColor: color,
       chartLeftMargin: "4",
@@ -54,10 +48,10 @@ export function raceSource(snap: Snapshot, mode: ChartMode, metric: Metric, comp
       if (!e) return { label: " ", value: "0", displayValue: " ", alpha: "0" };
       return {
         label: tag(e),
-        value: value(e).toFixed(3),
+        value: e.value.toFixed(3),
         color: e.color,
         alpha: i === 0 ? "100" : "78",
-        displayValue: metric === "raised" ? money(e.value) : percent(e.share),
+        displayValue: money(e.value),
       };
     }),
     annotations: {
@@ -66,8 +60,7 @@ export function raceSource(snap: Snapshot, mode: ChartMode, metric: Metric, comp
         {
           id: "counter",
           items: [
-            { id: "month", type: "text", text: snap.label, x: "$canvasEndX - 8", y: compact ? "$canvasEndY - 46" : "$canvasEndY - 62", fontSize: compact ? "36" : "64", bold: "1", align: "right", color, alpha: mode === "dark" ? "26" : "18" },
-            { id: "leader", type: "text", text: `Leader  ${leader.name}  ${percent(leader.share)}`, x: "$canvasEndX - 12", y: "$canvasEndY - 14", fontSize: compact ? "12" : "14", bold: "1", align: "right", color: textTone(leader.color, mode) },
+            { id: "month", type: "text", text: snap.label, x: "$canvasEndX - 8", y: compact ? "$canvasEndY - 30" : "$canvasEndY - 44", fontSize: compact ? "36" : "64", bold: "1", align: "right", color, alpha: mode === "dark" ? "26" : "18" },
           ],
         },
       ],
@@ -95,13 +88,14 @@ export function treeSource(snap: Snapshot, mode: ChartMode, compact: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       algorithm: "squarified",
       showParent: "0",
       showNavigationBar: "0",
       showChildLabels: "1",
       labelGlow: "0",
-      labelFontSize: "12",
+      labelFontSize: "13",
       labelFontBold: "1",
       plotBorderColor: surface(mode),
       plotBorderThickness: "2",
@@ -136,18 +130,12 @@ export function historySource(snap: Snapshot, mode: ChartMode) {
   const category: Record<string, string>[] = [];
   for (let k = 0; k <= SPAN; k += 1) {
     category.push({ label: monthLabel(k) });
-    // An event between two month ends draws its line between their categories.
-    EVENTS.forEach((event, i) => {
+    // An event between two month ends draws its line between their categories. Key moments names it, so the line has no label.
+    EVENTS.forEach((event) => {
       if (event.t <= k || event.t > k + 1) return;
       category.push({
         vline: "true",
         linePosition: (event.t - k).toFixed(2),
-        label: event.short,
-        labelPosition: i % 2 ? "0.1" : "0",
-        // The last line sits near the right edge, so its label reads leftwards.
-        labelHAlign: i === EVENTS.length - 1 ? "right" : "left",
-        labelVAlign: "top",
-        showLabelBackground: "0",
         color: ink(mode),
         alpha: event.t <= snap.t ? "45" : "15",
         dashed: "1",
@@ -159,6 +147,7 @@ export function historySource(snap: Snapshot, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       drawAnchors: "0",
@@ -168,12 +157,9 @@ export function historySource(snap: Snapshot, mode: ChartMode) {
       yAxisMaxValue: "100",
       numDivLines: "3",
       labelStep: "4",
-      chartTopMargin: "24",
+      chartTopMargin: "8",
       chartRightMargin: "12",
       chartBottomMargin: "30",
-      vLineLabelColor: ink(mode),
-      showVLineLabelBorder: "0",
-      vLineLabelBgAlpha: "0",
       plotToolText: "$seriesName  $label  $dataValue",
       decimals: "1",
     },

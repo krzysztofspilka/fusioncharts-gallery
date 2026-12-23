@@ -1,13 +1,11 @@
-import { statusHex, toneHex, type Status } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, statusHex, type Status } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   clock,
   CRITICAL_RATIO,
   DISTRICTS,
   DRIVERS,
-  SAFETY_KINDS,
   stamp,
-  UTIL_TARGET,
   WATCH_RATIO,
   ZONES,
   zoneName,
@@ -215,6 +213,7 @@ export function mapSource(view: MapView, selected: number | null, size: MapSize,
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       bgColor: surface,
@@ -257,7 +256,7 @@ export function mapSource(view: MapView, selected: number | null, size: MapSize,
       anchorHoverEffect: "0",
       showHoverEffect: "0",
       drawLines: "0",
-      valueFontSize: narrow ? "10" : "11",
+      valueFontSize: narrow ? "12" : "13",
       baseFont: FONT,
     },
     categories: [{ category: [] }],
@@ -272,7 +271,7 @@ export function mapSource(view: MapView, selected: number | null, size: MapSize,
         showValues: narrow ? "0" : "1",
         valuePosition: "below",
         valueFontColor: C.muted[mode],
-        valueFontSize: "11",
+        valueFontSize: narrow ? "12" : "13",
         valueBgColor: surface,
         valueBgAlpha: "70",
         data: DISTRICT_SPOTS.map((d) => ({ x: d.x.toFixed(3), y: (d.y + 0.3).toFixed(3), displayValue: d.name, toolText: d.name })),
@@ -297,6 +296,7 @@ export function mixSource(points: MixPoint[], window: number, mode: ChartMode, n
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       numDisplaySets: String(window),
       showRealTimeValue: "0",
@@ -306,7 +306,6 @@ export function mixSource(points: MixPoint[], window: number, mode: ChartMode, n
       numDivLines: "3",
       yAxisMinValue: "0",
       yAxisName: narrow ? "" : "Cars",
-      yAxisNameFontSize: "11",
       plotFillAlpha: "88",
       showPlotBorder: "0",
       chartTopMargin: "10",
@@ -331,61 +330,6 @@ export function mixFeed(p: MixPoint): string {
   return `&label=${p.label}&value=${p.mix.map((v) => Math.round(v)).join("|")}`;
 }
 
-/* Utilization gauge ------------------------------------------------------------------------ */
-
-export function gaugeSource(value: number, mode: ChartMode) {
-  const soft = (tone: "ok" | "warn" | "bad") => toneHex(tone, mode);
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "1",
-      lowerLimit: "0",
-      upperLimit: "100",
-      numberSuffix: "%",
-      showValue: "1",
-      valueFontSize: "22",
-      valueFontColor: C.ink[mode],
-      valueBelowPivot: "1",
-      gaugeFillMix: "{color}",
-      gaugeFillRatio: "",
-      gaugeOuterRadius: "",
-      gaugeInnerRadius: "72%",
-      gaugeStartAngle: "180",
-      gaugeEndAngle: "0",
-      showGaugeBorder: "0",
-      majorTMNumber: "6",
-      minorTMNumber: "1",
-      majorTMColor: C.muted[mode],
-      majorTMHeight: "6",
-      minorTMHeight: "3",
-      tickValueDistance: "8",
-      tickValueStep: "1",
-      pivotRadius: "6",
-      pivotFillColor: C.ink[mode],
-      pivotFillMix: "{color}",
-      pivotBorderAlpha: "0",
-      chartTopMargin: "6",
-      chartBottomMargin: LOGO_ROOM,
-      showToolTip: "1",
-      plotToolText: "Utilization $dataValue",
-    },
-    colorRange: {
-      color: [
-        { minValue: "0", maxValue: "35", code: soft("warn"), alpha: "55", label: "Idle" },
-        { minValue: "35", maxValue: "70", code: soft("ok"), alpha: "55", label: "Healthy" },
-        { minValue: "70", maxValue: "85", code: soft("warn"), alpha: "55", label: "Stretched" },
-        { minValue: "85", maxValue: "100", code: soft("bad"), alpha: "55", label: "Overloaded" },
-      ],
-    },
-    dials: { dial: [{ value: value.toFixed(1), bgColor: C.ink[mode], borderAlpha: "0", baseWidth: "5", topWidth: "1", radius: "88%" }] },
-    trendPoints: {
-      point: [
-        { startValue: String(UTIL_TARGET), displayValue: " ", color: C.ink[mode], useMarker: "1", markerColor: C.ink[mode], markerBorderColor: C.surface[mode], markerRadius: "5", thickness: "2", alpha: "100" },
-      ],
-    },
-  };
-}
-
 /* Pickup ETA by district: box and whisker -------------------------------------------------- */
 
 export function etaSource(lists: number[][], mode: ChartMode, narrow: boolean, compact: boolean) {
@@ -393,10 +337,10 @@ export function etaSource(lists: number[][], mode: ChartMode, narrow: boolean, c
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisName: narrow ? "" : "Pickup ETA, min",
-      yAxisNameFontSize: "11",
       yAxisMinValue: "0",
       numberSuffix: " min",
       decimals: "1",
@@ -457,7 +401,7 @@ export function demandRows(quarters: Quarter[], current: { t: number; requests: 
 }
 
 export function demandSource(table: unknown, window: { from: number; to: number }, mode: ChartMode, narrow: boolean) {
-  const text = { "font-family": FONT, fill: C.muted[mode], "font-size": 11 };
+  const text = { "font-family": FONT, fill: C.muted[mode], "font-size": "13px" };
   return {
     data: table,
     chart: {
@@ -478,8 +422,8 @@ export function demandSource(table: unknown, window: { from: number; to: number 
       outputTimeFormat: { minute: "%H:%M", hour: "%H:%M", day: "%a %H:%M" },
       style: {
         container: { "background-color": mode === "dark" ? "#1b1e27" : "#14161d", border: "1px solid #353b4a", "border-radius": "6px", padding: "8px", opacity: 1 },
-        text: { "font-family": FONT, "font-size": "12px", color: "#e8ebf2" },
-        header: { "font-family": FONT, "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": FONT, "font-size": "13px", color: "#e8ebf2" },
+        header: { "font-family": FONT, "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
     yAxis: [
@@ -490,7 +434,7 @@ export function demandSource(table: unknown, window: { from: number; to: number 
         ],
         title: narrow ? "" : "Trips per 15 min",
         min: 0,
-        style: { title: text, "tick-text": text },
+        style: { title: text, label: text },
       },
     ],
     xAxis: {
@@ -498,7 +442,7 @@ export function demandSource(table: unknown, window: { from: number; to: number 
       timemarker: [],
       initialInterval: { from: stamp(window.from), to: stamp(window.to) },
       binning: { year: [], month: [], day: [], hour: [], minute: [15], second: [], millisecond: [] },
-      style: { "tick-text": text },
+      style: { "label-major": text, "label-minor": text, "label-context": text },
     },
   };
 }
@@ -509,10 +453,10 @@ export function safetyStatus(score: number): Status {
   return score < 70 ? "critical" : score < 82 ? "watch" : "normal";
 }
 
+/** The two safety bands the bubble colours flag. Drivers on 82 and over keep the calm fleet colour. */
 export const SAFETY_BANDS: { label: string; status: Status }[] = [
-  { label: "Safety score 82 and over", status: "normal" },
-  { label: "70 to 81", status: "watch" },
-  { label: "Under 70", status: "critical" },
+  { label: "Safety 70 to 81", status: "watch" },
+  { label: "Safety under 70", status: "critical" },
 ];
 
 export function qualitySource(rows: DriverRow[], selected: number | null, mode: ChartMode, narrow: boolean) {
@@ -520,12 +464,11 @@ export function qualitySource(rows: DriverRow[], selected: number | null, mode: 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       xAxisName: narrow ? "" : "Acceptance rate",
       yAxisName: narrow ? "" : "Rating today",
-      xAxisNameFontSize: "11",
-      yAxisNameFontSize: "11",
       xAxisMinValue: String(minX - 1),
       xAxisMaxValue: "101",
       yAxisMinValue: "4.3",
@@ -580,94 +523,6 @@ export function qualitySource(rows: DriverRow[], selected: number | null, mode: 
   };
 }
 
-/* Safety telematics: heat map -------------------------------------------------------------- */
-
-const HEAT: Record<ChartMode, string[]> = {
-  dark: ["#1d2030", "#3a2f63", "#6a3f8f", "#b04a8c", "#ff6b9d"],
-  light: ["#f3f1fb", "#d9d0f6", "#b39ded", "#d26fa6", "#c2185b"],
-};
-
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-export function heatSource(grid: Float32Array, kind: number, nowCell: number, mode: ChartMode, narrow: boolean) {
-  const max = Math.max(...Array.from(grid));
-  const steps = HEAT[mode];
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showValues: "0",
-      decimals: "2",
-      showPlotBorder: "1",
-      plotBorderThickness: "1.5",
-      plotBorderColor: C.surface[mode],
-      plotBorderAlpha: "100",
-      mapByPercent: "0",
-      xAxisPosition: "top",
-      chartTopMargin: "0",
-      chartBottomMargin: LOGO_ROOM,
-      chartLeftMargin: "0",
-      chartRightMargin: "0",
-      labelFontSize: "10",
-      valueFontColor: C.ink[mode],
-      valueFontSize: "10",
-      valueFontBold: "1",
-      plotToolText: `<b>$rowLabel, $columnLabel</b>{br}${SAFETY_KINDS[kind]}: $dataValue per 100 km{br}Four-week average, today blended in`,
-    },
-    rows: { row: WEEKDAYS.map((label, i) => ({ id: `d${i}`, label })) },
-    columns: { column: Array.from({ length: 24 }, (_, h) => ({ id: `h${h}`, label: h % (narrow ? 3 : 1) === 0 ? String(h).padStart(2, "0") : " " })) },
-    dataset: [
-      {
-        data: Array.from(grid).map((v, c) => ({
-          rowid: `d${Math.floor(c / 24)}`,
-          columnid: `h${c % 24}`,
-          value: v.toFixed(2),
-          ...(c === nowCell ? { showValue: "1", displayValue: "Now" } : {}),
-        })),
-      },
-    ],
-    colorRange: {
-      gradient: "1",
-      minValue: "0",
-      code: steps[0],
-      // The last stop sits a little above the largest value, so no cell falls outside the range.
-      color: steps.slice(1).map((code, i) => ({ code, maxValue: ((max * 1.02 * (i + 1)) / (steps.length - 1) + 0.001).toFixed(3) })),
-    },
-  };
-}
-
-/* Corporate accounts: bullet graphs -------------------------------------------------------- */
-
-/* EV fleet: histogram and cylinder ----------------------------------------------------------- */
-
-export function evSource(bins: number[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showValues: "0",
-      yAxisName: narrow ? "" : "EVs",
-      xAxisName: narrow ? "" : "Battery charge",
-      xAxisNameFontSize: "11",
-      yAxisNameFontSize: "11",
-      plotSpacePercent: "18",
-      numDivLines: "3",
-      labelDisplay: "auto",
-      chartTopMargin: "10",
-      chartBottomMargin: LOGO_ROOM,
-      plotToolText: "<b>$label charged</b>{br}$dataValue EVs",
-    },
-    data: bins.map((v, i) => ({
-      label: narrow ? (i % 2 === 0 ? `${i * 10}` : "") : `${i * 10}%`,
-      value: String(v),
-      color: i < 2 ? C.evLow[mode] : C.ev[mode],
-      toolText: `<b>${i * 10}% to ${i * 10 + 10}% charged</b>{br}${v} EVs${i < 2 ? "{br}Due to charge" : ""}`,
-    })),
-  };
-}
-
 /* Airport rank: multi-axis line ------------------------------------------------------------ */
 
 export function airportSource(quarters: Quarter[], current: { t: number; waiting: number; pax: number } | null, mode: ChartMode, narrow: boolean) {
@@ -676,6 +531,7 @@ export function airportSource(quarters: Quarter[], current: { t: number; waiting
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       labelDisplay: "none",

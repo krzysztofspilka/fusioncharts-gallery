@@ -7,7 +7,6 @@ import {
   compassWord,
   DANGER_WORD,
   HOURS_AT_START,
-  INSPECT_LIMIT,
   LIFT_INDEX,
   LIFTS,
   liftLabel,
@@ -93,7 +92,7 @@ export interface LiftView {
   stops: number;
 }
 
-export interface Mark {
+interface Mark {
   t: number;
   lift: number;
   label: string;
@@ -822,17 +821,6 @@ export function sensorReadings(i: number, v: LiftView, t: number): SensorReading
     speed: v.wind * s.factor * (1 + 0.03 * Math.sin(t / 37 + k * 1.7 + i)),
     critical: !!s.critical,
   }));
-}
-
-export const inspectLimit = (i: number) => INSPECT_LIMIT[LIFTS[i].type];
-
-/** Six lifts closest to their inspection limit, closest first. */
-export function nearestInspection(lifts: LiftView[]): number[] {
-  return lifts
-    .map((v, i) => ({ i, r: v.hours / inspectLimit(i) }))
-    .sort((a, b) => b.r - a.r)
-    .slice(0, 6)
-    .map((x) => x.i);
 }
 
 export interface Headline {

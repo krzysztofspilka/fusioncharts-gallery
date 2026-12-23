@@ -2,8 +2,6 @@ import { rng } from "@/lib/data";
 
 export const TICK_MS = 250;
 const DT = 0.5;
-export const WINDOW = 120;
-const LABEL_EVERY = 20;
 const CADENCE = 45;
 const RELEASE_LEAD = 105;
 const HORIZON = 230;
@@ -36,7 +34,7 @@ export const AREAS: Area[] = [
   { id: "load", name: "Loading", rate: 460, side: "out" },
 ];
 
-export const RECV = 0;
+const RECV = 0;
 const PUT = 1;
 const PACK = 6;
 const LOAD = 7;
@@ -91,9 +89,9 @@ export const CARRIERS: Carrier[] = [
   { id: "HL", name: "Harbor LTL" },
 ];
 
-export const IN_DOORS = 10;
+const IN_DOORS = 10;
 const OUT_DOORS = 8;
-export const AMR_FLEET = 18;
+const AMR_FLEET = 18;
 const STORAGE_CAPACITY = 260_000;
 const DOOR_RATE = 650;
 const DOCK_MIN = 6;
@@ -135,14 +133,6 @@ export interface Projection {
   done: boolean;
   limit: string;
   limitArea: number;
-}
-
-export interface Sample {
-  label: string;
-  show: boolean;
-  recv: number;
-  pick: number;
-  ship: number;
 }
 
 interface HourBucket {
@@ -189,7 +179,6 @@ export interface WhState {
   heat: number[][];
   amrCharging: number;
   amrFault: number;
-  samples: Sample[];
   hours: HourBucket[];
   departures: Departure[];
   nextDeparture: number;
@@ -269,7 +258,7 @@ function zoneRate(s: WhState, z: number): number {
   return heads * rate * crowd * amr;
 }
 
-export const amrActive = (s: WhState) => AMR_FLEET - s.amrCharging - s.amrFault;
+const amrActive = (s: WhState) => AMR_FLEET - s.amrCharging - s.amrFault;
 
 function addFlow(f: Flows, from: string, to: string, v: number) {
   if (v <= 0) return;
@@ -476,16 +465,6 @@ export function endSurge(prev: WhState): WhState {
   return { ...prev, yard: prev.yard.filter((tr) => !tr.surge), doors, surgeAt: null };
 }
 
-function sampleLabel(s: WhState): Sample {
-  return {
-    label: clock(s.t),
-    show: s.tick % LABEL_EVERY === 0,
-    recv: Math.round(s.recvRate),
-    pick: Math.round(s.pickRate),
-    ship: Math.round(s.shipRate),
-  };
-}
-
 function bucket(s: WhState): HourBucket {
   const hour = Math.floor(s.t / 60);
   let b = s.hours[s.hours.length - 1];
@@ -677,9 +656,6 @@ export function step(prev: WhState): WhState {
     s.openPicks = ZONES.map((_, zi) => s.waves.reduce((acc, w) => acc + (w.released ? w.open[zi] : 0), 0));
   }
 
-  s.samples.push(sampleLabel(s));
-  if (s.samples.length > WINDOW) s.samples.shift();
-
   const b = bucket(s);
   b.recv += received;
   b.ship += shipped;
@@ -763,7 +739,6 @@ export function createState(seed: number): WhState {
     heat: ZONES.map(() => Array.from({ length: SLOTS }, () => -1)),
     amrCharging: 3,
     amrFault: 0,
-    samples: [],
     hours,
     departures: [],
     nextDeparture: 1,

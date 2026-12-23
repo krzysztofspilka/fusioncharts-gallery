@@ -17,14 +17,23 @@ export interface Table {
 
 /**
  * The chart a chapter draws, told apart by `kind`. Every chart has a different form, each the one that suits its fact:
- * columns on a scale of powers of ten for how long ago, a line for a count over time, a ring for a share of everyone,
- * and points on a line of years for milestones. Colours are part of the data, so the twin can name them.
+ * linear zooms of one day for how long ago, bars on one scale for how far we reached, a line for a count over time, and points on
+ * a line of years for milestones. Colours are part of the data, so the twin can name them.
  */
 export type Figure =
-  | { kind: "deeptime"; title: string; note: string; moments: { label: string; when: string; yearsAgo: number; color: string }[] }
+  | { kind: "day"; title: string; zooms: DayZoom[] }
+  | { kind: "space"; title: string; bars: { label: string; km: number; text: string; color: string }[]; times: number }
   | { kind: "population"; title: string; years: number[]; billions: number[]; milestones: { year: number; label: string }[] }
-  | { kind: "online"; title: string; year: number; share: number }
   | { kind: "milestones"; title: string; items: { year: number; label: string; color: string }[] };
+
+/** One zoom of the Earth's history as a day: a stretch of the clock, read up to midnight, and what happens in it. */
+interface DayZoom {
+  title: string;
+  /** Hours from the day's start, or seconds before midnight. */
+  unit: "h" | "s";
+  max: number;
+  marks: { label: string; value: number; text: string }[];
+}
 
 export interface ChapterModel extends ChapterCopy {
   /** The chapter's chart, if it has one. */
@@ -58,6 +67,9 @@ const C = {
 };
 
 const num = (v: number) => v.toLocaleString("en-US");
+
+/** A time before midnight in plain words: one decimal from a second up, otherwise its first significant figure. */
+const secondsText = (v: number) => `${v >= 1 ? v.toFixed(1) : Number(v.toPrecision(1))} s`;
 const years = (first: number, count: number) => Array.from({ length: count }, (_, i) => first + i);
 
 /** Every source of the given datasets, each page once. */
@@ -73,49 +85,64 @@ function demo(slug: string, fact: string) {
   return meta ? [{ slug, title: meta.title, href: chartHref(meta), fact }] : [];
 }
 
-const NO_CHART = { figure: null, alt: "", tables: [], demos: [] };
-
 function earth(copy: ChapterCopy): ChapterModel {
-  const set = STORY["story-earth"];
-  return { ...copy, ...NO_CHART, tables: [{ caption: set.copy.caption, head: ["Measure", "Value"], rows: [["Age of the Earth", `${set.data.ageGyr} billion years, give or take ${set.data.marginGyr * 1000} million`]] }], sources: sourcesOf(set), notes: notesOf(set) };
-}
-
-function us(copy: ChapterCopy): ChapterModel {
+  const age = STORY["story-earth"];
   const set = STORY["story-deep-time"];
-  const colors = [C.blue, C.amber, C.rose, C.violet, C.pale];
+  const ageYears = age.data.ageGyr * 1e9;
+  // The Earth's 4.54 billion years squeezed into one day of 86,400 seconds: how long before midnight each moment comes.
+  const before = (label: string) => {
+    const yearsAgo = set.data.find((x) => x.label === label)?.yearsAgo ?? 0;
+    const value = (yearsAgo / ageYears) * 86_400;
+    return { label, yearsAgo, value, text: secondsText(value) };
+  };
+  const moments = ["Our species", "Writing", "First steps on the Moon"].map(before);
+  const species = moments[0];
+  const zooms: DayZoom[] = [
+    { title: "The Earth's history as one day", unit: "h", max: 24, marks: [{ label: "Everything human", value: 24, text: "midnight" }] },
+    { title: "The last minute before midnight", unit: "s", max: 60, marks: [{ label: species.label, value: species.value, text: species.text }] },
+  ];
   return {
     ...copy,
-    figure: { kind: "deeptime", title: "How long ago, in years", note: "Each line is 100 times further back than the one below it.", moments: set.data.map((m, i) => ({ ...m, color: colors[i] })) },
-    alt: "A column chart of how long ago five moments were, on a scale of powers of ten. The Earth formed 4.54 billion years ago and our species appeared about 300,000 years ago. Writing began about 5,200 years ago. The first powered flight was 123 years ago, and the first steps on the Moon 57 years ago.",
-    tables: [{ caption: `${set.copy.caption}, counted from 2026.`, head: ["Moment", "When", "Years ago"], rows: set.data.map((m) => [m.label, m.when, num(m.yearsAgo)]) }],
-    demos: demo("log-column", "From the Earth's birth to the Moon, on one axis"),
-    sources: sourcesOf(set),
-    notes: notesOf(set),
+    figure: { kind: "day", title: zooms[0].title, zooms },
+    alt: `The Earth's 4.54 billion years as one day. Everything human happens just before midnight: our species arrives ${species.text} before it.`,
+    tables: [
+      {
+        caption: "The Earth's history as one day: how long before midnight each moment comes.",
+        head: ["Moment", "Years ago", "Before midnight"],
+        rows: moments.map((m) => [m.label, num(m.yearsAgo), `${m.value.toPrecision(3)} s`]),
+      },
+      { caption: age.copy.caption, head: ["Measure", "Value"], rows: [["Age of the Earth", `${age.data.ageGyr} billion years, give or take ${age.data.marginGyr * 1000} million`]] },
+    ],
+    demos: demo("linear-gauge", "The Earth's history as one day, then its last minute"),
+    sources: sourcesOf(age, set),
+    notes: notesOf(age, set),
   };
 }
 
 function reach(copy: ChapterCopy): ChapterModel {
-  const moon = STORY["story-moon"];
-  const route = STORY["story-voyager-route"];
+  const space = STORY["story-space"];
+  const { moonKm, lightKmPerSecond } = space.data;
+  // One light-day: the distance light covers in 86,400 seconds at its exact speed.
+  const lightDayKm = lightKmPerSecond * 86_400;
+  const times = lightDayKm / moonKm;
   return {
     ...copy,
-    ...NO_CHART,
+    figure: {
+      kind: "space",
+      title: "How far, in billions of kilometers",
+      bars: [
+        { label: "The Moon, 1969", km: moonKm, text: `${num(moonKm)} km`, color: C.blue },
+        { label: "Voyager 1, 2026", km: lightDayKm, text: `${(lightDayKm / 1e9).toFixed(1)} billion km`, color: C.violet },
+      ],
+      times,
+    },
+    alt: `Two bars on one honest scale. The Moon, reached in 1969, is ${num(moonKm)} km away, too short to see here. Voyager 1, one light-day from Earth in November 2026, is ${(lightDayKm / 1e9).toFixed(1)} billion km away: about ${num(Math.round(times / 1000) * 1000)} times as far.`,
     tables: [
-      { caption: moon.copy.caption, head: ["Walked on the Moon", "Between"], rows: [[String(moon.data.walkers), `${moon.data.from} and ${moon.data.to}`]] },
-      {
-        caption: route.copy.caption,
-        head: ["Event", "Date"],
-        rows: [
-          ["Flyby of Jupiter", String(route.data.jupiter)],
-          ["Flyby of Saturn", String(route.data.saturn)],
-          ["Crossed the heliopause", String(route.data.heliopause)],
-          ["One light-day from Earth", String(route.data.lightDay)],
-        ],
-      },
+      { caption: space.copy.caption, head: ["Journey", "Distance"], rows: [["To the Moon, 1969", `${num(moonKm)} km`], ["Voyager 1, one light-day, November 2026", `${num(Math.round(lightDayKm))} km`], ["How many times as far", num(Math.round(times))]] },
     ],
-    // The first flight's two sources live with the timeline of the previous chapter; they are named here too.
-    sources: [...STORY["story-deep-time"].sources.filter((s) => /Wright Flyer|first flight/i.test(s.name)), ...sourcesOf(moon, route)],
-    notes: notesOf(moon, route),
+    demos: demo("bar-chart", "The Moon against Voyager 1, on one scale"),
+    sources: sourcesOf(space, STORY["story-pale-blue-dot"]),
+    notes: notesOf(space, STORY["story-pale-blue-dot"]),
   };
 }
 
@@ -138,29 +165,13 @@ function many(copy: ChapterCopy): ChapterModel {
   };
 }
 
-function online(copy: ChapterCopy): ChapterModel {
-  const set = STORY["story-online"];
-  const { first, values } = set.data;
-  const year = first + values.length - 1;
-  const share = values[values.length - 1];
-  return {
-    ...copy,
-    figure: { kind: "online", title: `People using the internet, ${year}`, year, share },
-    alt: `A ring round the globe: ${share}% of the world's people used the internet in ${year}, and ${Math.round((100 - share) * 10) / 10}% did not. In ${first} it was ${values[0]}%.`,
-    tables: [{ caption: "Share of the world's people using the internet, from the World Bank.", head: ["Year", "Share"], rows: values.map((v, i) => [String(first + i), `${v}%`]) }],
-    demos: demo("donut-chart", "Three in four people are online"),
-    sources: sourcesOf(set),
-    notes: notesOf(set),
-  };
-}
-
 function minds(copy: ChapterCopy): ChapterModel {
   const set = STORY["story-ai"];
   const colors = [C.pale, C.violet, C.blue, C.teal, C.rose, C.amber];
   return {
     ...copy,
     figure: { kind: "milestones", title: "Milestones in machines that learn", items: set.data.map((m, i) => ({ ...m, color: colors[i] })) },
-    alt: "A timeline of six milestones from 1950 to 2024, from Turing's question to the 2024 Nobel prizes for neural networks and protein structure prediction.",
+    alt: "A timeline of five milestones from 1950 to 2024, from Turing's question to the 2024 Nobel Prize in Physics for neural networks.",
     tables: [{ caption: set.copy.caption, head: ["Year", "Milestone"], rows: set.data.map((m) => [String(m.year), m.label]) }],
     demos: demo("serpentine-timeline", "A timeline, like the milestones of machines that learn"),
     sources: sourcesOf(set),
@@ -168,7 +179,7 @@ function minds(copy: ChapterCopy): ChapterModel {
   };
 }
 
-const BUILD: Record<ChapterCopy["id"], (copy: ChapterCopy) => ChapterModel> = { earth, us, reach, many, online, minds };
+const BUILD: Record<ChapterCopy["id"], (copy: ChapterCopy) => ChapterModel> = { earth, reach, many, minds };
 
 export function storyModel(): StoryModel {
   const pop = STORY["story-population"].data;

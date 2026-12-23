@@ -9,7 +9,7 @@ import { scopeKey, type Metrics, type Scope } from "@/components/dashboards/Engi
 import { bandHex, fmtHours, fmtPctOf, fmtRate, HERO_SCHEMA, type BandColor } from "@/components/dashboards/EngineeringProductivity.charts";
 import type { HeroRow } from "@/components/dashboards/EngineeringProductivity.metrics";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "text-[13px] text-muted";
 
 export function Key({ color, label, line, dashed }: { color: string; label: string; line?: boolean; dashed?: boolean }) {
   return (
@@ -28,7 +28,7 @@ export function Key({ color, label, line, dashed }: { color: string; label: stri
 
 export function BandKey({ bands, mode, label, className }: { bands: BandColor[]; mode: ChartMode; label: string; className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
       {bands.map((b) => (
         <Key key={b.label} color={bandHex(b, mode)} label={b.label} />
       ))}
@@ -39,7 +39,7 @@ export function BandKey({ bands, mode, label, className }: { bands: BandColor[];
 /** A colour ramp with words at each end, for heat maps that use two ramps. */
 export function Ramp({ bands, mode, from, to }: { bands: BandColor[]; mode: ChartMode; from: string; to: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+    <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
       <span>{from}</span>
       <span className="flex overflow-hidden rounded-sm" aria-hidden="true">
         {bands.map((b, i) => (
@@ -63,7 +63,7 @@ export function Reading({ label, value, unit, status, color }: { label: string; 
         {alert && <StatusIcon status={status} />}
         <span>
           {value}
-          {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+          {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
         </span>
       </p>
     </div>
@@ -225,7 +225,7 @@ export function ReplayBar({
         aria-valuetext={`${label}, ${ago} days ago`}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <p className="shrink-0 font-mono text-xs tabular-nums text-muted">
+      <p className="shrink-0 font-mono text-[13px] tabular-nums text-muted">
         {label}
         <span className="ml-2 text-dim">{atEnd ? "Caught up" : `${ago} days ago`}</span>
       </p>
@@ -375,30 +375,5 @@ export function CompareTable({ before, after, beforeLabel, afterLabel }: { befor
 
 /** A plain-text note under a chart. */
 export function Note({ children }: { children: ReactNode }) {
-  return <p className="mt-2 text-xs leading-5 text-dim">{children}</p>;
-}
-
-/**
- * Active AI users against seats assigned, on a scale of all engineers. HTML, because a bullet chart
- * this thin would be mostly trial watermark.
- */
-export function SeatsBar({ active, seats, engineers, color, ink, label }: { active: number; seats: number; engineers: number; color: string; ink: string; label: string }) {
-  const at = (v: number) => `${engineers > 0 ? Math.max(0, Math.min(100, (v / engineers) * 100)) : 0}%`;
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(engineers * f));
-  return (
-    <div role="img" aria-label={label} className="mt-2">
-      <div className="relative h-6 overflow-hidden rounded-sm bg-surface2">
-        <span className="absolute inset-y-0 bg-line/60" style={{ left: at(engineers * 0.5), right: 0 }} />
-        <span className="absolute inset-y-[7px] left-0 rounded-r-sm" style={{ width: at(active), background: color }} />
-        <span className="absolute inset-y-[3px] w-[3px] -translate-x-1/2 rounded-full" style={{ left: at(seats), background: ink }} />
-      </div>
-      <div className="relative mt-1 h-3 font-mono text-[10px] text-dim" aria-hidden="true">
-        {ticks.map((t, i) => (
-          <span key={i} className={cn("absolute", i === 0 ? "left-0" : i === ticks.length - 1 ? "right-0" : "-translate-x-1/2")} style={i === 0 || i === ticks.length - 1 ? undefined : { left: at(t) }}>
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
+  return <p className="mt-2 text-[13px] leading-5 text-muted">{children}</p>;
 }

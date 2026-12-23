@@ -79,82 +79,110 @@ function base(still: boolean, narrow: boolean): Attrs {
   };
 }
 
-/** The row of each milestone: the two from the 1950s low, the rest climbing, as the field did. */
-const ROWS = [1, 2.2, 3.4, 4.4, 5.4, 6.4];
 
-/** Milestones in machines that learn, as glowing points on a line of years, each named beside it. */
 /**
- * How long ago, on a logarithmic scale: the only form that shows 4.54 billion years and 57 years on one axis. The chart's
- * own axis would draw a line at every power of ten, so it is hidden and five plain lines are drawn instead, at 100, 10,000,
- * 1 million, 100 million and 10 billion years, each 100 times further back than the one below; the page says so. The
- * column the reader's line is about is lit, with its age; the others are ghosts.
+ * The Earth's history as one day, one zoom at a time: a linear gauge read up to midnight, with what happens in it marked
+ * by thin lines. Each zoom is an honest linear scale; the next zoom is the last sliver of this one.
  */
-/** The deep-time chart's five lines, each 100 times further back than the one below. */
-const GRID: [number, string][] = [
-  [100, "100 years"],
-  [10_000, "10,000 years"],
-  [1_000_000, "1 million years"],
-  [100_000_000, "100 million years"],
-  [10_000_000_000, "10 billion years"],
-];
-
-export function deepTimeSource(fig: FigureOf<"deeptime">, still: boolean, fit: Fit, focus: number) {
-  const words = (n: number) => (n >= 1e9 ? `${n / 1e9} billion years` : `${n.toLocaleString("en-US")} years`);
+export function daySource(fig: FigureOf<"day">, still: boolean, fit: Fit, focus: number) {
+  const zoom = fig.zooms[Math.max(0, Math.min(fig.zooms.length - 1, focus))];
+  const hours = zoom.unit === "h";
+  // Seconds before midnight run up to 0 at midnight, on the right, as negative values on a forward scale: FusionCharts
+  // places trend labels as if a reversed scale were not reversed, so the scale is never reversed.
+  const at = (v: number) => (hours ? v : -v);
+  const decimals = zoom.max >= 10 ? 0 : zoom.max >= 1 ? 1 : 3;
+  const size = fit.narrow ? "12" : "15";
+  const first = Math.max(...zoom.marks.map((m) => m.value));
   return {
     chart: {
       ...base(still, fit.narrow),
-      logBase: "10",
-      yAxisMinValue: "1",
-      yAxisMaxValue: "10000000000",
-      showYAxisValues: "0",
-      divLineAlpha: "0",
-      chartLeftMargin: fit.narrow ? "0" : "6",
+      animation: "0",
+      lowerLimit: hours ? "0" : String(-zoom.max),
+      upperLimit: hours ? String(zoom.max) : "0",
+      numberSuffix: hours ? " h" : " s",
+      decimals: String(decimals),
+      forceTickValueDecimals: "1",
+      tickValueDecimals: String(decimals),
+      majorTMNumber: hours ? "5" : "4",
+      minorTMNumber: "4",
+      majorTMColor: "#ffffff",
+      majorTMAlpha: "40",
+      minorTMColor: "#ffffff",
+      minorTMAlpha: "18",
+      majorTMHeight: "10",
+      minorTMHeight: "5",
+      tickValueDistance: "10",
+      showGaugeBorder: "0",
+      gaugeFillMix: "{light-10},{dark-10}",
+      gaugeFillRatio: "50,50",
+      showValue: "0",
+      pointerRadius: "0",
+      pointerBgAlpha: "0",
+      pointerBorderAlpha: "0",
+      chartTopMargin: fit.narrow ? "30" : "40",
+      chartBottomMargin: "26",
+      chartLeftMargin: fit.narrow ? "18" : "24",
+      chartRightMargin: fit.narrow ? "52" : "90",
+      trendValueFontSize: size,
+      trendValueFontBold: "1",
+      trendValueFontColor: "#ffe2b0",
+      baseFontSize: size,
+    },
+    colorRange: {
+      color: [
+        { minValue: hours ? "0" : String(-zoom.max), maxValue: hours ? String(zoom.max) : "0", code: "#2b2452", alpha: "95" },
+        ...(hours ? [] : [{ minValue: String(-first), maxValue: "0", code: "#8a6cff", alpha: "95" }]),
+      ],
+    },
+    pointers: { pointer: [{ value: String(at(zoom.marks[0].value)), alpha: "0" }] },
+    trendPoints: {
+      point: zoom.marks.map((m) => ({
+        startValue: String(at(m.value)),
+        displayValue: hours ? m.label : `${m.label}, ${m.text}`,
+        color: "#ffd9a0",
+        thickness: "2",
+        alpha: "100",
+        useMarker: "1",
+        markerColor: "#ffc56b",
+        markerBorderColor: "#ffffff",
+        markerRadius: fit.narrow ? "5" : "7",
+        dashed: "0",
+      })),
+    },
+  };
+}
+
+/** How far we reached, on one honest scale: the Moon's 384,400 km beside Voyager 1's 25.9 billion. */
+export function spaceSource(fig: FigureOf<"space">, still: boolean, fit: Fit) {
+  return {
+    chart: {
+      ...base(still, fit.narrow),
+      numberSuffix: " bn km",
+      decimals: "0",
+      yAxisMinValue: "0",
+      yAxisMaxValue: "30",
+      numDivLines: "2",
+      adjustDiv: "0",
+      divLineAlpha: "9",
       showValues: "1",
-      plotSpacePercent: fit.narrow ? "28" : "40",
+      valueFontSize: fit.narrow ? "14" : "18",
+      labelFontSize: fit.narrow ? "13" : "16",
+      labelFontColor: "#ece8f8",
+      labelFontBold: "1",
+      plotSpacePercent: "45",
       showPlotBorder: "1",
       plotBorderColor: "#ffffff",
-      plotBorderThickness: "1",
-      labelDisplay: "wrap",
-      plotToolText: "<b>$label</b>: $displayValue ago",
-      trendValueFontSize: fit.narrow ? "10" : "12",
-      trendValueFontColor: "#a7a0c8",
-      trendValueAlpha: "100",
+      plotBorderAlpha: "30",
+      chartRightMargin: fit.narrow ? "10" : "30",
+      plotToolText: "<b>$label</b>: $displayValue",
     },
-    categories: [{ category: fig.moments.map((m, i) => ({ label: m.label, ...(i === focus ? { labelFontColor: "#f6f4ff", labelFontBold: "1" } : {}) })) }],
-    trendlines: [
-      {
-        line: GRID.map(([value, label]) => ({
-          startvalue: String(value),
-          displayvalue: fit.narrow ? label.replace(" years", "") : label,
-          color: "#ffffff",
-          alpha: "16",
-          thickness: "1",
-          valueOnRight: "1",
-        })),
-      },
-    ],
-    dataset: [
-      {
-        seriesname: "Years ago",
-        data: fig.moments.map((m, i) => {
-          const lit = i === focus;
-          return {
-            value: String(m.yearsAgo),
-            displayValue: words(m.yearsAgo),
-            showValue: lit ? "1" : "0",
-            color: `${tint(m.color)},${m.color}`,
-            alpha: lit ? "92" : "16",
-            plotBorderAlpha: lit ? "45" : "12",
-          };
-        }),
-      },
-    ],
+    data: fig.bars.map((b) => ({ label: b.label, value: String(b.km / 1e9), displayValue: b.text, color: `${tint(b.color)},${b.color}` })),
   };
 }
 
 /**
- * World population as one thin glowing line over a faint violet haze that fades to nothing, with three quiet milestones.
- * The page writes the line in from the left.
+ * World population as one thin glowing line over a faint violet haze, with two quiet milestones and today's count at the
+ * end. The page writes the line in as the reader scrolls.
  */
 export function populationSource(fig: FigureOf<"population">, still: boolean, fit: Fit) {
   const at = new Map(fig.milestones.map((m) => [m.year, m.label]));
@@ -225,36 +253,10 @@ export function populationSource(fig: FigureOf<"population">, still: boolean, fi
   };
 }
 
-/** The share of people online as a ring round the globe: the part that is lit, and the part still dark. */
-export function onlineSource(fig: FigureOf<"online">, still: boolean, fit: Fit & { globe: number }) {
-  const inner = Math.round(fit.globe * 1.28);
-  const outer = Math.round(inner + Math.max(22, fit.globe * 0.34));
-  return {
-    chart: {
-      ...base(still, fit.narrow),
-      chartBottomMargin: "0",
-      pieRadius: outer,
-      doughnutRadius: inner,
-      startingAngle: "90",
-      showLabels: "0",
-      showValues: "0",
-      enableSlicing: "0",
-      enableRotation: "0",
-      use3DLighting: "0",
-      showShadow: "0",
-      showPlotBorder: "1",
-      plotBorderColor: "#ffffff",
-      plotBorderThickness: "1",
-      plotBorderAlpha: "30",
-      plotToolText: "<b>$label</b>: $value%",
-    },
-    data: [
-      { label: "Online", value: String(fig.share), color: "#d9ccff,#8d6bff", alpha: "85" },
-      { label: "Not yet online", value: String(Math.round((100 - fig.share) * 10) / 10), color: "#3a3260", alpha: "55" },
-    ],
-  };
-}
+/** The row of each milestone: the two from the 1950s low, the rest climbing, as the field did. */
+const ROWS = [1, 2.2, 3.6, 4.9, 6.2];
 
+/** Milestones in machines that learn, as glowing points joined by one quiet line through the years, each named. */
 export function milestonesSource(fig: FigureOf<"milestones">, still: boolean, fit: Fit) {
   return {
     chart: {
@@ -278,17 +280,27 @@ export function milestonesSource(fig: FigureOf<"milestones">, still: boolean, fi
       valueFontColor: INK.text,
       plotToolText: "<b>$xValue</b>: $displayValue",
     },
-    categories: [{ category: (fit.narrow ? [1950, 1970, 1990, 2010, 2030] : [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2030]).map((x) => ({ label: String(x), x: String(x), showVerticalLine: "0" })) }],
+    categories: [
+      {
+        category: (fit.narrow ? [1950, 1970, 1990, 2010, 2030] : [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2030]).map((x) => ({
+          label: String(x),
+          x: String(x),
+          showVerticalLine: "0",
+        })),
+      },
+    ],
     dataset: [
       {
         seriesname: "Milestones",
-        drawLine: "0",
+        drawLine: "1",
+        lineThickness: "1.5",
+        lineAlpha: "45",
+        color: "#b49cff",
         anchorRadius: fit.narrow ? "7" : "10",
         anchorBorderThickness: "2",
         anchorBorderColor: "#ffffff",
         data: fig.items.map((m, i) => ({
           x: String(m.year),
-          // Each on its own row, rising with the years, so no two names share a line.
           y: String(ROWS[i] ?? 1 + i),
           anchorBgColor: m.color,
           color: m.color,

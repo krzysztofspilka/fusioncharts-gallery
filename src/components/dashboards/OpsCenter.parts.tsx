@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
 import { clock, DT, type Incident, type Level, type LogEntry, type ScenarioId } from "@/components/dashboards/OpsCenter.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -89,7 +89,7 @@ export function Reading({ label, value, unit, tone, color }: { label: string; va
       </p>
       <p className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
       </p>
     </div>
   );
@@ -120,17 +120,18 @@ export function ActionRow({
             {title}
             {suggested && <Badge tone="info">Suggested</Badge>}
           </p>
-          <p className="mt-0.5 text-xs text-muted">{effect}</p>
-          <p className="mt-0.5 text-xs text-dim">
-            <span className="font-medium text-muted">Trade-off.</span> {cost}
+          <p className="mt-0.5 text-[13px] text-muted" title={effect}>
+            Cost: {cost.charAt(0).toLowerCase() + cost.slice(1)}
           </p>
         </div>
         <div className="flex max-w-full flex-wrap gap-1.5">{children}</div>
       </div>
-      <p className="mt-2 flex items-center gap-1.5 text-xs">
-        <StatusDot tone={statusTone ?? "info"} className={statusTone ? "" : "opacity-40"} />
-        <span className={statusTone ? TONE_TEXT[statusTone] : "text-dim"}>{status}</span>
-      </p>
+      {statusTone && (
+        <p className="mt-2 flex items-center gap-1.5 text-[13px]">
+          <StatusDot tone={statusTone} />
+          <span className={TONE_TEXT[statusTone]}>{status}</span>
+        </p>
+      )}
     </li>
   );
 }
@@ -191,7 +192,7 @@ export const IncidentSteps = memo(function IncidentSteps({ incident, startTime, 
             />
             <div className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
               <span className={cn("text-sm", done ? "font-medium text-ink" : "text-muted")}>{st.name}</span>
-              <span className="shrink-0 text-right font-mono text-xs tabular-nums text-dim">
+              <span className="shrink-0 text-right font-mono text-[13px] tabular-nums text-muted">
                 {done ? (
                   <>
                     <span className="text-ink">{i === 0 ? "0:00" : `+${clock(offset)}`}</span> {wall}
@@ -215,8 +216,8 @@ export const LogList = memo(function LogList({ log }: { log: LogEntry[] }) {
         {log.map((e) => {
           const t = LEVEL_TONE[e.level];
           return (
-            <li key={e.id} className="flex items-baseline gap-2.5 border-b border-line py-1.5 text-[13px] last:border-0 starting:opacity-0 motion-safe:transition-opacity motion-safe:duration-500">
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-dim">{e.time}</span>
+            <li key={e.id} className="flex items-baseline gap-2.5 border-b border-line py-1.5 text-sm last:border-0 starting:opacity-0 motion-safe:transition-opacity motion-safe:duration-500">
+              <span className="shrink-0 font-mono text-[13px] tabular-nums text-muted">{e.time}</span>
               <span className={cn("size-1.5 shrink-0 -translate-y-px rounded-full", t ? TONE_DOT[t] : "bg-line-strong")} aria-hidden="true" />
               <span className="sr-only">{LEVEL_WORD[e.level]}:</span>
               <span className={e.level === "critical" ? "font-medium text-ink" : "text-muted"}>{e.text}</span>

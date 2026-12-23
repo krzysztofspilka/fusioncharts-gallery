@@ -34,7 +34,7 @@ export interface Point {
   eps: number[];
 }
 
-export interface Period {
+interface Period {
   /** Start of the period, simulated seconds since midnight. */
   t: number;
   eps: number[];
@@ -161,7 +161,7 @@ export interface Soc {
 
 /* ---------------------------------------------------------------- helpers */
 
-export const hourOf = (t: number) => (((t % DAY) + DAY) % DAY) / 3600;
+const hourOf = (t: number) => (((t % DAY) + DAY) % DAY) / 3600;
 const pad = (n: number) => String(n).padStart(2, "0");
 export function clock(t: number): string {
   const s = ((Math.floor(t) % DAY) + DAY) % DAY;
@@ -1090,14 +1090,6 @@ export function sourceHealth(s: Soc): number[] {
 
 export function alertsLastHour(s: Soc): number {
   return sum(s.minutes.map((m) => sum(m.sev)));
-}
-
-export function alertsHourBefore(s: Soc): number {
-  return sum(s.buckets.slice(-24, -12).map((b) => sum(b.sev)));
-}
-
-export function groupsLastHour(s: Soc): number[] {
-  return GROUPS.map((_, g) => sum(s.minutes.map((m) => m.groups[g])) + s.accMin.groups[g]);
 }
 
 export function thisWeek(s: Soc): Week {

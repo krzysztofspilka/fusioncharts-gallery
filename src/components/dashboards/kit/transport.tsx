@@ -92,7 +92,7 @@ export function TransportBar<S extends string | number = Speed>({
           onChange={(e) => onScrub(Number(e.target.value))}
           className="h-8 w-full cursor-pointer accent-brand pointer-coarse:h-10"
         />
-        <span className="shrink-0 font-mono text-xs tabular-nums text-ink">{stamp}</span>
+        <span className="shrink-0 text-sm font-medium tabular-nums text-ink">{stamp}</span>
       </label>
       <ScenarioButton
         playing={scenario.playing}

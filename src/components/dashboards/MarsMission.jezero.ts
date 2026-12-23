@@ -63,13 +63,6 @@ export function earthDate(sol: number): string {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-/** The northern season at Jezero, which sits at 18° N. */
-export function season(ls: number): string {
-  const name = ["spring", "summer", "autumn", "winter"][Math.floor(ls / 90) % 4];
-  const part = ls % 90;
-  return `${part < 30 ? "Early" : part < 60 ? "Mid" : "Late"} ${name}`;
-}
-
 export interface SolView {
   sol: number;
   hour: number;

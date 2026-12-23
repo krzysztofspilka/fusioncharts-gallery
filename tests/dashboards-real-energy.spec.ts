@@ -37,8 +37,8 @@ test.describe("grid control room replays Great Britain's grid", () => {
     await expect(bar).toContainText("Real grid replay, 22 April 2026");
     await expect(bar).toContainText(/22 Apr 1\d:\d\d:\d\d/);
     await expect(page.getByText("System price", { exact: true })).toBeVisible();
-    await expect(page.getByText("Real, 5 min data, last 2 h")).toBeVisible();
-    const note = page.locator("main p", { hasText: "Real grid replay of Great Britain" });
+    await expect(page.getByText("5 min data, last 2 h")).toBeVisible();
+    const note = page.locator("main p", { hasText: "Great Britain's real grid on" });
     await expect(note.getByRole("link", { name: "Elexon BMRS" })).toBeVisible();
     await expect(note.getByRole("link", { name: "NESO Data Portal" })).toBeVisible();
     await expect(note).toContainText("The network below the national totals is simulated");
@@ -68,7 +68,7 @@ test.describe("grid control room replays Great Britain's grid", () => {
     await level.getByRole("radio", { name: "275 kV" }).click();
     await expect(level.getByRole("radio", { name: "275 kV" })).toHaveAttribute("aria-checked", "true");
     await level.getByRole("radio", { name: "400 kV" }).click();
-    const transformer = page.locator("label", { hasText: "Transformer" }).locator("select");
+    const transformer = page.getByRole("combobox", { name: "Transformer" });
     await transformer.selectOption({ index: 3 });
     await expect(transformer).toHaveValue("3");
 
@@ -101,7 +101,7 @@ test.describe("offshore wind farm replays Beatrice", () => {
     const bar = status(page, "Farm status");
     await expect(bar).toContainText("Real replay, 25 March 2026");
     await expect(bar).toContainText(/25 Mar \d\d:\d\d/);
-    await expect(page.getByText("Simulated turbines, held to the real output")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Farm layout" }).getByText("Simulated", { exact: true })).toBeVisible();
     const note = page.locator("main p", { hasText: "Real replay of Beatrice" });
     await expect(note.getByRole("link", { name: "Elexon BMRS" })).toBeVisible();
     await expect(note.getByRole("link", { name: "Open-Meteo" })).toBeVisible();
@@ -155,11 +155,11 @@ test.describe("reactor control room grounds its unit in McGuire 1's real year", 
   test("shows the real unit history and cites the NRC", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "nuclear-plant");
-    await expect(page.getByText("Real, McGuire 1 daily power, NRC reports")).toBeVisible();
-    await expect(page.getByText("8 Oct 2026")).toBeVisible();
+    await expect(page.getByText("McGuire 1 daily power, refuelling outages shaded")).toBeVisible();
+    await expect(page.getByText("Last refuelling")).toBeVisible();
     await expect(page.getByRole("img", { name: /McGuire 1's real percent power/ })).toBeVisible();
     await expect(page.getByRole("link", { name: "NRC power reactor status reports" })).toBeVisible();
-    await expect(page.getByText(/Today's shift is simulated/)).toBeVisible();
+    await expect(page.getByText(/Unit 1 and its shift are simulated/)).toBeVisible();
     expect(errors).toEqual([]);
   });
 

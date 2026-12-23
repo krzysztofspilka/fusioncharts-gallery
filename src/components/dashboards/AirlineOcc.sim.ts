@@ -70,12 +70,12 @@ export const M_ARR = 2;
 export const M_A14 = 3;
 export const M_CNX = 4;
 export const M_DIV = 5;
-export const M_REB = 6;
-export const M_HOTEL = 7;
-export const M_MEAL = 8;
+const M_REB = 6;
+const M_HOTEL = 7;
+const M_MEAL = 8;
 export const M_CAUSE = 9;
 const M_DELAY = 15;
-export const M_CAP = 16;
+const M_CAP = 16;
 export const METRICS = 17;
 export const NETWORK = HUB_COUNT;
 const ROWS = HUB_COUNT + 1;
@@ -422,12 +422,12 @@ function capAt(s: Sim, h: number, t: number): number {
 }
 
 /** Hour of the operating day's date, 0 to 29, for a minute. */
-export function hourOf(t: number): number {
+function hourOf(t: number): number {
   const d = dayOf(t);
   return Math.floor((t - d * DAY) / 60);
 }
 
-export function allowedRate(s: Sim, h: number, t: number): number {
+function allowedRate(s: Sim, h: number, t: number): number {
   return baseRate(NET, h, hourOf(t)) * capAt(s, h, t);
 }
 
@@ -1245,26 +1245,6 @@ export function hubNow(s: Sim): HubNow[] {
       airborne: air[h],
     };
   });
-}
-
-export interface FleetCounts {
-  service: number;
-  spare: number;
-  check: number;
-  down: number;
-}
-
-export function fleetCounts(s: Sim, hub: number | null): FleetCounts {
-  const day = currentDay(s);
-  const out: FleetCounts = { service: 0, spare: 0, check: 0, down: 0 };
-  NET.tails.forEach((t, i) => {
-    if (hub !== null && t.base !== hub) return;
-    if (s.aog[i] > s.t) out.down += 1;
-    else if (t.role === "check") out.check += 1;
-    else if (t.role === "spare" && chainOf(day, i).length === 0) out.spare += 1;
-    else out.service += 1;
-  });
-  return out;
 }
 
 /** Scheduled flights leaving in [from, to), from one hub or the whole network. */

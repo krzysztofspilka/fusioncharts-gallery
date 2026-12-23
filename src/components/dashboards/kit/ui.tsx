@@ -32,6 +32,12 @@ export function toneHex(tone: Tone, mode: ChartMode): string {
   return { ok: dark ? "#3dd68c" : "#1fae6a", warn: dark ? "#f5a623" : "#e08e0b", bad: dark ? "#ff5d6c" : "#e5384c", info: dark ? "#8fa8ff" : "#4c6ef5" }[tone];
 }
 
+/** The `TONE_TEXT` colours as hex, for a mark that must read as well as text does, such as a sparkline. */
+export function toneInk(tone: Tone, mode: ChartMode): string {
+  const dark = mode === "dark";
+  return { ok: dark ? "#3dd68c" : "#0f7a47", warn: dark ? "#f5a623" : "#965a00", bad: dark ? "#ff5d6c" : "#bb1f35", info: dark ? "#8fa8ff" : "#3149c0" }[tone];
+}
+
 /**
  * A titled card. Every dashboard panel uses it so spacing and type match across the site: 16 px padding on phones,
  * 20 px from `sm`, and 16 px between the header and the body. See docs/dashboards/DESIGN.md.
@@ -39,6 +45,7 @@ export function toneHex(tone: Tone, mode: ChartMode): string {
 export function Panel({
   title,
   subtitle,
+  simulated = false,
   value,
   unit,
   tone,
@@ -48,7 +55,10 @@ export function Panel({
   children,
 }: {
   title: string;
+  /** One short line under the title. */
   subtitle?: string;
+  /** Marks a panel whose data is made up with a small "Simulated" tag beside the title, in place of a sentence saying so. */
+  simulated?: boolean;
   value?: string;
   unit?: string;
   tone?: Tone | null;
@@ -61,13 +71,16 @@ export function Panel({
     <section className={cn("flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:p-5", className)} aria-label={title}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-ink">{title}</h3>
-          {subtitle && <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">{subtitle}</p>}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="text-[15px] font-semibold leading-5 text-ink">{title}</h3>
+            {simulated && <SimulatedTag />}
+          </div>
+          {subtitle && <p className="text-[13px] leading-5 text-muted">{subtitle}</p>}
         </div>
         {value !== undefined && (
-          <p className={cn("shrink-0 text-2xl font-light tabular-nums leading-none tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
+          <p className={cn("shrink-0 text-[1.75rem] font-medium tabular-nums leading-none tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
             {value}
-            {unit && <span className="ml-1 text-sm text-dim">{unit}</span>}
+            {unit && <span className="ml-1 text-sm font-normal text-muted">{unit}</span>}
           </p>
         )}
         {aside}
@@ -75,6 +88,11 @@ export function Panel({
       <div className={cn("flex min-h-0 flex-1 flex-col", bodyClassName)}>{children}</div>
     </section>
   );
+}
+
+/** The quiet tag a `Panel` with `simulated` shows beside its title. */
+export function SimulatedTag() {
+  return <span className="rounded border border-line px-1.5 text-xs font-medium leading-5 text-muted">Simulated</span>;
 }
 
 /** Columns of a strip that keeps its numbers on one row once its container is wide enough. */
@@ -102,39 +120,40 @@ export function KpiStrip({ children, count, className }: { children: ReactNode; 
 export function Kpi({ label, value, unit, note, tone }: { label: string; value: string; unit?: string; note?: ReactNode; tone?: Tone | null }) {
   return (
     <div className="border-line px-4 py-3.5 shadow-[-1px_0_0_0_var(--border),0_-1px_0_0_var(--border)] sm:px-5 sm:py-4">
-      <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">{label}</dt>
-      <dd className={cn("mt-1 text-3xl font-light tabular-nums tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
+      <dt className="text-[13px] leading-5 text-muted">{label}</dt>
+      <dd className={cn("mt-1 text-[1.875rem] font-medium leading-9 tabular-nums tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-sm text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-sm font-normal text-muted">{unit}</span>}
       </dd>
-      {note && <dd className="mt-0.5 text-xs text-muted">{note}</dd>}
+      {note && <dd className="mt-0.5 text-[13px] leading-5 text-muted">{note}</dd>}
     </div>
   );
 }
 
+/** A small status dot. `pulse` is for a state that needs action now, never for decoration; it stays still under reduced motion. */
 export function StatusDot({ tone, pulse = false, className }: { tone: Tone; pulse?: boolean; className?: string }) {
   return (
     <span className={cn("relative inline-flex size-2 shrink-0", className)} aria-hidden="true">
-      {pulse && <span className={cn("absolute inset-0 animate-ping rounded-full opacity-60", TONE_DOT[tone])} />}
+      {pulse && <span className={cn("absolute inset-0 rounded-full opacity-60 motion-safe:animate-ping", TONE_DOT[tone])} />}
       <span className={cn("relative inline-flex size-2 rounded-full", TONE_DOT[tone])} />
     </span>
   );
 }
 
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={cn("inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium", TONE_SOFT[tone], TONE_TEXT[tone])}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[13px] font-medium leading-5", TONE_SOFT[tone], TONE_TEXT[tone])}>{children}</span>;
 }
 
 /**
- * The class of every dashboard button and native select, styled by `.dash-control` in global.css: a 3:1 border,
- * 38 px tall (46 px on touch screens), and a chevron on a select. It sits below Tailwind's utilities, so a utility
+ * The class of every dashboard button and native select, styled by `.dash-control` in global.css: 14 px text, a 3:1
+ * border, 38 px tall (46 px on touch screens), and a chevron on a select. It sits below Tailwind's utilities, so a utility
  * passed beside it wins, for example `cn(CONTROL, "border-brand bg-brand text-white")` for the one primary action.
  */
 export const CONTROL = "dash-control";
 
 /**
  * A row of mutually exclusive options. The chosen one gets a brand border and tint at 3:1 or more against the track,
- * so it reads without relying on colour alone. Segments are 32 px tall, 40 px on touch screens.
+ * so it reads without relying on colour alone. Segments are 32 px tall with 14 px text, 40 px on touch screens.
  * Keyboard as in the WAI-ARIA radio group pattern: Tab reaches the chosen option, arrow keys, Home and End choose.
  */
 export function Segmented<T extends string>({
@@ -171,7 +190,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           onKeyDown={(e) => onKeyDown(e, i)}
           className={cn(
-            "h-8 min-w-8 cursor-pointer whitespace-nowrap rounded-md border px-2.5 text-[0.8125rem] font-medium transition pointer-coarse:h-10",
+            "h-8 min-w-8 cursor-pointer whitespace-nowrap rounded-md border px-2 text-sm font-medium transition pointer-coarse:h-10",
             o.value === value ? "border-brand2 bg-control-selected text-ink" : "border-transparent text-muted hover:bg-control-hover hover:text-ink",
           )}
         >

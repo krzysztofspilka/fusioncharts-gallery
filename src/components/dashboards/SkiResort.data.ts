@@ -107,33 +107,8 @@ export const SENSORS: Sensor[][] = LIFTS.map((l) => {
   return [bottom, crit, top];
 });
 
-export const SENSOR_COUNT = SENSORS.reduce((a, s) => a + s.length, 0);
-export const GUNS_INSTALLED = 180;
-
-/** Periodic inspection interval in operating hours. */
-export const INSPECT_LIMIT: Record<LiftType, number> = { gondola: 250, chair: 250, tbar: 300 };
-
 /** Operating hours since the last periodic inspection, at midnight today. */
 export const HOURS_AT_START: number[] = [168, 236, 142, 96, 188, 121, 205, 77, 228, 154, 113, 61, 219, 134, 182, 47, 92, 12, 201, 159, 88, 264, 39, 117];
-
-export interface Work {
-  row: string;
-  label: string;
-  /** Day after today and hour of day, so 0 and 7 is today at 07:00. */
-  from: [number, number];
-  to: [number, number];
-}
-
-/** Planned works for the next seven days. */
-export const WORKS: Work[] = [
-  { row: "C12 Falcon", label: "Rope splice and load test", from: [0, 7], to: [1, 7] },
-  { row: "G2 Village Express", label: "Gearbox oil change", from: [1, 17], to: [2, 7] },
-  { row: "C3 Gentian", label: "250 h inspection", from: [2, 5.5], to: [2, 8.5] },
-  { row: "T2 Glacier T-bar", label: "Track rebuild", from: [3, 7], to: [3, 17] },
-  { row: "Snowmaking", label: "Pipe test in Larchwood", from: [4, 17], to: [5, 6] },
-  { row: "G4 Sun Bowl", label: "Grip inspection", from: [5, 16.5], to: [6, 7.5] },
-  { row: "C7 Ibex Express", label: "Brake test", from: [6, 5.5], to: [6, 8.5] },
-];
 
 /** Lifts closed for today's planned works, and the T-bar waiting for avalanche control, with the hour it opens. */
 export const CLOSED_TODAY: Record<number, { reason: string; until: number | null }> = {
@@ -144,7 +119,6 @@ export const CLOSED_TODAY: Record<number, { reason: string; until: number | null
 export const DANGER_WORD = ["", "Low", "Moderate", "Considerable", "High", "Very high"] as const;
 
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"] as const;
-export const ROSE = COMPASS;
 
 const COMPASS_WORDS = [
   "north",

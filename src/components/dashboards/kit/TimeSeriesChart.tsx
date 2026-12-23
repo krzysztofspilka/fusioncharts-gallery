@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
+import { withTimeText } from "./chartText";
 import { alive } from "./maps";
 
 const PACKS: Pack[] = ["timeseries"];
@@ -31,7 +32,7 @@ export interface TimeSeriesChartProps {
 /**
  * A FusionTime chart fed through `setJSONData`. It draws once per `mountKey`, then takes new data only
  * when the last draw has finished, keeping just the newest waiting data, so a fast time-lapse never
- * queues up heavy redraws.
+ * queues up heavy redraws. Its text is 13 px or more, as `DASH_CHART_TEXT` sets for other charts.
  */
 export const TimeSeriesChart = memo(
   function TimeSeriesChart({ label, className, mountKey, dataKey, build, throttle = 0, events, interactive = false }: TimeSeriesChartProps) {
@@ -58,8 +59,9 @@ export const TimeSeriesChart = memo(
       }
       lastPush.current = performance.now();
       let on = true;
-      latest.current().then((ds) => {
+      latest.current().then((built) => {
         if (!on) return;
+        const ds = withTimeText(built);
         const current = live.current;
         if (current && current.key === mountKey && alive(current.chart)) {
           if (performance.now() - current.busy < DRAW_BUDGET_MS) current.pending = ds;

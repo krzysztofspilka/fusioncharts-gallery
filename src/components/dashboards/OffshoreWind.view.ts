@@ -30,7 +30,6 @@ import {
 
 /** How far back each time range looks. Live and replay show the last three hours. */
 export const SPAN: Record<TimeRange, number> = { live: 3 * HOUR, "1h": HOUR, "24h": DAY, replay: 3 * HOUR };
-export const SPAN_WORD: Record<TimeRange, string> = { live: "3 h", "1h": "1 h", "24h": "24 h", replay: "3 h" };
 
 const RANK: Record<Status, number> = { critical: 3, watch: 2, offline: 1, normal: 0 };
 

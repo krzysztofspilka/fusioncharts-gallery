@@ -7,7 +7,6 @@ import {
   CARE_RATE,
   CARE_TARGET,
   COUNTRIES,
-  EMOTION_BASE,
   HANDLE_A,
   HANDLE_B,
   KINDS,
@@ -172,7 +171,7 @@ interface Owned {
   totals: [number, number, number, number];
 }
 
-export interface Author {
+interface Author {
   handle: string;
   platform: number;
   followers: number;
@@ -247,7 +246,7 @@ function dayShape(t: number): number {
   return 0.78 - 0.42 * Math.cos((2 * Math.PI * (minuteOfDay(t) - 240)) / 1440);
 }
 
-export const expectedAt = (t: number) => BRANDS[0].base * dayShape(t);
+const expectedAt = (t: number) => BRANDS[0].base * dayShape(t);
 
 function handleOf(r: () => number): string {
   const n = r();
@@ -459,7 +458,7 @@ export function minuteOf(s: Sample, filter: Filter): { platforms: number[]; sent
 const authorCache = new Map<number, Author[]>();
 
 /** The 500 tracked authors. Deterministic per seed. */
-export function authorsOf(seed: number): Author[] {
+function authorsOf(seed: number): Author[] {
   const hit = authorCache.get(seed);
   if (hit) return hit;
   const r = rng(seed * 31 + 7);
@@ -971,23 +970,4 @@ export function topPosts(seed: number, spike: Spike | null, peak: number): PostR
     };
   })
     .sort((a, b) => b.shares - a.shares);
-}
-
-export function emotionsOf(s: SocialState, brand: number): number[] {
-  const recent = s.samples.slice(-15);
-  const r = noise(s.seed, Math.floor(s.t / 5) * 5 + brand * 101);
-  const v = EMOTION_BASE[brand].map((x) => x * (1 + 0.05 * gauss(r)));
-  if (brand === 0 && recent.length) {
-    const neg = sum(recent.map((x) => x.sent[2])) / Math.max(1, sum(recent.map((x) => x.total)));
-    const shift = Math.max(0, neg - BRANDS[0].mix[2]) * 100;
-    v[0] -= shift * 0.32;
-    v[1] -= shift * 0.28;
-    v[2] += shift * 0.12;
-    v[3] += shift * 0.1;
-    v[4] += shift * 0.5;
-    v[5] += shift * 0.32;
-  }
-  const clamped = v.map((x) => Math.max(1, x));
-  const total = sum(clamped);
-  return clamped.map((x) => Math.round((x / total) * 1000) / 10);
 }

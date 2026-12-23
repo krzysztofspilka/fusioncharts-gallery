@@ -10,7 +10,7 @@ import { clock, clockS, span, type GNode, type Incident } from "@/components/das
 import { nodeState } from "@/components/dashboards/SecurityOps.charts";
 import { KEV_LAST, kevDate, type KevRow } from "@/components/dashboards/SecurityOps.kev";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -147,7 +147,7 @@ export function Key({ color, label, line, dashed, hatch, shape }: { color: strin
 
 export function KeyList({ children, label, className }: { children: ReactNode; label: string; className?: string }) {
   return (
-    <ul className={cn("mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted", className)} aria-label={label}>
+    <ul className={cn("mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -161,7 +161,7 @@ export function Reading({ label, value, unit, status, className }: { label: stri
       <p className={cn("mt-0.5 flex items-center gap-1.5 text-lg font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
         {flagged && <StatusIcon status={status} />}
         {value}
-        {unit && <span className="text-xs text-dim">{unit}</span>}
+        {unit && <span className="text-[13px] text-dim">{unit}</span>}
       </p>
     </div>
   );
@@ -183,21 +183,21 @@ export function KevList({ rows, day, colors }: { rows: KevRow[]; day: number; co
         return (
           <li key={r.id} className="flex items-start justify-between gap-3 py-2">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 font-mono text-xs text-ink">
+              <p className="flex items-center gap-2 font-mono text-[13px] text-ink">
                 {r.id}
-                {r.added === day && <span className="rounded border border-brand/60 px-1 text-[10px] uppercase tracking-wider text-ink">New</span>}
+                {r.added === day && <span className="rounded border border-brand/60 px-1 text-xs text-ink">New</span>}
               </p>
-              <p className="truncate text-xs text-muted" title={r.product}>
+              <p className="truncate text-[13px] text-muted" title={r.product}>
                 {r.product}
               </p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="flex items-center justify-end gap-1.5 text-xs text-ink">
+              <p className="flex items-center justify-end gap-1.5 text-[13px] text-ink">
                 <span className="size-2 rounded-sm" style={{ backgroundColor: colors[r.band] }} aria-hidden="true" />
                 <span className="font-mono tabular-nums">{r.score.toFixed(1)}</span>
                 {BAND_LABEL[r.band]}
               </p>
-              <p className={cn("flex items-center justify-end gap-1 text-xs", soon ? statusText("watch") : "text-dim")}>
+              <p className={cn("flex items-center justify-end gap-1 text-[13px]", soon ? statusText("watch") : "text-dim")}>
                 {soon && <StatusIcon status="watch" />}
                 Added {kevDate(r.added, false)}, {due}
               </p>
@@ -231,7 +231,7 @@ export function KevScrub({ day, onSeek }: { day: number; onSeek: (day: number) =
 
 /* ---------------------------------------------------------------- technique detail */
 
-export function TechniqueDetail({ cell, alerts, sourceHealth, incident, onClear, picked, heading }: { cell: number; alerts: number; sourceHealth: number[]; incident: Incident | null; onClear: () => void; picked: boolean; heading: string }) {
+export function TechniqueDetail({ cell, alerts, incident, onClear, picked, heading }: { cell: number; alerts: number; incident: Incident | null; onClear: () => void; picked: boolean; heading: string }) {
   const c = CELLS[cell];
   const p = PROFILE[c.id];
   const linked = incident && incident.cells.includes(cell);
@@ -240,12 +240,12 @@ export function TechniqueDetail({ cell, alerts, sourceHealth, incident, onClear,
       <div className="min-w-0">
         <p className={LABEL}>{heading}</p>
         <p className="mt-1 text-sm font-semibold text-ink">
-          <span className="font-mono text-xs font-medium text-muted">{c.id}</span> {c.name}
+          <span className="font-mono text-[13px] font-medium text-muted">{c.id}</span> {c.name}
         </p>
-        <p className="mt-0.5 text-xs text-muted">{TACTICS[c.tactic].name}</p>
+        <p className="mt-0.5 text-[13px] text-muted">{TACTICS[c.tactic].name}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {p.covered ? <StatusBadge status="normal" label="Detection in place" /> : <StatusBadge status="watch" label="No detection" />}
-          {p.priority && <span className="inline-flex items-center rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-medium text-ink">Priority</span>}
+          {p.priority && <span className="inline-flex items-center rounded-md bg-surface px-1.5 py-0.5 text-xs font-medium text-ink">Priority</span>}
           {linked && <StatusBadge status="critical" label={`Seen in ${incident.id}`} />}
         </div>
         {picked && (
@@ -254,36 +254,7 @@ export function TechniqueDetail({ cell, alerts, sourceHealth, incident, onClear,
           </button>
         )}
       </div>
-      <div className="min-w-0">
-        <p className={LABEL}>Detections</p>
-        {p.detections.length ? (
-          <ul className="mt-1 space-y-1">
-            {p.detections.map((d) => (
-              <li key={d} className="truncate font-mono text-xs text-ink" title={d}>
-                {d}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-1 text-xs leading-5 text-muted">None. Activity here produces no alert, so it only shows up during an investigation.</p>
-        )}
-      </div>
-      <div className="grid min-w-0 grid-cols-2 gap-3 sm:col-span-2">
-        <div className="min-w-0">
-          <p className={LABEL}>Data sources</p>
-          <ul className="mt-1 space-y-1">
-            {p.sources.map((k) => {
-              const blind = sourceHealth[k] < 0.5;
-              return (
-                <li key={k} className="flex items-center gap-1.5 text-xs text-ink">
-                  <StatusIcon status={blind ? "watch" : "normal"} className="size-3" />
-                  {SOURCES[k].name}
-                  {blind && <span className={statusText("watch")}>feed down</span>}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      <div className="min-w-0 sm:text-right">
         <Reading label="Alerts today" value={p.covered ? alerts.toLocaleString("en-US") : "None possible"} />
       </div>
     </div>
@@ -317,11 +288,11 @@ export function IncidentList({ incidents, selected, onSelect, now }: { incidents
               className={cn("block w-full rounded-xl border px-3 py-2.5 text-left transition", on ? "border-brand/60 bg-brand/5" : "border-line bg-surface2/40 hover:border-line-strong")}
             >
               <span className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-medium text-ink">{inc.id}</span>
+                <span className="whitespace-nowrap font-mono text-[13px] font-medium text-ink">{inc.id}</span>
                 <StatusBadge status={st.status} label={st.word} />
               </span>
               <span className="mt-1 block text-sm font-medium text-ink">{inc.title}</span>
-              <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+              <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted">
                 <span className={cn("inline-flex items-center gap-1", statusText(SEV_STATUS[inc.severity]))}>
                   <StatusIcon status={SEV_STATUS[inc.severity]} className="size-3" />
                   {SEVERITY_LABEL[inc.severity]}
@@ -363,7 +334,7 @@ export function Containment({
   disabled: boolean;
 }) {
   const targets = incident.nodes.filter((n) => ACTION[n.kind] && n.role === "compromised");
-  if (!targets.length) return <p className="text-xs text-muted">No hosts or accounts to contain yet</p>;
+  if (!targets.length) return <p className="text-[13px] text-muted">No hosts or accounts to contain yet</p>;
   return (
     <ul className="flex flex-col gap-2" aria-label="Containment actions">
       {targets.map((n) => {
@@ -375,8 +346,8 @@ export function Containment({
           <li key={n.id} className={cn("rounded-xl border px-3 py-2", asking ? "border-brand/60 bg-brand/5" : "border-line bg-surface2/40")}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="truncate font-mono text-xs font-medium text-ink">{n.label}</p>
-                <p className={cn("mt-0.5 inline-flex items-center gap-1 text-xs", statusText(st.status))}>
+                <p className="truncate font-mono text-[13px] font-medium text-ink">{n.label}</p>
+                <p className={cn("mt-0.5 inline-flex items-center gap-1 text-[13px]", statusText(st.status))}>
                   <StatusIcon status={st.status} className="size-3" />
                   {done ? `${st.word} at ${clock(contained[n.id])}` : st.word}
                 </p>
@@ -389,10 +360,10 @@ export function Containment({
             </div>
             {asking && (
               <div className="mt-2 border-t border-line pt-2" role="group" aria-label={`Confirm: ${action.verb.toLowerCase()} ${n.label}`}>
-                <p className="text-xs text-ink">
+                <p className="text-[13px] text-ink">
                   {action.verb} {n.label}?
                 </p>
-                <p className="mt-0.5 text-xs text-muted">{action.effect}</p>
+                <p className="mt-0.5 text-[13px] text-muted">{action.effect}</p>
                 <div className="mt-2 flex gap-2">
                   <button type="button" onClick={() => onConfirm(n.id)} className={cn(CONTROL, "border-brand bg-brand text-white")}>
                     Confirm
@@ -479,7 +450,7 @@ export function ReplayBar({
 
 export function SourceRows({ eps, health, colors }: { eps: number[]; health: number[]; colors: string[] }) {
   return (
-    <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1.5 text-xs min-[420px]:grid-cols-2" aria-label="Events a second by source">
+    <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1.5 text-[13px] min-[420px]:grid-cols-2" aria-label="Events a second by source">
       {SOURCES.map((src, i) => {
         const blind = health[i] < 0.5;
         return (

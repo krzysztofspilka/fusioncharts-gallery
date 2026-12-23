@@ -4,10 +4,10 @@
  * SKY draws one full-screen pass. Layers, each skipped when its uniform is zero:
  *   - the violet night, nebula, liquid light and mist, from a tiled noise texture (one fetch per octave, four octaves);
  *   - the globe: dotted land, sunlight, rim, halo, night lights and glass;
- *   - the things the copy names: the Moon, Jupiter, Saturn and the heliopause.
+ *   - the things the copy names: the Moon, and one soft band of sunlight through the Earth.
  * A last grade keeps it dark and serious: deep violet blacks, colour held back, light kept for what matters.
  * POINTS draws every particle in one call: calm stars (with a rare, faint glint), stardust that becomes people, arcs,
- * filaments, and Voyager's route with the spacecraft on it.
+ * and filaments.
  */
 
 export const QUAD_VERT = `
@@ -49,9 +49,8 @@ uniform float uEarthReady;
 uniform float uDotN;
 uniform sampler2D uNoise;
 uniform vec4 uMoon;
-uniform vec4 uJupiter;
-uniform vec4 uSaturn;
-uniform vec4 uVeil;
+uniform vec4 uLunar;
+uniform vec2 uLunarDir;
 
 // Value noise from a tiled 256-pixel texture of random values: one lattice cell per unit, interpolated by the sampler.
 float noise(vec2 p) {
@@ -109,38 +108,13 @@ void main() {
     glow += mix(vec3(0.3, 0.22, 0.6), vec3(0.42, 0.4, 0.66), m) * bank * uMist * 0.26;
   }
 
-  // A beam of scattered sunlight through Earth, as in the Pale Blue Dot photograph.
+  // One soft band of scattered sunlight through the Earth, as in the Pale Blue Dot photograph.
   if (uBeam > 0.001) {
-    vec2 dir = normalize(vec2(0.86, 0.5));
+    vec2 dir = normalize(vec2(0.22, 1.0));
     float across = dot((frag - uGlobe.xy) / minRes, vec2(-dir.y, dir.x));
-    float beam = exp(-pow(across / 0.035, 2.0)) * 0.5 + exp(-pow((across - 0.12) / 0.02, 2.0)) * 0.25 + exp(-pow((across + 0.15) / 0.025, 2.0)) * 0.2;
-    glow += vec3(0.95, 0.78, 0.62) * beam * uBeam * 0.22;
+    glow += vec3(0.95, 0.82, 0.68) * exp(-pow(across / 0.05, 2.0)) * uBeam * 0.14;
   }
 
-  // The heliopause: a shimmering veil where the Sun's wind meets interstellar space.
-  if (uVeil.w > 0.001) {
-    float d = length(frag - uVeil.xy) - uVeil.z;
-    float shimmer = 0.6 + 0.4 * fbm(vec2(atan(frag.y - uVeil.y, frag.x - uVeil.x) * 6.0, t * 0.15));
-    float veil = exp(-abs(d) / (minRes * 0.012)) * 0.9 + exp(-max(-d, 0.0) / (minRes * 0.08)) * 0.18 * step(d, 0.0);
-    glow += mix(vec3(0.35, 0.55, 1.0), vec3(0.85, 0.5, 1.0), shimmer) * veil * shimmer * uVeil.w;
-  }
-
-  if (uJupiter.w > 0.001) {
-    vec2 rel = (frag - uJupiter.xy) / uJupiter.z;
-    float body = smoothstep(1.0, 0.94, length(rel));
-    float bands = 0.75 + 0.25 * sin(rel.y * 9.0 + noise(rel * 3.0) * 2.0);
-    vec3 c = mix(vec3(0.95, 0.72, 0.48), vec3(0.75, 0.48, 0.32), 1.0 - bands);
-    base = mix(base, c * (0.45 + 0.55 * clamp(0.6 - rel.x * 0.5 + rel.y * 0.2, 0.0, 1.0)), body * uJupiter.w);
-    glow += vec3(1.0, 0.7, 0.4) * exp(-max(length(rel) - 1.0, 0.0) * 3.0) * 0.25 * uJupiter.w;
-  }
-  if (uSaturn.w > 0.001) {
-    vec2 rel = (frag - uSaturn.xy) / uSaturn.z;
-    float body = smoothstep(1.0, 0.94, length(rel));
-    vec2 rr = vec2(rel.x, rel.y * 3.2 + rel.x * 0.5);
-    float ring = smoothstep(0.12, 0.0, abs(length(rr) - 1.9)) * (1.0 - body * step(0.0, rel.y));
-    base = mix(base, vec3(0.92, 0.82, 0.6) * (0.5 + 0.5 * clamp(0.6 - rel.x * 0.5, 0.0, 1.0)), body * uSaturn.w);
-    glow += (vec3(0.95, 0.85, 0.65) * ring * 0.8 + vec3(1.0, 0.85, 0.55) * exp(-max(length(rel) - 1.0, 0.0) * 3.0) * 0.2) * uSaturn.w;
-  }
 
   // The globe.
   vec2 gp = (frag - uGlobe.xy) / uGlobe.z;
@@ -218,7 +192,19 @@ void main() {
       vec3 c = vec3(0.82, 0.82, 0.86) * craters * (0.06 + 0.94 * lit);
       base = mix(base, c, smoothstep(1.0, 0.96, d) * uMoon.w);
     }
-    glow += vec3(0.75, 0.8, 1.0) * exp(-max(d - 1.0, 0.0) * 6.0) * 0.3 * uMoon.w;
+    float dpx = length(frag - uMoon.xy);
+    glow += vec3(0.75, 0.8, 1.0) * exp(-max(dpx - uMoon.z, 0.0) / (uMoon.z * 1.5 + 4.0)) * 0.35 * uMoon.w;
+  }
+
+  // The way to the Moon: a fine line from the Earth's edge to the Moon, drawn as far as the reader has scrolled.
+  if (uLunar.y > 0.001) {
+    vec2 a = uGlobe.xy + uLunarDir * uGlobe.z;
+    vec2 b = uMoon.xy - uLunarDir * uMoon.z;
+    vec2 ab = b - a;
+    float h = clamp(dot(frag - a, ab) / max(dot(ab, ab), 1.0), 0.0, 1.0);
+    float d = length(frag - a - ab * h);
+    float drawn = step(h, uLunar.x) * step(0.002, uLunar.x);
+    glow += vec3(0.78, 0.84, 1.0) * (exp(-d * d / 0.7) * 0.85 + exp(-d * d / 30.0) * 0.08) * drawn * uLunar.y;
   }
 
   // The Sun just behind the limb: a core the globe hides, bloom and a streak.
@@ -264,7 +250,6 @@ uniform float uIntro;
 uniform vec4 uK;
 uniform vec4 uK2;
 uniform vec4 uK3;
-uniform vec2 uPath[48];
 varying vec3 vCol;
 varying float vA;
 varying float vFlare;
@@ -273,12 +258,6 @@ float hidden(vec3 v) {
   return (v.z < 0.0 && dot(v.xy, v.xy) < 1.0) ? 1.0 : 0.0;
 }
 
-/** A point on Voyager's route, from 0 at Earth to 1 at the spacecraft today: the route is 48 evenly spaced points. */
-vec2 pathAt(float t) {
-  float s = clamp(t, 0.0, 1.0) * 47.0;
-  int i = int(min(floor(s), 46.0));
-  return mix(uPath[i], uPath[i + 1], s - float(i));
-}
 
 void main() {
   float kind = aM.x;
@@ -330,27 +309,13 @@ void main() {
     float pick = step(0.5, fract(seed * 3.7 + 0.13));
     col = mix(vec3(1.0, 0.64, 0.24), vec3(0.18, 0.92, 0.84), pick);
     col = mix(col, mix(vec3(0.78, 0.6, 1.0), vec3(0.95, 0.95, 1.0), pick), uK3.w);
-  } else if (kind < 3.5) {
+  } else {
     vec3 v = uRot * aA;
     px = uGlobe.xy + v.xy * uGlobe.z;
     float pulse = pow(0.5 + 0.5 * sin((tt * 5.0 - uTime * 0.35 + seed * 3.0) * TAU), 10.0) * uMotion;
     a = uK2.x * (1.0 - hidden(v)) * (0.16 + 0.95 * pulse) * (1.0 - w * 0.3);
     size = (1.1 + 2.0 * pulse) * uDpr * globeScale;
     col = mix(vec3(0.62, 0.45, 1.0), vec3(0.95, 0.9, 1.0), w);
-  } else {
-    // Voyager's route, drawn once: the stretch already flown is a fine, bright line; the stretch ahead, faint dots.
-    px = pathAt(tt);
-    float flown = step(tt, uK2.y);
-    a = uK2.z * mix(0.3 * seed, 0.55, flown);
-    size = 1.3 * uDpr;
-    col = mix(vec3(0.6, 0.62, 0.9), vec3(0.82, 0.86, 1.0), flown);
-    if (w > 0.5) {
-      // The spacecraft: a small, steady point of light on the route, where the flown stretch ends.
-      px = pathAt(uK2.y);
-      a = uK2.z * 1.5;
-      size = 2.2 * uDpr;
-      col = vec3(1.0, 0.95, 0.86);
-    }
   }
 
   a *= 1.0 - 0.55 * uDim;

@@ -33,16 +33,13 @@ test.describe("mars mission control replays Perseverance", () => {
   test("labels what is real and what is simulated, and names its sources", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "mars-mission");
-    await expect(jezero(page)).toContainText("Real data, Perseverance, sols 1880–1979");
-    for (const [panel, label] of [
-      ["Crew vitals", "Simulated, telemetry"],
-      ["Comms with Earth", "Simulated messages in flight"],
-      ["Power", "Simulated arrays against load"],
-      ["Mission timeline", "Simulated progress and flight log"],
-    ]) {
-      await expect(page.getByRole("region", { name: panel })).toContainText(label);
+    await expect(jezero(page)).toContainText("Perseverance rover, sols 1880–1979");
+    await expect(jezero(page)).not.toContainText("Simulated");
+    for (const panel of ["Crew vitals", "Comms with Earth", "Radiation", "Mission timeline"]) {
+      await expect(page.getByRole("region", { name: panel })).toContainText("Simulated");
     }
-    await expect(page.getByText(/^Sources: NASA PDS Atmospheres Node for MEDA weather and NASA JPL for the drive log/)).toBeVisible();
+    await expect(page.getByText(/^Real data: Perseverance weather from the NASA PDS and drives from NASA JPL/)).toBeVisible();
+    for (const name of ["NASA PDS", "NASA JPL"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
     // It opens four sols before the rover passed marathon distance, on 14 June 2026.
     expect(await sol(page)).toBe("Sol 1886, 10 Jun 2026");
     await jezero(page).scrollIntoViewIfNeeded();
@@ -131,13 +128,13 @@ test.describe("ski resort replays a real snow season", () => {
   test("labels what is real and what is simulated, and names its sources", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "ski-resort");
-    await expect(snow(page)).toContainText("Real data, Fremont Pass, 2025–26");
-    await expect(snow(page)).toContainText("Simulated from the real new snow and wind");
-    await expect(page.getByRole("region", { name: "Wind rose" })).toContainText("Real summit wind");
+    await expect(snow(page)).toContainText("Fremont Pass, 2025–26 season");
+    // Only the avalanche level in the real snow panel is simulated, and it is tagged.
+    await expect(snow(page)).toContainText("Avalanche dangerSimulated");
     await expect(page.getByRole("region", { name: "Resort lift map" })).toContainText("Simulated lifts, real wind");
     await expect(page.getByRole("region", { name: "Queue waits" })).toContainText("Simulated");
-    await expect(page.getByText("Real, Fremont Pass")).toBeVisible();
-    await expect(page.getByText(/Snow comes from NRCS SNOTEL and the NWS observer at Climax/)).toBeVisible();
+    await expect(page.getByText(/^Real data: snow from NRCS SNOTEL and the NWS observer at Climax, wind and air from NOAA HRRR via Open-Meteo/)).toBeVisible();
+    for (const name of ["NRCS SNOTEL", "NWS observer at Climax", "NOAA HRRR via Open-Meteo"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
     await expect(page.locator("main [data-live]").getByText(/föhn/i)).toHaveCount(0);
     // It opens on the storm day the two weather models agree on, and the status bar dates the replay.
     expect(await dayText(page)).toBe("Sat 14 Mar");
@@ -324,10 +321,10 @@ test.describe("hospital capacity replays a real respiratory season", () => {
   test("labels the real season, the scaled hospital and the sources", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "hospital-capacity");
-    await expect(season(page)).toContainText("Real data, CDC NHSN, Massachusetts, 2025–26");
-    await expect(season(page)).toContainText("Real data, CDC NSSP");
-    await expect(page.getByRole("region", { name: "Bed census by unit" })).toContainText("Scaled to real occupancy");
-    await expect(page.getByText(/^Sources: CDC NHSN and CDC NSSP, public domain\./)).toBeVisible();
+    await expect(season(page)).toContainText("Massachusetts, 2025–26");
+    await expect(page.getByText(/^Real data: CDC NHSN and CDC NSSP weekly figures for Massachusetts\./)).toBeVisible();
+    for (const name of ["CDC NHSN", "CDC NSSP"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(page.getByText(/is simulated at each week’s real load/)).toBeVisible();
     // The replay opens on the week before Christmas 2025, and the hospital runs on that week's Thursday.
     expect(await week(page)).toBe("Week to Dec 20, 2025");
     expect(await clock(page)).toContain("Thu, Dec 18, 2025");

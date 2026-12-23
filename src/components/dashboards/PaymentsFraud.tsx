@@ -20,20 +20,16 @@ import {
   setScenario,
   setThreshold,
   stepNet,
-  tail,
   TARGET,
   THRESHOLDS,
   TICK_MS,
   tradeoff,
   windowOf,
   ACQUIRERS,
-  type LeverId,
   type Net,
-  type Sample,
   type Scenario,
 } from "@/components/dashboards/PaymentsFraud.sim";
 import {
-  BULLETS,
   C,
   declinesFeed,
   declinesSource,
@@ -43,9 +39,8 @@ import {
   streamFeed,
   streamSource,
   tradeoffSource,
-  type BulletSpec,
 } from "@/components/dashboards/PaymentsFraud.charts";
-import { AlertLog, HealthTable, Key, LeverRow, MiniBullet, Reading } from "@/components/dashboards/PaymentsFraud.parts";
+import { AlertLog, HealthTable, Key, LeverRow } from "@/components/dashboards/PaymentsFraud.parts";
 
 const SEED = 11;
 const WIDGETS: Pack[] = ["widgets"];
@@ -85,21 +80,6 @@ function statusOf(net: Net): NetStatus {
   }
   if (net.attack > 0.02 || net.traffic.down > 0) return { title: "Recovering", detail: "Traffic settling back to normal", tone: "warn" };
   return { title: "All systems normal", detail: "Approvals on target, no scenario running", tone: "ok" };
-}
-
-function activityOf(id: LeverId, on: boolean, last: Sample, down: boolean): string | undefined {
-  const perMin = (v: number) => fmtInt(v * 60);
-  switch (id) {
-    case "threeDS":
-      return on ? `${perMin(last.hits.challenged)} payments challenged a minute` : undefined;
-    case "velocity":
-      return on ? `Tight setting stops ${perMin(last.hits.velocity)} a minute` : `Standard setting stops ${perMin(last.hits.velocity)} a minute`;
-    case "binBlock":
-      return on ? `${perMin(last.hits.bin)} payments blocked a minute` : undefined;
-    case "standIn":
-      if (!down) return on ? "Ready for the next outage" : undefined;
-      return on ? `${perMin(last.hits.standIn)} approved a minute on its behalf` : "Its cardholders are being declined";
-  }
 }
 
 const tpsTone = (v: number): Tone | null => (v >= 5500 ? "bad" : v >= 4500 ? "warn" : null);
@@ -171,18 +151,9 @@ export default function PaymentsFraud() {
   const w = windowOf(net);
   const status = statusOf(net);
   const approval = approvalOf(last);
-  const down = net.traffic.down > 0.5;
   const effects = LEVERS.map((l) => effectOf(net.traffic, net.levers, l.id));
-  const points = tradeoff(net.traffic, net.levers);
-  const point = points.find((p) => p.threshold === net.levers.threshold) ?? points[0];
-  const fraudCrowd = net.traffic.fraud + net.traffic.test;
-  const fraudOver = fraudCrowd > 0 ? ((net.traffic.fraud * tail.fraud(net.levers.threshold) + net.traffic.test * tail.test(net.levers.threshold)) / fraudCrowd) * 100 : 0;
-  const genuineOver = net.traffic.genuine * tail.genuine(net.levers.threshold) * 60;
   const issuerStatuses = ISSUERS.map((_, i) => issuerStatus(net, i));
   const acquirerStatuses = ACQUIRERS.map((_, i) => acquirerStatus(net, i));
-  const declineTotal = last.reasons.reduce((a, b) => a + b, 0);
-
-  const bullet = (spec: BulletSpec, value: number, label: string) => <MiniBullet {...spec} value={value} label={label} />;
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -192,54 +163,10 @@ export default function PaymentsFraud() {
       </StatusBar>
 
       <KpiStrip count={4}>
-        <Kpi
-          label="Transactions"
-          value={fmtInt(last.attempts)}
-          unit="/ s"
-          tone={tpsTone(last.attempts)}
-          note={
-            <>
-              <span>Capacity alert at 5,500</span>
-              {bullet(BULLETS.tps, last.attempts, `${fmtInt(last.attempts)} transactions a second against a capacity alert at 5,500`)}
-            </>
-          }
-        />
-        <Kpi
-          label="Approval rate"
-          value={approval.toFixed(1)}
-          unit="%"
-          tone={approvalTone(approval)}
-          note={
-            <>
-              <span>Target {TARGET.approval}%</span>
-              {bullet(BULLETS.approval, approval, `Approval rate ${approval.toFixed(1)}% against a ${TARGET.approval}% target`)}
-            </>
-          }
-        />
-        <Kpi
-          label="Fraud rate"
-          value={w.fraudBps.toFixed(1)}
-          unit="bps"
-          tone={fraudTone(w.fraudBps)}
-          note={
-            <>
-              <span>Target under {TARGET.fraudBps} bps of value</span>
-              {bullet(BULLETS.fraud, w.fraudBps, `Fraud rate ${w.fraudBps.toFixed(1)} basis points against a target under ${TARGET.fraudBps}`)}
-            </>
-          }
-        />
-        <Kpi
-          label="Good customers declined"
-          value={fmtInt(w.goodPerMin)}
-          unit="/ min"
-          tone={goodTone(w.goodPct)}
-          note={
-            <>
-              <span>Target under {TARGET.goodPct}% of genuine</span>
-              {bullet(BULLETS.good, w.goodPct, `${w.goodPct.toFixed(2)}% of genuine payments declined against a target under ${TARGET.goodPct}%`)}
-            </>
-          }
-        />
+        <Kpi label="Transactions" value={fmtInt(last.attempts)} unit="/ s" tone={tpsTone(last.attempts)} note="Alert at 5,500" />
+        <Kpi label="Approval rate" value={approval.toFixed(1)} unit="%" tone={approvalTone(approval)} note={`Target ${TARGET.approval}%`} />
+        <Kpi label="Fraud rate" value={w.fraudBps.toFixed(1)} unit="bps" tone={fraudTone(w.fraudBps)} note={`Target under ${TARGET.fraudBps} bps`} />
+        <Kpi label="Good customers declined" value={fmtInt(w.goodPerMin)} unit="/ min" tone={goodTone(w.goodPct)} note={`Target under ${TARGET.goodPct}%`} />
       </KpiStrip>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
@@ -247,12 +174,6 @@ export default function PaymentsFraud() {
           className="xl:col-span-8"
           title="Transactions and approval rate"
           subtitle="Every second, last minute"
-          aside={
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-              <Key color={C.tps[mode]} label="Transactions a second" />
-              <Key color={C.approval[mode]} label="Approval rate" />
-            </ul>
-          }
         >
           <LiveChart
             packs={WIDGETS}
@@ -266,7 +187,7 @@ export default function PaymentsFraud() {
           />
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Actions" subtitle="Live price of each rule per minute">
+        <Panel className="xl:col-span-4" title="Actions" subtitle="What each rule changes, a minute">
           <ul className="flex flex-col gap-2">
             {LEVERS.map((l, i) => (
               <LeverRow
@@ -276,7 +197,6 @@ export default function PaymentsFraud() {
                 on={net.levers[l.id]}
                 onToggle={() => setNet((s) => setLever(s, l.id, !s.levers[l.id]))}
                 effect={effects[i]}
-                activity={activityOf(l.id, net.levers[l.id], last, down)}
               />
             ))}
           </ul>
@@ -285,13 +205,7 @@ export default function PaymentsFraud() {
         <Panel
           className="xl:col-span-7"
           title="Fraud score distribution"
-          subtitle="Last minute, log scale"
-          aside={
-            <div className="flex gap-5">
-              <Reading color={C.genuine[mode]} label="Genuine over the line" value={fmtInt(genuineOver)} unit="/ min" />
-              <Reading color={C.fraud[mode]} label="Fraud over the line" value={fraudOver.toFixed(0)} unit="%" />
-            </div>
-          }
+          subtitle="Payments in the last minute, log scale"
         >
           <LiveChart
             packs={POWER}
@@ -303,22 +217,14 @@ export default function PaymentsFraud() {
             onChart={() => drop("score")}
             onReady={(chart) => keep("score", chart)}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             <Key color={C.genuine[mode]} label="Genuine" />
             <Key color={C.fraud[mode]} label="Fraud" />
-            <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label={`Blocked from ${net.levers.threshold}`} dashed />
-            {net.levers.threeDS && <Key color={mode === "dark" ? "#8fa8ff" : "#4c6ef5"} label={`3-D Secure from ${net.levers.threshold - 200}`} dashed />}
           </ul>
         </Panel>
 
         <Panel className="xl:col-span-5" title="Block threshold" subtitle="Fraud stopped against good customers lost">
-          <div className="flex flex-col gap-3">
-            <Segmented label="Block threshold" options={THRESHOLD_OPTIONS} value={String(net.levers.threshold)} onChange={(v) => pickThreshold(Number(v))} />
-            <div className="flex gap-5">
-              <Reading color={C.fraud[mode]} label="Fraud stopped" value={point.caught.toFixed(0)} unit="%" />
-              <Reading color={C.good[mode]} label="Good customers declined" value={fmtInt(point.goodPerMin)} unit="/ min" tone={point.goodPerMin > 1000 ? "warn" : null} />
-            </div>
-          </div>
+          <Segmented label="Block threshold" options={THRESHOLD_OPTIONS} value={String(net.levers.threshold)} onChange={(v) => pickThreshold(Number(v))} />
           <LiveChart
             packs={CHARTS}
             type="mscombidy2d"
@@ -331,9 +237,13 @@ export default function PaymentsFraud() {
             onReady={(chart) => keep("tradeoff", chart)}
             events={tradeoffEvents}
           />
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+            <Key color={C.good[mode]} label="Good customers declined a minute" />
+            <Key color={C.fraud[mode]} label="Share of fraud stopped" />
+          </ul>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Declines by reason" subtitle="Every second, last minute" value={fmtInt(declineTotal)} unit="/ s">
+        <Panel className="xl:col-span-7" title="Declines by reason" subtitle="Declines a second, last minute">
           <LiveChart
             packs={WIDGETS}
             type="realtimestackedcolumn"
@@ -344,9 +254,9 @@ export default function PaymentsFraud() {
             onChart={() => drop("declines")}
             onReady={(chart) => keep("declines", chart)}
           />
-          <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1.5 text-xs text-muted min-[420px]:grid-cols-2 xl:grid-cols-3" aria-label="Declines per second by reason">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted" aria-label="Decline reasons">
             {REASONS.map((r, i) => (
-              <Key key={r} color={REASON_COLORS[mode][i]} label={r} value={fmtInt(last.reasons[i])} />
+              <Key key={r} color={REASON_COLORS[mode][i]} label={r} />
             ))}
           </ul>
         </Panel>
@@ -363,16 +273,16 @@ export default function PaymentsFraud() {
           />
         </Panel>
 
-        <Panel className="xl:col-span-8" title="Issuer and acquirer health" subtitle="Updated every second">
+        <Panel className="xl:col-span-8" title="Issuer and acquirer health">
           <HealthTable issuers={net.issuers} acquirers={net.acquirers} issuerStatus={issuerStatuses} acquirerStatus={acquirerStatuses} />
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Alerts and actions" subtitle="Newest first">
+        <Panel className="xl:col-span-4" title="Alerts and actions">
           <AlertLog log={net.log} />
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">The {NETWORK} is fictional. Every payment on this screen is simulated.</p>
+      <p className="text-[13px] text-muted">The {NETWORK} is fictional. Every payment on this screen is simulated.</p>
     </div>
   );
 }

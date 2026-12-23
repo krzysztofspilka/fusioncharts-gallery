@@ -1,31 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
-import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
 import {
   AlertRail,
-  fmtCompact,
   fmtInt,
   KpiGrid,
   KpiTile,
   LiveChart,
   Panel,
   ScenarioButton,
-  Segmented,
   StatusBadge,
   StatusBar,
   statusHex,
   TimeControl,
-  TONE_TEXT,
   useNarrow,
   useTick,
   type Alert,
   type Delta,
   type MapInstance,
-  type Status,
 } from "@/components/dashboards/kit";
-import { BRANDS, CLOCK_CITY, GROUP, P95_LIMIT, project, SLA, STOREFRONTS } from "@/components/dashboards/EcommerceOps.model";
+import { BRANDS, GROUP, project, SLA, STOREFRONTS } from "@/components/dashboards/EcommerceOps.model";
 import { createShop, dayName, hhmm, hhmmss, LIVE_MS, SCENARIO_MS, SCENARIO_START, SCENARIO_TICKS, settle, startScenario, stepShop, type Range, type Shop } from "@/components/dashboards/EcommerceOps.sim";
 import {
   BRAND_COLORS,
@@ -34,32 +29,23 @@ import {
   C,
   declinesSource,
   feedOf,
-  fulfilSource,
-  funnelSource,
   HEAT_BANDS,
   heatSource,
   LY_NAME,
   mapSource,
-  marketingSource,
   money,
   paretoSource,
   PROVIDER_COLORS,
-  siteSource,
-  STAGE_COLORS,
-  STAGES,
   type Currency,
 } from "@/components/dashboards/EcommerceOps.charts";
 import {
   bridge,
   bubbles,
-  fulfilment,
-  funnel,
   headline,
   heatGrid,
   isLive,
   kpis,
   mapPoints,
-  marketing,
   orderShare,
   pareto,
   payments,
@@ -71,17 +57,12 @@ import {
   STREAM_MINUTES,
   type Lens,
 } from "@/components/dashboards/EcommerceOps.view";
-import { Bar, Key, LABEL, OrderMap, Pick, Reading, ReplayBar, SkuDetail, SlaBullet, StreamChart, type Ping } from "@/components/dashboards/EcommerceOps.parts";
+import { Key, LABEL, OrderMap, Pick, Reading, ReplayBar, SkuDetail, SlaBullet, StreamChart, type Ping } from "@/components/dashboards/EcommerceOps.parts";
 
 const SEED = 7;
 const CHARTS: Pack[] = ["charts"];
 const POWER: Pack[] = ["powercharts"];
 const WIDGETS: Pack[] = ["widgets"];
-
-const CURRENCIES: { value: Currency; label: string }[] = [
-  { value: "USD", label: "USD" },
-  { value: "EUR", label: "EUR" },
-];
 
 const BRAND_OPTIONS = [{ value: "", label: "All brands" }, ...BRANDS.map((b, i) => ({ value: String(i), label: b.name }))];
 const STORE_OPTIONS = [{ value: "", label: "All storefronts" }, ...STOREFRONTS.map((s, i) => ({ value: String(i), label: s.name }))];
@@ -132,7 +113,7 @@ export default function EcommerceOps() {
   const [replaying, setReplaying] = useState(false);
   const [brand, setBrand] = useState<number | null>(null);
   const [store, setStore] = useState<number | null>(null);
-  const [cur, setCur] = useState<Currency>("USD");
+  const cur: Currency = "USD";
   const [sku, setSku] = useState<number | null>(null);
 
   useTick(() => setShop(stepShop), shop.sc ? SCENARIO_MS : LIVE_MS);
@@ -249,23 +230,7 @@ export default function EcommerceOps() {
         );
       },
     },
-    funnel: {
-      style: `${mode}|${filterKey}`,
-      bucket: every(60, 2),
-      min: 1500,
-      build: () =>
-        funnelSource(
-          funnel(shop, lens).map((f) => ({
-            label: f.label,
-            value: f.value,
-            display: `${f.label}{br}${fmtCompact(f.value)}`,
-            tip: `${f.label}{br}${fmtCompact(f.value)}, ${f.ofSessions.toFixed(f.ofSessions < 10 ? 1 : 0)}% of sessions`,
-          })),
-          mode,
-          narrow,
-        ),
-    },
-    pareto: { style: `${mode}|${narrow}|${filterKey}`, bucket: every(60, 2), min: 1500, build: () => paretoSource(pareto(shop, lens), mode, cur, narrow) },
+    pareto: { style: `${mode}|${narrow}|${filterKey}`, bucket: every(60, 2), min: 1500, build: () => paretoSource(pareto(shop, lens), mode, cur) },
     bubble: {
       style: `${mode}|${filterKey}|${sku}`,
       bucket: every(300, 4),
@@ -276,8 +241,6 @@ export default function EcommerceOps() {
         return bubbleSource(groups, mode, sku);
       },
     },
-    marketing: { style: `${mode}|${narrow}|${filterKey}`, bucket: every(900, 10), min: 2500, build: () => marketingSource(marketing(shop, lens), mode, cur, narrow) },
-    fulfil: { style: `${mode}|${filterKey}`, bucket: every(300, 4), min: 2000, build: () => fulfilSource(fulfilment(shop, lens), mode) },
     bridge: { style: `${mode}|${narrow}|${filterKey}`, bucket: every(900, 10), min: 2500, build: () => bridgeSource(bridge(shop, lens), mode, cur, narrow) },
   };
 
@@ -333,16 +296,11 @@ export default function EcommerceOps() {
     if (range === "replay") return;
     const share = orderShare(shop, lens);
     const decl = slots.current.declines;
-    const site = slots.current.site;
     if (range === "live") {
       for (const f of shop.fine) {
         if (decl && f.t > decl.fed && (sc || f.t % 10 === 0)) {
           decl.chart.feedData(feedOf(hhmmss(f.t), f.dec.map((v) => v * share), 1));
           decl.fed = f.t;
-        }
-        if (site && f.t > site.fed) {
-          site.chart.feedData(feedOf(hhmmss(f.t), [f.p95, f.err], 2));
-          site.fed = f.t;
         }
       }
       return;
@@ -355,15 +313,11 @@ export default function EcommerceOps() {
         decl.chart.feedData(feedOf(hhmm(r.t), Array.from(r.dec, (v) => v * share), 1));
         decl.fed = t;
       }
-      if (site && t > site.fed) {
-        site.chart.feedData(feedOf(hhmm(r.t), [r.p95, r.err], 2));
-        site.fed = t;
-      }
     }
   });
 
   /** Real-time charts start fed up to the newest sample they were built with. */
-  const rtReady = useCallback((name: "declines" | "site") => {
+  const rtReady = useCallback((name: "declines") => {
     return {
       onChart: () => {
         slots.current[name] = undefined;
@@ -453,19 +407,9 @@ export default function EcommerceOps() {
   const pct = (k.gmv / Math.max(1, k.target)) * 100;
   const scope = [brand !== null ? BRANDS[brand].name : null, store !== null ? STOREFRONTS[store].name : null].filter(Boolean).join(" in ") || "All brands and storefronts";
   const windowWord = range === "24h" ? "last 24 h" : "last hour";
-  const funnelRows = funnel(shop, lens);
-  const stages = fulfilment(shop, lens);
-  const waiting = stages.reduce((a, r) => a + r.stages[0], 0);
-  const shipped = stages.reduce((a, r) => a + r.stages[3], 0);
   const br = bridge(shop, lens);
   const actual = br.plan + br.traffic + br.conversion + br.aov;
-  const mk = marketing(shop, lens);
-  const spendTotal = mk.reduce((a, r) => a + r.spend, 0);
-  const p95 = range === "live" ? shop.site.p95 : (rt.site[rt.site.length - 1]?.p95 ?? shop.site.p95);
-  const err = range === "live" ? shop.site.err : (rt.site[rt.site.length - 1]?.err ?? shop.site.err);
-  const p95Status: Status = p95 > P95_LIMIT ? "watch" : "normal";
   const declinesNow = live ? shop.now.dec.reduce((a, v) => a + v, 0) * orderShare(shop, lens) : (rt.decl[rt.decl.length - 1]?.values.reduce((a, v) => a + v, 0) ?? 0);
-  const timeWord = sc ? `Scenario at ${(1000 / SCENARIO_MS) * 80}× time` : range === "replay" ? "Replay" : "Real time";
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -493,18 +437,16 @@ export default function EcommerceOps() {
         />
       )}
 
-      <KpiGrid count={5} oneRow>
+      <KpiGrid count={4} oneRow>
         <KpiTile
           label="GMV today"
           value={money(k.gmv, cur)}
           delta={{ text: `${pct.toFixed(0)}%`, direction: "up", good: pct >= 100 ? true : undefined }}
           note={k.crossedAt !== null ? `hit at ${hhmm(k.crossedAt)}` : `of ${money(k.target, cur)}`}
-          spark={k.spark.gmv}
         />
-        <KpiTile label="Sales / min" value={money(k.sales, cur)} delta={pctDelta(k.sales, k.salesLy, "")} note="vs last year" spark={k.spark.sales} />
-        <KpiTile label="Orders / min" value={fmtInt(k.orders)} delta={pctDelta(k.orders, k.ordersLy, "")} note="vs last year" spark={k.spark.orders} />
-        <KpiTile label="Avg order" value={money(k.aov, cur, true)} delta={pctDelta(k.aov, k.aovLy, "")} note="vs last year" spark={k.spark.aov} />
-        <KpiTile label="Live visitors" value={fmtCompact(k.visitors)} delta={pctDelta(k.visitors, k.visitorsHourAgo, "")} note="vs 1 h ago" spark={k.spark.visitors} />
+        <KpiTile label="Sales / min" value={money(k.sales, cur)} delta={pctDelta(k.sales, k.salesLy, "")} note="vs last year" />
+        <KpiTile label="Orders / min" value={fmtInt(k.orders)} delta={pctDelta(k.orders, k.ordersLy, "")} note="vs last year" />
+        <KpiTile label="Avg order" value={money(k.aov, cur, true)} delta={pctDelta(k.aov, k.aovLy, "")} note="vs last year" />
       </KpiGrid>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
@@ -512,12 +454,6 @@ export default function EcommerceOps() {
           className="md:col-span-2 xl:col-span-8"
           title="Sales per minute by brand"
           subtitle={`${brand !== null || store !== null ? `${scope}, ` : ""}${range === "24h" ? "last 24 hours, every minute" : range === "1h" ? "last hour, every 5 s" : range === "replay" ? "2 hours to the replay time" : "last 2 hours, every 5 s"}`}
-          aside={
-            <div className="flex flex-wrap gap-5">
-              <Reading label="Now" value={money(k.sales, cur)} unit="/ min" />
-              <Reading label="Last year" value={money(k.salesLy, cur)} unit="/ min" />
-            </div>
-          }
         >
           <StreamChart
             rows={streamData}
@@ -527,12 +463,11 @@ export default function EcommerceOps() {
             label={`Stacked area chart of sales per minute by brand over the last ${streamMinutes >= 1440 ? "24 hours" : `${streamMinutes} minutes`}, with the same minute last year as a dashed line${crossed !== null ? ", and a marker where GMV crossed the daily target" : ""}`}
             className="h-[300px] w-full sm:h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1"
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             {shownBrands.map((b) => (
               <Key key={b} color={brandColors[b]} label={BRANDS[b].name} />
             ))}
             <Key color={C.ink[mode]} label={LY_NAME} line dashed />
-            {crossed !== null && <Key color={statusHex("normal", mode)} label={`Target crossed at ${hhmm(crossed)}`} line />}
           </ul>
         </Panel>
 
@@ -553,41 +488,13 @@ export default function EcommerceOps() {
             events={mapEvents}
             pings={pings}
           />
-          <ul className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4" aria-label="Storefronts">
-            {values.map((v) => {
-              const s = STOREFRONTS[v.st];
-              const on = store === v.st;
-              const isLiveBf = end >= (24 - s.offset) * 3600;
-              return (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setStore(on ? null : v.st)}
-                    className={cn("flex min-h-10 w-full flex-col justify-center gap-1 rounded-lg border px-2 py-1.5 text-left transition", on ? "border-brand2 bg-control-selected" : "border-control-line hover:bg-control-hover")}
-                  >
-                    <span className="flex items-center justify-between gap-1 text-xs">
-                      <span className="truncate font-medium text-ink">{s.name}</span>
-                      <span className="tabular-nums text-muted">{v.value < 1000 ? fmtInt(v.value) : fmtCompact(v.value)}</span>
-                    </span>
-                    <Bar value={v.value} max={maxValue} color={isLiveBf ? C.teal[mode] : C.blue[mode]} />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Map key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Map key">
             <Key color={C.teal[mode]} label="Black Friday live" />
             <Key color={C.blue[mode]} label="Before local midnight" />
           </ul>
         </Panel>
 
-        <Panel
-          className="md:col-span-2 xl:col-span-5"
-          title="GMV against today's target"
-          subtitle="Brand by storefront, every minute"
-          aside={<span className="text-xs text-muted">Click a cell to filter</span>}
-        >
+        <Panel className="md:col-span-2 xl:col-span-5" title="GMV against today's target" subtitle="Click a cell to filter">
           <LiveChart
             packs={POWER}
             type="heatmap"
@@ -598,7 +505,7 @@ export default function EcommerceOps() {
             {...keep("heat")}
             events={heatEvents}
           />
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Heat map key">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map key">
             {HEAT_BANDS.map((b) => (
               <Key key={b.label} color={b.color[mode]} label={b.label} />
             ))}
@@ -609,22 +516,17 @@ export default function EcommerceOps() {
           <Panel
             className="w-full"
             title="Payments health"
-            subtitle={`Success against the ${SLA}% SLA, every 10 s`}
+            subtitle={`Success against the ${SLA}% SLA`}
             aside={<Reading label="All providers" value={pay.rate.toFixed(1)} unit="%" status={payStatus(pay.rate)} />}
           >
-            <ul className="flex flex-col gap-1.5" aria-label="Payment providers">
+            <ul className="flex flex-col gap-2" aria-label="Payment providers">
               {pay.providers.map((p, i) => (
                 <li key={p.name} className="grid grid-cols-1 items-center gap-x-3 sm:grid-cols-[10.5rem_1fr]">
-                  <div className="flex min-w-0 items-center justify-between gap-2 sm:flex-col sm:items-start sm:gap-0.5">
-                    <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-ink">
-                      <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: PROVIDER_COLORS[mode][i] }} aria-hidden="true" />
-                      <span className="truncate">{p.name}</span>
-                    </span>
-                    <span className="flex items-center gap-2 text-[11px] text-muted">
-                      <span className="tabular-nums">{p.share.toFixed(0)}% of traffic</span>
-                      {p.status !== "normal" && <StatusBadge status={p.status} />}
-                    </span>
-                  </div>
+                  <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-ink" title={`${p.share.toFixed(0)}% of traffic`}>
+                    <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: PROVIDER_COLORS[mode][i] }} aria-hidden="true" />
+                    <span className="truncate">{p.name}</span>
+                    {p.status !== "normal" && <StatusBadge status={p.status} />}
+                  </span>
                   <SlaBullet
                     label={`${p.name} success rate ${p.success.toFixed(1)}% against the ${SLA}% SLA`}
                     value={Math.max(80, p.success)}
@@ -633,73 +535,23 @@ export default function EcommerceOps() {
                 </li>
               ))}
             </ul>
-            <div className="mt-3 flex items-baseline justify-between gap-2">
+            <div className="mt-4 flex items-baseline justify-between gap-2">
               <p className={LABEL}>Declines a minute by provider</p>
-              <p className="text-xs tabular-nums text-muted">{declinesNow < 10 ? declinesNow.toFixed(1) : fmtInt(declinesNow)} now</p>
+              <p className="text-[13px] tabular-nums text-muted">{declinesNow < 10 ? declinesNow.toFixed(1) : fmtInt(declinesNow)} now</p>
             </div>
             <LiveChart
               packs={WIDGETS}
               type="realtimeline"
               label="Real-time line chart of payment declines a minute for each provider"
-              className="mt-1 h-[150px] w-full"
+              className="mt-1 h-[160px] w-full"
               version={`decl-${rtVersion}`}
               build={() => declinesSource(rt.decl, pay.providers.map((p) => p.name), mode, rt.display)}
               {...rtReady("declines")}
             />
-            <p className="mt-1 text-[11px] text-muted">
-              {pay.providers[2].share > 25 ? `${pay.providers[2].name} is carrying card traffic for ${pay.providers[0].name}` : `${pay.providers[2].name} is the backup card route`}
-            </p>
           </Panel>
         </div>
 
-        <Panel className="xl:col-span-4" title="Conversion funnel" subtitle={`${brand !== null ? BRANDS[brand].name : "All brands"}, ${windowWord}, every minute`}>
-          <LiveChart
-            packs={WIDGETS}
-            type="funnel"
-            label="Conversion funnel from sessions to paid orders, one slice per step"
-            className="h-[260px] w-full xl:h-auto xl:min-h-[260px] xl:flex-1"
-            version={version}
-            build={buildFor("funnel")}
-            {...keep("funnel")}
-          />
-          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-4">
-            {funnelRows.slice(1).map((f) => (
-              <div key={f.label}>
-                <dt className="truncate text-dim">{f.label}</dt>
-                <dd className={cn("tabular-nums", f.label === "Paid" && f.step < 55 ? TONE_TEXT.warn : "text-ink")}>{f.step.toFixed(f.step < 10 ? 1 : 0)}% of previous</dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-
-        <Panel
-          className="xl:col-span-3"
-          title="Site performance"
-          subtitle="Whole site, every 5 s"
-          aside={
-            <div className="flex gap-4">
-              <Reading label="p95 load" value={p95.toFixed(1)} unit="s" status={p95Status} />
-              <Reading label="Errors" value={err.toFixed(2)} unit="%" />
-            </div>
-          }
-        >
-          <LiveChart
-            packs={WIDGETS}
-            type="realtimelinedy"
-            label="Real-time line chart of p95 page load time in seconds and error rate in percent, with the 3 second limit"
-            className="h-[240px] w-full xl:h-auto xl:min-h-[240px] xl:flex-1"
-            version={`site-${rtVersion}`}
-            build={() => siteSource(rt.site, mode, rt.display)}
-            {...rtReady("site")}
-          />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.violet[mode]} label="p95 page load" line />
-            <Key color={C.teal[mode]} label="Error rate" line />
-            {p95Status !== "normal" ? <Key status="watch" label={`Over the ${P95_LIMIT} s limit`} /> : <Key color={statusHex("watch", mode)} label={`${P95_LIMIT} s limit`} line dashed />}
-          </ul>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-7" title="Hero products" subtitle={`Top 30 SKUs by revenue, ${windowWord}, with cumulative share, every minute`}>
+        <Panel className="md:col-span-2 xl:col-span-7" title="Hero products" subtitle={`Top 30 SKUs by revenue, ${windowWord}, with cumulative share`}>
           <LiveChart
             packs={CHARTS}
             type="pareto2d"
@@ -709,7 +561,7 @@ export default function EcommerceOps() {
             build={buildFor("pareto")}
             {...keep("pareto")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             <Key color={C.violet[mode]} label="Revenue" />
             <Key color={C.teal[mode]} label="Cumulative share" line />
             <Key status="watch" label="Under 1 day of cover" />
@@ -717,8 +569,8 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
 
-        <div id="ecom-stock" className="flex md:col-span-2 xl:col-span-5">
-          <Panel className="w-full" title="Stock risk" subtitle="Top 200 SKUs, days of cover against this week's stock sold, every 5 min">
+        <div id="ecom-stock" className="flex md:col-span-2 xl:col-span-6">
+          <Panel className="w-full" title="Stock risk" subtitle="Top 200 SKUs, click a bubble for its warehouses">
             <LiveChart
               packs={CHARTS}
               type="bubble"
@@ -730,82 +582,30 @@ export default function EcommerceOps() {
               {...keep("bubble")}
               events={bubbleEvents}
             />
-            <ul className="mb-3 mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-              <Key color={C.violet[mode]} label="In stock" />
-              <Key status="watch" label="Under 1 day of cover" />
-              <Key status="critical" label="Sold out" />
-            </ul>
-            <SkuDetail sku={pickedSku} color={C.violet[mode]} onClear={() => setSku(null)} />
+            {pickedSku && <SkuDetail sku={pickedSku} color={C.violet[mode]} onClear={() => setSku(null)} />}
           </Panel>
         </div>
 
-        <Panel className="xl:col-span-4" title="Marketing return" subtitle="Spend today and return on ad spend, every 15 min" aside={<Reading label="Spend today" value={money(spendTotal, cur)} />}>
-          <LiveChart
-            packs={CHARTS}
-            type="mscombidy2d"
-            label="Combination chart of ad spend today by channel as columns, with return on ad spend as a line on a second axis"
-            className="h-[260px] w-full"
-            version={version}
-            build={buildFor("marketing")}
-            {...keep("marketing")}
-          />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.violet[mode]} label="Spend" />
-            <Key color={C.teal[mode]} label="Return on ad spend" line />
-          </ul>
-        </Panel>
-
         <Panel
-          className="xl:col-span-4"
-          title="Fulfilment pipeline"
-          subtitle="Open orders by stage, and shipped in the last hour, every 5 min"
-          aside={<Reading label="Waiting to pick" value={waiting < 1000 ? fmtInt(waiting) : fmtCompact(waiting)} status={waiting > shipped * 0.25 && waiting > 2000 ? "watch" : "normal"} />}
-        >
-          <LiveChart
-            packs={CHARTS}
-            type="stackedbar2d"
-            label="Stacked bar chart of open orders by stage for each warehouse, with orders shipped in the last hour"
-            className="h-[260px] w-full"
-            version={version}
-            build={buildFor("fulfil")}
-            {...keep("fulfil")}
-          />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            {STAGES.map((s, i) => (
-              <Key key={s} color={STAGE_COLORS[mode][i]} label={s} />
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel
-          className="md:col-span-2 xl:col-span-4"
+          className="md:col-span-2 xl:col-span-6"
           title="Revenue bridge"
           subtitle="Plan to actual, today so far"
           value={`${signed(((actual - br.plan) / Math.max(1, br.plan)) * 100)}%`}
           unit="vs plan"
-          aside={<Segmented label="Currency" options={CURRENCIES} value={cur} onChange={setCur} />}
         >
           <LiveChart
             packs={POWER}
             type="waterfall2d"
             label="Waterfall chart from planned revenue to date to actual revenue, one step per driver"
-            className="h-[260px] w-full"
+            className="h-[300px] w-full"
             version={version}
             build={buildFor("bridge")}
             {...keep("bridge")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={C.blue[mode]} label="Plan" />
-            <Key status="normal" label="Ahead of plan" />
-            <Key status="critical" label="Behind plan" />
-            <Key color={C.violet[mode]} label="Actual" />
-          </ul>
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        {GROUP}, simulated. {dayName(end)} {range === "replay" ? hhmm(end) : hhmmss(end)} {CLOCK_CITY} time, {timeWord.toLowerCase()}
-      </p>
+      <p className="text-[13px] text-muted">{GROUP} is fictional, and every number on this screen is simulated.</p>
     </div>
   );
 }

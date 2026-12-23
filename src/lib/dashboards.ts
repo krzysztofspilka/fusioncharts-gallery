@@ -106,7 +106,7 @@ export const DASHBOARDS: Dashboard[] = [
     tagline: "Revenue you can click through",
     summary: "A revenue workspace for a fictional company. Every filter and click recomputes the page.",
     about: [
-      "A revenue workspace for Lumen Co., a fictional company. Cards across the top compare the period with the one before. Below them, monthly revenue runs against budget and forecast. Further down, each chart splits revenue a different way.",
+      "A revenue workspace for Lumen Co., a fictional company. Cards across the top compare the period with budget. Below them, monthly revenue runs against budget and forecast. Further down, each chart splits revenue a different way.",
       "Every chart doubles as a filter. Click a bar or a slice and the whole page narrows to it. A finance lead can start from a missed number and click down to the country and product line behind it.",
     ],
     elements: [
@@ -127,7 +127,7 @@ export const DASHBOARDS: Dashboard[] = [
     summary: "A multi-strategy fund on one screen. Performance, risk and exposure read together, so the story behind the numbers is visible.",
     data: "real Treasury yields and Fed exchange rates since 2023 drive the market backdrop. The fund, its holdings and equities are simulated.",
     about: [
-      "A fictional multi-strategy fund on a real market backdrop. Rates and dollar moves come from Treasury yields and the Fed's exchange rates since 2023, and December 2026 replays day by day. Equities, credit and the fund's book are simulated. Five headline numbers, each with a sparkline, sit above the fund's value against its benchmark.",
+      "A fictional multi-strategy fund on a real market backdrop. Rates and dollar moves come from Treasury yields and the Fed's exchange rates since 2023, and December 2026 replays day by day. Equities, credit and the fund's book are simulated. Four headline numbers sit above the fund's value against its benchmark.",
       "Further down, the screen answers why. Return charts show which strategies made the money. Risk panels show how close the book is to its limits. Pick a stress scenario and the screen shows the book as if that shock had just hit.",
     ],
     elements: [
@@ -236,7 +236,7 @@ export const DASHBOARDS: Dashboard[] = [
     summary: "A simulated nuclear unit laid out the way control-room standards ask for: calm when normal, impossible to miss when not. Below it sit two years of a real unit of the same design.",
     data: "the control room is simulated. The unit history is McGuire 1's real daily power for 2025 and 2026, from NRC reports.",
     about: [
-      "A simulated pressurised water reactor running at full power. The banner at the top states the plant condition in plain words. The six readings beneath it are the ones an operator checks first.",
+      "A simulated pressurised water reactor running at full power. The banner at the top states the plant condition in plain words. The four readings beneath it are the ones an operator checks first.",
       "Three scenarios put the layout to work. Load follow ramps power down for the grid and back up. Turbine trip and tube leak are faults to spot fast. Normal running is drawn in greys, and colour is saved for anything that needs attention.",
       "The unit history at the bottom is real. It shows McGuire 1 in North Carolina, a reactor of the same design, every day of 2025 and 2026 from NRC reports. Its two refuelling outages show as gaps, the last one 29 days long.",
     ],
@@ -245,7 +245,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Plant state polygon", text: "Eight key readings drawn as a radar. In normal running it is a regular octagon, so any bulge or dent shows a problem before you read a number." },
       { name: "Alarm list", text: "Alarms sorted by priority, each with a coloured badge. New alarms pulse until the operator acknowledges them." },
       { name: "Reactor and turbine", text: "Reactor power and generator output over the last ten plant minutes. The trip line at 109% shows how much margin is left." },
-      { name: "Analogue indicators", text: "Six readings, each on a scale with its normal band and alarm zones marked. Where the pointer sits in the band says more than the number alone." },
+      { name: "Safety margins", text: "Four readings, each on a scale with its normal band and alarm zones marked. Where the pointer sits in the band says more than the number alone." },
       { name: "Unit history", text: "McGuire 1's real daily power for 2025 and 2026, from NRC reports. Shaded spans are refuelling outages." },
     ],
     packs: ["charts", "powercharts", "widgets"],
@@ -268,7 +268,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Pick load", text: "A heat map of work against picker capacity for every aisle. Click a zone to highlight it in the labour panel." },
       { name: "Dock doors", text: "Shows what every inbound and outbound door is doing right now. Trailers that sit too long at an inbound door are flagged." },
     ],
-    packs: ["charts", "powercharts", "widgets"],
+    packs: ["charts", "powercharts"],
   },
   {
     slug: "election-night",
@@ -300,7 +300,7 @@ export const DASHBOARDS: Dashboard[] = [
     summary: "The 2026 World Cup final, Spain against Argentina, replayed minute by minute. Every event is real, from FIFA and ESPN. Follow any player and watch each side's shape.",
     data: "a replay of the real 2026 World Cup final, from FIFA and ESPN match data. Player detail and shot positions are simulated.",
     about: [
-      "A replay of the 2026 World Cup final in New Jersey, where Spain beat Argentina 1\u20130 after extra time with a 106th-minute goal from substitute Ferran Torres. The line-ups and every event are real, from FIFA's match data checked against ESPN. At normal speed the 144 minutes, added time included, play in under two minutes.",
+      "A replay of the 2026 World Cup final in New Jersey, where Spain beat Argentina 1\u20130 after extra time with a 106th-minute goal from substitute Ferran Torres. The line-ups and every event are real, from FIFA's match data checked against ESPN. The 144 minutes, added time included, play in under two minutes.",
       "Drag the timeline or jump to a key moment, and every panel shows the match as it stood then. Click any player for a spotlight on their game. The team totals reach the official figures at full time, while player ratings and passes are simulated around the real events.",
     ],
     elements: [
@@ -322,7 +322,7 @@ export const DASHBOARDS: Dashboard[] = [
     data: "monthly net receipts of the 2024 presidential campaigns, from their FEC filings.",
     about: [
       "Net receipts of the 14 campaigns for president that each took in over $3 million, from December 2022 to December 2024. The figures come from the reports each campaign filed with the FEC. The top eight race in a bar chart that re-sorts itself as they overtake each other.",
-      "Switch between dollars and share to see the same race two ways. The key moments list jumps to each lead change and to dates on the election calendar. A treemap and a share history chart add context for any month.",
+      "The key moments list jumps to each lead change and to dates on the election calendar. A treemap and a share history chart add context for any month.",
     ],
     elements: [
       { name: "Bar chart race", text: "The top eight campaigns by net receipts, re-ranked continuously as the months play. Pause or drag the month slider to study any moment." },
@@ -341,7 +341,7 @@ export const DASHBOARDS: Dashboard[] = [
     tagline: "Generative art drawn with a chart",
     summary: "Rose curves and spirographs plotted point by point. Move the sliders and the artwork redraws itself.",
     about: [
-      "Generative artwork drawn entirely with points on a single scatter chart. Three patterns are on offer, each based on a classic curve. The sliders shape the curve and set how many layers and points it uses.",
+      "Generative artwork drawn entirely with points on a single scatter chart. Three patterns are on offer, each based on a classic curve. The sliders shape the curve and set how many layers it uses.",
       "While it plays, the layers turn slowly against each other, so the piece never looks the same twice. The Surprise me button picks a random design. When you like one, save it as an image from the menu in the chart's corner.",
     ],
     elements: [
@@ -368,7 +368,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Data hall floor", text: "A heat map of all 256 racks that switches between power, temperature and errors. A mark flags racks past their alert line, and a click opens the rack's nodes and GPUs." },
       { name: "Training job progress", text: "A FusionTime chart of step time and throughput with checkpoint markers and shaded interruptions. Clicking an interruption shows its root cause, recovery time and the work lost." },
       { name: "Power", text: "A live dual-axis line updated every second. Every training step drops the hall by about 7 MW, and a restart surges toward the contracted capacity." },
-      { name: "Effective training time", text: "A gauge of productive time over the last 24 hours, with the minutes each interruption cost listed underneath." },
+      { name: "Effective training time", text: "A gauge of productive time over the last 24 hours, with the run to date and the minutes lost today." },
       { name: "Interruptions by cause", text: "A Pareto chart of 466 interruptions over 54 days. GPU and memory faults cause about half of the unplanned ones." },
       { name: "Cooling and fabric", text: "Supply and return water for four coolant units, and a heat map of 120 leaf and spine switches. Both react when the job stops, reloads and restarts." },
     ],
@@ -395,7 +395,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Response times", text: "Weekly time to detect and time to respond against target, by severity. A slipping trend shows up here before it becomes a missed target." },
       { name: "Known exploited vulnerabilities", text: "CISA's real catalog replayed a day a second. Weekly additions by CVSS score sit beside the latest CVEs and their due dates." },
     ],
-    packs: ["powercharts", "widgets", "charts", "treemap", "gantt", "timeseries", "maps"],
+    packs: ["powercharts", "widgets", "charts", "gantt", "timeseries", "maps"],
   },
   {
     slug: "f1-pit-wall",
@@ -437,7 +437,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Trending topics", text: "A treemap sized by volume and coloured by how sentiment moved in the last hour. New topics are labelled as they appear." },
       { name: "Care response SLA", text: "First response time on each channel, against that channel's own target." },
     ],
-    packs: ["charts", "powercharts", "widgets", "treemap", "maps"],
+    packs: ["charts", "powercharts", "widgets", "treemap"],
   },
   {
     slug: "airline-occ",
@@ -469,12 +469,12 @@ export const DASHBOARDS: Dashboard[] = [
     summary: "Great Britain's grid on 22 April 2026, the day gas fell to 1.2% of generation, replayed from open data. The national figures are real, and the network under them is simulated. Play the scenario to watch a simulated interconnector trip and the recovery.",
     data: "Great Britain's real grid on 22 April 2026, from Elexon and NESO open data, replayed in the browser. The network under the national figures and the trip scenario are simulated.",
     about: [
-      "The national figures are real. They replay from Elexon and NESO open data at 15 seconds a tick, from frequency every 15 seconds to balancing costs every half hour. The single-line diagram at the centre is a fictional network fed with those totals. Each link is a circuit coloured by how close it runs to its thermal rating, with an arrow in the direction of flow. Dashed links have their breakers open, and the diagram switches between its three voltage levels. Beside it, a live trace and a dial show how far frequency is from 50 Hz.",
+      "The national figures are real. They replay from Elexon and NESO open data at 15 seconds a tick, from frequency every 15 seconds to balancing costs every half hour. The single-line diagram at the centre is a fictional network fed with those totals. Each link is a circuit coloured by how close it runs to its thermal rating, with an arrow in the direction of flow. Dashed links have their breakers open, and the diagram switches between its three voltage levels. Beside it, a live trace shows how far frequency is from 50 Hz.",
       "Click a substation to see its transformers and fault level. Click a circuit, or a row in the top 10 list, to open its current and rating history. Play scenario trips BritNed, a 1,000 MW interconnector, at 14:05 on the real day. Frequency falls towards 49.7 Hz while batteries and pumped storage respond, and the control room re-dispatches within a minute. The trip is simulated. Use Replay to scrub back through it.",
     ],
     elements: [
       { name: "Single-line diagram", text: "Drag-node chart of substations and circuits. Link colour shows loading against thermal rating, so an overload stands out before you read a number." },
-      { name: "System frequency", text: "Real frequency every 15 seconds, with the operational band shaded and the statutory limits marked, beside a dial. It is the first sign of a lost infeed." },
+      { name: "System frequency", text: "Real frequency every 15 seconds, with the operational band shaded and the statutory limits marked. It is the first sign of a lost infeed." },
       { name: "Top 10 loaded circuits", text: "Current against static rating, with the dynamic rating as the target marker. They rank the circuits the engineer must watch." },
       { name: "Transformer thermal", text: "Heat map of the hottest hot-spot each hour for 16 supergrid transformers, with a gauge bar for the one selected. Slow heating shows up hours before an alarm." },
       { name: "Response holding", text: "Stacked columns of frequency response held per service against the requirement line. After a trip it shows how much cover is left for the next loss." },
@@ -493,7 +493,7 @@ export const DASHBOARDS: Dashboard[] = [
     about: [
       "The hero is a heat map of all 40 units over the last day, coloured by how full each one is. Click a row to open that unit and see every bed on it. The forecast predicts the census for the next 72 hours against staffed beds, and a surge-plan prompt appears when it passes 100%.",
       "Below the hero, the respiratory season panel replays real CDC data for Massachusetts, a week every 15 seconds. Columns show admissions for each virus, and lines show how full the state's beds were. Each week rebuilds Kestrel Bay at that week's load, so the flu peak in early January fills the house.",
-      "The panels below follow a patient through the house. Ambulances and transfers move on the map and the arrivals Gantt. The ED panel shows who is waiting and who is boarding. The operating-room Gantt shows cases held in theatre for want of a recovery bay. The discharge funnel and the Sankey show who is leaving and where they go. Switch to the System view to compare the six hospitals, or press Play surge to watch a Monday morning crisis build and settle in 90 seconds.",
+      "The panels below follow a patient through the house. Ambulances and transfers move on the map and the arrivals Gantt. The operating-room Gantt shows cases held in theatre for want of a recovery bay. The discharge funnel and the Sankey show who is leaving and where they go. Switch to the System view to compare the six hospitals, or press Play surge to watch a Monday morning crisis build and settle in 90 seconds.",
     ],
     elements: [
       { name: "Bed census heat map", text: "Forty units by hour, so the units that filled overnight stand out at a glance. Click a row to see its beds." },
@@ -579,7 +579,7 @@ export const DASHBOARDS: Dashboard[] = [
     tagline: "DORA metrics and AI impact by team",
     summary: "A leadership view of a 600-engineer organisation that ties DORA delivery metrics to how much code AI assistants and agents now write. Drill from the whole organisation down to a single repository.",
     about: [
-      "The screen follows one engineering organisation of 600 people in 48 teams. Five header tiles sum up delivery for the window you pick. Below them, the five DORA metrics run over 26 weeks with every release and policy change marked on the timeline, and a grid rates each team from Elite to Low on each metric.",
+      "The screen follows one engineering organisation of 600 people in 48 teams. Four header tiles sum up delivery for the window you pick. Below them, the five DORA metrics run over 26 weeks with every release and policy change marked on the timeline, and a grid rates each team from Elite to Low on each metric.",
       "Click a row in the grid to drill in. Bubbles and alerts open their team too, and the rest of the page then follows the level you picked. Compare rollout sets the four weeks before an AI rollout against the latest four weeks. Play scenario follows the Payments team through a coding agent pilot. Deploys double, then failures and unreviewed agent merges climb until a review-policy change settles them.",
     ],
     elements: [
@@ -590,7 +590,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Commit rhythm", text: "Commits by weekday and hour on two colour scales, so after-hours work stands out." },
       { name: "Alert rail", text: "Open alerts for every team, critical first, then recent recoveries. Click one to open that team." },
     ],
-    packs: ["timeseries", "powercharts", "charts", "widgets"],
+    packs: ["timeseries", "powercharts", "charts"],
   },
   {
     slug: "ski-resort",
@@ -602,7 +602,7 @@ export const DASHBOARDS: Dashboard[] = [
     data: "the real 2025\u201326 weather at Fremont Pass, Colorado, from NRCS SNOTEL, the NWS and NOAA's HRRR model, replayed in the browser. The lifts and skiers are simulated.",
     about: [
       "The hero is a piste map of Mont Selvane with every lift drawn between its stations. Each line carries its state as a colour and a word. Arrows at the summit stations show where the wind blows and how hard. Click a lift on the map, the heat map, an alert or the list to open its card. The card draws the line with its towers and wind sensors. It counts the carriers on the rope and lets you set a speed stage.",
-      "Below the map, crosswind at the six most exposed lifts streams against the reduce and hold thresholds, beside the selected lift's drive data and the alert rail. The snow panel holds the real season day by day: pick a day, or click the chart, to replay it. Press Play 14 Mar storm to jump to the windiest afternoon both weather models agree on. The wind builds from the west, lifts step down to reduced speed, and the summit gondola stops for wind at 15:45 with cabins on the line.",
+      "Below the map, crosswind at the six most exposed lifts streams against the reduce and hold thresholds, beside the alert rail. The snow panel holds the real season day by day: pick a day, or click the chart, to replay it. Press Play 14 Mar storm to jump to the windiest afternoon both weather models agree on. The wind builds from the west, lifts step down to reduced speed, and the summit gondola stops for wind at 15:45 with cabins on the line.",
     ],
     elements: [
       { name: "Lift map", text: "A drag-node chart over a drawn piste map. Every line shows its lift's state, and wind arrows at the summit stations show direction and strength." },
@@ -612,7 +612,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Lift throughput", text: "Skiers per hour against design capacity, with skiers arriving per hour as the marker. When the marker passes the bar, a queue is building." },
       { name: "Snow and weather", text: "The real 2025\u201326 season at Fremont Pass, day by day, with a second station's depth as a check. Pick or click a day to replay it. The avalanche level is simulated from that snow and wind." },
     ],
-    packs: ["powercharts", "widgets", "charts", "gantt"],
+    packs: ["powercharts", "widgets", "charts"],
   },
   {
     slug: "container-terminal",
@@ -689,7 +689,7 @@ export const DASHBOARDS: Dashboard[] = [
     tagline: "Spot a drifting chamber, trace bad dies",
     summary: "A yield cockpit for a fictional 300 mm wafer fab. It catches a drifting tool chamber on its SPC and fault-detection data, then traces failing lots and wafer maps back to it.",
     about: [
-      "The screen follows Larkspur Fab 2, a simulated fab with 400 tools and 1,200 chambers. Five header tiles track the state of the fab. Below them, stacked SPC charts show every lot run on the chosen chamber against its control limits, with rule breaks flagged. A wafer map shows the die test bins of any lot you click.",
+      "The screen follows Larkspur Fab 2, a simulated fab with 400 tools and 1,200 chambers. Four header tiles track the state of the fab. Below them, stacked SPC charts show every lot run on the chosen chamber against its control limits, with rule breaks flagged. A wafer map shows the die test bins of any lot you click.",
       "A yield engineer starts from whatever turns amber or red, such as a chamber warming up on the tool health grid. Clicking a chamber makes it the SPC chamber and lines it up against another. Dragging across the yield trend narrows the commonality analysis to those lots, and the thickest band points at the chamber they share. Play chamber drift runs a 90-second incident from the first drifting lot to a chamber clean and recovered yield.",
     ],
     elements: [

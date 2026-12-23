@@ -1,4 +1,4 @@
-import type { TimeRange } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, type TimeRange } from "@/components/dashboards/kit";
 import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
@@ -12,12 +12,9 @@ import {
   deviation,
   estDep,
   etaLevel,
-  fmtTemp,
   HOUR,
   LINES,
-  MODES,
   quayText,
-  REEFER_DEV,
   SECTION_M,
   SECTIONS,
   series,
@@ -123,6 +120,7 @@ function bucketMax(s: Sim, key: SeriesKey, b: number, res: number): number {
 function streamBase(mode: ChartMode, spec: StreamSpec, narrow: boolean) {
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     animation: "0",
     refreshInterval: "1",
     updateInterval: "1",
@@ -138,9 +136,8 @@ function streamBase(mode: ChartMode, spec: StreamSpec, narrow: boolean) {
     chartLeftMargin: "2",
     chartRightMargin: narrow ? "4" : "8",
     chartBottomMargin: WATERMARK,
-    yAxisNameFontSize: "11",
     formatNumberScale: "0",
-    trendValueFontSize: "11",
+    trendValueFontSize: "13",
     trendValueBgColor: surface(mode),
     trendValueAlpha: "100",
     showToolTip: "1",
@@ -242,70 +239,7 @@ export function windFeed(s: Sim, spec: StreamSpec, narrow: boolean, points: numb
 
 /* Reefer stream: reefers over 2 °C off set-point and reefers without power. */
 
-export function reeferStreamSource(s: Sim, spec: StreamSpec, mode: ChartMode, narrow: boolean) {
-  const points = buckets(s.t - spec.window, s.t, spec.res);
-  return {
-    chart: {
-      ...streamBase(mode, spec, narrow),
-      yAxisMinValue: "0",
-      yAxisMaxValue: "6",
-      adjustDiv: "0",
-      numDivLines: "2",
-      yAxisName: narrow ? "" : "Reefers",
-      decimals: "0",
-      yAxisValueDecimals: "0",
-      plotToolText: "$label $seriesName <b>$dataValue</b>",
-    },
-    categories: streamCats(points, spec, narrow),
-    dataset: [
-      { seriesname: `Over ${REEFER_DEV} °C off`, color: SERIES.amber[mode], lineThickness: "2.5", data: points.map((b) => ({ value: bucketMax(s, "rDev", b, spec.res).toFixed(0) })) },
-      { seriesname: "No power", color: SERIES.pink[mode], lineThickness: "2", dashed: "1", dashLen: "4", dashGap: "3", data: points.map((b) => ({ value: bucketMax(s, "rPow", b, spec.res).toFixed(0) })) },
-    ],
-  };
-}
-
-export function reeferFeed(s: Sim, spec: StreamSpec, narrow: boolean, points: number[]): string {
-  return feedOf(points, spec, narrow, [points.map((b) => bucketMax(s, "rDev", b, spec.res)), points.map((b) => bucketMax(s, "rPow", b, spec.res))], 0);
-}
-
 /* Automated fleet stream, stacked. */
-
-export const FLEET_PARTS = [
-  { key: "fWork" as SeriesKey, label: "Working", color: SERIES.teal },
-  { key: "fIdle" as SeriesKey, label: "Idle", color: SERIES.quiet },
-  { key: "fCharge" as SeriesKey, label: "Charging", color: SERIES.blue },
-  { key: "fFault" as SeriesKey, label: "Faulted", color: SERIES.pink },
-];
-
-export function fleetSource(s: Sim, spec: StreamSpec, mode: ChartMode, narrow: boolean) {
-  const points = buckets(s.t - spec.window, s.t, spec.res);
-  return {
-    chart: {
-      ...streamBase(mode, spec, narrow),
-      yAxisMinValue: "0",
-      yAxisMaxValue: "72",
-      adjustDiv: "0",
-      numDivLines: "3",
-      yAxisName: narrow ? "" : "Vehicles",
-      decimals: "0",
-      plotFillAlpha: "88",
-      showPlotBorder: "0",
-      plotToolText: "$label $seriesName <b>$dataValue</b>",
-    },
-    categories: streamCats(points, spec, narrow),
-    dataset: FLEET_PARTS.map((p) => ({ seriesname: p.label, color: p.color[mode], data: points.map((b) => ({ value: Math.round(bucketMean(s, p.key, b, spec.res)).toString() })) })),
-  };
-}
-
-export function fleetFeed(s: Sim, spec: StreamSpec, narrow: boolean, points: number[]): string {
-  return feedOf(
-    points,
-    spec,
-    narrow,
-    FLEET_PARTS.map((p) => points.map((b) => Math.round(bucketMean(s, p.key, b, spec.res)))),
-    0,
-  );
-}
 
 /* ---------- Crane bullets ---------- */
 
@@ -314,6 +248,7 @@ export function bulletSource(rate: number, level: Level, assigned: boolean, mode
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "1",
       animationDuration: "0.5",
       lowerLimit: "0",
@@ -349,69 +284,6 @@ export function bulletSource(rate: number, level: Level, assigned: boolean, mode
 }
 
 export const valueFeed = (v: number, digits = 1) => `&value=${v.toFixed(digits)}`;
-
-/* ---------- Vessel progress ---------- */
-
-export interface ProgressRow {
-  call: Call;
-  dep: number;
-  level: Level;
-  word: string;
-  selected: boolean;
-}
-
-export function progressSource(rows: ProgressRow[], s: Sim, mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      showValues: "0",
-      numDivLines: "3",
-      yAxisMaxValue: "100",
-      yAxisMinValue: "0",
-      numberSuffix: "%",
-      adjustDiv: "0",
-      plotSpacePercent: narrow ? "38" : "45",
-      labelFontSize: narrow ? "10" : "11",
-      labelFontColor: ink(mode),
-      showSum: "0",
-      chartRightMargin: "10",
-      chartTopMargin: "4",
-      chartLeftMargin: "0",
-      chartBottomMargin: WATERMARK,
-      plotToolText: "<b>$label</b>{br}$seriesName $displayValue",
-      showHoverEffect: "1",
-    },
-    categories: [{ category: rows.map((r) => ({ label: narrow ? r.call.vessel.split(" ")[1] : r.call.vessel })) }],
-    dataset: [
-      {
-        seriesname: "Done",
-        data: rows.map((r) => {
-          const pct = (r.call.done / r.call.moves) * 100;
-          return {
-            value: pct.toFixed(1),
-            displayValue: `${r.call.done.toLocaleString("en-US")} moves, ${pct.toFixed(0)}%`,
-            color: r.level === "normal" ? SERIES.teal[mode] : levelHex(r.level, mode),
-            alpha: r.selected ? "100" : "80",
-          };
-        }),
-      },
-      {
-        seriesname: "Remaining",
-        data: rows.map((r) => {
-          const left = r.call.moves - r.call.done;
-          return {
-            value: ((left / r.call.moves) * 100).toFixed(1),
-            displayValue: `${left.toLocaleString("en-US")} moves, done by ${when(r.dep - 60, s.t)}`,
-            color: SERIES.quiet[mode],
-            alpha: "100",
-          };
-        }),
-      },
-    ],
-  };
-}
 
 /* ---------- Berth plan Gantt ---------- */
 
@@ -544,6 +416,7 @@ export function ganttSource({ s, win, mode, narrow, width, selected, levels, cla
           ...rowBox(row, c.sec, c.len),
           label: row === mid ? label : "",
           fontColor: kind === "departed" ? dim(mode) : onBar,
+          fontSize: "12",
           showBorder: "0",
           toolText: tip,
         });
@@ -612,6 +485,7 @@ export function ganttSource({ s, win, mode, narrow, width, selected, levels, cla
         ...rowBox(row, x.sec, x.len),
         label: row === mid && (part[1] - part[0]) * pxPerMin > 44 ? "Clash" : "",
         fontColor: mode === "dark" ? onBar : "#ffffff",
+        fontSize: "12",
         showBorder: "0",
         toolText: `<b>Berth clash</b>, ${quayText(x.sec, x.len)}{br}${x.a.vessel} and ${x.b.vessel} overlap for ${span(x.to - x.from)}{br}From ${when(x.from, s.t)}`,
       });
@@ -634,6 +508,7 @@ export function ganttSource({ s, win, mode, narrow, width, selected, levels, cla
           ...rowBox(row, test.sec, test.len),
           label: row === mid ? (good ? "Test, clear" : test.blocked ? "Test, not possible" : "Test, clashes") : "",
           fontColor: ink(mode),
+          fontSize: "12",
           showBorder: "0",
           toolText: `<b>Re-berth test, ${testCall.vessel}</b>{br}${quayText(test.sec, test.len)}, ${when(test.from, s.t)} to ${when(test.to, s.t)}{br}${good ? "No clash" : test.blocked ?? `Clashes with ${test.clashes.map((h) => h.vessel).join(" and ")}`}`,
         });
@@ -658,7 +533,7 @@ export function ganttSource({ s, win, mode, narrow, width, selected, levels, cla
       taskBarRoundRadius: "0",
       taskLabelsPadding: String(-Math.round(ganttRowPx(narrow) / 2 + 6)),
       taskBarFillMix: "{light+0}",
-      baseFontSize: narrow ? "10" : "11",
+      baseFontSize: "12",
       baseFontColor: dim(mode),
       fontColor: ink(mode),
       categoryBgColor: head(mode),
@@ -685,14 +560,14 @@ export function ganttSource({ s, win, mode, narrow, width, selected, levels, cla
       {
         bgColor: head(mode),
         fontColor: ink(mode),
-        fontSize: narrow ? "10" : "11",
+        fontSize: "13",
         align: "center",
         category: dayCells(win, narrow).map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head(mode), fontColor: ink(mode) })),
       },
       {
         bgColor: head(mode),
         fontColor: dim(mode),
-        fontSize: "10",
+        fontSize: "12",
         align: "center",
         category: hourCells(win, [3 * HOUR, 6 * HOUR, 12 * HOUR].find((st) => st * pxPerMin >= 28) ?? 12 * HOUR).map((c) => ({ start: ganttDate(c.start), end: ganttDate(c.end), label: c.label, bgColor: head(mode), fontColor: dim(mode) })),
       },
@@ -701,12 +576,12 @@ export function ganttSource({ s, win, mode, narrow, width, selected, levels, cla
       headerText: narrow ? "m" : "Quay, m",
       headerBgColor: head(mode),
       headerFontColor: ink(mode),
-      headerFontSize: narrow ? "10" : "11",
+      headerFontSize: "13",
       headerAlign: "left",
       headerVAlign: "middle",
       bgColor: surface(mode),
       fontColor: ink(mode),
-      fontSize: narrow ? "10" : "11",
+      fontSize: "12",
       align: "left",
       isBold: "0",
       process: Array.from({ length: SECTIONS }, (_, row) => ({ id: `s${row}`, label: narrow ? String(row * SECTION_M) : `${row * SECTION_M}–${(row + 1) * SECTION_M}`, bgColor: rowBg(row) })),
@@ -842,6 +717,7 @@ export function yardSource(values: number[], selected: number | null, mode: Char
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showPlotBorder: "1",
@@ -856,9 +732,8 @@ export function yardSource(values: number[], selected: number | null, mode: Char
       chartRightMargin: "0",
       chartBottomMargin: WATERMARK,
       xAxisPosition: "top",
-      labelFontSize: narrow ? "10" : "11",
       labelFontColor: dim(mode),
-      valueFontSize: narrow ? "9" : "11",
+      valueFontSize: "12",
       valueFontColor: ink(mode),
       showValues: "1",
     },
@@ -889,53 +764,13 @@ export function yardSource(values: number[], selected: number | null, mode: Char
   };
 }
 
-/* ---------- Reefer thermometer ---------- */
-
-export function thermoSource(id: string, setpoint: number, temp: number, mode: ChartMode) {
-  const off = Math.abs(temp - setpoint) > REEFER_DEV;
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "1",
-      animationDuration: "0.5",
-      lowerLimit: String(Math.floor(setpoint - 4)),
-      upperLimit: String(Math.ceil(setpoint + 8)),
-      numberSuffix: " °C",
-      decimals: "1",
-      showValue: "0",
-      thmFillColor: off ? levelHex("watch", mode) : SERIES.teal[mode],
-      thmGlassColor: mode === "dark" ? "#2a2f3d" : "#e9edf5",
-      showGaugeBorder: "0",
-      thmBulbRadius: "14",
-      majorTMNumber: "4",
-      minorTMNumber: "1",
-      majorTMHeight: "5",
-      minorTMHeight: "3",
-      majorTMColor: dim(mode),
-      minorTMColor: dim(mode),
-      tickValueDistance: "3",
-      chartTopMargin: "10",
-      chartBottomMargin: "6",
-      chartLeftMargin: "2",
-      chartRightMargin: "2",
-      plotToolText: `Reefer ${id} <b>$value °C</b>, set-point ${fmtTemp(setpoint)}`,
-    },
-    value: temp.toFixed(1),
-    trendpoints: {
-      point: [
-        { startValue: String(setpoint), color: ink(mode), thickness: "2", alpha: "90", displayValue: "Set" },
-        { startValue: String(setpoint + REEFER_DEV), color: levelHex("watch", mode), thickness: "1", dashed: "1", alpha: "90", displayValue: `+${REEFER_DEV}` },
-      ],
-    },
-  };
-}
-
 /* ---------- Truck gate ---------- */
 
 export function gateBoxSource(hours: GateHour[], mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisName: narrow ? "" : "Turnaround, min",
@@ -955,7 +790,6 @@ export function gateBoxSource(hours: GateHour[], mode: ChartMode, narrow: boolea
       medianColor: ink(mode),
       medianThickness: "2",
       showValues: "0",
-      labelFontSize: "10",
       plotToolText: "<b>$label</b>{br}Median $median min{br}Middle half $Q1 to $Q3 min{br}Longest $maxDataValue min",
       chartTopMargin: "8",
       chartBottomMargin: WATERMARK,
@@ -970,6 +804,7 @@ export function adherenceSource(hours: GateHour[], mode: ChartMode, narrow: bool
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisName: narrow ? "" : "In slot, %",
@@ -981,7 +816,6 @@ export function adherenceSource(hours: GateHour[], mode: ChartMode, narrow: bool
       showValues: "0",
       decimals: "0",
       plotSpacePercent: "40",
-      labelFontSize: "10",
       plotToolText: "<b>$label</b>{br}$dataValue of trucks arrived in their slot",
       chartTopMargin: "12",
       chartBottomMargin: WATERMARK,
@@ -991,94 +825,10 @@ export function adherenceSource(hours: GateHour[], mode: ChartMode, narrow: bool
   };
 }
 
-/* ---------- Modal split ---------- */
-
-export const MODE_COLORS = [SERIES.blue, SERIES.violet, SERIES.teal];
-
-export function modalSource(today: number[], lastWeek: number[], mode: ChartMode, radius: number) {
-  const total = (v: number[]) => v.reduce((a, x) => a + x, 0) || 1;
-  const tt = total(today);
-  const lw = total(lastWeek);
-  const ring = (v: number[], t: number, tint: boolean, who: string) =>
-    MODES.map((name, i) => ({
-      label: name,
-      value: String(v[i]),
-      color: MODE_COLORS[i][mode],
-      alpha: tint ? "55" : "100",
-      tooltext: `<b>${name}, ${who}</b>{br}${v[i].toLocaleString("en-US")} boxes, ${((v[i] / t) * 100).toFixed(1)}%`,
-    }));
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      pieRadius: String(radius),
-      showLabels: "0",
-      showValues: "0",
-      showToolTip: "1",
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "2",
-      hoverFillColor: SERIES.lilac[mode],
-      useHoverColor: "0",
-      plotFillAlpha: "100",
-      showHoverEffect: "1",
-      chartTopMargin: "4",
-      chartBottomMargin: WATERMARK,
-    },
-    category: [
-      {
-        label: "Boxes",
-        color: surface(mode),
-        value: String(tt + lw),
-        tooltext: "Today and the same time last week, each split by mode",
-        category: [
-          { label: "Today", color: mode === "dark" ? "#454c63" : "#bcc3d1", value: String(tt), tooltext: `<b>Today so far</b>{br}${tt.toLocaleString("en-US")} boxes`, category: ring(today, tt, false, "today") },
-          { label: "Last week", color: mode === "dark" ? "#2a2f3d" : "#e3e7ef", value: String(lw), tooltext: `<b>Same time last week</b>{br}${lw.toLocaleString("en-US")} boxes`, category: ring(lastWeek, lw, true, "last week") },
-        ],
-      },
-    ],
-  };
-}
-
-/* ---------- Dwell ---------- */
-
-export function dwellSource(rows: { line: string; code: string; days: number; boxes: number; mean: number }[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showCumulativeLine: "1",
-      lineColor: SERIES.pink[mode],
-      lineThickness: "2",
-      anchorBgColor: SERIES.pink[mode],
-      anchorBorderColor: surface(mode),
-      anchorRadius: "3",
-      showLineValues: "0",
-      sYAxisMaxValue: "100",
-      sNumberSuffix: "%",
-      numDivLines: "3",
-      plotSpacePercent: "30",
-      labelFontSize: narrow ? "9" : "10",
-      labelDisplay: "none",
-      rotateLabels: "0",
-      showValues: "0",
-      formatNumberScale: "1",
-      numberScaleValue: "1000",
-      numberScaleUnit: "k",
-      decimals: "1",
-      plotToolText: "<b>$label</b>{br}$dataValue container-days",
-      chartTopMargin: "10",
-      chartBottomMargin: WATERMARK,
-    },
-    data: rows.map((r) => ({ label: r.code, value: String(r.days), color: SERIES.violet[mode], tooltext: `<b>${r.line}</b>{br}${r.boxes.toLocaleString("en-US")} import boxes, ${r.mean.toFixed(1)} days on average{br}${r.days.toLocaleString("en-US")} container-days` })),
-  };
-}
-
-
 /* ---------- Port of Rotterdam, real ---------- */
 
 /** Column colour for each year, so the seasons line up by colour. */
-export const YEAR_COLORS: Record<string, { dark: string; light: string }> = { "2024": SERIES.blue, "2025": SERIES.teal, "2026": SERIES.violet };
+const YEAR_COLORS: Record<string, { dark: string; light: string }> = { "2024": SERIES.blue, "2025": SERIES.teal, "2026": SERIES.violet };
 export const EUROSTAT_COLOR = SERIES.amber;
 
 const teuText = (thousands: number) => `${(thousands / 1000).toFixed(2)}M TEU`;
@@ -1089,6 +839,7 @@ export function portSource(quarters: PortQuarter[], selected: string, mode: Char
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisName: narrow ? "" : "TEU per quarter",
@@ -1102,7 +853,6 @@ export function portSource(quarters: PortQuarter[], selected: string, mode: Char
       decimals: "1",
       showValues: "0",
       plotSpacePercent: narrow ? "30" : "40",
-      labelFontSize: narrow ? "9" : "10",
       labelDisplay: narrow ? "rotate" : "auto",
       slantLabel: "1",
       lineThickness: "2",

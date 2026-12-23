@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
-import { CONTROL, StatusBadge, StatusIcon, statusText, TONE_TEXT, toneHex, useChartsReady, type Status } from "@/components/dashboards/kit";
+import { CONTROL, StatusBadge, StatusIcon, statusText, TONE_TEXT, useChartsReady, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -16,7 +16,7 @@ import {
   type UnitStat,
 } from "@/components/dashboards/HospitalCapacity.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "text-[13px] text-muted";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -175,11 +175,11 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
         {flagged && <StatusIcon status={status} className="size-3" />}
         {label}
       </p>
-      <p className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
+      <p className={cn("mt-0.5 text-2xl font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
       </p>
-      {note && <p className="mt-0.5 truncate text-xs text-muted">{note}</p>}
+      {note && <p className="mt-0.5 truncate text-[13px] text-muted">{note}</p>}
     </div>
   );
 }
@@ -239,7 +239,6 @@ export interface BedView {
 export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat: UnitStat; beds: BedView[]; now: number; status: Status }) {
   const def = UNITS[unit];
   const ready = beds.filter((b) => b.bed.p?.stage === 3).length;
-  const leaving = beds.filter((b) => (b.bed.p?.stage ?? 0) >= 1).length;
   const alerts = beds.filter((b) => b.alert).length;
   const counts: [Bed["s"], number][] = [
     ["occ", stat.occupied],
@@ -252,7 +251,7 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-base font-semibold text-ink">{def.name}</p>
-          <p className="text-xs text-muted">
+          <p className="text-[13px] text-muted">
             {SERVICE_LABEL[def.svc]}, {LEVEL_LABEL[def.lvl].toLowerCase()}
           </p>
         </div>
@@ -264,7 +263,7 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
           <StatusBadge status={status} className="mt-1" label={status === "critical" ? "Full" : status === "watch" ? "Nearly full" : "Has room"} />
         </div>
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted" aria-label="Beds by state">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Beds by state">
         {counts.map(([s, n]) => (
           <li key={s} className="flex items-center gap-1.5">
             <BedGlyph state={s} />
@@ -285,7 +284,7 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
           return (
             <li key={label} title={text} className={cn("relative flex h-10 flex-col items-center justify-center rounded-md border", BED_STYLE[bed.s])}>
               <BedGlyph state={bed.s} />
-              <span className="font-mono text-[10px] leading-none text-muted">{label.split("-")[1]}</span>
+              <span className="text-xs leading-none tabular-nums text-muted">{label.split("-")[1]}</span>
               {stage === 3 && (
                 <svg viewBox="0 0 10 10" className={cn("absolute right-0.5 top-0.5 size-2.5", TONE_TEXT.ok)} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                   <path d="M2 5h6M5.5 2.5 8 5 5.5 7.5" />
@@ -301,7 +300,7 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
           );
         })}
       </ul>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
         <li className="flex items-center gap-1.5">
           <svg viewBox="0 0 10 10" className={cn("size-2.5", TONE_TEXT.ok)} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
             <path d="M2 5h6M5.5 2.5 8 5 5.5 7.5" />
@@ -313,9 +312,6 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
             <path d="M4.4 1.2a.7.7 0 0 1 1.2 0l3.8 7a.7.7 0 0 1-.6 1H1.2a.7.7 0 0 1-.6-1Z" />
           </svg>
           Early-warning alerts <span className="tabular-nums text-ink">{alerts}</span>
-        </li>
-        <li>
-          Leaving today <span className="tabular-nums text-ink">{leaving}</span>
         </li>
       </ul>
     </div>
@@ -330,7 +326,7 @@ export function SiteCard({ name, beds, kpi, status }: { name: string; beds: numb
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-base font-semibold text-ink">{name}</p>
-          <p className="text-xs text-muted">{beds} staffed beds</p>
+          <p className="text-[13px] text-muted">{beds} staffed beds</p>
         </div>
         <div className="text-right">
           <p className={cn("text-2xl font-light tabular-nums leading-none tracking-tight", status === "normal" ? "text-ink" : statusText(status))}>
@@ -383,7 +379,7 @@ export function SurgePrompt({
           <StatusIcon status="normal" className="mt-0.5 size-4" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink">Surge plan active since {since}</p>
-            <p className="text-xs text-muted">{by === "auto" ? "Opened by the command center. " : ""}Surge beds are open and discharges are being pulled forward</p>
+            <p className="text-[13px] text-muted">{by === "auto" ? "Opened by the command center. " : ""}Surge beds are open and discharges are being pulled forward</p>
           </div>
         </div>
         {!scenario && (
@@ -401,14 +397,15 @@ export function SurgePrompt({
           <p className={cn("text-sm font-semibold", statusText("critical"))}>
             Forecast {peak.toFixed(0)}% at {peakAt}
           </p>
-          <p className="text-xs text-muted">The surge plan opens 24 surge beds and pulls discharges forward</p>
+          <p className="text-[13px] text-muted">The surge plan opens 24 surge beds and pulls discharges forward</p>
         </div>
       </div>
       <button
         type="button"
         onClick={onOpen}
         disabled={disabled}
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand bg-brand px-3 text-xs font-medium text-white transition enabled:hover:bg-brand2 disabled:opacity-50"
+        title="Open 24 surge beds and pull discharges forward"
+        className={cn(CONTROL, "border-brand bg-brand text-white disabled:opacity-50")}
       >
         Open surge plan
       </button>
@@ -447,19 +444,20 @@ export function ReplayBar({
         </svg>
         {playing ? "Pause replay" : "Play replay"}
       </button>
-      <label className="flex min-w-0 flex-1 items-center gap-3">
-        <span className={cn(LABEL, "shrink-0")}>Replay time</span>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <input
           type="range"
           min={0}
           max={Math.max(0, count - 1)}
           value={index}
           onChange={(e) => onSeek(Number(e.target.value))}
-          className="h-2 min-w-0 flex-1 cursor-pointer accent-brand"
+          className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
+          aria-label="Replay time"
           aria-valuetext={time}
+          title="Drag through the last 24 h"
         />
-        <span className="w-[5.5rem] shrink-0 text-right font-mono text-sm tabular-nums text-ink">{time}</span>
-      </label>
+        <span className="w-[5.5rem] shrink-0 text-right text-sm tabular-nums text-ink">{time}</span>
+      </div>
     </div>
   );
 }
@@ -497,51 +495,29 @@ export function SeasonBar({
         </svg>
         {playing ? "Pause season" : "Play season"}
       </button>
-      <label className="flex min-w-0 flex-1 items-center gap-3">
-        <span className={cn(LABEL, "shrink-0")}>Season week</span>
-        <input
-          type="range"
-          min={0}
-          max={Math.max(0, count - 1)}
-          value={week}
-          disabled={disabled}
-          onChange={(e) => onSeek(Number(e.target.value))}
-          className="h-2 min-w-0 flex-1 cursor-pointer accent-brand disabled:cursor-default"
-          aria-valuetext={label}
-        />
-      </label>
-      <span className="shrink-0 font-mono text-sm tabular-nums text-ink sm:w-[11.5rem] sm:text-right">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={Math.max(0, count - 1)}
+        value={week}
+        disabled={disabled}
+        onChange={(e) => onSeek(Number(e.target.value))}
+        className="h-8 min-w-0 flex-1 cursor-pointer accent-brand disabled:cursor-default pointer-coarse:h-10"
+        aria-label="Season week"
+        aria-valuetext={label}
+        title="Drag to any week of the season"
+      />
+      <span className="shrink-0 text-sm tabular-nums text-ink sm:w-[11.5rem] sm:text-right">{label}</span>
     </div>
   );
 }
 
 export function HeatLegend({ stops }: { stops: { code: string; label: string }[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Colour key, share of staffed beds full">
+    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Colour key, share of staffed beds full">
       {stops.map((s) => (
         <Key key={s.label} color={s.code} label={s.label} />
       ))}
     </ul>
-  );
-}
-
-/**
- * Patients per nurse as a bullet bar: green to the target, amber to 15% over, red beyond, with the target as a line.
- * HTML, because eight charts this small would be mostly trial watermark.
- */
-export function StaffBullet({ ratio, target, bar, ink, mode, label }: { ratio: number; target: number; bar: string; ink: string; mode: "dark" | "light"; label: string }) {
-  const max = Math.ceil(target * 1.6);
-  const at = (v: number) => Math.max(0, Math.min(100, (v / max) * 100));
-  return (
-    <div role="img" aria-label={label} className="flex items-center gap-2">
-      <div className="relative h-5 min-w-0 flex-1 overflow-hidden rounded-sm">
-        <span className="absolute inset-y-0 left-0" style={{ width: `${at(target)}%`, background: `${toneHex("ok", mode)}38` }} />
-        <span className="absolute inset-y-0" style={{ left: `${at(target)}%`, width: `${at(target * 1.15) - at(target)}%`, background: `${toneHex("warn", mode)}42` }} />
-        <span className="absolute inset-y-0 right-0" style={{ left: `${at(target * 1.15)}%`, background: `${toneHex("bad", mode)}42` }} />
-        <span className="absolute inset-y-[6px] left-0 rounded-r-sm" style={{ width: `${at(ratio)}%`, background: bar }} />
-        <span className="absolute inset-y-[2px] w-[3px] -translate-x-1/2 rounded-full" style={{ left: `${at(target)}%`, background: ink }} />
-      </div>
-      <span className="w-8 shrink-0 text-right font-mono text-xs tabular-nums text-ink">{ratio.toFixed(1)}</span>
-    </div>
   );
 }

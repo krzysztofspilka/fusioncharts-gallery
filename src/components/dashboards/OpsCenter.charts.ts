@@ -1,4 +1,4 @@
-import { toneHex } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, toneHex } from "@/components/dashboards/kit";
 import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
@@ -20,7 +20,6 @@ import {
   TICK_MS,
   TODAY,
   WINDOW,
-  WINDOW_SECONDS,
   type OpsState,
   type Sample,
   type Tone,
@@ -63,9 +62,10 @@ function categories(samples: Sample[], mode: ChartMode, narrow: boolean) {
   ];
 }
 
-function streamBase(mode: ChartMode, narrow: boolean) {
+function streamBase(mode: ChartMode) {
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     ...cadence,
     animation: "0",
     numDisplaySets: String(WINDOW),
@@ -74,9 +74,6 @@ function streamBase(mode: ChartMode, narrow: boolean) {
     numDivLines: "3",
     labelDisplay: "none",
     showLabels: "1",
-    xAxisName: narrow ? "" : `Last ${WINDOW_SECONDS} s`,
-    xAxisNameFontSize: "11",
-    yAxisNameFontSize: "11",
     chartLeftMargin: "2",
     chartRightMargin: "2",
     chartTopMargin: "10",
@@ -96,14 +93,8 @@ function vline(marker: Sample["marker"], mode: ChartMode): string {
 export function trafficSource(s: OpsState, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
-      ...streamBase(mode, narrow),
+      ...streamBase(mode),
       paletteColors: `${SERIES.rps[mode]},${SERIES.p95[mode]}`,
-      pYAxisName: narrow ? "" : "Successful requests / s",
-      sYAxisName: narrow ? "" : "p95 latency (ms)",
-      pYAxisNameFontColor: SERIES.rps[mode],
-      sYAxisNameFontColor: SERIES.p95[mode],
-      pYAxisNameFontSize: "11",
-      sYAxisNameFontSize: "11",
       pYAxisMinValue: "0",
       pYAxisMaxValue: String(TRAFFIC_MAX.rps),
       sYAxisMinValue: "0",
@@ -131,11 +122,10 @@ export const ERROR_SERIES: { key: "e5xx" | "timeouts" | "rejected"; name: string
   { key: "rejected", name: "Shed by the edge", tone: "info" },
 ];
 
-export function errorsSource(s: OpsState, mode: ChartMode, narrow: boolean) {
+export function errorsSource(s: OpsState, mode: ChartMode) {
   return {
     chart: {
-      ...streamBase(mode, narrow),
-      yAxisName: narrow ? "" : "Failed requests / s",
+      ...streamBase(mode),
       yAxisMinValue: "0",
       yAxisMaxValue: String(ERRORS_FLOOR),
       plotSpacePercent: "20",
@@ -161,6 +151,7 @@ export function burnSource(s: OpsState, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisMinValue: "0",
@@ -173,8 +164,6 @@ export function burnSource(s: OpsState, mode: ChartMode, narrow: boolean) {
       anchorRadius: "4",
       anchorAlpha: "0",
       anchorBgAlpha: "0",
-      xAxisName: narrow ? "" : "Day of the 30-day SLO window",
-      xAxisNameFontSize: "11",
       chartTopMargin: "12",
       chartLeftMargin: "2",
       chartRightMargin: "8",
@@ -246,6 +235,7 @@ export function heatSource(s: OpsState, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showValues: "0",
       showLegend: "0",
@@ -258,7 +248,7 @@ export function heatSource(s: OpsState, mode: ChartMode, narrow: boolean) {
       chartLeftMargin: "0",
       chartRightMargin: "4",
       chartBottomMargin: "22",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       showXAxisLabels: "0",
       showHoverEffect: "1",
       plotFillHoverAlpha: "85",
@@ -305,6 +295,7 @@ export function serviceMapSource(s: OpsState, mode: ChartMode, selected: string 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       viewMode: "1",
       enableLink: "0",
@@ -326,7 +317,7 @@ export function serviceMapSource(s: OpsState, mode: ChartMode, selected: string 
       showLegend: "0",
       showPlotBorder: "1",
       plotBorderThickness: "2",
-      baseFontSize: narrow ? "10" : "11",
+      baseFontSize: narrow ? "12" : "13",
       baseFontColor: ink(mode),
       chartTopMargin: "4",
       chartBottomMargin: "4",
@@ -412,6 +403,7 @@ export function mapSource(s: OpsState, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLabels: "0",
       showLegend: "0",
@@ -463,6 +455,7 @@ export function bulbSource(health: number, region: string, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...cadence,
       bgColor: tile(mode),
       canvasBgColor: tile(mode),
@@ -494,6 +487,7 @@ export function bulbSource(health: number, region: string, mode: ChartMode) {
 
 const gaugeBase = (mode: ChartMode) => ({
   ...chartSkin(mode),
+  ...DASH_CHART_TEXT,
   ...cadence,
   lowerLimit: "0",
   upperLimit: "100",
@@ -514,6 +508,8 @@ export function cpuSource(s: OpsState, mode: ChartMode) {
     chart: {
       ...gaugeBase(mode),
       showValue: "0",
+      // The reading above names the value; tick numbers would squeeze the arc in a 150 px column.
+      showTickValues: "0",
       gaugeInnerRadius: "80%",
       majorTMNumber: "6",
       minorTMNumber: "3",
@@ -537,38 +533,6 @@ export function cpuSource(s: OpsState, mode: ChartMode) {
       ],
     },
     dials: { dial: [{ value: String(s.m.cpu), bgColor: ink(mode), borderAlpha: "0", baseWidth: "7", topWidth: "1", rearExtension: "0" }] },
-  };
-}
-
-export function memorySource(s: OpsState, mode: ChartMode) {
-  return {
-    chart: {
-      ...gaugeBase(mode),
-      showValue: "0",
-      pointerRadius: "7",
-      pointerBgColor: ink(mode),
-      pointerBorderAlpha: "0",
-      gaugeRoundRadius: "4",
-      ticksBelowGauge: "1",
-      majorTMNumber: "5",
-      minorTMNumber: "1",
-      majorTMHeight: "5",
-      minorTMHeight: "3",
-      tickValueDistance: "4",
-      chartTopMargin: "14",
-      chartBottomMargin: "2",
-      chartLeftMargin: "10",
-      chartRightMargin: "14",
-      plotToolText: "Memory <b>$value%</b>",
-    },
-    colorRange: {
-      color: [
-        { minValue: "0", maxValue: "75", code: tone(mode, "ok"), alpha: "70" },
-        { minValue: "75", maxValue: "90", code: tone(mode, "warn"), alpha: "80" },
-        { minValue: "90", maxValue: "100", code: tone(mode, "bad"), alpha: "90" },
-      ],
-    },
-    pointers: { pointer: [{ value: String(s.m.memory) }] },
   };
 }
 

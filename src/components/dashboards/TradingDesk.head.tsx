@@ -173,7 +173,7 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
               onPointerEnter={() => setActive(i)}
               className={cn("flex cursor-pointer items-baseline gap-3 px-3 py-1.5 text-sm", i === active ? "bg-surface2 text-ink" : "text-muted")}
             >
-              <span className="w-[4.5rem] shrink-0 font-mono text-xs font-semibold text-ink">{s.code}</span>
+              <span className="w-[4.5rem] shrink-0 font-mono text-[13px] font-semibold text-ink">{s.code}</span>
               <span className="truncate">{s.label}</span>
             </li>
           ))}
@@ -183,7 +183,7 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
         id={`${listId}-status`}
         role="status"
         className={cn(
-          "absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded-md border border-line bg-surface px-2 py-1 text-xs",
+          "absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded-md border border-line bg-surface px-2 py-1 text-[13px]",
           message?.ok === false ? "text-[#bb1f35] dark:text-[#ff5d6c]" : "text-muted",
           (!message || list.length > 0) && "sr-only",
         )}
@@ -199,11 +199,9 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
 interface KpiRead {
   y2: Pair;
   y10: Pair;
-  eur: Pair;
   brent: Pair;
   pnl: number;
   var95: number;
-  path: { y2: number[]; y10: number[]; eur: number[]; brent: number[]; pnl: number[] };
 }
 
 type Pair = { last: number; prev: number };
@@ -218,7 +216,6 @@ const Tile = memo(
     a.unit === b.unit &&
     a.status === b.status &&
     a.note === b.note &&
-    a.spark === b.spark &&
     a.delta?.text === b.delta?.text &&
     a.delta?.direction === b.delta?.direction &&
     a.delta?.good === b.delta?.good,
@@ -232,26 +229,23 @@ export const Kpis = memo(function Kpis() {
         const x = d.quote(s);
         return { last: x.last, prev: x.prevClose };
       };
-      return { y2: q("UST2Y"), y10: q("UST10Y"), eur: q("EURUSD"), brent: q("BRENT"), pnl: r.dayPnl, var95: r.var95, path: d.kpiPath };
+      return { y2: q("UST2Y"), y10: q("UST10Y"), brent: q("BRENT"), pnl: r.dayPnl, var95: r.var95 };
     },
     1000,
   );
   const y2Chg = (k.y2.last - k.y2.prev) * 100;
   const y10Chg = (k.y10.last - k.y10.prev) * 100;
-  const eurChg = k.eur.last / k.eur.prev - 1;
   const oilChg = k.brent.last / k.brent.prev - 1;
   const y2Status: Status = Math.abs(y2Chg) >= 15 ? "critical" : Math.abs(y2Chg) >= 8 ? "watch" : "normal";
-  const eurStatus: Status = Math.abs(eurChg) >= 0.012 ? "critical" : Math.abs(eurChg) >= 0.006 ? "watch" : "normal";
   const oilStatus: Status = Math.abs(oilChg) >= 0.06 ? "critical" : Math.abs(oilChg) >= 0.03 ? "watch" : "normal";
   const pnlStatus: Status = k.pnl <= -600_000 ? "critical" : k.pnl <= -300_000 ? "watch" : "normal";
 
   return (
-    <KpiGrid count={5} oneRow>
-      <Tile label="2-year yield" value={k.y2.last.toFixed(2)} unit="%" delta={{ text: bp(y2Chg), direction: dir(Math.round(y2Chg)) }} spark={k.path.y2} status={y2Status} />
-      <Tile label="10-year yield" value={k.y10.last.toFixed(2)} unit="%" delta={{ text: bp(y10Chg), direction: dir(Math.round(y10Chg)) }} spark={k.path.y10} />
-      <Tile label="EUR/USD" value={k.eur.last.toFixed(4)} delta={{ text: pct(eurChg, true, 2), direction: dir(eurChg) }} spark={k.path.eur} status={eurStatus} />
-      <Tile label="Brent" value={`$${k.brent.last.toFixed(2)}`} delta={{ text: pct(oilChg, true, 2), direction: dir(oilChg) }} spark={k.path.brent} status={oilStatus} />
-      <Tile label="Desk P&L" value={signedMoney(k.pnl)} spark={k.path.pnl} status={pnlStatus} note={`Simulated, VaR ${compactMoney(k.var95)}`} />
+    <KpiGrid count={4} oneRow>
+      <Tile label="2-year yield" value={k.y2.last.toFixed(2)} unit="%" delta={{ text: bp(y2Chg), direction: dir(Math.round(y2Chg)) }} status={y2Status} />
+      <Tile label="10-year yield" value={k.y10.last.toFixed(2)} unit="%" delta={{ text: bp(y10Chg), direction: dir(Math.round(y10Chg)) }} />
+      <Tile label="Brent" value={`$${k.brent.last.toFixed(2)}`} delta={{ text: pct(oilChg, true, 2), direction: dir(oilChg) }} status={oilStatus} />
+      <Tile label="Desk P&L" value={signedMoney(k.pnl)} status={pnlStatus} note={`Simulated, VaR ${compactMoney(k.var95)}`} />
     </KpiGrid>
   );
 });

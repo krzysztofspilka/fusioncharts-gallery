@@ -1,4 +1,4 @@
-import { toneHex } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, toneHex } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   CRUSHERS,
@@ -20,15 +20,11 @@ import {
   FE_BAND,
   FE_LIMIT,
   FE_TARGET,
-  FLEET,
   type Frame,
   MAP_LABEL,
   MAP_STATES,
   type MapState,
   type MineSim,
-  NOMINAL_PAYLOAD,
-  OVER_LOAD,
-  PARTS,
   PLAN_RATE,
   type Sample,
   sensorScore,
@@ -36,9 +32,7 @@ import {
   shiftStart,
   stamp,
   TARGET_PARTS,
-  TICK_MS,
   truckHealth,
-  UNDER_LOAD,
 } from "@/components/dashboards/AutonomousMine.sim";
 
 /* Colours -------------------------------------------------------------------------------------- */
@@ -67,10 +61,7 @@ export const STATE_SHAPE: Record<MapState, { sides: number; angle: number; hollo
   fault: { sides: 8, angle: 22.5, r: 8.5 },
 };
 
-export const PART_COLOR = [STATE_COLOR.queue, STATE_COLOR.load, STATE_COLOR.loaded, STATE_COLOR.dump, STATE_COLOR.empty];
-export const FLEET_COLOR = [pick("#5fdcc0", "#0b9b83"), pick("#b9a8ff", "#6d4bff"), pick("#f5a623", "#e08e0b"), pick("#6b7385", "#9aa1b2")];
 export const MINE_COLOR = [pick("#9a7dff", "#6d4bff"), pick("#1aa892", "#0fa38f"), pick("#e07a3a", "#e0752d"), pick("#2b78d0", "#2f87e0")];
-export const CRUSHER_COLOR = [MINE_COLOR[0], pick("#c9b8ff", "#9f86ff"), MINE_COLOR[1], MINE_COLOR[2], MINE_COLOR[3]];
 
 export const ink = (mode: ChartMode) => (mode === "dark" ? "#e8ebf2" : "#14161d");
 const surface = (mode: ChartMode) => (mode === "dark" ? "#14161d" : "#ffffff");
@@ -80,7 +71,7 @@ const benchColor = (mode: ChartMode) => (mode === "dark" ? "#2a2f3c" : "#e1e4ec"
 const n1 = (v: number) => v.toFixed(1);
 const n2 = (v: number) => v.toFixed(2);
 
-const quiet = (mode: ChartMode) => ({ ...chartSkin(mode), animation: "0", showLegend: "0" });
+const quiet = (mode: ChartMode) => ({ ...chartSkin(mode), ...DASH_CHART_TEXT, animation: "0", showLegend: "0" });
 
 /* Pit map -------------------------------------------------------------------------------------- */
 
@@ -191,7 +182,7 @@ export function pitSource(s: MineSim, frame: Frame, pit: number, mode: ChartMode
       showHoverEffect: "1",
       drawCrossLine: "0",
       valueFontColor: ink(mode),
-      valueFontSize: narrow ? "9" : "11",
+      valueFontSize: narrow ? "12" : "13",
       valueBgColor: surface(mode),
       valueBgAlpha: "70",
       showValues: "0",
@@ -286,86 +277,10 @@ export function pitSource(s: MineSim, frame: Frame, pit: number, mode: ChartMode
 
 const LV_M = 9 * UNIT_M;
 
-/* Real-time charts: fleet state and crushers ----------------------------------------------------- */
-
-const cadence = { refreshInterval: String(TICK_MS / 1000), updateInterval: String(TICK_MS / 2000) };
-
-const streamChart = (mode: ChartMode) => ({
-  ...quiet(mode),
-  labelDisplay: "none",
-  numDivLines: "4",
-  yAxisMinValue: "0",
-  chartLeftMargin: "2",
-  chartRightMargin: "8",
-  chartTopMargin: "10",
-  showRealTimeValue: "0",
-  drawAnchors: "0",
-  anchorRadius: "0",
-  showPlotBorder: "0",
-  plotFillAlpha: "85",
-  ...cadence,
-});
-
 /** Labels the first point in each `every`-minute slot, whatever the spacing of the points. */
 const showLabel = (t: number, every: number, step = 1) => (((t % every) + every) % every < step ? "1" : "0");
 
-function fleetValues(sample: Sample, mine: number | null): number[] {
-  return [0, 1, 2, 3].map((k) => (mine === null ? sample.fleet.reduce((a, f) => a + f[k], 0) : sample.fleet[mine][k]));
-}
-
-/** Stacked from the bottom: the small states first, so their changes show against the axis. */
-const FLEET_ORDER = [2, 1, 3, 0];
-
 const stepOf = (points: { t: number }[]) => (points.length > 1 ? points[1].t - points[0].t : 1);
-
-export function fleetSource(points: Sample[], mine: number | null, mode: ChartMode, narrow: boolean, every: number) {
-  return {
-    chart: {
-      ...streamChart(mode),
-      chartBottomMargin: "30",
-      yAxisMaxValue: String(TRUCKS.filter((x) => mine === null || x.mine === mine).length),
-      numDisplaySets: String(Math.max(2, points.length)),
-      yAxisName: narrow ? "" : "Trucks",
-      yAxisNameFontSize: "11",
-      plotToolText: "$label, $seriesName<br><b>$dataValue</b> trucks",
-    },
-    categories: [{ category: points.map((p) => ({ label: clock(p.t), showLabel: showLabel(p.t, every, stepOf(points)) })) }],
-    dataset: FLEET_ORDER.map((k) => ({ seriesname: FLEET[k], color: FLEET_COLOR[k][mode], data: points.map((p) => ({ value: String(fleetValues(p, mine)[k]) })) })),
-  };
-}
-
-export function fleetFeed(p: Sample, mine: number | null, every: number): string {
-  const v = fleetValues(p, mine);
-  return `&label=${clock(p.t)}&showLabel=${showLabel(p.t, every)}&value=${FLEET_ORDER.map((k) => v[k]).join("|")}`;
-}
-
-export const crushersOf = (mine: number | null) => CRUSHERS.map((c, i) => ({ c, i })).filter(({ c }) => mine === null || c.mine === mine);
-
-export function crusherSource(points: Sample[], mine: number | null, mode: ChartMode, narrow: boolean, every: number) {
-  const list = crushersOf(mine);
-  return {
-    chart: {
-      ...streamChart(mode),
-      chartBottomMargin: "30",
-      numDisplaySets: String(Math.max(2, points.length)),
-      numberSuffix: "",
-      formatNumberScale: "0",
-      thousandSeparator: ",",
-      yAxisName: narrow ? "" : "Tonnes an hour",
-      yAxisNameFontSize: "11",
-      lineThickness: "2",
-      plotToolText: "$label, $seriesName<br><b>$dataValue</b> t/h",
-    },
-    categories: [{ category: points.map((p) => ({ label: clock(p.t), showLabel: showLabel(p.t, every, stepOf(points)) })) }],
-    dataset: list.map(({ c, i }) => ({ seriesname: c.name, color: CRUSHER_COLOR[i][mode], data: points.map((p) => ({ value: String(Math.round(p.crush[i])) })) })),
-  };
-}
-
-export function crusherFeed(p: Sample, mine: number | null, every: number): string {
-  return `&label=${clock(p.t)}&showLabel=${showLabel(p.t, every)}&value=${crushersOf(mine)
-    .map(({ i }) => Math.round(p.crush[i]))
-    .join("|")}`;
-}
 
 /* Tonnes against plan (FusionTime) ------------------------------------------------------------- */
 
@@ -393,7 +308,7 @@ export function tonnesRows(samples: Sample[], from: number, to: number, mine: nu
 }
 
 export function tonnesSource(table: unknown, mine: number | null, mode: ChartMode, narrow: boolean, now: number | null) {
-  const text = { "font-family": "Inter, system-ui, sans-serif", fill: muted(mode), "font-size": narrow ? "10px" : "11px" };
+  const text = { "font-family": "Inter, system-ui, sans-serif", fill: muted(mode), "font-size": narrow ? "12px" : "13px" };
   const list = minesOf(mine);
   return {
     data: table,
@@ -414,8 +329,8 @@ export function tonnesSource(table: unknown, mine: number | null, mode: ChartMod
       outputTimeFormat: { minute: "%a %H:%M", hour: "%a %H:%M" },
       style: {
         container: { "background-color": mode === "dark" ? "#1b1e27" : "#14161d", border: `1px solid ${mode === "dark" ? "#353b4a" : "#14161d"}`, "border-radius": "6px", padding: "8px", opacity: 1 },
-        text: { "font-family": "Inter, system-ui, sans-serif", "font-size": "12px", color: mode === "dark" ? "#e8ebf2" : "#ffffff" },
-        header: { "font-family": "Inter, system-ui, sans-serif", "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": "Inter, system-ui, sans-serif", "font-size": "13px", color: mode === "dark" ? "#e8ebf2" : "#ffffff" },
+        header: { "font-family": "Inter, system-ui, sans-serif", "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
     yAxis: [
@@ -426,60 +341,14 @@ export function tonnesSource(table: unknown, mine: number | null, mode: ChartMod
         ]),
         title: narrow ? "" : "Thousand tonnes this shift",
         min: 0,
-        style: { title: text, "tick-text": text },
+        style: { title: text, label: text },
       },
     ],
     xAxis: {
       plot: "Time",
       timemarker: now === null ? [] : [{ start: stamp(now), label: "Now", timeFormat: "%Y-%m-%d %H:%M", style: { marker: { fill: ink(mode), stroke: ink(mode), opacity: 0.12 } } }],
-      style: { "tick-text": text },
+      style: { "label-major": text, "label-minor": text, "label-context": text },
     },
-  };
-}
-
-/* Haul cycle breakdown ------------------------------------------------------------------------- */
-
-export interface CycleRow {
-  label: string;
-  parts: number[];
-  n: number;
-}
-
-/** Average cycle by phase over the last hour: by route for one mine, by mine for all. */
-export function cycleRows(s: MineSim, at: number, mine: number | null): CycleRow[] {
-  const keys = mine === null ? MINES.map((_, m) => ({ label: MINES[m].name, ok: (c: { mine: number }) => c.mine === m })) : SHOVELS.map((x, si) => ({ x, si })).filter(({ x }) => x.mine === mine).map(({ x, si }) => ({ label: `${x.def.short} to ${x.def.dest === "D" ? "dump" : x.def.dest === "K1" ? "crusher 1" : "crusher 2"}`, ok: (c: { shovel: number }) => c.shovel === si }));
-  return keys.map((k) => {
-    const list = s.recent.filter((c) => c.t > at - 60 && c.t <= at && k.ok(c));
-    const parts = [0, 0, 0, 0, 0];
-    list.forEach((c) => c.parts.forEach((v, j) => (parts[j] += v)));
-    return { label: k.label, parts: parts.map((v) => (list.length ? v / list.length : 0)), n: list.length };
-  });
-}
-
-export function cycleSource(rows: CycleRow[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...quiet(mode),
-      chartBottomMargin: "30",
-      numberSuffix: " min",
-      decimals: "1",
-      forceDecimals: "1",
-      plotSpacePercent: "38",
-      showSum: "1",
-      sumFontColor: ink(mode),
-      divLineAlpha: mode === "dark" ? "8" : "10",
-      numDivLines: "4",
-      chartLeftMargin: "2",
-      chartRightMargin: "12",
-      labelFontSize: narrow ? "10" : "11",
-      showPlotBorder: "1",
-      plotBorderColor: surface(mode),
-      plotBorderThickness: "1",
-      plotBorderAlpha: "100",
-      plotToolText: "$label, $seriesName<br><b>$dataValue</b> on average",
-    },
-    categories: [{ category: rows.map((r) => ({ label: r.label })) }],
-    dataset: PARTS.map((name, j) => ({ seriesname: name, color: PART_COLOR[j][mode], data: rows.map((r) => ({ value: r.n ? n2(r.parts[j]) : "" })) })),
   };
 }
 
@@ -504,7 +373,8 @@ export function bridgeSource(b: { target: number[]; today: number[] }, mode: Cha
   const today = b.today.reduce((a, v) => a + v, 0);
   const lo = Math.max(0, Math.floor(Math.min(total, today)) - 4);
   const hi = Math.ceil(Math.max(total, today) + 0.6);
-  const short = ["Queue", "Loading", "Loaded haul", "Dumping", "Empty return"];
+  const short = ["Queue", "Load", "Haul", "Dump", "Return"];
+  const full = ["Queue at shovel", "Loading", "Loaded haul", "Dumping", "Empty return"];
   return {
     chart: {
       ...quiet(mode),
@@ -522,7 +392,7 @@ export function bridgeSource(b: { target: number[]; today: number[] }, mode: Cha
       // All seven columns on screen: FusionCharts would otherwise scroll the plot once columns get narrow.
       numVisiblePlot: String(short.length + 2),
       divLineAlpha: mode === "dark" ? "8" : "10",
-      labelFontSize: narrow ? "9" : "11",
+      labelFontSize: narrow ? "12" : "13",
       labelDisplay: narrow ? "rotate" : "auto",
       slantLabel: "1",
       chartLeftMargin: "2",
@@ -540,64 +410,14 @@ export function bridgeSource(b: { target: number[]; today: number[] }, mode: Cha
         return {
           label,
           value: n2(d),
-          displayValue: `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`,
+          // On phones the steps are too narrow for their labels; the tooltip still has them.
+          displayValue: narrow ? " " : `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`,
           color: d > 0.05 ? toneHex("bad", mode) : d < -0.05 ? toneHex("ok", mode) : muted(mode),
-          toolText: `${label}<br>${b.today[k].toFixed(1)} min today against ${b.target[k].toFixed(1)} target<br><b>${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(2)} min</b>`,
+          toolText: `${full[k]}<br>${b.today[k].toFixed(1)} min today against ${b.target[k].toFixed(1)} target<br><b>${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(2)} min</b>`,
         };
       }),
       { label: "Today", isSum: "1", color: STATE_COLOR.queue[mode], toolText: "Today's average cycle" },
     ],
-  };
-}
-
-/* Payload distribution ------------------------------------------------------------------------- */
-
-const PAYLOAD_BIN = 4;
-const PAYLOAD_BINS = Array.from({ length: 19 }, (_, k) => 192 + k * PAYLOAD_BIN);
-
-export function payloadBins(s: MineSim, at: number, mine: number | null): { counts: number[]; under: number; over: number; n: number; mean: number } {
-  const counts = PAYLOAD_BINS.map(() => 0);
-  let under = 0;
-  let over = 0;
-  let sum = 0;
-  const list = s.recent.filter((c) => c.t > at - 120 && c.t <= at && (mine === null || c.mine === mine));
-  list.forEach((c) => {
-    const k = Math.max(0, Math.min(PAYLOAD_BINS.length - 1, Math.floor((c.payload - PAYLOAD_BINS[0]) / PAYLOAD_BIN)));
-    counts[k] += 1;
-    if (c.payload < UNDER_LOAD) under += 1;
-    if (c.payload > OVER_LOAD) over += 1;
-    sum += c.payload;
-  });
-  return { counts, under, over, n: list.length, mean: list.length ? sum / list.length : NOMINAL_PAYLOAD };
-}
-
-export function payloadSource(bins: { counts: number[] }, mode: ChartMode, narrow: boolean) {
-  const nominal = PAYLOAD_BINS.findIndex((b) => b + PAYLOAD_BIN > NOMINAL_PAYLOAD);
-  return {
-    chart: {
-      ...quiet(mode),
-      chartBottomMargin: "30",
-      plotSpacePercent: "12",
-      divLineAlpha: mode === "dark" ? "8" : "10",
-      numDivLines: "3",
-      labelDisplay: "none",
-      chartLeftMargin: "2",
-      chartRightMargin: "6",
-      yAxisName: narrow ? "" : "Loads",
-      yAxisNameFontSize: "11",
-      xAxisName: "Payload, tonnes",
-      xAxisNameFontSize: "11",
-      vDivLineAlpha: "0",
-      vLineLabelBgColor: surface(mode),
-      vLineLabelBgAlpha: "100",
-      showVLineLabelBorder: "0",
-      plotToolText: "$label t<br><b>$dataValue</b> loads in the last 2 h",
-    },
-    data: PAYLOAD_BINS.flatMap((b, k) => {
-      const color = b + PAYLOAD_BIN <= UNDER_LOAD ? toneHex("warn", mode) : b >= OVER_LOAD ? toneHex("bad", mode) : STATE_COLOR.loaded[mode];
-      const bar = { label: `${b} to ${b + PAYLOAD_BIN}`, value: String(bins.counts[k]), color, showLabel: k % 4 === 0 ? "1" : "0" };
-      return k === nominal ? [{ vline: "true", lineposition: String((NOMINAL_PAYLOAD - b) / PAYLOAD_BIN), label: "Nominal 230 t", color: ink(mode), alpha: "60", dashed: "1", thickness: "1" }, bar] : [bar];
-    }),
   };
 }
 
@@ -635,7 +455,7 @@ export function railSource(s: MineSim, mine: number | null, mode: ChartMode, nar
       borderColor: n.kind === "port" ? ink(mode) : m >= 0 ? MINE_COLOR[m][mode] : muted(mode),
       borderThickness: "2",
       labelFontColor: ink(mode),
-      labelFontSize: narrow ? "9" : "11",
+      labelFontSize: narrow ? "12" : "13",
       toolText: n.kind === "mine" ? `<b>${n.name} load-out</b>{br}${Math.round(s.pits[m].stock / 1000)} kt crushed ore waiting{br}${sub}` : n.kind === "port" ? `<b>${n.name}</b>{br}${sub}` : n.name,
     };
   });
@@ -660,7 +480,7 @@ export function railSource(s: MineSim, mine: number | null, mode: ChartMode, nar
         borderColor: tr.held ? surface(mode) : MINE_COLOR[tr.mine][mode],
         borderThickness: loaded ? "1" : "2",
         labelFontColor: ink(mode),
-        labelFontSize: "10",
+        labelFontSize: "12",
         toolText: `<b>Train ${tr.name}</b>{br}${tr.held ? `Held: ${tr.why}` : loaded ? `Loaded, ${MINES[tr.mine].grade}` : "Empty, returning"}{br}${loaded || tr.held ? `${left} km to ${MINES[tr.mine].port === 0 ? "Port Ardena" : "Cape Wren"}` : `${Math.round(tr.km)} km to ${MINES[tr.mine].name}`}`,
       };
     });
@@ -685,7 +505,7 @@ export function railSource(s: MineSim, mine: number | null, mode: ChartMode, nar
       numVDivLines: "0",
       showVDivLines: "0",
       showPlotBorder: "1",
-      baseFontSize: narrow ? "9" : "11",
+      baseFontSize: "12",
       baseFontColor: ink(mode),
       chartTopMargin: "4",
       chartBottomMargin: "4",
@@ -803,7 +623,7 @@ export function healthTrucks(s: MineSim, mine: number | null, max: number): numb
     .map((x) => x.i);
 }
 
-export function healthSource(s: MineSim, trucks: number[], mode: ChartMode, narrow: boolean) {
+export function healthSource(s: MineSim, trucks: number[], mode: ChartMode) {
   const h = HEAT[mode];
   return {
     chart: {
@@ -815,7 +635,7 @@ export function healthSource(s: MineSim, trucks: number[], mode: ChartMode, narr
       plotBorderAlpha: "100",
       mapByPercent: "0",
       xAxisPosition: "top",
-      labelFontSize: narrow ? "9" : "10",
+      labelFontSize: "12",
       chartTopMargin: "0",
       chartBottomMargin: "30",
       chartLeftMargin: "0",

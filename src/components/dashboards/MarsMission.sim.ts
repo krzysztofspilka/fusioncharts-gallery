@@ -54,7 +54,7 @@ const REPAIR_CREW = [2, 6];
 type Scenario = "nominal" | "storm" | "scrubber";
 export type Choice = "shelter" | "hold" | "canisters" | "rest";
 export type Tone = "ok" | "warn" | "bad" | "info";
-export type Activity =
+type Activity =
   | "Sleep"
   | "Work"
   | "Meal"
@@ -303,27 +303,6 @@ function planned(def: CrewDef, hour: number): { activity: Activity; until: numbe
   if (def.gym > hour && def.gym < until) until = def.gym;
   if (until === 24 && blocks[0][2] === block[2]) until = 24 + blocks[0][1];
   return { activity: block[2], until };
-}
-
-export function placeOf(def: CrewDef, activity: Activity): string {
-  switch (activity) {
-    case "Sleep":
-      return "Crew quarters";
-    case "Meal":
-      return "Galley";
-    case "Exercise":
-      return "Gym";
-    case "Off duty":
-    case "Light duty":
-      return "Hab deck";
-    case "Scrubber repair":
-      return "Engineering bay";
-    case "Building shelter":
-    case "Storm shelter":
-      return "Storm shelter";
-    default:
-      return def.post;
-  }
 }
 
 /** Extra dose rate from solar protons inside the habitat, µSv/h. */

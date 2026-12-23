@@ -1,6 +1,6 @@
-import { toneHex, type Tone } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, toneHex, type Tone } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { histogram, money, PATHS, points, type Outcome, type ScenarioId, type Summary, type TornadoRow, type View } from "@/components/dashboards/RetirementOdds.sim";
+import { histogram, money, PATHS, points, type Outcome, type TornadoRow, type View } from "@/components/dashboards/RetirementOdds.sim";
 
 const BRAND = "#6d4bff";
 
@@ -93,6 +93,7 @@ function ageCategories(from: number, to: number, every: number, marks: Mark[]) {
 
 const BASE_CHART = (mode: ChartMode) => ({
   ...chartSkin(mode),
+  ...DASH_CHART_TEXT,
   showLegend: "0",
   chartLeftMargin: "4",
   chartRightMargin: "8",
@@ -191,6 +192,7 @@ export function gaugeSource(mode: ChartMode, value: number, ref: number | null) 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       lowerLimit: "0",
       upperLimit: "100",
       numberSuffix: "%",
@@ -241,60 +243,6 @@ export function gaugeSource(mode: ChartMode, value: number, ref: number | null) 
   };
 }
 
-/** Success under each stress test, with the base plan as a reference line. */
-export function stressSource(mode: ChartMode, rows: Summary[], labels: Record<ScenarioId, string>, active: ScenarioId) {
-  const c = palette(mode);
-  const base = rows.find((r) => r.scenario === "base")?.success ?? 0;
-  return {
-    chart: {
-      ...BASE_CHART(mode),
-      numberSuffix: "%",
-      decimals: "0",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "100",
-      adjustDiv: "0",
-      numDivLines: "3",
-      showValues: "1",
-      placeValuesInside: "0",
-      valueFontColor: c.ink,
-      valueFontSize: "12",
-      plotSpacePercent: "38",
-      showHoverEffect: "1",
-      chartRightMargin: "18",
-      chartTopMargin: "8",
-      chartBottomMargin: "4",
-    },
-    data: rows.map((r) => {
-      const tone = verdict(r.success).tone;
-      return {
-        label: labels[r.scenario],
-        value: (r.success * 100).toFixed(1),
-        color: c[tone],
-        alpha: r.scenario === active ? "100" : "55",
-        toolText: `<b>${labels[r.scenario]}</b>{br}Success ${pct(r.success)}${r.scenario === "base" ? "" : `, ${points(r.success - base)}`}`,
-      };
-    }),
-    trendlines: [
-      {
-        line: [
-          {
-            startValue: String(base * 100),
-            color: c.muted,
-            thickness: "1.5",
-            dashed: "1",
-            dashLen: "4",
-            dashGap: "3",
-            alpha: "90",
-            displayValue: "Base",
-            valueOnTop: "1",
-          },
-        ],
-      },
-    ],
-  };
-}
-
-/** Change in success when each input moves one step lower or higher. Longest bars first. */
 export function tornadoSource(mode: ChartMode, rows: TornadoRow[], base: number, narrow: boolean) {
   const c = palette(mode);
   const reach = Math.max(3, rows.reduce((m, r) => Math.max(m, Math.abs(r.low - base), Math.abs(r.high - base)), 0) * 100);
@@ -323,7 +271,6 @@ export function tornadoSource(mode: ChartMode, rows: TornadoRow[], base: number,
       showHoverEffect: "1",
       chartTopMargin: "4",
       chartBottomMargin: "4",
-      labelFontSize: narrow ? "10" : "11",
     },
     categories: [{ category: rows.map((r) => ({ label: narrow ? r.short : r.label })) }],
     dataset: [

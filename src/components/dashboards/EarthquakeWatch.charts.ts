@@ -1,3 +1,4 @@
+import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { hoverFill, mapHover } from "@/lib/map-hover";
 import { COUNTIES, STATIONS, type Point } from "@/components/dashboards/EarthquakeWatch.geo";
@@ -114,6 +115,7 @@ export function mapSource(shades: Record<string, CountyShade> | null, mode: Char
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       bgAlpha: "0",
       canvasBgAlpha: "0",
       animation: "0",
@@ -159,6 +161,7 @@ export function traceSource(trace: number[][], mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       refreshInterval: String(TICK_MS / 1000),
       updateInterval: String(TICK_MS / 2000),
       animation: "0",
@@ -220,6 +223,7 @@ export function hourlySource(hours: { count: number; top: number }[], current: n
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisMinValue: "0",
@@ -227,7 +231,6 @@ export function hourlySource(hours: { count: number; top: number }[], current: n
       plotSpacePercent: "28",
       showValues: "0",
       yAxisName: narrow ? "" : "Quakes",
-      yAxisNameFontSize: "11",
       labelStep: narrow ? "6" : "3",
       chartLeftMargin: "2",
       chartRightMargin: "8",
@@ -251,11 +254,11 @@ export function grSource(mags: number[], mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       logBase: "10",
       showLegend: "0",
       yAxisName: narrow ? "" : "Quakes at or above",
-      yAxisNameFontSize: "11",
       showValues: "0",
       drawAnchors: "1",
       anchorRadius: "4",
@@ -299,12 +302,12 @@ export function peopleSource(impact: Impact | null, mode: ChartMode, narrow: boo
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "1",
       animationDuration: "0.5",
       showLegend: "0",
       showValues: "1",
       valueFontColor: INK[mode],
-      valueFontSize: "11",
       formatNumberScale: "1",
       numberScaleValue: "1000,1000,1000",
       numberScaleUnit: "K,M,B",
@@ -333,12 +336,12 @@ export function warningSource(impact: Impact | null, mode: ChartMode, narrow: bo
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "1",
       animationDuration: "0.5",
       showLegend: "0",
       showValues: "1",
       valueFontColor: INK[mode],
-      valueFontSize: "11",
       yAxisMinValue: "0",
       numDivLines: "3",
       showYAxisValues: "0",
@@ -373,6 +376,7 @@ export function arrivalSource(sc: Scenario | null, impact: Impact | null, mode: 
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       xAxisMinValue: "0",
@@ -380,10 +384,8 @@ export function arrivalSource(sc: Scenario | null, impact: Impact | null, mode: 
       yAxisMinValue: "0",
       numDivLines: "4",
       numVDivLines: "3",
-      xAxisName: "Distance from the epicentre, km",
+      xAxisName: "Distance, km",
       yAxisName: narrow ? "" : "Seconds after the quake",
-      xAxisNameFontSize: "11",
-      yAxisNameFontSize: "11",
       showValues: "0",
       anchorRadius: "4",
       chartLeftMargin: "2",

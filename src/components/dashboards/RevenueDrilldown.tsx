@@ -1,5 +1,5 @@
-import { Panel, StatusBar, useNarrow } from "@/components/dashboards/kit";
-import { useCallback, useMemo, useReducer } from "react";
+import { Panel, Segmented, StatusBar, useNarrow } from "@/components/dashboards/kit";
+import { useCallback, useMemo, useReducer, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -151,6 +151,7 @@ export default function RevenueDrilldown() {
   const compact = useNarrow();
   const stage = `${mode}-${compact ? "narrow" : "wide"}`;
   const [state, dispatch] = useReducer(reducer, { filters: NO_FILTERS, drill: [], stage, reset: 0, back: null });
+  const [mix, setMix] = useState<"channel" | "tier">("channel");
   const f = state.filters;
   const drill = state.stage === stage ? state.drill : [];
 
@@ -176,15 +177,15 @@ export default function RevenueDrilldown() {
       products: byProduct(f, period.start, period.end),
       channels: byChannel(f, period.start, period.end),
       tiers: byTier(f, period.start, period.end),
-      up: sorted.filter((m) => m.delta > 0).slice(0, 4),
-      down: sorted.filter((m) => m.delta < 0).reverse().slice(0, 4),
+      up: sorted.filter((m) => m.delta > 0).slice(0, 3),
+      down: sorted.filter((m) => m.delta < 0).reverse().slice(0, 3),
     };
   }, [f, period.start, period.end, prior.start, prior.end, trendStart]);
 
   const root = useMemo(() => tree({ ...NO_FILTERS, period: f.period, channel: f.channel, tier: f.tier }), [f.period, f.channel, f.tier]);
 
   const trend = useMemo(() => trendSource(mode, compact, period, data.months, trendStart), [mode, compact, period, data.months, trendStart]);
-  const variance = useMemo(() => varianceSource(mode, compact, period, data.months, trendStart), [mode, compact, period, data.months, trendStart]);
+  const variance = useMemo(() => varianceSource(mode, compact, data.months, trendStart), [mode, compact, data.months, trendStart]);
   const regionData = useMemo(() => regionSource(mode, data.regions, f.region), [mode, data.regions, f.region]);
   const productData = useMemo(() => productSource(mode, data.products, f.product), [mode, data.products, f.product]);
   const channelData = useMemo(() => channelSource(mode, data.channels, f.channel), [mode, data.channels, f.channel]);
@@ -208,16 +209,14 @@ export default function RevenueDrilldown() {
 
   const { now, before } = data;
   const gm = now.rev ? (grossProfit(now) / now.rev) * 100 : 0;
-  const gmPrior = before.rev ? (grossProfit(before) / before.rev) * 100 : 0;
   const gmBudget = now.bud ? (budgetGross(now) / now.bud) * 100 : 0;
   const vsBudget = change(now.rev, now.bud);
-  const ebitdaMargin = now.rev ? (ebitda(now) / now.rev) * 100 : 0;
 
   const kpis = [
-    { label: "Revenue", value: money(now.rev), sub: `Forecast ${money(now.fc)}`, deltas: [delta("vs prior", change(now.rev, before.rev), "%"), delta("vs budget", change(now.rev, now.bud), "%")] },
-    { label: "Gross margin", value: `${gm.toFixed(1)}%`, sub: `Gross profit ${money(grossProfit(now))}`, deltas: [delta("vs prior", gm - gmPrior, "pp"), delta("vs budget", gm - gmBudget, "pp")] },
-    { label: "EBITDA", value: money(ebitda(now)), sub: `${ebitdaMargin.toFixed(1)}% margin`, deltas: [delta("vs prior", change(ebitda(now), ebitda(before)), "%"), delta("vs budget", change(ebitda(now), budgetEbitda(now)), "%")] },
-    { label: "Orders", value: count(now.orders), sub: `${count(now.orders / Math.max(1, period.end - period.start))} a month`, deltas: [delta("vs prior", change(now.orders, before.orders), "%")] },
+    { label: "Revenue", value: money(now.rev), delta: delta("vs budget", change(now.rev, now.bud), "%") },
+    { label: "Gross margin", value: `${gm.toFixed(1)}%`, delta: delta("vs budget", gm - gmBudget, "pp") },
+    { label: "EBITDA", value: money(ebitda(now)), delta: delta("vs budget", change(ebitda(now), budgetEbitda(now)), "%") },
+    { label: "Orders", value: count(now.orders), delta: delta("vs prior", change(now.orders, before.orders), "%") },
   ];
 
   const scope = [f.region !== null && f.country === null ? REGIONS[f.region].name : null, f.country !== null ? COUNTRIES[f.country].name : null].filter(Boolean)[0] ?? "All regions";
@@ -228,7 +227,7 @@ export default function RevenueDrilldown() {
   );
 
   const legend = (items: { label: string; color: string; dashed?: boolean }[]) => (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           <span className="h-0 w-4 border-t-2" style={{ borderColor: i.color, borderTopStyle: i.dashed ? "dashed" : "solid" }} aria-hidden />
@@ -239,28 +238,14 @@ export default function RevenueDrilldown() {
   );
 
   const toggle = (dim: Toggle) => (value: number) => dispatch({ type: "toggle", dim, value });
-  const breakdowns = [
-    { id: "region", title: "Revenue by region", sub: "Bars against budget", type: "msbar2d", data: regionData, events: events.region, legend: null },
-    { id: "product", title: "Revenue by product line", sub: "Bars against budget", type: "msbar2d", data: productData, events: events.product, legend: null },
-    {
-      id: "channel",
-      title: "Revenue by channel",
-      sub: "Share of sales",
-      type: "doughnut2d",
-      data: channelData,
-      events: events.channel,
-      legend: <RingLegend labels={CHANNELS} colors={CHANNEL_COLORS} rows={data.channels} selected={f.channel} onPick={toggle("channel")} />,
-    },
-    {
-      id: "tier",
-      title: "Revenue by market tier",
-      sub: "Share of sales",
-      type: "doughnut2d",
-      data: tierData,
-      events: events.tier,
-      legend: <RingLegend labels={TIERS} colors={TIER_COLORS} rows={data.tiers} selected={f.tier} onPick={toggle("tier")} />,
-    },
+  const bars = [
+    { id: "region", title: "Revenue by region", data: regionData, events: events.region },
+    { id: "product", title: "Revenue by product line", data: productData, events: events.product },
   ];
+  const ring =
+    mix === "channel"
+      ? { data: channelData, events: events.channel, legend: <RingLegend labels={CHANNELS} colors={CHANNEL_COLORS} rows={data.channels} selected={f.channel} onPick={toggle("channel")} /> }
+      : { data: tierData, events: events.tier, legend: <RingLegend labels={TIERS} colors={TIER_COLORS} rows={data.tiers} selected={f.tier} onPick={toggle("tier")} /> };
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -297,10 +282,7 @@ export default function RevenueDrilldown() {
           <div role="img" aria-label={`Monthly revenue against budget and forecast for the 24 months to the end of ${period.label}`} className="h-[280px]">
             <FusionRender key={`${stage}-trend`} packs={PACKS} type="msline" width="100%" height="100%" dataFormat="json" dataSource={trend} />
           </div>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
-            <h4 className={LABEL}>Variance to budget by month</h4>
-            <p className="text-xs text-muted">Labels cover {period.label}</p>
-          </div>
+          <h4 className={`mt-3 border-t border-line pt-3 ${LABEL}`}>Variance to budget by month</h4>
           <div role="img" aria-label="Monthly revenue variance to budget" className="h-[160px]">
             <FusionRender key={`${stage}-variance`} packs={PACKS} type="msarea" width="100%" height="100%" dataFormat="json" dataSource={variance} />
           </div>
@@ -311,15 +293,34 @@ export default function RevenueDrilldown() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-        {breakdowns.map((b) => (
-          <Panel key={b.id} title={b.title} subtitle={`${b.sub}, click to filter`}>
-            <div role="img" aria-label={b.title} className={b.legend ? "h-[240px]" : "h-[280px]"}>
-              <FusionRender key={`${stage}-${b.id}`} packs={PACKS} type={b.type} width="100%" height="100%" dataFormat="json" dataSource={b.data} events={b.events} />
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+        {bars.map((b) => (
+          <Panel key={b.id} title={b.title} subtitle="Against budget in grey, click to filter">
+            <div role="img" aria-label={b.title} className="h-[280px]">
+              <FusionRender key={`${stage}-${b.id}`} packs={PACKS} type="msbar2d" width="100%" height="100%" dataFormat="json" dataSource={b.data} events={b.events} />
             </div>
-            {b.legend}
           </Panel>
         ))}
+        <Panel
+          title="Revenue mix"
+          subtitle="Click to filter"
+          aside={
+            <Segmented
+              label="Split revenue by"
+              options={[
+                { value: "channel", label: "Channel" },
+                { value: "tier", label: "Market tier" },
+              ]}
+              value={mix}
+              onChange={setMix}
+            />
+          }
+        >
+          <div role="img" aria-label={mix === "channel" ? "Revenue by channel" : "Revenue by market tier"} className="h-[220px]">
+            <FusionRender key={`${stage}-${mix}`} packs={PACKS} type="doughnut2d" width="100%" height="100%" dataFormat="json" dataSource={ring.data} events={ring.events} />
+          </div>
+          {ring.legend}
+        </Panel>
       </div>
 
       <DrillPanel mode={mode} compact={compact} root={root} chartKey={chartKey} path={drill} focus={focus} onDrill={onDrill} onPick={onPick} />
@@ -327,19 +328,18 @@ export default function RevenueDrilldown() {
       <section className={CARD} aria-labelledby="pnl-title">
         <header className="flex flex-wrap items-end justify-between gap-2 border-b border-line p-4 sm:px-5">
           <div>
-            <h2 id="pnl-title" className="text-sm font-semibold text-ink">
+            <h2 id="pnl-title" className="text-[15px] font-semibold text-ink">
               Profit and loss
             </h2>
-            <p className={`mt-0.5 ${LABEL}`}>
+            <p className="text-[13px] text-muted">
               {period.label}, {scope}
             </p>
           </div>
-          <p className="text-xs text-muted">Operating costs allocated by revenue.</p>
         </header>
         <PnlTable mode={mode} now={now} budgetBase={now} before={before} periodLabel={period.label} />
       </section>
 
-      <p className="text-xs text-dim">Simulated data for a fictional company. Figures in US dollars.</p>
+      <p className="text-[13px] text-muted">Simulated data for a fictional company, in US dollars. Operating costs are allocated by revenue.</p>
     </div>
   );
 }

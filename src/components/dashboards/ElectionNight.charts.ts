@@ -1,6 +1,6 @@
 import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { fmtInt } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, fmtInt } from "@/components/dashboards/kit";
 import { CANDIDATES, clock, CONTESTS, MAJORITY, STATES, TOTAL_EV, type Contest, type Party, type Pick, type Tally, type Tier } from "@/components/dashboards/ElectionNight.model";
 
 /** The parties' customary colours, at the same strength for both. */
@@ -13,7 +13,6 @@ const BASE: Record<ChartMode, string> = { dark: "#14161d", light: "#ffffff" };
 const INK: Record<ChartMode, string> = { dark: "#e8ebf2", light: "#14161d" };
 const OUTSIDE_LABELS = new Set(["DE", "MD", "DC", "RI"]);
 const STRENGTH: Record<Tier, number> = { Wide: 1, Clear: 0.68, Narrow: 0.42 };
-export const TIER_LABEL: Record<Tier, string> = { Wide: "10+ pts", Clear: "4 to 10", Narrow: "Under 4" };
 
 export const NEUTRAL = {
   open: { dark: "#232733", light: "#eceff5" },
@@ -65,6 +64,7 @@ export function mapSource(picks: Record<string, Pick>, flips: Set<string>, mode:
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       showLabels: labels ? "1" : "0",
@@ -93,7 +93,7 @@ export function mapSource(picks: Record<string, Pick>, flips: Set<string>, mode:
         // States with no result are grey: a lifted grey reads as another state, so they keep their fill and show the outline only.
         ...(pick === null ? { fillHoverColor: color } : hoverFill(color, mode)),
         fontColor: OUTSIDE_LABELS.has(c.id) ? INK[mode] : contrast,
-        fontSize: "10",
+        fontSize: "12",
         ...(flipped ? { borderColor: INK[mode], borderThickness: "2" } : {}),
         toolText: tip(c, pick, flipped),
       };
@@ -105,6 +105,7 @@ export function raceSource(tally: Tally, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       showLegend: "0",
       showValues: "0",
       showLabels: "0",
@@ -155,6 +156,7 @@ export function needleSource(share: number, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       lowerLimit: "40",
       upperLimit: "60",
       showValue: "0",

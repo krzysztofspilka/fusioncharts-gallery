@@ -53,8 +53,8 @@ test.describe("election night replays 5 November 2024", () => {
   test("labels the replay as real, names its sources and drops the fictional parties", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "election-night");
-    await expect(map(page)).toContainText("Real data replay, 5 November 2024");
-    await expect(page.getByText(/Certified results from the FEC and the Clerk of the House/)).toBeVisible();
+    await expect(page.getByText(/Real data: certified results from the FEC and the Clerk of the House/)).toBeVisible();
+    for (const name of ["FEC", "Clerk of the House"]) await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
     await expect(page.getByText(/Poll closing times from PBS NewsHour and CBS News/)).toBeVisible();
     await expect(race(page)).toContainText("Kamala Harris");
     await expect(race(page)).toContainText("Donald Trump");
@@ -62,14 +62,12 @@ test.describe("election night replays 5 November 2024", () => {
     expect(errors).toEqual([]);
   });
 
-  test("pauses, changes speed, scrubs the night and skips to the certified result", async ({ page }) => {
+  test("pauses, scrubs the night and skips to the certified result", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "election-night");
 
     await status(page).getByRole("button", { name: "Pause" }).click();
     await expect(status(page).getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
-    await status(page).getByRole("radio", { name: "4×" }).click();
-    await expect(status(page).getByRole("radio", { name: "4×" })).toHaveAttribute("aria-checked", "true");
 
     // About 9:30 PM: every 9:00 PM state is in, which takes Trump past 270.
     await clickSlider(race(page).getByRole("slider", { name: "Election night timeline" }), 0.42);
@@ -83,11 +81,10 @@ test.describe("election night replays 5 November 2024", () => {
     const popular = page.getByRole("region", { name: /^Popular vote/ });
     await expect(popular).toContainText("49.3%");
     await expect(popular).toContainText("50.7%");
-    await expect(popular).toContainText("Gap 2.28M");
+    await expect(popular).toContainText("77.3M votes");
     const closest = page.getByRole("region", { name: /^Closest results/ });
     await expect(closest.getByRole("listitem").first()).toContainText("Wisconsin");
     await expect(closest.getByRole("listitem").first()).toContainText("Trump +0.9");
-    await expect(page.getByRole("region", { name: /^Latest results/ }).getByRole("listitem").first()).toContainText("Alaska");
 
     await status(page).getByRole("button", { name: "Replay" }).click();
     await expect(status(page).getByRole("button", { name: "Pause" })).toBeVisible();
@@ -122,7 +119,7 @@ test.describe("election night replays 5 November 2024", () => {
     await expect(race(page).getByRole("img", { name: "Race to 270: Harris 266, Trump 272, 0 with no result yet" })).toBeVisible();
     await expect(status(page)).toContainText("Trump wins your scenario");
     await map(page).getByRole("button", { name: "Reset to results" }).click();
-    await expect(map(page)).toContainText("Real data replay, 5 November 2024");
+    await expect(map(page)).not.toContainText("What-if");
     await expect(status(page)).toContainText("Trump wins 312 to 226");
     expect(errors).toEqual([]);
   });
@@ -147,31 +144,25 @@ test.describe("rank race replays the 2024 campaign money race", () => {
   test("labels the data as real FEC filings and names the source", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "rank-race");
-    await expect(race(page)).toContainText("Net receipts, real FEC data");
-    await expect(page.getByText(/Net receipts of the 14 campaigns that took in over \$3 million, 99.4% of the total, from their FEC filings/)).toBeVisible();
+    await expect(race(page)).toContainText("Net receipts");
+    await expect(page.getByText(/Real data: FEC filings of the 14 campaigns over \$3 million, 99.4% of all receipts/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "FEC filings" })).toHaveAttribute("href", "https://www.fec.gov/data/");
     await expect(page.locator("main [data-live]").getByText(/phone|fictional|simulated/i)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
-  test("pauses, switches the measure, scrubs and jumps through the key moments", async ({ page }) => {
+  test("pauses, scrubs and jumps through the key moments", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "rank-race", "light");
     const slider = race(page).getByRole("slider", { name: "Month" });
 
     await race(page).getByRole("button", { name: "Pause" }).click();
     await expect(race(page).getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
-    await race(page).getByRole("radio", { name: "2×" }).click();
-    await expect(race(page).getByRole("radio", { name: "2×" })).toHaveAttribute("aria-checked", "true");
 
     // Mid 2023: Trump leads, the lead change is still hidden.
     await clickSlider(slider, 0.3);
     await expect(summary(page)).toContainText("Trump");
     await expect(moments(page)).toContainText("Lead changes hands");
-
-    await race(page).getByRole("radio", { name: "Share" }).click();
-    await expect(race(page)).toContainText("Share of receipts, real FEC data");
-    await race(page).getByRole("radio", { name: "Raised" }).click();
-    await expect(race(page)).toContainText("Net receipts, real FEC data");
 
     await moments(page).getByRole("button", { name: /Biden withdraws, Harris takes over/ }).click();
     await expect(slider).toHaveAttribute("aria-valuetext", "Jul 2024");

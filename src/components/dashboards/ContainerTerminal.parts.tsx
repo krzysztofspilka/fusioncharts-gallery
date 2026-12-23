@@ -24,7 +24,6 @@ import {
 } from "@/components/dashboards/ContainerTerminal.sim";
 import { SERIES, type VesselMark } from "@/components/dashboards/ContainerTerminal.charts";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
 
 export const toStatus = (l: Level): Status => l;
 
@@ -32,7 +31,7 @@ export const toStatus = (l: Level): Status => l;
 
 export function KeyList({ children, label = "Chart key", className }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <ul className={cn("mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted", className)} aria-label={label}>
+    <ul className={cn("mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -71,16 +70,16 @@ export function Reading({ label, value, unit, status, note, color }: { label: st
   const st = status && status !== "normal" ? toStatus(status) : null;
   return (
     <div className="min-w-0">
-      <dt className={cn(LABEL, "flex items-center gap-1.5")}>
+      <dt className="flex items-center gap-1.5 text-[13px] text-muted">
         {color && <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />}
         {label}
       </dt>
-      <dd className={cn("mt-0.5 flex items-center gap-1 text-lg font-light tabular-nums leading-tight tracking-tight", st ? statusText(st) : "text-ink")}>
-        {st && <StatusIcon status={st} className="size-3.5" />}
+      <dd className={cn("mt-0.5 flex items-center gap-1 text-lg tabular-nums leading-tight", st ? statusText(st) : "text-ink")}>
+        {st && <StatusIcon status={st} />}
         {value}
-        {unit && <span className="ml-0.5 text-xs text-dim">{unit}</span>}
+        {unit && <span className="ml-0.5 text-sm text-muted">{unit}</span>}
       </dd>
-      {note && <dd className="mt-0.5 truncate text-[11px] text-dim">{note}</dd>}
+      {note && <dd className="mt-0.5 truncate text-[13px] text-muted">{note}</dd>}
     </div>
   );
 }
@@ -328,11 +327,11 @@ export function MapLabels({ scale, marks, selected }: { scale: number; marks: Ve
   const sp = sel ? project(sel.lat, sel.lon) : null;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      <span className="absolute whitespace-nowrap rounded bg-surface/80 px-1 font-mono text-[10px] leading-4 text-ink" style={{ left: port.x * scale + 10, top: port.y * scale - 8 }}>
+      <span className="absolute whitespace-nowrap rounded bg-surface/80 px-1 text-xs font-medium leading-4 text-ink" style={{ left: port.x * scale + 10, top: port.y * scale - 8 }}>
         Rotterdam
       </span>
       {sel && sp && (
-        <span className="absolute whitespace-nowrap rounded bg-surface/85 px-1 text-[11px] font-medium leading-4 text-ink" style={{ left: sp.x * scale + 9, top: sp.y * scale - 20 }}>
+        <span className="absolute whitespace-nowrap rounded bg-surface/85 px-1 text-xs font-medium leading-4 text-ink" style={{ left: sp.x * scale + 9, top: sp.y * scale - 20 }}>
           {sel.call.vessel}
         </span>
       )}
@@ -367,9 +366,9 @@ export function BayPlan({ call, cranes, mode }: { call: Call; cranes: { i: numbe
           const range = `${String(edges[g] * 2 + 1).padStart(2, "0")}–${String((edges[g + 1] - 1) * 2 + 1).padStart(2, "0")}`;
           return (
             <div key={g} className="mb-1.5 min-w-0 border-t-2 pt-1" style={{ gridColumn: `${edges[g] + 1} / ${edges[g + 1] + 1}`, borderColor: crew.length ? teal : "var(--border-strong)" }}>
-              <p className="flex items-baseline justify-between gap-1 px-0.5 text-[11px] leading-4">
-                <span className={cn("truncate font-mono", crew.length ? "text-ink" : "text-dim")}>{crew.length ? crew.map((c) => c.q.id).join(" ") : "No crane"}</span>
-                <span className="hidden shrink-0 font-mono tabular-nums text-dim sm:inline">{range}</span>
+              <p className="flex items-baseline justify-between gap-1 px-0.5 text-[13px] leading-5">
+                <span className={cn("truncate", crew.length ? "text-ink" : "text-muted")}>{crew.length ? crew.map((c) => c.q.id).join(" ") : "No crane"}</span>
+                <span className="hidden shrink-0 tabular-nums text-muted sm:inline">{range}</span>
               </p>
             </div>
           );
@@ -380,51 +379,16 @@ export function BayPlan({ call, cranes, mode }: { call: Call; cranes: { i: numbe
           </div>
         ))}
         {bays.map((_, b) => (
-          <span key={`n${b}`} className={cn("mt-1 text-center font-mono text-[10px] leading-3 text-dim", b % 4 !== 0 && b !== call.bays - 1 && "invisible lg:visible")}>
+          <span key={`n${b}`} className={cn("mt-1 text-center text-xs leading-4 tabular-nums text-muted", b % 4 !== 0 && b !== call.bays - 1 && "invisible")}>
             {String(b * 2 + 1).padStart(2, "0")}
           </span>
         ))}
       </div>
-      <p className="mt-1.5 flex justify-between text-[11px] text-dim">
+      <p className="mt-1.5 flex justify-between text-[13px] text-muted">
         <span>Bow</span>
-        <span>Bay numbers, stern to the right</span>
+        <span>Stern</span>
       </p>
     </div>
-  );
-}
-
-const CRANE_WORD: Record<Crane["state"], string> = { working: "Working", idle: "Idle", moving: "Moving", paused: "Paused", fault: "Fault" };
-export function CraneSplit({ call, cranes, rates }: { call: Call; cranes: { i: number; q: Crane }[]; rates: number[] }) {
-  if (!cranes.length)
-    return (
-      <p className="rounded-lg border border-dashed border-line px-3 py-3 text-xs text-muted">
-        No cranes yet. {call.planCranes} are planned and assigned when it berths.
-      </p>
-    );
-  return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" aria-label={`Cranes working ${call.vessel}`}>
-      {cranes.map(({ i, q }) => {
-        const lvl: Level = q.state === "paused" || q.state === "fault" ? "critical" : q.state === "working" && rates[i] < 22 ? "watch" : "normal";
-        return (
-          <li key={i} className="min-w-0 rounded-lg border border-line bg-surface2/40 px-3 py-2">
-            <p className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-ink">{q.id}</span>
-              <span className={cn("inline-flex shrink-0 items-center gap-1 text-[11px]", lvl === "normal" ? "text-dim" : statusText(toStatus(lvl)))}>
-                {lvl !== "normal" && <StatusIcon status={toStatus(lvl)} className="size-3" />}
-                {CRANE_WORD[q.state]}
-              </span>
-            </p>
-            <p className="mt-1 flex items-baseline justify-between gap-2">
-              <span className="text-lg font-light tabular-nums leading-tight text-ink">
-                {call.byCrane[i].toLocaleString("en-US")}
-                <span className="ml-1 text-[11px] text-dim">moves</span>
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-dim">{Math.round(rates[i])}/h</span>
-            </p>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
@@ -448,24 +412,22 @@ export function ReberthBar({
   disabled: boolean;
 }) {
   const movable = canMove(call) && !disabled;
+  const hint = movable ? "Test this move, or drag the vessel in the plan" : disabled ? "Not available in replay" : "Only vessels not yet alongside can move";
   const status: Status = !test ? "normal" : test.blocked ? "watch" : test.ok ? "normal" : "critical";
   return (
-    <div className="rounded-xl border border-line bg-surface2/40 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-ink">Test a re-berth</p>
-        <p className="text-xs text-dim">{movable ? "Drag the vessel in the plan, or use these buttons" : disabled ? "Not available in replay" : "Only vessels not yet alongside can move"}</p>
-      </div>
+    <div className="rounded-xl border border-line p-3">
+      <p className="text-sm font-medium text-ink">Test a re-berth</p>
       <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={`Move ${call.vessel} in the plan`}>
-        <button type="button" className={CONTROL} disabled={!movable} onClick={() => onShift(-60, 0)}>
+        <button type="button" className={CONTROL} disabled={!movable} title={hint} onClick={() => onShift(-60, 0)}>
           1 h earlier
         </button>
-        <button type="button" className={CONTROL} disabled={!movable} onClick={() => onShift(60, 0)}>
+        <button type="button" className={CONTROL} disabled={!movable} title={hint} onClick={() => onShift(60, 0)}>
           1 h later
         </button>
-        <button type="button" className={CONTROL} disabled={!movable} onClick={() => onShift(0, -1)}>
+        <button type="button" className={CONTROL} disabled={!movable} title={hint} onClick={() => onShift(0, -1)}>
           100 m toward 0 m
         </button>
-        <button type="button" className={CONTROL} disabled={!movable} onClick={() => onShift(0, 1)}>
+        <button type="button" className={CONTROL} disabled={!movable} title={hint} onClick={() => onShift(0, 1)}>
           100 m toward {SECTIONS * 100} m
         </button>
       </div>
@@ -476,7 +438,7 @@ export function ReberthBar({
               <StatusBadge status={status} label={test.blocked ? "Not possible" : test.ok ? "Clear" : "Clashes"} />
               {quayText(test.sec, test.len)}, {when(test.from, s.t)} to {when(test.to, s.t)}
             </p>
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-1 text-[13px] text-muted">
               {test.blocked
                 ? test.blocked
                 : test.ok
@@ -507,14 +469,12 @@ export function BlockDetail({
   util,
   grid,
   reefers,
-  onReefer,
   selectedReefer,
 }: {
   index: number;
   util: number;
   grid: number[][];
   reefers: { id: string; setpoint: number; temp: number; dev: number; kind: "ok" | "temp" | "power" }[];
-  onReefer: (id: string) => void;
   selectedReefer: string | null;
 }) {
   const row = Math.floor(index / 10);
@@ -524,52 +484,44 @@ export function BlockDetail({
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-ink">Block {blockName(index)}</p>
-          <p className={LABEL}>{kind} stacks</p>
+          <p className="text-[15px] font-semibold text-ink">Block {blockName(index)}</p>
+          <p className="text-[13px] text-muted">{kind} stacks</p>
         </div>
         <StatusBadge status={toStatus(level)} label={`${util.toFixed(1)}% full`} />
       </div>
-      <p className={cn(LABEL, "mt-3")}>Stack height by bay and row</p>
+      <p className="mt-3 text-[13px] text-muted">Boxes high, by bay and row</p>
       <div className="mt-1.5 grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${grid.length}, minmax(0, 1fr))` }} role="img" aria-label={`Stack heights in block ${blockName(index)}, 12 bays by 6 rows, up to 5 high`}>
         {grid.map((bay, b) => (
           <div key={b} className="grid gap-[2px]">
             {bay.map((h, k) => (
-              <span key={k} className="flex h-4 items-center justify-center rounded-[2px] font-mono text-[9px] tabular-nums" style={{ backgroundColor: `color-mix(in oklab, var(--brand-2) ${h * 16}%, var(--surface-2))`, color: h >= 4 ? "#ffffff" : "var(--text-dim)" }}>
+              <span key={k} className="flex h-5 items-center justify-center rounded-[2px] text-xs tabular-nums" style={{ backgroundColor: `color-mix(in oklab, var(--brand-2) ${h * 16}%, var(--surface-2))`, color: h >= 4 ? "#ffffff" : "var(--text-dim)" }}>
                 {h || ""}
               </span>
             ))}
           </div>
         ))}
       </div>
-      <p className="mt-1 text-[11px] text-dim">Numbers are boxes high, up to 5</p>
       {kind === "Reefer" ? (
         <>
-          <p className={cn(LABEL, "mt-3")}>Reefers in this block</p>
-          <ul className="mt-1.5 space-y-1" aria-label={`Reefers in block ${blockName(index)}`}>
-            {reefers.map((r) => {
+          <p className="mt-3 text-[13px] text-muted">Reefers in this block</p>
+          <ul className="mt-1 divide-y divide-line text-sm" aria-label={`Reefers in block ${blockName(index)}`}>
+            {reefers.slice(0, 4).map((r) => {
               const lvl: Level = r.kind !== "ok" && r.dev > REEFER_DEV ? "watch" : "normal";
               return (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    onClick={() => onReefer(r.id)}
-                    aria-pressed={selectedReefer === r.id}
-                    className={cn("flex min-h-8 w-full items-center gap-2 rounded-md border px-2 py-1 text-left text-xs transition", selectedReefer === r.id ? "border-brand/60 bg-brand/5" : "border-line hover:border-line-strong")}
-                  >
-                    <span className="font-mono text-ink">{r.id}</span>
-                    <span className="text-dim">Set {fmtTemp(r.setpoint)}</span>
-                    <span className={cn("ml-auto inline-flex items-center gap-1 tabular-nums", lvl === "watch" ? statusText("watch") : "text-muted")}>
-                      {lvl === "watch" && <StatusIcon status="watch" className="size-3" />}
-                      {r.kind === "power" ? "No power" : `${r.dev >= 0 ? "+" : "−"}${Math.abs(r.dev).toFixed(1)} °C`}
-                    </span>
-                  </button>
+                <li key={r.id} className={cn("flex min-h-8 items-center gap-2 px-1 py-1", selectedReefer === r.id && "bg-brand/5")}>
+                  <span className="tabular-nums text-ink">{r.id}</span>
+                  <span className="text-muted">Set {fmtTemp(r.setpoint)}</span>
+                  <span className={cn("ml-auto inline-flex items-center gap-1 tabular-nums", lvl === "watch" ? statusText("watch") : "text-muted")}>
+                    {lvl === "watch" && <StatusIcon status="watch" />}
+                    {r.kind === "power" ? "No power" : `${r.dev >= 0 ? "+" : "−"}${Math.abs(r.dev).toFixed(1)} °C`}
+                  </span>
                 </li>
               );
             })}
           </ul>
         </>
       ) : (
-        <p className="mt-3 text-xs text-muted">No reefer plugs in this block. Reefers stand in row R.</p>
+        <p className="mt-3 text-[13px] text-muted">No reefer plugs here. Reefers stand in row R.</p>
       )}
     </div>
   );

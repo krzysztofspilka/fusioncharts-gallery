@@ -25,13 +25,6 @@
  *   against 10 in Reuters' report.
  */
 
-export const MATCH = {
-  name: "FIFA World Cup final",
-  date: "2026-07-19",
-  venue: "New York New Jersey Stadium",
-  attendance: 80663,
-} as const;
-
 /** Each period: the minute it starts from, its regular minutes and the added minutes begun. */
 export const PERIODS: [number, number, number][] = [[0,45,5],[45,45,9],[90,15,4],[105,15,6]];
 

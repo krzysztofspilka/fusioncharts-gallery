@@ -262,5 +262,5 @@ function SearchResults({ results, query, row }: { results: MapSearch; query: str
 }
 
 function GroupLabel({ children, first = false }: { children: ReactNode; first?: boolean }) {
-  return <p className={cn("select-none px-2 pb-0.5 text-[10px] font-normal uppercase tracking-[0.1em] text-dim", first ? "pt-1" : "pt-2.5")}>{children}</p>;
+  return <p className={cn("select-none px-2 pb-0.5 text-xs font-medium text-muted", first ? "pt-1" : "pt-2.5")}>{children}</p>;
 }

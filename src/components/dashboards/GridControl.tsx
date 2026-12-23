@@ -28,13 +28,9 @@ import {
   CIRCUITS,
   circuitName,
   LINKS,
-  MIX,
   PROVIDERS,
-  REGION_NAMES,
-  SERVICES,
   SGT_LIMIT,
   SGTS,
-  SGTS_MONITORED,
   SUB_BY_ID,
   type Level,
 } from "@/components/dashboards/GridControl.net";
@@ -55,7 +51,6 @@ import {
   REPLAY_END,
   REPLAY_SPEED,
   SCENARIO_TICKS,
-  SERVICE_CAP,
   startScenario,
   stepGrid,
   TICK_MS,
@@ -69,8 +64,6 @@ import {
 import {
   circuitSource,
   costSource,
-  dialSource,
-  faultSource,
   freqFeed,
   freqSource,
   heatCells,
@@ -80,8 +73,8 @@ import {
   linksSource,
   LOAD_BANDS,
   loadBandColor,
-  MIX_COLORS,
   mixFeed,
+  mixKey,
   mixSource,
   money,
   circuitPath,
@@ -91,10 +84,9 @@ import {
   PROVIDER_COLORS,
   responseSource,
   SERIES,
-  valueFeed,
   type Point,
 } from "@/components/dashboards/GridControl.charts";
-import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, Reading, ReplayBar, Sources, StatRow, SubstationCard } from "@/components/dashboards/GridControl.parts";
+import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, Reading, ReplayBar, Sources, SubstationCard } from "@/components/dashboards/GridControl.parts";
 
 const SEED = 7;
 const POWER: Pack[] = ["powercharts"];
@@ -135,13 +127,6 @@ const LEVEL_OPTIONS: { value: Level; label: string }[] = [
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 const signed = (n: number, digits = 0) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(digits)}`;
-
-/** The frame at least `seconds` of grid time before frames[idx]. */
-function back(frames: Frame[], idx: number, seconds: number): Frame {
-  const target = frames[idx].t - seconds;
-  for (let i = idx; i >= 0; i--) if (frames[i].t <= target) return frames[i];
-  return frames[0];
-}
 
 /** The frame where a panel last refreshed: the earliest frame that still carries the same revision. */
 function since(frames: Frame[], idx: number, key: keyof Frame["rev"]): Frame {
@@ -302,7 +287,6 @@ export default function GridControl() {
       const pts = range === "1h" ? hourPoints(frames, idx) : dayPoints(grid.minutes, view.t);
       push("freq", `${range}${Math.floor(view.t / 10)}`, set(freqSource(pts, mode, narrow)));
     }
-    push("dial", `${view.t}`, (chart) => feed(chart, valueFeed(view.f)));
 
     // Generation mix: streamed every 30 s of grid time in Live.
     const rows = grid.mixRows;
@@ -324,7 +308,6 @@ export default function GridControl() {
     push("links", `${lf.t}`, set(linksSource(lf, mode, narrow)));
     // The heat map shows hourly cells, so every 5 grid minutes is plenty.
     push("heat", `${Math.floor(view.t / 300)}|${mode}|${narrow}|${sgtIdx}|${epoch}|${replay ? idx : ""}`, set(heatSource(heatCells(grid.minutes, view), mode, narrow, sgtIdx)));
-    push("fault", `${view.rev.fault}|${level}|${pickedSub}`, set(faultSource(level, view, mode, narrow, pickedSub)));
     push("resp", `${view.rev.resp}`, set(responseSource(view.held, view.req, mode, narrow)));
     push("cost", `${view.rev.cost}`, set(costSource(view.costPanel, mode, narrow)));
     const circuitRows = grid.minutes.filter((m) => m.t <= view.t);
@@ -453,13 +436,10 @@ export default function GridControl() {
   const stop = () => setGrid((s: GridState) => normalize(s));
 
   // ---------------------------------------------------------------- KPIs
-  const fBack = back(frames, idx, view.speed);
   const minutes = replay ? minutesNow.filter((m) => m.t <= view.t) : minutesNow;
   const hourAgo = minutes[Math.max(0, minutes.length - 61)];
   const fStatus = freqStatus(view.f);
   const loadSt: Status = view.load.some((v) => v > 100) ? "critical" : view.over90 > 0 ? "watch" : "normal";
-  const fSpark = frames.slice(Math.max(0, idx - 119), idx + 1).map((x) => x.f);
-  const mSpark = minutes.slice(-120);
   let lowest = view.f;
   for (let i = idx; i >= 0 && frames[i].t > view.t - 600; i--) lowest = Math.min(lowest, frames[i].f);
 
@@ -507,22 +487,12 @@ export default function GridControl() {
         />
       )}
 
-      <KpiGrid count={5} oneRow>
-        <KpiTile
-          label="Frequency"
-          value={view.f.toFixed(3)}
-          unit="Hz"
-          delta={{ text: `${Math.abs(view.f - fBack.f).toFixed(3)} Hz`, direction: view.f - fBack.f > 0.0005 ? "up" : view.f - fBack.f < -0.0005 ? "down" : "flat" }}
-          note={`in ${view.speed} s`}
-          spark={fSpark}
-          status={fStatus}
-        />
+      <KpiGrid count={4} oneRow>
         <KpiTile
           label="Demand"
           value={(view.demand / 1000).toFixed(1)}
           unit="GW"
           note={`Forecast ${(view.forecast / 1000).toFixed(1)} GW`}
-          spark={mSpark.map((m) => m.demand)}
         />
         <KpiTile
           label="Renewables"
@@ -530,7 +500,6 @@ export default function GridControl() {
           unit="%"
           delta={{ text: `${signed(view.renew - hourAgo.renew, 1)} pts`, direction: view.renew >= hourAgo.renew ? "up" : "down", good: view.renew >= hourAgo.renew }}
           note="in 1 h"
-          spark={mSpark.map((m) => m.renew)}
         />
         <KpiTile
           label="Inertia"
@@ -538,7 +507,6 @@ export default function GridControl() {
           unit="GVA.s"
           delta={{ text: signed(view.inertia - hourAgo.inertia), direction: view.inertia >= hourAgo.inertia ? "up" : "down" }}
           note="in 1 h"
-          spark={mSpark.map((m) => m.inertia)}
         />
         <KpiTile
           label="System price"
@@ -546,7 +514,6 @@ export default function GridControl() {
           unit="£/MWh"
           delta={{ text: `${signed(view.price - hourAgo.price)}`, direction: view.price > hourAgo.price ? "up" : view.price < hourAgo.price ? "down" : "flat" }}
           note="in 1 h"
-          spark={mSpark.map((m) => m.price)}
         />
       </KpiGrid>
 
@@ -554,7 +521,7 @@ export default function GridControl() {
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Network single-line diagram"
-          subtitle="Simulated network, real totals"
+          simulated
           aside={
             <Segmented
               label="Voltage level"
@@ -583,21 +550,15 @@ export default function GridControl() {
           />
           </div>
           <Keys label="Diagram key" className="mt-2">
-            {LOAD_BANDS.map((b, i) => (
-              <Key key={b.label} color={loadBandColor(mode, i)} label={b.label} line />
-            ))}
+            {LOAD_BANDS.map((b, i) => (i < 3 ? null : <Key key={b.label} color={loadBandColor(mode, i)} label={b.label} line />))}
             <Key color={statusHex("offline", mode)} label="Breakers open" line dashed />
-            {level === "400" && !narrow && <Key color={SERIES.importFlow[mode]} label="Interconnector, arrow shows direction" line />}
+            {level === "400" && !narrow && <Key color={SERIES.importFlow[mode]} label="Interconnector" line />}
           </Keys>
-          <div className="mt-3">
-            {sub ? (
+          {sub && (
+            <div className="mt-3">
               <SubstationCard sub={sub} fr={view} circuits={subCircuits} onPickCircuit={pickCircuit} />
-            ) : (
-              <p className="rounded-xl border border-dashed border-line px-3 py-2.5 text-sm text-muted">
-                Click a substation to see its transformers and fault level
-              </p>
-            )}
-          </div>
+            </div>
+          )}
         </Panel>
 
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:col-span-2 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
@@ -607,40 +568,26 @@ export default function GridControl() {
               view.speed !== REPLAY_SPEED && range === "live"
                 ? "Simulated trip, every second"
                 : range === "live"
-                  ? "Real, every 15 s, last 45 min"
+                  ? "Every 15 s, last 45 min"
                   : range === "1h"
-                    ? "Real, last hour, worst in each 30 s"
+                    ? "Last hour, worst in each 30 s"
                     : range === "24h"
-                      ? "Real, last 24 h, worst in each 4 min"
-                      : "Replay, 180 samples to the cursor"
+                      ? "Last 24 h, worst in each 4 min"
+                      : "180 samples to the cursor"
             }
-            aside={<StatusBadge status={fStatus} label={fStatus === "normal" ? "Inside 49.8 to 50.2 Hz" : undefined} />}
+            value={view.f.toFixed(3)}
+            unit="Hz"
+            tone={fStatus === "normal" ? null : fStatus === "watch" ? "warn" : "bad"}
           >
-            <div className="@container">
-            <div className="flex flex-col items-center gap-2 @min-[400px]:flex-row @min-[400px]:gap-4">
-              <LiveChart
-                packs={WIDGETS}
-                type="angulargauge"
-                label="Dial of system frequency from 49.4 to 50.6 hertz, coloured by operating band"
-                className="h-[150px] w-[244px] shrink-0"
-                version={version}
-                build={() => dialSource(view.f, mode)}
-                onChart={drop("dial")}
-                onReady={keep("dial")}
-              />
-              <div className="w-full min-w-0 flex-1">
-                <StatRow label="Frequency" value={view.f.toFixed(3)} unit="Hz" status={fStatus} />
-                <StatRow label="RoCoF" value={signed(view.rocof, 3)} unit="Hz/s" />
-                <StatRow label="Lowest 10 min" value={lowest.toFixed(3)} unit="Hz" status={freqStatus(lowest)} />
-                <StatRow label="Response out" value={fmt(view.resp.reduce((a, v) => a + Math.max(0, v), 0))} unit="MW" />
-              </div>
-            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Reading label="RoCoF" value={signed(view.rocof, 3)} unit="Hz/s" />
+              <Reading label="Lowest in 10 min" value={lowest.toFixed(3)} unit="Hz" status={freqStatus(lowest)} />
             </div>
             <LiveChart
               packs={WIDGETS}
               type="realtimeline"
               label="Live line chart of system frequency with the operational band from 49.8 to 50.2 hertz shaded and the statutory limits at 49.5 and 50.5 hertz dashed"
-              className="mt-2 h-[200px] w-full"
+              className="mt-3 h-[240px] w-full"
               version={streamVersion}
               build={() => {
                 const pts = range === "live" || range === "replay" ? livePoints(frames, idx) : range === "1h" ? hourPoints(frames, idx) : dayPoints(grid.minutes, view.t);
@@ -651,13 +598,12 @@ export default function GridControl() {
               onReady={keep("freq")}
             />
             <Keys label="Frequency chart key" className="mt-2">
-              <Key color={SERIES.freq[mode]} label="Frequency" line />
-              <Key color={statusHex("watch", mode)} label={`Operational ${BAND.op[0]} to ${BAND.op[1]} Hz`} line dashed />
-              <Key color={statusHex("critical", mode)} label={`Statutory ${BAND.stat[0]} to ${BAND.stat[1]} Hz`} line dashed />
+              <Key color={statusHex("watch", mode)} label={`Operational ${BAND.op[0]} to ${BAND.op[1]}`} line dashed />
+              <Key color={statusHex("critical", mode)} label={`Statutory ${BAND.stat[0]} to ${BAND.stat[1]}`} line dashed />
             </Keys>
           </Panel>
 
-          <Panel title="Alarms and events" subtitle="Simulated, click one to locate it" className="xl:max-h-[440px]" bodyClassName="min-h-0">
+          <Panel title="Alarms and events" subtitle="Click one to locate it" simulated className="xl:max-h-[440px]" bodyClassName="min-h-0">
             <div className="max-h-[320px] overflow-y-auto overscroll-contain pr-1 xl:max-h-none xl:flex-1">
               <AlertRail alerts={alerts} onSelect={onAlert} empty="No alarms recorded" />
             </div>
@@ -667,8 +613,9 @@ export default function GridControl() {
         <Panel
           className="xl:col-span-4"
           title="Top 10 loaded circuits"
-          subtitle="Simulated, current against static rating"
-          aside={<StatusBadge status={loadSt} label={loadSt === "normal" ? "All under 90%" : undefined} />}
+          subtitle="Current against static rating"
+          simulated
+          aside={loadSt === "normal" ? undefined : <StatusBadge status={loadSt} />}
         >
           <ol className="flex flex-col gap-0.5" aria-label="Most loaded circuits, highest first">
             {bulletTop.map((cIdx, slot) => (
@@ -676,9 +623,8 @@ export default function GridControl() {
             ))}
           </ol>
           <Keys label="Bullet key" className="mt-2">
-            <Key color={mode === "dark" ? "#e8ebf2" : "#14161d"} label="Current" />
-            <Key color={statusHex("watch", mode)} label="90 to 100% of static rating" />
-            <Key color={statusHex("critical", mode)} label="Over static rating" />
+            <Key color={statusHex("watch", mode)} label="Over 90%" />
+            <Key color={statusHex("critical", mode)} label="Over rating" />
             <Key color={SERIES.dynamic[mode]} label="Dynamic rating" line />
           </Keys>
         </Panel>
@@ -686,25 +632,22 @@ export default function GridControl() {
         <Panel
           className="xl:col-span-4"
           title="Circuit detail"
-          subtitle={range === "24h" ? "Simulated, last 24 h, every 15 min" : "Simulated, last hour, every minute"}
-          aside={
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-dim">{pickedCircuit ? "Selected" : "Most loaded"}</span>
-              {loadStatus(view.load[ci]) !== "normal" && <StatusBadge status={loadStatus(view.load[ci])} />}
-            </div>
-          }
+          subtitle={range === "24h" ? "Last 24 h, every 15 min" : "Last hour, every minute"}
+          simulated
+          aside={loadStatus(view.load[ci]) !== "normal" ? <StatusBadge status={loadStatus(view.load[ci])} /> : undefined}
         >
-          <p className="truncate text-sm font-semibold text-ink">{circuitName(cd)}</p>
-          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <p className="truncate text-sm font-semibold text-ink" title={pickedCircuit ? "Selected circuit" : "Most loaded circuit"}>
+            {circuitName(cd)}
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-3">
             <Reading label="Current" value={fmt(ampsOf(ci, view.flow[ci]))} unit="A" status={loadStatus(view.load[ci])} />
             <Reading label="Of static" value={pctText(view.load[ci])} unit="%" status={loadStatus(view.load[ci])} />
             <Reading label="Dynamic" value={fmt(RATING_A[ci] * view.dlr[region])} unit="A" />
-            <Reading label="Ambient" value={view.amb[region].toFixed(1)} unit="°C" />
           </div>
           <LiveChart
             packs={CHARTS}
-            type="mscombidy2d"
-            label={`Line chart of current on ${circuitName(cd)} against its static and dynamic ratings, with ambient temperature on a second axis`}
+            type="mscombi2d"
+            label={`Line chart of current on ${circuitName(cd)} against its static and dynamic ratings`}
             className="mt-3 h-[240px] w-full xl:h-auto xl:min-h-[240px] xl:flex-1"
             version={version}
             build={() => circuitSource(ci, grid.minutes.filter((m) => m.t <= view.t).slice(range === "24h" ? -1440 : -60), view, mode, narrow, range === "24h" ? 15 : 1)}
@@ -714,22 +657,17 @@ export default function GridControl() {
           <Keys label="Circuit chart key" className="mt-2">
             <Key color={SERIES.current[mode]} label="Current" line />
             <Key color={statusHex("watch", mode)} label={`Static ${fmt(RATING_A[ci])} A`} line dashed />
-            <Key color={SERIES.dynamic[mode]} label="Dynamic rating" line dashed />
-            <Key color={SERIES.ambient[mode]} label={`Ambient, ${REGION_NAMES[region].toLowerCase()}`} line />
+            <Key color={SERIES.dynamic[mode]} label="Dynamic" line dashed />
           </Keys>
         </Panel>
 
-        <Panel
-          className="md:col-span-2 xl:col-span-4"
-          title="Transformer thermal"
-          subtitle={`Simulated, hottest hot-spot each hour, ${SGTS.length} of ${SGTS_MONITORED}`}
-        >
+        <Panel className="md:col-span-2 xl:col-span-4" title="Transformer thermal" subtitle="Hottest hot-spot each hour" simulated>
           <LiveChart
             packs={POWER}
             type="heatmap"
             interactive
             label="Heat map of the hottest winding hot-spot temperature each hour for sixteen supergrid transformers over the last 24 hours. Click a row to show it below"
-            className="h-[300px] w-full"
+            className="h-[320px] w-full"
             version="heat"
             build={() => heatSource(heatCells(grid.minutes, view), mode, narrow, sgtIdx)}
             onChart={drop("heat")}
@@ -737,42 +675,37 @@ export default function GridControl() {
             events={heatEvents}
           />
           <Keys label="Heat map colours" className="mt-2">
-            {HEAT_BANDS.map((b, i) => (
-              <Key key={b.label} color={heatColor(mode, i)} label={b.label} />
-            ))}
+            {HEAT_BANDS.map((b, i) => (i < 3 ? null : <Key key={b.label} color={heatColor(mode, i)} label={b.label} />))}
           </Keys>
           <div className="mt-3 flex items-center gap-4 border-t border-line pt-3">
             <HotSpotBar value={view.hot[sgtIdx]} status={sgtStatus} name={sgt.name} mode={mode} />
             <div className="min-w-0 flex-1">
-              <label className="block">
-                <span className="mb-1.5 block text-xs text-muted">Transformer</span>
-                <select value={sgtIdx} onChange={(e) => setPickedSgt(Number(e.target.value))} className={cn(CONTROL, "w-full")}>
-                  {SGTS.map((g, i) => (
-                    <option key={g.id} value={i}>
-                      {g.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="mt-2 grid grid-cols-2 gap-3">
-                <Reading label="Hot-spot" value={sgtHot.toFixed(0)} unit="°C" status={sgtStatus} note={`Limit ${SGT_LIMIT} °C`} />
-                <Reading label="Loading" value={view.sgtLoad[sgtIdx].toFixed(0)} unit="%" note={sgt.cooling > 1.2 ? "Cooler bank out" : "Full cooling"} />
+              <select value={sgtIdx} onChange={(e) => setPickedSgt(Number(e.target.value))} aria-label="Transformer" className={cn(CONTROL, "w-full")}>
+                {SGTS.map((g, i) => (
+                  <option key={g.id} value={i}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Reading label="Hot-spot" value={sgtHot.toFixed(0)} unit="°C" status={sgtStatus} />
+                <Reading label="Loading" value={view.sgtLoad[sgtIdx].toFixed(0)} unit="%" note={sgt.cooling > 1.2 ? "Cooler bank out" : undefined} />
               </div>
             </div>
           </div>
         </Panel>
 
         <Panel
-          className="xl:col-span-5"
+          className="xl:col-span-6"
           title="Generation mix"
-          subtitle={range === "live" ? "Real, 5 min data, last 2 h" : range === "1h" ? "Real, last hour" : range === "24h" ? "Real, last 24 h, every 5 min" : "Replay, 2 h to the cursor"}
-          aside={<p className="text-right text-xs text-muted">Gas <span className="block font-mono text-sm tabular-nums text-ink">{fmt(lastMix ? lastMix.mix[2] : 0)} MW</span></p>}
+          subtitle={range === "live" ? "5 min data, last 2 h" : range === "1h" ? "Last hour" : range === "24h" ? "Last 24 h, every 5 min" : "2 h to the cursor"}
+          aside={<Reading label="Gas" value={fmt(lastMix ? lastMix.mix[2] : 0)} unit="MW" />}
         >
           <LiveChart
             packs={WIDGETS}
             type="realtimestackedarea"
             label="Live stacked area chart of Great Britain's generation by source in gigawatts, replayed from 22 April 2026"
-            className="h-[250px] w-full"
+            className="h-[260px] w-full"
             version={streamVersion}
             build={() => {
               const win = mixWindow(grid.mixRows, view.t, range);
@@ -783,41 +716,32 @@ export default function GridControl() {
             onReady={keep("mix")}
           />
           <Keys label="Generation key" className="mt-2">
-            {MIX.map((m, i) => (
-              <Key key={m} color={MIX_COLORS[mode][i]} label={m} />
+            {mixKey(mode).map((m) => (
+              <Key key={m.name} color={m.color} label={m.name} />
             ))}
           </Keys>
         </Panel>
 
-        <Panel
-          className="xl:col-span-3"
-          title="Interconnector flows"
-          subtitle="Real, import positive"
-          aside={<p className="text-right text-xs text-muted">Net import <span className="block font-mono text-sm tabular-nums text-ink">{fmt(netImport)} MW</span></p>}
-        >
+        <Panel className="xl:col-span-6" title="Interconnector flows" subtitle="Import positive" aside={<Reading label="Net import" value={fmt(netImport)} unit="MW" />}>
           <LiveChart
             packs={CHARTS}
             type="bar2d"
             label="Bar chart of flow on each of Great Britain's ten interconnectors in megawatts, imports to the right of zero and exports to the left"
-            className="h-[320px] w-full"
+            className="h-[280px] w-full"
             version={version}
             build={() => linksSource(since(frames, idx, "links"), mode, narrow)}
             onChart={drop("links")}
             onReady={keep("links")}
           />
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-            {linkOut.length ? (
-              <>
-                <StatusBadge status="offline" label="Tripped" />
-                {linkOut[0].name}, {fmt(linkOut[0].cap)} MW
-              </>
-            ) : (
-              `All ${LINKS.length} in service`
-            )}
-          </p>
+          {linkOut.length > 0 && (
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
+              <StatusBadge status="offline" label="Tripped" />
+              {linkOut[0].name}, {fmt(linkOut[0].cap)} MW
+            </p>
+          )}
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Demand vs forecast" subtitle="Real, national demand and day-ahead forecast">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Demand vs forecast">
           <DemandChart
             rows={demandRows}
             mode={mode}
@@ -825,43 +749,26 @@ export default function GridControl() {
             now={grid.minutes[grid.minutes.length - 1].t}
             range={range === "replay" ? "live" : range}
             label="Time series of Great Britain's national demand against the day-ahead forecast, with a band of 2.5% either side"
-            className="h-[280px] w-full"
+            className="h-[250px] w-full"
           />
           <Keys label="Demand chart key" className="mt-2">
             <Key color={SERIES.actual[mode]} label="Actual" line />
             <Key color={SERIES.forecast[mode]} label="Day-ahead forecast" line dashed />
-            <Key color={SERIES.band[mode]} label="Forecast ±2.5%" />
-          </Keys>
-        </Panel>
-
-        <Panel className="xl:col-span-4" title="Fault level" subtitle={`Simulated, ${level} kV against breaker rating`}>
-          <LiveChart
-            packs={CHARTS}
-            type="mscombi2d"
-            label={`Column chart of short-circuit current at each ${level} kV substation in kiloamps, with each breaker rating as a dashed line`}
-            className="h-[250px] w-full"
-            version={version}
-            build={() => faultSource(level, view, mode, narrow, pickedSub)}
-            onChart={drop("fault")}
-            onReady={keep("fault")}
-          />
-          <Keys label="Fault level key" className="mt-2">
-            <Key color={SERIES.fault[mode]} label="Fault level" />
-            <Key color={statusHex("watch", mode)} label="Over 90% of rating" />
-            <Key color={mode === "dark" ? "#e8ebf2" : "#14161d"} label="Breaker rating" line dashed />
+            <Key color={SERIES.band[mode]} label="±2.5%" />
           </Keys>
         </Panel>
 
         <Panel
           className="xl:col-span-4"
           title="Response holding"
-          subtitle="Simulated, MW held against requirement"
-          aside={<StatusBadge status={shortfall ? "watch" : "normal"} label={shortfall ? "Below requirement" : "Requirement met"} />}
+          subtitle="MW held against requirement"
+          simulated
+          aside={shortfall ? <StatusBadge status="watch" label="Below requirement" /> : undefined}
         >
           <LiveChart
             packs={CHARTS}
             type="stackedcolumn2dline"
-            label="Stacked column chart of frequency response held for each service by provider type, with the requirement as a dashed line"
+            label={`Stacked column chart of frequency response held for each service by provider type, with the requirement as a dashed line, sized to the largest infeed of ${fmt(view.largest)} MW`}
             className="h-[250px] w-full"
             version={version}
             build={() => responseSource(view.held, view.req, mode, narrow)}
@@ -874,17 +781,14 @@ export default function GridControl() {
             ))}
             <Key color={mode === "dark" ? "#e8ebf2" : "#14161d"} label="Requirement" line dashed />
           </Keys>
-          <p className="mt-2 text-xs text-dim">
-            Sized to the largest infeed, {fmt(view.largest)} MW. Full holding {fmt(SERVICE_CAP.reduce((a, v) => a + v, 0))} MW across {SERVICES.length} services.
-          </p>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Balancing cost build-up" subtitle="Real, today so far, every 15 min" value={money(view.costPanel[0] + view.costPanel[1] + view.costPanel[2])}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Balancing cost build-up" subtitle="Today so far" value={money(view.costPanel[0] + view.costPanel[1] + view.costPanel[2])}>
           <LiveChart
             packs={POWER}
             type="waterfall2d"
             label="Waterfall chart of the balancing cost on 22 April 2026, built up step by step to the total so far"
-            className="h-[250px] w-full"
+            className="h-[280px] w-full"
             version={version}
             build={() => costSource(view.costPanel, mode, narrow)}
             onChart={drop("cost")}

@@ -109,9 +109,6 @@ const TOPIC_TOTAL = TOPICS.reduce((a, x) => a + x.weight, 0);
 /** Baseline share of each topic. */
 export const TOPIC_SHARE = TOPICS.map((x) => x.weight / TOPIC_TOTAL);
 
-const toX = (lon: number) => 1007.1 + 5.889 * lon;
-const toY = (lat: number) => 726.8 - 339.8 * 1.25 * Math.log(Math.tan(Math.PI / 4 + (0.4 * lat * Math.PI) / 180));
-
 export interface Country {
   id: string;
   name: string;
@@ -138,35 +135,6 @@ export const COUNTRIES: Country[] = [
 ];
 const COUNTRY_TOTAL = COUNTRIES.reduce((a, c) => a + c.weight, 0);
 export const BASE_COUNTRIES = COUNTRIES.map((c) => c.weight / COUNTRY_TOTAL);
-
-export interface City {
-  name: string;
-  country: number;
-  /** Share of the country's mentions. */
-  share: number;
-  x: number;
-  y: number;
-}
-
-const city = (name: string, country: number, share: number, lat: number, lon: number): City => ({ name, country, share, x: toX(lon), y: toY(lat) });
-
-export const CITIES: City[] = [
-  city("New York", 0, 0.2, 40.71, -74.0),
-  city("Los Angeles", 0, 0.16, 34.05, -118.24),
-  city("Chicago", 0, 0.1, 41.88, -87.63),
-  city("London", 1, 0.4, 51.5, -0.13),
-  city("Manchester", 1, 0.18, 53.48, -2.24),
-  city("Toronto", 2, 0.4, 43.65, -79.38),
-  city("Sydney", 3, 0.42, -33.87, 151.21),
-  city("Melbourne", 3, 0.34, -37.81, 144.96),
-  city("Berlin", 4, 0.3, 52.52, 13.4),
-  city("Paris", 5, 0.4, 48.86, 2.35),
-  city("Dublin", 6, 0.55, 53.35, -6.26),
-  city("Amsterdam", 7, 0.4, 52.37, 4.9),
-  city("Auckland", 10, 0.5, -36.85, 174.76),
-  city("São Paulo", 11, 0.35, -23.55, -46.63),
-  city("Tokyo", 13, 0.5, 35.68, 139.69),
-];
 
 export interface PostTemplate {
   s: 0 | 1 | 2;
@@ -351,16 +319,6 @@ export const STATEMENT_POSTS: PostTemplate[] = [
   p(1, "Hearthound says batch 4417 was tested and is safe to feed"),
   p(0, "Clear statement from Hearthound with batch test results. Relieved"),
   p(1, "Hearthound posted the lab results for batch 4417"),
-];
-
-/** Six emotions, with the baseline profile per brand in BRANDS order (share of emotional mentions). */
-export const EMOTIONS = ["Joy", "Trust", "Surprise", "Sadness", "Fear", "Anger"] as const;
-export const EMOTION_BASE: number[][] = [
-  [34, 28, 10, 9, 8, 11],
-  [32, 24, 12, 10, 9, 13],
-  [30, 26, 11, 11, 9, 13],
-  [26, 22, 12, 12, 12, 16],
-  [36, 26, 13, 9, 7, 9],
 ];
 
 export const HANDLE_A = ["sunny", "trail", "muddy", "city", "salt", "maple", "north", "lazy", "tiny", "good", "biscuit", "harbour", "paper", "slow", "bright", "fox", "meadow", "pebble"];

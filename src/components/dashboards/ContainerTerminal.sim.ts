@@ -61,7 +61,7 @@ export const YARD_WATCH = 85;
 export const YARD_CRITICAL = 92;
 export const REEFER_DEV = 2;
 export const REEFER_PLUGS = 1500;
-export const FLEET_SIZE = 72;
+const FLEET_SIZE = 72;
 const ASC_COUNT = 54;
 const EQUIPMENT = CRANE_COUNT + ASC_COUNT + FLEET_SIZE;
 /** A call that will leave more than this many minutes after its planned departure misses its window. */
@@ -70,7 +70,7 @@ const ETA_WATCH = 60;
 export const ETA_CRITICAL = 240;
 export const TRUCK_WATCH = 45;
 export const TRUCK_CRITICAL = 60;
-export const FLEET_WATCH = 4;
+const FLEET_WATCH = 4;
 /** Boxes through the gate per truck visit, drop-off plus pick-up. */
 const TX_PER_VISIT = 1.55;
 
@@ -523,19 +523,11 @@ export function valueAt(sim: Sim, key: SeriesKey, t: number): number | null {
   return sim.log.s[key][i];
 }
 
-export function sumOver(sim: Sim, key: SeriesKey, minutes: number, at = sim.t): number {
+function sumOver(sim: Sim, key: SeriesKey, minutes: number, at = sim.t): number {
   const v = series(sim, key, at - minutes, at);
   let total = 0;
   for (const x of v) total += x;
   return total;
-}
-
-/** A rolling sum over `width` minutes, sampled every `every` minutes in (from, to]. */
-export function rolling(sim: Sim, key: SeriesKey, width: number, from: number, to: number, every: number): number[] {
-  const out: number[] = [];
-  const start = Math.ceil((from + 1) / every) * every;
-  for (let t = start; t <= Math.min(to, sim.t); t += every) out.push(sumOver(sim, key, width, t));
-  return out;
 }
 
 /** Samples of a series every `every` minutes in (from, to]. Averages each step when `mean` is set. */
@@ -653,11 +645,6 @@ export function scenarioMinutes(elapsed: number): number {
   if (elapsed <= 12) return elapsed * 5;
   if (elapsed <= 48) return 60 + (elapsed - 12) * 1.5;
   return 114 + (elapsed - 48) * 5;
-}
-
-/** Simulated minutes per real second at this point of the scenario. */
-export function scenarioPace(elapsed: number): number {
-  return elapsed > 12 && elapsed <= 48 ? 1.5 : 5;
 }
 
 /* ---------- Step ---------- */
@@ -1144,14 +1131,6 @@ export function blockReefers(s: Sim, i: number): { id: string; setpoint: number;
   return out;
 }
 
-export function reeferById(s: Sim, id: string) {
-  const issue = s.reefer.issues.find((x) => x.id === id);
-  if (issue) return { id, setpoint: issue.setpoint, temp: issue.setpoint + issue.dev, dev: issue.dev, kind: issue.kind as "temp" | "power", block: issue.block, since: issue.since };
-  const block = Number(id.slice(1, 3)) - 1;
-  const found = blockReefers(s, YARD_COLS * 4 + Math.max(0, block)).find((x) => x.id === id);
-  return found ? { ...found, block, since: null as number | null } : null;
-}
-
 /* ---------- Calls ---------- */
 
 export function cranesOf(s: Sim, c: Call): number[] {
@@ -1411,42 +1390,6 @@ export function gateHours(s: Sim, hours: number): GateHour[] {
     out.push({ h, values, adherence: trucks ? (adh / trucks) * 100 : 0, trucks, partial: to < h * 60 + 59 });
   }
   return out;
-}
-
-/* ---------- Modal split ---------- */
-
-export const MODES = ["Truck", "Rail", "Barge"] as const;
-const MODE_KEYS: SeriesKey[] = ["mT", "mR", "mB"];
-
-/** Expected boxes a minute for each mode at a minute of the day, at the quarter it is tuned to. */
-function modeRate(mode: number, minute: number): number {
-  if (mode === 0) return 4.17 * truckProfile(minute / 60);
-  if (mode === 1) return minute % 180 >= 30 && minute % 180 < 80 ? 2.2 : 0;
-  return 1.9;
-}
-
-/** Boxes by mode since midnight. */
-export function modalToday(s: Sim): number[] {
-  const from = dayOf(s.t) * DAY - 1;
-  return MODE_KEYS.map((k) => series(s, k, from, s.t).reduce((a, v) => a + v, 0));
-}
-
-/** The same day last week, to the same time of day. A fixed profile with a little seeded noise. */
-export function modalLastWeek(s: Sim): number[] {
-  const minute = s.t % DAY;
-  const r = rng(53 + dayOf(s.t));
-  const tilt = [1 + (r() - 0.5) * 0.08, 1.06 + (r() - 0.5) * 0.12, 0.95 + (r() - 0.5) * 0.1];
-  return MODE_KEYS.map((_, i) => {
-    let total = 0;
-    for (let t = 0; t <= minute; t += 1) total += modeRate(i, t);
-    return Math.round(total * tilt[i] * s.volume);
-  });
-}
-
-/* ---------- Dwell ---------- */
-
-export function dwellByLine(s: Sim): { line: string; code: string; days: number; boxes: number; mean: number }[] {
-  return LINES.map((l, i) => ({ line: l.name, code: l.code, boxes: s.dwell.boxes[i], mean: s.dwell.days[i], days: Math.round(s.dwell.boxes[i] * s.dwell.days[i]) })).sort((a, b) => b.days - a.days);
 }
 
 /* ---------- Alerts ---------- */

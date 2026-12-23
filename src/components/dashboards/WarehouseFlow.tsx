@@ -6,8 +6,6 @@ import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import {
-  amrActive,
-  AMR_FLEET,
   AREAS,
   callTemps,
   CARRIERS,
@@ -15,14 +13,12 @@ import {
   createState,
   D2S_TARGET,
   endSurge,
-  IN_DOORS,
   kpis,
   moveHead,
   needs,
   outboundDoors,
   project,
   rebalance,
-  RECV,
   sendTemps,
   step,
   SURGE_TRAILERS,
@@ -36,24 +32,20 @@ import {
   type WhState,
 } from "@/components/dashboards/WarehouseFlow.sim";
 import {
-  doorSource,
   HEAT_BANDS,
   heatColor,
   heatSource,
   labourSource,
-  liveFeed,
-  liveSource,
   nodeTones,
   sankeySource,
   SERIES,
   trendSource,
-  valueFeed,
   waveRows,
   wavesSource,
 } from "@/components/dashboards/WarehouseFlow.charts";
 
 const SEED = 7;
-const PACKS: Pack[] = ["charts", "powercharts", "widgets"];
+const PACKS: Pack[] = ["charts", "powercharts"];
 
 type Charts = Record<string, FusionChartInstance | undefined>;
 
@@ -152,11 +144,6 @@ export default function WarehouseFlow() {
     const forced = version !== fed.current.version;
     if (!ticked && !forced) return;
     fed.current = { tick: sim.tick, version };
-    if (ticked) {
-      feed(c.live, liveFeed(sim));
-      feed(c.doorIn, valueFeed(sim.doorIn));
-      feed(c.doorOut, valueFeed(sim.doorOut));
-    }
     if (forced || sim.tick % 4 === 0) {
       redraw(c.waves, wavesSource(sim, proj, mode));
       redraw(c.heat, heatSource(sim, mode));
@@ -191,7 +178,6 @@ export default function WarehouseFlow() {
   const outDoors = outboundDoors(sim);
   const shipTone = band((k.ship / k.plan) * 100, 95, 85, false);
   const otTone = band(k.onTimePct, 99.5, 98, false);
-  const cycleTone = band(k.cycle, 120, 180);
   const uphTone = band(k.uph, 115, 95, false);
   const surging = sim.surgeAt !== null;
   const stageKey = `${mode}-${epoch}-${compact ? "c" : "w"}`;
@@ -204,7 +190,7 @@ export default function WarehouseFlow() {
     <div className="flex flex-col gap-4 sm:gap-5">
       <StatusBar label="Site status" status={STATUS_OF[head.tone]} title={head.title} detail={head.detail} meta={clock(sim.t)}>
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
-        <button type="button" onClick={reset} className={CONTROL}>
+        <button type="button" onClick={reset} className={CONTROL} title="Start the shift again">
           <ResetIcon />
           Reset
         </button>
@@ -215,19 +201,19 @@ export default function WarehouseFlow() {
             if (!surging) setRunning(true);
           }}
           aria-pressed={surging}
+          title={surging ? undefined : `${SURGE_TRAILERS} extra trailers arrive at the inbound doors`}
           className={cn(CONTROL, surging ? PRESSED : "border-brand bg-brand font-semibold text-white hover:border-brand2 hover:bg-brand")}
         >
           <TruckIcon />
-          {surging ? "End surge" : `Inbound surge, ${SURGE_TRAILERS} trailers`}
+          {surging ? "End surge" : "Start inbound surge"}
         </button>
       </StatusBar>
 
-      <KpiStrip count={5}>
+      <KpiStrip count={4}>
         <Kpi label="Shipped" value={fmtInt(k.ship)} unit="units/h" note={`Plan ${fmtInt(k.plan)}`} tone={shipTone} />
-        <Kpi label="On-time shipping" value={k.onTimePct.toFixed(2)} unit="%" note="Shift to date" tone={otTone} />
+        <Kpi label="On-time shipping" value={k.onTimePct.toFixed(2)} unit="%" tone={otTone} />
         <Kpi label="Dock-to-stock" value={sim.d2s.toFixed(1)} unit="h" note={`Target under ${D2S_TARGET} h`} tone={d2sTone} />
-        <Kpi label="Pick rate" value={fmtInt(k.uph)} unit="UPH" note={`${k.pickHeads} pickers`} tone={uphTone} />
-        <Kpi label="Order cycle" value={fmtInt(k.cycle)} unit="min" note="Release to loaded" tone={cycleTone} />
+        <Kpi label="Pick rate" value={fmtInt(k.uph)} unit="UPH" tone={uphTone} />
       </KpiStrip>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
@@ -236,16 +222,12 @@ export default function WarehouseFlow() {
           title="Goods flow"
           subtitle="Units per hour, rolling 30 min"
           aside={
-            <ul className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs text-muted" aria-label="Flow colours">
-              <Key color={SERIES.recv[mode]} label="Inbound" />
-              <Key color={SERIES.storage[mode]} label="Storage" />
-              <Key color={SERIES.pick[mode]} label="Outbound" />
+            <ul className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Flow colours">
               <Key className={TONE_DOT.warn} label="At risk" />
               <Key className={TONE_DOT.bad} label="Constraint" />
             </ul>
           }
         >
-          <p className="mb-2 text-xs text-dim sm:hidden">Swipe sideways for the full flow.</p>
           <div className="-mx-1 overflow-x-auto px-1 sm:mx-0 sm:overflow-visible sm:px-0" role={compact ? "region" : undefined} tabIndex={compact ? 0 : undefined} aria-label={compact ? "Goods flow, scrolls sideways" : undefined}>
             <div className="min-w-[760px] sm:min-w-0">
               {stage("flow", "sankey", "Sankey diagram of goods flowing from inbound doors through receiving, storage zones, picking and packing to carriers", "h-[440px]", () =>
@@ -255,9 +237,9 @@ export default function WarehouseFlow() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Outbound waves" subtitle="Units by status, next cut-offs">
+        <Panel className="xl:col-span-5" title="Outbound waves">
           {stage("waves", "stackedbar2d", "Stacked bar chart of wave progress by status for the next five carrier cut-offs", "h-[210px]", () => wavesSource(sim, proj, mode))}
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Wave status colours">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Wave status colours">
             <Key color={SERIES.ship[mode]} label="Loaded" />
             <Key color={SERIES.packed[mode]} label="Packed" />
             <Key color={SERIES.pick[mode]} label="Picked" />
@@ -266,10 +248,10 @@ export default function WarehouseFlow() {
           <table className="mt-3 w-full text-sm">
             <caption className="sr-only">Projected finish against carrier cut-off</caption>
             <thead>
-              <tr className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+              <tr className="text-[13px] text-muted">
                 <th scope="col" className="pb-1 text-left font-normal">Cut-off</th>
                 <th scope="col" className="pb-1 text-left font-normal">Wave</th>
-                <th scope="col" className="pb-1 text-right font-normal">ETA</th>
+                <th scope="col" className="pb-1 text-right font-normal">Finish</th>
                 <th scope="col" className="pb-1 text-right font-normal">Slack</th>
               </tr>
             </thead>
@@ -282,7 +264,7 @@ export default function WarehouseFlow() {
                   </td>
                   <td className="py-1.5 text-right font-mono tabular-nums text-muted">{p.done ? "Loaded" : w.released ? clock(p.eta) : "Planned"}</td>
                   <td className="py-1.5 text-right">
-                    <span className={`inline-block min-w-[58px] rounded-md border px-1.5 py-0.5 text-center font-mono text-xs tabular-nums ${TONE_CHIP[p.tone]}`}>
+                    <span className={`inline-block min-w-[64px] rounded-md border px-1.5 py-0.5 text-center font-mono text-[13px] tabular-nums ${TONE_CHIP[p.tone]}`}>
                       {p.done ? "Ready" : `${signed(p.slack)} min`}
                     </span>
                   </td>
@@ -290,54 +272,41 @@ export default function WarehouseFlow() {
               ))}
             </tbody>
           </table>
-          <div className="mt-3 border-t border-line pt-3">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Departed</p>
-            <ul className="mt-1 space-y-1 text-sm" aria-label="Recent departures">
-              {sim.departures.length === 0 && <li className="text-muted">No departures yet</li>}
-              {sim.departures.slice(0, 2).map((d) => (
-                <li key={d.id} className="flex items-baseline gap-2">
-                  <span className="font-mono text-xs tabular-nums text-dim">{d.time}</span>
-                  <span className="min-w-0 flex-1 truncate text-muted">
-                    {d.wave} {d.carrier}
-                  </span>
-                  <span className={`shrink-0 text-xs ${d.late ? TONE_TEXT.bad : "text-dim"}`}>{d.late ? `${fmtInt(d.late)} units missed` : "On time"}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </Panel>
 
         <Panel
           className="xl:col-span-7"
           title="Labour"
-          subtitle="Associates assigned vs needed"
+          subtitle="Assigned against needed"
           aside={
             <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={() => act(sim.temps ? sendTemps : callTemps)} aria-pressed={sim.temps} className={cn(CONTROL, sim.temps && PRESSED)}>
+              <button
+                type="button"
+                onClick={() => act(sim.temps ? sendTemps : callTemps)}
+                aria-pressed={sim.temps}
+                title={sim.temps ? "Send the temps home" : `Add ${TEMPS} temporary associates to the floaters`}
+                className={cn(CONTROL, sim.temps && PRESSED)}
+              >
                 Call in {TEMPS} temps
               </button>
-              <button type="button" onClick={() => act(rebalance)} className={cn(CONTROL, "border-brand bg-brand text-white")}>
+              <button type="button" onClick={() => act(rebalance)} title="Move floaters to the areas that are short" className={CONTROL}>
                 Rebalance
               </button>
             </div>
           }
         >
           {stage("labour", "mscombi2d", "Column chart of associates assigned per area with markers for associates needed", "h-[210px]", () => labourSource(sim, need, mode, staff, compact))}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-            <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label="Labour chart key">
-              <Key color={SERIES.recv[mode]} label="Inbound" />
-              <Key color={SERIES.pick[mode]} label="Outbound" />
-              <Key className={TONE_DOT.warn} label="Short" />
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Labour chart key">
               <Key color={SERIES.ink[mode]} label="Needed" diamond />
+              <Key className={TONE_DOT.warn} label="Short" />
             </ul>
             <p aria-live="polite">
-              <span className="font-medium tabular-nums text-ink">{sim.pool}</span> floaters free, AMRs{" "}
-              <span className="tabular-nums text-ink">{amrActive(sim)}</span>/{AMR_FLEET} active
+              <span className="font-medium tabular-nums text-ink">{sim.pool}</span> floaters free
             </p>
           </div>
           <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2" aria-label="Reassign associates">
             {AREAS.map((a, i) => {
-              const zone = ZONES.find((z) => z.area === i);
               const t = staff[i];
               return (
                 <li
@@ -346,25 +315,27 @@ export default function WarehouseFlow() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink">{a.name}</p>
-                    <p className="truncate text-xs text-dim">
-                      {zone ? zone.kind : `${a.rate} units/h each`}, need <span className={t ? TONE_TEXT[t] : ""}>{need[i].toFixed(1)}</span>
+                    <p className="truncate text-[13px] text-muted">
+                      Need <span className={t ? TONE_TEXT[t] : ""}>{need[i].toFixed(1)}</span>
                     </p>
                   </div>
                   <button
                     type="button"
                     aria-label={`Remove one associate from ${a.name}`}
+                    title="Remove one associate"
                     onClick={() => act((s) => moveHead(s, i, -1))}
                     disabled={sim.heads[i] <= 0}
                     className={STEPPER}
                   >
                     <MinusIcon />
                   </button>
-                  <span className={`w-6 text-center text-lg font-light tabular-nums ${t ? TONE_TEXT[t] : "text-ink"}`} aria-label={`${sim.heads[i]} assigned to ${a.name}`}>
+                  <span className={`w-7 text-center text-xl font-light tabular-nums ${t ? TONE_TEXT[t] : "text-ink"}`} aria-label={`${sim.heads[i]} assigned to ${a.name}`}>
                     {sim.heads[i]}
                   </span>
                   <button
                     type="button"
                     aria-label={`Add one associate to ${a.name}`}
+                    title="Add one associate from the floaters"
                     onClick={() => act((s) => moveHead(s, i, 1))}
                     disabled={sim.pool <= 0}
                     className={STEPPER}
@@ -377,80 +348,55 @@ export default function WarehouseFlow() {
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Pick load" subtitle="Work vs picker capacity, by aisle">
+        <Panel className="xl:col-span-5" title="Pick load" subtitle="Load against picker capacity, by aisle">
           <HeatStage ready={ready} stageKey={stageKey} build={() => heatSource(sim, mode)} onChart={keep} onPick={(zone) => pickFocus(ZONES[zone].area)} />
-          <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Heat map bands">
-            {HEAT_BANDS.map((b) => (
-              <Key key={b.key} color={heatColor(mode, b.key)} label={`${b.label} ${b.max > 200 ? `${b.min}%+` : `${b.min}–${b.max}%`}`} />
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map bands">
+            {HEAT_BANDS.filter((b) => b.key === "warn" || b.key === "bad").map((b) => (
+              <Key key={b.key} color={heatColor(mode, b.key)} label={b.max > 200 ? `Over ${b.min}%` : `${b.min}–${b.max}%`} />
             ))}
           </ul>
-          <table className="mt-3 w-full text-sm">
-            <caption className="sr-only">Open picks and pickers by zone</caption>
-            <thead>
-              <tr className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                <th scope="col" className="pb-1 text-left font-normal">Zone</th>
-                <th scope="col" className="pb-1 pl-2 text-right font-normal">Open</th>
-                <th scope="col" className="pb-1 pl-2 text-right font-normal">Pickers</th>
-                <th scope="col" className="pb-1 pl-2 text-right font-normal">Load</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ZONES.map((z, zi) => {
-                const load = sim.load[zi];
-                const t = band(load, 100, 115);
-                return (
-                  <tr
-                    key={z.id}
-                    className={`cursor-pointer border-t border-line transition hover:bg-surface2 ${focus === z.area ? "bg-brand/5" : ""}`}
+          <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Load by zone. Pick a zone to highlight it in Labour">
+            {ZONES.map((z, zi) => {
+              const load = sim.load[zi];
+              const t = band(load, 100, 115);
+              const on = focus === z.area;
+              return (
+                <li key={z.id}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    title={`${fmtInt(sim.openPicks[zi])} open picks. Highlight in Labour`}
                     onClick={() => pickFocus(z.area)}
+                    className={cn(CONTROL, "w-full justify-center", on && PRESSED)}
                   >
-                    <td className="py-1.5">
-                      <button
-                        type="button"
-                        aria-pressed={focus === z.area}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          pickFocus(z.area);
-                        }}
-                        className={`font-medium ${focus === z.area ? "text-brand" : "text-ink"}`}
-                      >
-                        {z.name}
-                      </button>{" "}
-                      <span className="hidden text-xs text-dim sm:inline">{z.kind}</span>
-                    </td>
-                    <td className="py-1.5 text-right font-mono tabular-nums text-muted">{fmtInt(sim.openPicks[zi])}</td>
-                    <td className="py-1.5 text-right font-mono tabular-nums text-muted">{sim.heads[z.area]}</td>
-                    <td className={`py-1.5 text-right font-mono tabular-nums ${t ? TONE_TEXT[t] : "text-ink"}`}>{sim.heads[z.area] > 0 ? `${Math.round(load)}%` : "No pickers"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    {z.name}
+                    <span className={cn("font-mono tabular-nums", t ? TONE_TEXT[t] : "text-muted")}>{sim.heads[z.area] > 0 ? `${Math.round(load)}%` : "No pickers"}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </Panel>
 
         <Panel
           className="xl:col-span-7"
-          title="Live throughput"
-          subtitle="Units per hour"
+          title="Shift vs plan"
           aside={
-            <ul className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs text-muted" aria-label="Series">
-              <Key color={SERIES.recv[mode]} label="Received" bar />
-              <Key color={SERIES.pick[mode]} label="Picked" bar />
-              <Key color={SERIES.ship[mode]} label="Shipped" bar />
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted xl:justify-end" aria-label="Series">
+              <Key color={SERIES.recv[mode]} label="Received" />
+              <Key color={SERIES.ship[mode]} label="Shipped" />
+              <li className="inline-flex items-center gap-1.5">
+                <span className="w-3 border-t-2 border-dashed" style={{ borderColor: SERIES.plan[mode] }} aria-hidden="true" />
+                Ship plan
+              </li>
             </ul>
           }
         >
-          {stage("live", "realtimeline", "Live line chart of units received, picked and shipped per hour", "h-[260px]", () => liveSource(sim, mode))}
+          {stage("trend", "mscombi2d", "Combination chart of units received and shipped per hour against the ship plan", "h-[300px] xl:h-auto xl:min-h-[300px] xl:flex-1", () => trendSource(sim, mode))}
         </Panel>
-
-        <Panel className="xl:col-span-5" title="Dock doors" subtitle="Occupied doors, target 65–85%">
-          <DoorRow
-            label="Inbound"
-            value={sim.doorIn}
-            aside={`${sim.yard.length} in yard`}
-            asideTone={yardTone}
-            gauge={stage("doorIn", "hlineargauge", "Linear gauge of inbound door utilisation", "h-[58px]", () => doorSource(sim.doorIn, mode, "Inbound doors"))}
-          >
+        <Panel className="xl:col-span-12" title="Dock doors" subtitle="Occupied, target 65–85%">
+          <div className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
+          <DoorRow label="Inbound" value={sim.doorIn} aside={`${sim.yard.length} in yard`} asideTone={yardTone}>
             {sim.doors.map((d, i) => {
               const label = `D${String(i + 1).padStart(2, "0")}`;
               const long = d && d.phase === "unload" && sim.t - d.docked > 150;
@@ -467,13 +413,7 @@ export default function WarehouseFlow() {
               );
             })}
           </DoorRow>
-          <DoorRow
-            label="Outbound"
-            value={sim.doorOut}
-            aside={`${CARRIERS.length} carriers`}
-            asideTone={null}
-            gauge={stage("doorOut", "hlineargauge", "Linear gauge of outbound door utilisation", "h-[58px]", () => doorSource(sim.doorOut, mode, "Outbound doors"))}
-          >
+          <DoorRow label="Outbound" value={sim.doorOut} aside={`${CARRIERS.length} carriers`} asideTone={null}>
             {outDoors.map((d) => {
               const p = proj.find((x) => waveName(x.k) === d.wave);
               const state = d.state === "loading" ? `${d.wave} ${CARRIERS[d.carrier].id} ${Math.round(d.pct)}%` : d.state === "crossdock" ? "Cross-dock" : "Idle";
@@ -490,42 +430,14 @@ export default function WarehouseFlow() {
               );
             })}
           </DoorRow>
-          <p className="mt-1 text-xs text-dim">
-            {IN_DOORS} receiving doors, {sim.heads[RECV]} receivers on dock
-          </p>
+          </div>
         </Panel>
 
-        <Panel
-          className="xl:col-span-7"
-          title="Shift vs plan"
-          subtitle="Units per hour, by hour"
-          aside={
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted xl:justify-end" aria-label="Series">
-              <Key color={SERIES.recv[mode]} label="Received" />
-              <Key color={SERIES.ship[mode]} label="Shipped" />
-              <li className="inline-flex items-center gap-1.5">
-                <span className="w-3 border-t-2 border-dashed" style={{ borderColor: SERIES.plan[mode] }} aria-hidden="true" />
-                Ship plan
-              </li>
-              <Key color={SERIES.ink[mode]} label="Dock-to-stock (h)" bar />
-              <li className="inline-flex items-center gap-1.5">
-                <span className="w-3 border-t border-dashed border-[#e08e0b] dark:border-[#f5a623]" aria-hidden="true" />
-                2 h target
-              </li>
-            </ul>
-          }
-        >
-          {stage("trend", "mscombidy2d", "Combination chart of units received and shipped per hour against plan with dock-to-stock time", "h-[280px]", () => trendSource(sim, mode))}
-        </Panel>
       </div>
 
-      <p className="text-xs text-dim">DC-07 Northfield is a simulated distribution centre. One second on screen is two minutes of the shift.</p>
+      <p className="text-[13px] text-muted">DC-07 Northfield and its shift are simulated, at two shift minutes a second.</p>
     </div>
   );
-}
-
-function feed(chart: FusionChartInstance | undefined, message: string) {
-  if (typeof chart?.feedData === "function") chart.feedData(message);
 }
 
 function redraw(chart: FusionChartInstance | undefined, source: object) {
@@ -633,32 +545,17 @@ function HeatStage({
   );
 }
 
-function DoorRow({
-  label,
-  value,
-  aside,
-  asideTone,
-  gauge,
-  children,
-}: {
-  label: string;
-  value: number;
-  aside: string;
-  asideTone: Tone | null;
-  gauge: ReactNode;
-  children: ReactNode;
-}) {
+function DoorRow({ label, value, aside, asideTone, children }: { label: string; value: number; aside: string; asideTone: Tone | null; children: ReactNode }) {
   const t = value >= 92 ? "warn" : null;
   return (
-    <div className="mb-3">
+    <div className="min-w-0">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-medium text-ink">
-          {label} <span className={`ml-1 text-xl font-light tabular-nums ${t ? TONE_TEXT[t] : "text-ink"}`}>{Math.round(value)}%</span>
+          {label} <span className={`ml-1 text-2xl font-light tabular-nums ${t ? TONE_TEXT[t] : "text-ink"}`}>{Math.round(value)}%</span>
         </p>
-        <p className={`text-xs ${asideTone ? TONE_TEXT[asideTone] : "text-dim"}`}>{aside}</p>
+        <p className={`text-[13px] ${asideTone ? TONE_TEXT[asideTone] : "text-muted"}`}>{aside}</p>
       </div>
-      {gauge}
-      <ul className="mt-1 grid grid-cols-5 gap-1.5 sm:grid-cols-10" aria-label={`${label} doors`}>
+      <ul className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-10" aria-label={`${label} doors`}>
         {children}
       </ul>
     </div>
@@ -679,8 +576,8 @@ function DoorTile({ label, sub, state, active, tone: t, fill }: { label: string;
         style={{ height: `${Math.round(Math.min(1, Math.max(0, fill)) * 100)}%` }}
         aria-hidden="true"
       />
-      <span className={`relative block font-mono text-[10px] tabular-nums ${active ? "text-ink" : "text-dim"}`}>{label}</span>
-      <span className="relative block h-3 font-mono text-[9px] leading-3 text-ink">{sub ?? ""}</span>
+      <span className={`relative block font-mono text-xs tabular-nums ${active ? "text-ink" : "text-muted"}`}>{label}</span>
+      <span className="relative block h-4 font-mono text-xs leading-4 text-ink">{sub ?? ""}</span>
     </li>
   );
 }

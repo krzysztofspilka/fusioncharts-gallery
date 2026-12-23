@@ -77,7 +77,6 @@ import {
   heatSource,
   mapKey,
   mapSource,
-  memorySource,
   queueSource,
   regionTone,
   SERIES,
@@ -114,11 +113,6 @@ function redraw(chart: FusionChartInstance | undefined, source: object) {
 
 function band(value: number, warn: number, bad: number): Tone | null {
   return value >= bad ? "bad" : value >= warn ? "warn" : null;
-}
-
-function shareText(failed: number): string {
-  const share = budgetShare(failed);
-  return share < 0.01 ? "under 0.01%" : `${share.toFixed(2)}%`;
 }
 
 function hoursText(hours: number): string {
@@ -180,7 +174,6 @@ export default function OpsCenter() {
       feed(c.traffic, trafficFeed(last, mode, narrow));
       feed(c.errors, errorsFeed(last, mode));
       feed(c.cpu, valueFeed(ops.m.cpu));
-      feed(c.memory, valueFeed(ops.m.memory));
       feed(c.queue, valueFeed(ops.m.queue));
       ops.m.regions.forEach((r, i) => feed(c[`bulb${i}`], valueFeed(r.health)));
       if (ops.tick % 4 === 0 || ops.tick % HEAT_TICKS === 0) redraw(c.heat, heatSource(ops, mode, narrow));
@@ -195,7 +188,8 @@ export default function OpsCenter() {
         f.map = mk;
       }
     }
-    const nodeKey = `${picked}|${ops.m.services.map((s) => `${s.tone}${Math.round(s.p95 / 5)}`).join(",")}`;
+    // The map redraws when a status changes or a p95 moves by 10 ms: a drag-node redraw is one of the costliest updates here.
+    const nodeKey = `${picked}|${ops.m.services.map((s) => `${s.tone}${Math.round(s.p95 / 10)}`).join(",")}`;
     const pickedChanged = !f.node.startsWith(`${picked}|`);
     if (nodeKey !== f.node && (ops.tick % 2 === 0 || pickedChanged)) {
       f.node = nodeKey;
@@ -258,9 +252,6 @@ export default function OpsCenter() {
   const worst = worstService(ops);
   const calm = m.services[worst].tone === "ok";
   const focus = picked ? SERVICES.findIndex((sv) => sv.id === picked) : calm ? 0 : worst;
-  const fs = m.services[focus];
-  const fsv = SERVICES[focus];
-  const callers = SERVICES.filter((sv) => sv.deps.includes(fsv.id));
   const labels = ops.samples.map((x) => x.label);
   const suggest = (id: string) => advice.action === id;
 
@@ -268,7 +259,6 @@ export default function OpsCenter() {
   const p95Tone = band(m.p95, P95_TARGET, 600);
   const burnTone = band(ops.slo.now, 2, PAGE_BURN);
   const cpuTone = band(m.cpu, 70, 85);
-  const memTone = band(m.memory, 75, 90);
   const queueTone = band(m.queue, QUEUE_WARN, QUEUE_BAD);
   const failTone = band(m.errRatio, 0.001, 0.01);
 
@@ -330,7 +320,7 @@ export default function OpsCenter() {
           title="Service map"
           subtitle="Calls flow left to right"
           aside={
-            <p className="text-right text-xs text-muted">
+            <p className="text-right text-[13px] text-muted">
               Likely origin
               <span className={cn("block text-sm font-medium", advice.origin === "None" ? "text-ink" : TONE_TEXT[advice.tone])}>{advice.origin}</span>
             </p>
@@ -361,40 +351,20 @@ export default function OpsCenter() {
                   >
                     <StatusDot tone={st.tone} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-medium text-ink">{sv.name}</span>
-                      <span className={cn("block text-[11px]", st.tone === "ok" ? "text-dim" : TONE_TEXT[st.tone])}>{st.status}</span>
+                      <span className="block truncate text-sm font-medium text-ink">{sv.name}</span>
+                      <span className={cn("block text-[13px]", st.tone === "ok" ? "text-muted" : TONE_TEXT[st.tone])}>{st.status}</span>
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-dim">{fmtInt(st.p95)}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
-          <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-surface2 p-3 sm:grid-cols-4">
-            <div className="col-span-2 min-w-0 sm:col-span-1">
-              <p className={LABEL}>{picked ? "Selected" : calm ? "Entry point" : "Most affected"}</p>
-              <p className="mt-0.5 truncate text-sm font-semibold text-ink">{fsv.name}</p>
-              <p className="truncate text-xs text-dim">{fsv.role}</p>
-            </div>
-            <Reading label="p95" value={fmtInt(fs.p95)} unit="ms" tone={fs.ratio >= 4 ? "bad" : fs.ratio >= 1.8 ? "warn" : null} />
-            <Reading label="Against normal" value={fs.ratio.toFixed(1)} unit="×" />
-            <Reading label="Errors" value={(fs.err * 100).toFixed(2)} unit="%" tone={band(fs.err, 0.01, 0.05)} />
-            <div className="col-span-2 flex flex-wrap items-center gap-1.5 text-xs text-muted sm:col-span-4">
-              <span className={LABEL}>Calls</span>
-              {fsv.deps.length ? fsv.deps.map((d) => <ServiceTag key={d} id={d} ops={ops} />) : <span className="text-dim">Nothing, it is a leaf</span>}
-              <span className={cn(LABEL, "ml-2")}>Called by</span>
-              {callers.length ? callers.map((c) => <ServiceTag key={c.id} id={c.id} ops={ops} />) : <span className="text-dim">Users</span>}
-            </div>
-          </div>
         </Panel>
 
         <Panel className="xl:col-span-4" title="Runbook" subtitle="Each action changes the live model">
           <div className={cn("mb-3 flex items-start gap-2.5 rounded-xl p-3", TONE_SOFT[advice.tone])}>
-            <StatusDot tone={advice.tone} pulse={advice.action !== null && running} className="mt-1.5" />
-            <div className="min-w-0">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Next step</p>
-              <p className="mt-0.5 text-sm text-ink">{advice.text}</p>
-            </div>
+            <StatusDot tone={advice.tone} className="mt-1.5" />
+            <p className="min-w-0 text-sm text-ink">{advice.text}</p>
           </div>
           <ul className="flex flex-col gap-2">
             <ActionRow
@@ -472,13 +442,7 @@ export default function OpsCenter() {
         <Panel
           className="xl:col-span-8"
           title="Traffic"
-          subtitle="Requests against p95, with change markers"
-          aside={
-            <div className="flex gap-5">
-              <Reading label="Requests" value={fmtInt(m.goodput)} unit="req/s" color={SERIES.rps[mode]} />
-              <Reading label="p95" value={fmtInt(m.p95)} unit="ms" tone={p95Tone} color={SERIES.p95[mode]} />
-            </div>
-          }
+          subtitle="Last 90 seconds, with change markers"
         >
           <Probe
             getChart={chartOf}
@@ -501,11 +465,9 @@ export default function OpsCenter() {
               onReady={keep("traffic")}
             />
           </Probe>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             <Key color={SERIES.rps[mode]} label="Successful requests / s" line />
-            <Key color={SERIES.p95[mode]} label="p95 latency" line />
-            <Key color={tone(mode, "warn")} label={`${P95_TARGET} ms target`} line dashed />
-            <Key color={tone(mode, "info")} label="Deploy or action" line dashed />
+            <Key color={SERIES.p95[mode]} label="p95 latency, ms" line />
           </ul>
         </Panel>
 
@@ -517,10 +479,9 @@ export default function OpsCenter() {
           unit="% left"
           tone={left < 25 ? "bad" : left < 50 ? "warn" : null}
         >
-          <div className="grid grid-cols-3 gap-3">
-            <Reading label="Burn now" value={ops.slo.now.toFixed(1)} unit="×" tone={burnTone} />
-            <Reading label="5 min" value={burn5.toFixed(1)} unit="×" tone={band(burn5, 6, PAGE_BURN)} />
-            <Reading label="1 h" value={burn60.toFixed(1)} unit="×" tone={band(burn60, 2, 6)} />
+          <div className="grid grid-cols-2 gap-3">
+            <Reading label="Burn, 5 min" value={burn5.toFixed(1)} unit="×" tone={band(burn5, 6, PAGE_BURN)} />
+            <Reading label="Burn, 1 h" value={burn60.toFixed(1)} unit="×" tone={band(burn60, 2, 6)} />
           </div>
           <LiveChart
             packs={CHARTS}
@@ -531,19 +492,18 @@ export default function OpsCenter() {
             build={() => burnSource(latest.current, mode, narrow)}
             onReady={keep("burn")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             <Key color={SERIES.actual[mode]} label="Budget left" line />
             <Key color={SERIES.ideal[mode]} label="Ideal burn" line dashed />
             <Key color={tone(mode, hours < monthHours ? "bad" : "ok")} label="Projection" line dashed />
           </ul>
-          <p className="mt-2 text-xs text-muted">
+          <p className="mt-2 text-[13px] text-muted">
             {hours < monthHours ? (
               <span className={TONE_TEXT.bad}>At the 1 h burn rate the budget runs out in {hoursText(hours)}</span>
             ) : (
               "At the 1 h burn rate the budget lasts the month"
             )}
           </p>
-          {inc && <p className="mt-1 text-xs text-dim">{open ? "This incident has" : "The last incident"} burned {shareText(inc.failed)} of the monthly budget</p>}
         </Panel>
 
         <Panel className="xl:col-span-7" title="Latency by service" subtitle="p95 against each service's normal, 5 s columns">
@@ -556,12 +516,12 @@ export default function OpsCenter() {
             build={() => heatSource(latest.current, mode, narrow)}
             onReady={keep("heat")}
           />
-          <div className="mt-1 flex items-center gap-2 pl-[74px] font-mono text-[11px] text-dim sm:pl-[82px]" aria-hidden="true">
+          <div className="mt-1 flex items-center gap-2 pl-[74px] text-[13px] text-muted sm:pl-[82px]" aria-hidden="true">
             <span>90 s ago</span>
             <span className="h-px flex-1 bg-line" />
             <span>Now</span>
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Heat map colours">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map colours">
             {HEAT_BANDS.map((b, i) => (
               <Key key={b.key} color={heatColor(mode, i)} label={b.label} />
             ))}
@@ -606,8 +566,7 @@ export default function OpsCenter() {
                     onReady={keep(`bulb${i}`)}
                   />
                   <span className={cn("text-sm font-medium", TONE_TEXT[t])}>{word}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-dim">{Math.round(r.share * 100)}% traffic</span>
-                  <span className="font-mono text-[11px] tabular-nums text-dim">{down ? "No data" : `CPU ${r.cpu}%`}</span>
+                  <span className="text-[13px] tabular-nums text-muted">{down ? "No data" : `CPU ${r.cpu}%`}</span>
                 </li>
               );
             })}
@@ -629,11 +588,11 @@ export default function OpsCenter() {
               label="Live stacked column chart of failed requests per second, split by cause"
               className="h-full w-full"
               version={version}
-              build={() => errorsSource(latest.current, mode, narrow)}
+              build={() => errorsSource(latest.current, mode)}
               onReady={keep("errors")}
             />
           </Probe>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
             {ERROR_SERIES.map((e) => (
               <Key key={e.key} color={tone(mode, e.tone)} label={e.name} />
             ))}
@@ -655,7 +614,7 @@ export default function OpsCenter() {
                 packs={WIDGETS}
                 type="angulargauge"
                 label="Angular gauge of average CPU across the app fleet"
-                className="h-[160px] w-full"
+                className="h-[200px] w-full"
                 version={version}
                 build={() => cpuSource(latest.current, mode)}
                 onReady={keep("cpu")}
@@ -667,24 +626,12 @@ export default function OpsCenter() {
                 packs={WIDGETS}
                 type="cylinder"
                 label="Cylinder gauge of background jobs waiting, with warning lines at 2,500 and 5,000"
-                className="mx-auto h-[160px] w-[120px]"
+                className="mx-auto h-[200px] w-[120px]"
                 version={version}
                 build={() => queueSource(latest.current, mode)}
                 onReady={keep("queue")}
               />
             </div>
-          </div>
-          <div className="mt-2 border-t border-line pt-3">
-            <Reading label="Memory in use" value={String(m.memory)} unit="%" tone={memTone} />
-            <LiveChart
-              packs={WIDGETS}
-              type="hlineargauge"
-              label="Linear gauge of memory in use across the app fleet"
-              className="h-[66px] w-full"
-              version={version}
-              build={() => memorySource(latest.current, mode)}
-              onReady={keep("memory")}
-            />
           </div>
         </Panel>
 
@@ -707,7 +654,7 @@ export default function OpsCenter() {
           ) : (
             <div className="rounded-xl border border-dashed border-line px-3 py-5 text-center">
               <p className="text-sm text-muted">No open incident</p>
-              <p className={cn(LABEL, "mt-1")}>Inject a failure to start one</p>
+              <p className="mt-1 text-[13px] text-muted">Inject a failure to start one</p>
             </div>
           )}
           <p className={cn(LABEL, "mb-1 mt-4")}>Log, newest first</p>
@@ -715,7 +662,7 @@ export default function OpsCenter() {
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">Orbit API is a fictional platform. The simulation ticks every {TICK_MS} ms.</p>
+      <p className="text-[13px] text-muted">Orbit API is a fictional platform, and every number on this screen is simulated.</p>
     </div>
   );
 }
@@ -738,7 +685,7 @@ function MapLabels({ shares, narrow }: { shares: number[]; narrow: boolean }) {
         {REGIONS.map((reg, i) => (
           <span
             key={reg.id}
-            className="absolute whitespace-nowrap rounded bg-surface/70 px-1 font-mono text-[10px] leading-4 text-ink"
+            className="absolute whitespace-nowrap rounded bg-surface/70 px-1 text-xs leading-4 text-ink"
             style={{
               left: `calc((100cqw - 715 * var(--s)) / 2 + ${reg.x} * var(--s))`,
               top: `calc((100cqh - 405 * var(--s)) / 2 + ${reg.y} * var(--s))`,
@@ -746,23 +693,11 @@ function MapLabels({ shares, narrow }: { shares: number[]; narrow: boolean }) {
             }}
           >
             {reg.id}
-            {!narrow && <span className="ml-1 text-dim">{Math.round(shares[i] * 100)}%</span>}
+            {!narrow && <span className="ml-1 text-muted">{Math.round(shares[i] * 100)}%</span>}
           </span>
         ))}
       </div>
     </div>
-  );
-}
-
-function ServiceTag({ id, ops }: { id: ServiceId; ops: OpsState }) {
-  const i = SERVICES.findIndex((sv) => sv.id === id);
-  const st = ops.m.services[i];
-  return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink">
-      <StatusDot tone={st.tone} className="size-1.5" />
-      {SERVICES[i].name}
-      {st.tone !== "ok" && <span className={TONE_TEXT[st.tone]}>{st.status.toLowerCase()}</span>}
-    </span>
   );
 }
 
@@ -772,7 +707,7 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
       <dt className={LABEL}>{label}</dt>
       <dd className="mt-0.5 text-base font-light tabular-nums text-ink">
         {value}
-        <span className="ml-1 text-xs text-dim">{unit}</span>
+        <span className="ml-1 text-[13px] text-muted">{unit}</span>
       </dd>
     </div>
   );

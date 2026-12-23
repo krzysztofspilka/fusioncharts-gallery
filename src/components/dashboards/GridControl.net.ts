@@ -15,7 +15,6 @@ export const LEVELS: Level[] = ["400", "275", "132"];
 
 /** 0 north, 1 midlands, 2 south. Drives ambient temperature and wind on the circuits. */
 export type Region = 0 | 1 | 2;
-export const REGION_NAMES = ["North", "Midlands", "South"] as const;
 
 export interface Sub {
   id: string;
@@ -273,7 +272,6 @@ export const SGTS: Sgt[] = [
 ];
 
 export const SGT_LIMIT = 110;
-export const SGTS_MONITORED = 60;
 
 export const SERVICES = ["Fast dynamic", "Primary", "Secondary", "Static"] as const;
 /** How each service's holding splits between batteries, generators and demand side. */

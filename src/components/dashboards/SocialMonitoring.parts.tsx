@@ -1,18 +1,8 @@
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { FusionRender } from "@/components/FusionRender";
-import { CONTROL, fmtCompact, fmtInt, StatusBadge, StatusIcon, statusText, toneHex, TONE_SOFT, TONE_TEXT, useChartsReady, type Status, type Tone } from "@/components/dashboards/kit";
-import type { Pack } from "@/lib/catalog";
+import { useEffect, useRef, type ReactNode } from "react";
+import { CONTROL, fmtInt, StatusBadge, StatusIcon, statusText, toneHex, TONE_SOFT, TONE_TEXT, type Status, type Tone } from "@/components/dashboards/kit";
 import { cn } from "@/lib/cn";
-import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
-import { BRANDS, COUNTRIES, PLATFORMS, SENTIMENTS, TOPICS } from "@/components/dashboards/SocialMonitoring.data";
+import { COUNTRIES, PLATFORMS, SENTIMENTS, TOPICS } from "@/components/dashboards/SocialMonitoring.data";
 import { clockLabel, type Filter, type PostRow } from "@/components/dashboards/SocialMonitoring.sim";
-import type { BrandRow } from "@/components/dashboards/SocialMonitoring.view";
-
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
-
-/** The one filled button on the board. Written out in full because `cn` does not merge competing classes. */
-
-const MAP_PACKS: Pack[] = ["maps"];
 
 export function Key({ color, label, line, dashed, square }: { color: string; label: string; line?: boolean; dashed?: boolean; square?: boolean }) {
   return (
@@ -31,83 +21,22 @@ export function Key({ color, label, line, dashed, square }: { color: string; lab
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul aria-label={label} className={cn("flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted", className)}>
+    <ul aria-label={label} className={cn("flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted", className)}>
       {children}
     </ul>
   );
 }
 
-export function Reading({ label, value, unit, tone }: { label: string; value: string; unit?: string; tone?: Tone | null }) {
-  return (
-    <div className="min-w-0 text-right">
-      <p className={LABEL}>{label}</p>
-      <p className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
-        {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
-      </p>
-    </div>
-  );
-}
-
 function Chip({ tone, children }: { tone: Tone | null; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium", tone ? cn(TONE_SOFT[tone], TONE_TEXT[tone]) : "bg-surface2 text-muted")}>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[13px] font-medium", tone ? cn(TONE_SOFT[tone], TONE_TEXT[tone]) : "bg-surface2 text-muted")}>
       {children}
     </span>
   );
 }
 
 export function Unfiltered() {
-  return <span className="rounded-md border border-line px-1.5 py-0.5 text-[11px] text-dim">All mentions</span>;
-}
-
-/* Map chart: stays mounted, takes a pixel height and is restyled in place. */
-
-interface MapChartProps {
-  label: string;
-  height: number;
-  build: () => object;
-  onReady: (chart: FusionChartInstance) => void;
-  events?: FusionRenderProps["events"];
-}
-
-export const MapChart = memo(
-  function MapChart({ label, height, ...rest }: MapChartProps) {
-    const ready = useChartsReady(MAP_PACKS, "worldwithcountries");
-    if (!ready) return <div className="animate-pulse rounded-xl bg-surface2" style={{ height }} aria-hidden="true" />;
-    return <MountedMap label={label} height={height} {...rest} />;
-  },
-  (a, b) => a.height === b.height && a.label === b.label,
-);
-
-function MountedMap({ label, height, build, onReady, events }: MapChartProps) {
-  const [dataSource] = useState(build);
-  const latest = useRef(onReady);
-  useEffect(() => {
-    latest.current = onReady;
-  });
-  return (
-    <div role="group" aria-label={label} style={{ height }}>
-      <FusionRender
-        packs={MAP_PACKS}
-        map="worldwithcountries"
-        type="maps/worldwithcountries"
-        width="100%"
-        height={height}
-        dataFormat="json"
-        dataSource={dataSource}
-        events={events}
-        onRender={(chart) => {
-          let drawn = false;
-          chart.addEventListener?.("renderComplete", () => {
-            if (drawn) return;
-            drawn = true;
-            latest.current(chart);
-          });
-        }}
-      />
-    </div>
-  );
+  return <span className="rounded-md border border-line px-1.5 py-0.5 text-[13px] text-muted">All mentions</span>;
 }
 
 /* Board filter. */
@@ -217,12 +146,12 @@ export function ResponseBody({
         <div className="rounded-xl border border-[#e5384c]/40 bg-[#e5384c]/8 p-3 dark:border-[#ff5d6c]/40" role="status">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusBadge status="critical" label="Crisis mode" />
-            <span className="font-mono text-sm tabular-nums text-ink">Case open {crisis.minutes} min</span>
+            <span className="text-sm tabular-nums text-ink">Case open {crisis.minutes} min</span>
           </div>
           <p className="mt-2 flex items-center gap-2 text-sm text-ink">
             <StatusIcon status={crisis.paused ? "watch" : "normal"} />
             {crisis.paused ? "Scheduled posts paused" : "Scheduled posts running"}
-            {crisis.held > 0 && <span className="text-xs text-muted">{crisis.held} held</span>}
+            {crisis.held > 0 && <span className="text-[13px] text-muted">{crisis.held} held</span>}
           </p>
         </div>
       ) : (
@@ -236,11 +165,10 @@ export function ResponseBody({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Chip tone={spike.open ? (spike.tone === "ok" ? "info" : spike.tone) : null}>{spike.phase}</Chip>
-            <span className="font-mono text-xs tabular-nums text-dim">Spike detected {clockLabel(spike.start)}</span>
+            <span className="text-[13px] tabular-nums text-muted">Since {clockLabel(spike.start)}</span>
           </div>
           <p className="mt-1.5 text-base font-semibold tracking-tight text-ink">{spike.cause}</p>
-          <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2">
-            <Stat label="Peak" value={fmtCompact(spike.peak)} unit="/min" />
+          <dl className="mt-2 grid grid-cols-3 gap-3">
             <Stat label="Expected" value={`${spike.ratio.toFixed(1)}×`} tone={spike.ratio >= 3 ? "bad" : spike.ratio >= 1.5 ? "warn" : null} />
             <Stat label="Negative" value={`${Math.round(spike.negative * 100)}%`} tone={spike.negative >= 0.4 ? "bad" : spike.negative >= 0.25 ? "warn" : null} />
             {spike.open ? (
@@ -255,48 +183,46 @@ export function ResponseBody({
       )}
 
       <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1">
-        <button type="button" onClick={onPost} disabled={!canPost} className={cn(CONTROL, "justify-center", canPost && "border-brand bg-brand text-white")}>
-          <MegaphoneIcon />
+        <button
+          type="button"
+          onClick={onPost}
+          disabled={!canPost}
+          title={canPost ? "Shortens the spike and answers part of the queue" : "Ready for the next negative spike"}
+          className={cn(CONTROL, "justify-center", canPost && "border-brand bg-brand text-white")}
+        >
           Post official statement
         </button>
-        <button type="button" onClick={onStaff} className={cn(CONTROL, "justify-center")}>
-          <PeopleIcon />
+        <button type="button" onClick={onStaff} title="Responders clear the care queue faster" className={cn(CONTROL, "justify-center")}>
           {extra ? "Release 4 responders" : "Add 4 responders"}
         </button>
-        <button type="button" onClick={onPosts} disabled={!crisis} className={cn(CONTROL, "justify-center")}>
-          <ClockIcon />
+        <button type="button" onClick={onPosts} disabled={!crisis} title="Holds or releases today's scheduled brand posts" className={cn(CONTROL, "justify-center")}>
           {crisis?.paused ? "Resume scheduled posts" : "Pause scheduled posts"}
         </button>
-        <button type="button" onClick={onTop} disabled={!spike} className={cn(CONTROL, "justify-center")}>
-          <ListIcon />
-          Top 20 posts
+        <button type="button" onClick={onTop} disabled={!spike} title="The 20 most-shared posts behind the latest spike" className={cn(CONTROL, "justify-center")}>
+          Show top 20 posts
         </button>
       </div>
-      <ul className="space-y-0.5 text-xs text-muted" aria-label="Response status">
+      <ul className="space-y-0.5 text-[13px] text-muted" aria-label="Response status">
         <li>{responders} responders on shift</li>
-        {statement ? (
-          <>
-            <li>Statement posted {clockLabel(statement.at)}</li>
-            {statement.saved ? <li className={TONE_TEXT.ok}>Settles about {statement.saved} min sooner</li> : null}
-            {statement.bulk ? <li>Answered {statement.bulk} waiting messages in one go</li> : null}
-          </>
-        ) : (
-          <li>{canPost ? "A statement shortens the spike and cuts the questions it brings" : "The statement is ready for the next negative spike"}</li>
+        {statement && (
+          <li className={statement.saved ? TONE_TEXT.ok : undefined}>
+            Statement posted {clockLabel(statement.at)}
+            {statement.saved ? `, settles about ${statement.saved} min sooner` : ""}
+          </li>
         )}
       </ul>
     </div>
   );
 }
 
-function Stat({ label, value, unit, tone, note }: { label: string; value: string; unit?: string; tone?: Tone | null; note?: string }) {
+function Stat({ label, value, unit, tone }: { label: string; value: string; unit?: string; tone?: Tone | null }) {
   return (
-    <div className="min-w-0 rounded-xl bg-surface2 px-3 py-2">
-      <dt className={cn(LABEL, "truncate")}>{label}</dt>
-      <dd className={cn("mt-0.5 text-lg font-light tabular-nums leading-tight tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
+    <div className="min-w-0">
+      <dt className="truncate text-[13px] text-muted">{label}</dt>
+      <dd className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+        {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
       </dd>
-      {note && <dd className="text-[11px] text-muted">{note}</dd>}
     </div>
   );
 }
@@ -325,7 +251,7 @@ export function PostsDialog({ open, title, posts, onClose }: { open: boolean; ti
           <h3 id="sm-posts-title" className="text-base font-semibold">
             {title}
           </h3>
-          <p className="mt-0.5 text-xs text-muted">The 20 most-shared posts, fictional accounts</p>
+          <p className="mt-0.5 text-[13px] text-muted">The 20 most-shared posts, fictional accounts</p>
         </div>
         <button type="button" onClick={onClose} className={CONTROL}>
           Close
@@ -334,14 +260,14 @@ export function PostsDialog({ open, title, posts, onClose }: { open: boolean; ti
       <ol className="max-h-[65vh] overflow-y-auto px-5 py-2" tabIndex={0} aria-label="Posts, most shared first">
         {posts.map((p, i) => (
           <li key={i} className="flex gap-3 border-b border-line py-2.5 last:border-0">
-            <span className="w-6 shrink-0 pt-0.5 text-right font-mono text-xs tabular-nums text-dim">{i + 1}</span>
+            <span className="w-6 shrink-0 pt-0.5 text-right text-[13px] tabular-nums text-muted">{i + 1}</span>
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
                 <span className="font-medium text-ink">{p.handle}</span>
-                <span className="text-dim">{PLATFORMS[p.platform]}</span>
+                <span className="text-muted">{PLATFORMS[p.platform]}</span>
               </p>
               <p className="mt-0.5 text-sm leading-snug text-ink">{p.text}</p>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted">
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted">
                 <Chip tone={SENTIMENT_TONE[p.s]}>{SENTIMENTS[p.s]}</Chip>
                 <span className="tabular-nums">{fmtInt(p.shares)} shares</span>
               </p>
@@ -353,74 +279,17 @@ export function PostsDialog({ open, title, posts, onClose }: { open: boolean; ti
   );
 }
 
-/* Brand comparison. */
-
-export function BrandSelect({ id, label, value, onChange }: { id: string; label: string; value: number; onChange: (v: number) => void }) {
-  return (
-    <label htmlFor={id} className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className={LABEL}>{label}</span>
-      <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))} className={cn(CONTROL, "w-full")}>
-        {BRANDS.map((b, i) => (
-          <option key={b.name} value={i}>
-            {b.name}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-export function CompareTable({ a, b, colors }: { a: BrandRow; b: BrandRow; colors: [string, string] }) {
-  const rows: [string, (r: BrandRow) => string][] = [
-    ["Mentions a minute", (r) => fmtInt(r.mentions)],
-    ["Net sentiment", (r) => `${r.net > 0 ? "+" : ""}${r.net}`],
-    ["Share of voice", (r) => `${r.sov.toFixed(1)}%`],
-    ["Top emotion", (r) => r.emotion],
-  ];
-  return (
-    <table className="w-full text-sm">
-      <caption className="sr-only">Two brands side by side</caption>
-      <thead>
-        <tr className="text-left">
-          <th scope="col" className="py-1 font-normal text-dim">
-            <span className="sr-only">Measure</span>
-          </th>
-          {[a, b].map((r, i) => (
-            <th key={i} scope="col" className="py-1 text-right text-xs font-medium text-ink">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-sm" style={{ backgroundColor: colors[i] }} aria-hidden="true" />
-                {r.name}
-              </span>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([label, get]) => (
-          <tr key={label} className="border-t border-line">
-            <th scope="row" className="py-1.5 text-left text-xs font-normal text-muted">
-              {label}
-            </th>
-            <td className="py-1.5 text-right font-mono text-xs tabular-nums text-ink">{get(a)}</td>
-            <td className="py-1.5 text-right font-mono text-xs tabular-nums text-ink">{get(b)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 /* Care SLA row heading. */
 
 export function CareHead({ channel, value, target, waiting, status }: { channel: string; value: number; target: number; waiting: number; status: Status }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <span className="text-sm font-medium text-ink">{channel}</span>
-      <span className="flex items-center gap-2 text-xs">
-        <span className={cn("font-mono tabular-nums", status === "normal" ? "text-muted" : statusText(status))}>
+      <span className="flex items-center gap-2 text-[13px]">
+        <span className={cn("tabular-nums", status === "normal" ? "text-muted" : statusText(status))}>
           {value} min against {target}
         </span>
-        <span className="text-dim">{waiting} waiting</span>
+        <span className="text-muted">{waiting} waiting</span>
         {status !== "normal" && <StatusBadge status={status} />}
       </span>
     </div>
@@ -435,54 +304,18 @@ export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { i
       <button type="button" onClick={onToggle} className={CONTROL} aria-pressed={playing}>
         {playing ? "Pause replay" : "Play replay"}
       </button>
-      <label className="flex min-w-[200px] flex-1 items-center gap-3 text-xs text-muted">
-        <span className="sr-only">Replay position</span>
-        <input type="range" min={0} max={max} value={index} onChange={(e) => onScrub(Number(e.target.value))} className="w-full accent-brand" />
-      </label>
-      <span className="font-mono text-xs tabular-nums text-ink">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={max}
+        value={index}
+        onChange={(e) => onScrub(Number(e.target.value))}
+        aria-label="Replay position"
+        title="Drag through the last two hours"
+        className="h-8 min-w-[160px] flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
+      />
+      <span className="text-sm tabular-nums text-ink">{label}</span>
     </div>
-  );
-}
-
-/* Icons. */
-
-function MegaphoneIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2.5 6.5v3h2l5 3v-9l-5 3h-2Z" />
-      <path d="M12 6a2.5 2.5 0 0 1 0 4" />
-      <path d="M5 9.5 6 13" />
-    </svg>
-  );
-}
-
-function PeopleIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-      <circle cx="6" cy="5.5" r="2.2" />
-      <path d="M2 13c.4-2.2 2-3.4 4-3.4s3.6 1.2 4 3.4" />
-      <path d="M10.5 3.6a2.2 2.2 0 0 1 0 4.1M12 9.8c1.1.4 1.8 1.4 2 3.2" />
-    </svg>
-  );
-}
-
-function ClockIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-      <circle cx="8" cy="8" r="5.8" />
-      <path d="M8 4.8V8l2 1.6" />
-    </svg>
-  );
-}
-
-function ListIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-      <path d="M6 4.5h7M6 8h7M6 11.5h7" />
-      <circle cx="3.2" cy="4.5" r=".6" fill="currentColor" />
-      <circle cx="3.2" cy="8" r=".6" fill="currentColor" />
-      <circle cx="3.2" cy="11.5" r=".6" fill="currentColor" />
-    </svg>
   );
 }
 
@@ -501,10 +334,6 @@ export function CareBullet({ value, target, ink, mode, label }: { value: number;
         <span className="absolute inset-y-0 right-0" style={{ left: `${at(target * 2)}%`, background: `${toneHex("bad", mode)}66` }} />
         <span className="absolute inset-y-[6px] left-0 rounded-r-sm" style={{ width: `${at(value)}%`, background: ink }} />
         <span className="absolute inset-y-[2px] w-[3px] -translate-x-1/2 rounded-full" style={{ left: `${at(target)}%`, background: ink }} />
-      </div>
-      <div className="mt-0.5 flex justify-between font-mono text-[10px] text-dim" aria-hidden="true">
-        <span>0 min</span>
-        <span>{upper} min</span>
       </div>
     </div>
   );

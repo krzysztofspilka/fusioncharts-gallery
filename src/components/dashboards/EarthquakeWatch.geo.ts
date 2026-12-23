@@ -278,7 +278,6 @@ export const PLATE = {
   azimuth: -38,
   pacific: project(35.0, -122.9),
   northAmerica: project(36.75, -118.0),
-  triple: project(40.37, -124.6),
 };
 
 /* Seismograph stations, for the Live view. */

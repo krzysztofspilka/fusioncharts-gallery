@@ -120,7 +120,7 @@ export function CodePanel({ files }: { files: (framework: Framework) => CodeFile
       ))}
     >
       {shown.map((file) => (
-        <Snippet key={file.name} label={file.name} code={file.code} />
+        <Snippet key={file.name} label={file.name} code={file.code} fill={shown.length === 1} />
       ))}
     </Panel>
   );
@@ -152,7 +152,7 @@ export function InstallPanel({ steps, prompt }: { steps: (pm: PkgManager) => Ins
       }
     >
       {pick === "prompt"
-        ? files.map((file) => <Snippet key={file.name} label={file.name} code={file.code} />)
+        ? files.map((file) => <Snippet key={file.name} label={file.name} code={file.code} fill={files.length === 1} />)
         : shown.map((step, i) => <Snippet key={step.title} label={`${i + 1}. ${step.title}`} code={step.code} />)}
     </Panel>
   );
@@ -164,7 +164,8 @@ function Panel({ tabs, children }: { tabs: ReactNode; children: ReactNode }) {
       <div role="tablist" className="flex flex-wrap gap-1 border-b border-line px-3 py-2">
         {tabs}
       </div>
-      <div className="min-h-0 flex-1 space-y-4 overflow-auto p-4">{children}</div>
+      {/* A column, so a single code file can stretch to the panel's full height; several stack and the panel scrolls. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">{children}</div>
     </div>
   );
 }

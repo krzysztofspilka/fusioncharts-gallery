@@ -36,9 +36,7 @@ const SENSOR_EVERY = 5;
 const SENSOR_KEEP = 24;
 const ALERTS = 40;
 
-export const NOMINAL_PAYLOAD = 230;
-export const UNDER_LOAD = NOMINAL_PAYLOAD * 0.9;
-export const OVER_LOAD = NOMINAL_PAYLOAD * 1.1;
+const NOMINAL_PAYLOAD = 230;
 export const QUEUE_WATCH = 4;
 /** A pit moving under 80% of its planned tonnes an hour is on Watch. */
 const BEHIND = 0.8;
@@ -59,7 +57,6 @@ const LV_RADIUS = 9;
 
 /** Planned tonnes an hour per mine, its target haul cycle by phase and its train headway. Set from long runs of this model. */
 export const PLAN_RATE = [18_600, 16_500, 12_900, 10_400];
-export const PARTS = ["Queue at shovel", "Loading", "Loaded haul", "Dumping", "Empty return"] as const;
 export const TARGET_PARTS: number[][] = [
   [1.4, 3.4, 13.6, 1.8, 8.1],
   [1.4, 3.4, 12.8, 1.8, 7.5],
@@ -93,7 +90,6 @@ export const MAP_LABEL: Record<MapState, string> = {
   stopped: "Stopped",
   fault: "Fault",
 };
-export const FLEET = ["Hauling", "Queuing", "Delayed", "In maintenance"] as const;
 
 export type Status = "normal" | "watch" | "critical";
 

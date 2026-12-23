@@ -7,9 +7,9 @@ import { Alerts, Positions, Ticket, type Prefill } from "@/components/dashboards
 import { Desk, STEP_MS, type DeskAlert } from "@/components/dashboards/TradingDesk.engine";
 import { DeskHeader, Kpis } from "@/components/dashboards/TradingDesk.head";
 import { DeskContext, Slot } from "@/components/dashboards/TradingDesk.hooks";
-import { Depth, Ladder, Tape } from "@/components/dashboards/TradingDesk.live";
-import { Calendar, DailyCloses, FxMatrix, Movers, News, SectorMap, YieldCurve, type NewsScope } from "@/components/dashboards/TradingDesk.market";
-import { ChartPanel, IntradayPanel, RangePanel, VolPanel, Watchlist, type Range } from "@/components/dashboards/TradingDesk.security";
+import { Ladder } from "@/components/dashboards/TradingDesk.live";
+import { Calendar, DailyCloses, SectorMap, YieldCurve } from "@/components/dashboards/TradingDesk.market";
+import { ChartPanel, IntradayPanel, VolPanel, Watchlist } from "@/components/dashboards/TradingDesk.security";
 
 /**
  * A multi-panel market terminal that replays real days: currencies, Treasury yields and energy close on their real
@@ -31,10 +31,8 @@ export default function TradingDesk() {
   const [symbol, setSymbol] = useState("EURUSD");
   // The book and the ticket follow the last instrument the desk can trade; yields are for watching.
   const [trade, setTrade] = useState("EURUSD");
-  const [range, setRange] = useState<Range>(null);
   const [running, setRunning] = useState(true);
   const [prefill, setPrefill] = useState<Prefill>({ n: 0, side: "buy" });
-  const [newsScope, setNewsScope] = useState<NewsScope>("all");
 
   useTick(() => desk.step(), STEP_MS, running);
 
@@ -44,7 +42,6 @@ export default function TradingDesk() {
       desk.setActive(s);
       setSymbol(s);
       if (security(s).tradable) setTrade(s);
-      setRange(null);
     },
     [desk],
   );
@@ -71,7 +68,6 @@ export default function TradingDesk() {
         return `Order ticket ready to ${c.order.side} ${security(sym).label}`;
       }
       if (c.fn) {
-        if (c.fn.code === "NEWS" && c.symbol) setNewsScope("one");
         jump(c.fn.panel);
         return c.symbol ? `${c.fn.name} for ${security(sym).label}` : `${c.fn.name}`;
       }
@@ -93,7 +89,6 @@ export default function TradingDesk() {
   );
 
   const toggle = useCallback(() => setRunning((r) => !r), []);
-  const onRange = useCallback((r: Range) => setRange(r), []);
 
   return (
     <DeskContext.Provider value={desk}>
@@ -105,44 +100,24 @@ export default function TradingDesk() {
             <Watchlist symbol={symbol} onPick={pick} />
           </Slot>
           <Slot id="chart" className="md:col-span-2 max-xl:-order-1 xl:col-span-8 min-[1400px]:col-span-9">
-            <ChartPanel symbol={symbol} mode={mode} narrow={narrow} onRange={onRange} />
+            <ChartPanel symbol={symbol} mode={mode} narrow={narrow} />
           </Slot>
 
           <Slot id="intraday" className="md:col-span-2 xl:col-span-5">
             <IntradayPanel symbol={symbol} mode={mode} narrow={narrow} />
           </Slot>
-          <Slot id="range" className="xl:col-span-3">
-            <RangePanel symbol={symbol} range={range} />
+          <Slot id="book" className="xl:col-span-3">
+            <Ladder />
           </Slot>
           <Slot id="alerts" className="xl:col-span-4">
             <Alerts onSelect={onAlert} />
           </Slot>
 
-          <Slot id="book" className="xl:col-span-3">
-            <Ladder />
-          </Slot>
-          <Slot id="depth" className="md:col-span-2 xl:col-span-6">
-            <Depth mode={mode} />
-          </Slot>
-          <Slot id="tape" className="xl:col-span-3">
-            <Tape />
-          </Slot>
-
           <Slot id="map" className="md:col-span-2 xl:col-span-8">
             <SectorMap symbol={symbol} mode={mode} narrow={narrow} onPick={pick} />
           </Slot>
-          <Slot id="movers" className="xl:col-span-4">
-            <Movers onPick={pick} />
-          </Slot>
-
           <Slot id="curve" className="xl:col-span-4">
             <YieldCurve mode={mode} narrow={narrow} />
-          </Slot>
-          <Slot id="vol" className="xl:col-span-4">
-            <VolPanel symbol={trade} mode={mode} narrow={narrow} />
-          </Slot>
-          <Slot id="fx" className="xl:col-span-4">
-            <FxMatrix mode={mode} />
           </Slot>
 
           <Slot id="blotter" className="md:col-span-2 xl:col-span-8">
@@ -152,18 +127,18 @@ export default function TradingDesk() {
             <Ticket symbol={trade} prefill={prefill} />
           </Slot>
 
+          <Slot id="vol" className="xl:col-span-4">
+            <VolPanel symbol={trade} mode={mode} narrow={narrow} />
+          </Slot>
           <Slot id="world" className="xl:col-span-4">
             <DailyCloses />
           </Slot>
-          <Slot id="news" className="md:col-span-2 xl:col-span-4">
-            <News symbol={symbol} scope={newsScope} onScope={setNewsScope} onPick={pick} />
-          </Slot>
-          <Slot id="calendar" className="xl:col-span-4">
+          <Slot id="calendar" className="md:col-span-2 xl:col-span-4">
             <Calendar />
           </Slot>
         </div>
 
-        <p className="text-xs text-dim">
+        <p className="text-[13px] text-muted">
           Real market data, December 2026, replayed at ten times speed. Each day ends on its real close; the path within it, the book and the P&L are
           simulated. No real orders are placed.
           <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">

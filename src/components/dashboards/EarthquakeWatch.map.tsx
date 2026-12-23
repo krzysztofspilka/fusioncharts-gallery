@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -49,7 +49,6 @@ const GRATICULE_PATH = [
   }),
 ].join("");
 
-const LAT_LABELS = [34, 36, 38, 40].map((lat) => ({ lat, y: project(lat, -120).y }));
 
 /** Whether a city is labelled at this size: the largest always, smaller ones as the map grows. */
 export const cityShown = (c: City, narrow: boolean, scale: MapScale) => c.rank === 1 || (!narrow && c.rank === 2) || (scale.s * 605 > 470 && c.rank === 3);
@@ -62,7 +61,6 @@ const BaseLayer = memo(function BaseLayer({ scale, mode, narrow }: { scale: MapS
   const id = `eq-ocean-${mode}`;
   const left = -scale.tx / scale.s;
   const seaY = project(narrow ? 36.2 : 36.45, -124).y;
-  const triple = PLATE.triple;
   return (
     <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
       <defs>
@@ -79,17 +77,11 @@ const BaseLayer = memo(function BaseLayer({ scale, mode, narrow }: { scale: MapS
           <path d={LAND_PATH} fill="none" stroke={COAST_GLOW[mode]} strokeOpacity={mode === "dark" ? 0.28 : 1} strokeWidth={px(5)} strokeLinejoin="round" />
         </g>
         <path d={LAND_PATH} fill="none" stroke={mode === "dark" ? "#4f6f9f" : "#8fb0d6"} strokeOpacity={0.9} strokeWidth={px(0.8)} />
-        {!narrow &&
-          LAT_LABELS.map((l) => (
-            <text key={l.lat} x={left + px(6)} y={l.y - px(3)} fontSize={px(9.5)} fill={SEA_TEXT[mode]} fontFamily="ui-monospace, monospace">
-              {l.lat}° N
-            </text>
-          ))}
-        <text x={left + px(narrow ? 10 : 30)} y={seaY} fontSize={px(narrow ? 9 : 12)} letterSpacing={px(narrow ? 2 : 4)} fill={SEA_TEXT[mode]} fontWeight={500}>
+        <text x={left + px(narrow ? 10 : 30)} y={seaY} fontSize={px(12)} letterSpacing={px(narrow ? 2 : 4)} fill={SEA_TEXT[mode]} fontWeight={500}>
           {narrow ? (
             <>
               <tspan x={left + px(10)}>PACIFIC</tspan>
-              <tspan x={left + px(10)} dy={px(12)}>
+              <tspan x={left + px(10)} dy={px(14)}>
                 OCEAN
               </tspan>
             </>
@@ -97,12 +89,6 @@ const BaseLayer = memo(function BaseLayer({ scale, mode, narrow }: { scale: MapS
             "PACIFIC OCEAN"
           )}
         </text>
-        {!narrow && (
-          <text x={triple.x - px(8)} y={triple.y + px(16)} textAnchor="end" fontSize={px(9.5)} fontStyle="italic" fill={SEA_TEXT[mode]}>
-            <tspan x={triple.x - px(8)}>Mendocino</tspan>
-            <tspan x={triple.x - px(8)} dy={px(11)}>triple junction</tspan>
-          </text>
-        )}
       </g>
     </svg>
   );
@@ -150,7 +136,7 @@ const FaultLayer = memo(function FaultLayer({ scale, mode, narrow, active }: { s
               transform={`translate(${f.anchor.x} ${f.anchor.y}) rotate(${f.anchor.angle})`}
               y={-px(4)}
               textAnchor="middle"
-              fontSize={px(f === hot ? 11 : 9.5)}
+              fontSize={px(f === hot ? 13 : 12)}
               fontStyle="italic"
               fontWeight={f === hot ? 600 : 400}
               fill={f === hot ? FAULT_HOT[mode] : FAULT[mode]}
@@ -164,20 +150,20 @@ const FaultLayer = memo(function FaultLayer({ scale, mode, narrow, active }: { s
         <PlateArrow at={PLATE.northAmerica} deg={PLATE.azimuth + 180} len={narrow ? 30 : 42} color={PLATE_COLOR[mode]} px={px} />
         {!narrow && (
           <>
-            <text x={PLATE.pacific.x} y={PLATE.pacific.y + px(30)} textAnchor="middle" fontSize={px(10)} fontStyle="italic" fill={PLATE_COLOR[mode]}>
+            <text x={PLATE.pacific.x} y={PLATE.pacific.y + px(30)} textAnchor="middle" fontSize={px(12)} fontStyle="italic" fill={PLATE_COLOR[mode]}>
               <tspan x={PLATE.pacific.x}>Pacific plate</tspan>
-              <tspan x={PLATE.pacific.x} dy={px(12)} fillOpacity={0.8}>
+              <tspan x={PLATE.pacific.x} dy={px(14)} fillOpacity={0.8}>
                 about 5 cm a year
               </tspan>
             </text>
-            <text x={PLATE.northAmerica.x + px(6)} y={PLATE.northAmerica.y + px(32)} textAnchor="middle" fontSize={px(10)} fontStyle="italic" fill={PLATE_COLOR[mode]} {...halo}>
+            <text x={PLATE.northAmerica.x + px(6)} y={PLATE.northAmerica.y + px(32)} textAnchor="middle" fontSize={px(12)} fontStyle="italic" fill={PLATE_COLOR[mode]} {...halo}>
               North American plate
             </text>
           </>
         )}
         {cities.map((c) => {
           // A label that would run off the left edge goes on the right instead.
-          const side = c.side === "left" && c.x * scale.s + scale.tx < c.name.length * 6 + 10 ? "right" : c.side;
+          const side = c.side === "left" && c.x * scale.s + scale.tx < c.name.length * 7 + 10 ? "right" : c.side;
           return (
           <g key={c.name}>
             <circle cx={c.x} cy={c.y} r={px(c.rank === 1 ? 2.6 : 2.1)} fill={INK[mode]} fillOpacity={0.85} stroke={SURFACE[mode]} strokeWidth={px(1)} />
@@ -185,7 +171,7 @@ const FaultLayer = memo(function FaultLayer({ scale, mode, narrow, active }: { s
               x={c.x + px(side === "left" ? -5 : 5)}
               y={c.y + px(3.5)}
               textAnchor={side === "left" ? "end" : "start"}
-              fontSize={px(c.rank === 1 ? 10.5 : 9.5)}
+              fontSize={px(c.rank === 1 ? 13 : 12)}
               fontWeight={c.rank === 1 ? 500 : 400}
               fill={c.rank === 1 ? INK[mode] : MUTED[mode]}
               fillOpacity={0.85}
@@ -284,6 +270,17 @@ export function QuakeMap({ mode, narrow, version, shades, label, overlay, onPoin
     },
     [],
   );
+  // A county the pointer just left reverts its hover colour on a FusionCharts timer, which throws if the map is
+  // disposed first, as when the view switches. Clear those timers before the map goes.
+  useLayoutEffect(() => {
+    const el = box.current;
+    return () => {
+      for (const path of el?.querySelectorAll("path") ?? []) {
+        const pending = (path as { __entity?: { config?: { timer?: ReturnType<typeof setTimeout> } } }).__entity?.config?.timer;
+        if (pending) clearTimeout(pending);
+      }
+    };
+  }, []);
 
   const toBase = (e: { clientX: number; clientY: number }): Point | null => {
     const el = box.current;
@@ -372,12 +369,11 @@ export function QuakeMap({ mode, narrow, version, shades, label, overlay, onPoin
       )}
       {typeof children === "function" ? children(scale) : children}
       {fault && (
-        <div className={cn("pointer-events-none absolute top-3 max-w-[60%] rounded-lg border border-line bg-surface/95 px-3 py-2 text-xs", cardSide === "left" ? "left-3" : "right-3")} role="status">
+        <div className={cn("pointer-events-none absolute top-3 max-w-[60%] rounded-lg border border-line bg-surface/95 px-3 py-2 text-[13px]", cardSide === "left" ? "left-3" : "right-3")} role="status">
           <p className="font-semibold text-ink">{fault.name}</p>
           {note && <p className="mt-0.5 text-muted">{note}</p>}
         </div>
       )}
-      <p className="pointer-events-none absolute bottom-8 left-3 max-w-[45%] text-[10px] leading-tight text-dim">Faults: USGS and California Geological Survey</p>
     </div>
   );
 }

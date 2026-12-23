@@ -58,7 +58,7 @@ export const ZONE = REPLAY_DAY.zone;
 /** The replay starts ten minutes before the day's largest quake. */
 const START = Math.max(0, HEADLINE.t - 600);
 
-export const STATION_POINTS: Point[] = STATIONS.map((s) => project(s.lat, s.lon));
+const STATION_POINTS: Point[] = STATIONS.map((s) => project(s.lat, s.lon));
 
 export interface Shown {
   q: Quake;
@@ -178,16 +178,6 @@ export function autoFocus(s: ReplayState): Quake | null {
     if (q.mag >= 3 && (!best || q.mag > best.mag)) best = q;
   }
   return best;
-}
-
-/** The latest quake worth a callout: M2.5 or more in the last hour. */
-export function latestNotable(s: ReplayState): Quake | null {
-  for (let i = s.n - 1; i >= 0; i--) {
-    const q = QUAKES[i];
-    if (s.t - q.t > 3600) return null;
-    if (q.mag >= 2.5) return q;
-  }
-  return null;
 }
 
 export function lastHour(s: ReplayState): number {

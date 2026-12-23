@@ -1,3 +1,4 @@
+import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   CHANNEL_COLORS,
@@ -10,7 +11,6 @@ import {
   PRODUCTS,
   productTint,
   REGIONS,
-  signedMoney,
   TIER_COLORS,
   TIERS,
   type Period,
@@ -53,6 +53,7 @@ export function trendSource(mode: ChartMode, compact: boolean, period: Period, m
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       chartTopMargin: "18",
       chartLeftMargin: "2",
@@ -66,9 +67,6 @@ export function trendSource(mode: ChartMode, compact: boolean, period: Period, m
       anchorRadius: "2.5",
       anchorBorderThickness: "1",
       lineThickness: "2",
-      valueFontSize: "10",
-      valueFontBold: "1",
-      valuePosition: "above",
       drawCrossLine: "1",
       plotToolText: "<b>$label</b>{br}$seriesName $dataValue",
     },
@@ -79,17 +77,7 @@ export function trendSource(mode: ChartMode, compact: boolean, period: Period, m
         color: "#6d4bff",
         anchorBgColor: "#6d4bff",
         lineThickness: "2.5",
-        showValues: compact ? "0" : "1",
-        data: months.map((t, i) => {
-          const v = change(t.rev, t.bud);
-          const show = inPeriod(start + i);
-          return {
-            value: t.rev.toFixed(2),
-            displayValue: show ? `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(0)}%` : " ",
-            valueFontColor: v >= 0 ? UP[mode] : DOWN[mode],
-            alpha: show ? "100" : "45",
-          };
-        }),
+        data: months.map((t, i) => ({ value: t.rev.toFixed(2), alpha: inPeriod(start + i) ? "100" : "45" })),
       },
       { seriesname: "Budget", color: MUTED[mode], dashed: "1", lineDashLen: "4", lineDashGap: "3", drawAnchors: "0", data: months.map((t) => ({ value: t.bud.toFixed(2) })) },
       { seriesname: "Forecast", color: "#28d9c5", dashed: "1", lineDashLen: "2", lineDashGap: "3", drawAnchors: "0", data: months.map((t) => ({ value: t.fc.toFixed(2) })) },
@@ -97,21 +85,12 @@ export function trendSource(mode: ChartMode, compact: boolean, period: Period, m
   };
 }
 
-export function varianceSource(mode: ChartMode, compact: boolean, period: Period, months: Totals[], start: number) {
-  const inPeriod = (m: number) => m >= period.start && m < period.end;
+export function varianceSource(mode: ChartMode, compact: boolean, months: Totals[], start: number) {
   const values = months.map((t) => t.rev - t.bud);
-  const ranked = values
-    .map((v, i) => ({ v: Math.abs(v), i }))
-    .filter(({ i }) => inPeriod(start + i))
-    .sort((a, b) => b.v - a.v);
-  const shown = new Set<number>();
-  ranked.forEach(({ i }) => {
-    if (shown.size < 4 && ![...shown].some((j) => Math.abs(j - i) < 2)) shown.add(i);
-  });
-  const label = (v: number, i: number, positive: boolean) => (!compact && shown.has(i) && v >= 0 === positive ? signedMoney(v) : " ");
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       chartTopMargin: "16",
       chartLeftMargin: "2",
@@ -120,8 +99,7 @@ export function varianceSource(mode: ChartMode, compact: boolean, period: Period
       numDivLines: "2",
       drawAnchors: "0",
       labelStep: compact ? "6" : "3",
-      showValues: "1",
-      valueFontSize: "10",
+      showValues: "0",
       plotFillAlpha: "55",
       showPlotBorder: "1",
       plotBorderThickness: "1.5",
@@ -140,14 +118,14 @@ export function varianceSource(mode: ChartMode, compact: boolean, period: Period
         color: UP[mode],
         plotBorderColor: UP[mode],
         valueFontColor: UP[mode],
-        data: values.map((v, i) => ({ value: Math.max(0, v).toFixed(2), displayValue: label(v, i, true) })),
+        data: values.map((v) => ({ value: Math.max(0, v).toFixed(2) })),
       },
       {
         seriesname: "Behind budget",
         color: DOWN[mode],
         plotBorderColor: DOWN[mode],
         valueFontColor: DOWN[mode],
-        data: values.map((v, i) => ({ value: Math.min(0, v).toFixed(2), displayValue: label(v, i, false) })),
+        data: values.map((v) => ({ value: Math.min(0, v).toFixed(2) })),
       },
     ],
   };
@@ -157,6 +135,7 @@ function comparison(mode: ChartMode, labels: string[], colors: string[], rows: T
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       chartTopMargin: "4",
       chartRightMargin: "52",
@@ -167,7 +146,6 @@ function comparison(mode: ChartMode, labels: string[], colors: string[], rows: T
       plotSpacePercent: "30",
       showValues: "0",
       valueFontColor: INK[mode],
-      valueFontSize: "10",
       placeValuesInside: "0",
       drawCrossLine: "0",
       labelDisplay: "auto",
@@ -214,6 +192,7 @@ function ring(mode: ChartMode, labels: string[], colors: string[], rows: Totals[
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       chartTopMargin: "4",
       chartBottomMargin: "4",
@@ -232,7 +211,7 @@ function ring(mode: ChartMode, labels: string[], colors: string[], rows: Totals[
       defaultCenterLabel: `${centre}<br>${money(total)}`,
       centerLabel: "$label<br>$percentValue",
       centerLabelBold: "1",
-      centerLabelFontSize: "12",
+      centerLabelFontSize: "14",
       centerLabelColor: INK[mode],
       plotToolText: "<b>$label</b>{br}$dataValue, $percentValue{br}Click to filter",
     },
@@ -258,7 +237,7 @@ function backButton(mode: ChartMode) {
   return {
     message: "‹  Back",
     font: FONT,
-    fontSize: "12",
+    fontSize: "13",
     fontColor: INK[mode],
     bgColor: SURFACE_2[mode],
     borderColor: LINE[mode],
@@ -276,7 +255,7 @@ export function linkLevels(mode: ChartMode) {
 
 function labelled(compact: boolean) {
   return compact
-    ? { showLegend: "1", showLabels: "0", showValues: "0", showValuesInLegend: "0", legendItemFontSize: "12", chartBottomMargin: "28" }
+    ? { showLegend: "1", showLabels: "0", showValues: "0", showValuesInLegend: "0", chartBottomMargin: "28" }
     : { showLegend: "0", showLabels: "1", showValues: "1" };
 }
 
@@ -285,6 +264,7 @@ function pieSource(country: RevNode, mode: ChartMode, compact: boolean) {
     scope: country.id,
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       chartTopMargin: "40",
       ...labelled(compact),
@@ -313,6 +293,7 @@ export function columnSource(region: RevNode, mode: ChartMode, compact: boolean,
     scope: region.id,
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       chartTopMargin: "44",
       chartLeftMargin: "4",
@@ -346,6 +327,7 @@ export function linkedSource(mode: ChartMode, compact: boolean, root: RevNode) {
     scope: root.id,
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       chartTopMargin: "16",
       ...labelled(compact),
@@ -401,6 +383,7 @@ export function sunburstSource(mode: ChartMode, root: RevNode, focus: Focus) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...MONEY,
       allowDrillToNode: "0",
       showLegend: "0",
@@ -409,8 +392,9 @@ export function sunburstSource(mode: ChartMode, root: RevNode, focus: Focus) {
       plotBorderThickness: "1",
       plotBorderAlpha: "100",
       showLabels: "1",
+      // Twelve, the floor: the outer ring has more segments than thirteen pixel labels can name.
+      baseFontSize: "12",
       valueFontColor: mode === "dark" ? "#ffffff" : "#14161d",
-      valueFontSize: "10",
       showValues: "0",
       unfocussedAlpha: "25",
       plotToolText: "<b>$label</b>{br}$dataValue{br}Click to filter",

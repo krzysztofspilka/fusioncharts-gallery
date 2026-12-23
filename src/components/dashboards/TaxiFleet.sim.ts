@@ -26,7 +26,7 @@ import {
 export const CITY = "New York";
 export const DAY_LABEL = TAXI_DAY.label;
 /** Yellow cabs on the road on an average November 2025 day, from the TLC's monthly report. */
-export const FLEET = TAXI_DAY.vehiclesPerDay;
+const FLEET = TAXI_DAY.vehiclesPerDay;
 /** The model's constants were tuned for 2,500 cars. This scales them to the real fleet. */
 const SCALE = FLEET / 2500;
 const ZONE_COUNT = TAXI_ZONES.length;
@@ -39,11 +39,11 @@ export const HOUR = 3600;
 const DAY = 86400;
 export const UTIL_TARGET = 55;
 export const SLA = 95;
-export const BAYS = Math.round((80 * SCALE) / 10) * 10;
+const BAYS = Math.round((80 * SCALE) / 10) * 10;
 export const WATCH_RATIO = 2;
 export const CRITICAL_RATIO = 3;
 /** One car in this many is drawn on the map. */
-export const CAR_STEP = 24;
+const CAR_STEP = 24;
 
 /** The sim clock counts seconds from Saturday 1 November 2025, 00:00, New York time. */
 export const LIVE_START = 17 * HOUR + 45 * MIN;
@@ -132,7 +132,7 @@ export function clockS(t: number): string {
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** Saturday is weekday 5, counting from Monday. */
-export const weekdayOf = (t: number) => (((5 + dayOf(t)) % 7) + 7) % 7;
+const weekdayOf = (t: number) => (((5 + dayOf(t)) % 7) + 7) % 7;
 export const dayName = (t: number) => WEEKDAYS[weekdayOf(t)];
 /** Midnight at the start of the replayed day that holds t. */
 export const dayStartOf = (t: number) => dayOf(t) * DAY;
@@ -367,12 +367,9 @@ export const DRIVERS: Driver[] = Array.from({ length: FLEET }, (_, i) => {
     jy: Math.sin(angle) * rad,
   };
 });
-export const EV_COUNT = DRIVERS.filter((d) => d.ev).length;
 
 /* Safety telematics: four-week averages by weekday and hour --------------------------------- */
 
-export const SAFETY_KINDS = ["Harsh braking", "Harsh acceleration", "Speeding"] as const;
-export type SafetyKind = 0 | 1 | 2;
 const SAFETY_RATE = [0.26, 0.16, 0.3];
 
 function safetyBase(kind: number, day: number, hour: number): number {
@@ -384,12 +381,6 @@ function safetyBase(kind: number, day: number, hour: number): number {
   if (kind === 1) return SAFETY_RATE[1] * (1 + (night ? 0.8 : 0) + (lateFri ? 0.5 : 0) + (weekend ? 0.15 : 0));
   return SAFETY_RATE[2] * (1 + (night ? 1.3 : 0) + (hour >= 5 && hour <= 6 ? 0.5 : 0) - (rush ? 0.45 : 0) + (lateFri ? 0.4 : 0));
 }
-
-const SAFETY_AVG: Float32Array[] = [0, 1, 2].map((k) => {
-  const a = new Float32Array(7 * 24);
-  for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) a[d * 24 + h] = safetyBase(k, d, h) * Math.exp(0.12 * gauss(SR));
-  return a;
-});
 
 /* State --------------------------------------------------------------------------------- */
 
@@ -1683,34 +1674,5 @@ export function shiftOf(x: Sim, i: number): Shift {
     safetyScore: DRIVERS[i].safetyScore,
     hours: f.onSec[i] / HOUR,
   };
-}
-
-/** Battery charge of online EVs in ten 10% bins, and charger bays in use. */
-export function evOf(x: Sim): { bins: number[]; bays: number; online: number; low: number } {
-  const bins = new Array(10).fill(0);
-  let bays = 0;
-  let online = 0;
-  let low = 0;
-  for (let i = 0; i < FLEET; i++) {
-    if (!DRIVERS[i].ev || x.f.state[i] === ST.off) continue;
-    online += 1;
-    const b = x.f.battery[i];
-    bins[Math.min(9, Math.floor(b / 10))] += 1;
-    if (b < 20) low += 1;
-    if (x.f.charging[i]) bays += 1;
-  }
-  return { bins, bays, online, low };
-}
-
-/** Safety events per 100 km for one kind, by weekday and hour, with today's live numbers blended in. */
-export function safetyGrid(x: Sim, kind: SafetyKind): Float32Array {
-  const out = SAFETY_AVG[kind].slice();
-  for (let c = 0; c < out.length; c++) {
-    const km = x.heatKm[c];
-    if (km < 150) continue;
-    const today = (x.heatEv[kind][c] / km) * 100;
-    out[c] = (out[c] * 3 + today) / 4;
-  }
-  return out;
 }
 

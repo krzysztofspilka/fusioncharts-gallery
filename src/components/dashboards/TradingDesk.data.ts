@@ -282,49 +282,6 @@ export function correlations(list: Security[], day: number): number[][] {
   return z.map((a) => z.map((b) => a.reduce((t, x, i) => t + x * b[i], 0) / Math.max(1, a.length - 1)));
 }
 
-export interface Stats {
-  change: number;
-  high52: number;
-  low52: number;
-  volatility: number;
-  drawdown: number;
-  days: number;
-  from: number;
-  to: number;
-}
-
-/** Figures for a stretch of the daily chart. Yields report basis points, the rest percent. */
-export function computeStats(s: Security, bars: Bar[], start: number | null, end: number | null): Stats {
-  const year = bars.slice(-252);
-  let high52 = -Infinity;
-  let low52 = Infinity;
-  for (const b of year) {
-    if (b.c > high52) high52 = b.c;
-    if (b.c < low52) low52 = b.c;
-  }
-  const lo = start ?? -Infinity;
-  const hi = end ?? Infinity;
-  let win = bars.filter((b) => b.t >= lo && b.t <= hi);
-  if (win.length < 2) win = bars.slice(-2);
-  const steps = win.slice(1).map((b, i) => (s.kind === "yield" ? (b.c - win[i].c) * 100 : Math.log(b.c / win[i].c) * 100));
-  let peak = win[0].c;
-  let dd = 0;
-  for (const b of win) {
-    peak = Math.max(peak, b.c);
-    dd = Math.min(dd, changeOf(s, b.c, peak));
-  }
-  return {
-    change: changeOf(s, win[win.length - 1].c, win[0].c),
-    high52,
-    low52,
-    volatility: sd(steps) * Math.sqrt(252),
-    drawdown: dd,
-    days: win.length,
-    from: win[0].t,
-    to: win[win.length - 1].t,
-  };
-}
-
 export function gaussian(rand: () => number): () => number {
   return () => {
     const u = Math.max(rand(), 1e-9);

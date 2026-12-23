@@ -1,5 +1,5 @@
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { toneHex } from "@/components/dashboards/kit";
+import { DASH_CHART_TEXT, toneHex } from "@/components/dashboards/kit";
 import {
   ARRIVAL_DAY,
   CAREER_LIMIT,
@@ -45,6 +45,7 @@ const showLabel = (tick: number, narrow: boolean) => (tick % (narrow ? 40 : 20) 
 function stream(mode: ChartMode) {
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     refreshInterval: String(TICK_MS / 1000),
     updateInterval: String(TICK_MS / 2000),
     animation: "0",
@@ -123,35 +124,13 @@ export function radSource(h: Sample[], mode: ChartMode, narrow: boolean, high: b
 export const radFeed = (s: Sample, narrow: boolean) =>
   `&label=${clock(s.tick)}&showLabel=${showLabel(s.tick, narrow)}&value=${s.habitat.toFixed(0)}|${s.crew.toFixed(0)}`;
 
-export function powerSource(h: Sample[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...stream(mode),
-      paletteColors: `${SERIES.teal[mode]},${SERIES.purple[mode]}`,
-      yAxisMinValue: "14",
-      yAxisMaxValue: "22",
-      numberSuffix: " kW",
-      decimals: "1",
-      forceDecimals: "1",
-      plotToolText: "$label, $seriesName <b>$dataValue</b>",
-    },
-    categories: categories(h, narrow),
-    dataset: [
-      { seriesname: "Generation", data: h.map((s) => ({ value: s.gen.toFixed(2) })) },
-      { seriesname: "Load", data: h.map((s) => ({ value: s.load.toFixed(2) })) },
-    ],
-  };
-}
-
-export const powerFeed = (s: Sample, narrow: boolean) =>
-  `&label=${clock(s.tick)}&showLabel=${showLabel(s.tick, narrow)}&value=${s.gen.toFixed(2)}|${s.load.toFixed(2)}`;
-
 /** Heart-rate sparkline for one crew member. */
 export function sparkSource(values: number[], mode: ChartMode) {
   const color = SERIES.purple[mode];
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       bgAlpha: "0",
       canvasBgAlpha: "0",
       lineColor: color,
@@ -198,6 +177,7 @@ export function lightSource(today: number, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       showLegend: "0",
       drawAnchors: "0",
       lineThickness: "2",
@@ -207,7 +187,6 @@ export function lightSource(today: number, mode: ChartMode, narrow: boolean) {
       decimals: "1",
       labelDisplay: "none",
       xAxisName: "Mission day",
-      xAxisNameFontSize: "11",
       vLineLabelBgColor: mode === "dark" ? "#14161d" : "#ffffff",
       showVLineLabelBorder: "0",
       chartRightMargin: "8",
@@ -230,11 +209,12 @@ export function doseSource(ship: Ship, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       showLegend: "0",
       yAxisMinValue: "0",
       yAxisMaxValue: "650",
       numDivLines: narrow ? "2" : "4",
-      numberSuffix: " mSv",
+      // The unit is in the panel subtitle; on each axis label it would crowd the numbers together.
       decimals: "1",
       plotSpacePercent: "38",
       showPlotBorder: "1",
@@ -242,7 +222,7 @@ export function doseSource(ship: Ship, mode: ChartMode, narrow: boolean) {
       plotBorderThickness: "1",
       plotBorderAlpha: "100",
       animation: "0",
-      plotToolText: "$label, $seriesName <b>$dataValue</b>",
+      plotToolText: "$label, $seriesName <b>$dataValue mSv</b>",
       chartRightMargin: "10",
     },
     categories: [{ category: CREW.map((c) => ({ label: firstName(c.name) })) }],
@@ -261,12 +241,15 @@ export interface Supply {
   tone: Tone;
 }
 
+const SUPPLY_WORD: Partial<Record<Tone, string>> = { warn: "below reserve", bad: "short" };
+
 /** Days of supply for each consumable at the current rate of use. */
 export function supplySource(items: Supply[], daysLeft: number, mode: ChartMode) {
   const max = Math.max(320, ...items.map((s) => s.days + 20));
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       showLegend: "0",
       showValues: "1",
       valueFontColor: ink(mode),
@@ -281,7 +264,13 @@ export function supplySource(items: Supply[], daysLeft: number, mode: ChartMode)
       plotToolText: "$label <b>$dataValue</b> of supply",
       chartRightMargin: "14",
     },
-    data: items.map((s) => ({ label: s.name, value: s.days.toFixed(0), color: toneHex(s.tone === "info" ? "ok" : s.tone, mode) })),
+    // A bar short of the reserve says so in words, so its colour is never the only sign.
+    data: items.map((s) => ({
+      label: s.name,
+      value: s.days.toFixed(0),
+      displayValue: SUPPLY_WORD[s.tone] ? `${s.days.toFixed(0)} d, ${SUPPLY_WORD[s.tone]}` : `${s.days.toFixed(0)} d`,
+      color: toneHex(s.tone === "info" ? "ok" : s.tone, mode),
+    })),
     trendlines: [
       {
         line: [
@@ -349,6 +338,7 @@ export function drivesSource(sol: number, mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       showLegend: "0",
       animation: "0",
       labelDisplay: "none",

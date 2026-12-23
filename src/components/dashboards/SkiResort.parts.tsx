@@ -1,14 +1,11 @@
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
-import { FusionRender } from "@/components/FusionRender";
+import type { ReactNode } from "react";
 import { CONTROL, Segmented, StatusBadge, StatusIcon, statusText, type Status } from "@/components/dashboards/kit";
-import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
-import { CARRIERS, compass, LIFTS, SECTORS } from "@/components/dashboards/SkiResort.data";
+import { CARRIERS, LIFTS, SECTORS } from "@/components/dashboards/SkiResort.data";
 import {
   clock,
   EVAC_DECISION,
-  inspectLimit,
   liftStatus,
   REDUCED,
   sensorReadings,
@@ -20,7 +17,7 @@ import {
   type Stage,
 } from "@/components/dashboards/SkiResort.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "text-[13px] text-muted";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 // ---------------------------------------------------------------- small pieces
@@ -47,7 +44,7 @@ export function Key({ color, label, line, dashed, arrow }: { color: string; labe
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -58,14 +55,14 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
   return (
     <div className="min-w-0">
       <dt className={cn(LABEL, "truncate")}>{label}</dt>
-      <dd className={cn("mt-0.5 flex items-center gap-1.5 text-lg font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
+      <dd className={cn("mt-0.5 flex items-center gap-1.5 text-xl font-light tabular-nums leading-tight tracking-tight", flagged ? statusText(status) : "text-ink")}>
         {flagged && <StatusIcon status={status} />}
         <span className="truncate">
           {value}
-          {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
+          {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
         </span>
       </dd>
-      {note && <dd className="mt-0.5 truncate text-xs text-dim">{note}</dd>}
+      {note && <dd className="mt-0.5 truncate text-[13px] text-muted">{note}</dd>}
     </div>
   );
 }
@@ -90,23 +87,22 @@ export function ReplayBar({ frames, cursor, playing, onCursor, onToggle }: { fra
           </svg>
           {playing ? "Pause replay" : "Play replay"}
         </button>
-        <p className="font-mono text-sm tabular-nums text-ink">{clock(fr.t)}</p>
+        <p className="text-sm tabular-nums text-ink">{clock(fr.t)}</p>
       </div>
       <label className="flex min-w-0 flex-1 items-center gap-3">
         <span className="sr-only">Replay position</span>
-        <span className="font-mono text-[11px] tabular-nums text-dim">{clock(frames[0].t)}</span>
+        <span className="text-[13px] tabular-nums text-muted">{clock(frames[0].t)}</span>
         <input
           type="range"
           min={0}
           max={frames.length - 1}
           value={cursor}
           onChange={(e) => onCursor(Number(e.target.value))}
-          className="min-w-0 flex-1 accent-[var(--color-brand,#6d4bff)]"
+          className="h-8 min-w-0 flex-1 cursor-pointer accent-[var(--color-brand,#6d4bff)] pointer-coarse:h-10"
           aria-valuetext={clock(fr.t)}
         />
-        <span className="font-mono text-[11px] tabular-nums text-dim">{clock(frames[frames.length - 1].t)}</span>
+        <span className="text-[13px] tabular-nums text-muted">{clock(frames[frames.length - 1].t)}</span>
       </label>
-      <p className="text-xs text-dim">Live is paused while you replay</p>
     </section>
   );
 }
@@ -178,7 +174,7 @@ const SECTOR_AT: Pt[] = [
 ];
 
 /** The drawn mountain behind the lift lines. It shares the chart's axis units, so stations sit on their runs. */
-export function PisteBackdrop({ mode, fr, narrow }: { mode: ChartMode; fr: Frame; narrow: boolean }) {
+export function PisteBackdrop({ mode, narrow }: { mode: ChartMode; narrow: boolean }) {
   const c = MAP_COLORS[mode];
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl" aria-hidden="true">
@@ -203,7 +199,7 @@ export function PisteBackdrop({ mode, fr, narrow }: { mode: ChartMode; fr: Frame
         <span
           key={name}
           className={cn(
-            "absolute -translate-y-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-dim sm:text-[11px]",
+            "absolute -translate-y-1/2 whitespace-nowrap text-xs text-dim",
             SECTOR_AT[k][0] < 15 ? "translate-x-0" : "-translate-x-1/2",
           )}
           style={{ left: `${SECTOR_AT[k][0] < 15 ? 2 : SECTOR_AT[k][0]}%`, top: `${100 - SECTOR_AT[k][1]}%` }}
@@ -211,18 +207,6 @@ export function PisteBackdrop({ mode, fr, narrow }: { mode: ChartMode; fr: Frame
           {name}
         </span>
       ))}
-      <div className="absolute left-2.5 top-2.5 hidden items-center gap-2 rounded-lg bg-surface/85 px-2 py-1 text-[11px] text-muted shadow-sm backdrop-blur-sm sm:flex">
-        <svg viewBox="0 0 20 20" className="size-5 shrink-0" aria-hidden="true">
-          <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" strokeOpacity="0.4" />
-          <g transform={`rotate(${(fr.dir + 180) % 360} 10 10)`}>
-            <path d="M10 3.5 13 10.5H11V16H9V10.5H7Z" fill="currentColor" />
-          </g>
-        </svg>
-        <span className="tabular-nums">
-          Summit wind {fr.U.toFixed(0)} m/s from {compass(fr.dir)}
-        </span>
-      </div>
-      <span className="absolute bottom-2 right-3 hidden font-mono text-[10px] uppercase tracking-[0.16em] text-dim sm:block">North up</span>
     </div>
   );
 }
@@ -268,10 +252,10 @@ function LineProfile({ i, v, mode }: { i: number; v: LiftView; mode: ChartMode }
           <circle cx={s.x} cy={y(s.x) - 10.5} r={s.critical ? 2.6 : 1.9} className={s.critical ? "fill-brand" : "fill-dim"} />
         </g>
       ))}
-      <text x="4" y={H - 1} className="fill-dim font-mono text-[9px]">
+      <text x="4" y={H - 1} className="fill-dim text-[13px]">
         {fmt(l.altBottom)} m
       </text>
-      <text x={W - 4} y="9" textAnchor="end" className="fill-dim font-mono text-[9px]">
+      <text x={W - 4} y="11" textAnchor="end" className="fill-dim text-[13px]">
         {fmt(l.altTop)} m
       </text>
     </svg>
@@ -300,7 +284,6 @@ export function LiftCard({
   const since = held && v.stopAt !== null ? t - v.stopAt : 0;
   const evacShare = Math.min(1, since / EVAC_DECISION);
   const forced = v.wl > (v.manual === "hold" ? 2 : v.manual === "reduced" ? 1 : 0);
-  const sensors = sensorReadings(i, v, t);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -308,8 +291,8 @@ export function LiftCard({
           <p className="text-base font-semibold text-ink">
             {l.id} {l.name}
           </p>
-          <p className="text-xs text-muted">
-            {l.kind}, {SECTORS[l.sector]} sector
+          <p className="text-[13px] text-muted">
+            {l.kind}, {l.towers} towers, {SECTORS[l.sector]}
           </p>
         </div>
         <StatusBadge status={status} label={STATE_WORD[v.state]} />
@@ -321,11 +304,11 @@ export function LiftCard({
             <StatusIcon status="critical" />
             {v.state === "stopped" ? "Emergency stop" : "Wind hold"} for {span(since)}
           </p>
-          <p className="mt-0.5 text-xs text-muted">
+          <p className="mt-0.5 text-[13px] text-muted">
             {v.onLine} carriers on the line, about {fmt(v.riders)} riders
           </p>
           <div className="mt-2">
-            <div className="flex items-center justify-between text-[11px] text-dim">
+            <div className="flex items-center justify-between text-[13px] text-muted">
               <span>Evacuation readiness</span>
               <span className="tabular-nums">
                 {span(Math.max(0, EVAC_DECISION - since))} to decision
@@ -345,9 +328,6 @@ export function LiftCard({
         <Reading label="Skiers/h" value={fmt(v.thr)} note={`Of ${fmt(l.cap)}`} />
         <Reading label="Queue" value={v.wait === null ? "–" : v.wait.toFixed(0)} unit={v.wait === null ? undefined : "min"} status={v.qAlarm ? "watch" : undefined} note={v.wait === null ? "Not boarding" : `${fmt(v.queue)} waiting`} />
         <Reading label="On line" value={String(v.onLine)} note={`Of ${CARRIERS[i]} carriers`} />
-        <Reading label="Rides today" value={fmt(v.rides)} />
-        <Reading label="Stops today" value={String(v.stops)} status={v.stops > 2 ? "watch" : undefined} />
-        <Reading label="Inspection" value={fmt(Math.max(0, inspectLimit(i) - v.hours))} unit="h left" status={v.hours >= inspectLimit(i) ? "critical" : v.hours >= inspectLimit(i) * 0.9 ? "watch" : undefined} />
       </dl>
 
       <div className="rounded-lg bg-surface2/60 px-2 pt-1.5">
@@ -355,41 +335,19 @@ export function LiftCard({
       </div>
 
       <div>
-        <p className={LABEL}>
-          Wind sensors, {sensors.length} on this lift
-        </p>
-        <ul className="mt-1 grid grid-cols-2 gap-x-4 text-xs">
-          {sensors.map((s) => (
-            <li key={s.name} className="flex items-center justify-between gap-2 border-b border-line py-1 last:border-0">
-              <span className={cn("truncate", s.critical ? "font-medium text-ink" : "text-muted")}>
-                {s.name}
-                {s.critical && <span className="ml-1 text-dim">critical</span>}
-              </span>
-              <span className="font-mono tabular-nums text-ink">{v.state === "closed" ? "–" : s.speed.toFixed(1)}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className={LABEL}>Speed stage</p>
-          <p className="text-[11px] text-dim">Simulated</p>
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <p className={LABEL}>Speed stage</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2" title={`Reduced runs at ${Math.round(REDUCED * 100)}% of design speed. Wind policy can still slow the lift.`}>
           {disabled ? (
-            <p className="text-xs text-muted">Return to Live to change the speed stage</p>
+            <p className="text-[13px] text-muted">Return to Live to change the speed stage</p>
           ) : (
             <Segmented label={`Speed stage for ${l.id}`} options={STAGES} value={v.manual} onChange={onStage} />
           )}
         </div>
-        <p className="mt-1.5 text-xs text-dim">
-          {v.state === "closed"
-            ? v.why ?? "Closed"
-            : forced
-              ? `Wind policy holds it at ${v.wl === 2 ? "a hold" : "reduced speed"} until the crosswind eases`
-              : `Reduced runs at ${Math.round(REDUCED * 100)}% of design speed. Wind policy can still slow it`}
-        </p>
+        {(v.state === "closed" || forced) && (
+          <p className="mt-1.5 text-[13px] text-muted">
+            {v.state === "closed" ? v.why ?? "Closed" : `Wind policy holds it at ${v.wl === 2 ? "a hold" : "reduced speed"} until the crosswind eases`}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -414,26 +372,6 @@ export function HBullet({ value, max, bands, target, targetColor, label }: { val
   );
 }
 
-/** An upright bar between two limits, with tick labels and an optional dashed mark. */
-export function VBar({ value, min, max, color, ticks, unit, mark, markColor, label }: { value: number; min: number; max: number; color: string; ticks: number[]; unit: string; mark?: number; markColor?: string; label: string }) {
-  const at = (v: number) => `${Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100))}%`;
-  return (
-    <div role="img" aria-label={label} className="mx-auto flex h-[150px] w-fit gap-1.5">
-      <div className="relative w-6 overflow-hidden rounded-md border border-line bg-surface2">
-        <div className="absolute inset-x-0 bottom-0 transition-[height] duration-700" style={{ height: at(value), background: color }} />
-        {mark !== undefined && <div className="absolute inset-x-0 border-t-2 border-dashed" style={{ bottom: at(mark), borderColor: markColor }} />}
-      </div>
-      <div className="relative w-12 font-mono text-[10px] text-dim" aria-hidden="true">
-        {ticks.map((t) => (
-          <span key={t} className="absolute left-0 translate-y-1/2 whitespace-nowrap" style={{ bottom: at(t) }}>
-            {t} {unit}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Avalanche danger as five steps, lit up to the current level. */
 export function DangerSteps({ level, colors }: { level: number; colors: string[] }) {
   return (
@@ -443,7 +381,7 @@ export function DangerSteps({ level, colors }: { level: number; colors: string[]
           <span key={c} className={cn("h-3 rounded-sm", k >= level && "opacity-20")} style={{ background: c }} />
         ))}
       </div>
-      <div className="mt-0.5 grid grid-cols-5 gap-1 text-center font-mono text-[10px] text-dim" aria-hidden="true">
+      <div className="mt-0.5 grid grid-cols-5 gap-1 text-center text-xs text-dim" aria-hidden="true">
         {colors.map((c, k) => (
           <span key={c}>{k + 1}</span>
         ))}
@@ -456,15 +394,15 @@ export function BulletRow({ title, meta, status, selected, onPick, children }: {
   const flagged = status && status !== "normal";
   const head = (
     <>
-      <span className="block truncate text-xs font-medium text-ink">{title}</span>
-      <span className={cn("flex items-center gap-1 font-mono text-[11px] tabular-nums", flagged ? statusText(status) : "text-dim")}>
+      <span className="block truncate text-sm font-medium text-ink">{title}</span>
+      <span className={cn("flex items-center gap-1 text-[13px] tabular-nums", flagged ? statusText(status) : "text-muted")}>
         {flagged && <StatusIcon status={status} className="size-3" />}
         <span className="truncate">{meta}</span>
       </span>
     </>
   );
   return (
-    <li className={cn("grid grid-cols-1 items-center gap-x-3 rounded-lg border px-2 py-0.5 sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)]", selected ? "border-brand/60 bg-brand/5" : "border-transparent")}>
+    <li className={cn("grid grid-cols-1 items-center gap-x-3 rounded-lg border px-2 py-0.5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]", selected ? "border-brand/60 bg-brand/5" : "border-transparent")}>
       {onPick ? (
         <button type="button" onClick={onPick} aria-pressed={selected} className="min-h-8 min-w-0 text-left">
           {head}
@@ -475,45 +413,4 @@ export function BulletRow({ title, meta, status, selected, onPick, children }: {
       {children}
     </li>
   );
-}
-
-// ---------------------------------------------------------------- gantt
-
-const GANTT_PACKS: Pack[] = ["gantt"];
-
-/**
- * A Gantt chart drawn at a measured pixel width and redrawn from scratch whenever `version` changes.
- * FusionCharts Gantt charts never finish a setJSONData, and a percentage width leaks a resize listener.
- */
-export const GanttChart = memo(
-  function GanttChart({ label, height, version, build }: { label: string; height: number; version: string; build: (width: number) => object }) {
-    const box = useRef<HTMLDivElement>(null);
-    const [width, setWidth] = useState(0);
-    useEffect(() => {
-      const el = box.current;
-      if (!el) return;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const observer = new ResizeObserver(([entry]) => {
-        clearTimeout(timer);
-        const w = Math.floor(entry.contentRect.width);
-        timer = setTimeout(() => setWidth(w), 120);
-      });
-      observer.observe(el);
-      return () => {
-        observer.disconnect();
-        clearTimeout(timer);
-      };
-    }, []);
-    return (
-      <div ref={box} role="img" aria-label={label} style={{ height }}>
-        {width > 0 ? <MountedGantt key={`${version}-${width}`} width={width} height={height} build={build} /> : <div className="h-full animate-pulse rounded-xl bg-surface2" aria-hidden="true" />}
-      </div>
-    );
-  },
-  (a, b) => a.version === b.version && a.height === b.height && a.label === b.label,
-);
-
-function MountedGantt({ width, height, build }: { width: number; height: number; build: (width: number) => object }) {
-  const [dataSource] = useState(() => build(width));
-  return <FusionRender packs={GANTT_PACKS} type="gantt" width={String(width)} height={String(height)} dataFormat="json" dataSource={dataSource} />;
 }

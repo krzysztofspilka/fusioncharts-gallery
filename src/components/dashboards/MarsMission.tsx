@@ -35,7 +35,6 @@ import {
   type Choice,
   type Mission,
   type Projection,
-  type Sample,
   type Ship,
 } from "@/components/dashboards/MarsMission.sim";
 import {
@@ -46,8 +45,6 @@ import {
   jezeroFeed,
   jezeroSource,
   lightSource,
-  powerFeed,
-  powerSource,
   radFeed,
   radSource,
   SERIES,
@@ -55,7 +52,7 @@ import {
   supplySource,
   type Supply,
 } from "@/components/dashboards/MarsMission.charts";
-import { Chip, CrewCard, Decision, FanIcon, FlightLog, Key, KeyList, LABEL, LightPath, MessageTable, PhaseStrip, Reading, ResetIcon, SolScrubber, SunIcon } from "@/components/dashboards/MarsMission.parts";
+import { CrewCard, Decision, FlightLog, Key, KeyList, LABEL, LightPath, MessageTable, PhaseStrip, Reading, SolScrubber } from "@/components/dashboards/MarsMission.parts";
 import {
   baseFor,
   earthDate,
@@ -65,15 +62,13 @@ import {
   MARATHON_SOL,
   OPEN_STEP,
   positionOf,
-  season,
   solNumber,
   solView,
   type Metric,
 } from "@/components/dashboards/MarsMission.jezero";
 
 const PACKS: Pack[] = ["charts", "widgets"];
-const STREAMS = { co2: co2Feed, rad: radFeed, power: powerFeed } as const;
-const SUPPLY_WORD: Record<Tone, string> = { ok: "OK", warn: "Below reserve", bad: "Short", info: "OK" };
+const STREAMS = { co2: co2Feed, rad: radFeed } as const;
 /** A running scenario keeps its button marked, in the kit's selected style. */
 const ACTIVE = "border-brand2 bg-control-selected text-ink disabled:cursor-default disabled:opacity-100";
 const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
@@ -97,7 +92,6 @@ const METRICS: { value: Metric; label: string }[] = [
 const degrees = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
 
 const avg = (values: number[]) => values.reduce((a, v) => a + v, 0) / values.length;
-const signed = (n: number, digits = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 
 function suppliesOf(s: Ship, daysLeft: number): Supply[] {
   const use = supplyUse(s);
@@ -108,13 +102,6 @@ function suppliesOf(s: Ship, daysLeft: number): Supply[] {
     ["Nitrogen", s.n2 / use.n2],
   ];
   return items.map(([name, days]) => ({ name, days, tone: days < daysLeft ? "bad" : days < daysLeft + RESERVE_DAYS ? "warn" : "ok" }));
-}
-
-/** CO2 change over the last ten minutes of telemetry, in ppm per hour. */
-function co2Trend(history: Sample[]): number {
-  const recent = history.slice(-21);
-  if (recent.length < 2) return 0;
-  return ((recent[recent.length - 1].co2 - recent[0].co2) / ((recent.length - 1) * DT)) * 3600;
 }
 
 function headline(m: Mission, tele: Ship): { tone: Tone; title: string; detail: string } {
@@ -237,7 +224,6 @@ export default function MarsMission() {
   const statuses = CREW.map((_, i) => crewStatus(i, tele));
   const supplies = suppliesOf(tele, daysLeft);
   const habitat = tele.gcr + tele.proton;
-  const crewRate = avg(tele.crew.map((v) => v.rate));
   const stormDose = avg(tele.crew.map((v) => v.event));
   const radHigh = m.history.some((s) => s.habitat > RAD_ALARM * 0.6) ? "hi" : "lo";
   const doseKey = tele.crew.map((v) => `${v.mission.toFixed(1)}:${v.event.toFixed(2)}`).join(",");
@@ -264,8 +250,8 @@ export default function MarsMission() {
       rad.key = radHigh;
       rad.fed = lastTick;
     }
-    const rebuild = { co2: () => co2Source(m.history, mode, narrow), rad: () => radSource(m.history, mode, narrow, radHigh === "hi"), power: () => powerSource(m.history, mode, narrow) };
-    for (const name of ["co2", "rad", "power"] as const) {
+    const rebuild = { co2: () => co2Source(m.history, mode, narrow), rad: () => radSource(m.history, mode, narrow, radHigh === "hi") };
+    for (const name of ["co2", "rad"] as const) {
       const s = live(name);
       if (!s) continue;
       // Back in view after a long while: one redraw beats feeding every missed sample.
@@ -332,19 +318,12 @@ export default function MarsMission() {
   const head = headline(m, tele);
   const ask = decisionFacts(m, tele);
   const outcome = outcomeOf(m, tele);
-  const nominal = statuses.filter((s) => s.tone === "ok").length;
-  const watch = statuses.filter((s) => s.tone === "warn").length;
-  const alert = statuses.filter((s) => s.tone === "bad").length;
   const co2Tone: Tone | null = tele.co2 >= CO2_ALARM ? "bad" : tele.co2 >= CO2_CAUTION ? "warn" : null;
   const radTone: Tone | null = habitat >= RAD_ALARM ? "bad" : habitat >= 200 ? "warn" : null;
-  const margin = tele.gen - tele.load;
-  const trend = co2Trend(m.history);
   const inFlight = m.messages
     .filter((x) => x.sent <= m.tick && x.arrive > m.tick)
     .sort((a, b) => a.arrive - b.arrive)
     .map((msg, i) => ({ n: i + 1, msg }));
-  const delivered = m.messages.filter((x) => x.arrive <= m.tick).sort((a, b) => b.arrive - a.arrive)[0];
-  const closest = CREW.map((c, i) => ({ name: c.name.split(" ")[0], pct: ((c.prior + tele.crew[i].mission) / CAREER_LIMIT) * 100 })).sort((a, b) => b.pct - a.pct)[0];
   const sheltered = tele.crew.filter((v) => v.activity === "Storm shelter").length;
   const building = tele.crew.some((v) => v.activity === "Building shelter");
   const shelterText = sheltered === CREW.length ? "Sealed" : building ? "Building" : tele.allClear !== null ? "Open" : "Not in use";
@@ -364,8 +343,7 @@ export default function MarsMission() {
         label="Mission status"
       >
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
-        <button type="button" onClick={reset} className={CONTROL}>
-          <ResetIcon />
+        <button type="button" onClick={reset} title="Start the mission and the Jezero replay again" className={CONTROL}>
           Reset
         </button>
         <button
@@ -373,9 +351,9 @@ export default function MarsMission() {
           onClick={() => start(startStorm)}
           disabled={busy}
           aria-pressed={m.scenario === "storm" && busy}
+          title="Start a solar flare: protons reach the ship and you decide when to shelter the crew"
           className={cn(CONTROL, m.scenario === "storm" && busy && ACTIVE)}
         >
-          <SunIcon />
           Solar flare
         </button>
         <button
@@ -383,9 +361,9 @@ export default function MarsMission() {
           onClick={() => start(startScrubber)}
           disabled={busy}
           aria-pressed={m.scenario === "scrubber" && busy}
+          title="Stop the CO2 scrubber and decide how the crew holds CO2 until the repair"
           className={cn(CONTROL, m.scenario === "scrubber" && busy && ACTIVE)}
         >
-          <FanIcon />
           Scrubber fault
         </button>
       </StatusBar>
@@ -393,27 +371,7 @@ export default function MarsMission() {
       {m.scenario !== "nominal" && <Decision m={m} onDecide={choose} outcome={outcome} facts={ask.facts} question={ask.question} />}
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel
-          className="xl:col-span-12"
-          title="Crew vitals"
-          subtitle={`Simulated, telemetry ${clock(tele.tick)}`}
-          aside={
-            <KeyList label="Crew status">
-              <li className="inline-flex items-center gap-1.5">
-                <Chip tone="ok">Nominal</Chip>
-                {nominal}
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <Chip tone="warn">Watch</Chip>
-                {watch}
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <Chip tone="bad">Alert</Chip>
-                {alert}
-              </li>
-            </KeyList>
-          }
-        >
+        <Panel className="xl:col-span-12" title="Crew vitals" simulated>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Crew">
             {CREW.map((def, i) => (
               <CrewCard
@@ -434,33 +392,12 @@ export default function MarsMission() {
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Comms with Earth" subtitle="Simulated messages in flight" value={(lt / 60).toFixed(2)} unit="min one way">
+        <Panel className="xl:col-span-7" title="Comms with Earth" simulated value={(lt / 60).toFixed(2)} unit="min one way">
           <LightPath messages={inFlight} tick={m.tick} distance={`${distanceAu(earthDay).toFixed(3)} AU, ${fmtInt(distanceAu(earthDay) * 149.6)} million km`} />
           <MessageTable rows={inFlight} tick={m.tick} />
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line pt-2 text-xs text-muted">
-            <KeyList label="Message markers">
-              <li className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full" style={{ backgroundColor: SERIES.purple[mode] }} aria-hidden="true" />
-                Earth to ship
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full" style={{ backgroundColor: SERIES.teal[mode] }} aria-hidden="true" />
-                Ship to Earth
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full ring-2 ring-[#e08e0b] dark:ring-[#f5a623]" aria-hidden="true" />
-                Your order
-              </li>
-            </KeyList>
-            {delivered && (
-              <p className="min-w-0 truncate">
-                Last in <span className="font-mono tabular-nums text-ink">{clock(delivered.arrive)}</span> {delivered.title}
-              </p>
-            )}
-          </div>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Light time to Earth" subtitle="Simulated trip, minutes">
+        <Panel className="xl:col-span-5" title="Light time to Earth" subtitle="Minutes, across the mission" simulated>
           <LiveChart
             type="msline"
             label="Line chart of one-way and round-trip light time between Earth and the ship across the mission, with today and Mars orbit insertion marked"
@@ -472,24 +409,19 @@ export default function MarsMission() {
             <Key line color={SERIES.teal[mode]} label="Round trip" />
             <Key dashed color={mode === "dark" ? "#868ea1" : "#646b7f"} label="Projected" />
           </KeyList>
-          <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
-            <Reading label="Today" value={((lightSeconds(day) * 2) / 60).toFixed(1)} unit="min" note="Round trip" />
-            <Reading label="Mars orbit" value={((lightSeconds(ARRIVAL_DAY) * 2) / 60).toFixed(1)} unit="min" note="Round trip" />
-            <Reading label="Per day" value={signed(lightSeconds(day + 1) - lightSeconds(day))} unit="s" note="One way" />
-          </dl>
         </Panel>
 
         <Panel
           className="xl:col-span-12"
           title="Jezero crater, the landing site"
-          subtitle={`Real data, Perseverance, sols ${FIRST_SOL}–${LAST_SOL}`}
+          subtitle={`Perseverance rover, sols ${FIRST_SOL}–${LAST_SOL}`}
           value={jz.air === null ? "No reading" : degrees(jz.air)}
           unit={jz.air === null ? undefined : "°C air now"}
         >
           <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-7">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p className={LABEL}>By Mars hour, last three sols</p>
+                <p className={LABEL}>{metric === "air" ? "Air temperature" : "Surface pressure"} by Mars hour, last three sols</p>
                 <Segmented label="Jezero reading" options={METRICS} value={metric} onChange={setMetric} />
               </div>
               <LiveChart
@@ -507,17 +439,14 @@ export default function MarsMission() {
                 className="h-[240px] w-full"
                 {...chart("drives", () => drivesSource(jz.sol, mode, narrow), String(jz.sol))}
               />
+              <KeyList label="Drive key" className="mt-2">
+                <Key color={SERIES.teal[mode]} label="Drive" />
+                <Key color={SERIES.purple[mode]} label="This sol" />
+                <Key line color={SERIES.blue[mode]} label="Odometer" />
+              </KeyList>
             </div>
           </div>
-          <KeyList label="Jezero key" className="mt-2">
-            <Key line color={metric === "air" ? SERIES.pink[mode] : SERIES.blue[mode]} label={metric === "air" ? "Air at 1.45 m" : "Surface pressure"} />
-            <Key color={SERIES.teal[mode]} label="Drive" />
-            <Key color={SERIES.purple[mode]} label="This sol" />
-            <Key color={SERIES.quiet[mode]} label="Still to come" />
-            <Key line color={SERIES.blue[mode]} label="Odometer" />
-            <Key dashed color={toneHex("warn", mode)} label="Marathon" />
-          </KeyList>
-          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-3 xl:grid-cols-5">
+          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-3">
             <Reading label="Sol" value={String(solNumber(jz.sol))} note={`${earthDate(jz.sol)}, ${hourLabel(jz.hour)} local`} />
             <Reading
               label="Low and high"
@@ -525,8 +454,6 @@ export default function MarsMission() {
               unit={jz.low === null && jz.high === null ? undefined : "°C"}
               note={jz.low === null && jz.high === null ? "MEDA off this sol" : jz.low === null || jz.high === null ? "Part of the sol missing" : "Air, this sol"}
             />
-            <Reading label="Pressure" value={jz.meanPa === null ? "None" : jz.meanPa.toFixed(0)} unit={jz.meanPa === null ? undefined : "Pa"} note={`${season(jz.ls)}, Ls ${jz.ls.toFixed(0)}°`} />
-            <Reading label="Drive" value={jz.drive.toFixed(0)} unit="m" note={jz.drive > 0 ? "This sol" : "Parked this sol"} />
             <Reading
               label="Odometer"
               value={(jz.odometer / 1000).toFixed(2)}
@@ -538,53 +465,7 @@ export default function MarsMission() {
           <SolScrubber sol={jz.sol} first={FIRST_SOL} last={LAST_SOL} label={`Sol ${solNumber(jz.sol)}, ${earthDate(jz.sol)}`} onSeek={(sol) => setBase(baseFor(sol, m.tick))} />
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Life support" subtitle="Simulated cabin CO2, last hour" value={fmtInt(tele.co2)} unit="ppm" tone={co2Tone}>
-          <LiveChart
-            type="realtimearea"
-            label="Live area chart of cabin CO2 in parts per million over the last hour, with caution and alarm lines"
-            className="h-[240px] w-full"
-            {...chart("co2", () => co2Source(m.history, mode, narrow))}
-          />
-          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-3">
-            <Reading label="CO2 trend" value={signed(trend, 0)} unit="ppm/h" tone={trend > 600 ? "warn" : null} note={trend > 200 ? "Rising" : trend < -200 ? "Falling" : "Steady"} />
-            <Reading
-              label="Primary scrubber"
-              value={scrubberText}
-              tone={tele.scrubber ? null : "warn"}
-              note={tele.scrubber ? (tele.fault !== null ? "Back in service" : "Removing CO2") : `Repair in ${span(repairLeft)}`}
-            />
-            <Reading
-              label="Backup canisters"
-              value={String(Math.floor(tele.canisters))}
-              unit="left"
-              tone={tele.backup ? "info" : null}
-              note={tele.backup ? "In use" : "Standby"}
-            />
-            <Reading label="Oxygen" value={tele.ppo2.toFixed(1)} unit="kPa" note="Partial pressure" />
-            <Reading label="Cabin pressure" value={tele.kpa.toFixed(1)} unit="kPa" note="Sea level" />
-            <Reading label="Temperature" value={tele.temp.toFixed(1)} unit="°C" note={`Humidity ${Math.round(tele.rh)}%`} />
-          </dl>
-        </Panel>
-
-        <Panel className="xl:col-span-5" title="Power" subtitle="Simulated arrays against load" value={signed(margin)} unit="kW margin" tone={margin < 0 ? "warn" : null}>
-          <LiveChart
-            type="realtimeline"
-            label="Live line chart of solar array generation and ship load in kilowatts over the last hour"
-            className="h-[240px] w-full"
-            {...chart("power", () => powerSource(m.history, mode, narrow))}
-          />
-          <KeyList label="Power key" className="mt-2">
-            <Key line color={SERIES.teal[mode]} label="Generation" />
-            <Key line color={SERIES.purple[mode]} label="Load" />
-          </KeyList>
-          <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
-            <Reading label="Battery" value={tele.battery.toFixed(1)} unit="%" note={margin >= 0 ? "Charging" : "Discharging"} />
-            <Reading label="Arrays" value={tele.gen.toFixed(1)} unit="kW" note={`${(tele.arrayLoss * 100).toFixed(1)}% wear`} tone={tele.arrayLoss > 0.005 ? "warn" : null} />
-            <Reading label="Load" value={tele.load.toFixed(1)} unit="kW" note={tele.backup ? "Canister fans on" : tele.scrubber ? "Scrubber on" : "Scrubber off"} />
-          </dl>
-        </Panel>
-
-        <Panel className="xl:col-span-7" title="Radiation" subtitle="Simulated dose rate, last hour" value={fmtInt(habitat)} unit="µSv/h" tone={radTone}>
+        <Panel className="xl:col-span-7" title="Radiation" subtitle="Dose rate, last hour" simulated value={fmtInt(habitat)} unit="µSv/h" tone={radTone}>
           <LiveChart
             type="realtimeline"
             label="Live line chart of radiation dose rate in the habitat and the average the crew receives, in microsieverts per hour"
@@ -594,26 +475,15 @@ export default function MarsMission() {
           <KeyList label="Radiation key" className="mt-2">
             <Key line color={SERIES.blue[mode]} label="Habitat" />
             <Key line color={SERIES.purple[mode]} label="Crew average" />
-            {radHigh === "hi" && <Key dashed color={toneHex("bad", mode)} label="Alarm" />}
           </KeyList>
-          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-4">
-            <Reading label="Crew average" value={fmtInt(crewRate)} unit="µSv/h" tone={crewRate >= RAD_ALARM ? "bad" : null} />
+          <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
             <Reading label="Storm dose" value={stormDose.toFixed(2)} unit="mSv" note="Each, on average" tone={stormDose > 5 ? "warn" : null} />
             <Reading label="Storm shelter" value={shelterText} tone={building ? "warn" : null} />
             <Reading label="Protons" value={protonText} tone={m.onset !== null && tele.allClear === null ? "warn" : null} />
           </dl>
         </Panel>
 
-        <Panel
-          className="xl:col-span-5"
-          title="Crew dose against limits"
-          subtitle={`Simulated career dose, limit ${CAREER_LIMIT} mSv`}
-          aside={
-            <dl>
-              <Reading label="Closest" value={`${Math.round(closest.pct)}%`} note={closest.name} />
-            </dl>
-          }
-        >
+        <Panel className="xl:col-span-5" title="Crew dose against limits" subtitle={`Career dose, limit ${CAREER_LIMIT} mSv`} simulated>
           <LiveChart
             type="stackedbar2d"
             label="Stacked bar chart of each crew member's career radiation dose against the 600 mSv career limit"
@@ -624,11 +494,29 @@ export default function MarsMission() {
             <Key color={SERIES.quiet[mode]} label="Before this mission" />
             <Key color={SERIES.purple[mode]} label="This mission" />
             <Key color={SERIES.pink[mode]} label="Solar storm" />
-            <Key dashed color={toneHex("bad", mode)} label="Limit" />
           </KeyList>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Consumables" subtitle="Simulated days of supply">
+        <Panel className="xl:col-span-7" title="Life support" subtitle="Cabin CO2, last hour" simulated value={fmtInt(tele.co2)} unit="ppm" tone={co2Tone}>
+          <LiveChart
+            type="realtimearea"
+            label="Live area chart of cabin CO2 in parts per million over the last hour, with caution and alarm lines"
+            className="h-[240px] w-full"
+            {...chart("co2", () => co2Source(m.history, mode, narrow))}
+          />
+          <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
+            <Reading
+              label="Primary scrubber"
+              value={scrubberText}
+              tone={tele.scrubber ? null : "warn"}
+              note={tele.scrubber ? (tele.fault !== null ? "Back in service" : "Removing CO2") : `Repair in ${span(repairLeft)}`}
+            />
+            <Reading label="Backup canisters" value={String(Math.floor(tele.canisters))} unit="left" tone={tele.backup ? "info" : null} note={tele.backup ? "In use" : "Standby"} />
+            <Reading label="Oxygen" value={tele.ppo2.toFixed(1)} unit="kPa" note="Partial pressure" />
+          </dl>
+        </Panel>
+
+        <Panel className="xl:col-span-5" title="Consumables" subtitle="Days of supply" simulated>
           <LiveChart
             type="bar2d"
             label="Bar chart of days of supply left for each consumable at the current rate of use, against days to Mars and the reserve"
@@ -639,39 +527,31 @@ export default function MarsMission() {
             <Key dashed color={mode === "dark" ? "#e8ebf2" : "#14161d"} label={`Mars in ${daysLeft.toFixed(0)} d`} />
             <Key dashed color={toneHex("warn", mode)} label={`Reserve ${RESERVE_DAYS} d more`} />
           </KeyList>
-          <table className="mt-3 w-full text-sm">
-            <caption className="sr-only">Days of supply and status for each consumable</caption>
-            <thead>
-              <tr className={LABEL}>
-                <th scope="col" className="pb-1 text-left font-normal">Supply</th>
-                <th scope="col" className="pb-1 text-right font-normal">Days</th>
-                <th scope="col" className="pb-1 text-right font-normal">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {supplies.map((s) => (
-                <tr key={s.name} className="border-t border-line">
-                  <td className="py-1.5 text-ink">{s.name}</td>
-                  <td className="py-1.5 text-right font-mono tabular-nums text-ink">{s.days.toFixed(0)}</td>
-                  <td className="py-1.5 text-right">
-                    <Chip tone={s.tone}>{SUPPLY_WORD[s.tone]}</Chip>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Mission timeline" subtitle="Simulated progress and flight log">
-          <PhaseStrip day={Math.round(day * 10) / 10} />
-          <p className={`mt-4 ${LABEL}`}>Flight log, Earth time</p>
-          <FlightLog entries={flightLog(m)} />
+        <Panel className="xl:col-span-12" title="Mission timeline" simulated>
+          <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-5">
+              <PhaseStrip day={Math.round(day * 10) / 10} />
+            </div>
+            <div className="min-w-0 xl:col-span-7">
+              <p className={LABEL}>Flight log, Earth time</p>
+              <FlightLog entries={flightLog(m)} />
+            </div>
+          </div>
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        Sources: NASA PDS Atmospheres Node for MEDA weather and NASA JPL for the drive log, both public domain. Jezero replays a Mars hour a second. Meridian
-        and its crew are simulated, where one second is one minute of mission time.
+      <p className="text-[13px] text-muted">
+        Real data: Perseverance weather from the{" "}
+        <a href="https://pds-atmospheres.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          NASA PDS
+        </a>{" "}
+        and drives from{" "}
+        <a href="https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          NASA JPL
+        </a>
+        . The ship Meridian and its crew are simulated.
       </p>
     </div>
   );

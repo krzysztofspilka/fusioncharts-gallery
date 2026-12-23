@@ -60,7 +60,7 @@ export const RANGES: Record<PlanKey, Range> = {
 };
 
 /** Inflation the Treasury market prices in for the next ten years: the nominal ten-year yield less the TIPS yield. */
-export const BREAKEVEN = Math.round((YIELDS.nominal10 - YIELDS.real10) * 100) / 100;
+const BREAKEVEN = Math.round((YIELDS.nominal10 - YIELDS.real10) * 100) / 100;
 
 export const DEFAULT_PLAN: Plan = {
   age: 45,
@@ -141,15 +141,6 @@ export function normalize(plan: Plan, changed?: PlanKey): Plan {
   if (p.retireAge <= p.age) p.retireAge = Math.min(RANGES.retireAge.max, p.age + 1);
   if (p.endAge < p.retireAge + 5) p.endAge = Math.min(RANGES.endAge.max, p.retireAge + 5);
   return p;
-}
-
-/** Mean and volatility of a stock and bond mix, rebalanced yearly. */
-export function portfolio(stockShare: number): { mean: number; vol: number } {
-  const w = stockShare / 100;
-  const { stocks, bonds, correlation } = ASSETS;
-  const mean = w * stocks.mean + (1 - w) * bonds.mean;
-  const variance = (w * stocks.vol) ** 2 + ((1 - w) * bonds.vol) ** 2 + 2 * w * (1 - w) * correlation * stocks.vol * bonds.vol;
-  return { mean, vol: Math.sqrt(variance) };
 }
 
 /* ---------- Random market paths ---------- */

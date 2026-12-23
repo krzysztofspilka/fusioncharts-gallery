@@ -452,10 +452,8 @@ export default function ChartArt() {
           ))}
         </div>
         <figcaption className="mx-auto mt-4 flex max-w-[720px] flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span className="text-base font-medium text-ink">
-            {title(spec)} <span className="font-normal text-muted">in {palette.name}</span>
-          </span>
-          <span className="font-mono text-[11px] tabular-nums text-dim">
+          <span className="text-base font-medium text-ink">{title(spec)}</span>
+          <span className="text-[13px] tabular-nums text-muted">
             {stats.points.toLocaleString("en-US")} points, redraw {stats.redraw} ms
           </span>
         </figcaption>
@@ -463,28 +461,22 @@ export default function ChartArt() {
 
       <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-label="Artwork controls">
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing} className={cn(CONTROL, "w-full justify-center")}>
+          <button type="button" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing} title={playing ? "Stop the slow turn" : "Turn the figure again"} className={cn(CONTROL, "w-full justify-center")}>
             {playing ? "Pause" : "Play"}
           </button>
-          <button type="button" onClick={surpriseMe} className={cn(CONTROL, "w-full justify-center border-brand bg-brand text-white")}>
+          <button type="button" onClick={surpriseMe} title="Pick a random pattern, shape and palette" className={cn(CONTROL, "w-full justify-center border-brand bg-brand text-white")}>
             Surprise me
           </button>
         </div>
 
-        <div className="flex flex-col">
-          <span className="mb-1.5 text-xs text-muted" aria-hidden="true">
-            Pattern
-          </span>
-          <Segmented label="Pattern" options={PATTERNS.map((p) => ({ value: p.id, label: p.name }))} value={spec.pattern} onChange={choosePattern} />
-        </div>
+        <Segmented label="Pattern" options={PATTERNS.map((p) => ({ value: p.id, label: p.name }))} value={spec.pattern} onChange={choosePattern} />
 
         <Slider id="art-a" label={meta.a[0]} value={spec.a} min={meta.a[1]} max={meta.a[2]} onChange={(a) => update({ a })} />
         <Slider id="art-b" label={meta.b[0]} value={spec.b} min={meta.b[1]} max={spec.pattern === "spiro" ? spec.a - 1 : meta.b[2]} onChange={(b) => update({ b })} />
         <Slider id="art-layers" label="Layers" value={spec.layers} min={1} max={8} onChange={(layers) => update({ layers })} />
-        <Slider id="art-density" label="Points" value={spec.density} min={600} max={3000} step={200} format={(v) => v.toLocaleString("en-US")} onChange={(density) => update({ density })} />
 
         <div className="flex flex-col">
-          <span className="mb-1.5 text-xs text-muted" id="art-palette">
+          <span className="mb-1.5 text-sm text-muted" id="art-palette">
             Palette
           </span>
           <div role="radiogroup" aria-labelledby="art-palette" className="grid grid-cols-5 gap-2">
@@ -502,7 +494,7 @@ export default function ChartArt() {
                   onClick={() => update({ palette: p.id })}
                   onKeyDown={(e) => pickPalette(e, i)}
                   className={cn("grid h-9 cursor-pointer place-items-center rounded-lg transition pointer-coarse:h-10", chosen ? "border-2 border-ink" : "border border-control-line hover:border-ink")}
-                  style={{ background: `linear-gradient(135deg, ${p.ramp[1]} 0%, ${p.ramp[3]} 50%, ${p.ramp[5]} 100%)` }}
+                  style={{ background: `linear-gradient(90deg, ${p.ramp[1]} 0 33%, ${p.ramp[3]} 33% 67%, ${p.ramp[5]} 67%)` }}
                 >
                   {chosen && (
                     <svg viewBox="0 0 16 16" className="size-4 text-white drop-shadow-[0_1px_1px_rgb(0_0_0/0.7)]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -515,7 +507,6 @@ export default function ChartArt() {
           </div>
         </div>
 
-        <p className="mt-auto border-t border-line pt-4 text-xs leading-5 text-muted">Save the piece from the menu in its corner.</p>
       </aside>
     </div>
   );

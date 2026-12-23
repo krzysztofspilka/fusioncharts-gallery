@@ -1,13 +1,11 @@
 import type { Delta, Status, TimeRange } from "@/components/dashboards/kit";
-import type { Cell, CleanPoint } from "@/components/dashboards/SemiconductorFab.charts";
+import type { Cell } from "@/components/dashboards/SemiconductorFab.charts";
 import {
   AREAS,
   BAYS,
   CH_LETTERS,
   chamberName,
   chamberOf,
-  CLEAN_BAYS,
-  cleanAt,
   clock,
   DAY,
   DRIFT_CH,
@@ -19,7 +17,6 @@ import {
   openViolations,
   PARAMS,
   planOuts,
-  PRODUCTS,
   TOOLS,
   toolOf,
   toolState,
@@ -59,15 +56,6 @@ export function bayChambers(bay: number): number[] {
   return Array.from({ length: b.count }, (_, i) => Array.from({ length: AREAS[b.area].chambers }, (_, c) => chamberOf(b.first + i, c))).flat();
 }
 
-export function cleanPoints(f: Fab, range: TimeRange): CleanPoint[] {
-  const step = range === "24h" ? 15 : 1;
-  const span = range === "24h" ? DAY : 60;
-  const end = Math.floor(f.t / step) * step;
-  const out: CleanPoint[] = [];
-  for (let t = end - span + step; t <= end; t += step) out.push({ t, values: CLEAN_BAYS.map((_, b) => cleanAt(f, b, t)) });
-  return out;
-}
-
 export function compareSeries(f: Fab, a: number, b: number, range: TimeRange) {
   const step = range === "24h" ? 20 : range === "1h" ? 1 : 5;
   const span = SPAN[range];
@@ -81,18 +69,6 @@ export function compareSeries(f: Fab, a: number, b: number, range: TimeRange) {
     vb.push(faultAt(f, b, t));
   }
   return { labels, a: va, b: vb, step };
-}
-
-/** Cycle time of the last 40 lots of each product that left the fab. */
-export function cycleValues(f: Fab): number[][] {
-  return PRODUCTS.map((_, p) => {
-    const out: number[] = [];
-    for (let i = f.lots.length - 1; i >= 0 && out.length < 40; i--) {
-      const l = f.lots[i];
-      if (l.product === p && l.ct !== null) out.push(l.ct);
-    }
-    return out;
-  });
 }
 
 /** The chamber with the thickest band, if it stands out. */
@@ -110,8 +86,6 @@ export function pointStatus(f: Fab, pt: Point): Status {
   if (v.length) return "watch";
   return "normal";
 }
-
-export const zStatus = (z: number): Status => (Math.abs(z) > 3 ? "critical" : Math.abs(z) > 2 ? "watch" : "normal");
 
 /* Header ----------------------------------------------------------------------------------- */
 

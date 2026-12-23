@@ -24,8 +24,7 @@ function chapterSection(chapter: ChapterModel, index: number, site: MarkdownSite
     `${index + 1}. ${chapter.headline}`,
     `**${chapter.number}** ${chapter.unit}.`,
     "",
-    chapter.line,
-    "",
+    ...(chapter.line ? [chapter.line, ""] : []),
     ...screens,
     ...figureLines(chapter, site),
   );

@@ -191,7 +191,7 @@ const DEMAND_SHARE = BUS_IDS.reduce((a, id) => a + BUSES[id].demand, 0);
 const WIND_FLEET = 30000;
 const RESPONSE_TOTAL = [0, 1, 2, 3].map((s) => BUS_IDS.reduce((a, id) => a + BUSES[id].response[s], 0));
 /** MW held per service when nothing is being delivered. */
-export const SERVICE_CAP = RESPONSE_TOTAL;
+const SERVICE_CAP = RESPONSE_TOTAL;
 
 // ---------------------------------------------------------------- profiles
 

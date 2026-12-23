@@ -33,11 +33,9 @@ test.describe("match day replays the 2026 World Cup final", () => {
     for (const name of ["FIFA", "ESPN", "Sky Sports"]) await expect(note.getByRole("link", { name })).toBeVisible();
     await expect(live.getByText("Simulated match between fictional clubs")).toHaveCount(0);
 
-    // Pause, speed, then the slider and the moment picker.
+    // Pause, then the slider and the moment picker.
     await board.getByRole("button", { name: "Pause" }).click();
     await expect(board.getByRole("button", { name: "Play" })).toBeVisible();
-    await board.getByRole("radio", { name: "2×" }).click();
-    await expect(board.getByRole("radio", { name: "2×" })).toHaveAttribute("aria-checked", "true");
     await board.getByRole("slider", { name: "Match minute" }).fill("98");
     await expect(board).toContainText("90+3'");
     await expect(live.getByText("Red card: Enzo Fernández")).toBeVisible();
@@ -68,7 +66,7 @@ test.describe("match day replays the 2026 World Cup final", () => {
     await expect(live.getByRole("region", { name: /Player spotlight/ })).toContainText("Ferran Torres");
     await expect(live.getByRole("region", { name: /Player spotlight/ })).toContainText("58' played");
     await live.getByRole("radio", { name: "Argentina" }).click();
-    await expect(live.getByText("Argentina, simulated from the real line-ups")).toBeVisible();
+    await expect(live.getByRole("region", { name: /^Passing network/ })).toContainText(/Argentina, \d+ completed passes/);
     await board.getByRole("button", { name: "Replay" }).click();
     await expect(board.getByRole("button", { name: "Pause" })).toBeVisible();
     expect(errors).toEqual([]);

@@ -98,10 +98,10 @@ export function Probe({
               );
             })}
           <div
-            className="absolute min-w-[170px] rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs shadow-sm"
+            className="absolute min-w-[170px] rounded-lg border border-line-strong bg-surface px-3 py-2 text-[13px] shadow-sm"
             style={{ left: tipLeft, top: hover.box.canvasTop + 4 }}
           >
-            <p className="mb-1 font-mono text-[11px] tabular-nums text-dim">{labels[hover.index]}</p>
+            <p className="mb-1 font-mono text-[13px] tabular-nums text-muted">{labels[hover.index]}</p>
             {series.map((s) => (
               <p key={s.name} className="flex items-center gap-2 py-0.5">
                 <span className="size-2 rounded-sm" style={{ backgroundColor: s.colors?.[hover.index] ?? s.color }} />

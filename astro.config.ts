@@ -20,6 +20,37 @@ export default defineConfig({
   // Pages load as the pointer rests on a link, so moving between demos feels as quick as a single-page app.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [react()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // Dev only: the pages load these FusionCharts modules lazily, so Vite would find them one by one on first visits,
+    // stop to bundle each and reload the page. Listing them bundles them once when the dev server starts.
+    optimizeDeps: {
+      include: [
+        "fusioncharts",
+        "fusioncharts/core",
+        "react-fusioncharts",
+        "fusioncharts/fusioncharts.charts",
+        "fusioncharts/fusioncharts.widgets",
+        "fusioncharts/fusioncharts.powercharts",
+        "fusioncharts/fusioncharts.timeseries",
+        "fusioncharts/fusioncharts.maps",
+        "fusioncharts/fusioncharts.gantt",
+        "fusioncharts/fusioncharts.treemap",
+        "fusioncharts/fusioncharts.zoomline",
+        "fusioncharts/fusioncharts.zoomscatter",
+        "fusioncharts/fusioncharts.overlappedcolumn2d",
+        "fusioncharts/fusioncharts.overlappedbar2d",
+        "fusioncharts/fusioncharts.msstackedcolumn2dsplinedy",
+        "fusioncharts/fusioncharts.excelexport",
+        "fusioncharts/maps/fusioncharts.world",
+        "fusioncharts/maps/fusioncharts.usa",
+        "fusioncharts/themes/fusioncharts.theme.nova-dark",
+        "fusioncharts/themes/fusioncharts.theme.nova-light",
+        "fusioncharts/themes/fusioncharts.theme.fusion",
+        "fusioncharts/themes/fusioncharts.theme.candy",
+        "lucide-react",
+      ],
+    },
+  },
   devToolbar: { enabled: false },
 });

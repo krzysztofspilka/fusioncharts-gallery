@@ -24,7 +24,6 @@ import {
   indicatorSource,
   PAL,
   polygonSource,
-  powerGaugeSource,
   rodSource,
   trendFeed,
   trendSource,
@@ -38,11 +37,6 @@ import { Crossline } from "@/components/dashboards/NuclearPlant.trend";
 import { OUTAGES, REAL_UNIT } from "@/components/dashboards/NuclearPlant.real";
 
 const LAST_OUTAGE = OUTAGES[OUTAGES.length - 1];
-/** "8 Oct 2026" from "2026-10-08". */
-const shortDate = (iso: string) => {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return `${d.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-};
 
 interface Entry {
   chart: FusionChartInstance;
@@ -71,23 +65,6 @@ const INDICATORS: Indicator[] = [
     ],
     value: (p) => [p.pzrP],
     tone: (p) => (p.pzrP < LIMITS.pzrSi || p.pzrP > LIMITS.pzrPHighTrip ? 1 : p.pzrP < LIMITS.pzrPLow || p.pzrP > LIMITS.pzrPHigh ? 2 : 0),
-  },
-  {
-    id: "ind-pzrl",
-    ticks: 5,
-    title: "Pressuriser level",
-    unit: "%",
-    digits: 1,
-    min: 0,
-    max: 100,
-    second: "Program",
-    bands: [
-      { from: 0, to: LIMITS.letdownIso, tone: 2 },
-      { from: LIMITS.letdownIso, to: LIMITS.pzrLHighTrip, tone: 0 },
-      { from: LIMITS.pzrLHighTrip, to: 100, tone: 1 },
-    ],
-    value: (p) => [p.pzrL, p.pzrProg],
-    tone: (p) => (p.pzrL > LIMITS.pzrLHighTrip ? 1 : p.pzrL < p.pzrProg - 5 ? 2 : 0),
   },
   {
     id: "ind-subcool",
@@ -154,6 +131,9 @@ const INDICATORS: Indicator[] = [
   },
 ];
 
+/** The indicators in the Safety margins panel. Pressuriser pressure is a KPI, so it has no indicator of its own. */
+const MARGINS = INDICATORS.slice(1);
+
 const TREND_LABELS: Record<string, string> = {
   power: "Live trend of reactor power and turbine output",
   primary: "Live trend of primary coolant temperatures",
@@ -215,14 +195,6 @@ function push(registry: Record<string, Entry>, p: Plant, mode: ChartMode, specs:
     if (!e) continue;
     for (const s of p.history) if (s.tick > e.tick) e.chart.feedData(trendFeed(spec, s, mode));
     e.tick = p.tick;
-  }
-  const gauge = charts.flux;
-  if (gauge) {
-    const tone = powerTone(p);
-    if (gauge.key !== String(tone)) {
-      gauge.chart.setChartData(powerGaugeSource(p.power, tone, mode), "json");
-      gauge.key = String(tone);
-    } else gauge.chart.feedData(`&value=${p.power.toFixed(2)}`);
   }
   for (const ind of INDICATORS) {
     const e = charts[ind.id];
@@ -289,7 +261,6 @@ export default function NuclearPlant() {
   const csfs = safetyFunctions(plant);
   const active = plant.alarms.filter((a) => a.active);
   const unacked = plant.alarms.filter((a) => !a.acked).length;
-  const counts = [1, 2, 3].map((n) => active.filter((a) => a.priority === n).length);
   const tavgTone: Tone = !plant.tripped && Math.abs(plant.tavg - plant.tref) > LIMITS.tavgDev ? 3 : 0;
 
   const trend = (spec: TrendSpec, height: string) => (
@@ -320,23 +291,32 @@ export default function NuclearPlant() {
         detail={head.detail}
         meta={clockOf(plant.tick)}
       >
-        <Segmented label="Scenario" options={SCENARIOS} value={plant.scenario} onChange={choose} />
+        {/* Four scenarios at 14 px are wider than a phone, so a phone gets a select. */}
+        {narrow ? (
+          <select aria-label="Scenario" value={plant.scenario} onChange={(e) => choose(e.target.value as Scenario)} className={CONTROL}>
+            {SCENARIOS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <Segmented label="Scenario" options={SCENARIOS} value={plant.scenario} onChange={choose} />
+        )}
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
       </StatusBar>
 
-      <KpiStrip count={6}>
-        <Kpi label="Reactor power" value={flux(plant.power)} unit="%" note={plant.tripped ? "Tripped, decaying" : "Power range flux"} tone={plant.tripped ? 1 : powerTone(plant)} mode={mode} />
-        <Kpi label="Generator" value={fmt(plant.mwe)} unit="MWe" note={plant.breaker ? "Breaker closed" : "Breaker open"} tone={plant.breaker ? 0 : 2} mode={mode} />
+      <KpiStrip count={4}>
+        <Kpi label="Reactor power" value={flux(plant.power)} unit="%" note={plant.tripped ? "Tripped, decaying" : undefined} tone={plant.tripped ? 1 : powerTone(plant)} mode={mode} />
+        <Kpi label="Generator" value={fmt(plant.mwe)} unit="MWe" note={plant.breaker ? undefined : "Breaker open"} tone={plant.breaker ? 0 : 2} mode={mode} />
         <Kpi label="Tavg" value={plant.tavg.toFixed(1)} unit="°C" note={`Tref ${plant.tref.toFixed(1)} °C`} tone={tavgTone} mode={mode} />
-        <Kpi label="Pzr pressure" value={plant.pzrP.toFixed(2)} unit="MPa" note="Setpoint 15.51" tone={INDICATORS[0].tone(plant)} mode={mode} />
-        <Kpi label="Pzr level" value={plant.pzrL.toFixed(1)} unit="%" note={`Program ${plant.pzrProg.toFixed(1)}%`} tone={INDICATORS[1].tone(plant)} mode={mode} />
-        <Kpi label="Subcooling" value={plant.subcool.toFixed(1)} unit="°C" note="Margin to boiling" tone={INDICATORS[2].tone(plant)} mode={mode} />
+        <Kpi label="Pressuriser pressure" value={plant.pzrP.toFixed(2)} unit="MPa" tone={INDICATORS[0].tone(plant)} mode={mode} />
       </KpiStrip>
 
       {/* Columns follow the dashboard's own width: three side by side need about 960 px. */}
       <div className="@container">
         <div className="grid gap-4 sm:gap-5 @[40rem]:grid-cols-2 @[60rem]:grid-cols-12">
-          <Panel className="@[60rem]:col-span-4" title="Critical safety functions" subtitle="Status trees">
+          <Panel className="@[60rem]:col-span-4" title="Critical safety functions" simulated>
             <ul className="grid grid-cols-2 gap-2" aria-label="Critical safety function status">
               {csfs.map((c) => (
                 <CsfTile key={c.key} csf={c} mode={mode} />
@@ -344,7 +324,7 @@ export default function NuclearPlant() {
             </ul>
           </Panel>
 
-          <Panel className="order-first @[40rem]:col-span-2 @[60rem]:order-none @[60rem]:col-span-5" title="Plant state polygon" subtitle="Regular octagon when normal">
+          <Panel className="order-first @[40rem]:col-span-2 @[60rem]:order-none @[60rem]:col-span-5" title="Plant state polygon" simulated>
             <Stage
               ready={ready}
               mode={mode}
@@ -362,30 +342,23 @@ export default function NuclearPlant() {
             className="@[60rem]:col-span-3"
             title="Alarms"
             subtitle={`${active.length} active, ${unacked} new`}
+            simulated
             aside={
-              <button type="button" onClick={() => ack()} disabled={unacked === 0} className={CONTROL}>
+              <button type="button" onClick={() => ack()} disabled={unacked === 0} className={CONTROL} title="Acknowledge every new alarm">
                 <AckIcon />
                 Acknowledge all
               </button>
             }
           >
-            <div className="mb-2 flex gap-3" aria-label="Active alarms by priority">
-              {counts.map((n, i) => (
-                <span key={i} className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-muted">
-                  <Badge priority={(i + 1) as 1 | 2 | 3} mode={mode} small />
-                  {n}
-                </span>
-              ))}
-            </div>
             {plant.alarms.length ? (
-              <ol aria-label="Alarm list" className="-mx-1 max-h-[236px] overflow-y-auto overscroll-contain">
+              <ol aria-label="Alarm list" className="-mx-1 max-h-[260px] overflow-y-auto overscroll-contain">
                 {plant.alarms.map((a) => (
                   <AlarmRow key={a.id} alarm={a} mode={mode} onAck={ack} />
                 ))}
               </ol>
             ) : (
               <div className="grid flex-1 place-items-center rounded-xl border border-dashed border-line py-10 text-center">
-                <p className="text-sm text-muted">No alarms, all readings inside limits</p>
+                <p className="text-sm text-muted">No alarms</p>
               </div>
             )}
           </Panel>
@@ -393,104 +366,62 @@ export default function NuclearPlant() {
       </div>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel
-          className="xl:col-span-8"
-          title="Reactor and turbine"
-          subtitle="Last 10 plant minutes"
-          aside={
-            <div className="flex gap-5">
-              <Reading label="Steam flow" value={plant.steam.toFixed(1)} unit="%" mode={mode} />
-              <Reading label="Load demand" value={fmt(plant.turbineTripped ? 0 : plant.demand)} unit="%" mode={mode} />
-            </div>
-          }
-        >
+        <Panel className="xl:col-span-8" title="Reactor and turbine" subtitle="Last 10 plant minutes" simulated>
           {trend(specs.power, "h-[280px]")}
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Reactor core" subtitle="Nuclear instrumentation">
-          <Stage
-            ready={ready}
-            mode={mode}
-            type="angulargauge"
-            label="Angular gauge of power range neutron flux from 0 to 120 percent with the trip setpoint at 109 percent"
-            className="h-[178px]"
-            name="flux"
-            build={() => ({ source: powerGaugeSource(plant.power, powerTone(plant), mode), tick: plant.tick, key: String(powerTone(plant)) })}
-            onChart={keep}
-            onDrop={drop}
-          />
-          <div className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
-            <Reading label="Flux" value={flux(plant.power)} unit="%" mode={mode} />
-            <Reading label="Startup rate" value={plant.tripped ? plant.sur.toFixed(2) : "0.00"} unit="dpm" mode={mode} />
-            <Reading label="Thermal" value={fmt(plant.thermal * 34.11)} unit="MWt" mode={mode} />
-          </div>
-        </Panel>
-      </div>
-
-      <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <Panel
-          className="md:col-span-2 xl:col-span-1"
-          title="Primary coolant"
-          subtitle="Loop temperatures"
-          aside={<Reading label="Core ΔT" value={(plant.thot - plant.tcold).toFixed(1)} unit="°C" mode={mode} />}
-        >
-          {trend(specs.primary, "h-60")}
-        </Panel>
-        <Panel
-          title="Pressuriser"
-          subtitle="Pressure and level"
-          aside={<Reading label="SI flow" value={fmt(plant.siFlow)} unit="m³/h" tone={plant.si ? 1 : 0} mode={mode} />}
-        >
-          {trend(specs.pzr, "h-60")}
-        </Panel>
-        <Panel
-          title="Steam generators"
-          subtitle="Narrow-range level"
-          aside={<Reading label="Steam" value={plant.steamP.toFixed(2)} unit="MPa" tone={plant.steamP > LIMITS.steamPorv ? 3 : 0} mode={mode} />}
-        >
-          {trend(specs.sg, "h-60")}
-        </Panel>
-      </div>
-
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel
-          className="xl:col-span-4"
-          title="Control rods"
-          subtitle="Bank position, steps"
-          aside={<Reading label="Bank D" value={String(plant.rods[7])} unit="steps" mode={mode} />}
-        >
+        <Panel className="xl:col-span-4" title="Control rods" subtitle="Steps withdrawn" simulated>
           <Stage
             ready={ready}
             mode={mode}
             type="column2d"
             label="Column chart of control and shutdown rod bank positions in steps withdrawn"
-            className="h-60"
+            className="h-[300px]"
             name="rods"
             build={() => ({ source: rodSource(plant, mode), tick: plant.tick, key: rodsKey(plant) })}
             onChart={keep}
             onDrop={drop}
           />
         </Panel>
-        <section aria-label="Analog indicators" className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:col-span-8 xl:grid-cols-3">
-          {INDICATORS.map((ind) => {
+      </div>
+
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <Panel className="md:col-span-2 xl:col-span-1" title="Primary coolant" simulated>
+          {trend(specs.primary, "h-60")}
+        </Panel>
+        <Panel
+          title="Pressuriser"
+          simulated
+          aside={<Reading label="Safety injection" value={fmt(plant.siFlow)} unit="m³/h" tone={plant.si ? 1 : 0} mode={mode} />}
+        >
+          {trend(specs.pzr, "h-60")}
+        </Panel>
+        <Panel title="Steam generator level" simulated>
+          {trend(specs.sg, "h-60")}
+        </Panel>
+      </div>
+
+      <Panel title="Safety margins" simulated>
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+          {MARGINS.map((ind) => {
             const t = ind.tone(plant);
             const v = ind.value(plant);
             return (
-              <div key={ind.id} className="flex flex-col rounded-2xl border border-line bg-surface p-4 sm:p-5">
+              <div key={ind.id} className="flex min-w-0 flex-col">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className={LABEL}>{ind.title}</p>
                   {t ? <Badge priority={t} mode={mode} small /> : null}
                 </div>
-                <p className="mt-1 text-2xl font-light tabular-nums tracking-tight" style={{ color: t ? PAL[mode][t] : "var(--text)" }}>
+                <p className="mt-1 text-[1.75rem] font-light leading-tight tabular-nums tracking-tight" style={{ color: t ? PAL[mode][t] : "var(--text)" }}>
                   {v[0].toFixed(ind.digits)}
-                  <span className="ml-1 text-sm text-dim">{ind.unit}</span>
+                  <span className="ml-1 text-sm text-muted">{ind.unit}</span>
                 </p>
                 <Stage
                   ready={ready}
                   mode={mode}
                   type="hlineargauge"
                   label={`Linear indicator of ${ind.title.toLowerCase()} with normal band and alarm zones`}
-                  className="mt-1 h-[76px]"
+                  className="mt-1 h-[84px]"
                   name={ind.id}
                   build={() => ({ source: indicatorSource(ind, ind.value(plant), ind.tone(plant), mode), tick: plant.tick, key: String(ind.tone(plant)) })}
                   onChart={keep}
@@ -499,18 +430,13 @@ export default function NuclearPlant() {
               </div>
             );
           })}
-        </section>
-      </div>
+        </div>
+      </Panel>
 
       <Panel
         title="Unit history"
-        subtitle={`Real, ${REAL_UNIT} daily power, NRC reports`}
-        aside={
-          <div className="flex gap-5">
-            <Reading label="Last refuelling" value={String(LAST_OUTAGE.days)} unit="days" mode={mode} />
-            <Reading label="Back at 100%" value={shortDate(LAST_OUTAGE.full)} unit="" mode={mode} />
-          </div>
-        }
+        subtitle={`${REAL_UNIT} daily power, refuelling outages shaded`}
+        aside={<Reading label="Last refuelling" value={String(LAST_OUTAGE.days)} unit="days" mode={mode} />}
       >
         <Stage
           key={narrow ? "narrow" : "wide"}
@@ -524,21 +450,10 @@ export default function NuclearPlant() {
           onChart={keep}
           onDrop={drop}
         />
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Unit history key">
-          <li className="flex items-center gap-1.5">
-            <span className="h-0.5 w-4 rounded" style={{ background: PAL[mode].ink }} aria-hidden="true" />
-            Daily power
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="size-3 rounded-sm" style={{ background: PAL[mode].blue, opacity: 0.5 }} aria-hidden="true" />
-            Refuelling outage
-          </li>
-        </ul>
       </Panel>
 
-      <p className="text-xs text-dim">
-        Unit 1 is a simulated 4-loop pressurised water reactor of 3,411 MWt, the design rating of {REAL_UNIT} in North Carolina. Today&apos;s shift is
-        simulated, and the plant clock runs {SPEED} times faster than real time. The unit history is {REAL_UNIT}&apos;s real record from the{" "}
+      <p className="text-[13px] text-muted">
+        Unit 1 and its shift are simulated, at {SPEED} times real time. The unit history is real:{" "}
         <a
           href="https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports"
           target="_blank"
@@ -547,7 +462,6 @@ export default function NuclearPlant() {
         >
           NRC power reactor status reports
         </a>
-        , public domain.
       </p>
     </div>
   );

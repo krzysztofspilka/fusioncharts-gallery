@@ -1,4 +1,5 @@
 import { chartSkin, type ChartMode } from "@/lib/skins";
+import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { BANKS, FRAME_MS, LIMITS, rodLimit, WINDOW, type Plant, type Priority, type Sample } from "@/components/dashboards/NuclearPlant.sim";
 import { OUTAGES, POWER, POWER_FIRST } from "@/components/dashboards/NuclearPlant.real";
 
@@ -54,9 +55,12 @@ export interface TrendSpec {
   type: "realtimeline" | "realtimelinedy";
   every: number;
   series: SeriesMeta[];
+  /** Legend entries when they differ from the series, such as one entry for several alike lines. */
+  legend?: Pick<SeriesMeta, "name" | "color" | "dashed" | "width">[];
   p: { min: number; max: number; divs: number; name: string; suffix: string };
   s?: { min: number; max: number; divs: number; name: string; suffix: string };
-  lines?: { value: number; label: string; tone: Tone; axis?: "P" | "S" }[];
+  /** Limit lines. `onChart` labels a line on the chart itself rather than in the legend. */
+  lines?: { value: number; label: string; tone: Tone; axis?: "P" | "S"; onChart?: boolean }[];
   zones?: { from: number; to: number; axis?: "P" | "S" }[];
 }
 
@@ -71,7 +75,6 @@ export function trendSpecs(mode: ChartMode): Record<string, TrendSpec> {
       s: { min: 0, max: 1500, divs: 5, name: "Generator (MWe)", suffix: "" },
       series: [
         { name: "Reactor power", unit: "%", color: c.ink, width: 2, digits: 1, pick: (s) => s.power },
-        { name: "Steam flow", unit: "%", color: c.mid, digits: 1, pick: (s) => s.steam },
         { name: "Load demand", unit: "%", color: c.soft, dashed: true, digits: 0, pick: (s) => s.demand },
         { name: "Generator", unit: "MWe", color: c.blue, axis: "S", digits: 0, pick: (s) => s.mwe },
       ],
@@ -98,28 +101,31 @@ export function trendSpecs(mode: ChartMode): Record<string, TrendSpec> {
       series: [
         { name: "Pressure", unit: "MPa", color: c.ink, width: 2, digits: 2, pick: (s) => s.pzrP },
         { name: "Level", unit: "%", color: c.blue, axis: "S", digits: 1, pick: (s) => s.pzrL },
-        { name: "Level program", unit: "%", color: c.soft, dashed: true, axis: "S", digits: 1, pick: (s) => s.pzrProg },
       ],
-      lines: [{ value: LIMITS.pzrPLowTrip, label: "Low trip 13.0", tone: 1 }],
+      lines: [{ value: LIMITS.pzrPLowTrip, label: "Low trip", tone: 1 }],
     },
     sg: {
       id: "sg",
       type: "realtimeline",
       every: 4,
       p: { min: 0, max: 100, divs: 3, name: "Narrow range (%)", suffix: "%" },
+      // SG C is the one the tube leak scenario breaks, so it gets its own colour and the others share one.
       series: ["A", "B", "C", "D"].map((n, i) => ({
         name: `SG ${n}`,
         unit: "%",
-        color: [c.ink, c.mid, c.blue, c.soft][i],
-        dashed: i === 3,
-        width: i === 0 ? 2 : undefined,
+        color: i === 2 ? c.blue : c.mid,
+        width: i === 2 ? 2 : undefined,
         digits: 1,
         pick: (s: Sample) => s.sg[i],
       })),
+      legend: [
+        { name: "SG C", color: c.blue, width: 2 },
+        { name: "SG A, B and D", color: c.mid },
+      ],
       zones: [{ from: 44, to: 56 }],
       lines: [
-        { value: LIMITS.sgHighHigh, label: "High-high 78%", tone: 1 },
-        { value: LIMITS.sgLowLow, label: "Low-low 17%", tone: 2 },
+        { value: LIMITS.sgHighHigh, label: "High-high", tone: 1, onChart: true },
+        { value: LIMITS.sgLowLow, label: "Low-low", tone: 2, onChart: true },
       ],
     },
   };
@@ -170,13 +176,14 @@ export function trendSource(spec: TrendSpec, history: Sample[], mode: ChartMode)
         dashLen: "3",
         dashGap: "3",
         thickness: "1",
-        displayValue: " ",
+        displayValue: l.onChart ? l.label : " ",
         valueOnRight: "1",
       })),
   ];
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       ...cadence,
       ...axes,
       animation: "0",
@@ -196,7 +203,7 @@ export function trendSource(spec: TrendSpec, history: Sample[], mode: ChartMode)
       chartRightMargin: "2",
       vLineLabelBgColor: c.surface,
       showVLineLabelBorder: "0",
-      trendValueFontSize: "10",
+      trendValueFontSize: "12",
       formatNumberScale: "0",
       decimals: "1",
       forceDecimals: "0",
@@ -225,6 +232,7 @@ export function trendFeed(spec: TrendSpec, s: Sample, mode: ChartMode): string {
 
 const gaugeBase = (mode: ChartMode) => ({
   ...chartSkin(mode),
+  ...DASH_CHART_TEXT,
   ...cadence,
   showGaugeBorder: "0",
   gaugeFillMix: "{light-0}",
@@ -236,47 +244,7 @@ const gaugeBase = (mode: ChartMode) => ({
   showValue: "0",
   // Pointers jump to each new reading: an animation on every update kept the page busy all the time.
   animation: "0",
-  baseFontSize: "11",
 });
-
-export function powerGaugeSource(power: number, tone: Tone, mode: ChartMode) {
-  const c = PAL[mode];
-  return {
-    chart: {
-      ...gaugeBase(mode),
-      lowerLimit: "0",
-      upperLimit: "120",
-      numberSuffix: "%",
-      gaugeStartAngle: "210",
-      gaugeEndAngle: "-30",
-      gaugeOuterRadius: "96",
-      gaugeInnerRadius: "84",
-      majorTMNumber: "7",
-      minorTMNumber: "3",
-      majorTMHeight: "6",
-      minorTMHeight: "3",
-      tickValueDistance: "6",
-      placeTicksInside: "0",
-      pivotRadius: "5",
-      pivotFillColor: c.ink,
-      pivotFillAlpha: "100",
-      showPivotBorder: "0",
-      chartTopMargin: "16",
-      chartBottomMargin: "16",
-      chartLeftMargin: "4",
-      chartRightMargin: "4",
-      plotToolText: "Power range flux <b>$value%</b>",
-    },
-    colorRange: {
-      color: [
-        { minValue: "0", maxValue: "100", code: c.faint, alpha: "100" },
-        { minValue: "100", maxValue: String(LIMITS.powerTrip), code: c[3], alpha: tone === 3 ? "90" : "35" },
-        { minValue: String(LIMITS.powerTrip), maxValue: "120", code: c[1], alpha: tone === 1 ? "90" : "35" },
-      ],
-    },
-    dials: { dial: [{ value: power.toFixed(2), bgColor: toneColor(mode, tone), borderAlpha: "0", baseWidth: "5", topWidth: "1", radius: "88%", rearExtension: "0" }] },
-  };
-}
 
 interface Band {
   from: number;
@@ -318,7 +286,7 @@ export function indicatorSource(spec: IndicatorSpec, values: number[], tone: Ton
       chartBottomMargin: "16",
       chartLeftMargin: "8",
       chartRightMargin: "12",
-      trendValueFontSize: "10",
+      trendValueFontSize: "12",
       plotToolText: `$value ${spec.unit}`,
     },
     colorRange: {
@@ -348,6 +316,7 @@ export function rodSource(p: Plant, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "1",
       animationDuration: "0.3",
       yAxisMinValue: "0",
@@ -358,8 +327,6 @@ export function rodSource(p: Plant, mode: ChartMode) {
       labelDisplay: "none",
       plotSpacePercent: "38",
       showLegend: "0",
-      yAxisName: "Steps withdrawn",
-      yAxisNameFontSize: "11",
       chartTopMargin: "14",
       chartLeftMargin: "2",
       chartRightMargin: "4",
@@ -372,7 +339,7 @@ export function rodSource(p: Plant, mode: ChartMode) {
       color: i < 4 ? c.soft : i === 7 ? c.ink : c.mid,
     })),
     trendlines: limit
-      ? [{ line: [{ startValue: String(limit), color: c[2], alpha: "60", dashed: "1", dashLen: "3", dashGap: "3", thickness: "1", displayValue: "Insertion limit", valueOnRight: "1" }] }]
+      ? [{ line: [{ startValue: String(limit), color: c[2], alpha: "60", dashed: "1", dashLen: "3", dashGap: "3", thickness: "1", displayValue: "Limit", valueOnRight: "1" }] }]
       : [],
   };
 }
@@ -411,6 +378,7 @@ export function polygonSource(p: Plant, tone: Tone, mode: ChartMode) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       yAxisMinValue: "0",
@@ -429,7 +397,6 @@ export function polygonSource(p: Plant, tone: Tone, mode: ChartMode) {
       radarSpikeThickness: "1",
       divLineColor: c.track,
       divLineAlpha: "100",
-      labelFontSize: "11",
       labelFontColor: c.mid,
       plotFillAlpha: "18",
       plotBorderAlpha: "100",
@@ -486,6 +453,7 @@ export function historySource(mode: ChartMode, narrow: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       drawAnchors: "0",

@@ -1,6 +1,7 @@
+import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { FULL_TIME, minuteLabel, type Match, type Side } from "@/components/dashboards/MatchDay.engine";
-import { COLS, RADAR_AXES, ROWS, type Defence, type Network } from "@/components/dashboards/MatchDay.stats";
+import { RADAR_AXES, type Network } from "@/components/dashboards/MatchDay.stats";
 
 export const SIDE_COLOR = ["#6d4bff", "#ff7a59"] as const;
 /** Text on each side's colour at 4.5:1 or more: white on violet, ink on orange. */
@@ -39,6 +40,7 @@ function frameChart(mode: ChartMode) {
   const p = PITCH[mode];
   return {
     ...chartSkin(mode),
+    ...DASH_CHART_TEXT,
     animation: "0",
     showLegend: "0",
     chartLeftMargin: String(PITCH_MARGIN),
@@ -118,7 +120,7 @@ function markings(mode: ChartMode, g: Geo, above: boolean) {
 }
 
 function caption(mode: ChartMode, g: Geo, text: string, x: number, align: "left" | "right") {
-  return { type: "text", text, x: g.px(x), y: "$canvasStartY+12", align, fontSize: "10", font: FONT, fillColor: PITCH[mode].text, bold: "1" };
+  return { type: "text", text, x: g.px(x), y: "$canvasStartY+12", align, fontSize: "12", font: FONT, fillColor: PITCH[mode].text, bold: "1" };
 }
 
 export interface ShotLookup {
@@ -165,7 +167,7 @@ export function shotMapSource(mode: ChartMode, match: Match, minute: number, wid
     .filter((s) => s.outcome === "Goal")
     .map((s) => {
       const pt = at(s.side, s.x, s.y);
-      return { type: "text", text: s.label, x: g.px(pt.x), y: `${g.py(pt.y)}-${f(radius(s.outcome) + 9)}`, fontSize: "10", font: FONT, bold: "1", fillColor: p.ink };
+      return { type: "text", text: s.label, x: g.px(pt.x), y: `${g.py(pt.y)}-${f(radius(s.outcome) + 9)}`, fontSize: "12", font: FONT, bold: "1", fillColor: p.ink };
     });
   return {
     lookup,
@@ -177,7 +179,7 @@ export function shotMapSource(mode: ChartMode, match: Match, minute: number, wid
         autoScale: "0",
         groups: [
           markings(mode, g, false),
-          { id: "labels", showBelow: "1", items: [caption(mode, g, `${match.teams[1].name.toUpperCase()} ATTACK  ←`, 2, "left"), caption(mode, g, `→  ${match.teams[0].name.toUpperCase()} ATTACK`, 98, "right")] },
+          { id: "labels", showBelow: "1", items: [caption(mode, g, `${match.teams[1].name} attack  ←`, 2, "left"), caption(mode, g, `→  ${match.teams[0].name} attack`, 98, "right")] },
           { id: "tags", showBelow: "0", items: tags },
         ],
       },
@@ -200,7 +202,7 @@ export function networkSource(mode: ChartMode, match: Match, side: Side, net: Ne
       enableLink: "0",
       showToolTip: "1",
       baseFontColor: "#ffffff",
-      baseFontSize: String(Math.max(9, Math.round(10 * g.scale))),
+      baseFontSize: String(Math.max(12, Math.round(12 * g.scale))),
       plotBorderColor: p.surface,
       plotBorderThickness: "1.5",
       plotBorderAlpha: "100",
@@ -210,7 +212,7 @@ export function networkSource(mode: ChartMode, match: Match, side: Side, net: Ne
       {
         data: net.nodes.map((n) => {
           const who = match.players[n.id];
-          const r = (8 + Math.sqrt(n.count / maxCount) * 9) * Math.max(0.75, g.scale);
+          const r = (10 + Math.sqrt(n.count / maxCount) * 9) * Math.max(0.85, g.scale);
           const dim = selected !== null && selected !== n.id && selected.startsWith(`${side}-`);
           return {
             id: n.id,
@@ -245,52 +247,8 @@ export function networkSource(mode: ChartMode, match: Match, side: Side, net: Ne
         })),
       },
         ],
-    annotations: { autoScale: "0", groups: [markings(mode, g, false), { id: "dir", showBelow: "1", items: [caption(mode, g, "ATTACK  →", 98, "right")] }] },
+    annotations: { autoScale: "0", groups: [markings(mode, g, false), { id: "dir", showBelow: "1", items: [caption(mode, g, "Attack  →", 98, "right")] }] },
   };
-}
-
-function zoneSource(mode: ChartMode, zones: number[][], color: string, width: number, height: number, extra: Record<string, unknown>[], tip: string) {
-  const g = geo(width, height);
-  const p = PITCH[mode];
-  const max = Math.max(1, ...zones.flat());
-  return {
-    chart: {
-      ...frameChart(mode),
-      showPlotBorder: "1",
-      plotBorderColor: p.grass,
-      plotBorderAlpha: "60",
-      plotBorderThickness: "1",
-      showValues: "0",
-      plotFillAlpha: "100",
-      mapByPercent: "0",
-      plotToolText: `$value ${tip}`,
-      showYAxisLabels: "0",
-      showXAxisLabels: "0",
-    },
-    rows: { row: Array.from({ length: ROWS }, (_, i) => ({ id: `r${i}`, label: "" })) },
-    columns: { column: Array.from({ length: COLS }, (_, i) => ({ id: `c${i}`, label: "" })) },
-    dataset: [{ data: zones.flatMap((row, r) => row.map((v, c) => ({ rowid: `r${r}`, columnid: `c${c}`, value: String(v) }))) }],
-    colorRange: { gradient: "1", minValue: "0", code: p.grass, color: [{ code: color, maxValue: String(max) }] },
-    annotations: { autoScale: "0", groups: [markings(mode, g, true), { id: "extra", showBelow: "0", items: extra }] },
-  };
-}
-
-export function defenceSource(mode: ChartMode, match: Match, side: Side, def: Defence, width: number, height: number) {
-  const g = geo(width, height);
-  const p = PITCH[mode];
-  const max = Math.max(1, ...def.players.map((n) => n.count));
-  const items = def.players.flatMap((n) => {
-    const r = (5 + Math.sqrt(n.count / max) * 9) * g.scale;
-    return [
-      { type: "circle", x: g.px(n.x), y: g.py(n.y), radius: f(r), color: p.surface, alpha: "88", showBorder: "1", borderColor: SIDE_COLOR[side], borderThickness: "1.5", toolText: `${match.players[n.id].name}, ${n.count} actions` },
-      { type: "text", text: String(n.number), x: g.px(n.x), y: g.py(n.y), fontSize: String(Math.round(9 * g.scale)), font: FONT, bold: "1", fillColor: p.ink },
-    ];
-  });
-  return zoneSource(mode, def.zones, SIDE_COLOR[side], width, height, items, "defensive actions in this zone");
-}
-
-export function touchSource(mode: ChartMode, zones: number[][], side: Side, width: number, height: number) {
-  return zoneSource(mode, zones, SIDE_COLOR[side], width, height, [], "touches in this zone");
 }
 
 /** Ticks whose clock reads a round quarter hour, for axis labels: 15', 30' and so on, added time skipped. */
@@ -324,6 +282,7 @@ export function momentumSource(mode: ChartMode, match: Match, minute: number) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       chartTopMargin: "14",
@@ -349,47 +308,11 @@ export function momentumSource(mode: ChartMode, match: Match, minute: number) {
   };
 }
 
-export function ratingSource(mode: ChartMode, series: number[], minute: number, side: Side) {
-  const seen = series.slice(0, minute + 1).filter((v) => !Number.isNaN(v));
-  const lo = Math.min(5, Math.floor(Math.min(...seen, 6)));
-  const hi = Math.max(9, Math.ceil(Math.max(...seen, 6)));
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "0",
-      showLegend: "0",
-      chartTopMargin: "10",
-      chartLeftMargin: "2",
-      chartRightMargin: "10",
-      chartBottomMargin: "20",
-      yAxisMinValue: String(lo),
-      yAxisMaxValue: String(hi),
-      numDivLines: String(hi - lo - 1),
-      adjustDiv: "0",
-      decimals: "1",
-      forceDecimals: "1",
-      labelDisplay: "none",
-      drawAnchors: "0",
-      lineThickness: "2.5",
-      drawCrossLine: "1",
-      plotToolText: "$label, rating $dataValue",
-    },
-    categories: [{ category: Array.from({ length: FULL_TIME + 1 }, (_, i) => ({ label: minuteLabel(i), showLabel: QUARTERS.has(i) ? "1" : "0" })) }],
-    dataset: [
-      {
-        seriesname: "Rating",
-        color: SIDE_COLOR[side],
-        data: Array.from({ length: FULL_TIME + 1 }, (_, i) => (i <= minute && !Number.isNaN(series[i]) ? { value: series[i].toFixed(2) } : {})),
-      },
-    ],
-    trendlines: [{ line: [{ startValue: "7", color: "#8990a2", alpha: "60", dashed: "1", thickness: "1", displayValue: "7.0", valueOnRight: "1" }] }],
-  };
-}
-
 export function radarSource(mode: ChartMode, side: Side, values: { player: number[]; average: number[] }, name: string) {
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       chartTopMargin: "4",
@@ -405,7 +328,6 @@ export function radarSource(mode: ChartMode, side: Side, values: { player: numbe
       drawAnchors: "1",
       anchorRadius: "3",
       plotToolText: "$seriesName, $label",
-      labelFontSize: "10",
     },
     categories: [{ category: RADAR_AXES.map((label) => ({ label })) }],
     dataset: [

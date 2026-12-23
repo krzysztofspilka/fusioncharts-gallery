@@ -1,10 +1,10 @@
-import { memo, useCallback } from "react";
+import { memo, useCallback, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
-import { fmtInt, TONE_SOFT, TONE_TEXT, type MapScale, type Tone } from "@/components/dashboards/kit";
-import { distanceKm, kmPerUnit, STATIONS, type Point } from "@/components/dashboards/EarthquakeWatch.geo";
+import { TONE_SOFT, TONE_TEXT, type MapScale, type Tone } from "@/components/dashboards/kit";
+import { kmPerUnit, STATIONS } from "@/components/dashboards/EarthquakeWatch.geo";
 import { radiusKm, roman, V_S } from "@/components/dashboards/EarthquakeWatch.model";
-import { ago, clock, STATION_POINTS, type Quake, type Shown } from "@/components/dashboards/EarthquakeWatch.sim";
+import { ago, clock, type Quake, type Shown } from "@/components/dashboards/EarthquakeWatch.sim";
 import {
   AGE_CLASSES,
   bubbleRadius,
@@ -13,14 +13,30 @@ import {
   INK,
   mmiColor,
   P_WAVE,
-  PLATE,
   quakeClass,
   STATION_COLORS,
   SURFACE,
   type ColourBy,
 } from "@/components/dashboards/EarthquakeWatch.charts";
 
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const FAULTS_URL = "https://doi.org/10.5066/P9BCVRCK";
+export const CGS_URL = "https://maps.conservation.ca.gov/cgs/fam/";
+export const CENSUS_URL = "https://www.census.gov/geographies/reference-files/time-series/geo/centers-population.html";
+export const COMCAT_URL = "https://earthquake.usgs.gov/data/comcat/";
+
+/** A source link in the footnote. */
+export function Source({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+      {children}
+    </a>
+  );
+}
+
+/** The one footnote line under each view: what is real, what is modelled, and the sources. */
+export function Footnote({ children }: { children: ReactNode }) {
+  return <p className="text-[13px] text-muted">{children}</p>;
+}
 
 export function magTone(mag: number): Tone | null {
   if (mag >= 5) return "bad";
@@ -63,7 +79,7 @@ export const EventList = memo(function EventList({
   onSelect: (id: number) => void;
 }) {
   const rows: Quake[] = [];
-  for (let i = quakes.length - 1; i >= 0 && rows.length < 80; i--) {
+  for (let i = quakes.length - 1; i >= 0 && rows.length < 40; i--) {
     const q = quakes[i];
     if (filter === "m25" && q.mag < 2.5) continue;
     if (filter === "felt" && q.felt === 0) continue;
@@ -87,14 +103,9 @@ export const EventList = memo(function EventList({
               <MagBox mag={q.mag} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-ink">{q.place}</span>
-                <span className="block truncate text-xs text-muted">
-                  {q.county} County, {q.depth.toFixed(1)} km deep
-                </span>
+                <span className="block truncate text-[13px] text-muted">{q.county} County</span>
               </span>
-              <span className="shrink-0 text-right">
-                <span className="block font-mono text-xs tabular-nums text-ink">{ago(t - q.t)}</span>
-                <span className="block text-xs text-muted">{q.felt ? `${fmtInt(q.felt)} felt` : clock(q.t).slice(0, 5)}</span>
-              </span>
+              <span className="shrink-0 text-[13px] tabular-nums text-muted">{ago(t - q.t)}</span>
             </button>
           </li>
         );
@@ -226,7 +237,7 @@ export function LiveLayer({
             <g key={lv}>
               <circle cx={focus.x} cy={focus.y} r={r} fill={color} fillOpacity={0.08} stroke={color} strokeWidth={1.4} strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />
               {r * scale.s > 18 && !narrow && (
-                <text x={focus.x} y={focus.y - r - px(3)} textAnchor="middle" fontSize={px(10)} fontWeight={600} fill={ink} stroke={halo} strokeWidth={px(3)} paintOrder="stroke" fontFamily="ui-monospace, monospace">
+                <text x={focus.x} y={focus.y - r - px(3)} textAnchor="middle" fontSize={px(12)} fontWeight={600} fill={ink} stroke={halo} strokeWidth={px(3)} paintOrder="stroke" fontFamily="ui-monospace, monospace">
                   {roman(lv)}
                 </text>
               )}
@@ -260,34 +271,18 @@ export function LiveLayer({
   );
 }
 
-/** One quake as a small card on the map: the latest notable one, or the day's largest so far. */
-export function Callout({ q, t, label }: { q: Quake; t: number; label: string }) {
-  return (
-    <div className="pointer-events-none absolute top-3 left-3 max-w-[70%] rounded-lg border border-line bg-surface/95 px-3 py-2" role="status" aria-live="polite">
-      <p className={LABEL}>{label}</p>
-      <p className="mt-1 flex items-baseline gap-2">
-        <span className={cn("font-mono text-lg font-semibold tabular-nums", TONE_TEXT[magTone(q.mag) ?? "info"])}>M{q.mag.toFixed(1)}</span>
-        <span className="truncate text-sm text-ink">{q.place}</span>
-      </p>
-      <p className="text-xs text-muted">
-        {q.depth.toFixed(1)} km deep, {ago(t - q.t)}
-      </p>
-    </div>
-  );
-}
-
 /** A tooltip for the quake under the pointer, placed beside it. */
 export function QuakeTip({ q, scale }: { q: Quake; scale: MapScale }) {
   const left = q.x * scale.s + scale.tx;
   const top = q.y * scale.s + scale.ty;
   return (
-    <div className="pointer-events-none absolute z-10 w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs" style={{ left, top: top - 10 }}>
+    <div className="pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px]" style={{ left, top: top - 10 }}>
       <p className="font-semibold text-ink">
         M{q.mag.toFixed(1)} {q.place}
       </p>
       <p className="text-muted">
         {q.depth.toFixed(1)} km deep, at {clock(q.t).slice(0, 5)}
-        {q.felt ? `, ${fmtInt(q.felt)} felt reports` : ""}
+        {q.felt ? `, ${q.felt.toLocaleString("en-US")} felt reports` : ""}
       </p>
     </div>
   );
@@ -295,12 +290,10 @@ export function QuakeTip({ q, scale }: { q: Quake; scale: MapScale }) {
 
 /* Map legend, under the map. */
 
-function Swatch({ kind, color }: { kind: "fault" | "plate" | "city" | "rupture" | "p" | "s" | "ring"; color: string }) {
+function Swatch({ kind, color }: { kind: "fault" | "rupture" | "p" | "s" | "ring"; color: string }) {
   return (
     <svg viewBox="0 0 20 12" className="h-3 w-5 shrink-0" aria-hidden="true">
       {kind === "fault" && <path d="M1 9 C6 7 9 4 19 2" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />}
-      {kind === "plate" && <path d="M2 10 L17 3 M12 2.5 L17 3 L14.5 7.5" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />}
-      {kind === "city" && <circle cx="10" cy="6" r="2.6" fill={color} />}
       {kind === "rupture" && <path d="M2 6 H18" stroke={color} strokeWidth="3" strokeLinecap="round" />}
       {kind === "p" && <path d="M2 11 A9 9 0 0 1 18 11" fill="none" stroke={color} strokeWidth="1.6" />}
       {kind === "s" && <path d="M2 11 A9 9 0 0 1 18 11" fill="none" stroke={color} strokeWidth="2.6" />}
@@ -309,112 +302,72 @@ function Swatch({ kind, color }: { kind: "fault" | "plate" | "city" | "rupture" 
   );
 }
 
-export function MapLegend({ view, by, mode, narrow }: { view: "whatif" | "live"; by: ColourBy; mode: ChartMode; narrow: boolean }) {
+/** One line under the map: the shaking scale, then the marks the view draws. Cities and plates are labelled on the map. */
+export function MapLegend({ view, by, mode }: { view: "whatif" | "live"; by: ColourBy; mode: ChartMode }) {
   const classes = by === "age" ? AGE_CLASSES : DEPTH_CLASSES;
   const s = mode === "dark" ? "#ff6b9d" : "#d93a72";
   return (
-    <div className="mt-4 flex flex-wrap items-start gap-x-8 gap-y-4 text-xs text-muted">
-      <div className="min-w-56 flex-1 basis-56">
-        <p className={LABEL}>Shaking intensity, MMI</p>
-        <div className="mt-2 flex gap-0.5" aria-hidden="true">
+    <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted" aria-label="Map key">
+      <li className="flex items-center gap-2">
+        Shaking
+        <span className="flex" aria-hidden="true">
           {[3, 4, 5, 6, 7, 8, 9, 10].map((lv) => (
-            <span key={lv} className="flex-1">
-              <span className="block h-2.5 rounded-sm" style={{ backgroundColor: mmiColor(lv) }} />
-              <span className="mt-1 block text-center font-mono text-[10px] text-muted">{roman(lv)}</span>
+            <span key={lv} className="w-6 py-0.5 text-center text-xs font-semibold first:rounded-l-sm last:rounded-r-sm" style={{ backgroundColor: mmiColor(lv), color: lv >= 9 ? "#ffffff" : "#14161d" }}>
+              {roman(lv)}
             </span>
           ))}
-        </div>
-        <p className="sr-only">{view === "whatif" ? "Shaking zones" : "Rings and counties"} are coloured by estimated shaking, from weak at level three to extreme at level ten</p>
-      </div>
-      {view === "live" && (
-        <div>
-          <p className={LABEL}>{by === "age" ? "Quake age" : "Quake depth"}</p>
-          <ul className="mt-2 space-y-1">
-            {classes.map((c) => (
-              <li key={c.label} className="flex items-center gap-2">
-                <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color[mode] }} aria-hidden="true" />
-                {c.label}
-              </li>
-            ))}
-          </ul>
-        </div>
+        </span>
+        <span className="sr-only">Colours show estimated shaking, from weak at level three to extreme at level ten</span>
+      </li>
+      {view === "live" &&
+        classes.map((c) => (
+          <li key={c.label} className="flex items-center gap-2">
+            <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: c.color[mode] }} aria-hidden="true" />
+            {c.label}
+          </li>
+        ))}
+      <li className="flex items-center gap-2">
+        <Swatch kind="fault" color={FAULT[mode]} />
+        Fault
+      </li>
+      {view === "whatif" ? (
+        <>
+          <li className="flex items-center gap-2">
+            <Swatch kind="rupture" color={INK[mode]} />
+            Rupture
+          </li>
+          <li className="flex items-center gap-2">
+            <Swatch kind="p" color={P_WAVE[mode]} />P wave
+          </li>
+          <li className="flex items-center gap-2">
+            <Swatch kind="s" color={s} />S wave
+          </li>
+        </>
+      ) : (
+        <li className="flex items-center gap-2">
+          <Swatch kind="ring" color={INK[mode]} />
+          Shaking ring
+        </li>
       )}
-      {view === "live" && !narrow && (
-        <div>
-          <p className={LABEL}>Magnitude</p>
-          <ul className="mt-2 flex items-end gap-3">
-            {[1, 3, 5].map((m) => {
-              const r = bubbleRadius(m, narrow);
-              return (
-                <li key={m} className="flex flex-col items-center gap-1">
-                  <span className="rounded-full border border-line-strong" style={{ width: r * 2, height: r * 2 }} aria-hidden="true" />
-                  <span className="font-mono text-[10px]">M{m}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-      <div>
-        <p className={LABEL}>On the map</p>
-        <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1">
-          <li className="flex items-center gap-2">
-            <Swatch kind="fault" color={FAULT[mode]} />
-            Fault
-          </li>
-          <li className="flex items-center gap-2">
-            <Swatch kind="plate" color={PLATE[mode]} />
-            Plate motion
-          </li>
-          <li className="flex items-center gap-2">
-            <Swatch kind="city" color={INK[mode]} />
-            City
-          </li>
-          {view === "whatif" ? (
-            <>
-              <li className="flex items-center gap-2">
-                <Swatch kind="rupture" color={INK[mode]} />
-                Rupture
-              </li>
-              <li className="flex items-center gap-2">
-                <Swatch kind="p" color={P_WAVE[mode]} />P wave
-              </li>
-              <li className="flex items-center gap-2">
-                <Swatch kind="s" color={s} />S wave
-              </li>
-            </>
-          ) : (
-            <li className="flex items-center gap-2">
-              <Swatch kind="ring" color={INK[mode]} />
-              Shaking ring
-            </li>
-          )}
-        </ul>
-      </div>
-    </div>
+    </ul>
   );
 }
 
 /* Seismograph stations. */
 
-export function StationLegend({ focus, t, peaks, mode }: { focus: Quake | null; t: number; peaks: number[]; mode: ChartMode }) {
+export function StationLegend({ peaks, mode }: { peaks: number[]; mode: ChartMode }) {
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 sm:grid-cols-4" aria-label="Stations">
       {STATIONS.map((st, i) => {
-        const p: Point = STATION_POINTS[i];
         const strong = peaks[i] > 0.7;
-        const state = strong ? "Very strong signal" : peaks[i] > 0.18 ? "Shaking now" : "Quiet";
+        const state = strong ? "Very strong" : peaks[i] > 0.18 ? "Shaking" : "Quiet";
         return (
-          <li key={st.code} className="min-w-0">
-            <p className="flex items-center gap-2 text-xs">
-              <span className="h-0.5 w-4 shrink-0 rounded-full" style={{ backgroundColor: STATION_COLORS[mode][i] }} aria-hidden="true" />
-              <span className="font-mono font-semibold text-ink">{st.code}</span>
-              <span className="truncate text-muted">{st.name}</span>
-            </p>
-            <p className={cn("mt-0.5 pl-6 text-xs", strong ? TONE_TEXT.bad : peaks[i] > 0.18 ? TONE_TEXT.warn : "text-dim")}>
-              {state}
-              {focus && t - focus.t < 3600 && <span className="text-dim">{`, ${fmtInt(distanceKm(focus, p))} km`}</span>}
-            </p>
+          <li key={st.code} className="flex min-w-0 items-center gap-2 text-[13px]">
+            <span className="h-0.5 w-4 shrink-0 rounded-full" style={{ backgroundColor: STATION_COLORS[mode][i] }} aria-hidden="true" />
+            <span className="truncate text-ink" title={st.name}>
+              {st.code}
+            </span>
+            <span className={cn("shrink-0", strong ? TONE_TEXT.bad : peaks[i] > 0.18 ? TONE_TEXT.warn : "text-muted")}>{state}</span>
           </li>
         );
       })}
@@ -426,7 +379,7 @@ export function StationLegend({ focus, t, peaks, mode }: { focus: Quake | null; 
 
 export function ChartKey({ items }: { items: { label: string; color: string; kind: "dot" | "bar" | "line" | "dash" }[] }) {
   return (
-    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted" aria-label="Chart key">
+    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
       {items.map((it) => (
         <li key={it.label} className="flex items-center gap-2">
           {it.kind === "dot" && <span className="size-2.5 rounded-full" style={{ backgroundColor: it.color }} aria-hidden="true" />}
@@ -437,18 +390,5 @@ export function ChartKey({ items }: { items: { label: string; color: string; kin
         </li>
       ))}
     </ul>
-  );
-}
-
-export function Glyph({ name, className = "size-3.5" }: { name: "quake" | "reset" | "clear"; className?: string }) {
-  const d = {
-    quake: "M1 8h2.5l1.5-4 2.5 9 2-7 1.5 4 1-2H15",
-    reset: "M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3",
-    clear: "M4 4l8 8M12 4l-8 8",
-  }[name];
-  return (
-    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
   );
 }

@@ -1,15 +1,13 @@
 /** FusionCharts data sources for the engineering dashboard. Pure builders: data in, dataSource out. */
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { statusHex, toneHex } from "@/components/dashboards/kit";
-import { DX_AXES, TEAMS, type Marker } from "@/components/dashboards/EngineeringProductivity.sim";
+import { DASH_CHART_TEXT, statusHex } from "@/components/dashboards/kit";
+import { TEAMS, type Marker } from "@/components/dashboards/EngineeringProductivity.sim";
 import {
   BAND_NAMES,
   DORA,
   type Bubble,
   type Child,
-  type CiBucket,
   type Metrics,
-  type Range,
   type Scope,
 } from "@/components/dashboards/EngineeringProductivity.metrics";
 
@@ -45,13 +43,6 @@ export const C = {
   rollout: pair("#28d9c5", "#0f8a7c"),
   window: pair("#6f9cff", "#3a6fd8"),
 };
-
-export const STAGES = [
-  { label: "Coding", color: C.coding },
-  { label: "Waiting for review", color: C.waiting },
-  { label: "In review", color: C.review },
-  { label: "Merge to deploy", color: C.deploy },
-];
 
 /* Formatting ------------------------------------------------------------------------------------- */
 
@@ -140,6 +131,7 @@ export function gridSource(rows: GridRow[], dense: boolean, mode: ChartMode, nar
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       xAxisPosition: "top",
@@ -152,9 +144,9 @@ export function gridSource(rows: GridRow[], dense: boolean, mode: ChartMode, nar
       showHoverEffect: "1",
       showValues: "1",
       valueFontColor: mode === "dark" ? "#ffffff" : "#14161d",
-      valueFontSize: dense ? "10" : narrow ? "10" : "11",
+      valueFontSize: "12",
       valueFontBold: "1",
-      labelFontSize: dense ? "10" : "11",
+      labelFontSize: "12",
       chartTopMargin: "0",
       chartBottomMargin: "30",
       chartLeftMargin: "0",
@@ -192,127 +184,8 @@ export function gridSource(rows: GridRow[], dense: boolean, mode: ChartMode, nar
   };
 }
 
-/* PR cycle time ---------------------------------------------------------------------------------------- */
+/* AI against outcomes ---------------------------------------------------------------------------------- */
 
-export function cycleSource(rows: { child: Child; m: Metrics }[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      showSum: narrow ? "0" : "1",
-      sumFontColor: muted(mode),
-      decimals: "1",
-      numberSuffix: " h",
-      plotSpacePercent: "38",
-      numDivLines: "3",
-      xAxisName: "",
-      yAxisName: narrow ? "" : "Median hours, last 7 days",
-      plotToolText: "<b>$label</b>{br}$seriesName: $dataValue",
-      chartRightMargin: "28",
-    },
-    categories: [{ category: rows.map((r) => ({ label: short(mark(r.child), narrow ? 13 : 18) })) }],
-    dataset: STAGES.map((s, k) => ({
-      seriesname: s.label,
-      color: s.color[mode],
-      data: rows.map((r) => ({ value: r.m.stages ? r.m.stages[k].toFixed(1) : "" })),
-    })),
-  };
-}
-
-/* Review load ---------------------------------------------------------------------------------------- */
-
-export function reviewSource(rows: { child: Child; samples: number[] }[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      yAxisName: narrow ? "" : "Hours to review",
-      numDivLines: "3",
-      showMean: "0",
-      showAllOutliers: "0",
-      plotSpacePercent: "40",
-      // Every row on screen: FusionCharts would otherwise scroll the plot once boxes get narrow.
-      numVisiblePlot: String(rows.length),
-      upperBoxColor: C.review[mode],
-      lowerBoxColor: mode === "dark" ? "#5b4bb3" : "#b3a8f6",
-      upperWhiskerColor: muted(mode),
-      lowerWhiskerColor: muted(mode),
-      medianColor: ink(mode),
-      medianThickness: "2",
-      showValues: "0",
-      labelDisplay: "rotate",
-      slantLabels: "1",
-      plotToolText: "<b>$label</b>{br}Median $median h{br}Middle half $Q1 to $Q3 h{br}Longest $maxDataValue h",
-      chartTopMargin: "12",
-    },
-    categories: [{ category: rows.map((r) => ({ label: short(mark(r.child), narrow ? 9 : 14) })) }],
-    dataset: [{ seriesname: "Hours to first review", data: rows.map((r) => ({ value: r.samples.map((v) => v.toFixed(1)).join(",") })) }],
-  };
-}
-
-/* AI adoption ------------------------------------------------------------------------------------------- */
-
-export function acceptSource(rows: { name: string; rate: number | null }[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      showValues: "1",
-      valueFontColor: ink(mode),
-      decimals: "0",
-      numberSuffix: "%",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "50",
-      numDivLines: "4",
-      showYAxisValues: narrow ? "0" : "1",
-      plotSpacePercent: "35",
-      paletteColors: C.assistant[mode],
-      plotToolText: "<b>$label</b>{br}$dataValue of suggestions accepted",
-      chartRightMargin: "16",
-    },
-    data: rows.filter((r) => r.rate !== null).map((r) => ({ label: r.name, value: (r.rate as number).toFixed(1) })),
-  };
-}
-
-/* AI share of code -------------------------------------------------------------------------------------- */
-
-export const AUTHORS = [
-  { label: "Human", color: C.human },
-  { label: "Assistant", color: C.assistant },
-  { label: "Agent", color: C.agent },
-];
-
-export function shareSource(rows: { child: Child; lines: number[] }[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      stack100Percent: "1",
-      showPercentValues: "0",
-      decimals: "0",
-      numDivLines: "4",
-      plotSpacePercent: "30",
-      labelDisplay: narrow ? "rotate" : "auto",
-      slantLabels: "1",
-      yAxisName: narrow ? "" : "Share of merged lines",
-      plotToolText: "<b>$label</b>{br}$seriesName: $percentValue of lines merged in 7 days",
-    },
-    categories: [{ category: rows.map((r) => ({ label: short(mark(r.child), narrow ? 10 : 14) })) }],
-    dataset: AUTHORS.map((a, k) => ({ seriesname: a.label, color: a.color[mode], data: rows.map((r) => ({ value: Math.round(r.lines[k]).toString() })) })),
-  };
-}
-
-/* AI against outcomes ------------------------------------------------------------------------------------- */
-
-/** Bubbles split by change failure band, one dataset each. Click events report the dataset and index. */
 export function bubbleGroups(points: Bubble[]): Bubble[][] {
   return CFR_BANDS.map((b, bi) => points.filter((p) => (bi === 0 ? p.cfr <= b.max : p.cfr > CFR_BANDS[bi - 1].max && p.cfr <= b.max)));
 }
@@ -325,6 +198,7 @@ export function bubbleSource(points: Bubble[], fit: { a: number; b: number } | n
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       chartBottomMargin: "30",
       animation: "1",
       showLegend: "0",
@@ -345,7 +219,7 @@ export function bubbleSource(points: Bubble[], fit: { a: number; b: number } | n
       plotFillAlpha: "70",
       showValues: "1",
       valueFontColor: ink(mode),
-      valueFontSize: "10",
+      valueFontSize: "12",
       chartRightMargin: "12",
       chartTopMargin: "14",
     },
@@ -395,6 +269,7 @@ export function safetySource(rows: { label: string; human: number | null; agent:
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       chartBottomMargin: "30",
       animation: "0",
       showLegend: "0",
@@ -421,134 +296,7 @@ export function safetySource(rows: { label: string; human: number | null; agent:
   };
 }
 
-/* Defects ------------------------------------------------------------------------------------------------------ */
-
-export function defectsSource(rows: { name: string; count: number }[], mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showCumulativeLine: "1",
-      lineColor: C.cumulative[mode],
-      lineThickness: "2",
-      anchorBgColor: C.cumulative[mode],
-      anchorBorderColor: surface(mode),
-      anchorRadius: "3",
-      showLineValues: "0",
-      sYAxisMaxValue: "100",
-      sNumberSuffix: "%",
-      pYAxisName: narrow ? "" : "Escaped defects, 28 days",
-      numDivLines: "3",
-      plotSpacePercent: "30",
-      labelDisplay: "rotate",
-      slantLabels: "1",
-      showValues: narrow ? "0" : "1",
-      valueFontColor: ink(mode),
-      placeValuesInside: "0",
-      paletteColors: C.defects[mode],
-      plotToolText: "<b>$label</b>{br}$dataValue escaped defects",
-      chartTopMargin: "14",
-    },
-    data: rows.map((r) => ({ label: narrow ? short(r.name, 12) : r.name, value: String(r.count) })),
-  };
-}
-
-/* CI health ---------------------------------------------------------------------------------------------- */
-
 const pad = (n: number) => String(n).padStart(2, "0");
-
-export function ciLabel(startMin: number, range: Range, dayText: (day: number) => string): string {
-  const day = Math.floor(startMin / 1440);
-  const m = startMin % 1440;
-  const hh = Math.floor(m / 60);
-  const mm = m % 60;
-  if (range === "24h" || range === "replay") return hh === 0 ? dayText(day) : `${pad(hh)}:00`;
-  return `${pad(hh)}:${pad(mm)}`;
-}
-
-export function ciSource(buckets: CiBucket[], labels: string[], mode: ChartMode, narrow: boolean) {
-  const step = narrow ? Math.ceil(buckets.length / 6) : Math.ceil(buckets.length / 12);
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "0",
-      showLegend: "0",
-      halfErrorBar: "1",
-      errorBarColor: muted(mode),
-      errorBarThickness: "1.5",
-      errorBarWidthPercent: "45",
-      errorBarAlpha: "100",
-      numberSuffix: " min",
-      decimals: "1",
-      numDivLines: "3",
-      yAxisMinValue: "0",
-      plotSpacePercent: "35",
-      labelStep: String(step),
-      labelDisplay: "rotate",
-      slantLabels: "1",
-      yAxisName: narrow ? "" : "Build minutes",
-      paletteColors: C.ci[mode],
-    },
-    categories: [{ category: labels.map((label) => ({ label })) }],
-    dataset: [
-      {
-        seriesname: "Median build",
-        data: buckets.map((b, i) =>
-          b.p50 === null || b.p95 === null
-            ? { value: "0", errorValue: "0", toolText: "No builds" }
-            : {
-                value: b.p50.toFixed(1),
-                errorValue: Math.max(0, b.p95 - b.p50).toFixed(1),
-                toolText: `<b>${labels[i] || "Build window"}</b>{br}Median ${b.p50.toFixed(1)} min{br}95th percentile ${b.p95.toFixed(1)} min{br}${Math.round(b.builds)} builds, ${b.success === null ? "–" : `${(b.success * 100).toFixed(1)}%`} passed`,
-              },
-        ),
-      },
-    ],
-  };
-}
-
-export const CI_WATCH = 92;
-export const CI_CRITICAL = 85;
-
-export function gaugeSource(value: number, mode: ChartMode) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      animation: "1",
-      lowerLimit: "70",
-      upperLimit: "100",
-      numberSuffix: "%",
-      decimals: "1",
-      showValue: "0",
-      showLimits: "0",
-      gaugeFillMix: "{light-0}",
-      gaugeOuterRadius: "70",
-      gaugeInnerRadius: "52",
-      showTickMarks: "1",
-      showTickValues: "1",
-      majorTMNumber: "4",
-      minorTMNumber: "2",
-      tickValueDistance: "6",
-      pivotRadius: "5",
-      pivotFillColor: ink(mode),
-      pivotFillMix: "{light-0}",
-      chartTopMargin: "8",
-      chartBottomMargin: "30",
-    },
-    colorRange: {
-      color: [
-        { minValue: "70", maxValue: String(CI_CRITICAL), code: toneHex("bad", mode) },
-        { minValue: String(CI_CRITICAL), maxValue: String(CI_WATCH), code: toneHex("warn", mode) },
-        { minValue: String(CI_WATCH), maxValue: "100", code: toneHex("ok", mode) },
-      ],
-    },
-    dials: { dial: [{ value: value.toFixed(1), bgColor: ink(mode), borderAlpha: "0", baseWidth: "6", radius: "82%" }] },
-  };
-}
-
-export const valueFeed = (v: number) => `&value=${v.toFixed(1)}`;
 
 /* Commit rhythm ------------------------------------------------------------------------------------------------- */
 
@@ -562,6 +310,7 @@ export function rhythmSource(grid: number[][], mode: ChartMode, narrow: boolean)
   return {
     chart: {
       ...chartSkin(mode),
+      ...DASH_CHART_TEXT,
       animation: "0",
       showLegend: "0",
       xAxisPosition: "top",
@@ -572,7 +321,7 @@ export function rhythmSource(grid: number[][], mode: ChartMode, narrow: boolean)
       plotBorderAlpha: "100",
       plotFillAlpha: "100",
       plotFillHoverAlpha: "85",
-      labelFontSize: narrow ? "10" : "11",
+      labelFontSize: narrow ? "12" : "13",
       chartTopMargin: "0",
       chartBottomMargin: "30",
       chartLeftMargin: "0",
@@ -598,50 +347,6 @@ export function rhythmSource(grid: number[][], mode: ChartMode, narrow: boolean)
       },
     ],
     colorRange: { gradient: "0", minValue: "0", color: [...steps(WORK_STEPS, 0, RHYTHM_WORK), ...steps(AFTER_STEPS, 1000, RHYTHM_AFTER)] },
-  };
-}
-
-/* Developer experience -------------------------------------------------------------------------------------- */
-
-export function radarSource(current: number[], previous: number[] | null, labels: { current: string; previous: string }, mode: ChartMode, narrow: boolean) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      chartBottomMargin: "30",
-      animation: "1",
-      showLegend: "0",
-      yAxisMinValue: "0",
-      yAxisMaxValue: "100",
-      numDivLines: "3",
-      numberSuffix: "%",
-      decimals: "0",
-      plotFillAlpha: "22",
-      plotBorderThickness: "2",
-      showPlotBorder: "1",
-      anchorRadius: "3",
-      radarFillColor: surface(mode),
-      radarBorderColor: gridLine(mode),
-      radarBorderAlpha: "100",
-      radarSpikeColor: gridLine(mode),
-      labelFontSize: narrow ? "10" : "11",
-      plotToolText: "<b>$label</b>{br}$seriesName: $dataValue favourable",
-    },
-    categories: [{ category: DX_AXES.map((label) => ({ label })) }],
-    dataset: [
-      ...(previous
-        ? [
-            {
-              seriesname: labels.previous,
-              color: C.before[mode],
-              anchorBgColor: C.before[mode],
-              plotFillAlpha: "8",
-              dashed: "1",
-              data: previous.map((v) => ({ value: v.toFixed(0) })),
-            },
-          ]
-        : []),
-      { seriesname: labels.current, color: C.now[mode], anchorBgColor: C.now[mode], data: current.map((v) => ({ value: v.toFixed(0) })) },
-    ],
   };
 }
 
@@ -680,7 +385,7 @@ export function heroMarkers(events: Marker[], scope: Scope, iso: (day: number) =
 }
 
 export function heroSource(table: unknown, markers: HeroMarker[], interval: { from: string; to: string }, cfrMax: number, mode: ChartMode, narrow: boolean) {
-  const text = { "font-family": FONT, fill: muted(mode), "font-size": 11 };
+  const text = { "font-family": FONT, fill: muted(mode), "font-size": 13 };
   const style = (color: string, band?: boolean) => ({
     marker: { fill: color, stroke: color },
     "marker:hover": { fill: color, stroke: color },
@@ -712,7 +417,7 @@ export function heroSource(table: unknown, markers: HeroMarker[], interval: { fr
       title: narrow ? s.short : s.title,
       format: { suffix: s.suffix },
       min: 0,
-      style: { title: text, "tick-text": text },
+      style: { title: text, label: text },
       ...(s.column === "Change failure rate"
         ? {
             max: cfrMax,
@@ -731,7 +436,7 @@ export function heroSource(table: unknown, markers: HeroMarker[], interval: { fr
     })),
     xAxis: {
       plot: "Time",
-      style: { "tick-text": text },
+      style: { "label-major": text, "label-minor": text, "label-context": text },
       timemarker: markers.map((m) => ({ start: m.start, ...(m.end ? { end: m.end } : {}), timeFormat: "%Y-%m-%d", label: m.label, style: style(m.color, m.band) })),
       initialinterval: interval,
     },
@@ -747,8 +452,8 @@ export function heroSource(table: unknown, markers: HeroMarker[], interval: { fr
           padding: "8px",
           opacity: 1,
         },
-        text: { "font-family": FONT, "font-size": "12px", color: mode === "dark" ? "#c2c8d6" : "#d5dae4" },
-        header: { "font-family": FONT, "font-size": "12px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
+        text: { "font-family": FONT, "font-size": "13px", color: mode === "dark" ? "#c2c8d6" : "#d5dae4" },
+        header: { "font-family": FONT, "font-size": "13px", "font-weight": 600, color: "#ffffff", padding: "0 0 4px" },
       },
     },
   };
