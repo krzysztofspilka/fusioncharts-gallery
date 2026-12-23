@@ -122,7 +122,6 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
               <span class="text-dim transition group-open:rotate-90" aria-hidden="true">›</span>
               Sources
             </summary>
-            {demo?.note && <p class="mt-2 text-sm leading-6 text-muted">{demo.note}</p>}
             <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm marker:text-dim">
               {sources.map((source) => (
                 <li>

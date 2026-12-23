@@ -63,7 +63,7 @@ export function MapFrame({ title, children }: { title: string; children: ReactNo
             ) : tab === "code" ? (
               <CodePanel files={files} />
             ) : (
-              <InstallPanel steps={steps} />
+              <InstallPanel steps={steps} prompt={() => files("prompt")} />
             )}
           </div>
         )}

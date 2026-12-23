@@ -44,11 +44,15 @@ test("map explorer searches and renders a map from the CDN", async ({ page, view
   // A map picked from the search shows its profile beside it, sourced.
   await expect(page.getByRole("region", { name: "Bavaria", exact: true })).toContainText("Population");
   await expect(page.getByRole("region", { name: "Bavaria", exact: true })).toContainText("Source: Wikidata");
-  // The card is a chart card: the Code tab holds the map's code in every framework.
+  // The card is a chart card: the Code tab holds the map's code in every framework, and Install holds the AI prompt.
   await page.getByRole("tab", { name: "Code", exact: true }).click();
-  for (const tab of ["React", "TypeScript", "Angular", "Svelte", "JavaScript", "HTML", "AI prompt"]) {
+  for (const tab of ["React", "TypeScript", "Angular", "Svelte", "JavaScript", "HTML"]) {
     await expect(page.getByRole("tab", { name: tab, exact: true })).toBeVisible();
   }
+  await expect(page.getByRole("tab", { name: "AI prompt", exact: true })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Install", exact: true }).click();
+  await page.getByRole("tab", { name: "AI prompt", exact: true }).click();
+  await expect(page.locator("main pre").first()).toContainText("FusionCharts");
   await expect(page.locator("figure figcaption").first()).toHaveCSS("user-select", "none");
   await page.getByRole("tab", { name: "Preview", exact: true }).click();
   await expect(page.locator("#map-title")).toHaveText("Bavaria");

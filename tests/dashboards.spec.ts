@@ -129,17 +129,17 @@ test("old advanced links redirect to dashboards", async ({ page }) => {
   await expect(page).toHaveURL(/\/demos\/dashboards$/);
 });
 
-test("tile art stays still until the tile is hovered", async ({ page }) => {
+test("gallery tiles are calm: an icon, the title and the tagline, with nothing animating", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await visit(page, ROUTES.dashboards);
   const tile = page.locator(`main ${linkTo(dashboardHref("ops-center"))}`);
   await expect(tile).toBeVisible();
-  const running = () => tile.evaluate((el) => el.querySelectorAll("svg").length > 0 && [...el.querySelectorAll("svg, svg *")].some((n) => n.getAnimations().length > 0));
-  await expect.poll(running).toBe(false);
+  await expect(tile.locator("svg")).toHaveCount(1);
+  await expect(tile.getByRole("heading", { level: 3 })).toHaveText("Live Ops Center");
+  // A hover may fade the tile's colour; that transition is fine. Keyframe animations, such as moving art, are not.
+  const animating = () => page.locator("main a[data-dashboard-tile]").evaluateAll((tiles) => tiles.filter((el) => el.getAnimations({ subtree: true }).some((a) => !(a instanceof CSSTransition))).length);
   await tile.hover();
-  await expect.poll(running).toBe(true);
-  await page.mouse.move(0, 0);
-  await expect.poll(running).toBe(false);
+  expect(await animating()).toBe(0);
 });
 
 for (const d of DASHBOARDS) {

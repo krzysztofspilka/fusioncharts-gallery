@@ -123,11 +123,10 @@ export function LineMark({ color, dashed = false }: { color: string; dashed?: bo
 }
 
 /** Where the facts come from, collapsed until opened, at the end of the example. */
-export function Sources({ sources, note, className }: { sources: readonly Source[]; note?: string; className?: string }) {
+export function Sources({ sources, className }: { sources: readonly Source[]; className?: string }) {
   return (
     <details className={cn("group rounded-xl border border-line bg-surface px-4 py-3", className)}>
       <summary className="cursor-pointer select-none text-sm font-semibold text-ink marker:text-dim">Sources</summary>
-      {note && <p className="mt-2 text-xs leading-5 text-muted">{note}</p>}
       <ul className="mt-2 space-y-1.5">
         {sources.map((s) => (
           <li key={s.url} className="text-xs leading-5">

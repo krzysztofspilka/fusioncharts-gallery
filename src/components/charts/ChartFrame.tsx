@@ -126,7 +126,7 @@ export function ChartFrame({ slug }: { slug: string }) {
   // Stock and creative demos load their builders when the page opens; everything built here waits for them.
   // A lazy family may be loaded in the build but not yet in the page, so it counts as ready only after hydration.
   const hydrated = useHydrated();
-  // The Code tab's framework: StackBlitz opens the Svelte project for Svelte, and the AI prompt has no playground.
+  // The Code tab's framework: StackBlitz opens the project in it, for example Svelte for Svelte.
   const [framework] = useCodeFramework();
   const [ready, setReady] = useState(() => !meta?.family || (hydrated && buildersReady(meta)));
   useEffect(() => {
@@ -289,7 +289,7 @@ export function ChartFrame({ slug }: { slug: string }) {
           {tab === "code" && ready && <ChartCode slug={slug} mode={mode} seed={seed} />}
         </div>
         <div hidden={tab !== "install"} className="absolute inset-0 bg-surface2">
-          {tab === "install" && ready && <ChartInstall slug={slug} mode={mode} />}
+          {tab === "install" && ready && <ChartInstall slug={slug} mode={mode} seed={seed} />}
         </div>
       </div>
 
@@ -298,16 +298,12 @@ export function ChartFrame({ slug }: { slug: string }) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {table ? <DataToggle open={dataOpen} controls={dataId} onToggle={() => setDataOpen((o) => !o)} /> : <span />}
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {!(tab === "code" && framework === "prompt") && (
-              <>
-                <FooterButton onClick={codePen}>
-                  <ExternalIcon size={14} /> CodePen
-                </FooterButton>
-                <FooterButton onClick={stackBlitz}>
-                  <ExternalIcon size={14} /> StackBlitz
-                </FooterButton>
-              </>
-            )}
+            <FooterButton onClick={codePen}>
+              <ExternalIcon size={14} /> CodePen
+            </FooterButton>
+            <FooterButton onClick={stackBlitz}>
+              <ExternalIcon size={14} /> StackBlitz
+            </FooterButton>
             <FooterLink href={apiUrl(meta)}>
               API reference <ExternalIcon size={14} />
             </FooterLink>
@@ -363,9 +359,10 @@ function ChartCode({ slug, mode, seed }: { slug: string; mode: ChartMode; seed: 
   return <CodePanel files={files} />;
 }
 
-function ChartInstall({ slug, mode }: { slug: string; mode: ChartMode }) {
+function ChartInstall({ slug, mode, seed }: { slug: string; mode: ChartMode; seed: number }) {
   const steps = useCallback((pm: PkgManager) => installSteps(slug, pm, mode), [slug, mode]);
-  return <InstallPanel steps={steps} />;
+  const prompt = useCallback(() => codeFiles(slug, mode, "prompt", seed), [slug, mode, seed]);
+  return <InstallPanel steps={steps} prompt={prompt} />;
 }
 
 /** Opens and closes the data table, which spans the card's full width under the footer row. */

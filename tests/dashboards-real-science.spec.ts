@@ -66,8 +66,9 @@ test.describe("mars mission control replays Perseverance", () => {
     await expect.poll(() => jezero(page).locator(".fc-canvas svg").first().textContent()).toContain("°C");
 
     // A click on the slider jumps to a later sol, past marathon distance.
+    // A click on the element scrolls it into view first, which a phone needs.
     const box = (await slider(page).boundingBox())!;
-    await page.mouse.click(box.x + box.width * 0.8, box.y + box.height / 2);
+    await slider(page).click({ position: { x: box.width * 0.8, y: box.height / 2 } });
     await expect.poll(async () => Number((await sol(page))?.match(/Sol (\d+)/)?.[1])).toBeGreaterThan(1950);
     await expect(jezero(page)).toContainText("Past a marathon");
 

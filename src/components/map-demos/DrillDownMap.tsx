@@ -238,7 +238,7 @@ export default function DrillDownMap() {
           <p className="mt-2 text-xs text-muted">Click a slice to show only that kind</p>
         </Panel>
       </div>
-      <Sources sources={ENTRY?.sources ?? []} note={ENTRY?.note} />
+      <Sources sources={ENTRY?.sources ?? []} />
     </div>
   );
 }

@@ -103,13 +103,17 @@ export function FrameToolbar({
   );
 }
 
+/** The frameworks on the Code tab. The AI prompt sits on the Install tab instead, beside the package managers. */
+const CODE_FRAMEWORKS = FRAMEWORKS.filter((f) => f.id !== "prompt");
+
 /** The code behind the Code tab, in each framework. `files` gives a framework's files, or none while they aren't ready. */
 export function CodePanel({ files }: { files: (framework: Framework) => CodeFile[] }) {
-  const [fw, setFw] = useCodeFramework();
+  const [picked, setFw] = useCodeFramework();
+  const fw = picked === "prompt" ? "react" : picked;
   const shown = useMemo(() => files(fw), [files, fw]);
   return (
     <Panel
-      tabs={FRAMEWORKS.map((f) => (
+      tabs={CODE_FRAMEWORKS.map((f) => (
         <SubTab key={f.id} active={fw === f.id} onClick={() => setFw(f.id)}>
           {f.label}
         </SubTab>
@@ -122,21 +126,34 @@ export function CodePanel({ files }: { files: (framework: Framework) => CodeFile
   );
 }
 
-/** The install steps behind the Install tab, for each package manager and the CDN. */
-export function InstallPanel({ steps }: { steps: (pm: PkgManager) => InstallStep[] }) {
-  const [pm, setPm] = useState<PkgManager>("npm");
-  const shown = useMemo(() => steps(pm), [steps, pm]);
+/**
+ * The install steps behind the Install tab, for each package manager and the CDN, and the AI prompt last: a prompt that
+ * asks an assistant to build the same chart is another way to install it.
+ */
+export function InstallPanel({ steps, prompt }: { steps: (pm: PkgManager) => InstallStep[]; prompt?: () => CodeFile[] }) {
+  const [pick, setPick] = useState<PkgManager | "prompt">("npm");
+  const files = useMemo(() => (pick === "prompt" ? (prompt?.() ?? []) : []), [pick, prompt]);
+  const shown = useMemo(() => (pick === "prompt" ? [] : steps(pick)), [steps, pick]);
   return (
     <Panel
-      tabs={PKGS.map((p) => (
-        <SubTab key={p.id} active={pm === p.id} onClick={() => setPm(p.id)}>
-          {p.label}
-        </SubTab>
-      ))}
+      tabs={
+        <>
+          {PKGS.map((p) => (
+            <SubTab key={p.id} active={pick === p.id} onClick={() => setPick(p.id)}>
+              {p.label}
+            </SubTab>
+          ))}
+          {prompt && (
+            <SubTab active={pick === "prompt"} onClick={() => setPick("prompt")}>
+              AI prompt
+            </SubTab>
+          )}
+        </>
+      }
     >
-      {shown.map((step, i) => (
-        <Snippet key={step.title} label={`${i + 1}. ${step.title}`} code={step.code} />
-      ))}
+      {pick === "prompt"
+        ? files.map((file) => <Snippet key={file.name} label={file.name} code={file.code} />)
+        : shown.map((step, i) => <Snippet key={step.title} label={`${i + 1}. ${step.title}`} code={step.code} />)}
     </Panel>
   );
 }

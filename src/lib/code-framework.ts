@@ -3,8 +3,7 @@ import type { Framework } from "@/lib/chart-export";
 
 /**
  * The framework picked on a Code tab, shared by every chart card on the page: the choice stays when the Code tab
- * closes, and the card's footer follows it, opening StackBlitz in that framework and hiding the playground links for
- * the AI prompt.
+ * closes, and the card's footer follows it, opening StackBlitz in that framework.
  */
 let current: Framework = "react";
 const listeners = new Set<() => void>();

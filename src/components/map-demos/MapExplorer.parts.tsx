@@ -171,5 +171,5 @@ export function MapSource({ row, mode, tab }: { row: MapRow; mode: ChartMode; ta
   );
   const files = useCallback((fw: Framework) => snippetFiles(src, fw), [src]);
   const steps = useCallback((pm: PkgManager) => sourceInstallSteps(src, pm), [src]);
-  return tab === "code" ? <CodePanel files={files} /> : <InstallPanel steps={steps} />;
+  return tab === "code" ? <CodePanel files={files} /> : <InstallPanel steps={steps} prompt={() => files("prompt")} />;
 }

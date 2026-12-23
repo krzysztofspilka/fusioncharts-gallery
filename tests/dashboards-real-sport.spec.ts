@@ -41,7 +41,8 @@ test.describe("match day replays the 2026 World Cup final", () => {
     await board.getByRole("slider", { name: "Match minute" }).fill("98");
     await expect(board).toContainText("90+3'");
     await expect(live.getByText("Red card: Enzo Fernández")).toBeVisible();
-    await expect(live.getByText("ARG, 10 men")).toBeVisible();
+    // The pitch labels show from the small breakpoint up; on a phone the label is there but hidden.
+    await expect(live.getByText("ARG, 10 men")).toBeAttached();
 
     await board.getByLabel("Jump to a moment").selectOption({ label: "Goal, 106'" });
     await expect(board.locator("p[aria-live]")).toHaveText(/1\s*–\s*0/);

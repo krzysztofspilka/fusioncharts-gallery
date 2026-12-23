@@ -356,7 +356,7 @@ export default function RouteMap() {
           <p className="mt-2 text-xs text-muted">{single ? "Click a bar for that stop" : "Click a bar to follow that journey"}</p>
         </Panel>
       </div>
-      <Sources sources={ENTRY?.sources ?? []} note={ENTRY?.note} />
+      <Sources sources={ENTRY?.sources ?? []} />
     </div>
   );
 }

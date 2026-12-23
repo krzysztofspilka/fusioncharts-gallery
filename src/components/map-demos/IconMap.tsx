@@ -225,7 +225,7 @@ export default function IconMap() {
           </div>
         </Panel>
       </div>
-      <Sources sources={ENTRY?.sources ?? []} note={ENTRY?.note} />
+      <Sources sources={ENTRY?.sources ?? []} />
     </div>
   );
 }
