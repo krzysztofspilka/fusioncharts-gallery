@@ -91,7 +91,8 @@ test.describe("sitemap.xml", () => {
   test("is valid XML that lists every page, and every page answers 200", async ({ page, request }) => {
     test.setTimeout(600_000);
     const response = await request.get(withBase("/sitemap.xml"));
-    expect(response.headers()["content-type"]).toMatch(/^application\/xml/);
+    // Netlify serves application/xml through public/_headers; astro preview sends text/xml. Both are valid for a sitemap.
+    expect(response.headers()["content-type"]).toMatch(/^(application|text)\/xml/);
     const xml = await response.text();
     const parsed = await page.evaluate((text) => {
       const doc = new DOMParser().parseFromString(text, "application/xml");

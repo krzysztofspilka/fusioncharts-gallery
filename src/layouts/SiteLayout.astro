@@ -27,7 +27,8 @@ interface Props {
 
 const { title, description = SITE_DESCRIPTION } = Astro.props;
 const fullTitle = pageTitle(title);
-const path = withoutBase(Astro.url.pathname);
+// A static build names the home page /index, where the dev server says /. Both mean the home page.
+const path = withoutBase(Astro.url.pathname).replace(/^\/index(\.html)?$/, "/");
 const section = sectionOf(path);
 const shareImage = new URL(withBase(SHARE_IMAGE.path), Astro.site).href;
 // Canonical address, Markdown twin and JSON-LD, worked out from the page's address and the catalogs.
