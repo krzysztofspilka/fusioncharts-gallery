@@ -83,7 +83,7 @@ test("header has the site sections in order, the AI Builder link and no trial bu
     await expect(ai).toHaveAttribute("target", "_blank");
     await expect(ai).toHaveAttribute("title", "FusionDev AI");
     const names = await header.getByRole("navigation", { name: "Primary" }).getByRole("link").allTextContents();
-    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Lens new", "Dashboards", "Maps", "Editor", "Solutions new", "AI Builder"]);
+    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Lens", "Editor", "Solutions", "AI Builder"]);
   }
 });
 

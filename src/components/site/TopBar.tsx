@@ -10,11 +10,11 @@ import { ExternalIcon, MenuIcon, MoonIcon, SunIcon } from "@/components/Icon";
 const SITE_SECTIONS: (NavLink & { isNew?: boolean })[] = [
   { label: "Charts", href: ROUTES.charts },
   { label: "Stock", href: ROUTES.stock },
-  { label: "Lens", href: ROUTES.lens, isNew: true },
-  { label: "Dashboards", href: ROUTES.dashboards },
   { label: "Maps", href: ROUTES.maps },
+  { label: "Dashboards", href: ROUTES.dashboards },
+  { label: "Lens", href: ROUTES.lens },
   { label: "Editor", href: ROUTES.themeEditor },
-  { label: "Solutions", href: ROUTES.solutions, isNew: true },
+  { label: "Solutions", href: ROUTES.solutions },
 ];
 
 /** The site header. `path` is the current page's address, which marks its section in the menu. */
