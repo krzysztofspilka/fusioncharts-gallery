@@ -19,7 +19,7 @@ pnpm test:unit:watch   # while you work
 | `unit/thumbnails.test.ts` | Gallery tile colours match the site theme in `src/styles/global.css` |
 | `unit/markdown.test.ts` | Markdown twins. Every page in the catalogs has one. Each twin has front matter and a single H1, with no HTML |
 | `unit/discovery.test.ts` | robots.txt in both `SITE_INDEXING` modes, the sitemap, llms.txt and llms-full.txt, and the JSON-LD of each kind of page against schema.org's types |
-| `unit/edge.test.ts` | The Netlify edge functions: the password gate, with a stand-in password, and the Markdown twins' content type and `Accept` negotiation |
+| `unit/edge.test.ts` | The Netlify edge function for the Markdown twins: content type, `Accept` negotiation, and forwarding credentials to the twin |
 
 Unit tests import from `src/lib` freely, through the `@/` alias in `vitest.config.mts`. New pure logic gets a unit test here first. Keep Playwright for what needs a page, such as rendering and layout.
 

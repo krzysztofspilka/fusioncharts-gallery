@@ -7,7 +7,7 @@
  * Netlify's `_headers` can't match a file extension reliably: a rule like `/*.md` may apply to every path. So the
  * content type is set here, where the path is matched by `URLPattern`.
  *
- * Declared inline below, so it runs after the site gate in netlify.toml. If it ever fails, Netlify skips it and serves
+ * Declared inline below. If it ever fails, Netlify skips it and serves
  * the request as if it weren't there.
  */
 import { asMarkdown, markdownTwinPath, pageOfTwin, prefersMarkdown } from "../../src/lib/edge/markdown.ts";
@@ -29,11 +29,14 @@ export default async function markdown(request: Request, context: Context): Prom
   const twin = markdownTwinPath(url.pathname);
   if (!twin) return undefined;
 
-  // A new request to the twin runs the site gate again, so it carries the same credentials, then this function's
+  // A new request to the twin passes any password protection set on Netlify again, so it carries the same
+  // credentials and cookies, then this function's
   // `.md` branch above, which sets the content type.
   const headers = new Headers({ accept: "text/markdown" });
   const authorization = request.headers.get("authorization");
   if (authorization) headers.set("authorization", authorization);
+  const cookie = request.headers.get("cookie");
+  if (cookie) headers.set("cookie", cookie);
   const response = await fetch(new URL(twin, url), { method: request.method, headers });
   if (!response.ok) return undefined;
 

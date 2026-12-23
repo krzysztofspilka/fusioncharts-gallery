@@ -1,6 +1,6 @@
 # Netlify builds this site from the develop branch. Astro writes plain static files to dist/, so no Netlify build
-# plugin is involved. Security and cache headers live in public/_headers, which Astro copies into dist/. Two small edge
-# functions in netlify/edge-functions run in front of the files: the password gate, and the Markdown twins.
+# plugin is involved. Security and cache headers live in public/_headers, which Astro copies into dist/. One small edge
+# function in netlify/edge-functions runs in front of the files: the Markdown twins.
 
 [build]
   command = "pnpm build"
@@ -15,10 +15,3 @@
   SITE_INDEXING = "on"
   # The site was a Next.js app, so Netlify still installs its Next.js Runtime, which then fails on this static build.
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
-
-# The password gate runs first, on every path. Declared here rather than in the function file, because functions
-# declared in netlify.toml run before inline ones, such as the Markdown twins. To make the site public, delete this
-# entry and netlify/edge-functions/site-gate.ts. SITE_PASSWORD in Netlify's environment changes the password.
-[[edge_functions]]
-  function = "site-gate"
-  path = "/*"

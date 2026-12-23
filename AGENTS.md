@@ -68,7 +68,7 @@ CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`,
 | Colours and global CSS | `src/styles/global.css`, and the theme store in `src/components/theme.tsx` |
 | Markdown twins of pages | `src/lib/markdown/`, served by the `*.md.ts` endpoints in `src/pages/`. `MARKDOWN_PAGES` in `src/lib/markdown/paths.ts` lists them |
 | `llms.txt`, `robots.txt`, the sitemap and structured data | `src/lib/discovery/`, served by `src/pages/llms.txt.ts`, `robots.txt.ts` and `sitemap.xml.ts`. The head links come from `src/components/site/page-head.ts` |
-| Netlify edge functions: the password gate, and Markdown by content type | `netlify/edge-functions/`, with their logic in `src/lib/edge/`, where Vitest can test it |
+| Netlify edge function: Markdown by content type | `netlify/edge-functions/`, with their logic in `src/lib/edge/`, where Vitest can test it |
 | Security and cache headers | `public/_headers` |
 | Tests | `tests/*.spec.ts` for Playwright, `tests/unit/*.test.ts` for Vitest, helpers in `tests/helpers.ts` |
 
@@ -107,8 +107,8 @@ Several agents often work in this folder at once.
 
 ## Security
 
-- **No secrets in the repository.** `.env*` files are ignored. The repository never holds the Netlify site's password. Change it with Netlify's `SITE_PASSWORD` environment variable, and never write it in a file, a commit or a message.
-- **A static site.** No cookies, and no server code beyond the two edge functions. Nothing is fetched from outside the site at runtime, except FusionCharts maps from its CDN. Data scripts fetch their sources only when someone runs them.
+- **No secrets in the repository.** `.env*` files are ignored, and nothing secret is ever written in a file, a commit or a message.
+- **A static site.** No cookies, and no server code beyond one edge function. Nothing is fetched from outside the site at runtime, except FusionCharts maps from its CDN. Data scripts fetch their sources only when someone runs them.
 - **Content security policy** in `public/_headers`. It allows only the site itself and a few named hosts, each explained in the file's header. A new outside host needs a change there: ask first.
 - **Share links are untrusted input.** `src/lib/builder/share.ts` accepts only known settings, and strips `<` and `>`, because FusionCharts shows labels in HTML tooltips.
 - **Dependencies.** CI fails on a critical advisory, and Dependabot proposes updates to `develop` every week.
@@ -124,7 +124,6 @@ These environment variables shape a build:
 | `SITE_URL` | The public origin for absolute links. On Netlify it falls back to `URL` |
 | `SITE_BASE` | A sub-path to serve the site under, such as `/fusion` |
 | `SITE_INDEXING` | `on` opens `robots.txt` to every crawler and drops the `noindex` tag. Anything else keeps the site out |
-| `SITE_PASSWORD` | The password of the gate in front of the Netlify site, `netlify/edge-functions/site-gate.ts`. Set it only in Netlify. Delete the edge function and its `netlify.toml` entry to make the site public |
 
 ## Skills
 

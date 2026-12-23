@@ -88,7 +88,7 @@ Once they pass, it runs `pnpm test:e2e` on desktop Chrome and a Pixel 7. Run the
 ```text
 astro.config.ts           static output, React and Tailwind; SITE_URL and SITE_BASE place the build
 public/                   files served as they are, such as _headers and the share image
-netlify/edge-functions/   the password gate and the Markdown twins' content type, which run only on Netlify
+netlify/edge-functions/   the Markdown twins' content type, which runs only on Netlify
 src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the home page)
@@ -269,7 +269,7 @@ A few things to know about hosting:
 - **Security headers.** `public/_headers` sets them on hosts that read the file, such as Netlify and Cloudflare Pages: a content security policy that allows only the site itself plus the FusionCharts map CDN and the CodePen and StackBlitz forms, and a year's caching for fingerprinted files under `/_astro/`. GitHub Pages can't set headers, so the page also sets its referrer policy in a meta tag.
 - **A sub-path.** With `SITE_BASE=/fusion`, the whole site works under `/fusion`, redirects included. The test suite runs the same way: see `tests/README.md`.
 - **Licence.** Charts show the FusionCharts trial watermark until a licensed build is configured.
-- **Password gate.** While the site is a test copy, Netlify asks every visitor for a password. Netlify's own password protection needs a paid plan, so the edge function `netlify/edge-functions/site-gate.ts` does it with HTTP Basic auth: any user name, and the site's password. The password is `SITE_PASSWORD` in Netlify's environment variables, with the Functions scope: set or change it there and redeploy. The repository holds nothing about it, since it is public, and without `SITE_PASSWORD` the gate lets nobody in. To make the site public, delete `site-gate.ts` and its `[[edge_functions]]` entry in `netlify.toml`. Until then, crawlers get the same 401 as everyone else, so `SITE_INDEXING=on` takes effect only once the gate is gone. `astro dev`, `astro preview` and the test suite never run it.
+- **Public site.** The site has no password of its own. To keep a test copy private, turn on Netlify's password protection in the site's settings. `SITE_INDEXING=on` in `netlify.toml` lets search engines in.
 - **Markdown twins.** `netlify/edge-functions/markdown.ts` serves each `.md` twin as `text/markdown; charset=utf-8`, with a canonical link to its page. `_headers` can't do this, since a `/*.md` rule may match every path there. The same function answers a request whose `Accept` header asks for `text/markdown` by name with the page's twin, and passes every other request through. Its logic and tests are in `src/lib/edge/markdown.ts` and `tests/unit/edge.test.ts`.
 
 ## FusionCharts notes

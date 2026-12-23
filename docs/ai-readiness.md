@@ -6,7 +6,7 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 
 | # | Finding | Status | Next step |
 | --- | --- | --- | --- |
-| 1 | Everything a crawler needs is built, but the Netlify site answers 401 to every request until the password gate comes off. No crawler or answer engine can read it yet | Off on purpose | Remove the gate when the site goes public. Nothing else has to change |
+| 1 | Everything a crawler needs is built, and the site has no password of its own, so crawlers and answer engines can read it | Done | None. To keep a test copy private, turn on Netlify's password protection |
 | 2 | Every page has a Markdown twin at its own address plus `.md`, 329 in all. Each page links to its twin from its `<head>` | Done | None |
 | 3 | `llms.txt` lists every twin, section by section, and the home page links to it. `llms-full.txt` holds the key pages in one file, about 760 kB | Done | None |
 | 4 | Netlify builds with `SITE_INDEXING=on`. Its `robots.txt` lets every crawler in, and names 23 AI crawlers so each finds its own rule. Every other build stays closed | Done | None |
@@ -14,9 +14,8 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | 6 | Every chart demo and map example has an AI prompt tab beside its code in six frameworks. The Theme Editor exports its theme the same way | Done | None |
 | 7 | `AGENTS.md` is the one brief for every coding agent. `CLAUDE.md` imports it, Copilot Chat is pointed to it, and seven skills hold the project's conventions | Done | None |
 | 8 | Every chart with real data names its sources wherever the chart appears, twin and structured data included. No licence says how others may reuse the site's own code samples | Gap | The team chooses a licence for the samples |
-| 9 | The password gate reads only `SITE_PASSWORD` from Netlify's environment. The public repository holds nothing about the password, and without the variable nobody gets in | Done | Set `SITE_PASSWORD` in Netlify, with the Functions scope, before each new site or password change |
-| 10 | Markdown by content type, `Accept: text/markdown`, runs only on Netlify's edge, so local servers can't show it | By design | Check it on Netlify |
-| 11 | No MCP server | Future | Worth it once the docs join the site |
+| 9 | Markdown by content type, `Accept: text/markdown`, runs only on Netlify's edge, so local servers can't show it | By design | Check it on Netlify |
+| 10 | No MCP server | Future | Worth it once the docs join the site |
 
 ## What AI-ready means here
 
@@ -47,9 +46,8 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | `CLAUDE.md` | Done | Imports `AGENTS.md` with `@AGENTS.md`, and adds notes only Claude Code needs | `CLAUDE.md` |
 | Skills | Done, seven | The project's conventions as files any agent can read. Claude Code loads each one when a task matches it | `.claude/skills/*/SKILL.md` |
 | Copilot instructions | Done | Copilot Chat outside VS Code reads only this file, so it points to `AGENTS.md` and repeats the hardest rules | `.github/copilot-instructions.md` |
-| Tests | Done | Unit tests cover the AI prompt, the twins' addresses, the discovery files and both edge functions: 69 tests, all passing. Browser specs check that every twin and every link in them resolves, and that each page's head agrees with robots.txt. Every snippet is compiled | `tests/unit/`, `tests/discovery.spec.ts`, `tests/markdown.spec.ts` |
+| Tests | Done | Unit tests cover the AI prompt, the twins' addresses, the discovery files and the edge function: 69 tests, all passing. Browser specs check that every twin and every link in them resolves, and that each page's head agrees with robots.txt. Every snippet is compiled | `tests/unit/`, `tests/discovery.spec.ts`, `tests/markdown.spec.ts` |
 | Content negotiation | Done, on Netlify only | An agent that asks for `text/markdown` at a page's own address gets its twin, with `Vary: Accept` | `netlify/edge-functions/markdown.ts`, `src/lib/edge/markdown.ts` |
-| Password gate | On, until the site goes public | Keeps the test copy private. Crawlers get 401 | `netlify/edge-functions/site-gate.ts` |
 | Data licensing and attribution | Done | Real data comes only from open sources, each named on its chart. The research files record each source's terms | `docs/real-world-data/` |
 | Licence for the site's code samples | Gap | An assistant can't tell whether a snippet may go into a product | Not decided |
 | MCP server | Future | It would let an assistant search demos and fetch configurations as tools, not pages | None yet |
@@ -78,12 +76,6 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 
 **Indexing on other builds.** `SITE_INDEXING` is unset on a laptop and in CI, so `robots.txt` turns every crawler away and every page says `noindex, nofollow`. Netlify sets it to `on` in `netlify.toml`. Why: a copy of the site anywhere else must never compete with fusioncharts.com in search.
 
-**The password gate on Netlify.** `netlify/edge-functions/site-gate.ts` asks for a password with HTTP Basic auth on every address, before any file is served. Crawlers get 401, so nothing above reaches them yet, even with indexing on. Why: the site is a test copy until the team decides to go public.
-
-- To change the password, set `SITE_PASSWORD` in Netlify's environment variables, with the Functions scope, and redeploy.
-- To make the site public, delete `netlify/edge-functions/site-gate.ts` and its `[[edge_functions]]` entry in `netlify.toml`, then deploy. Nothing else changes.
-- The password itself is never written in the repository.
-
 **Content negotiation on local servers.** `astro dev` and `astro preview` don't run Netlify's edge functions. Locally a `.md` twin is still served as `text/markdown`, but `Accept: text/markdown` at a page's address gets HTML. Why: a static file can't vary by request header, so only the edge can.
 
 ## What remains
@@ -91,7 +83,6 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | Item | Why it waits | Who |
 | --- | --- | --- |
 | A licence for the code samples | A developer, or their assistant, should know a snippet may be reused. The FusionCharts library keeps its own licence | The team |
-| Remove the gate | When the site goes public | The team |
 | Real 301 redirects for old addresses | Today each old address is a small page with a refresh. A 301 passes a page's standing in search straight to its new address. Netlify can serve the list in `src/lib/redirects.ts` | Later |
 | An MCP server | Once the docs join the site, a tool that searches demos and returns a configuration beats fetching pages | Later |
 | Interactive pages without JavaScript | Dashboards and map examples draw most of their content in the browser. Their twins cover it, so this matters little | Later, if at all |
@@ -141,18 +132,10 @@ The second command prints 24: one line for every crawler, then one for each of t
 
 ### On Netlify
 
-Without the password, every address answers `401` with `WWW-Authenticate: Basic`:
-
 ```bash
-curl -sI https://<site>.netlify.app/
-```
-
-With the password, add `-u any:<password>`. Type it only in your own terminal, and never save it in a script or a file.
-
-```bash
-curl -sI -u any:<password> https://<site>.netlify.app/demos/charts/column-chart.md
-curl -sI -u any:<password> -H 'Accept: text/markdown' https://<site>.netlify.app/demos/charts/column-chart
-curl -s -u any:<password> https://<site>.netlify.app/robots.txt
+curl -sI https://<site>.netlify.app/demos/charts/column-chart.md
+curl -sI -H 'Accept: text/markdown' https://<site>.netlify.app/demos/charts/column-chart
+curl -s https://<site>.netlify.app/robots.txt
 ```
 
 The first answers `text/markdown`, with a `Link` header naming the canonical page. The second answers with the twin and `Vary: Accept`. The third allows every crawler and lists the sitemap.

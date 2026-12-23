@@ -88,7 +88,7 @@ Older addresses that the Next.js site already redirected keep working and now go
 ```text
 astro.config.ts           static output, React, Tailwind, SITE_URL and SITE_BASE
 public/                   files served as they are, such as _headers and the share image
-netlify/edge-functions/   the password gate and the Markdown twins' content type, on Netlify only
+netlify/edge-functions/   the Markdown twins' content type, on Netlify only
 src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the new home page)
