@@ -44,7 +44,6 @@ export const QUEUE_WATCH = 4;
 const BEHIND = 0.8;
 export const DAYS_WATCH = 3;
 const TRAIN_PAYLOAD = 28_000;
-export const TRAINS = 40;
 const TRAINS_IN_SHOP = 6;
 const TRAIN_LOADED_KMH = 50;
 const TRAIN_EMPTY_KMH = 58;
@@ -77,7 +76,7 @@ export const FE_BAND = 0.5;
 export const FE_LIMIT = 1.0;
 const TRAIN_HEADWAY = [141, 168, 273, 234];
 /** Ships load this many tonnes a day of each grade. */
-export const SHIP_RATE = TRAIN_HEADWAY.map((h) => (TRAIN_PAYLOAD * DAY) / h);
+const SHIP_RATE = TRAIN_HEADWAY.map((h) => (TRAIN_PAYLOAD * DAY) / h);
 const PORT_START_DAYS = [4.1, 3.7, 4.6, 5.0];
 export const PORT_CAPACITY = [1_900_000, 1_500_000, 1_200_000, 1_200_000];
 const SHIP_NAMES = ["Ardena Pearl", "Cape Opal", "Wren Star", "Mulga Spirit", "Kite Venture", "Ochre Dawn", "Silver Gull", "Red Heron"];
@@ -1293,10 +1292,6 @@ export function planMoved(mine: number, t: number): number {
 
 function planShift(mine: number, t: number): number {
   return (PLAN_RATE[mine] / 60) * (t - shiftStart(t));
-}
-
-export function planRailed(mine: number, t: number): number {
-  return ((t - dayStart(t)) / TRAIN_HEADWAY[mine]) * TRAIN_PAYLOAD;
 }
 
 export interface Condition {

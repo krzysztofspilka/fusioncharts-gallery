@@ -1,4 +1,5 @@
 import type { TimeRange } from "@/components/dashboards/kit";
+import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   blockName,
@@ -788,7 +789,8 @@ export function mapSource(marks: VesselMark[], s: Sim, mode: ChartMode, selected
       showLabels: "0",
       showLegend: "0",
       showEntityToolTip: "0",
-      showEntityHoverEffect: "0",
+      // The countries are a backdrop without data, so they never react to the pointer.
+      ...mapHover(mode),
       entityFillColor: dark ? "#232837" : "#e4e8f0",
       entityFillAlpha: "100",
       entityBorderColor: dark ? "#3a4152" : "#c7cdd9",

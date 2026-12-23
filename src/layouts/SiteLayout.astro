@@ -1,0 +1,91 @@
+---
+import "@/styles/global.css";
+import { withBase, withoutBase } from "@/lib/base-path";
+import { sectionOf } from "@/lib/sections";
+import { pageTitle, SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
+import { indexingEnabled } from "@/lib/discovery/indexing";
+import { LLMS_PATH } from "@/lib/discovery/llms";
+import { jsonLdScript } from "@/lib/discovery/structured-data";
+import { ROUTES } from "@/lib/routes";
+import { pageHead } from "@/components/site/page-head";
+import { themeInitScript } from "@/components/theme";
+import { sidebarInitScript, sidebarListScript } from "@/components/site/Sidebar";
+import { TopBar } from "@/components/site/TopBar";
+import { Footer } from "@/components/site/Footer";
+import { CommandMenu } from "@/components/site/CommandMenu";
+import { Shortcuts } from "@/components/site/Shortcuts";
+import { ChartSidebar } from "@/components/nav/ChartNav";
+import { MapSidebar } from "@/components/nav/MapNav";
+import { DashboardSidebar } from "@/components/nav/DashboardNav";
+
+interface Props {
+  /** The page's own title, which the browser tab shows before the site's name. Leave it out for the site's name alone. */
+  title?: string;
+  /** One sentence for search results and link previews. */
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const fullTitle = pageTitle(title);
+const path = withoutBase(Astro.url.pathname);
+const section = sectionOf(path);
+const shareImage = new URL(withBase(SHARE_IMAGE.path), Astro.site).href;
+// Canonical address, Markdown twin and JSON-LD, worked out from the page's address and the catalogs.
+const head = await pageHead({ path, title, description, site: Astro.site!, base: import.meta.env.BASE_URL, image: shareImage });
+// SITE_INDEXING=on lets search engines in; otherwise every page asks to stay out, as robots.txt does.
+const robots = indexingEnabled() ? "index, follow, max-image-preview:large" : "noindex, nofollow";
+const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.href).pathname.slice(1)}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeInitScript + sidebarInitScript} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="application-name" content={SITE_NAME} />
+    <meta name="robots" content={robots} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href={withBase("/favicon.svg")} sizes="any" type="image/svg+xml" />
+    {head.canonical && <link rel="canonical" href={head.canonical} />}
+    {head.markdown && <link rel="alternate" type="text/markdown" href={head.markdown} title="Markdown" />}
+    {path === ROUTES.home && <link rel="alternate" type="text/plain" title="llms.txt" href={withBase(LLMS_PATH)} />}
+    <meta property="og:type" content={head.ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {head.canonical && <meta property="og:url" content={head.canonical} />}
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(SHARE_IMAGE.width)} />
+    <meta property="og:image:height" content={String(SHARE_IMAGE.height)} />
+    <meta property="og:image:alt" content={SHARE_IMAGE.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={twitterSite} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={SHARE_IMAGE.alt} />
+    {head.jsonLd && <script type="application/ld+json" is:inline set:html={jsonLdScript(head.jsonLd)} />}
+  </head>
+  <body>
+    <div class="flex min-h-screen flex-col">
+      <TopBar client:load path={path} showNav={section !== null} />
+      <div class="flex flex-1">
+        {(section === "charts" || section === "stock") && <ChartSidebar client:load category={section} path={path} />}
+        {section === "maps" && <MapSidebar client:load path={path} />}
+        {section === "dashboards" && <DashboardSidebar client:load path={path} />}
+        {section && <script is:inline set:html={sidebarListScript(section)} />}
+        <main class="min-w-0 flex-1">
+          <slot />
+        </main>
+      </div>
+      <Footer />
+      <CommandMenu client:load />
+      <Shortcuts client:load path={path} />
+    </div>
+  </body>
+</html>

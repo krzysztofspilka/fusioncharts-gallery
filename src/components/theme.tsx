@@ -1,6 +1,4 @@
-"use client";
-
-import { useCallback, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from "react";
 import type { ChartMode } from "@/lib/skins";
 
 const THEME_STORAGE_KEY = "fc-theme";
@@ -34,8 +32,26 @@ function setTheme(next: ChartMode): void {
   listeners.forEach((listener) => listener());
 }
 
-export function useTheme(): { mode: ChartMode; toggle: () => void } {
+/** The site's own theme, whatever a `ThemeScope` around the caller says. */
+export function useSiteTheme(): { mode: ChartMode; toggle: () => void } {
   const mode = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const toggle = useCallback(() => setTheme(mode === "dark" ? "light" : "dark"), [mode]);
   return { mode, toggle };
+}
+
+const Scoped = createContext<ChartMode | null>(null);
+
+/**
+ * Draws everything inside in `mode`, whatever the site's theme, as a chart card's preview does in the chart theme the
+ * reader picked. The element around it sets `data-theme={mode}`, so the colours follow as well.
+ */
+export function ThemeScope({ mode, children }: { mode: ChartMode; children: ReactNode }) {
+  return <Scoped.Provider value={mode}>{children}</Scoped.Provider>;
+}
+
+/** The theme to draw in: the nearest `ThemeScope`'s, else the site's. `toggle` always switches the site's. */
+export function useTheme(): { mode: ChartMode; toggle: () => void } {
+  const site = useSiteTheme();
+  const scoped = useContext(Scoped);
+  return scoped ? { mode: scoped, toggle: site.toggle } : site;
 }

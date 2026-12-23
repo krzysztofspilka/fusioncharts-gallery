@@ -1,66 +1,108 @@
-/**
- * Drought monitor tile: nested drought categories over a smooth US outline, a greener patch where conditions
- * improved, a reservoir running low and the share-of-area strip below. Still until the tile is hovered.
- */
+import type { CSSProperties } from "react";
+import { US } from "./geo";
+import { Art, C, Cells, EdgeFade, INK, UsMap, type Pt } from "./kit";
 
-const US = "M15.5 12.4C19.3 10.6 27.8 10.1 34.9 9.9C41.9 9.6 50.1 10.4 57.8 10.7C65.4 11 73.9 11 80.6 11.6C87.4 12.2 93.5 12.9 98.2 14.2C102.9 15.4 105.6 18.6 108.8 19.3C112 20 114.4 19.6 117.6 18.5C120.8 17.3 124.6 13.9 128.2 12.4C131.7 11 136.4 9.4 138.7 9.9C141.1 10.3 142.7 12.7 142.2 15C141.8 17.3 138.1 20.9 136.1 23.6C134 26.3 131.7 28.3 129.9 31.4C128.2 34.4 127.3 38.5 125.5 41.7C123.8 44.8 121.1 47.7 119.4 50.3C117.6 52.9 115.4 54.3 115 57.2C114.5 60 117 64.2 116.7 67.5C116.4 70.8 114.7 76.4 113.2 76.9C111.7 77.5 110.1 73.4 107.9 70.9C105.7 68.5 103.2 63.8 100 62.3C96.8 60.9 92.1 61.9 88.6 62.3C85 62.8 81.4 63.2 78.9 64.9C76.4 66.6 75.7 70.6 73.6 72.6C71.5 74.6 68.6 77.4 66.6 76.9C64.5 76.5 63.3 72.5 61.3 70.1C59.2 67.6 56.9 64 54.2 62.3C51.6 60.6 48.7 60.5 45.4 59.7C42.2 59 38.3 59.2 34.9 58C31.5 56.9 28.1 55.2 25.2 52.9C22.3 50.6 19.3 47.7 17.3 44.3C15.2 40.8 13.8 36.1 12.9 32.2C12 28.3 11.6 24.3 12 21C12.4 17.7 11.7 14.3 15.5 12.4Z";
+/** Drought categories D0 to D4, in the tiles' palette: abnormally dry through exceptional. */
+const CATEGORY = [
+  [C.yellow, 1],
+  [C.amber, 1],
+  [C.pink, 0.65],
+  [C.pink, 1],
+  [C.violet, 1],
+] as const;
 
-/** D0 to D4, from abnormally dry to exceptional, nested over the Southwest and Texas. */
-const RINGS: [d: string, fill: string][] = [
-  ["M78.8 50.3C79.1 53.1 78.4 56.7 75.2 59C72 61.2 65.3 62.8 59.7 63.8C54 64.7 46.9 65.3 41.2 64.5C35.6 63.8 28.7 61.5 25.8 59.1C22.9 56.8 23.3 53 23.9 50.3C24.5 47.5 26.5 45.2 29.3 42.7C32.1 40.2 35.7 36.2 40.7 35.2C45.7 34.3 54 36 59.4 37.2C64.9 38.3 70.2 40.1 73.4 42.2C76.6 44.4 78.5 47.5 78.8 50.3Z", "#f3e37a"],
-  ["M73.1 52C73 53.9 70.9 56.1 68.6 57.7C66.3 59.4 62.8 61.4 59.1 62C55.4 62.6 50 62.1 46.2 61.4C42.5 60.7 39.1 59.2 36.5 57.7C34 56.1 31.6 54.1 31 52C30.4 49.9 30.5 46.9 32.9 45C35.3 43.2 40.7 41.7 45.2 41C49.7 40.4 55.7 40.3 59.7 41.1C63.7 42 66.9 44.3 69.1 46.1C71.3 47.9 73.2 50.1 73.1 52Z", "#f5c26b"],
-  ["M69.6 53.7C69.7 55.3 68.8 57.2 67 58.5C65.3 59.8 62.2 61 59.2 61.6C56.2 62.2 52.1 62.4 49.1 61.9C46.2 61.4 43.3 59.9 41.4 58.5C39.5 57.2 37.4 55.2 37.8 53.7C38.1 52.2 41.5 50.9 43.5 49.7C45.5 48.5 47 47.1 49.7 46.4C52.3 45.7 56.5 45.1 59.4 45.6C62.2 46 65.1 47.7 66.8 49C68.5 50.4 69.6 52.1 69.6 53.7Z", "#f5a623"],
-  ["M65.9 55.4C65.9 56.5 65.2 57.9 64.1 58.7C62.9 59.5 60.6 60.1 58.8 60.3C57.1 60.6 54.9 60.4 53.3 60.1C51.7 59.7 50.6 58.9 49.4 58.1C48.3 57.3 46.5 56.4 46.4 55.4C46.3 54.5 47.5 53.3 48.6 52.4C49.7 51.6 51.3 50.5 53 50.2C54.7 49.9 56.9 50.4 58.8 50.7C60.6 51 62.8 51.4 64 52.2C65.1 53 65.9 54.4 65.9 55.4Z", "#ec4b3c"],
-  ["M61 56.3C61.1 56.9 61.3 57.7 60.8 58.1C60.4 58.5 59 58.5 58.1 58.7C57.2 58.8 56.2 59.2 55.5 59C54.7 58.9 54.1 58.2 53.7 57.8C53.2 57.3 52.9 56.8 52.7 56.3C52.6 55.8 52.4 54.9 52.9 54.5C53.4 54.1 54.7 54 55.6 53.9C56.5 53.7 57.5 53.5 58.3 53.6C59.1 53.7 60 54.2 60.4 54.7C60.9 55.1 60.9 55.7 61 56.3Z", "#a8202e"],
+/** A simulated week: a dry West, a flash drought in central Texas, and milder patches elsewhere. */
+const CORES: [x: number, y: number, sx: number, sy: number, peak: number][] = [
+  [30, 52, 24, 18, 1],
+  [75, 80, 9, 7, 0.95],
+  [82, 22, 18, 9, 0.5],
+  [125, 72, 12, 9, 0.38],
+  [14, 10, 12, 8, 0.45],
+];
+/** Slow ripples that break the cores' edges, as real drought follows rain and terrain rather than circles. */
+const ragged = (x: number, y: number) => 1 + 0.12 * Math.sin(x * 0.21 + y * 0.13) + 0.09 * Math.sin(x * 0.07 - y * 0.29 + 1.3) + 0.07 * Math.sin(x * 0.43 + y * 0.37 + 2.1);
+const field = (x: number, y: number) => ragged(x, y) * CORES.reduce((m, [cx, cy, sx, sy, peak]) => Math.max(m, peak * Math.exp(-(((x - cx) / sx) ** 2) - ((y - cy) / sy) ** 2)), 0);
+const category = (v: number) => [0.17, 0.3, 0.46, 0.64, 0.82].filter((t) => v > t).length - 1;
+
+/** A cell for each square of the map in drought, coloured by category. Texas cells flicker as its drought deepens. */
+const CELLS = US.mask.flatMap(([row, from, to]) =>
+  Array.from({ length: to - from + 1 }, (_, i) => {
+    const x = (from + i) * US.cell;
+    const y = row * US.cell;
+    const c = category(field(x + US.cell / 2, y + US.cell / 2));
+    const texas = Math.hypot((x - 75) / 9, (y - 80) / 7) < 1.2;
+    return c < 0 ? [] : [{ x, y, color: CATEGORY[c][0], level: CATEGORY[c][1], delay: texas ? ((from + i + row * 3) % 7) * 0.45 : undefined }];
+  }).flat(),
+);
+
+/** Major reservoirs and how full they are. */
+const RESERVOIRS: [Pt, number][] = [
+  [US.at.lakeMead, 0.31],
+  [US.at.lakePowell, 0.36],
+  [US.at.lakeTravis, 0.38],
+  [US.at.lakeTexoma, 0.62],
+  [US.at.lakeOroville, 0.7],
+  [US.at.elephantButte, 0.14],
 ];
 
-const PLAINS_D0 = "M82.2 21C82.1 22.6 81.1 24.3 79.2 25.7C77.3 27 74.1 28.7 70.8 29.2C67.5 29.6 62.8 28.9 59.4 28.3C56 27.7 52.6 26.8 50.5 25.6C48.4 24.4 46.6 22.5 46.8 21C47 19.6 49.6 18.1 51.6 16.8C53.7 15.6 56.2 14.2 59.3 13.7C62.5 13.1 67 13 70.4 13.4C73.9 13.9 78.1 14.9 80 16.2C82 17.4 82.3 19.5 82.2 21Z";
-const PLAINS_D1 = "M76.2 21.9C76.2 22.8 75.8 23.8 74.7 24.5C73.6 25.2 71.5 26 69.7 26.2C67.9 26.3 65.5 26 63.8 25.6C62.2 25.3 60.8 24.8 59.6 24.1C58.5 23.5 57.3 22.7 57.2 21.9C57.1 21.1 58.1 20.2 59.2 19.5C60.2 18.8 61.6 17.8 63.3 17.5C65.1 17.2 67.8 17.3 69.7 17.6C71.6 17.9 73.5 18.6 74.6 19.3C75.7 20 76.2 21 76.2 21.9Z";
-const BETTER = "M121.3 36.5C121.5 38 121.4 40 120.2 41.3C119 42.6 116.5 43.7 114.3 44.2C112 44.7 108.8 45.1 106.7 44.5C104.7 43.9 103.1 42.1 102 40.7C100.9 39.4 99.8 37.9 99.9 36.5C99.9 35.1 100.9 33.5 102.1 32.4C103.3 31.2 105.2 30.2 107.3 29.6C109.3 29 112.3 28.3 114.3 28.7C116.2 29.2 117.8 31.1 119 32.4C120.2 33.7 121.1 35 121.3 36.5Z";
+/** Share of the country in each category, week by week, drawn three periods wide so the scroll loops. */
+const share = (x: number, base: number, swing: number, phase: number) => base + swing * Math.sin((2 * Math.PI * x) / 96 + phase) + swing * 0.4 * Math.sin((2 * Math.PI * x) / 32 + phase * 2);
+const LAYERS = [
+  [9.5, 3, 0, CATEGORY[1]],
+  [6.4, 2.4, 0.4, CATEGORY[2]],
+  [3.8, 1.6, 0.8, CATEGORY[3]],
+  [1.6, 0.9, 1.1, CATEGORY[4]],
+] as const;
+const AREA = LAYERS.map(([base, swing, phase, [color, level]]) => {
+  const top = Array.from({ length: 73 }, (_, i) => `${i * 4},${(107 - share(i * 4, base, swing, phase)).toFixed(1)}`).join(" ");
+  return { points: `0,107 ${top} 288,107`, color, level };
+});
+const SCROLL: CSSProperties & Record<"--dash-shift", string> = { "--dash-shift": "-96px", animationDuration: "9s" };
 
-/** Share of area by category over a year, D0 on top. The swell in the middle is the summer flash drought. */
-const AREA: [d: string, fill: string][] = [
-  ["M24 104L24 91C25.7 91.1 30.7 91 34 91.3C37.3 91.5 40.7 92 44 92.4C47.3 92.9 50.7 93.5 54 94.1C57.3 94.6 60.7 95.2 64 95.5C67.3 95.8 70.7 96 74 95.8C77.3 95.6 80.7 95.1 84 94.4C87.3 93.7 90.7 92.5 94 91.7C97.3 90.9 100.7 90 104 89.5C107.3 89.1 110.7 89 114 89.1C117.3 89.1 120.7 89.4 124 89.6C127.3 89.8 130.7 90.1 134 90.4C137.3 90.7 140.7 91 144 91.4C147.3 91.8 152.3 92.7 154 92.9L154 104Z", "#f3e37a"],
-  ["M24 104L24 97.1C25.7 97.2 30.7 97.4 34 97.7C37.3 98 40.7 98.5 44 98.9C47.3 99.2 50.7 99.6 54 99.8C57.3 100 60.7 100.1 64 100C67.3 99.9 70.7 99.6 74 99.2C77.3 98.7 80.7 98.1 84 97.2C87.3 96.3 90.7 94.8 94 93.9C97.3 93 100.7 92 104 92C107.3 92.1 110.7 93.3 114 94.2C117.3 95.1 120.7 96.7 124 97.6C127.3 98.5 130.7 99.1 134 99.5C137.3 99.9 140.7 100 144 100C147.3 100 152.3 99.6 154 99.5L154 104Z", "#f5c26b"],
-  ["M24 104L24 102.4C25.7 102.4 30.7 102.4 34 102.4C37.3 102.4 40.7 102.4 44 102.4C47.3 102.4 50.7 102.4 54 102.4C57.3 102.4 60.7 102.4 64 102.4C67.3 102.4 70.7 102.4 74 102.4C77.3 102.4 80.7 102.5 84 102.2C87.3 101.9 90.7 101.2 94 100.4C97.3 99.5 100.7 97.3 104 97.1C107.3 96.8 110.7 98.1 114 98.9C117.3 99.7 120.7 101.2 124 101.8C127.3 102.4 130.7 102.3 134 102.4C137.3 102.5 140.7 102.4 144 102.4C147.3 102.4 152.3 102.4 154 102.4L154 104Z", "#f5a623"],
-];
+const X = 26;
+const Y = 2;
+const S = 0.84;
+const place = ([px, py]: Pt): Pt => [X + S * px, Y + S * py];
 
-const KEY = ["#f3e37a", "#f5c26b", "#f5a623", "#ec4b3c", "#a8202e"];
-
+/** Drought Monitor: a week of drought in five categories, reservoirs and the share of the country over time. */
 export function DroughtMonitorArt({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 192 112" className={className} aria-hidden="true">
+    <Art className={className}>
       <defs>
-        <clipPath id="drought-monitor-us">
-          <path d={US} />
-        </clipPath>
+        <EdgeFade id="drought-monitor-fade" />
       </defs>
-      <g transform="translate(12 0)">
-        <path d={US} fill="#1c1f2b" stroke="#343a4d" strokeWidth="0.8" />
-        <g clipPath="url(#drought-monitor-us)">
-          <path d={BETTER} fill="#3dd68c" fillOpacity="0.55" className="dash-flip" style={{ animationDuration: "3.2s", animationDelay: "-1.6s" }} />
-          <path d={PLAINS_D0} fill="#f3e37a" fillOpacity="0.9" />
-          <path d={PLAINS_D1} fill="#f5c26b" className="dash-pulse" style={{ animationDuration: "3.2s", animationDelay: "-0.8s" }} />
-          {RINGS.map(([d, fill], i) => (
-            <path key={i} d={d} fill={fill} className={i ? "dash-pulse" : undefined} style={i ? { animationDuration: "3.2s", animationDelay: `${-i * 0.35}s` } : undefined} />
-          ))}
-        </g>
-        <path d={US} fill="none" stroke="#0c0b14" strokeOpacity="0.35" strokeWidth="0.6" />
-        <circle cx="85.9" cy="23.6" r="2.6" fill="#5b8def" stroke="#0c0b14" strokeWidth="0.8" />
-        <circle cx="103.5" cy="50.3" r="2" fill="#5b8def" stroke="#0c0b14" strokeWidth="0.8" />
-        <circle cx="27.8" cy="43.4" r="3.2" fill="#5b8def" stroke="#ff6b9d" strokeWidth="1.2" />
-        <circle className="dash-ripple" cx="27.8" cy="43.4" r="8" fill="none" stroke="#ff6b9d" strokeOpacity="0.7" strokeWidth="1" />
-      </g>
-
-      <g className="dash-breathe" style={{ animationDuration: "2.8s" }}>
-        {AREA.map(([d, fill], i) => (
-          <path key={i} d={d} fill={fill} fillOpacity={0.92} />
+      <UsMap x={X} y={Y} s={S}>
+        <Cells cells={CELLS} size={US.cell} gap={0.7} />
+        {Object.entries(US.states).map(([code, d]) => (
+          <path key={code} d={d} fill="none" stroke={C.lavender} strokeOpacity="0.34" strokeWidth={0.45 / S} strokeLinejoin="round" />
         ))}
-      </g>
+      </UsMap>
 
-      {KEY.map((fill, i) => (
-        <rect key={fill} x="166" y={20 + i * 10} width="10" height="7" rx="1.6" fill={fill} />
+      {RESERVOIRS.map(([p, full]) => {
+        const [x, y] = place(p);
+        const ring = 2 * Math.PI * 2.2;
+        return (
+          <g key={`${p}`}>
+            <circle cx={x} cy={y} r="2.2" fill={INK} stroke="#ffffff" strokeOpacity="0.25" strokeWidth="0.9" />
+            <circle cx={x} cy={y} r="2.2" fill="none" stroke={C.blue} strokeWidth="0.9" strokeDasharray={`${full * ring} ${ring}`} transform={`rotate(-90 ${x} ${y})`} />
+          </g>
+        );
+      })}
+
+      {/* The key, D0 at the top. */}
+      {CATEGORY.map(([color, level], i) => (
+        <rect key={i} x="174" y={56 + i * 6} width="5" height="4" rx="0.8" fill={color} fillOpacity={level} />
       ))}
-    </svg>
+
+      <g mask="url(#drought-monitor-fade)">
+        <g className="dash-scroll" style={SCROLL}>
+          {AREA.map(({ points, color, level }) => (
+            <polygon key={points.slice(0, 20)} points={points} fill={color} fillOpacity={level * 0.55} />
+          ))}
+          <polyline points={AREA[0].points.split(" ").slice(1, -1).join(" ")} fill="none" stroke={C.amber} strokeWidth="0.6" />
+        </g>
+        <line x1="0" x2="192" y1="107.5" y2="107.5" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="0.5" />
+      </g>
+    </Art>
   );
 }

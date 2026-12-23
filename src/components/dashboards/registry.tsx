@@ -1,5 +1,3 @@
-"use client";
-
 import { getDashboard } from "@/lib/dashboards";
 import { createShowcaseRegistry, type ShowcaseLoader } from "@/components/showcase/registry";
 

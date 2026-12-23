@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -17,23 +15,22 @@ import {
   Panel,
   PlayPause,
   StatusDot,
-  TONE_DOT,
   TONE_SOFT,
   TONE_TEXT,
   useNarrow,
+  StatusBar,
   useSimulation,
+  type Status,
   type Tone,
 } from "@/components/dashboards/kit";
 import { Probe } from "@/components/dashboards/OpsCenter.probe";
 import {
-  BASE_COST,
   budgetLeft,
   budgetShare,
   canDrain,
   createOps,
   DEGRADED_BELOW,
   diagnose,
-  DOWN_BELOW,
   drainRegion,
   exhaustHours,
   fastBurn,
@@ -102,10 +99,10 @@ const CHARTS: Pack[] = ["charts"];
 type Charts = Record<string, FusionChartInstance | undefined>;
 
 const SEV_TONE: Record<1 | 2 | 3, Tone> = { 1: "bad", 2: "warn", 3: "info" };
+const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
 
-const MAP_HEIGHT = 210;
+const MAP_HEIGHT = 200;
 
-const SCENARIO_ON = "inline-flex h-9 cursor-default items-center gap-1.5 rounded-lg border border-brand bg-brand px-3 text-xs font-medium text-white";
 
 function feed(chart: FusionChartInstance | undefined, message: string) {
   if (chart && !chart.disposed && typeof chart.feedData === "function") chart.feedData(message);
@@ -146,6 +143,7 @@ export default function OpsCenter() {
   const [running, setRunning] = useState(true);
   const [epoch, setEpoch] = useState(0);
   const [picked, setPicked] = useState<ServiceId | null>(null);
+  const [failure, setFailure] = useState<ScenarioId>("outage");
   const [ops, setOps] = useSimulation(
     () => createOps(SEED, Date.now()),
     (s) => stepOps(s, Date.now()),
@@ -286,90 +284,49 @@ export default function OpsCenter() {
 
   const rollout = ops.rollout;
   const drainedIds = REGIONS.filter((_, i) => ops.drained[i]).map((r) => r.id);
-  const downIds = REGIONS.filter((_, i) => !ops.drained[i] && m.regions[i].health < DOWN_BELOW).map((r) => r.id);
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Platform status" className="rounded-2xl border border-line bg-surface">
-        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="relative mt-2 flex size-3 shrink-0" aria-hidden="true">
-              {running && head.tone !== "ok" && <span className={cn("absolute inline-flex size-full rounded-full opacity-60 motion-safe:animate-ping", TONE_DOT[head.tone])} />}
-              <span className={cn("relative inline-flex size-3 rounded-full", TONE_DOT[head.tone])} />
-            </span>
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-ink">
-                {open && sev && <Badge tone={SEV_TONE[sev]}>SEV-{sev}</Badge>}
-                <span aria-live="polite">{head.title}</span>
-              </p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className={cn(LABEL, "mt-1.5")}>
-                Orbit API, simulated, {TICK_MS} ms tick{!running && ", paused"}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2.5 lg:items-end">
-            <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-              {open && (
-                <p className="mr-1 font-mono text-2xl font-light tabular-nums tracking-tight text-ink">
-                  <span className="sr-only">Incident clock </span>
-                  {mmss(elapsed)}
-                </p>
-              )}
-              <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
-              <button type="button" onClick={reset} className={CONTROL}>
-                <ResetIcon />
-                Reset
-              </button>
-            </div>
-            <div role="group" aria-label="Inject a failure" className="flex flex-wrap gap-2 lg:justify-end">
-              {SCENARIOS.map((sc) => {
-                const active = open?.scenario === sc.id;
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    onClick={() => start(sc.id)}
-                    disabled={!!open}
-                    aria-pressed={active}
-                    title={sc.blurb}
-                    className={active ? SCENARIO_ON : cn(CONTROL, "disabled:cursor-not-allowed")}
-                  >
-                    <ScenarioIcon id={sc.id} />
-                    {sc.name}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-xs text-dim lg:text-right">{open ? "Work the runbook below, or reset to try another failure" : "Inject a failure, then work the runbook below"}</p>
-          </div>
-        </div>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        status={STATUS_OF[head.tone]}
+        title={open && sev ? `SEV-${sev}, ${head.title}` : head.title}
+        detail={head.detail}
+        meta={open ? `Incident ${mmss(elapsed)}` : undefined}
+        label="Platform status"
+      >
+        <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
+        <button type="button" onClick={reset} className={CONTROL}>
+          <ResetIcon />
+          Reset
+        </button>
+        {/* One failure at a time: while an incident is open, its clock takes the picker's place until Reset. */}
+        {!open && (
+          <>
+            <select aria-label="Failure to inject" value={failure} onChange={(e) => setFailure(e.target.value as ScenarioId)} className={CONTROL}>
+              {SCENARIOS.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.name}
+                </option>
+              ))}
+            </select>
+            <button type="button" onClick={() => start(failure)} title={SCENARIOS.find((sc) => sc.id === failure)?.blurb} className={cn(CONTROL, "border-brand bg-brand text-white")}>
+              <ScenarioIcon id={failure} />
+              Inject
+            </button>
+          </>
+        )}
+      </StatusBar>
 
-      <KpiStrip className="lg:grid-cols-6 sm:max-lg:[&>:nth-child(5):nth-child(5)]:border-l-0 sm:max-lg:[&>:nth-child(n+5):nth-child(n+5)]:border-t">
+      <KpiStrip count={4}>
         <Kpi label="Success rate" value={success.toFixed(2)} unit="%" note={`SLO ${SLO_TARGET}%`} tone={successTone} />
         <Kpi label="p95 latency" value={fmtInt(m.p95)} unit="ms" note={`Target ${P95_TARGET} ms`} tone={p95Tone} />
         <Kpi label="Burn rate" value={ops.slo.now.toFixed(1)} unit="×" note={`Pages at ${PAGE_BURN}×`} tone={burnTone} />
         <Kpi label="Throughput" value={fmtInt(m.goodput)} unit="req/s" note={m.rejected > 1 ? `${Math.round((m.rejected / m.demand) * 100)}% shed` : `Demand ${fmtCompact(m.demand)}`} />
-        <Kpi
-          label="Regions"
-          value={`${healthy}/${REGIONS.length}`}
-          unit="healthy"
-          note={downIds.length ? `${downIds[0]} down` : drainedIds.length === 1 ? `${drainedIds[0]} drained` : drainedIds.length ? `${drainedIds.length} drained` : "All serving"}
-          tone={healthy === REGIONS.length ? null : healthy < serving ? "bad" : "warn"}
-        />
-        <Kpi
-          label="Run cost"
-          value={`$${fmtInt(m.cost)}`}
-          unit="/h"
-          note={ops.scaled ? `+$${SCALE_COST}/h for extra nodes` : m.cross > 0.01 ? `+$${fmtInt(m.cost - BASE_COST)}/h cross-region traffic` : "Normal fleet"}
-          tone={ops.scaled || m.cross > 0.01 ? "info" : null}
-        />
       </KpiStrip>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-8"
           title="Service map"
           subtitle="Calls flow left to right"
           aside={
@@ -384,7 +341,7 @@ export default function OpsCenter() {
             type="dragnode"
             interactive
             label="Dependency map of eight services. Arrows point from a service to the services it calls and take the colour of the service called"
-            className="h-[300px] w-full sm:h-[350px]"
+            className="h-[320px] w-full sm:h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1"
             version={version}
             build={() => serviceMapSource(latest.current, mode, picked, narrow)}
             onReady={keep("services")}
@@ -431,7 +388,7 @@ export default function OpsCenter() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Runbook" subtitle="Each action changes the live model">
+        <Panel className="xl:col-span-4" title="Runbook" subtitle="Each action changes the live model">
           <div className={cn("mb-3 flex items-start gap-2.5 rounded-xl p-3", TONE_SOFT[advice.tone])}>
             <StatusDot tone={advice.tone} pulse={advice.action !== null && running} className="mt-1.5" />
             <div className="min-w-0">
@@ -513,7 +470,7 @@ export default function OpsCenter() {
         </Panel>
 
         <Panel
-          className="lg:col-span-8"
+          className="xl:col-span-8"
           title="Traffic"
           subtitle="Requests against p95, with change markers"
           aside={
@@ -528,7 +485,7 @@ export default function OpsCenter() {
             name="traffic"
             labels={labels}
             banded={false}
-            className="h-[290px] sm:h-[310px]"
+            className="h-[280px] sm:h-[320px]"
             series={[
               { name: "Successful / s", color: SERIES.rps[mode], unit: "", min: 0, max: TRAFFIC_MAX.rps, values: ops.samples.map((x) => x.rps) },
               { name: "p95 latency", color: SERIES.p95[mode], unit: "ms", min: 0, max: TRAFFIC_MAX.p95, values: ops.samples.map((x) => x.p95) },
@@ -553,7 +510,7 @@ export default function OpsCenter() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Error budget"
           subtitle={`SLO ${SLO_TARGET}% over 30 days`}
           value={left.toFixed(2)}
@@ -569,7 +526,7 @@ export default function OpsCenter() {
             packs={CHARTS}
             type="msline"
             label="Line chart of error budget left over the 30-day window, against the ideal straight burn, with a projection at the current 1 hour burn rate"
-            className="mt-2 h-[190px] w-full"
+            className="mt-2 h-[200px] w-full"
             version={version}
             build={() => burnSource(latest.current, mode, narrow)}
             onReady={keep("burn")}
@@ -589,7 +546,7 @@ export default function OpsCenter() {
           {inc && <p className="mt-1 text-xs text-dim">{open ? "This incident has" : "The last incident"} burned {shareText(inc.failed)} of the monthly budget</p>}
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Latency by service" subtitle="p95 against each service's normal, 5 s columns">
+        <Panel className="xl:col-span-7" title="Latency by service" subtitle="p95 against each service's normal, 5 s columns">
           <LiveChart
             packs={POWER}
             type="heatmap"
@@ -612,7 +569,7 @@ export default function OpsCenter() {
         </Panel>
 
         <Panel
-          className="lg:col-span-5"
+          className="xl:col-span-5"
           title="Regions"
           subtitle="Status of each region"
           value={`${healthy}/${REGIONS.length}`}
@@ -657,13 +614,13 @@ export default function OpsCenter() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Failed requests" subtitle="Per second, by cause" value={fmtInt(failed)} unit="/s" tone={failTone}>
+        <Panel className="xl:col-span-4" title="Failed requests" subtitle="Per second, by cause" value={fmtInt(failed)} unit="/s" tone={failTone}>
           <Probe
             getChart={chartOf}
             name="errors"
             labels={labels}
             banded
-            className="h-[270px]"
+            className="h-[280px]"
             series={ERROR_SERIES.map((e) => ({ name: e.name, color: tone(mode, e.tone), unit: "", min: 0, max: 1, values: ops.samples.map((x) => x[e.key]) }))}
           >
             <LiveChart
@@ -683,7 +640,14 @@ export default function OpsCenter() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Fleet capacity" subtitle="Headroom across the fleet">
+        <Panel
+          className="xl:col-span-4"
+          title="Fleet capacity"
+          subtitle="Headroom across the fleet"
+          value={`$${fmtInt(m.cost)}`}
+          unit="an hour"
+          tone={ops.scaled || m.cross > 0.01 ? "info" : null}
+        >
           <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0">
               <Reading label="CPU" value={String(m.cpu)} unit="%" tone={cpuTone} />
@@ -691,7 +655,7 @@ export default function OpsCenter() {
                 packs={WIDGETS}
                 type="angulargauge"
                 label="Angular gauge of average CPU across the app fleet"
-                className="h-[165px] w-full"
+                className="h-[160px] w-full"
                 version={version}
                 build={() => cpuSource(latest.current, mode)}
                 onReady={keep("cpu")}
@@ -703,7 +667,7 @@ export default function OpsCenter() {
                 packs={WIDGETS}
                 type="cylinder"
                 label="Cylinder gauge of background jobs waiting, with warning lines at 2,500 and 5,000"
-                className="mx-auto h-[165px] w-[120px]"
+                className="mx-auto h-[160px] w-[120px]"
                 version={version}
                 build={() => queueSource(latest.current, mode)}
                 onReady={keep("queue")}
@@ -725,7 +689,7 @@ export default function OpsCenter() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Incident"
           subtitle={open ? "Open now" : inc ? "Last one, resolved" : "None open"}
           aside={inc && sev ? <Badge tone={open ? SEV_TONE[sev] : "ok"}>SEV-{sev}</Badge> : undefined}
@@ -750,6 +714,8 @@ export default function OpsCenter() {
           <LogList log={ops.log} />
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">Orbit API is a fictional platform. The simulation ticks every {TICK_MS} ms.</p>
     </div>
   );
 }

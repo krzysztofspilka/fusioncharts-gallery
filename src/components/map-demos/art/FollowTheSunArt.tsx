@@ -1,117 +1,103 @@
-import styles from "./FollowTheSunArt.module.css";
-import { smoothClosed, smoothOpen, type Pt } from "./smooth";
+import type { CSSProperties } from "react";
+import { WORLD } from "./geo";
+import { Art, C, Dot, Mover, Ring, Ripple, WorldMap, arc, fix, type Pt } from "./kit";
 
-/** Longitude and latitude to tile units, a plain equirectangular world. */
-const P = (lon: number, lat: number): Pt => [6 + (lon + 180) * 0.5, 6 + (80 - lat) * 0.72];
-const shape = (pts: [number, number][]) => smoothClosed(pts.map(([lon, lat]) => P(lon, lat)), 0.9);
+const { at, lines } = WORLD;
 
-const LAND = [
-  // North America
-  shape([[-165, 63], [-140, 70], [-100, 72], [-75, 66], [-58, 52], [-75, 40], [-80, 27], [-97, 18], [-108, 24], [-122, 38], [-132, 55], [-152, 59]]),
-  // South America
-  shape([[-79, 9], [-62, 10], [-50, 0], [-35, -7], [-40, -22], [-52, -33], [-66, -54], [-73, -45], [-71, -20], [-81, -5]]),
-  // Europe and Asia
-  shape([[-10, 37], [-9, 44], [-2, 49], [8, 56], [20, 68], [40, 71], [70, 73], [100, 77], [140, 72], [178, 67], [162, 58], [142, 47], [128, 37], [121, 28], [110, 20], [104, 10], [96, 18], [88, 22], [80, 8], [72, 21], [57, 25], [52, 17], [44, 13], [35, 30], [26, 38], [12, 40], [2, 40]]),
-  // Africa
-  shape([[-17, 21], [-9, 32], [10, 37], [32, 31], [43, 12], [51, 11], [40, -5], [40, -16], [33, -27], [20, -35], [13, -18], [9, 0], [-8, 5], [-16, 12]]),
-  // Australia
-  shape([[114, -22], [131, -12], [142, -11], [153, -26], [146, -39], [130, -32], [116, -34]]),
-  // Britain and Japan, so London and Tokyo sit on land
-  shape([[-5, 50], [1.5, 51.5], [-1, 56], [-4, 58.5], [-6.5, 56]]),
-  shape([[130, 31], [140, 35], [143, 42], [140, 41.5], [134, 35]]),
+/** The tile shows 08:00 UTC: Europe, Johannesburg and Mumbai trading, Asia closed for the day, the Americas asleep. */
+const OPEN = [at.london, at.paris, at.frankfurt, at.johannesburg, at.mumbai];
+const CLOSED = [at.newYork, at.toronto, at.saoPaulo, at.shanghai, at.hongKong, at.tokyo, at.sydney];
+
+/** The trading day handed west from market to market. */
+const CHAIN: Pt[] = [at.tokyo, at.hongKong, at.mumbai, at.frankfurt, at.london, at.newYork];
+const HANDOVER = CHAIN.slice(1)
+  .map((p, i) => arc(CHAIN[i], p, 5).replace(/^M[^Q]+/, i ? "" : `M${CHAIN[0][0]} ${CHAIN[0][1]}`))
+  .join("");
+
+/** Twilight in steps, from the edge of night to full dark. */
+const NIGHT = [lines.night, lines.nightCivil, lines.nightNautical, lines.nightDeep];
+const SUN = at.sun;
+const WIDTH = WORLD.right - WORLD.left;
+
+/** A day is 16 seconds: the night moves one world west, and the clock below moves one strip right. */
+const DAY = 16;
+const NIGHT_MOVE: CSSProperties & Record<"--dash-shift", string> = { "--dash-shift": `${-WIDTH}px`, animationDuration: `${DAY}s` };
+
+/** Sessions in UTC hours, a row per region: Tokyo with its lunch break, Mumbai, London and New York. */
+const SESSIONS: [number, number, string][][] = [
+  [[0, 2.5, C.amber], [3.5, 6.5, C.amber]],
+  [[3.75, 10, C.pink]],
+  [[8, 16.5, C.violet]],
+  [[14.5, 21, C.teal]],
 ];
+const HOUR = 176 / 24;
+const NOW = fix(8 + 8 * HOUR);
+const CLOCK: CSSProperties & Record<"--dash-shift", string> = { "--dash-shift": "176px", animationDuration: `${DAY}s` };
 
-/** Where the band sits in the still frame: day over Europe and Asia, night over the Americas. */
-const OFFSET = 68;
-const PERIOD = 192;
-const LOOP = 6;
-
-/** How far the terminator leans at height `y`, so the edge reads as a curve rather than a wall. */
-const lean = (y: number) => 6 * Math.sin(((y - 56) / 56) * (Math.PI / 2));
-
-/** The night side: 96 units wide, between two copies of the same leaning curve. */
-function night(o: number): string {
-  const ys = Array.from({ length: 19 }, (_, i) => -16 + i * 8);
-  const left = ys.map((y): Pt => [o + 96 + lean(y), y]);
-  const right = ys.map((y): Pt => [o + 192 + lean(y), y]).reverse();
-  return `${smoothOpen(left)}L${smoothOpen(right).slice(1)}Z`;
-}
-
-/** The trading day's handover, east to west. Each market lights while the day side is over it. */
-const MARKETS = [
-  [151, -34],
-  [140, 36],
-  [114, 22],
-  [73, 19],
-  [0, 51],
-  [-74, 41],
-].map(([lon, lat]) => {
-  const [x, y] = P(lon, lat);
-  const phase = ((((x - OFFSET - lean(y)) / PERIOD) % 1) + 1) % 1;
-  return { x, y, delay: `${(-phase * LOOP).toFixed(2)}s`, lit: phase < 0.49 || phase > 0.99 };
-});
-
+/** Global Market Hours: night moving west over the exchanges, with the day's sessions underneath. */
 export function FollowTheSunArt({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 192 112" className={className} aria-hidden="true">
+    <Art className={className}>
       <defs>
-        <radialGradient id="follow-the-sun-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#ffd166" stopOpacity="0.36" />
-          <stop offset="1" stopColor="#ffd166" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="follow-the-sun-fade" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="0.04" stopColor="#ffffff" />
-          <stop offset="0.96" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-        <filter id="follow-the-sun-soft" x="-0.1" y="-0.1" width="1.2" height="1.2">
-          <feGaussianBlur stdDeviation="2.6" />
-        </filter>
-        <clipPath id="follow-the-sun-land">
-          {LAND.map((d) => (
-            <path key={d} d={d} />
-          ))}
+        <clipPath id="follow-the-sun-world">
+          <rect x={WORLD.left} y={WORLD.top} width={WIDTH} height={WORLD.bottom - WORLD.top} />
         </clipPath>
-        <mask id="follow-the-sun-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="192" height="112">
-          <rect width="192" height="112" fill="url(#follow-the-sun-fade)" />
-        </mask>
+        <clipPath id="follow-the-sun-strip">
+          <rect x="8" y="88" width="176" height="20" />
+        </clipPath>
       </defs>
-
-      {/* Daylight, a soft glow that fades out at the tile's sides. */}
-      <g mask="url(#follow-the-sun-mask)">
-        <g transform={`translate(${OFFSET} 0)`}>
-          <g className={styles.band}>
-            {[-PERIOD, 0, PERIOD].map((o) => (
-              <circle key={o} cx={o + 48 + lean(58)} cy="58" r="42" fill="url(#follow-the-sun-glow)" />
+      <WorldMap>
+        <g clipPath="url(#follow-the-sun-world)">
+          <g className="dash-scroll" style={NIGHT_MOVE}>
+            {[0, WIDTH].map((dx) => (
+              <g key={dx} transform={`translate(${dx} 0)`}>
+                {NIGHT.map((d) => (
+                  <path key={d.slice(0, 16)} d={d} fill="#04030a" fillOpacity="0.26" />
+                ))}
+                <path d={lines.terminator} fill="none" stroke={C.amber} strokeOpacity="0.6" strokeWidth="0.8" />
+                <g stroke={C.amber} strokeOpacity="0.8" strokeWidth="0.5" strokeLinecap="round">
+                  {Array.from({ length: 8 }, (_, i) => {
+                    const a = (i * Math.PI) / 4;
+                    return <line key={i} x1={fix(SUN[0] + 2.6 * Math.cos(a))} y1={fix(SUN[1] + 2.6 * Math.sin(a))} x2={fix(SUN[0] + 3.8 * Math.cos(a))} y2={fix(SUN[1] + 3.8 * Math.sin(a))} />;
+                  })}
+                </g>
+                <circle cx={SUN[0]} cy={SUN[1]} r="1.6" fill={C.amber} />
+              </g>
             ))}
           </g>
         </g>
-      </g>
+        <path d={HANDOVER} fill="none" stroke={C.amber} strokeOpacity="0.45" strokeWidth="0.8" strokeDasharray="1.4 1.2" />
+        <Mover d={HANDOVER} color={C.amber} at={58} seconds={DAY / 2} length={6} size={1.6} />
+        {CLOSED.map((p) => (
+          <Ring key={`${p}`} at={p} r={1.8} color={C.lavender} opacity={0.65} />
+        ))}
+        {[at.london, at.mumbai].map((p, i) => (
+          <Ripple key={`r${p}`} at={p} r={5} color={C.teal} seconds={2.8} delay={i * 1.2} />
+        ))}
+        {OPEN.map((p) => (
+          <Dot key={`${p}`} at={p} r={2.3} color={C.teal} />
+        ))}
+      </WorldMap>
 
-      <g fill="#8a6cff" fillOpacity="0.42" stroke="#b9a8ff" strokeOpacity="0.3" strokeWidth="0.6">
-        {LAND.map((d) => (
-          <path key={d} d={d} />
+      {/* The day's sessions in UTC, with a clock line at now. */}
+      <g stroke="#ffffff" strokeOpacity="0.14" strokeWidth="0.5">
+        {[0, 6, 12, 18, 24].map((h) => (
+          <line key={h} x1={fix(8 + h * HOUR)} x2={fix(8 + h * HOUR)} y1="90" y2="107.5" strokeDasharray={h % 24 ? "0.8 1.2" : undefined} />
         ))}
       </g>
-
-      {/* Night falls on the land only, so the terminator reads without a dark box round the map. */}
-      <g clipPath="url(#follow-the-sun-land)">
-        <g transform={`translate(${OFFSET} 0)`}>
-          <g className={styles.band}>
-            {[-PERIOD, 0, PERIOD].map((o) => (
-              <path key={o} d={night(o)} fill="#05040c" fillOpacity="0.62" filter="url(#follow-the-sun-soft)" />
-            ))}
-          </g>
+      {SESSIONS.flatMap((row, r) =>
+        row.map(([from, to, color]) => <rect key={`${r}-${from}`} x={fix(8 + from * HOUR)} y={fix(91 + r * 4.2)} width={fix((to - from) * HOUR)} height="2.6" rx="1.3" fill={color} fillOpacity="0.75" />),
+      )}
+      <g clipPath="url(#follow-the-sun-strip)">
+        <g className="dash-scroll" style={CLOCK}>
+          {[NOW - 176, NOW].map((x) => (
+            <g key={x}>
+              <line x1={x} x2={x} y1="89" y2="108" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="0.6" />
+              <path d={`M${x - 1.4} 88.6H${x + 1.4}L${x} 90.4Z`} fill="#ffffff" />
+            </g>
+          ))}
         </g>
       </g>
-
-      {MARKETS.map((m) => (
-        <g key={`${m.x},${m.y}`}>
-          <circle cx={m.x} cy={m.y} r="5.5" fill="#ffd166" opacity={m.lit ? 0.3 : 0} className={styles.halo} style={{ animationDelay: m.delay }} />
-          <circle cx={m.x} cy={m.y} r="2.4" fill={m.lit ? "#ffd166" : "#4b4766"} stroke="#0c0b14" strokeWidth="0.7" className={styles.market} style={{ animationDelay: m.delay }} />
-        </g>
-      ))}
-    </svg>
+    </Art>
   );
 }

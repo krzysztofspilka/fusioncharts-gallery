@@ -2,12 +2,23 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { expect, test } from "@playwright/test";
+// The lazy builder families, imported up front so the test runner resolves their "@/" paths.
+import "@/lib/builders/stock";
+import "@/lib/builders/creative";
+import "@/lib/builders/market";
+import "@/lib/builders/globe";
+import "@/lib/builders/hierarchy";
+import "@/lib/builders/voronoi";
+import "@/lib/builders/shapes";
+import "@/lib/builders/heatmap-advanced";
+import "@/lib/builders/pictorial";
 import { CHARTS } from "@/lib/catalog";
-import { buildChart } from "@/lib/builders";
-import { codeFiles, installSteps, snippetFiles, type CodeFile, type SnippetSource } from "@/lib/chart-export";
+import { buildChart, loadAllBuilders } from "@/lib/builders";
+import { codeFiles, installSteps, snippetBody, snippetFiles, type CodeFile, type SnippetSource } from "@/lib/chart-export";
 import { CHART_TYPES, SAMPLE_DATA, exportFiles } from "@/lib/builder/theme";
 import { DEFAULT_PRESET } from "@/lib/builder/presets";
 import { REACT_FC_GUARD } from "@/lib/react-snippet";
+import { SVELTE_FC_IMPORT } from "@/lib/svelte-snippet";
 
 const mapSource = (map: string, title: string): SnippetSource => ({
   title,
@@ -33,7 +44,8 @@ function cases(framework: ReactFramework): Case[] {
   return [...demos, ...builder];
 }
 
-const ALL = [...cases("react"), ...cases("typescript")];
+/** Every case, built when a test runs: the lazy builder families load in `beforeAll`, after this file is read. */
+const all = () => [...cases("react"), ...cases("typescript")];
 
 function chartCode(files: CodeFile[]): string {
   const file = files.find((f) => /^Chart\.(jsx|tsx)$/.test(f.name));
@@ -54,9 +66,11 @@ function resolvesInPackage(spec: string): boolean {
   return existsSync(`${base}.js`) || existsSync(join(base, "index.js"));
 }
 
+
+test.beforeAll(loadAllBuilders);
 test.describe("React snippets", () => {
   test("register FusionCharts through the modular ES entry points", () => {
-    for (const { id, files } of ALL) {
+    for (const { id, files } of all()) {
       const code = chartCode(files);
       expect(code, id).toContain(`import FusionCharts from "fusioncharts/core";`);
       expect(code, id).toContain(REACT_FC_GUARD);
@@ -66,10 +80,11 @@ test.describe("React snippets", () => {
   });
 
   test("register every module they import, in import order", () => {
-    for (const { id, files } of ALL) {
+    for (const { id, files } of all()) {
       const code = chartCode(files);
+      // Every module import is registered, except data a demo imports, such as the world-atlas shapes (JSON).
       const modules = defaultImports(code)
-        .filter((i) => i.from !== "react-fusioncharts" && i.from !== "fusioncharts/core")
+        .filter((i) => i.from !== "react-fusioncharts" && i.from !== "fusioncharts/core" && !i.from.endsWith(".json"))
         .map((i) => i.name);
       const call = code.match(/ReactFC\.fcRoot\(([^)]*)\);/);
       expect(call, id).not.toBeNull();
@@ -81,7 +96,7 @@ test.describe("React snippets", () => {
     // The Maps explorer's snippets for the two bundled maps import from fusioncharts too.
     const mapFiles = [mapSource("world", "World"), mapSource("usa", "USA")].map((src) => snippetFiles(src, "react"));
     const paths = new Set(
-      [...ALL.map(({ files }) => files), ...mapFiles].flatMap((files) => specifiers(chartCode(files))).filter((s) => s.startsWith("fusioncharts/")),
+      [...all().map(({ files }) => files), ...mapFiles].flatMap((files) => specifiers(chartCode(files))).filter((s) => s.startsWith("fusioncharts/")),
     );
     expect(paths.size).toBeGreaterThanOrEqual(15);
     expect([...paths].filter((p) => !resolvesInPackage(p))).toEqual([]);
@@ -161,12 +176,17 @@ test.describe("install steps", () => {
     for (const chart of CHARTS) {
       for (const pm of ["npm", "pnpm", "yarn"] as const) {
         const steps = installSteps(chart.slug, pm);
-        expect(steps.length, `${chart.slug} ${pm}`).toBe(4);
+        expect(steps.length, `${chart.slug} ${pm}`).toBe(5);
         expect(steps[1].code, chart.slug).toContain(REACT_FC_GUARD);
         expect(steps[1].code, chart.slug).toContain(`import FusionCharts from "fusioncharts/core";`);
         expect(steps[3].title).toBe("In Next.js, load the chart in the browser only");
         expect(steps[3].code).toMatch(/^"use client";/);
         expect(steps[3].code).toContain(`dynamic(() => import("./Chart"), { ssr: false })`);
+        expect(steps[4].title).toBe("In Svelte, install svelte-fusioncharts in place of react-fusioncharts");
+        const react = steps[0].code.split(" ").filter((p) => p !== "react-fusioncharts");
+        const svelte = steps[4].code.split(" ").filter((p) => p !== "svelte-fusioncharts");
+        expect(steps[4].code, chart.slug).toContain(" svelte-fusioncharts");
+        expect(svelte, `${chart.slug} ${pm}`).toEqual(react);
       }
       const cdn = installSteps(chart.slug, "cdn");
       expect(cdn.length, chart.slug).toBe(3);
@@ -184,5 +204,113 @@ test.describe("other frameworks", () => {
         expect(code, `${chart.slug} ${fw}`).not.toContain("fusioncharts/core");
       }
     }
+  });
+});
+
+/** The Svelte tab's one file, its script with the indent of the block taken off, and the markup after it. */
+function svelteParts(files: CodeFile[]) {
+  expect(files.map((f) => f.name)).toEqual(["App.svelte"]);
+  const code = files[0].code;
+  const end = code.indexOf("\n</script>\n");
+  expect(code.startsWith("<script>\n")).toBe(true);
+  expect(end).toBeGreaterThan(0);
+  const script = code
+    .slice("<script>\n".length, end)
+    .split("\n")
+    .map((line) => line.replace(/^ {2}/, ""))
+    .join("\n");
+  return { code, script, markup: code.slice(end + "\n</script>\n".length).trim() };
+}
+
+/** Demos that cover what the Svelte snippets translate: a timer feed, dragging, a globe, FusionTime, fetched data, links, a grid and maps. */
+const SVELTE_CASES = [
+  "column-chart",
+  "drag-column",
+  "realtime-angular-gauge",
+  "real-time-candlestick",
+  "globe-with-bubbles",
+  "time-series",
+  "half-a-million-points",
+  "large-time-series",
+  "drill-down-column",
+  "mini-chart-grid",
+  "bubble-map",
+];
+
+test.describe("Svelte snippets", () => {
+  test("are one App.svelte with the wrapper's imports, fcRoot and no comments", () => {
+    for (const chart of CHARTS) {
+      const { code, script, markup } = svelteParts(codeFiles(chart.slug, "light", "svelte"));
+      expect(script, chart.slug).toContain(`import FusionCharts from "fusioncharts";`);
+      expect(script, chart.slug).toContain(SVELTE_FC_IMPORT);
+      expect(script, chart.slug).not.toContain("fusioncharts/core");
+      expect(code, chart.slug).not.toMatch(/^\s*(\/\/|\/\*)|\s\/\/ |<!--/m);
+      // Every default import but Svelte's own, the wrapper and JSON data is registered, in import order.
+      const modules = defaultImports(script)
+        .filter((i) => i.from !== "svelte-fusioncharts" && i.from !== "fusioncharts" && !i.from.endsWith(".json"))
+        .map((i) => i.name);
+      const call = script.match(/^fcRoot\(([^)]*)\);$/m);
+      expect(call, chart.slug).not.toBeNull();
+      expect(call![1].split(", "), chart.slug).toEqual(["FusionCharts", ...modules]);
+      expect(markup, chart.slug).toMatch(/^<SvelteFC \{\.\.\.chartConfigs\}( bind:chart)? \/>$|^<div style="display: grid/);
+    }
+  });
+
+  test("carry the JavaScript snippet's data and chart settings", () => {
+    for (const slug of SVELTE_CASES) {
+      const { script } = svelteParts(codeFiles(slug, "light", "svelte"));
+      const js = codeFiles(slug, "light", "javascript").find((f) => f.name === "main.js")!.code;
+      expect(script, slug).toContain(snippetBody(slug, "light"));
+      // The chart's own settings, line for line as the JavaScript snippet gives them to FusionCharts.
+      for (const line of js.split("\n").filter((l) => /^ {2}(type|width|height|dataFormat): /.test(l))) {
+        expect(script.split("\n"), `${slug} ${line}`).toContain(line);
+      }
+      // The same modules as the JavaScript snippet, from the same bundled files.
+      expect(specifiers(script).filter((s) => s !== "svelte" && s !== "svelte-fusioncharts"), slug).toEqual(specifiers(js));
+    }
+  });
+
+  test("start live behaviour the way the React snippets do", () => {
+    const parts = (slug: string) => svelteParts(codeFiles(slug, "light", "svelte"));
+    // A timer feed starts on mount and stops when the component goes away, through the bound chart.
+    for (const slug of ["realtime-angular-gauge", "real-time-candlestick"]) {
+      const { script, markup } = parts(slug);
+      expect(script, slug).toContain(`import { onMount } from "svelte";`);
+      expect(script, slug).toContain("let chart = $state.raw();");
+      expect(script, slug).toMatch(/onMount\(\(\) => \{\n {2}const timer = setInterval\(\(\) => chart\?\.feedData\(nextFeed\(\)\), \d+\);\n {2}return \(\) => clearInterval\(timer\);\n\}\);/);
+      expect(markup, slug).toBe("<SvelteFC {...chartConfigs} bind:chart />");
+    }
+    // Live code runs in an effect once the chart is bound, and the effect's clean-up stops it, for dragging and for
+    // fetched data alike.
+    for (const slug of ["globe-with-bubbles", "half-a-million-points", "large-time-series"]) {
+      const { script, markup } = parts(slug);
+      const live = buildChart(slug, "light")?.code?.live;
+      expect(live, slug).toBeTruthy();
+      expect(script, slug).not.toContain(`from "svelte";`);
+      expect(script, slug).toContain("let chart = $state.raw();");
+      expect(script, slug).toContain(`function startLive(chart) {\n${live!.split("\n").map((l) => (l ? `  ${l}` : l)).join("\n")}\n}`);
+      expect(script, slug).toContain("$effect(() => {\n  if (chart) return startLive(chart);\n});");
+      expect(markup, slug).toBe("<SvelteFC {...chartConfigs} bind:chart />");
+    }
+    expect(parts("half-a-million-points").script).toContain("fetch(");
+    expect(parts("drill-down-column").script).toContain("$effect(() => {\n  chart?.configureLink(linkSettings);\n});");
+    // Snippets without a bound chart use no runes, so they compile in any Svelte mode.
+    expect(parts("column-chart").script).not.toMatch(/\$state|\$effect/);
+    // A FusionTime chart builds its DataStore table as the other snippets do.
+    expect(parts("time-series").script).toContain("data: new FusionCharts.DataStore().createDataTable(data, schema),");
+    // A grid draws one chart for each item.
+    expect(parts("mini-chart-grid").markup).toContain("{#each charts as item (item.name)}");
+  });
+
+  test("import maps from their package, and the Theme Editor registers its theme", () => {
+    const france = svelteParts(snippetFiles(mapSource("france", "France"), "svelte"));
+    expect(france.script).toContain('import France from "fusionmaps/maps/fusioncharts.france";');
+    expect(france.script).toContain("fcRoot(FusionCharts, Maps, France, NovaLightTheme);");
+    const files = exportFiles("svelte", { theme: DEFAULT_PRESET.theme, mode: "light", type: "column", data: SAMPLE_DATA, title: "Quarterly revenue", name: "my-brand" });
+    expect(files.map((f) => f.name)).toEqual(["my-brand.theme.js", "App.svelte"]);
+    const editor = svelteParts([files[1]]);
+    expect(editor.script).toContain('import myBrandTheme from "./my-brand.theme";');
+    expect(editor.script).toContain("fcRoot(FusionCharts, Charts, myBrandTheme);");
+    expect(editor.markup).toBe("<SvelteFC {...chartConfigs} />");
   });
 });

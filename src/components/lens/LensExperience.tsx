@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type ReactNode } from "react";
 import { ExampleBrowser } from "./ExampleBrowser";
 import { EXAMPLES, FUNCTIONS } from "./library";

@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CONTROL, StatusBadge, StatusIcon, statusText, TimeSeriesChart, type Status } from "@/components/dashboards/kit";
 import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionRenderProps } from "@/lib/fusion";
@@ -19,7 +17,7 @@ function tooltipMinutes(text: string): number[] {
   });
 }
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 /** False once FusionCharts has disposed an instance: dispose strips its methods. */
 export function Key({ color, label, shape = "square", value }: { color: string; label: string; shape?: "square" | "line" | "dash" | "dot"; value?: string }) {
@@ -71,7 +69,7 @@ export function BandKey({ bands, label }: { bands: { code: string; label: string
 
 export function ReplayBar({ index, count, playing, time, onToggle, onSeek }: { index: number; count: number; playing: boolean; time: string; onToggle: () => void; onSeek: (index: number) => void }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -204,6 +202,17 @@ export function LotCard({ lot, status, mode }: { lot: LotView; status: Status; m
 const yieldTone = (y: number, base: number): Status => (y < base - 8 ? "critical" : y < base - 3 ? "watch" : "normal");
 
 export function WaferStrip({ yields, base, selected, onSelect }: { yields: number[]; base: number; selected: number; onSelect: (w: number) => void }) {
+  // Keyboard as in the WAI-ARIA radio group pattern, like the kit's Segmented: Tab reaches the chosen wafer, arrows, Home and End choose.
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, w: number) => {
+    const last = yields.length - 1;
+    const moves: Partial<Record<string, number>> = { ArrowRight: w + 1, ArrowDown: w + 1, ArrowLeft: w - 1, ArrowUp: w - 1, Home: 0, End: last };
+    const to = moves[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = to > last ? 0 : to < 0 ? last : to;
+    onSelect(next);
+    (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+  };
   return (
     <div>
       <p className={cn(LABEL, "mb-1.5")}>Wafers in this lot, die yield</p>
@@ -216,11 +225,13 @@ export function WaferStrip({ yields, base, selected, onSelect }: { yields: numbe
               type="button"
               role="radio"
               aria-checked={w === selected}
+              tabIndex={w === selected ? 0 : -1}
               aria-label={`Wafer ${w + 1}, ${y.toFixed(1)}% die yield${st !== "normal" ? `, ${st}` : ""}`}
               onClick={() => onSelect(w)}
+              onKeyDown={(e) => onKeyDown(e, w)}
               className={cn(
-                "flex h-9 flex-col items-center justify-center rounded-md border text-[11px] leading-none tabular-nums transition",
-                w === selected ? "border-brand bg-surface2 text-ink" : "border-line bg-surface text-muted hover:border-line-strong",
+                "flex h-9 flex-col items-center justify-center rounded-md border text-[11px] leading-none tabular-nums transition pointer-coarse:h-10",
+                w === selected ? "border-brand2 bg-control-selected text-ink" : "border-control-line bg-control text-muted hover:bg-control-hover",
               )}
             >
               <span className="text-[10px] text-dim">{w + 1}</span>

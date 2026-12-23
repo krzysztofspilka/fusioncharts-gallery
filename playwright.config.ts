@@ -1,10 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = Number(process.env.PORT ?? 3000);
-const BASE_URL = `http://127.0.0.1:${PORT}`;
+/**
+ * The browser suite runs against the static build, served by `astro preview`. Set SITE_BASE, as for the build, to
+ * test the site under a sub-path.
+ */
+const PORT = Number(process.env.PORT ?? 4322);
+const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
+const BASE_URL = `http://127.0.0.1:${PORT}${BASE}`;
 
 export default defineConfig({
   testDir: "./tests",
+  // Unit tests in tests/unit run with Vitest (`pnpm test:unit`).
+  testIgnore: /unit\//,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -16,10 +23,12 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
+    command: `pnpm build && pnpm exec astro preview --host 127.0.0.1 --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 600_000,
+    // Keeps `astro preview` in the foreground, where Playwright can stop it, even when a coding agent starts the suite.
+    env: { ASTRO_PREVIEW_BACKGROUND: "0" },
   },
   projects: [
     {
@@ -29,7 +38,8 @@ export default defineConfig({
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      testIgnore: /(catalog-data|demos|snippets)\.spec\.ts/,
+      // Whole file names: checks that run in Node, every demo page and the redirects need no second, phone-sized run.
+      testIgnore: [/unit\//, /\/(catalog-data|code-tab|demos|discovery|react-snippets|redirects|snippets)\.spec\.ts$/],
     },
   ],
 });

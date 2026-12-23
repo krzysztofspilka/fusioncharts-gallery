@@ -1,6 +1,6 @@
 /** Small static tables for the desk: indices, currencies, the yield curve, the calendar, news and the scenario script. */
 
-export const HOUR = 3600;
+const HOUR = 3600;
 export const OPEN_S = 9.5 * HOUR;
 export const CLOSE_S = 16 * HOUR;
 export const DECISION_S = 14 * HOUR;

@@ -143,3 +143,81 @@ const SKINS: Record<ChartMode, Skin> = { dark, light };
 export function chartSkin(mode: ChartMode): Skin {
   return { ...SKINS[mode] };
 }
+
+/*
+ * The chart gallery uses the nova themes of FusionCharts 4.3 ("Modern Light" and "Modern Dark"). The theme draws
+ * the look: palette, type, grid, tooltips, crosslines and hover states. The gallery skin only fits the chart into
+ * the site's card. Dashboards and map demos keep the site skin above, which their own designs build on.
+ */
+
+export const NOVA_THEME: Record<ChartMode, string> = { light: "nova-light", dark: "nova-dark" };
+
+/** Colour tokens of the nova themes, as FusionCharts 4.3.0 defines them, for builders that set a colour themselves. */
+export interface NovaTokens {
+  /** Series colours in theme order. */
+  palette: readonly string[];
+  /** Status colours: gains, losses, warnings and neutral values. */
+  tone: { gain: string; loss: string; warn: string; neutral: string };
+  /** Text colours: values and titles, labels, and axis names. */
+  ink: { text: string; label: string; subtext: string };
+  /** The band behind a hovered category or row. */
+  hoverBand: string;
+}
+
+const NOVA_TOKENS: Record<ChartMode, NovaTokens> = {
+  light: {
+    palette: ["#1A9D70", "#8A6EFF", "#E95F10", "#348CEF", "#0E98B0", "#F0507A", "#D6469E", "#AD851A", "#9B6BE0", "#588CD5", "#389B7B", "#7C8896"],
+    tone: { gain: "#1B9F4C", loss: "#EF4444", warn: "#AD851A", neutral: "#6B7280" },
+    ink: { text: "#1F2333", label: "#3A3F55", subtext: "#666B80" },
+    hoverBand: "#F1F0FC",
+  },
+  dark: {
+    palette: ["#1FBD87", "#8A6EFF", "#F0722A", "#3E92F0", "#12C0DE", "#F0507A", "#D6469E", "#C99A1E", "#9B6BE0", "#5C8FD6", "#3FAE8A", "#7C8896"],
+    tone: { gain: "#22C55E", loss: "#EF4444", warn: "#C99A1E", neutral: "#6B7280" },
+    ink: { text: "#F4F5F9", label: "#B7BBD6", subtext: "#8A90A8" },
+    hoverBand: "#161A2E",
+  },
+};
+
+export function novaTokens(mode: ChartMode): NovaTokens {
+  return NOVA_TOKENS[mode];
+}
+
+/** Card background behind gallery charts, the same as the site's surface colour. */
+const CARD: Record<ChartMode, string> = { light: "#ffffff", dark: "#14161d" };
+
+export function gallerySkin(mode: ChartMode): Skin {
+  const band = NOVA_TOKENS[mode].hoverBand;
+  return {
+    theme: NOVA_THEME[mode],
+    // The card around the chart gives it a background, spacing and a title, so the chart draws none of its own.
+    bgColor: CARD[mode],
+    bgAlpha: "100",
+    canvasBgColor: CARD[mode],
+    canvasBgAlpha: "100",
+    showBorder: "0",
+    showCanvasBorder: "0",
+    chartTopMargin: "6",
+    chartBottomMargin: "6",
+    chartLeftMargin: "0",
+    chartRightMargin: "6",
+    caption: "",
+    captionFontSize: "0",
+    subCaption: "",
+    // Demo defaults: values off unless a demo turns them on, the legend below the plot.
+    showValues: "0",
+    showLegend: "1",
+    legendPosition: "bottom",
+    exportEnabled: "0",
+    // Small treemap and Sankey labels blur with the default glow and bold text.
+    labelGlow: "0",
+    nodeLabelFontBold: "0",
+    // Gantt rows and headers highlight with a flat grey by default; use the theme's hover band instead.
+    hoverBandColor: band,
+    hoverBandAlpha: "100",
+    processHoverBandColor: band,
+    processHoverBandAlpha: "100",
+    categoryHoverBandColor: band,
+    categoryHoverBandAlpha: "100",
+  };
+}

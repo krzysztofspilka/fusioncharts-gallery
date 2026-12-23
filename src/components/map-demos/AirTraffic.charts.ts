@@ -1,5 +1,6 @@
 /** FusionCharts data sources for Sky over Europe. Pure functions of the model. */
 import { statusHex, type MapScale } from "@/components/dashboards/kit";
+import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { AIRPORTS, COUNTRIES, CLOSED, project, REGIONS, type MapId } from "./AirTraffic.geo";
 import { airportHour, type AirportNow, type Cause, type Cell, type RouteNow } from "./AirTraffic.sim";
@@ -153,18 +154,19 @@ export function mapSource(input: MapInput) {
   // Values past the top of the ramp would fall outside the colour range and draw white. Tooltips keep the real number.
   const top = RAMPS[layer].stops[RAMPS[layer].stops.length - 1];
   const shade = (v: number | undefined) => String(Math.round(Math.min(top, Math.max(0, v ?? 0))));
+  const colors = ramp(layer, mode);
   const entities =
     map === "europe"
       ? COUNTRIES.map((c) => {
           const v = values.get(c.id);
           const tip = tips.get(c.id) ?? `<b>${c.name}</b>`;
           if (CLOSED.has(c.id)) return { id: c.id, toolText: `<b>${c.name}</b>{br}No flights in this sample` };
-          return { id: c.id, value: shade(v), toolText: tip, showLabel: "0" };
+          return { id: c.id, value: shade(v), toolText: tip, showLabel: "0", ...hoverFill(rangeColor(shade(v), colors), mode) };
         })
       : [
           ...REGIONS[map].map(([id, name]) => {
             const v = values.get(id);
-            return { id, value: shade(v), toolText: tips.get(id) ?? `<b>${name}</b>`, showLabel: "0" };
+            return { id, value: shade(v), toolText: tips.get(id) ?? `<b>${name}</b>`, showLabel: "0", ...hoverFill(rangeColor(shade(v), colors), mode) };
           }),
           // Overseas insets sit where they are not, and planes fly over them. Paint them as sea.
           ...(INSETS[map] ?? []).map((id) => ({ id, color: SEA[mode], alpha: "100", borderAlpha: "0", showHoverEffect: "0", showToolTip: "0", showLabel: "0" })),
@@ -244,11 +246,7 @@ export function mapSource(input: MapInput) {
       entityBorderColor: SURFACE[mode],
       entityBorderThickness: "0.7",
       entityBorderAlpha: "100",
-      showEntityHoverEffect: "1",
-      entityFillHoverColor: mode === "dark" ? "#3a4256" : "#cfd7e6",
-      entityFillHoverAlpha: "100",
-      entityBorderHoverColor: INK[mode],
-      entityBorderHoverThickness: "1",
+      ...mapHover(mode),
       chartTopMargin: "0",
       chartBottomMargin: "0",
       chartLeftMargin: "0",
@@ -257,7 +255,7 @@ export function mapSource(input: MapInput) {
       bgAlpha: "100",
       canvasBgAlpha: "0",
     },
-    colorrange: ramp(layer, mode),
+    colorrange: colors,
     data: entities,
     markers: { items, connectors },
     // Map annotations default to below the countries; storm cells must sit on top of them.

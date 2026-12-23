@@ -1,4 +1,5 @@
 import { toneHex, type Status, type TimeRange } from "@/components/dashboards/kit";
+import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   clockOf,
@@ -333,6 +334,8 @@ export function edBoxSource(s: Hospital, mode: ChartMode, narrow: boolean) {
       animation: "0",
       showLegend: "0",
       yAxisName: narrow ? "" : "Hours in the ED",
+      // A box plot scrolls by itself once a box gets narrower than 40 px. Every group stays in view instead.
+      numVisiblePlot: String(ED_LOS_GROUPS.length),
       yAxisNameFontSize: "11",
       yAxisMinValue: "0",
       numDivLines: "3",
@@ -455,7 +458,8 @@ export function mapSource(s: Hospital, viewMode: ViewMode, mode: ChartMode, narr
       entityBorderColor: C.surface[mode],
       entityBorderThickness: "1",
       entityBorderAlpha: "100",
-      showEntityHoverEffect: "0",
+      // The counties carry no data, so they keep still under the pointer.
+      ...mapHover(mode),
       chartTopMargin: "0",
       chartBottomMargin: "0",
       chartLeftMargin: "0",
@@ -466,8 +470,19 @@ export function mapSource(s: Hospital, viewMode: ViewMode, mode: ChartMode, narr
   };
 }
 
+/**
+ * The Gantt's share of the chart width, from the measured width, so the label column fits its longest label and
+ * never scrolls. FusionCharts' own default leaves the column too narrow on small panels. See docs/dashboards/DESIGN.md.
+ */
+function ganttWidth(width: number | undefined, labels: string[], fontPx: number): string | undefined {
+  if (!width) return undefined;
+  const longest = Math.max(...labels.map((l) => l.length));
+  const column = longest * fontPx * 0.62 + 24;
+  return String(Math.round(Math.min(90, Math.max(50, 100 - (column / width) * 100))));
+}
+
 /** The next arrivals as a Gantt: each bar runs from departure to the expected arrival. */
-export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean) {
+export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, width?: number) {
   const t = s.t;
   const list = incoming(s).slice(0, narrow ? 6 : 9);
   const from = Math.floor((t - 15) / 30) * 30;
@@ -475,13 +490,15 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean) {
   const head = C.surface2[mode];
   const ticks: { start: string; end: string; label: string }[] = [];
   for (let m = from; m < to; m += 30) ticks.push({ start: ganttStamp(m), end: ganttStamp(Math.min(to, m + 30)), label: m + 30 > to || (narrow && m % 60 !== 0) ? "" : clockOf(m) });
+  const labels = list.length ? list.map((x) => (x.kind === "amb" ? `${x.label}, ESI ${x.esi}` : x.label.replace("Transfer from ", "From "))) : ["No arrivals due"];
+  const share = ganttWidth(width, ["Arriving", ...labels], narrow ? 10 : 11);
   return {
     chart: {
       ...chartSkin(mode),
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
-      ganttWidthPercent: narrow ? "62" : "70",
+      ...(share ? { ganttWidthPercent: share } : {}),
       ganttPaneDuration: "150",
       ganttPaneDurationUnit: "mn",
       canvasBorderAlpha: "0",
@@ -501,7 +518,7 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean) {
       chartBottomMargin: LOGO_ROOM,
       plotToolText: "<b>$processName</b>{br}$label",
     },
-    categories: [{ bgColor: head, category: ticks.map((x) => ({ ...x, fontColor: C.muted[mode] })) }],
+    categories: [{ bgColor: head, category: ticks.map((x) => ({ ...x, bgColor: head, fontColor: C.muted[mode] })) }],
     processes: {
       headerText: "Arriving",
       headerFontSize: "11",
@@ -510,9 +527,7 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean) {
       bgColor: C.surface[mode],
       fontColor: C.ink[mode],
       align: "left",
-      process: list.length
-        ? list.map((x) => ({ id: `p${x.kind}${x.id}`, label: x.kind === "amb" ? `${x.label}, ESI ${x.esi}` : x.label.replace("Transfer from ", "From ") }))
-        : [{ id: "none", label: "No arrivals due" }],
+      process: list.length ? list.map((x, i) => ({ id: `p${x.kind}${x.id}`, label: labels[i] })) : [{ id: "none", label: labels[0] }],
     },
     tasks: {
       task: list.map((x) => ({
@@ -629,7 +644,7 @@ export function sankeySource(links: FlowLink[], mode: ChartMode, narrow: boolean
 
 /* Operating rooms */
 
-export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, compact = narrow) {
+export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, compact = narrow, width?: number) {
   const t = s.t;
   const day0 = Math.floor(t / DAY) * DAY;
   const from = day0 + 7 * 60;
@@ -678,7 +693,7 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
-      ganttWidthPercent: narrow ? "84" : "90",
+      ...(width ? { ganttWidthPercent: ganttWidth(width, ["Room", ...Array.from({ length: ROOMS }, (_, r) => ROOM_LABEL(r))], 10) } : {}),
       useVerticalScrolling: "0",
       canvasBorderAlpha: "0",
       showTaskName: "0",
@@ -695,7 +710,7 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
       chartBottomMargin: LOGO_ROOM,
       plotToolText: "<b>$processName</b>{br}$label",
     },
-    categories: [{ bgColor: head, category: hours.map((x) => ({ ...x, fontColor: C.muted[mode] })) }],
+    categories: [{ bgColor: head, category: hours.map((x) => ({ ...x, bgColor: head, fontColor: C.muted[mode] })) }],
     processes: {
       headerText: "Room",
       headerFontSize: "10",
@@ -759,6 +774,7 @@ export function turnSource(s: Hospital, mode: ChartMode, narrow: boolean) {
       animation: "0",
       showLegend: "0",
       yAxisName: narrow ? "" : "Minutes to bed ready",
+      numVisiblePlot: String(GROUPS.length),
       yAxisNameFontSize: "11",
       yAxisMinValue: "0",
       numDivLines: "3",

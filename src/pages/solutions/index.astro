@@ -1,0 +1,14 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+import { SolutionsGallery } from "@/components/solutions/SolutionsGallery";
+---
+
+<SiteLayout title="Solutions" description="How teams in twelve industries use FusionCharts, with live dashboards to try.">
+  <div class={`${PAGE_CONTAINER} py-10`}>
+    <PageHeader title="Solutions" subtitle="How teams in each industry put FusionCharts to work" />
+    <div class="mt-10">
+      <SolutionsGallery />
+    </div>
+  </div>
+</SiteLayout>

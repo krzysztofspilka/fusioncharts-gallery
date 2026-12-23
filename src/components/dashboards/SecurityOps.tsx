@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
@@ -18,10 +16,9 @@ import {
   ScenarioButton,
   Segmented,
   StatusBadge,
-  StatusIcon,
+  StatusBar,
   statusHex,
   statusText,
-  STATUS_LABEL,
   TimeControl,
   useNarrow,
   useSimulation,
@@ -30,7 +27,7 @@ import {
   type TimeRange,
 } from "@/components/dashboards/kit";
 import { CELLS } from "@/components/dashboards/SecurityOps.attack";
-import { COMPANY, COUNTRIES, COVERAGE_TARGET, SEVERITIES, SEVERITY_LABEL, SLA, SOURCES, TIER_LABEL, VULNS, VULN_SLA_DAYS, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
+import { COMPANY, COUNTRIES, COVERAGE_TARGET, SEVERITIES, SEVERITY_LABEL, SLA, TIER_LABEL, VULNS, VULN_SLA_DAYS, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
 import {
   alertsHourBefore,
   alertsLastHour,
@@ -199,7 +196,6 @@ export default function SecurityOps() {
   const blind = health.findIndex((h) => h < 0.5);
   const last = lastPoint(view);
   const eps = epsTotal(last);
-  const hourAgo = view.minutes.length ? epsTotal(view.minutes[0]) : eps;
   const critOpen = incidents.filter((i) => i.severity === "critical" && i.closed === null).length;
   const critConfirmed = incidents.some((i) => i.severity === "critical" && i.confirmed !== null && i.contained === null && i.closed === null);
   const alertsHour = alertsLastHour(view);
@@ -208,8 +204,6 @@ export default function SecurityOps() {
   const lastWeek = view.weeks[view.weeks.length - 2];
   const mttd = weekMean(week, "mttd");
   const mttr = weekMean(week, "mttr");
-  const fp = view.fp * 100;
-  const fpBefore = view.minutes.length ? view.minutes[0].fp * 100 : fp;
   const queue = Math.round(view.queue);
   const queueBefore = view.minutes.length ? Math.round(view.minutes[0].queue) : queue;
   const f = funnel(view);
@@ -370,7 +364,7 @@ export default function SecurityOps() {
   const incidentPanels = [
     <Panel
       key="incidents"
-      className="md:col-span-2 lg:col-span-3"
+      className="md:col-span-2 xl:col-span-3"
       title="Incidents today"
       subtitle="Select one to load its timeline and graph"
       aside={pinned ? <StatusBadge status="critical" label="Pinned" /> : undefined}
@@ -379,7 +373,7 @@ export default function SecurityOps() {
     </Panel>,
     <Panel
       key="timeline"
-      className="md:col-span-2 lg:col-span-5"
+      className="md:col-span-2 xl:col-span-5"
       title="Active incident timeline"
       subtitle={`${incident.id}, ${incident.title.toLowerCase()}`}
       aside={<IncidentClock incident={incident} now={view.t} />}
@@ -397,7 +391,7 @@ export default function SecurityOps() {
         <Key color={statusHex("normal", mode)} shape="diamond" label="Contained" />
       </KeyList>
     </Panel>,
-    <Panel key="graph" className="md:col-span-2 lg:col-span-4" title="Lateral movement" subtitle={`Hosts and accounts in ${incident.id}`}>
+    <Panel key="graph" className="md:col-span-2 xl:col-span-4" title="Lateral movement" subtitle={`Hosts and accounts in ${incident.id}`}>
       <div className="relative">
         <LiveChart
           packs={POWER}
@@ -437,19 +431,18 @@ export default function SecurityOps() {
   const main = [
           <Panel
             key="hero"
-            className="md:col-span-2 lg:col-span-8"
+            className="md:col-span-2 xl:col-span-8"
             title="ATT&CK techniques"
-            subtitle="Alerts today by tactic and technique, refreshed every minute"
+            subtitle="Alerts today by technique"
             aside={
               <div className="flex flex-wrap gap-x-5 gap-y-2">
                 <Reading label="Priority coverage" value={`${COVERAGE.overall.toFixed(0)}%`} />
-                <Reading label="All techniques" value={`${COVERAGE.all.toFixed(0)}%`} />
                 <Reading label="Hit today" value={String(view.cells.filter((v) => v > 0).length)} unit="cells" />
               </div>
             }
           >
             <div ref={heroRef} className="-mx-1 overflow-x-auto px-1 pb-1" tabIndex={0} role="region" aria-label="ATT&CK heat map, scrolls sideways on small screens">
-              <div className="min-w-[560px]">
+              <div className="min-w-[520px]">
                 <LiveChart
                   packs={POWER}
                   type="heatmap"
@@ -476,8 +469,8 @@ export default function SecurityOps() {
               />
             </div>
           </Panel>,
-          <Panel key="rail" className="md:col-span-2 lg:col-span-4" title="Alerts" subtitle="Newest first, select one to open it" bodyClassName="min-h-0">
-            <div className="relative min-h-[420px] flex-1 lg:min-h-[520px]">
+          <Panel key="rail" className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Newest first, select one to open it" bodyClassName="min-h-0">
+            <div className="relative min-h-[420px] flex-1 xl:min-h-[520px]">
               <div className="absolute inset-0 overflow-y-auto overscroll-contain pr-1" tabIndex={0} role="region" aria-label="Alert list">
                 <AlertRail
                   alerts={view.rail.slice(0, 24).map((a) => ({ id: a.id, status: a.status, time: clock(a.t), title: a.title, detail: a.detail }))}
@@ -488,7 +481,7 @@ export default function SecurityOps() {
           </Panel>,
           <Panel
             key="ingest"
-            className="md:col-span-2 lg:col-span-5"
+            className="md:col-span-2 xl:col-span-5"
             title="Ingestion"
             subtitle={ingestionSeries(view, streamRange === "replay" ? "live" : streamRange).caption}
             value={`${(eps / 1000).toFixed(1)}k`}
@@ -507,7 +500,7 @@ export default function SecurityOps() {
             />
             <SourceRows eps={last.eps} health={health} colors={SOURCE_COLORS[mode]} />
           </Panel>,
-          <Panel key="sev" className="lg:col-span-4" title="Alerts by severity" subtitle={streamRange === "24h" ? "Per hour, last 24 h" : "Per 5 min, last hour"} value={fmtInt(alertsHour)} unit="last hour">
+          <Panel key="sev" className="xl:col-span-4" title="Alerts by severity" subtitle={streamRange === "24h" ? "Per hour, last 24 h" : "Per 5 min, last hour"} value={fmtInt(alertsHour)} unit="last hour">
             <LiveChart
               packs={WIDGETS}
               type="realtimestackedcolumn"
@@ -524,7 +517,7 @@ export default function SecurityOps() {
               ))}
             </KeyList>
           </Panel>,
-          <Panel key="funnel" className="lg:col-span-3" title="Alert funnel" subtitle="Today, width on a log scale">
+          <Panel key="funnel" className="xl:col-span-3" title="Alert funnel" subtitle="Today, width on a log scale">
             <LiveChart
               packs={WIDGETS}
               type="funnel"
@@ -535,7 +528,7 @@ export default function SecurityOps() {
               onChart={drop("funnel")}
               onReady={keep("funnel")}
             />
-            <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-1">
+            <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-1">
               <Reading label="Events per alert" value={fmtCompactPlain(f.events / Math.max(1, f.alerts))} />
               <Reading label="Alerts per incident" value={fmtInt(f.alerts / Math.max(1, f.incidents))} />
             </div>
@@ -543,7 +536,7 @@ export default function SecurityOps() {
   ];
 
   const rest = [
-    <Panel key="origins" className="md:col-span-2 lg:col-span-5" title="Attack origins" subtitle="Blocked and suspicious connections, last hour">
+    <Panel key="origins" className="md:col-span-2 xl:col-span-5" title="Attack origins" subtitle="Blocked and suspicious connections, last hour">
       <MapChart
         map="world"
         label="World map of blocked and suspicious connections by source country. Marker size shows blocked connections"
@@ -560,12 +553,12 @@ export default function SecurityOps() {
       </KeyList>
       <OriginTable soc={view} />
     </Panel>,
-          <Panel key="tree" className="lg:col-span-4" title="Targeted assets" subtitle="Alerts in the last hour by asset group">
+          <Panel key="tree" className="xl:col-span-4" title="Targeted assets" subtitle="Alerts in the last hour by asset group">
             <LiveChart
               packs={TREEMAP}
               type="treemap"
               label="Treemap of asset groups sized by alerts in the last hour and coloured by business criticality"
-              className="h-[300px] w-full lg:h-[460px]"
+              className="h-[300px] w-full xl:h-[460px]"
                             build={builder("tree")}
               onChart={drop("tree")}
               onReady={keep("tree")}
@@ -576,7 +569,7 @@ export default function SecurityOps() {
               ))}
             </KeyList>
           </Panel>,
-          <Panel key="radar" className="lg:col-span-3" title="Detection coverage by tactic" subtitle="Priority techniques with a working detection" value={`${COVERAGE.overall.toFixed(0)}%`}>
+          <Panel key="radar" className="xl:col-span-3" title="Detection coverage by tactic" subtitle="Priority techniques with a working detection" value={`${COVERAGE.overall.toFixed(0)}%`}>
             <LiveChart
               packs={POWER}
               type="radar"
@@ -593,7 +586,7 @@ export default function SecurityOps() {
           </Panel>,
           <Panel
             key="response"
-            className="md:col-span-2 lg:col-span-5"
+            className="md:col-span-2 xl:col-span-5"
             title="Response times"
             subtitle="Weekly mean in minutes against target"
             aside={<Segmented label="Severity" options={SEVERITY_OPTIONS} value={sev} onChange={setSev} />}
@@ -609,7 +602,7 @@ export default function SecurityOps() {
               <Reading label="Respond this week" value={fmtInt(week.mttr[sev])} unit="min" status={week.mttr[sev] > SLA.respond[sev] ? "watch" : null} />
             </div>
           </Panel>,
-          <Panel key="load" className="lg:col-span-4" title="Analyst load" subtitle="Open cases per analyst by hour, 3 shifts">
+          <Panel key="load" className="xl:col-span-4" title="Analyst load" subtitle="Open cases per analyst by hour, 3 shifts">
             <LiveChart
               packs={POWER}
               type="heatmap"
@@ -625,7 +618,7 @@ export default function SecurityOps() {
               ))}
             </KeyList>
           </Panel>,
-          <Panel key="vuln" className="lg:col-span-3" title="Vulnerability exposure" subtitle="Open findings by age" value={fmtInt(VULN_TOTAL)}>
+          <Panel key="vuln" className="xl:col-span-3" title="Vulnerability exposure" subtitle="Open findings by age" value={fmtInt(VULN_TOTAL)}>
             <LiveChart
               packs={CHARTS}
               type="stackedcolumn2d"
@@ -639,7 +632,7 @@ export default function SecurityOps() {
                 <Key key={s} color={SEVERITY_COLORS[mode][i]} label={SEVERITY_LABEL[s]} />
               ))}
             </KeyList>
-            <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-1">
+            <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-1">
               <Reading label={`Critical over ${VULN_SLA_DAYS.critical} days`} value={String(CRIT_LATE)} status="critical" />
               <Reading label={`High over ${VULN_SLA_DAYS.high} days`} value={fmtInt(HIGH_LATE)} status="watch" />
             </div>
@@ -647,15 +640,7 @@ export default function SecurityOps() {
   ];
 
   const kpis = (
-    <KpiGrid count={8}>
-      <KpiTile
-        label={narrow ? "Events / s" : "Events / s ingested"}
-        value={fmtInt(eps)}
-        delta={delta(pct(eps, hourAgo), 1, "%", undefined)}
-        spark={sparks.eps}
-        status={blind >= 0 ? "watch" : undefined}
-        note={blind >= 0 ? `${SOURCES[blind].name} feed down` : narrow ? undefined : "vs an hour ago"}
-      />
+    <KpiGrid count={5} oneRow>
       <KpiTile
         label="Critical open"
         value={String(critOpen)}
@@ -664,32 +649,23 @@ export default function SecurityOps() {
         spark={sparks.crit}
         status={critConfirmed ? "critical" : critOpen ? "watch" : undefined}
       />
-      <KpiTile label="Alerts last hour" value={fmtInt(alertsHour)} delta={delta(pct(alertsHour, alertsBefore), 0, "%", false)} spark={sparks.alerts} note={narrow ? undefined : "vs the hour before"} />
-      <KpiTile label={narrow ? "Time to detect" : "Mean time to detect"} value={mttd.toFixed(1)} unit="min" delta={delta(mttd - weekMean(lastWeek, "mttd"), 1, " min", false)} spark={view.weeks.slice(-12).map((w) => weekMean(w, "mttd"))} note={narrow ? undefined : "vs last week"} />
+      <KpiTile label="Alerts last hour" value={fmtInt(alertsHour)} delta={delta(pct(alertsHour, alertsBefore), 0, "%", false)} spark={sparks.alerts} note={narrow ? undefined : "vs hour before"} />
+      <KpiTile label="Time to detect" value={mttd.toFixed(1)} unit="min" delta={delta(mttd - weekMean(lastWeek, "mttd"), 1, " min", false)} spark={view.weeks.slice(-12).map((w) => weekMean(w, "mttd"))} />
       <KpiTile
-        label={narrow ? "Time to respond" : "Mean time to respond"}
+        label="Time to respond"
         value={fmtInt(mttr)}
         unit="min"
         delta={delta(mttr - weekMean(lastWeek, "mttr"), 0, " min", false)}
         spark={view.weeks.slice(-12).map((w) => weekMean(w, "mttr"))}
         status={view.breach ? "watch" : undefined}
-        note={view.breach ? `${view.breach.id} past target` : narrow ? undefined : "vs last week"}
+        note={view.breach ? `${view.breach.id} past target` : undefined}
       />
-      <KpiTile
-        label="Priority coverage"
-        value={COVERAGE.overall.toFixed(0)}
-        unit="%"
-        delta={{ text: "+4 pts", direction: "up", good: true }}
-        spark={COVERAGE_TREND}
-        note={narrow ? undefined : "in 90 days"}
-      />
-      <KpiTile label={narrow ? "False positives" : "False positive rate"} value={fp.toFixed(1)} unit="%" delta={delta(fp - fpBefore, 1, " pts", false)} spark={sparks.fp} note={narrow ? undefined : "vs an hour ago"} />
       <KpiTile
         label="Analyst queue"
         value={String(queue)}
         unit="alerts"
         delta={delta(queue - queueBefore, 0, "", false)}
-        note={queue > QUEUE_WATCH ? "Above 50" : narrow ? undefined : "vs an hour ago"}
+        note={queue > QUEUE_WATCH ? "Above 50" : narrow ? undefined : "vs hour ago"}
         spark={sparks.queue}
         status={queue > QUEUE_WATCH ? "watch" : undefined}
       />
@@ -697,32 +673,11 @@ export default function SecurityOps() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Security operations status" className="rounded-2xl border border-line bg-surface">
-        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusIcon status={head.status} className="mt-1 size-5" />
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-baseline gap-x-2 text-lg font-semibold tracking-tight text-ink">
-                <span className={cn("text-sm font-semibold uppercase tracking-[0.1em]", statusText(head.status))}>{STATUS_LABEL[head.status]}</span>
-                <span aria-live="polite">{head.title}</span>
-              </p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className={cn(LABEL, "mt-1.5")}>
-                <span>
-                  {COMPANY} {view.scenario ? "scenario" : "feed"}, simulated at {view.scenario ? "40×" : "5×"} speed
-                </span>
-                <span className="ml-3 tabular-nums text-muted">{clockS(view.t)}</span>
-                {replaying && <span className="ml-3">Replay</span>}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <TimeControl value={range} onChange={chooseRange} />
-            <ScenarioButton playing={scenario !== null} progress={scenario ? scenario.tick / SCENARIO_TICKS : 0} onPlay={play} onStop={stop} />
-          </div>
-        </div>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar status={head.status} title={head.title} detail={head.detail} meta={replaying ? `Replay ${clockS(view.t)}` : clockS(view.t)} label="Security operations status">
+        <TimeControl value={range} onChange={chooseRange} />
+        <ScenarioButton playing={scenario !== null} progress={scenario ? scenario.tick / SCENARIO_TICKS : 0} onPlay={play} onStop={stop} />
+      </StatusBar>
 
       {replaying && (
         <ReplayBar
@@ -746,7 +701,11 @@ export default function SecurityOps() {
 
       {kpis}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">{pinned ? [...incidentPanels, ...main, ...rest] : [...main, ...incidentPanels, ...rest]}</div>
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">{pinned ? [...incidentPanels, ...main, ...rest] : [...main, ...incidentPanels, ...rest]}</div>
+
+      <p className="text-xs text-dim">
+        {COMPANY} {view.scenario ? "scenario" : "feed"}, simulated at {view.scenario ? "40×" : "5×"} speed
+      </p>
     </div>
   );
 }
@@ -756,7 +715,6 @@ export default function SecurityOps() {
 const VULN_TOTAL = VULNS.reduce((a, b) => a + b.counts.reduce((x, y) => x + y, 0), 0);
 const CRIT_LATE = VULNS.slice(1).reduce((a, b) => a + b.counts[0], 0);
 const HIGH_LATE = VULNS.slice(2).reduce((a, b) => a + b.counts[1], 0);
-const COVERAGE_TREND = [58, 59, 61, 61, 63, 64, 66, 66, 68, 69, 70, Math.round(COVERAGE.overall)];
 
 function fmtCompactPlain(n: number): string {
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)} million`;
@@ -773,14 +731,14 @@ function sparkSeries(s: Soc, range: Range) {
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
   if (range === "24h") {
     const b = s.buckets;
-    return { eps: b.map((x) => sum(x.eps)), alerts: b.map((x) => sum(x.sev)), crit: b.map((x) => x.crit), fp: b.map((x) => x.fp), queue: b.map((x) => x.queue) };
+    return { alerts: b.map((x) => sum(x.sev)), crit: b.map((x) => x.crit), queue: b.map((x) => x.queue) };
   }
   if (range === "1h") {
     const m = s.minutes;
-    return { eps: m.map((x) => sum(x.eps)), alerts: m.map((x) => sum(x.sev)), crit: m.map((x) => x.crit), fp: m.map((x) => x.fp), queue: m.map((x) => x.queue) };
+    return { alerts: m.map((x) => sum(x.sev)), crit: m.map((x) => x.crit), queue: m.map((x) => x.queue) };
   }
   const m = s.minutes.slice(-15);
-  return { eps: s.stream.map((p) => sum(p.eps)), alerts: m.map((x) => sum(x.sev)), crit: m.map((x) => x.crit), fp: m.map((x) => x.fp), queue: m.map((x) => x.queue) };
+  return { alerts: m.map((x) => sum(x.sev)), crit: m.map((x) => x.crit), queue: m.map((x) => x.queue) };
 }
 
 function useWidth(): [number, (el: HTMLDivElement | null) => void] {
@@ -846,7 +804,7 @@ function WeakestTactics() {
     .sort((a, b) => a.v - b.v)
     .slice(0, 2);
   return (
-    <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-1">
+    <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-1">
       {weakest.map(({ v, i }) => (
         <Reading key={i} label={names[i]} value={`${v.toFixed(0)}%`} status="watch" />
       ))}

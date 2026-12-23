@@ -2,6 +2,7 @@
  * Chart configs for the Outbreak time-lapse. Pure builders: they read one day of a timeline
  * and return FusionCharts JSON, so the component can push a new frame through `setJSONData`.
  */
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { COUNTRIES, VARIANT_HUB } from "@/components/map-demos/Outbreak.geo";
 import { DAYS, dateOf, isoOf, per100k, VARIANT, VARIANT_DAY, type RegionModel, type Series, type Timeline } from "@/components/map-demos/Outbreak.sim";
@@ -129,11 +130,7 @@ function mapChart(mode: ChartMode) {
     entityBorderColor: SURFACE[mode],
     entityBorderThickness: "0.5",
     entityBorderAlpha: "100",
-    showEntityHoverEffect: "1",
-    entityBorderHoverColor: INK[mode],
-    entityBorderHoverThickness: "1.2",
-    entityBorderHoverAlpha: "80",
-    entityFillHoverAlpha: "100",
+    ...mapHover(mode),
     markerBorderHoverColor: INK[mode],
     markerBorderHoverThickness: "1.5",
     connectorHoverAlpha: "100",
@@ -176,7 +173,7 @@ export function worldSource({ tl, day, mode, width, narrow }: WorldFrame) {
     return {
       id: c.id,
       value: value.toFixed(2),
-      fillHoverColor: rampColor(value, mode),
+      ...hoverFill(rampColor(value, mode), mode),
       toolText: countryTip(tl, i, day, true),
     };
   });
@@ -252,7 +249,7 @@ export function regionSource({ model, tl, day, mode, narrow }: RegionFrame) {
       return {
         id,
         value: value.toFixed(2),
-        fillHoverColor: rampColor(value, mode),
+        ...hoverFill(rampColor(value, mode), mode),
         toolText: card(model.names[i], rows, started ? undefined : "No cases reported yet"),
       };
     }),

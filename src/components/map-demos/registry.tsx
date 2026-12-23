@@ -1,5 +1,3 @@
-"use client";
-
 import { getMapDemo } from "@/lib/map-demos";
 import { createShowcaseRegistry, type ShowcaseLoader } from "@/components/showcase/registry";
 
@@ -17,9 +15,13 @@ const LOADERS: Record<string, ShowcaseLoader> = {
   "sales-territories": () => import("./SalesTerritories"),
   "drought-monitor": () => import("./DroughtMonitor"),
   "space-station": () => import("./SpaceStation"),
+  "route-map": () => import("./RouteMap"),
+  "icon-map": () => import("./IconMap"),
+  "drill-down-map": () => import("./DrillDownMap"),
 };
 
 const registry = createShowcaseRegistry(LOADERS, (slug) => getMapDemo(slug)?.packs);
 
 export const prefetchMapDemo = registry.prefetch;
-export const MapDemoView = registry.View;
+/** A live map example on its own; `MapDemoView` puts it in its card. */
+export const MapDemoLive = registry.View;

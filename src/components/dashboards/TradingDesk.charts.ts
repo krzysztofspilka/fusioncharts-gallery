@@ -395,7 +395,7 @@ export function curveSource(today: number[], month: number[], mode: ChartMode, n
 
 /* Option volatility smile ---------------------------------------------------------------------- */
 
-export const STRIKES = ["80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%"];
+const STRIKES = ["80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%"];
 export const EXPIRIES = ["1 month", "3 months", "6 months"];
 
 export function smileSource(smile: number[][], mode: ChartMode, narrow: boolean) {

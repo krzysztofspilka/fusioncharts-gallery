@@ -1,7 +1,10 @@
 import { CDN } from "@/lib/cdn";
+import { DOCS_URL } from "@/lib/site";
 import { FONTS, paletteFor, type Density, type Mode, type Theme } from "@/lib/builder/presets";
 import { hexToHsl, hslToHex, isHex } from "@/lib/builder/palette";
 import { REACT_FC_GUARD, REACT_FC_IMPORT, typeDeclarations } from "@/lib/react-snippet";
+import { SVELTE_FC_IMPORT, svelteScript } from "@/lib/svelte-snippet";
+import { LATEST_CDN, taskAndRules } from "@/lib/ai-prompt";
 
 export type BuilderType = "column" | "bar" | "line" | "area" | "spline" | "stacked" | "stackedarea" | "combo" | "pie" | "doughnut" | "radar";
 
@@ -77,7 +80,8 @@ export function themeAttrs(theme: Theme, mode: Mode): Record<string, string> {
     divLineDashed: theme.gridDashed ? "1" : "0",
     divLineDashLen: "4",
     divLineDashGap: "4",
-    showVDivLines: theme.gridV ? "1" : "0",
+    // FusionCharts reads the vertical grid from a line count; `dataSourceFor` sets it to one line between categories.
+    numVDivLines: theme.gridV ? "5" : "0",
     vDivLineColor: s.grid,
     vDivLineAlpha: alpha(theme.gridAlpha),
     vDivLineDashed: theme.gridDashed ? "1" : "0",
@@ -134,8 +138,17 @@ export function dataSourceFor(type: BuilderType, data: BuilderData, chart: Recor
       data: data.categories.map((label, i) => ({ label, value: String(first.values[i] ?? 0), ...(hover(i) ? { hoverColor: hover(i) } : {}) })),
     };
   }
+  // One vertical line between each pair of categories. A bar chart lies on its side: its value lines run up the
+  // screen and its category lines across, so the two grid switches swap to keep meaning what they show.
+  const between = String(Math.max(1, data.categories.length - 1));
+  const vertical = (chart.numVDivLines ?? "0") !== "0";
+  const horizontal = (chart.divLineAlpha ?? "0") !== "0";
+  const grid =
+    type === "bar"
+      ? { divLineAlpha: vertical ? (chart.vDivLineAlpha ?? "0") : "0", numVDivLines: horizontal ? between : "0" }
+      : { numVDivLines: vertical ? between : "0" };
   return {
-    chart: head,
+    chart: { ...head, ...grid },
     categories: [{ category: data.categories.map((label) => ({ label })) }],
     dataset: data.series.map((s, i) => ({
       seriesname: s.name,
@@ -144,6 +157,23 @@ export function dataSourceFor(type: BuilderType, data: BuilderData, chart: Recor
       data: s.values.map((v) => ({ value: String(v) })),
     })),
   };
+}
+
+type Setting = "gradient" | "border" | "anchors" | "anchorRadius" | "lineWidth" | "grid";
+
+const MARKED: BuilderType[] = ["line", "spline", "area", "stackedarea", "combo", "radar"];
+const LINED: BuilderType[] = ["line", "spline", "combo"];
+
+/** Why a setting does nothing for a chart type, so the editor can dim it rather than seem broken. */
+export function unusedSettings(type: BuilderType, theme: Theme): Partial<Record<Setting, string>> {
+  const name = CHART_TYPES.find((t) => t.id === type)?.label ?? "This";
+  const out: Partial<Record<Setting, string>> = {};
+  if (type === "line" || type === "spline") out.gradient = out.border = `${name} charts have no filled shapes`;
+  if (!MARKED.includes(type)) out.anchors = out.anchorRadius = `${name} charts have no point markers`;
+  else if (!theme.anchors) out.anchorRadius = "Turn on point markers to size them";
+  if (!LINED.includes(type)) out.lineWidth = `${name} charts draw no lines`;
+  if (type === "pie" || type === "doughnut") out.grid = `${name} charts have no grid`;
+  return out;
 }
 
 export function themeName(title: string): string {
@@ -158,7 +188,18 @@ function camel(name: string): string {
   return name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 }
 
-export type ExportFramework = "react" | "typescript" | "angular" | "javascript" | "html";
+export type ExportFramework = "react" | "typescript" | "angular" | "svelte" | "javascript" | "html" | "prompt";
+
+/** The Theme Editor's code tabs, in the order the chart pages use. */
+export const EXPORT_FRAMEWORKS: { id: ExportFramework; label: string }[] = [
+  { id: "react", label: "React" },
+  { id: "typescript", label: "TypeScript" },
+  { id: "angular", label: "Angular" },
+  { id: "svelte", label: "Svelte" },
+  { id: "javascript", label: "JavaScript" },
+  { id: "html", label: "HTML" },
+  { id: "prompt", label: "AI prompt" },
+];
 
 export interface ExportFile {
   name: string;
@@ -207,6 +248,51 @@ function themeObject(input: ExportInput, id: string): string {
 
 function exportDataSource(input: ExportInput) {
   return dataSourceFor(input.type, input.data, { theme: input.name }, input.title);
+}
+
+/** Theme attributes worth a line in the AI prompt, with what each one does. */
+const THEME_NOTES: [string, string][] = [
+  ["paletteColors", "The series colours, in order."],
+  ["bgColor", "The chart background."],
+  ["baseFont", "The font for all text."],
+  ["baseFontSize", "The size of most text, in pixels."],
+  ["captionFontSize", "The size of the title."],
+  ["divLineAlpha", "How strong the horizontal grid lines are. 0 hides them."],
+  ["divLineDashed", "Dashed grid lines when 1."],
+  ["plotFillAlpha", "How solid columns and areas are."],
+  ["lineThickness", "The width of lines."],
+  ["drawAnchors", "Point markers on lines when 1."],
+  ["showValues", "Value labels on the plot when 1."],
+  ["legendPosition", "Where the legend sits."],
+  ["toolTipBgColor", "The tooltip background."],
+];
+
+/** The AI prompt for the Theme Editor: the theme the user built, how to register it and what it sets. */
+function themePrompt(input: ExportInput, id: string, pack: PackRef, alias: string): string {
+  const attrs = themeAttrs(input.theme, input.mode);
+  const label = CHART_TYPES.find((t) => t.id === input.type)?.label ?? "Column";
+  const sections = [
+    [`# Apply the "${input.name}" FusionCharts theme`, "", "Paste this into your AI coding assistant to use the theme you built in the Theme Editor."],
+    ["## What to build", "", `A FusionCharts theme named \`${input.name}\`, for the ${input.mode} mode. Show it on a ${label.toLowerCase()} chart, type alias \`${alias}\`.`],
+    [
+      "## Setup",
+      "",
+      `- Use the latest FusionCharts. Install \`fusioncharts\` from npm, or load \`${LATEST_CDN}/fusioncharts.js\` from the FusionCharts CDN.`,
+      `- Load \`${pack.path}\` as \`${pack.name}\` for the \`${alias}\` chart.`,
+    ],
+    ["## Define the theme", "", `Save this as \`${input.name}.theme.js\`:`, "", "```js", `${themeObject(input, id)}\n\nexport default ${id};`, "```"],
+    [
+      "## Register it",
+      "",
+      `- Register \`${id}\` with FusionCharts once, like a chart module. Pass it to \`FusionCharts.addDep\`, or to \`fcRoot\` in a framework wrapper.`,
+      `- Then set \`theme\` to "${input.name}" in the \`chart\` object of each dataSource.`,
+      "- Attributes a chart sets itself win over the theme.",
+    ],
+    ["## What it sets", "", ...THEME_NOTES.filter(([key]) => key in attrs).map(([key, note]) => `- \`${key}\` is ${JSON.stringify(attrs[key])}. ${note}`)],
+    ["## References", "", `- API reference: https://www.fusioncharts.com/dev/chart-attributes/${alias}`, `- Docs: ${DOCS_URL}`],
+    taskAndRules("Apply this theme to the charts in [my app], built with [framework]."),
+  ];
+  return sections.map((s) => s.join("\n")).join("\n\n");
 }
 
 export function exportFiles(framework: ExportFramework, input: ExportInput): ExportFile[] {
@@ -264,6 +350,35 @@ export function exportFiles(framework: ExportFramework, input: ExportInput): Exp
           ].join("\n"),
         },
       ];
+    case "svelte":
+      return [
+        themeModule("js"),
+        {
+          name: "App.svelte",
+          code: [
+            svelteScript([
+              ...imports,
+              SVELTE_FC_IMPORT,
+              "",
+              `fcRoot(FusionCharts, ${pack.name}, ${id});`,
+              "",
+              ds,
+              "",
+              "const chartConfigs = {",
+              `  type: "${alias}",`,
+              `  width: "100%",`,
+              `  height: "420",`,
+              `  dataFormat: "json",`,
+              "  dataSource,",
+              "};",
+            ]),
+            "",
+            "<SvelteFC {...chartConfigs} />",
+          ].join("\n"),
+        },
+      ];
+    case "prompt":
+      return [{ name: "prompt.md", code: themePrompt(input, id, pack, alias) }];
     case "javascript":
       return [
         themeModule("js"),

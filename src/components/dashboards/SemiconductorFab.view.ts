@@ -124,7 +124,7 @@ export function headlineOf(f: Fab): { status: Status; title: string; detail: str
     return {
       status: "critical",
       title: `${TOOLS[toolOf(inhibit.ch)].name} inhibited, chamber ${CH_LETTERS[inhibit.ch & 3]} out of control`,
-      detail: scenHolds ? `${scenHolds} lots on hold from ${chamberName(inhibit.ch)}. Chamber clean due` : `Fault score ${Math.round(faultAt(f, inhibit.ch, t))}. Clean and requalify before release`,
+      detail: scenHolds ? `${scenHolds} lots on hold from ${chamberName(inhibit.ch)}, chamber clean due` : `Fault score ${Math.round(faultAt(f, inhibit.ch, t))}, clean and requalify before release`,
     };
   }
   const clean = active.find((o) => o.kind === "clean");
@@ -133,7 +133,7 @@ export function headlineOf(f: Fab): { status: Status; title: string; detail: str
   if (qual) return { status: "watch", title: `Qualification lot running on ${chamberName(qual.ch)}`, detail: "Release to production when it passes" };
   const open = openViolations(f);
   const beyond = open.filter((v) => v.rule === "beyond" && t - v.t < 45).pop();
-  if (beyond) return { status: "critical", title: `${PARAMS[beyond.p].short} outside control limits on ${chamberName(beyond.ch)}`, detail: "Lot held automatically. Engineer reviewing the chamber" };
+  if (beyond) return { status: "critical", title: `${PARAMS[beyond.p].short} outside control limits on ${chamberName(beyond.ch)}`, detail: "Lot held automatically for an engineer to review" };
   const warm = f.episodes.filter((e) => t >= e.start && t < e.end).map((e) => ({ ch: e.ch, fault: faultAt(f, e.ch, t) })).filter((x) => x.fault >= FAULT_WATCH);
   if (warm.length) {
     const top = warm.sort((a, b) => b.fault - a.fault)[0];
@@ -152,7 +152,7 @@ export const KPI_DEFS: { label: string; short: string; unit?: string; digits: nu
   { label: "WIP", short: "WIP", unit: "wafers", digits: 0, upGood: null },
   { label: "Average cycle time", short: "Cycle time", unit: "days", digits: 1, upGood: false },
   { label: "Tools down", short: "Tools down", digits: 0, upGood: false },
-  { label: "Open SPC violations", short: "SPC open", digits: 0, upGood: false },
+  { label: "SPC", short: "SPC", unit: "open", digits: 0, upGood: false },
   { label: "Lots on hold", short: "On hold", digits: 0, upGood: false },
 ];
 

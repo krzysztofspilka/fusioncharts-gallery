@@ -1,135 +1,196 @@
-import { bands, categories, chart, PALETTE, str, table, values, type BuildContext, type Builder } from "@/lib/builders/shared";
-import type { FeedSpec } from "@/lib/realtime";
+import { chart, mix, str, surface, table, type BuildContext, type Builder } from "@/lib/builders/shared";
+import { bulb, cylinder, realtimeDual, realtimeSingle, realtimeStacked } from "@/lib/builders/live";
+import { cited, copyAttrs, unitText } from "@/lib/real-data";
+import { GAUGE_DIALS, GAUGE_SHAPES, type Tone } from "@/lib/real-data/gauges";
 
-const kpiTable = (ctx: BuildContext, value = ctx.d.gauge.value, label = ctx.d.gauge.label) =>
-  table("Single KPI against its range.", ["Metric", "Value", "Range"], [[label, `${value}%`, `${ctx.d.gauge.min}–${ctx.d.gauge.max}%`]]);
+type DialSet = (typeof GAUGE_DIALS)[string];
 
-const gaugeFeed = (start: number): FeedSpec => ({
-  intervalMs: 1500,
-  withLabel: false,
-  series: [{ start, min: 35, max: 99, step: 6 }],
-});
+/** A gauge demo's dataset. Every demo of the dial, bullet and LED builders has one. */
+function dialOf(slug: string): DialSet {
+  const set = GAUGE_DIALS[slug];
+  if (!set) throw new Error(`No real data for "${slug}"`);
+  return set;
+}
 
+/** A band's colour: a palette position, a status tone, or a faint grey for the stretch of the scale no one has reached. */
+const toneColour = (ctx: BuildContext, tone: Tone) =>
+  tone === "rest" ? mix(surface(ctx.mode), ctx.ink.subtext, ctx.mode === "dark" ? 0.3 : 0.22) : typeof tone === "number" ? ctx.palette[tone] : ctx.tone[tone];
+
+/** The colour bands of a gauge; `strength` below 1 pales them, so a bar drawn over them stands out. */
+const dialBands = (ctx: BuildContext, list: DialSet["data"]["bands"], strength = 1) =>
+  list.map((b) => ({
+    minValue: str(b.min),
+    maxValue: str(b.max),
+    code: strength < 1 ? mix(surface(ctx.mode), toneColour(ctx, b.tone), strength) : toneColour(ctx, b.tone),
+  }));
+
+/** Major tick marks at a round step: the fewest, from four steps up, that fall on 1, 2, 2.5 or 5 times a power of ten. */
+function ticks(lower: number, upper: number): string {
+  const round = (step: number) => {
+    const scale = 10 ** Math.floor(Math.log10(step));
+    return [1, 2, 2.5, 5, 10].some((m) => Math.abs(step / scale - m) < 1e-9);
+  };
+  for (let n = 4; n <= 14; n++) if (round((upper - lower) / n)) return str(n + 1);
+  return "6";
+}
+
+/** A gauge's data summary: the value, any target, and what each band means. */
+function dialTable(set: DialSet) {
+  const fmt = unitText(set.copy);
+  const { measure, label, value, bands, target } = set.data;
+  return table(`${set.copy.caption}.`, ["Mark", measure], [
+    [label, fmt(value)],
+    ...(target ? [[target.label, fmt(target.value)]] : []),
+    ...bands.map((b) => [b.label, `${fmt(b.min)} to ${fmt(b.max)}`]),
+  ]);
+}
+
+/** The value and what it is, for a gauge's tooltip. */
+const reading = (set: DialSet) => `<b>${set.data.label}</b><br/>${unitText(set.copy)(set.data.value)}`;
+
+/** One needle on a dial of coloured bands, with the value under the pivot. */
 const angular: Builder = (ctx) => {
-  const { meta, d, skin } = ctx;
+  const set = dialOf(ctx.meta.slug);
+  const { data } = set;
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          lowerLimit: str(d.gauge.min),
-          upperLimit: str(d.gauge.max),
-          numberSuffix: "%",
+          ...copyAttrs(set.copy),
+          lowerLimit: str(data.lowerLimit),
+          upperLimit: str(data.upperLimit),
           showValue: "1",
           valueBelowPivot: "1",
           gaugeInnerRadius: "62%",
-          majorTMNumber: "6",
-          majorTMColor: skin.labelFontColor,
+          majorTMNumber: ticks(data.lowerLimit, data.upperLimit),
+          majorTMColor: ctx.ink.label,
           majorTMAlpha: "40",
           tickValueDistance: "10",
           showGaugeBorder: "0",
           pivotRadius: "8",
-          pivotFillColor: skin.valueFontColor,
+          pivotFillColor: ctx.ink.text,
         }),
-        colorRange: { color: bands },
-        dials: { dial: [{ value: str(d.gauge.value), bgColor: skin.valueFontColor, baseWidth: "8", radius: "82%" }] },
+        colorRange: { color: dialBands(ctx, data.bands) },
+        dials: { dial: [{ value: str(data.value), bgColor: ctx.ink.text, baseWidth: "8", radius: "82%", toolText: reading(set) }] },
       },
     },
-    table: kpiTable(ctx),
+    table: dialTable(set),
+    ...cited(set),
   };
 };
 
+/** A pointer on a horizontal track of coloured bands. */
 const linear: Builder = (ctx) => {
-  const { meta, d, skin } = ctx;
+  const set = dialOf(ctx.meta.slug);
+  const { data } = set;
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          lowerLimit: str(d.gauge.min),
-          upperLimit: str(d.gauge.max),
-          numberSuffix: "%",
+          ...copyAttrs(set.copy),
+          lowerLimit: str(data.lowerLimit),
+          upperLimit: str(data.upperLimit),
           valueFontBold: "1",
           pointerOnLatestValue: "1",
           gaugeRoundRadius: "5",
           ticksBelowGauge: "1",
-          majorTMNumber: "5",
+          majorTMNumber: ticks(data.lowerLimit, data.upperLimit),
           minorTMNumber: "0",
-          majorTMColor: skin.labelFontColor,
+          majorTMColor: ctx.ink.label,
           chartTopMargin: "16",
-          chartBottomMargin: "16",
+          // Tick values print under the track, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "30",
           showGaugeBorder: "0",
+          showGaugeLabels: "0",
         }),
-        colorRange: { color: bands },
-        pointers: { pointer: [{ value: str(d.gauge.value) }] },
+        colorRange: { color: dialBands(ctx, data.bands) },
+        pointers: { pointer: [{ value: str(data.value), toolText: reading(set) }] },
       },
     },
-    table: kpiTable(ctx),
+    table: dialTable(set),
+    ...cited(set),
   };
 };
 
+/** A tube filled to the value. */
 const thermometer: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const set = dialOf(ctx.meta.slug);
+  const { data } = set;
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          lowerLimit: str(d.gauge.min),
-          upperLimit: str(d.gauge.max),
-          numberSuffix: "%",
-          thmFillColor: PALETTE[0],
+          ...copyAttrs(set.copy),
+          lowerLimit: str(data.lowerLimit),
+          upperLimit: str(data.upperLimit),
+          majorTMNumber: ticks(data.lowerLimit, data.upperLimit),
+          minorTMNumber: "0",
+          thmFillColor: ctx.palette[data.hue ?? 0],
           showGaugeBorder: "0",
           valueFontBold: "1",
+          plotToolText: reading(set),
         }),
-        value: str(d.gauge.value),
+        value: str(data.value),
       },
     },
-    table: kpiTable(ctx),
+    table: dialTable(set),
+    ...cited(set),
   };
 };
 
+/** A bar for the value and a mark for the target, over pale bands that say what each stretch of the scale means. */
 const bullet: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const { meta } = ctx;
+  const set = dialOf(meta.slug);
+  const { data } = set;
+  const fmt = unitText(set.copy);
   const vertical = meta.type === "vbullet";
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
-          lowerLimit: str(d.gauge.min),
-          upperLimit: str(d.gauge.max),
-          numberSuffix: "%",
+          ...copyAttrs(set.copy),
+          lowerLimit: str(data.lowerLimit),
+          upperLimit: str(data.upperLimit),
+          majorTMNumber: ticks(data.lowerLimit, data.upperLimit),
           showValue: "1",
           valueFontBold: "1",
-          targetColor: PALETTE[7],
+          targetColor: ctx.ink.text,
           targetThickness: "3",
-          plotFillColor: PALETTE[0],
+          plotFillColor: ctx.palette[data.hue ?? 0],
           plotFillPercent: vertical ? "45" : "55",
           showGaugeBorder: "0",
           chartTopMargin: "12",
-          chartBottomMargin: "12",
-          plotToolText: "SLA attainment: <b>$value%</b> vs target 90%",
+          // An upright graph prints its value underneath, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: vertical ? "28" : "12",
+          plotToolText: `${reading(set)}${data.target ? `<br/>${data.target.label}: ${fmt(data.target.value)}` : ""}`,
         }),
-        colorRange: { color: bands },
-        value: str(d.gauge.value),
-        target: "90",
+        colorRange: { color: dialBands(ctx, data.bands, 0.4) },
+        value: str(data.value),
+        ...(data.target ? { target: str(data.target.value) } : {}),
       },
     },
-    table: table("KPI measure against target.", ["Metric", "Value", "Target", "Range"], [[d.gauge.label, `${d.gauge.value}%`, "90%", `${d.gauge.min}–${d.gauge.max}%`]]),
+    table: dialTable(set),
+    ...cited(set),
   };
 };
 
+/** A row or column of segments lit up to the value, each in the colour of the band it falls in. */
 const led: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const set = dialOf(ctx.meta.slug);
+  const { data } = set;
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          lowerLimit: str(d.gauge.min),
-          upperLimit: str(d.gauge.max),
-          numberSuffix: "%",
+          ...copyAttrs(set.copy),
+          lowerLimit: str(data.lowerLimit),
+          upperLimit: str(data.upperLimit),
           showValue: "1",
           valueFontBold: "1",
           ledSize: "9",
@@ -137,247 +198,224 @@ const led: Builder = (ctx) => {
           useSameFillColor: "0",
           useSameFillBgColor: "1",
           showGaugeBorder: "0",
-          majorTMNumber: "6",
+          majorTMNumber: ticks(data.lowerLimit, data.upperLimit),
+          minorTMNumber: "0",
           chartTopMargin: "12",
-          chartBottomMargin: "12",
+          // The value prints under the gauge, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "28",
+          plotToolText: reading(set),
         }),
-        colorRange: { color: bands },
-        value: str(d.gauge.value),
+        colorRange: { color: dialBands(ctx, data.bands) },
+        value: str(data.value),
       },
     },
-    table: kpiTable(ctx),
+    table: dialTable(set),
+    ...cited(set),
   };
 };
 
+/** One ring per category, each filled to its share of the same maximum. */
 const radialBar: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const set = GAUGE_SHAPES["radial-bar"];
+  const { rings, measure, detailHead } = set.data;
+  const fmt = unitText(set.copy);
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          numberSuffix: "%",
+          ...copyAttrs(set.copy),
           upperLimit: "100",
+          // Thick rings on a pale track. The legend names each ring with its value: the chart's own ring labels round
+          // values down to whole numbers, and a name with its value is too long to fit beside the ring.
+          innerRadius: "30%",
+          outerRadius: "92%",
+          trackPadding: "4",
+          showLabels: "0",
           showLegend: "1",
           showValues: "1",
           valueFontBold: "1",
-          plotToolText: "<b>$label</b><br/>$value% of OKRs complete",
+          // Lifts the legend clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "26",
         }),
-        data: d.radial.map((r) => ({ label: r.label, value: str(r.value) })),
+        data: rings.map((r) => ({
+          label: `${r.label}, ${fmt(r.value)}`,
+          value: str(r.value),
+          color: ctx.palette[r.hue],
+          toolText: `<b>${r.label}</b><br/>${detailHead}: ${r.detail}<br/>${fmt(r.value)} of the day`,
+        })),
       },
     },
-    table: table("OKR completion by team.", ["Team", "Complete"], d.radial.map((r) => [r.label, `${r.value}%`])),
+    table: table(`${set.copy.caption}.`, [set.copy.category ?? "Ring", detailHead, measure], rings.map((r) => [r.label, r.detail, fmt(r.value)])),
+    ...cited(set),
   };
 };
 
+/**
+ * Spark charts print their title to the left of the plot, where one long line runs off the edge on a narrow screen. It
+ * breaks in two: after a colon, or at the space nearest the middle.
+ */
+function sparkTitle(caption: string) {
+  const colon = caption.indexOf(": ");
+  const spaces = [...caption.matchAll(/ /g)].map((m) => m.index);
+  const middle = spaces.reduce((best, i) => (Math.abs(i - caption.length / 2) < Math.abs(best - caption.length / 2) ? i : best), spaces[0] ?? 0);
+  const at = colon > 0 ? colon + 1 : middle;
+  return { caption: at > 0 ? `${caption.slice(0, at)}{br}${caption.slice(at + 1)}` : caption, captionPadding: "6" };
+}
+
+/** One value per period as a word-sized line, with the first, last, highest and lowest values marked. */
 const sparkline: Builder = (ctx) => {
-  const { meta, d, mode, skin } = ctx;
+  const set = GAUGE_SHAPES.sparkline;
+  const { labels, values, measure } = set.data;
+  const fmt = unitText(set.copy);
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          numberPrefix: "$",
-          numberSuffix: "K",
+          ...copyAttrs(set.copy),
+          ...sparkTitle(set.copy.caption),
           setAdaptiveYMin: "1",
           showOpenValue: "1",
           showCloseValue: "1",
           showHighLowValue: "1",
-          highColor: PALETTE[6],
-          lowColor: PALETTE[4],
-          openColor: skin.labelFontColor,
-          closeColor: PALETTE[0],
-          lineColor: PALETTE[0],
+          highColor: ctx.tone.gain,
+          lowColor: ctx.tone.loss,
+          openColor: ctx.ink.label,
+          closeColor: ctx.palette[0],
+          lineColor: ctx.palette[0],
           lineThickness: "2",
           anchorRadius: "2",
-          periodLength: "4",
-          periodColor: mode === "dark" ? "#1c2541" : "#eef1f7",
-          periodAlpha: "12",
         }),
-        dataset: [{ data: values(d.sparkLine) }],
+        dataset: [{ data: values.map((v, i) => ({ value: str(v), toolText: `${labels[i]}: ${fmt(v)}` })) }],
       },
     },
-    table: table("Monthly revenue trend (12 points).", ["Month", "Revenue"], d.sparkLine.map((v, i) => [`M${i + 1}`, `$${v}K`])),
+    table: table(`${set.copy.caption}.`, [set.copy.category ?? "Period", measure], labels.map((l, i) => [l, fmt(values[i])])),
+    ...cited(set),
   };
 };
 
+/** One value per period as a row of tiny columns, the highest and lowest in their own colours. */
 const sparkColumn: Builder = (ctx) => {
-  const { meta, d, mode } = ctx;
+  const set = GAUGE_SHAPES["spark-column"];
+  const { labels, values, measure } = set.data;
+  const fmt = unitText(set.copy);
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          numberSuffix: "K",
+          ...copyAttrs(set.copy),
+          ...sparkTitle(set.copy.caption),
           setAdaptiveYMin: "1",
           showHighLowValue: "1",
-          plotFillColor: PALETTE[0],
+          plotFillColor: ctx.palette[3],
           plotFillAlpha: "85",
-          highColor: PALETTE[6],
-          lowColor: PALETTE[4],
-          periodLength: "4",
-          periodColor: mode === "dark" ? "#1c2541" : "#eef1f7",
-          periodAlpha: "12",
+          highColor: ctx.tone.gain,
+          lowColor: ctx.tone.warn,
         }),
-        dataset: [{ data: values(d.sparkColumn) }],
+        dataset: [{ data: values.map((v, i) => ({ value: str(v), toolText: `${labels[i]}: ${fmt(v)}` })) }],
       },
     },
-    table: table("Weekly signups (12 points).", ["Week", "Signups"], d.sparkColumn.map((v, i) => [`W${i + 1}`, `${v}K`])),
+    table: table(`${set.copy.caption}.`, [set.copy.category ?? "Period", measure], labels.map((l, i) => [l, fmt(values[i])])),
+    ...cited(set),
   };
 };
 
+/** One mark per contest: up for a win, down for a loss, and a small mark on the line where no contest took place. */
 const winLoss: Builder = (ctx) => {
-  const { meta, d, mode } = ctx;
+  const { mode } = ctx;
+  const set = GAUGE_SHAPES["win-loss"];
+  const { labels, outcomes, words } = set.data;
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          winColor: PALETTE[6],
-          lossColor: PALETTE[4],
-          drawColor: PALETTE[3],
+          ...copyAttrs(set.copy),
+          ...sparkTitle(set.copy.caption),
+          // Cambridge blue for their wins, and a deeper blue for Oxford's.
+          winColor: ctx.palette[4],
+          lossColor: mode === "dark" ? ctx.palette[9] : mix(ctx.palette[3], "#0b1d4a", 0.45),
+          drawColor: ctx.tone.neutral,
           scoreLessColor: mode === "dark" ? "#5b647a" : "#c7cdd9",
           plotFillAlpha: "90",
           showValue: "0",
         }),
-        dataset: [{ data: d.winLoss.map((o) => ({ value: o })) }],
+        dataset: [
+          {
+            data: outcomes.map((o, i) => (o ? { value: o, toolText: `${labels[i]}: ${words[o]}` } : { value: "D", scoreless: "1", toolText: `${labels[i]}: ${words.none}` })),
+          },
+        ],
       },
     },
-    table: table(
-      "Weekly target outcome (met / missed / tied).",
-      ["Week", "Outcome"],
-      d.winLoss.map((o, i) => [`W${i + 1}`, o === "W" ? "Met" : o === "L" ? "Missed" : "Tied"]),
-    ),
+    table: table(`${set.copy.caption}.`, [set.copy.category ?? "Period", "Result"], outcomes.map((o, i) => [labels[i], o ? words[o] : words.none])),
+    ...cited(set),
   };
 };
 
-const bulb: Builder = (ctx) => {
-  const { meta, d } = ctx;
+/** Two values on one dial: a thick needle and a thin one, each named under the pivot. */
+const multiNeedle: Builder = (ctx) => {
+  const set = GAUGE_SHAPES["multi-needle-gauge"];
+  const { data } = set;
+  const fmt = unitText(set.copy);
+  const [first, second] = data.needles;
+  const tip = (n: typeof first) => `<b>${n.name}</b><br/>${n.date}<br/>${fmt(n.value)}`;
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          lowerLimit: "0",
-          upperLimit: "100",
-          numberSuffix: "%",
+          ...copyAttrs(set.copy),
+          lowerLimit: str(data.lowerLimit),
+          upperLimit: str(data.upperLimit),
           showValue: "1",
-          valueFontBold: "1",
-          is3D: "0",
-          placeValuesInside: "1",
-          plotToolText: "Health score: <b>$value%</b>",
+          valueBelowPivot: "1",
+          gaugeInnerRadius: "62%",
+          majorTMNumber: ticks(data.lowerLimit, data.upperLimit),
+          majorTMColor: ctx.ink.label,
+          majorTMAlpha: "40",
+          tickValueDistance: "10",
+          showGaugeBorder: "0",
+          pivotRadius: "8",
+          pivotFillColor: ctx.ink.text,
         }),
-        colorRange: {
-          color: [
-            { minValue: "0", maxValue: "60", code: PALETTE[7], label: "Critical" },
-            { minValue: "60", maxValue: "85", code: PALETTE[3], label: "Degraded" },
-            { minValue: "85", maxValue: "100", code: PALETTE[6], label: "Healthy" },
+        colorRange: { color: dialBands(ctx, data.bands) },
+        dials: {
+          dial: [
+            // Told apart by colour and width: a dial's length is set in pixels, which would not hold on every screen size.
+            {
+              id: "first",
+              value: str(first.value),
+              bgColor: ctx.palette[1],
+              borderColor: ctx.palette[1],
+              baseWidth: "12",
+              displayValue: `Thick needle: ${first.name}, ${fmt(first.value)}`,
+              toolText: tip(first),
+            },
+            {
+              id: "second",
+              value: str(second.value),
+              bgColor: ctx.ink.text,
+              borderColor: ctx.ink.text,
+              baseWidth: "4",
+              displayValue: `Thin needle: ${second.name}, ${fmt(second.value)}`,
+              toolText: tip(second),
+            },
           ],
         },
-        value: str(d.gauge.value),
       },
-      feed: gaugeFeed(d.gauge.value),
-    },
-    table: kpiTable(ctx, d.gauge.value, "Service health score"),
-  };
-};
-
-const cylinder: Builder = (ctx) => {
-  const { meta, d } = ctx;
-  return {
-    config: {
-      type: meta.type,
-      dataSource: {
-        chart: chart(ctx, {
-          lowerLimit: "0",
-          upperLimit: "100",
-          numberSuffix: "%",
-          cylFillColor: PALETTE[2],
-          cylGlassColor: "#ffffff",
-          cylRadius: "60",
-          showValue: "1",
-          valueFontBold: "1",
-          showTickMarks: "1",
-          showTickValues: "1",
-          majorTMNumber: "6",
-        }),
-        value: str(d.storageLevel.value),
-      },
-      feed: { intervalMs: 1500, withLabel: false, series: [{ start: d.storageLevel.value, min: 20, max: 95, step: 5 }] },
-    },
-    table: kpiTable(ctx, d.storageLevel.value, d.storageLevel.label),
-  };
-};
-
-const BLANK = (n: number) => Array.from({ length: n }, () => "");
-
-function streaming(ctx: BuildContext, series: { name: string; data: number[]; feed: FeedSpec["series"][number]; secondary?: boolean }[], extra: Record<string, unknown>) {
-  const { meta, d } = ctx;
-  const stacked = meta.type.includes("stacked");
-  return {
-    config: {
-      type: meta.type,
-      dataSource: {
-        chart: chart(ctx, {
-          numDisplaySets: "16",
-          showRealTimeValue: "0",
-          labelDisplay: "rotate",
-          slantLabel: "1",
-          showLegend: series.length > 1 ? "1" : "0",
-          ...(meta.type === "realtimeline" || meta.type === "realtimelinedy" ? { lineThickness: "2.5", anchorRadius: "3" } : {}),
-          ...(meta.type.includes("area") ? { plotFillAlpha: "45", drawAnchors: "0" } : {}),
-          ...(stacked ? { showSum: "0" } : {}),
-          ...extra,
-        }),
-        categories: categories(BLANK(d.realtime.points)),
-        dataset: series.map((s) => ({ seriesname: s.name, ...(s.secondary ? { parentYAxis: "S" } : {}), data: values(s.data) })),
-      },
-      feed: { intervalMs: 2000, withLabel: true, series: series.map((s) => s.feed) },
     },
     table: table(
-      "Starting window of the live stream (new points arrive every 2 seconds).",
-      ["Point", ...series.map((s) => s.name)],
-      series[0].data.map((_, i) => [str(i + 1), ...series.map((s) => s.data[i].toLocaleString("en-US"))]),
+      `${set.copy.caption}.`,
+      ["Needle", "Record", "Date", data.measure],
+      [
+        ["Thick", first.name, first.date, fmt(first.value)],
+        ["Thin", second.name, second.date, fmt(second.value)],
+      ],
     ),
+    ...cited(set),
   };
-}
-
-const realtimeSingle: Builder = (ctx) => {
-  const r = ctx.d.realtime;
-  return streaming(ctx, [{ name: "Active sessions", data: r.sessions, feed: { start: r.sessions.at(-1) ?? 350, min: 220, max: 480, step: 30 } }], {
-    yAxisName: "Active sessions",
-  });
-};
-
-const realtimeStacked: Builder = (ctx) => {
-  const r = ctx.d.realtime;
-  const web = r.sessions.map((v) => Math.round(v * 0.62));
-  const mobile = r.sessions.map((v, i) => v - web[i]);
-  return streaming(
-    ctx,
-    [
-      { name: "Web", data: web, feed: { start: web.at(-1) ?? 220, min: 140, max: 300, step: 20 } },
-      { name: "Mobile", data: mobile, feed: { start: mobile.at(-1) ?? 140, min: 80, max: 200, step: 15 } },
-    ],
-    { yAxisName: "Active sessions" },
-  );
-};
-
-const realtimeDual: Builder = (ctx) => {
-  const r = ctx.d.realtime;
-  return streaming(
-    ctx,
-    [
-      { name: "Active sessions", data: r.sessions, feed: { start: r.sessions.at(-1) ?? 350, min: 220, max: 480, step: 30 } },
-      { name: "Latency (ms)", data: r.latency, secondary: true, feed: { start: r.latency.at(-1) ?? 150, min: 110, max: 240, step: 12 } },
-    ],
-    { pYAxisName: "Active sessions", sYAxisName: "Latency", sNumberSuffix: " ms" },
-  );
-};
-
-const withFeed = (base: Builder): Builder => (ctx) => {
-  const demo = base(ctx);
-  return { ...demo, config: { ...demo.config, feed: gaugeFeed(ctx.d.gauge.value) } };
 };
 
 export const gaugeBuilders: Record<string, Builder> = {
@@ -402,4 +440,9 @@ export const gaugeBuilders: Record<string, Builder> = {
   realtimelinedy: realtimeDual,
 };
 
-export const realtimeVariant = (base: Builder | undefined): Builder | undefined => (base ? withFeed(base) : undefined);
+/** The Real-time demos, with their own data, live in `live.ts`. */
+export { realtimeVariant } from "@/lib/builders/live";
+
+export const gaugeVariants: Record<string, Builder> = {
+  multineedle: multiNeedle,
+};

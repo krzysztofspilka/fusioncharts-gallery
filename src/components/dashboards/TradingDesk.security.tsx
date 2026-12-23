@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
@@ -40,7 +38,7 @@ function sparkPoints(path: number[], points = 40): string {
 const Spark = memo(function Spark({ points, up }: { points: string; up: boolean }) {
   if (!points) return <span />;
   return (
-    <svg viewBox="0 0 100 20" preserveAspectRatio="none" className={cn("h-5 w-full", up ? "text-[#1fae6a] [[data-theme=dark]_&]:text-[#3dd68c]" : "text-[#e5384c] [[data-theme=dark]_&]:text-[#ff5d6c]")} aria-hidden="true">
+    <svg viewBox="0 0 100 20" preserveAspectRatio="none" className={cn("h-5 w-full", up ? "text-[#1fae6a] dark:text-[#3dd68c]" : "text-[#e5384c] dark:text-[#ff5d6c]")} aria-hidden="true">
       <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.4" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
@@ -66,8 +64,8 @@ export const Watchlist = memo(function Watchlist({ symbol, onPick }: { symbol: s
         <span className="text-right">Last</span>
         <span className="text-right">Chg</span>
       </div>
-      <div className="relative h-[320px] lg:h-auto lg:min-h-0 lg:flex-1">
-        <ul className="h-full overflow-y-auto overscroll-contain lg:absolute lg:inset-0">
+      <div className="relative h-[320px] xl:h-auto xl:min-h-0 xl:flex-1">
+        <ul className="h-full overflow-y-auto overscroll-contain xl:absolute xl:inset-0">
           {rows.map((r) => (
             <WatchRow key={r.symbol} {...r} on={r.symbol === symbol} onPick={onPick} />
           ))}
@@ -83,14 +81,17 @@ const WatchRow = memo(function WatchRow({ symbol, name, last, changePct, spark, 
       <button
         type="button"
         aria-pressed={on}
-        aria-label={`${symbol}, ${name}, ${money(last)}, ${pct(changePct, true, 2)}`}
+        title={name}
         onClick={() => onPick(symbol)}
         className={cn(
           "grid h-8 w-full grid-cols-[2.9rem_minmax(0,1fr)_3.6rem_3.1rem] items-center gap-1.5 rounded-md border px-2 text-left font-mono text-xs tabular-nums transition-colors",
           on ? "border-brand/60 bg-brand/10" : "border-transparent hover:bg-surface2",
         )}
       >
-        <span className="font-semibold text-ink">{symbol}</span>
+        <span className="font-semibold text-ink">
+          {symbol}
+          <span className="sr-only">, {name},</span>
+        </span>
         <Spark points={spark} up={changePct >= 0} />
         <Flash value={last} className="text-right text-ink">
           {last.toFixed(2)}
@@ -105,18 +106,13 @@ const WatchRow = memo(function WatchRow({ symbol, name, last, changePct, spark, 
 
 const Quote = memo(function Quote({ symbol }: { symbol: string }) {
   const q = useDeskRead((d) => d.quote(symbol), 1000, (d) => d.version, symbol);
-  const spread = q.ask - q.bid;
   return (
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <Flash value={q.last} className="text-3xl font-light tracking-tight text-ink tabular-nums">
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <Flash value={q.last} className="text-2xl font-light tracking-tight text-ink tabular-nums">
         {money(q.last)}
       </Flash>
       <span className={cn("font-mono text-sm tabular-nums", dirClass(q.change))}>
         {signed(q.change)} ({pct(q.changePct, true, 2)})
-      </span>
-      <span className="font-mono text-xs text-muted tabular-nums">
-        Bid {q.bid.toFixed(2)} <span className="text-dim">/</span> Ask {q.ask.toFixed(2)}
-        <span className="ml-2 text-dim">Spread {spread.toFixed(2)}</span>
       </span>
     </div>
   );
@@ -138,7 +134,7 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow, onRan
   const build = useCallback(async () => dailySource(m, await makeDataTable(rows(m.bars), SCHEMA), mode, narrow), [m, mode, narrow]);
   return (
     <section aria-label="Daily chart" className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-ink">
             <span className="font-mono">{s.symbol}</span> {s.name}
@@ -146,21 +142,12 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow, onRan
           <p className={cn(LABEL, "mt-0.5")}>
             {s.sector}, {s.profile.toLowerCase()}
           </p>
-          <div className="mt-2">
-            <Quote symbol={symbol} />
-          </div>
         </div>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-          {narrow && <Key color={c.sma20} label="SMA 20" />}
-          {narrow && <Key color={c.sma50} label="SMA 50" />}
-          {narrow && <Key color={c.band} label="Bands" dashed />}
-          <Key color={c.earnings} label="Earnings" square />
-          <Key color={c.dividend} label="Dividend" square />
-        </ul>
+        <Quote symbol={symbol} />
       </header>
       <TimeSeriesChart
         label={`${symbol} simulated daily candles with volume, moving averages and Bollinger Bands, to ${day(m.bars[m.bars.length - 1].t)}`}
-        className="h-[420px] sm:h-[500px]"
+        className="h-[400px] sm:h-[440px]"
         mountKey={`${mode}-${narrow ? "n" : "w"}`}
         dataKey={symbol}
         build={build}
@@ -168,6 +155,13 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow, onRan
         events={events}
         interactive
       />
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-xs text-muted sm:px-5" aria-label="Chart key">
+        {narrow && <Key color={c.sma20} label="SMA 20" />}
+        {narrow && <Key color={c.sma50} label="SMA 50" />}
+        {narrow && <Key color={c.band} label="Bands" dashed />}
+        <Key color={c.earnings} label="Earnings" square />
+        <Key color={c.dividend} label="Dividend" square />
+      </ul>
     </section>
   );
 });

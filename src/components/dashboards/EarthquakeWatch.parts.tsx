@@ -1,9 +1,7 @@
-"use client";
-
 import { memo, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
-import { Badge, fmtInt, StatusDot, TONE_DOT, TONE_SOFT, TONE_TEXT, type MapScale, type Tone } from "@/components/dashboards/kit";
+import { Badge, CONTROL, fmtInt, StatusDot, TONE_DOT, TONE_SOFT, TONE_TEXT, type MapScale, type Tone } from "@/components/dashboards/kit";
 import { distanceKm, kmPerUnit, SITE_TYPES, STATIONS, type Point } from "@/components/dashboards/EarthquakeWatch.geo";
 import {
   ago,
@@ -35,7 +33,7 @@ import {
   type ColourBy,
 } from "@/components/dashboards/EarthquakeWatch.charts";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 export function magTone(mag: number): Tone | null {
   if (mag >= 5.5) return "bad";
@@ -231,7 +229,7 @@ export function SiteBoard({ sites, t, focus, onDispatch }: { sites: Site[]; t: n
                   <button
                     type="button"
                     onClick={() => onDispatch(site.id)}
-                    className="inline-flex h-8 items-center rounded-lg bg-brand px-3 text-xs font-medium text-white transition hover:bg-brand2"
+                    className={CONTROL}
                     aria-label={`Send crew to ${site.name}`}
                   >
                     Send crew

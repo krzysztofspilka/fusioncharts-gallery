@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -7,7 +5,7 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
-  Badge,
+  CONTROL,
   KpiGrid,
   KpiTile,
   LiveChart,
@@ -15,6 +13,7 @@ import {
   ScenarioButton,
   Segmented,
   StatusBadge,
+  StatusBar,
   statusHex,
   TimeControl,
   useNarrow,
@@ -28,7 +27,6 @@ import {
 import {
   CIRCUITS,
   circuitName,
-  CIRCUITS_MONITORED,
   LINKS,
   MIX,
   OPERATOR,
@@ -62,7 +60,6 @@ import {
   TICK_MS,
   topCircuits,
   worstPerBucket,
-  worstStatus,
   type Frame,
   type GridState,
   type MinuteRow,
@@ -96,7 +93,7 @@ import {
   valueFeed,
   type Point,
 } from "@/components/dashboards/GridControl.charts";
-import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, LABEL, Reading, ReplayBar, StatRow, StatusLine, SubstationCard } from "@/components/dashboards/GridControl.parts";
+import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, Reading, ReplayBar, StatRow, SubstationCard } from "@/components/dashboards/GridControl.parts";
 
 const SEED = 7;
 const POWER: Pack[] = ["powercharts"];
@@ -452,12 +449,8 @@ export default function GridControl() {
   const f10 = back(frames, idx, 10);
   const minutes = replay ? minutesNow.filter((m) => m.t <= view.t) : minutesNow;
   const hourAgo = minutes[Math.max(0, minutes.length - 61)];
-  const q15 = minutes[Math.max(0, minutes.length - 16)];
   const fStatus = freqStatus(view.f);
   const loadSt: Status = view.load.some((v) => v > 100) ? "critical" : view.over90 > 0 ? "watch" : "normal";
-  const active = view.alarms;
-  const alarmSt = worstStatus(active.filter((a) => a.status !== "offline"));
-  const costNow = view.cost[0] + view.cost[1] + view.cost[2];
   const fSpark = frames.slice(Math.max(0, idx - 119), idx + 1).map((x) => x.f);
   const mSpark = minutes.slice(-120);
   const lowest = frames.slice(Math.max(0, idx - 599), idx + 1).reduce((a, x) => Math.min(a, x.f), 99);
@@ -484,41 +477,29 @@ export default function GridControl() {
   const netImport = view.links.reduce((a, v) => a + v, 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Grid status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <StatusLine status={head.status} title={head.title} detail={head.detail}>
-            <p className={cn(LABEL, "mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1")}>
-              <span>{OPERATOR} control room, simulated</span>
-              <span className="tabular-nums text-ink">{clock(view.t)}</span>
-              {replay ? <Badge tone="info">Replaying recorded history</Badge> : view.speed > 1 ? <Badge tone="info">Running at {view.speed}× time</Badge> : <span>Real time</span>}
-            </p>
-          </StatusLine>
-          <div className="flex flex-wrap items-center gap-2">
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={!!grid.sc} progress={grid.sc ? grid.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label="Play scenario" />
-          </div>
-        </div>
-        {replay && (
-          <div className="mt-4">
-            <ReplayBar
-              frames={frames}
-              cursor={idx}
-              playing={replaying}
-              onCursor={(i) => {
-                setCursor(i);
-                setReplaying(false);
-              }}
-              onToggle={() => {
-                if (!replaying && idx >= last) setCursor(Math.max(0, last - 300));
-                setReplaying((r) => !r);
-              }}
-            />
-          </div>
-        )}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar status={head.status} title={head.title} detail={head.detail} meta={clock(view.t)} label="Grid status">
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={!!grid.sc} progress={grid.sc ? grid.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label="Play scenario" />
+      </StatusBar>
 
-      <KpiGrid count={8}>
+      {replay && (
+        <ReplayBar
+          frames={frames}
+          cursor={idx}
+          playing={replaying}
+          onCursor={(i) => {
+            setCursor(i);
+            setReplaying(false);
+          }}
+          onToggle={() => {
+            if (!replaying && idx >= last) setCursor(Math.max(0, last - 300));
+            setReplaying((r) => !r);
+          }}
+        />
+      )}
+
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="Frequency"
           value={view.f.toFixed(3)}
@@ -532,8 +513,7 @@ export default function GridControl() {
           label="Demand"
           value={(view.demand / 1000).toFixed(1)}
           unit="GW"
-          delta={{ text: `${signed(view.demand - view.forecast)} MW`, direction: view.demand > view.forecast ? "up" : "down" }}
-          note="vs forecast"
+          note={`Forecast ${(view.forecast / 1000).toFixed(1)} GW`}
           spark={mSpark.map((m) => m.demand)}
         />
         <KpiTile
@@ -541,47 +521,25 @@ export default function GridControl() {
           value={view.renew.toFixed(1)}
           unit="%"
           delta={{ text: `${signed(view.renew - hourAgo.renew, 1)} pts`, direction: view.renew >= hourAgo.renew ? "up" : "down", good: view.renew >= hourAgo.renew }}
-          note="vs 1 h ago"
+          note="in 1 h"
           spark={mSpark.map((m) => m.renew)}
         />
         <KpiTile
           label="Inertia"
           value={fmt(view.inertia)}
           unit="GVAs"
-          delta={{ text: `${signed(view.inertia - hourAgo.inertia)} GVAs`, direction: view.inertia >= hourAgo.inertia ? "up" : "down" }}
-          note="vs 1 h ago"
+          delta={{ text: signed(view.inertia - hourAgo.inertia), direction: view.inertia >= hourAgo.inertia ? "up" : "down" }}
+          note="in 1 h"
           spark={mSpark.map((m) => m.inertia)}
         />
         <KpiTile label="Largest infeed" value={fmt(view.largest)} unit="MW" note={view.largestName} spark={mSpark.map((m) => m.largest)} />
-        <KpiTile
-          label="Over 90%"
-          value={String(view.over90)}
-          unit={`of ${CIRCUITS_MONITORED} circuits`}
-          status={loadSt}
-          note={view.over90 ? circuitName(CIRCUITS[top[0]]) : "All inside rating"}
-          spark={mSpark.map((m) => m.over90)}
-        />
-        <KpiTile
-          label="Active alarms"
-          value={String(active.length)}
-          status={alarmSt}
-          note={active[0]?.title ?? "None"}
-          spark={mSpark.map((m) => m.alarms)}
-        />
-        <KpiTile
-          label="Balancing cost"
-          value={money(costNow)}
-          delta={{ text: money(Math.max(0, costNow - q15.cost)), direction: "up" }}
-          note="in 15 min"
-          spark={mSpark.map((m) => m.cost)}
-        />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Network single-line diagram"
-          subtitle="Every 2 s, links coloured by % of thermal rating"
+          subtitle="Loading, every 2 s"
           aside={
             <Segmented
               label="Voltage level"
@@ -601,7 +559,7 @@ export default function GridControl() {
             type="dragnode"
             interactive
             label={`Single-line diagram of the ${level} kV network. Substations are boxes. Circuits are links coloured by loading, with arrows in the direction of power flow. Open breakers are dashed. Click a substation or a circuit for its details`}
-            className="h-[440px] w-full sm:h-[520px] lg:h-auto lg:min-h-[560px] lg:flex-1"
+            className="h-[440px] w-full sm:h-[520px] xl:h-auto xl:min-h-[560px] xl:flex-1"
             version={version}
             build={() => networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, false)}
             onChart={drop("net")}
@@ -621,13 +579,13 @@ export default function GridControl() {
               <SubstationCard sub={sub} fr={view} circuits={subCircuits} onPickCircuit={pickCircuit} />
             ) : (
               <p className="rounded-xl border border-dashed border-line px-3 py-2.5 text-sm text-muted">
-                Click a substation to see its transformers and fault level. Pick a circuit in the list below to open its history.
+                Click a substation to see its transformers and fault level
               </p>
             )}
           </div>
         </Panel>
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:col-span-2 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
           <Panel
             title="System frequency"
             subtitle={range === "live" ? "Every second, last 3 min" : range === "1h" ? "Last hour, worst in each 10 s" : range === "24h" ? "Last 24 h, worst in each 4 min" : "Replay, 3 min to the cursor"}
@@ -674,15 +632,15 @@ export default function GridControl() {
             </Keys>
           </Panel>
 
-          <Panel title="Alarms and events" subtitle="Newest first, click one to locate it" className="lg:max-h-[440px]" bodyClassName="min-h-0">
-            <div className="max-h-[320px] overflow-y-auto overscroll-contain pr-1 lg:max-h-none lg:flex-1">
+          <Panel title="Alarms and events" subtitle="Newest first, click one to locate it" className="xl:max-h-[440px]" bodyClassName="min-h-0">
+            <div className="max-h-[320px] overflow-y-auto overscroll-contain pr-1 xl:max-h-none xl:flex-1">
               <AlertRail alerts={alerts} onSelect={onAlert} empty="No alarms recorded" />
             </div>
           </Panel>
         </div>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Top 10 loaded circuits"
           subtitle="Current against static rating, every 5 s"
           aside={<StatusBadge status={loadSt} label={loadSt === "normal" ? "All under 90%" : undefined} />}
@@ -701,7 +659,7 @@ export default function GridControl() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Circuit detail"
           subtitle={range === "24h" ? "Last 24 h, every 15 min" : "Last hour, every minute"}
           aside={
@@ -722,7 +680,7 @@ export default function GridControl() {
             packs={CHARTS}
             type="mscombidy2d"
             label={`Line chart of current on ${circuitName(cd)} against its static and dynamic ratings, with ambient temperature on a second axis`}
-            className="mt-3 h-[240px] w-full lg:h-auto lg:min-h-[240px] lg:flex-1"
+            className="mt-3 h-[240px] w-full xl:h-auto xl:min-h-[240px] xl:flex-1"
             version={version}
             build={() => circuitSource(ci, grid.minutes.filter((m) => m.t <= view.t).slice(range === "24h" ? -1440 : -60), view, mode, narrow, range === "24h" ? 15 : 1)}
             onChart={drop("circuit")}
@@ -737,7 +695,7 @@ export default function GridControl() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-4"
+          className="md:col-span-2 xl:col-span-4"
           title="Transformer thermal"
           subtitle={`Hottest hot-spot each hour, ${SGTS.length} of ${SGTS_MONITORED} supergrid transformers`}
         >
@@ -762,12 +720,8 @@ export default function GridControl() {
             <HotSpotBar value={view.hot[sgtIdx]} status={sgtStatus} name={sgt.name} mode={mode} />
             <div className="min-w-0 flex-1">
               <label className="block">
-                <span className={LABEL}>Transformer</span>
-                <select
-                  value={sgtIdx}
-                  onChange={(e) => setPickedSgt(Number(e.target.value))}
-                  className="mt-1 block h-9 w-full rounded-lg border border-line bg-surface px-2 text-sm text-ink"
-                >
+                <span className="mb-1.5 block text-xs text-muted">Transformer</span>
+                <select value={sgtIdx} onChange={(e) => setPickedSgt(Number(e.target.value))} className={cn(CONTROL, "w-full")}>
                   {SGTS.map((g, i) => (
                     <option key={g.id} value={i}>
                       {g.name}
@@ -784,7 +738,7 @@ export default function GridControl() {
         </Panel>
 
         <Panel
-          className="lg:col-span-5"
+          className="xl:col-span-5"
           title="Generation mix"
           subtitle={range === "live" ? "Every 30 s, last 30 min" : range === "1h" ? "Last hour, every 30 s" : range === "24h" ? "Last 24 h, every 5 min" : "Replay, 30 min to the cursor"}
           aside={<p className="text-right text-xs text-muted">Batteries <span className="block font-mono text-sm tabular-nums text-ink">{fmt(lastMix ? lastMix.mix[5] : 0)} MW</span></p>}
@@ -811,7 +765,7 @@ export default function GridControl() {
         </Panel>
 
         <Panel
-          className="lg:col-span-3"
+          className="xl:col-span-3"
           title="Interconnector flows"
           subtitle="Every 30 s, import positive"
           aside={<p className="text-right text-xs text-muted">Net import <span className="block font-mono text-sm tabular-nums text-ink">{fmt(netImport)} MW</span></p>}
@@ -838,7 +792,7 @@ export default function GridControl() {
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Demand vs forecast" subtitle="Every minute, day-ahead forecast with its band">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Demand vs forecast" subtitle="Every minute, day-ahead forecast with its band">
           <DemandChart
             rows={demandRows}
             mode={mode}
@@ -855,7 +809,7 @@ export default function GridControl() {
           </Keys>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Fault level" subtitle={`${level} kV substations against breaker rating, every 15 min`}>
+        <Panel className="xl:col-span-4" title="Fault level" subtitle={`${level} kV substations against breaker rating, every 15 min`}>
           <LiveChart
             packs={CHARTS}
             type="mscombi2d"
@@ -874,7 +828,7 @@ export default function GridControl() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Response holding"
           subtitle="MW held against requirement, every 5 min"
           aside={<StatusBadge status={shortfall ? "watch" : "normal"} label={shortfall ? "Below requirement" : "Requirement met"} />}
@@ -900,7 +854,7 @@ export default function GridControl() {
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Balancing cost build-up" subtitle="Today so far, every 15 min" value={money(view.costPanel[0] + view.costPanel[1] + view.costPanel[2])}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Balancing cost build-up" subtitle="Today so far, every 15 min" value={money(view.costPanel[0] + view.costPanel[1] + view.costPanel[2])}>
           <LiveChart
             packs={POWER}
             type="waterfall2d"
@@ -913,6 +867,10 @@ export default function GridControl() {
           />
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">
+        {OPERATOR} control room, simulated {replay ? "from recorded history" : view.speed > 1 ? `at ${view.speed}× time` : "in real time"}
+      </p>
     </div>
   );
 }

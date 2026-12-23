@@ -431,10 +431,10 @@ export function doorSource(value: number, mode: ChartMode, label: string) {
 
 export const valueFeed = (v: number) => `&value=${Math.round(v)}`;
 
-export function trendSource(s: WhState, mode: ChartMode, compact: boolean) {
+/** Hours label as two digits: the panel sits beside Dock doors, too narrow for "04:00" under every column. */
+export function trendSource(s: WhState, mode: ChartMode) {
   const hours = trendHours(s);
   const now = Math.floor(s.t / 60);
-  const elapsed = (s.t % 60) / 60;
   const byHour = new Map(s.hours.map((b) => [b.hour, b]));
   const cell = (h: number, pick: (b: NonNullable<ReturnType<typeof byHour.get>>) => number) => {
     const b = byHour.get(h);
@@ -472,7 +472,7 @@ export function trendSource(s: WhState, mode: ChartMode, compact: boolean) {
       chartTopMargin: "10",
       labelFontSize: "11",
     },
-    categories: [{ category: hours.map((h) => ({ label: compact ? hourLabel(h).slice(0, 2) : h === now ? `${hourLabel(h)}, ${Math.round(elapsed * 100)}%` : hourLabel(h) })) }],
+    categories: [{ category: hours.map((h) => ({ label: hourLabel(h).slice(0, 2) })) }],
     dataset: [
       { seriesname: "Received", renderAs: "column", color: SERIES.recv[mode], data: hours.map((h) => cell(h, (b) => b.recv)) },
       { seriesname: "Shipped", renderAs: "column", color: SERIES.ship[mode], data: hours.map((h) => cell(h, (b) => b.ship)) },

@@ -16,7 +16,6 @@ export const FX_EUR = 0.93;
 export const SLA = 95;
 export const FLOOR = 90;
 export const P95_LIMIT = 3;
-export const CATALOG = 40_000;
 
 // ---------------------------------------------------------------- brands
 

@@ -1,7 +1,6 @@
-"use client";
-
-import { useLive } from "@/components/dashboards/kit";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CONTROL, Segmented, useLive } from "@/components/dashboards/kit";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { cn } from "@/lib/cn";
 import { FusionRender } from "@/components/FusionRender";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -11,7 +10,6 @@ const PACKS: Pack[] = ["charts"];
 const BUFFERS = 3;
 const DRAG_POINTS = 720;
 const SETTLE_MS = 260;
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 const START: ArtSpec = { pattern: "spiro", a: 9, b: 4, layers: 6, density: 1800, palette: "neon" };
 
@@ -97,14 +95,23 @@ const Buffer = memo(
 
 function Slider({ id, label, value, min, max, step = 1, format, onChange }: { id: string; label: string; value: number; min: number; max: number; step?: number; format?: (v: number) => string; onChange: (v: number) => void }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm text-muted">
           {label}
         </label>
         <span className="text-sm font-medium tabular-nums text-ink">{format ? format(value) : value}</span>
       </div>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-[#6d4bff]" />
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-8 w-full cursor-pointer accent-brand pointer-coarse:h-10"
+      />
     </div>
   );
 }
@@ -417,9 +424,20 @@ export default function ChartArt() {
     setSpec((prev) => surprise(prev, Math.random));
   };
 
+  const pickPalette = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = PALETTES.length - 1;
+    const moves: Partial<Record<string, number>> = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: last };
+    const to = moves[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = to > last ? 0 : to < 0 ? last : to;
+    update({ palette: PALETTES[next].id });
+    (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+  };
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <figure className="min-w-0 rounded-2xl border border-line bg-surface p-3 sm:p-4">
+    <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <figure className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <div
           ref={stageRef}
           role="img"
@@ -433,48 +451,31 @@ export default function ChartArt() {
             </div>
           ))}
         </div>
-        <figcaption className="mx-auto mt-3 flex max-w-[720px] flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
+        <figcaption className="mx-auto mt-4 flex max-w-[720px] flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <span className="text-base font-medium text-ink">
             {title(spec)} <span className="font-normal text-muted">in {palette.name}</span>
           </span>
           <span className="font-mono text-[11px] tabular-nums text-dim">
-            {stats.points.toLocaleString("en-US")} points, {spec.layers} layers, redraw {stats.redraw} ms
+            {stats.points.toLocaleString("en-US")} points, redraw {stats.redraw} ms
           </span>
         </figcaption>
       </figure>
 
-      <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5" aria-label="Artwork controls">
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setPlaying((p) => !p)}
-            className="flex-1 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink"
-          >
+      <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-label="Artwork controls">
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing} className={cn(CONTROL, "w-full justify-center")}>
             {playing ? "Pause" : "Play"}
           </button>
-          <button type="button" onClick={surpriseMe} className="flex-1 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand2">
+          <button type="button" onClick={surpriseMe} className={cn(CONTROL, "w-full justify-center border-brand bg-brand text-white")}>
             Surprise me
           </button>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className={LABEL} id="art-pattern">
+        <div className="flex flex-col">
+          <span className="mb-1.5 text-xs text-muted" aria-hidden="true">
             Pattern
           </span>
-          <div role="radiogroup" aria-labelledby="art-pattern" className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-surface2 p-1">
-            {PATTERNS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                role="radio"
-                aria-checked={spec.pattern === p.id}
-                onClick={() => choosePattern(p.id)}
-                className={`rounded-md px-2 py-1.5 text-xs font-medium transition ${spec.pattern === p.id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
-              >
-                {p.name}
-              </button>
-            ))}
-          </div>
+          <Segmented label="Pattern" options={PATTERNS.map((p) => ({ value: p.id, label: p.name }))} value={spec.pattern} onChange={choosePattern} />
         </div>
 
         <Slider id="art-a" label={meta.a[0]} value={spec.a} min={meta.a[1]} max={meta.a[2]} onChange={(a) => update({ a })} />
@@ -482,24 +483,35 @@ export default function ChartArt() {
         <Slider id="art-layers" label="Layers" value={spec.layers} min={1} max={8} onChange={(layers) => update({ layers })} />
         <Slider id="art-density" label="Points" value={spec.density} min={600} max={3000} step={200} format={(v) => v.toLocaleString("en-US")} onChange={(density) => update({ density })} />
 
-        <div className="flex flex-col gap-2">
-          <span className={LABEL} id="art-palette">
+        <div className="flex flex-col">
+          <span className="mb-1.5 text-xs text-muted" id="art-palette">
             Palette
           </span>
           <div role="radiogroup" aria-labelledby="art-palette" className="grid grid-cols-5 gap-2">
-            {PALETTES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                role="radio"
-                aria-checked={spec.palette === p.id}
-                aria-label={p.name}
-                title={p.name}
-                onClick={() => update({ palette: p.id })}
-                className={`h-9 rounded-lg border transition ${spec.palette === p.id ? "border-brand ring-1 ring-brand" : "border-line hover:border-line-strong"}`}
-                style={{ background: `linear-gradient(135deg, ${p.ramp[1]} 0%, ${p.ramp[3]} 50%, ${p.ramp[5]} 100%)` }}
-              />
-            ))}
+            {PALETTES.map((p, i) => {
+              const chosen = spec.palette === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={chosen}
+                  aria-label={p.name}
+                  title={p.name}
+                  tabIndex={chosen ? 0 : -1}
+                  onClick={() => update({ palette: p.id })}
+                  onKeyDown={(e) => pickPalette(e, i)}
+                  className={cn("grid h-9 cursor-pointer place-items-center rounded-lg transition pointer-coarse:h-10", chosen ? "border-2 border-ink" : "border border-control-line hover:border-ink")}
+                  style={{ background: `linear-gradient(135deg, ${p.ramp[1]} 0%, ${p.ramp[3]} 50%, ${p.ramp[5]} 100%)` }}
+                >
+                  {chosen && (
+                    <svg viewBox="0 0 16 16" className="size-4 text-white drop-shadow-[0_1px_1px_rgb(0_0_0/0.7)]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m3.5 8.5 3 3 6-6.5" />
+                    </svg>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 

@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+import { loadMapWiki, type MapWiki } from "@/lib/map-wiki";
+import { drillAreas, trailOf } from "@/lib/map-drill";
+import { showMap, useSelectedMap } from "@/lib/map-selection";
+import { BY_ALIAS, MAPS } from "@/lib/map-tree";
+import { OPEN_SIDEBAR } from "@/lib/site";
+import { ThemeScope } from "@/components/theme";
+import { SearchIcon } from "@/components/Icon";
+import { useChartTheme } from "@/components/charts/ChartTheme";
+import { FrameToolbar, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { MapStage, type AreaClick } from "./MapExplorer.map";
+import { AboutMap, AreaList, MapKey, MapSource, RelatedMaps, Trail } from "./MapExplorer.parts";
+import { retirePin, WorldPin } from "./MapExplorer.pin";
+
+/**
+ * The Map explorer: the world map first, and a click on any shaded area opens that area's map, from continents down to
+ * regions and cities. The trail beside the map's name leads back up, the address keeps the map so Back, Forward and
+ * shared links work, and the list beside the map opens the same areas from the keyboard. It sits in the card every chart
+ * page has, with the code of the map on screen and the chart theme menu.
+ */
+export function MapExplorer() {
+  const { choice, mode, site, choose } = useChartTheme();
+  const linked = useSelectedMap();
+  const alias = BY_ALIAS.has(linked) ? linked : "world";
+  const row = BY_ALIAS.get(alias) ?? MAPS[0];
+  const name = row[1];
+  const trail = useMemo(() => trailOf(alias), [alias]);
+  const areas = useMemo(() => drillAreas(alias), [alias]);
+  const byId = useMemo(() => new Map(areas.map((a) => [a.id.toLowerCase(), a])), [areas]);
+
+  const [tab, setTab] = useState<FrameTab>("preview");
+  const [full, setFull] = useState(false);
+  const exit = useCallback(() => setFull(false), []);
+  useFullscreen(full, exit);
+
+  const [picked, setPicked] = useState<AreaClick | null>(null);
+  // A note about an area belongs to the visit that clicked it: a new map, by any route, starts without one.
+  const [visit, setVisit] = useState(alias);
+  if (visit !== alias) {
+    setVisit(alias);
+    setPicked(null);
+  }
+  const [shown, setShown] = useState<string | null>(null);
+  const [wiki, setWiki] = useState<{ alias: string; data: MapWiki | null } | null>(null);
+
+  const heading = useRef<HTMLHeadingElement>(null);
+  const card = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const focusOnOpen = useRef(false);
+
+  const open = useCallback((next: string) => {
+    focusOnOpen.current = true;
+    retirePin();
+    showMap(next);
+  }, []);
+
+  // After a drill, the new map's name takes the focus, so a screen reader says where it went. If the map has
+  // scrolled out of view, as after a pick in the list under it on a phone, it comes back into view.
+  useEffect(() => {
+    if (!focusOnOpen.current) return;
+    focusOnOpen.current = false;
+    heading.current?.focus({ preventScroll: true });
+    const top = card.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) card.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [alias]);
+
+  useEffect(() => {
+    let active = true;
+    loadMapWiki(alias).then((data) => active && setWiki({ alias, data }));
+    return () => {
+      active = false;
+    };
+  }, [alias]);
+
+  const onArea = useCallback(
+    (click: AreaClick) => {
+      const area = byId.get(click.id.toLowerCase());
+      if (area) open(area.alias);
+      else setPicked(click);
+    },
+    [byId, open],
+  );
+
+  const status = picked && (
+    <>
+      <span className="font-medium text-ink">{picked.label}</span> has no deeper map, its id is <code className="font-mono text-ink">{picked.id}</code>
+    </>
+  );
+  const about = wiki?.alias === alias ? wiki.data : null;
+  // The United States sit in North America on the world map, so the pin opens that.
+  const pinOpens = areas.find((a) => a.alias === "northamerica")?.alias;
+
+  return (
+    <div className="min-w-0 space-y-6">
+      <section
+        ref={card}
+        aria-labelledby="map-title"
+        className={cn(full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "scroll-mt-20 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]")}
+      >
+        <FrameToolbar label="Map view" tab={tab} onTab={setTab} title={name} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
+        <div className={cn("relative", full && "flex min-h-0 flex-1 flex-col")}>
+          {/* The explorer stays on behind the code, so the map and the reader's place in it are kept. */}
+          <div
+            data-chart-area
+            data-theme={mode}
+            style={{ colorScheme: mode }}
+            aria-hidden={tab !== "preview" || undefined}
+            className={cn("bg-surface text-ink", full && "flex min-h-0 flex-1 flex-col", tab !== "preview" && "invisible")}
+          >
+            <ThemeScope mode={mode}>
+              <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+                <div className="flex min-w-0 items-center gap-0.5">
+                  <Trail above={trail.slice(0, -1)} onOpen={open} />
+                  <h2 id="map-title" ref={heading} tabIndex={-1} title={name} className="min-w-0 shrink-[0.25] truncate px-1 text-lg font-semibold tracking-tight text-ink outline-none sm:text-xl">
+                    {name}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event(OPEN_SIDEBAR))}
+                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line-strong bg-surface2 px-2.5 text-sm font-medium text-ink transition hover:border-brand/60 sm:px-3 lg:hidden"
+                >
+                  <SearchIcon size={15} className="text-muted" aria-hidden="true" />
+                  <span className="max-sm:sr-only">Browse maps</span>
+                  <span className="sr-only">, {MAPS.length.toLocaleString("en-US")} in all</span>
+                </button>
+              </header>
+              <div className={cn("grid lg:grid-cols-[minmax(0,1fr)_16rem]", full && "min-h-0 flex-1")}>
+                <div className={cn("min-w-0", full && "flex min-h-0 flex-col")}>
+                  <div ref={stage} className={cn("relative", full ? "min-h-[320px] flex-1" : "h-[320px] sm:h-[440px] lg:h-[500px]")}>
+                    <MapStage alias={alias} name={name} mode={mode} onArea={onArea} onShown={setShown} />
+                    <WorldPin stage={stage} mode={mode} active={alias === "world" && shown === "world" && !!pinOpens} onOpen={() => pinOpens && open(pinOpens)} />
+                  </div>
+                  <MapKey mode={mode} status={status} />
+                </div>
+                <div className="relative border-t border-line lg:border-l lg:border-t-0">
+                  <div className="lg:absolute lg:inset-0">
+                    <AreaList name={name} areas={areas} mode={mode} up={trail.at(-2)} onOpen={open} />
+                  </div>
+                </div>
+              </div>
+            </ThemeScope>
+          </div>
+          {tab !== "preview" && (
+            <div data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
+              <MapSource row={row} mode={mode} tab={tab} />
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <RelatedMaps row={row} onOpen={open} />
+        <AboutMap title={about?.title ?? name} summary={about?.summary ?? null} />
+      </div>
+    </div>
+  );
+}

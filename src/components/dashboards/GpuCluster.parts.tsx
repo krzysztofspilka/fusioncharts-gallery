@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CONTROL, LiveChart, StatusBadge, StatusIcon, statusText, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
@@ -147,8 +145,8 @@ export function TimeChart({
 
 const GPU_CELL: Record<Status, string> = {
   normal: "border-line bg-surface2 text-ink",
-  watch: "border-[#e08e0b]/60 bg-[#e08e0b]/12 [[data-theme=dark]_&]:border-[#f5a623]/60",
-  critical: "border-[#e5384c]/60 bg-[#e5384c]/10 [[data-theme=dark]_&]:border-[#ff5d6c]/60",
+  watch: "border-[#e08e0b]/60 bg-[#e08e0b]/12 dark:border-[#f5a623]/60",
+  critical: "border-[#e5384c]/60 bg-[#e5384c]/10 dark:border-[#ff5d6c]/60",
   offline: "border-dashed border-line-strong bg-transparent text-dim",
 };
 
@@ -156,7 +154,7 @@ function RackSelect({ value, onChange }: { value: number; onChange: (rack: numbe
   return (
     <label className="inline-flex items-center gap-2 text-xs text-muted">
       <span className="sr-only">Rack</span>
-      <select value={value} onChange={(e) => onChange(Number(e.target.value))} className={cn(CONTROL, "pr-2")} aria-label="Rack">
+      <select value={value} onChange={(e) => onChange(Number(e.target.value))} className={CONTROL} aria-label="Rack">
         {Array.from({ length: RACKS / POSITIONS }, (_, row) => (
           <optgroup key={row} label={`Row ${ROW_LETTERS[row]}`}>
             {Array.from({ length: POSITIONS }, (_, p) => {
@@ -285,7 +283,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 function InterruptionCard({ e, now }: { e: Interruption; now: number }) {
   const open = e.end > now;
   return (
-    <div className={cn("rounded-xl border-l-2 bg-surface2/60 p-3", open ? "border-[#e5384c] [[data-theme=dark]_&]:border-[#ff5d6c]" : "border-line-strong")} aria-live="polite">
+    <div className={cn("rounded-xl border-l-2 bg-surface2/60 p-3", open ? "border-[#e5384c] dark:border-[#ff5d6c]" : "border-line-strong")} aria-live="polite">
       <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
         <StatusBadge status={open ? "critical" : "normal"} label={open ? "Ongoing" : "Recovered"} />
         {causeLabel(e.cause)} at {clock(e.start)}
@@ -320,7 +318,7 @@ export function LostList({ items, now }: { items: Interruption[]; now: number })
                 <span className="block truncate text-muted">{causeLabel(e.cause)}</span>
                 <span className="mt-0.5 block h-1.5 rounded-full bg-surface2">
                   <span
-                    className={cn("block h-full rounded-full", e.end > now ? "bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]" : "bg-brand2")}
+                    className={cn("block h-full rounded-full", e.end > now ? "bg-[#e5384c] dark:bg-[#ff5d6c]" : "bg-brand2")}
                     style={{ width: `${(lost / max) * 100}%` }}
                   />
                 </span>
@@ -353,7 +351,7 @@ export function ReplayBar({
   const ago = Math.max(0, Math.round((to - cursor) / MIN));
   const atEnd = to - cursor < 15_000;
   return (
-    <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -376,13 +374,13 @@ export function ReplayBar({
         onChange={(e) => onSeek(Number(e.target.value))}
         aria-label="Replay position"
         aria-valuetext={`${clock(cursor)}, ${ago} minutes ago`}
-        className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
+        className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
       />
       <p className="shrink-0 font-mono text-xs tabular-nums text-muted">
         {clock(cursor)}
         <span className="ml-2 text-dim">{atEnd ? "Caught up" : `${ago} min ago`}</span>
       </p>
-    </div>
+    </section>
   );
 }
 

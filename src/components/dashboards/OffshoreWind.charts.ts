@@ -599,8 +599,14 @@ const PHASE_SHORT: Record<JobPhase, string> = {
   recalled: "Recalled",
 };
 
-/** `compact` drops the vessel column for laptop widths. On phones the job column keeps only the turbine. */
-export function ganttSource(rows: GanttRow[], windows: [number, number][], from: number, to: number, now: number, mode: ChartMode, narrow: boolean, compact: boolean) {
+/** Pixels a grid column needs for its longest text, header included, at the Gantt's font size. */
+const columnPx = (texts: string[], fontPx: number) => Math.ceil(Math.max(0, ...texts.map((x) => x.length)) * fontPx * 0.6) + 22;
+
+/**
+ * `compact` drops the vessel column for laptop widths. On phones the job column keeps only the turbine.
+ * The grid is sized to its longest labels at the chart's `width`, so its columns never scroll.
+ */
+export function ganttSource(rows: GanttRow[], windows: [number, number][], from: number, to: number, now: number, mode: ChartMode, narrow: boolean, compact: boolean, width: number) {
   const t = SERIES;
   const head = t.surface2[mode];
   const ink = t.ink[mode];
@@ -649,13 +655,19 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
     } else bar(job.start, job.end, phaseColor("done", mode), "80", "Done");
   });
   const processes = [{ id: "access", label: narrow ? "Sea" : "Crew transfer window" }, ...rows.map(({ job }) => ({ id: job.id, label: narrow ? idOf(job.turbine) : `${idOf(job.turbine)} ${job.task.toLowerCase()}` }))];
+  const statusWords = rows.map(({ phase }) => (narrow || compact ? PHASE_SHORT[phase] : PHASE_LABEL[phase]));
+  const fontPx = narrow ? 10 : 11;
+  const gridPx =
+    columnPx([narrow ? "Turbine" : "Job", ...processes.map((x) => x.label)], fontPx) +
+    columnPx(["Status", "Closed", ...statusWords], fontPx) +
+    (compact ? 0 : columnPx(["Vessel", `Under ${CTV_HS} m`, ...rows.map(({ job }) => VESSELS[job.vessel])], fontPx));
   return {
     chart: {
       ...chartSkin(mode),
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
-      ganttWidthPercent: narrow ? "66" : compact ? "60" : "68",
+      ganttWidthPercent: String(Math.max(40, Math.floor(100 - (gridPx / Math.max(1, width)) * 100))),
       canvasBorderAlpha: "0",
       showTaskLabels: "0",
       showTaskStartDate: "0",

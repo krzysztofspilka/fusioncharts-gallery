@@ -2,6 +2,7 @@
  * Chart configs for Trade chokepoints. Pure builders: they read the model for one week and
  * return FusionCharts JSON, which the component pushes through `setJSONData`.
  */
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { statusHex, type MapScale } from "@/components/dashboards/kit";
 import { CHOKE, CHOKEPOINTS, COUNTRIES, MAJOR, NODE, PORTS, ZONE, project, type ChokeId, type ZoneId } from "./TradeChokepoints.geo";
@@ -132,11 +133,7 @@ function mapChart(mode: ChartMode, narrow: boolean) {
     entityBorderColor: SURFACE[mode],
     entityBorderThickness: "0.5",
     entityBorderAlpha: "100",
-    showEntityHoverEffect: "1",
-    entityBorderHoverColor: INK[mode],
-    entityBorderHoverThickness: "1",
-    entityBorderHoverAlpha: "70",
-    entityFillHoverAlpha: "100",
+    ...mapHover(mode),
     adjustViewPortForMarkers: "0",
     showMarkerLabels: narrow ? "0" : "1",
     markerFontColor: INK[mode],
@@ -262,7 +259,7 @@ export function mapSource(input: MapInput) {
   const values = layer === "via" ? route.share[selected] : route.rerouted;
   const data = COUNTRIES.map((c, i) => {
     const v = Math.min(RAMP_TOP, values[i] * 100);
-    return { id: c.id, value: v.toFixed(1), fillHoverColor: rampColor(layer, v, mode), toolText: countryTip(input, i) };
+    return { id: c.id, value: v.toFixed(1), ...hoverFill(rampColor(layer, v, mode), mode), toolText: countryTip(input, i) };
   });
 
   // Connectors only need markers at the nodes they touch.

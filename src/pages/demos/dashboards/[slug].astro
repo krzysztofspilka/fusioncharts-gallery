@@ -1,0 +1,20 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { DashboardPage, dashboardMetadata } from "@/components/dashboards/DashboardPage";
+import { DashboardView } from "@/components/dashboards/registry";
+import { DASHBOARDS } from "@/lib/dashboards";
+
+export function getStaticPaths() {
+  return DASHBOARDS.map((dashboard) => ({ params: { slug: dashboard.slug } }));
+}
+
+const { slug } = Astro.params;
+const meta = dashboardMetadata(slug);
+if (!meta) throw new Error(`No dashboard for "${slug}"`);
+---
+
+<SiteLayout title={meta.title} description={meta.description}>
+  <DashboardPage slug={slug}>
+    <DashboardView client:load slug={slug} />
+  </DashboardPage>
+</SiteLayout>

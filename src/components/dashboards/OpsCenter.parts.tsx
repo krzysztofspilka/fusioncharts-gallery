@@ -1,8 +1,6 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
-import { Badge, StatusDot, TONE_DOT, TONE_TEXT, useChartsReady, type Tone } from "@/components/dashboards/kit";
+import { Badge, CONTROL, StatusDot, TONE_DOT, TONE_TEXT, useChartsReady, type Tone } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -159,14 +157,7 @@ export function ActionButton({
       aria-pressed={pressed}
       aria-label={label}
       disabled={disabled}
-      className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
-        primary
-          ? "border-brand bg-brand text-white enabled:hover:bg-brand2"
-          : pressed
-            ? "border-brand/60 bg-brand/10 text-ink"
-            : "border-line bg-surface text-ink enabled:hover:border-line-strong",
-      )}
+      className={cn(CONTROL, primary ? "border-brand bg-brand text-white" : pressed && "border-brand2 bg-control-selected")}
     >
       {children}
     </button>

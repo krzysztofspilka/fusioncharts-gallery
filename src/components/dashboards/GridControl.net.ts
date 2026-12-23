@@ -186,8 +186,6 @@ export const CIRCUITS: CircuitDef[] = [
   c("132", "NH", "OL", 0.66),
 ];
 
-/** Circuits the operator monitors in total. The diagrams draw the ones that matter for this desk. */
-export const CIRCUITS_MONITORED = 300;
 export function circuitName(def: CircuitDef): string {
   const a = SUB_BY_ID[def.from].name.replace(/ (275|132)$/, "");
   const b = SUB_BY_ID[def.to].name.replace(/ (275|132)$/, "");

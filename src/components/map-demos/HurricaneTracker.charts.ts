@@ -5,6 +5,7 @@
  */
 
 import type { MapScale } from "@/components/dashboards/kit";
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   ring,
@@ -42,7 +43,6 @@ export const INK: Pair = { dark: "#e8ebf2", light: "#14161d" };
 export const SEA: Pair = { dark: "#111620", light: "#eef3f9" };
 const LAND: Pair = { dark: "#272c37", light: "#ffffff" };
 const LAND_EDGE: Pair = { dark: "#111620", light: "#b3bdcc" };
-const LAND_HOVER: Pair = { dark: "#323845", light: "#f1f4f8" };
 const MUTED: Pair = { dark: "#8a93a6", light: "#5a6175" };
 
 /** NHC colours: hurricane warning red, hurricane watch pink, tropical storm warning blue, tropical storm watch yellow. */
@@ -422,9 +422,11 @@ function usEntities(adv: Advisory, mode: ChartMode) {
       lines.push("Click for counties");
     }
     const base = { id, toolText: lines.join("{br}"), showLabel: "0" };
-    if (!w) return base;
+    // A state that opens its counties reacts to the pointer in its own colour; the rest stay still.
+    if (!w) return modelled ? { ...base, showHoverEffect: "1", ...hoverFill(LAND[mode], mode) } : base;
     const color = WARN_COLOR[w][mode];
-    return { ...base, color, alpha: mode === "dark" ? "52" : "62", fillHoverColor: color, fillHoverAlpha: "85" };
+    const alpha = mode === "dark" ? "52" : "62";
+    return { ...base, color, alpha, showHoverEffect: "1", ...hoverFill(color, mode), fillHoverAlpha: alpha };
   });
 }
 
@@ -437,7 +439,8 @@ function countyEntities(code: StateCode, adv: Advisory, mode: ChartMode) {
     const base = { id: c.id, toolText: lines.join("{br}") };
     if (!w) return base;
     const color = WARN_COLOR[w][mode];
-    return { ...base, color, alpha: mode === "dark" ? "80" : "88", fillHoverColor: color, fillHoverAlpha: "100" };
+    const alpha = mode === "dark" ? "80" : "88";
+    return { ...base, color, alpha, showHoverEffect: "1", ...hoverFill(color, mode), fillHoverAlpha: alpha };
   });
 }
 
@@ -467,12 +470,7 @@ export function mapSource(view: View, adv: Advisory, h: number, mode: ChartMode,
       entityBorderColor: LAND_EDGE[mode],
       entityBorderThickness: view === "US" ? "0.8" : "0.6",
       entityBorderAlpha: "100",
-      showEntityHoverEffect: "1",
-      entityFillHoverColor: LAND_HOVER[mode],
-      entityFillHoverAlpha: "100",
-      entityBorderHoverColor: INK[mode],
-      entityBorderHoverThickness: "1",
-      entityBorderHoverAlpha: "70",
+      ...mapHover(mode),
       showMarkerHoverEffect: "1",
       markerBorderHoverColor: INK[mode],
       chartTopMargin: "0",

@@ -1,6 +1,4 @@
-"use client";
-
-import { memo, useState, type ReactNode } from "react";
+import { memo, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -59,34 +57,6 @@ const Live = memo(
   () => true,
 );
 
-// Not the kit's Panel: its header is spaced gap-x-4, wider than the kit's gap-x-3.
-export function Panel({
-  title,
-  subtitle,
-  aside,
-  className = "",
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  aside?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={`flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
-      <header className="mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-ink">{title}</h3>
-          <p className={`mt-0.5 ${LABEL}`}>{subtitle}</p>
-        </div>
-        {aside}
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-    </section>
-  );
-}
-
 export function Reading({ label, value, unit, tone = 0, mode }: { label: string; value: string; unit: string; tone?: Tone; mode: ChartMode }) {
   return (
     <div className="min-w-0">
@@ -101,11 +71,12 @@ export function Reading({ label, value, unit, tone = 0, mode }: { label: string;
 }
 
 // Not the kit's Kpi: grey when normal, with the alarm-priority colour, tint and badge of the control-room design.
+// It sits in the kit's KpiStrip, so it draws the same hairlines on its top and left edges.
 export function Kpi({ label, value, unit, note, tone, mode }: { label: string; value: string; unit: string; note: string; tone: Tone; mode: ChartMode }) {
   const color = tone ? PAL[mode][tone] : undefined;
   return (
     <div
-      className="relative bg-surface px-4 py-3 sm:px-5"
+      className="relative px-4 py-3.5 shadow-[-1px_0_0_0_var(--border),0_-1px_0_0_var(--border)] sm:px-5 sm:py-4"
       style={tone ? { backgroundColor: `color-mix(in srgb, ${color} 10%, var(--surface))` } : undefined}
     >
       {tone ? <span className="absolute inset-y-0 left-0 w-0.5" style={{ backgroundColor: color }} aria-hidden="true" /> : null}
@@ -220,79 +191,9 @@ export function AlarmRow({ alarm, mode, onAck }: { alarm: Alarm; mode: ChartMode
   );
 }
 
-export function Seg({
-  children,
-  onClick,
-  disabled,
-  active,
-  primary,
-}: {
-  children: ReactNode;
-  onClick: () => void;
-  disabled?: boolean;
-  active?: boolean;
-  primary?: boolean;
-}) {
+export function AckIcon() {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={active}
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
-        primary || active
-          ? "border-brand bg-brand text-white enabled:hover:bg-brand2"
-          : "border-line text-muted enabled:hover:border-line-strong enabled:hover:text-ink"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-// Pause and play match the kit glyphs, but the kit exports them only inside PlayPause, which is styled differently from Seg.
-export function Icon({ name }: { name: "pause" | "play" | "reset" | "ramp" | "trip" | "leak" | "ack" }) {
-  const common = { viewBox: "0 0 16 16", className: "size-3.5", "aria-hidden": true } as const;
-  if (name === "pause")
-    return (
-      <svg {...common} fill="currentColor">
-        <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
-        <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
-      </svg>
-    );
-  if (name === "play")
-    return (
-      <svg {...common} fill="currentColor">
-        <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z" />
-      </svg>
-    );
-  if (name === "reset")
-    return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8" />
-        <path d="M2.5 2.5v3h3" />
-      </svg>
-    );
-  if (name === "ramp")
-    return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M1.5 4h3.5l5 8h4.5" />
-      </svg>
-    );
-  if (name === "trip")
-    return (
-      <svg {...common} fill="currentColor">
-        <path d="M9.2 1.2 3 9h4.2l-1 5.8L13 7H8.6l.6-5.8Z" />
-      </svg>
-    );
-  if (name === "leak")
-    return (
-      <svg {...common} fill="currentColor">
-        <path d="M8 1.5c2.4 3 4.2 5.4 4.2 7.6a4.2 4.2 0 0 1-8.4 0C3.8 6.9 5.6 4.5 8 1.5Z" />
-      </svg>
-    );
-  return (
-    <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="m3 8.5 3 3 7-7" />
     </svg>
   );

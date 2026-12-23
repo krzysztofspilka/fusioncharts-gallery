@@ -1,9 +1,20 @@
 import type { Pack } from "@/lib/catalog";
+import { ROUTES } from "@/lib/routes";
 
 export type DashboardCategory = "Finance" | "Technology" | "Transport" | "Industry" | "Science & health" | "Sport & media";
 
 /** Category order on the Dashboards page. */
 export const DASHBOARD_CATEGORIES: DashboardCategory[] = ["Finance", "Technology", "Transport", "Industry", "Science & health", "Sport & media"];
+
+/** One colour per category, for the filter chips and the sidebar glyphs. */
+export const DASHBOARD_TINT: Record<DashboardCategory, string> = {
+  Finance: "#eab308",
+  Technology: "#5b8def",
+  Transport: "#28d9c5",
+  Industry: "#ff7a59",
+  "Science & health": "#3dd68c",
+  "Sport & media": "#d946ef",
+};
 
 interface DashboardElement {
   /** Short name of the element, shown in bold. */
@@ -31,7 +42,7 @@ export interface Dashboard {
 }
 
 export function dashboardHref(slug: string): string {
-  return `/dashboards/${slug}`;
+  return `${ROUTES.dashboards}/${slug}`;
 }
 
 export function matchesDashboard(item: Dashboard, query: string): boolean {
@@ -111,7 +122,7 @@ export const DASHBOARDS: Dashboard[] = [
     tagline: "Performance and risk for a fund",
     summary: "A multi-strategy fund on one screen. Performance, risk and exposure read together, so the story behind the numbers is visible.",
     about: [
-      "A simulated multi-strategy fund, running through a live trading day. The top of the screen answers how the fund is doing. Net asset value sits beside twelve headline measures, each with a sparkline of its recent history.",
+      "A simulated multi-strategy fund, running through a live trading day. The top of the screen answers how the fund is doing. Five headline numbers, each with a sparkline of its recent history, sit above the fund's value against its benchmark.",
       "Further down, the screen answers why. Return charts show which strategies made the money. Risk panels show how close the book is to its limits. Pick a stress scenario and the screen shows the book as if that shock had just hit.",
     ],
     elements: [
@@ -195,7 +206,7 @@ export const DASHBOARDS: Dashboard[] = [
     summary: "An eight-person crew on the way to Mars, seen through telemetry that is eleven minutes old. Every order you send takes the same time to arrive.",
     about: [
       "Flight control for the transit ship Meridian, on day 142 of a 210-day trip to Mars. Everything on screen is about eleven minutes old, because that is how long the signal takes to reach Earth. The crew vitals sit at the top. Below them, the comms panel shows every message travelling between Earth and the ship. The ship systems and the mission timeline follow.",
-      "Start a solar particle event or a CO2 scrubber fault and a decision appears. Each option shows what the model projects before you choose. Your order then travels to the ship at the speed of light, and you watch it arrive in the comms panel. The crew's reaction reaches you about 22 minutes after you sent it.",
+      "Start a solar flare or a CO2 scrubber fault and a decision appears. Each option shows what the model projects before you choose. Your order then travels to the ship at the speed of light, and you watch it arrive in the comms panel. The crew's reaction reaches you about 22 minutes after you sent it.",
     ],
     elements: [
       { name: "Crew vitals grid", text: "One card per crew member, each with a live heart-rate sparkline. A written status says what is wrong when something is, so colour is never the only signal." },
@@ -386,7 +397,7 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "Tyre strategy", text: "A Gantt of every driver's stints by compound with predicted stops starred. It shows who still has to stop and on what." },
       { name: "Live telemetry", text: "A 10 Hz stream plus a lap trace against a rival's fastest lap. It shows where on the lap time is being lost." },
       { name: "Tyres and brakes", text: "A tyre heat map and a brake chart, both against the operating window. Watch and Critical states flag cold tyres behind the safety car or a lock-up." },
-      { name: "Header and alerts", text: "Eight KPI tiles and an alert rail with undercut threats and track status changes. Clicking an alert replays that lap." },
+      { name: "Header and alerts", text: "Five KPI tiles and an alert rail with undercut threats and track status changes. Clicking an alert replays that lap." },
     ],
     packs: ["timeseries", "charts", "powercharts", "widgets", "gantt"],
   },
@@ -420,7 +431,7 @@ export const DASHBOARDS: Dashboard[] = [
     summary: "Every one of about 4,000 daily flights is simulated. A late aircraft pushes back its next flights, its crew and its connecting passengers, and every panel shows it.",
     about: [
       "The control screen of Velora Air, a fictional airline with eight hubs and 900 aircraft. The hero is a rotation Gantt of the aircraft based at one hub, grouped by fleet. Each flight is coloured by status, with its planned times drawn behind it. The panels around it cover the rest of the operation, from crew duty limits to passengers at risk of missing a connection.",
-      "A duty director picks a hub on the map or in the filter row, and every panel follows. Dragging a flight onto another aircraft tests a tail swap and shows the knock-on delay before it is applied. Clicking a band in the connections diagram lists the bookings behind it. Play winter storm halves Chicago's arrival rate and runs the day through to a clean next morning.",
+      "A duty director picks a hub on the map or in the hub filter at the top, and every panel follows. Dragging a flight onto another aircraft tests a tail swap and shows the knock-on delay before it is applied. Clicking a band in the connections diagram lists the bookings behind it. Play winter storm halves Chicago's arrival rate and runs the day through to a clean next morning.",
     ],
     elements: [
       { name: "Aircraft rotations", text: "One row per aircraft, grouped by fleet. Bars slide right as delays build, while the planned times stay behind them. Drag a flight onto another ship to test a tail swap." },
@@ -461,7 +472,7 @@ export const DASHBOARDS: Dashboard[] = [
     summary: "A capacity command center for Kestrel Bay Medical Center, a fictional 1,000-bed hospital. It shows where every admitted patient will go and warns hours before the house runs out of staffed beds.",
     about: [
       "The hero is a heat map of all 40 units over the last day, coloured by how full each one is. Click a row to open that unit and see every bed on it. The forecast predicts the census for the next 72 hours against staffed beds, and a surge-plan prompt appears when it passes 100%.",
-      "The panels below follow a patient through the house. Ambulances and transfers move on the map and the arrivals Gantt. The ED panel shows who is waiting and who is boarding. The operating-room Gantt shows cases held in theatre for want of a recovery bay. The discharge funnel and the Sankey show who is leaving and where they go. Switch to the health-system view to compare the six hospitals, or press Play Monday surge to watch a morning crisis build and settle in 90 seconds.",
+      "The panels below follow a patient through the house. Ambulances and transfers move on the map and the arrivals Gantt. The ED panel shows who is waiting and who is boarding. The operating-room Gantt shows cases held in theatre for want of a recovery bay. The discharge funnel and the Sankey show who is leaving and where they go. Switch to the System view to compare the six hospitals, or press Play surge to watch a Monday morning crisis build and settle in 90 seconds.",
     ],
     elements: [
       { name: "Bed census heat map", text: "Forty units by hour, so the units that filled overnight stand out at a glance. Click a row to see its beds." },
@@ -544,8 +555,8 @@ export const DASHBOARDS: Dashboard[] = [
     tagline: "DORA metrics and AI impact by team",
     summary: "A leadership view of a 600-engineer organisation that ties DORA delivery metrics to how much code AI assistants and agents now write. Drill from the whole organisation down to a single repository.",
     about: [
-      "The screen follows one engineering organisation of 600 people in 48 teams. Eight header tiles sum up delivery for the window you pick. Below them, the five DORA metrics run over 26 weeks with every release and policy change marked on the timeline, and a grid rates each team from Elite to Low on each metric.",
-      "Click a row in the grid to drill in. Bubbles and alerts open their team too, and the rest of the page then follows the level you picked. Compare before and after sets the four weeks before an AI rollout against the latest four weeks. Play scenario follows the Payments team through a coding agent pilot. Deploys double, then failures and unreviewed agent merges climb until a review-policy change settles them.",
+      "The screen follows one engineering organisation of 600 people in 48 teams. Five header tiles sum up delivery for the window you pick. Below them, the five DORA metrics run over 26 weeks with every release and policy change marked on the timeline, and a grid rates each team from Elite to Low on each metric.",
+      "Click a row in the grid to drill in. Bubbles and alerts open their team too, and the rest of the page then follows the level you picked. Compare rollout sets the four weeks before an AI rollout against the latest four weeks. Play scenario follows the Payments team through a coding agent pilot. Deploys double, then failures and unreviewed agent merges climb until a review-policy change settles them.",
     ],
     elements: [
       { name: "DORA trends", text: "Five stacked FusionTime panels, one per DORA metric, over 26 weeks. Release and policy markers show what changed when." },
@@ -592,7 +603,7 @@ export const DASHBOARDS: Dashboard[] = [
     elements: [
       { name: "Berth plan", text: "Gantt of the quay over seven days, with ETA, all-fast and sailing milestones. Drag a vessel to test a re-berth and see clashes light up." },
       { name: "Crane productivity", text: "A bullet per crane against the 30 moves an hour target, plus a live line for the crane you pick." },
-      { name: "Crane wind", text: "Peak gusts against the caution zone and the 72 km/h stop limit. Crossing it pauses every crane and raises the banner." },
+      { name: "Crane wind", text: "Peak gusts against the caution zone and the 72 km/h stop limit. Crossing it pauses every crane and turns the status critical." },
       { name: "Yard occupancy", text: "Heat map of 60 blocks, marked at 85% and 92%. Click a block for its stack heights and reefers." },
       { name: "Approaching vessels", text: "Europe map of inbound ships on their sea lanes, shaped and coloured by how late they run." },
       { name: "Truck gate", text: "Hourly turnaround boxes beside appointment adherence, so a widening queue shows at a glance." },
@@ -649,7 +660,7 @@ export const DASHBOARDS: Dashboard[] = [
     tagline: "Spot a drifting chamber, trace bad dies",
     summary: "A yield cockpit for a fictional 300 mm wafer fab. It catches a drifting tool chamber on its SPC and fault-detection data, then traces failing lots and wafer maps back to it.",
     about: [
-      "The screen follows Larkspur Fab 2, a simulated fab with 400 tools and 1,200 chambers. Eight header tiles track the state of the fab. Below them, stacked SPC charts show every lot run on the chosen chamber against its control limits, with rule breaks flagged. A wafer map shows the die test bins of any lot you click.",
+      "The screen follows Larkspur Fab 2, a simulated fab with 400 tools and 1,200 chambers. Five header tiles track the state of the fab. Below them, stacked SPC charts show every lot run on the chosen chamber against its control limits, with rule breaks flagged. A wafer map shows the die test bins of any lot you click.",
       "A yield engineer starts from whatever turns amber or red, such as a chamber warming up on the tool health grid. Clicking a chamber makes it the SPC chamber and lines it up against another. Dragging across the yield trend narrows the commonality analysis to those lots, and the thickest band points at the chamber they share. Play chamber drift runs a 90-second incident from the first drifting lot to a chamber clean and recovered yield.",
     ],
     elements: [

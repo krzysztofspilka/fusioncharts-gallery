@@ -183,7 +183,7 @@ interface Phys {
   watch: number;
 }
 
-export interface Alarm {
+interface Alarm {
   key: string;
   status: Status;
   title: string;
@@ -1059,12 +1059,6 @@ export function normalize(s: GridState): GridState {
 
 const lastFrame = (s: GridState) => s.frames[s.frames.length - 1];
 
-export function worstStatus(alarms: Alarm[]): Status {
-  let best: Status = "normal";
-  for (const a of alarms) if (LEVEL_WORD[a.status] > LEVEL_WORD[best]) best = a.status;
-  return best;
-}
-
 export function freqStatus(f: number): Status {
   const off = Math.abs(F0 - f);
   return off > 0.5 ? "critical" : off > 0.2 ? "watch" : "normal";
@@ -1098,17 +1092,17 @@ export function worstPerBucket(values: { t: number; v: number }[], size: number)
 export function headline(fr: Frame, log: LogEntry[]): { status: Status; title: string; detail: string } {
   const active = fr.alarms.filter((a) => a.status === "critical" || a.status === "watch");
   const status: Status = active.some((a) => a.status === "critical") ? "critical" : active.length ? "watch" : "normal";
-  const freq = `${fr.f.toFixed(3)} Hz`;
   const trip = log.find((e) => e.id.endsWith("-trip") && fr.t >= e.t && fr.t - e.t < 900);
   const circuit = active.find((a) => a.key.startsWith("c:") && a.status === "critical") ?? active.find((a) => a.key.startsWith("c:"));
-  if (active.length && trip) return { status, title: `${trip.title} at ${clock(trip.t)}`, detail: circuit ? `Frequency ${freq}. ${circuit.title}` : `Frequency ${freq}` };
+  // Frequency itself is in the KPI row and the frequency panel, so the detail line carries what they don't.
+  if (active.length && trip) return { status, title: `${trip.title} at ${clock(trip.t)}`, detail: circuit ? circuit.title : "Frequency response is deploying" };
   if (active.length) {
     const top = active.find((a) => a.status === "critical") ?? active[0];
-    return { status, title: top.title, detail: top.key === "f" ? top.detail : `Frequency ${freq}` };
+    return { status, title: top.title, detail: top.detail };
   }
   const out = fr.alarms.find((a) => a.status === "offline");
-  if (out) return { status: "normal", title: "System normal", detail: `${out.title}, frequency ${freq}` };
-  return { status: "normal", title: "System normal", detail: `Frequency ${freq}, every circuit inside its rating` };
+  if (out) return { status: "normal", title: "System normal", detail: out.title };
+  return { status: "normal", title: "System normal", detail: "Every circuit inside its rating" };
 }
 
 /** Loading as text: one decimal near the 100% line so a critical circuit never reads as 100%. */

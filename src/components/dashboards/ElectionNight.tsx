@@ -1,6 +1,4 @@
-"use client";
-
-import { useTick } from "@/components/dashboards/kit";
+import { CONTROL, Panel, Segmented, StatusBar, useTick } from "@/components/dashboards/kit";
 import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState, type RefCallback } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
@@ -8,7 +6,7 @@ import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import { mapSource, needleSource, NEUTRAL, PARTIES, partyColor, raceSource, shade } from "@/components/dashboards/ElectionNight.charts";
-import { Battleground, Card, Dot, PathsPanel, Ticker } from "@/components/dashboards/ElectionNight.panels";
+import { Battleground, Dot, PathsPanel, Ticker } from "@/components/dashboards/ElectionNight.panels";
 import {
   calledCount,
   chances,
@@ -28,11 +26,10 @@ import {
 
 const FIRST_SEED = 2028;
 const TICK_MS = 100;
-const SPEEDS = [1, 2, 4];
+const SPEEDS = [1, 2, 4].map((s) => ({ value: String(s), label: `${s}×` }));
 const MAP_PACKS: Pack[] = ["maps"];
 const CHART_PACKS: Pack[] = ["charts"];
 const GAUGE_PACKS: Pack[] = ["widgets"];
-const HOURS = [0, 120, 240, 360];
 
 interface Night {
   seed: number;
@@ -125,95 +122,113 @@ export default function ElectionNight() {
   const winner: Party | null = tally.ev[0] >= MAJORITY ? 0 : tally.ev[1] >= MAJORITY ? 1 : null;
   const over = minute >= election.end;
 
-  return (
-    <div className="flex flex-col gap-4">
-      <Controls
-        minute={minute}
-        end={election.end}
-        playing={playing}
-        over={over}
-        speed={speed}
-        onToggle={() => dispatch({ type: "toggle" })}
-        onSpeed={(s) => dispatch({ type: "speed", speed: s })}
-        onSeek={(m) => dispatch({ type: "seek", minute: m })}
-        onNew={() => dispatch({ type: "new" })}
-      />
+  const clinchAt = election.clinch && called > election.clinch.index ? election.clinch.at : null;
+  const head = headline(winner, whatIf, tally, clinchAt, called);
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-surface" aria-label="Race to 270">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3 px-4 pt-4 sm:px-5">
+  return (
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Election status" status={winner === null ? "watch" : "normal"} title={head.title} detail={head.detail} meta={`${clock(minute)} ET`}>
+        <button type="button" onClick={() => dispatch({ type: "toggle" })} aria-pressed={!playing} className={CONTROL}>
+          {playing ? <PauseIcon /> : <PlayIcon />}
+          {playing ? "Pause" : over ? "Replay" : "Play"}
+        </button>
+        <Segmented label="Speed" options={SPEEDS} value={String(speed)} onChange={(s) => dispatch({ type: "speed", speed: Number(s) })} />
+        <button type="button" onClick={() => dispatch({ type: "new" })} className={CONTROL}>
+          <ShuffleIcon />
+          New election
+        </button>
+      </StatusBar>
+
+      <section className="rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5" aria-label="Race to 270">
+        <div className="grid grid-cols-2 items-center gap-x-5 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
           <PartyScore party={0} ev={tally.ev[0]} states={tally.states[0]} chance={odds[0]} mode={mode} align="left" />
-          <div className="pb-1 text-center">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">{MAJORITY} to win</p>
-            <p className="mt-1 text-sm tabular-nums text-ink">
-              {tally.states[0] + tally.states[1]}
-              <span className="text-dim"> of 51 called</span>
-            </p>
-            <p className="text-xs tabular-nums text-muted">{tally.ev[2]} EV open</p>
+          <div className="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1">
+            <p className="mb-1 text-center text-xs font-medium text-ink">{MAJORITY} to win</p>
+            <div className="h-10" role="img" aria-label={`Race to ${MAJORITY}: ${PARTIES[0].short} ${tally.ev[0]}, ${PARTIES[1].short} ${tally.ev[1]}, ${tally.ev[2]} uncalled`}>
+              <RaceBar dataSource={raceData} />
+            </div>
+            <Timeline minute={minute} end={election.end} onSeek={(m) => dispatch({ type: "seek", minute: m })} />
           </div>
           <PartyScore party={1} ev={tally.ev[1]} states={tally.states[1]} chance={odds[1]} mode={mode} align="right" />
         </div>
-        <div className="h-[58px] px-4 sm:px-5" role="img" aria-label={`Race to ${MAJORITY}: ${PARTIES[0].short} ${tally.ev[0]}, ${PARTIES[1].short} ${tally.ev[1]}, ${tally.ev[2]} uncalled`}>
-          <RaceBar dataSource={raceData} />
-        </div>
-        <Banner winner={winner} whatIf={whatIf} tally={tally} clinchAt={election.clinch && called > election.clinch.index ? election.clinch.at : null} mode={mode} open={tally.ev[2]} />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card
-          className="lg:col-span-8"
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+        <Panel
+          className="xl:col-span-8"
           title="Electoral map"
           subtitle={whatIf ? `What-if, ${flips.size} ${flips.size === 1 ? "state" : "states"} changed` : "Click a state to flip it"}
           aside={
             whatIf ? (
-              <button
-                type="button"
-                onClick={() => dispatch({ type: "reset" })}
-                aria-label="Reset to results"
-                className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink"
-              >
+              <button type="button" onClick={() => dispatch({ type: "reset" })} aria-label="Reset to results" className={CONTROL}>
                 Reset<span className="hidden sm:inline"> to results</span>
               </button>
-            ) : (
-              <span className="shrink-0 rounded-md border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Simulated</span>
-            )
+            ) : undefined
           }
         >
           <div
             ref={mapBox}
-            className="h-[230px] sm:h-[400px] lg:h-auto lg:min-h-[440px] lg:flex-1"
+            className="h-[280px] sm:h-[400px] xl:h-auto xl:min-h-[440px] xl:flex-1"
             role="img"
             aria-label="Map of the United States coloured by projected winner in each state"
           >
             {mapHeight > 0 && <UsMap dataSource={mapData} events={mapEvents} height={mapHeight} />}
           </div>
           <Legend mode={mode} />
-          <div className="mt-3 border-t border-line pt-3 text-xs text-dim">
-            <p>Simulated result with fictional parties.</p>
-            <p>Electoral votes follow the 2020 apportionment.</p>
-          </div>
-        </Card>
+        </Panel>
 
-        <div className="flex flex-col gap-4 lg:col-span-4">
-          <Card title="Chance of winning" subtitle="3,000 simulated finishes">
+        <div className="flex flex-col gap-4 sm:gap-5 xl:col-span-4">
+          <Panel title="Chance of winning" subtitle="3,000 simulated finishes">
             <Needle summit={odds[1] * 100} mode={mode} />
             <div className="mt-1 flex items-end justify-between">
               <Odds party={0} value={odds[0]} mode={mode} />
               <p className="pb-1 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Tie {(odds[2] * 100).toFixed(1)}%</p>
               <Odds party={1} value={odds[1]} mode={mode} align="right" />
             </div>
-          </Card>
+          </Panel>
           <Ticker election={election} called={called} mode={mode} />
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="flex flex-col lg:col-span-5">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+        <div className="flex flex-col xl:col-span-5">
           <Battleground election={election} minute={minute} picks={picks} overrides={overrides} mode={mode} />
         </div>
-        <div className="flex flex-col lg:col-span-7">
+        <div className="flex flex-col xl:col-span-7">
           <PathsPanel paths={paths} tally={tally} mode={mode} />
         </div>
       </div>
+
+      <p className="text-xs text-dim">A simulated result with fictional parties. Electoral votes follow the 2020 apportionment.</p>
+    </div>
+  );
+}
+
+function headline(winner: Party | null, whatIf: boolean, tally: { ev: [number, number, number] }, clinchAt: number | null, called: number): { title: string; detail: string } {
+  if (winner === null) {
+    return { title: whatIf ? "Your scenario has no winner yet" : "No projection yet", detail: `${called} of 51 called, ${tally.ev[2]} electoral votes open` };
+  }
+  const name = PARTIES[winner].name;
+  if (whatIf) return { title: `${name} wins your scenario`, detail: `Reaches ${tally.ev[winner]} electoral votes` };
+  return { title: `${name} projected to win`, detail: clinchAt === null ? `Reaches ${tally.ev[winner]} electoral votes` : `Crossed ${MAJORITY} at ${clock(clinchAt)} ET` };
+}
+
+function Timeline({ minute, end, onSeek }: { minute: number; end: number; onSeek: (minute: number) => void }) {
+  return (
+    <div className="mt-1 flex items-center gap-3 font-mono text-[11px] tabular-nums text-dim">
+      <span aria-hidden="true">{clock(START).replace(":00", "")}</span>
+      <input
+        type="range"
+        min={START}
+        max={end}
+        step={1}
+        value={Math.round(minute)}
+        onChange={(e) => onSeek(Number(e.target.value))}
+        aria-label="Election night timeline"
+        aria-valuetext={`${clock(minute)} Eastern`}
+        className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
+      />
+      <span aria-hidden="true">{clock(end).replace(":00", "")}</span>
     </div>
   );
 }
@@ -311,52 +326,11 @@ function PartyScore({
         <span className="sm:hidden">{PARTIES[party].short}</span>
         <span className="hidden sm:inline">{PARTIES[party].name}</span>
       </p>
-      <p className="mt-1 text-4xl font-light tabular-nums tracking-tight text-ink sm:text-5xl">{ev}</p>
-      <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-        {states} states
+      <p className="mt-1.5 text-4xl font-light leading-none tabular-nums tracking-tight text-ink">{ev}</p>
+      <p className="mt-1.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+        {states} {states === 1 ? "state" : "states"}
         <span className="hidden sm:inline">, {formatChance(chance)} chance</span>
       </p>
-    </div>
-  );
-}
-
-function Banner({
-  winner,
-  whatIf,
-  tally,
-  clinchAt,
-  mode,
-  open,
-}: {
-  winner: Party | null;
-  whatIf: boolean;
-  tally: { ev: [number, number, number] };
-  clinchAt: number | null;
-  mode: ChartMode;
-  open: number;
-}) {
-  if (winner === null) {
-    return (
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-sm sm:px-5">
-        <span className="font-medium text-ink">{whatIf ? "Your scenario has no winner yet" : "No projection yet"}</span>
-        <span className="text-muted">{open} electoral votes still open</span>
-      </div>
-    );
-  }
-  const color = partyColor(winner, mode);
-  return (
-    <div
-      className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-sm transition-colors duration-500 sm:px-5"
-      style={{ backgroundColor: `${color}1f`, borderColor: color, boxShadow: `inset 4px 0 0 ${color}` }}
-      role="status"
-    >
-      <span className="flex items-baseline gap-3">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{whatIf ? "In your scenario" : "Projected winner"}</span>
-        <span className="text-lg font-semibold tracking-tight text-ink">{PARTIES[winner].name}</span>
-      </span>
-      <span className="text-muted">
-        {whatIf || clinchAt === null ? `Reaches ${tally.ev[winner]} electoral votes` : `Crossed ${MAJORITY} at ${clock(clinchAt)} ET`}
-      </span>
     </div>
   );
 }
@@ -392,90 +366,7 @@ function Legend({ mode }: { mode: ChartMode }) {
   );
 }
 
-function Controls({
-  minute,
-  end,
-  playing,
-  over,
-  speed,
-  onToggle,
-  onSpeed,
-  onSeek,
-  onNew,
-}: {
-  minute: number;
-  end: number;
-  playing: boolean;
-  over: boolean;
-  speed: number;
-  onToggle: () => void;
-  onSpeed: (speed: number) => void;
-  onSeek: (minute: number) => void;
-  onNew: () => void;
-}) {
-  const span = end - START;
-  return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4" aria-label="Replay controls">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onToggle}
-          className="inline-flex w-[6.5rem] items-center justify-center gap-2 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand2"
-        >
-          {playing ? <PauseIcon /> : <PlayIcon />}
-          {playing ? "Pause" : over ? "Replay" : "Play"}
-        </button>
-        <div className="inline-flex rounded-lg border border-line p-0.5" role="group" aria-label="Playback speed">
-          {SPEEDS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => onSpeed(s)}
-              aria-pressed={speed === s}
-              aria-label={`${s}x speed`}
-              className={`rounded-md px-2.5 py-1 font-mono text-xs transition ${speed === s ? "bg-surface2 text-ink" : "text-muted hover:text-ink"}`}
-            >
-              {s}×
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <p className="w-[5.5rem] shrink-0 text-lg font-light tabular-nums tracking-tight text-ink">{clock(minute)}</p>
-        <div className="relative min-w-0 flex-1 pb-4">
-          <input
-            type="range"
-            min={START}
-            max={end}
-            step={1}
-            value={Math.round(minute)}
-            onChange={(e) => onSeek(Number(e.target.value))}
-            aria-label="Election night timeline"
-            aria-valuetext={`${clock(minute)} Eastern`}
-            className="w-full accent-[#6d4bff]"
-          />
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-3" aria-hidden="true">
-            {HOURS.filter((h) => h <= end).map((h) => (
-              <span key={h} className="absolute -translate-x-1/2 font-mono text-[10px] text-dim" style={{ left: `${((h - START) / span) * 100}%` }}>
-                {clock(h).replace(":00", "")}
-              </span>
-            ))}
-          </span>
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={onNew}
-        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink"
-      >
-        <ShuffleIcon />
-        New election
-      </button>
-    </section>
-  );
-}
-
-// The kit's PlayPause uses the CONTROL button style and exports no bare glyphs, so these stay for the brand Play button.
+// The kit's PlayPause says Resume, not Play or Replay, and exports no bare glyphs, so these stay for the Play button.
 function PauseIcon() {
   return (
     <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">

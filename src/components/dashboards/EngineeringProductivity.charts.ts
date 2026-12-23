@@ -235,6 +235,8 @@ export function reviewSource(rows: { child: Child; samples: number[] }[], mode: 
       showMean: "0",
       showAllOutliers: "0",
       plotSpacePercent: "40",
+      // Every row on screen: FusionCharts would otherwise scroll the plot once boxes get narrow.
+      numVisiblePlot: String(rows.length),
       upperBoxColor: C.review[mode],
       lowerBoxColor: mode === "dark" ? "#5b4bb3" : "#b3a8f6",
       upperWhiskerColor: muted(mode),

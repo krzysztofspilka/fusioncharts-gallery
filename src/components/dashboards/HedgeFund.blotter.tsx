@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo, useState } from "react";
 import type { ChartMode } from "@/lib/skins";
 import { STRATEGIES, type StrategyId } from "@/components/dashboards/HedgeFund.book";
@@ -144,7 +142,7 @@ export function Blotter({
           type="button"
           aria-pressed={selected === null}
           onClick={() => onSelect(null)}
-          className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${selected === null ? "border-line-strong bg-surface2 text-ink" : "border-line text-muted hover:text-ink"}`}
+          className={`inline-flex h-8 cursor-pointer items-center rounded-lg border px-2.5 text-xs font-medium transition pointer-coarse:h-10 ${selected === null ? "border-brand2 bg-control-selected text-ink" : "border-control-line bg-control text-muted hover:text-ink"}`}
         >
           All strategies
         </button>
@@ -154,8 +152,8 @@ export function Blotter({
             type="button"
             aria-pressed={selected === s.id}
             onClick={() => onSelect(selected === s.id ? null : s.id)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-              selected === s.id ? "border-line-strong bg-surface2 text-ink" : "border-line text-muted hover:text-ink"
+            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition pointer-coarse:h-10 ${
+              selected === s.id ? "border-brand2 bg-control-selected text-ink" : "border-control-line bg-control text-muted hover:text-ink"
             }`}
           >
             <span className="size-2 rounded-full" style={{ backgroundColor: strategyColor(mode, i) }} aria-hidden="true" />

@@ -1,0 +1,14 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { Gallery } from "@/components/charts/Gallery";
+---
+
+<SiteLayout title="Stock" description="Stock and trading charts with the indicators traders read, built with FusionCharts.">
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <PageHeader title="Stock" subtitle="Price charts and the indicators traders read" />
+    <div class="mt-10">
+      <Gallery client:load category="stock" />
+    </div>
+  </div>
+</SiteLayout>

@@ -1,0 +1,738 @@
+@import "tailwindcss";
+
+/*
+ * `dark:` follows the nearest theme, not the page's. The page sets data-theme on <html>, and a chart or map preview can
+ * set its own, so a light preview on a dark page draws its light colours. The :where() keeps the specificity of the
+ * old [[data-theme=dark]_&] form, so nothing else changes order.
+ */
+@custom-variant dark (&:is([data-theme="dark"] *):not(:where([data-theme="dark"] [data-theme="light"] *)));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-dim: var(--text-dim);
+  --color-brand: var(--brand);
+  --color-brand2: var(--brand-2);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent-2);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-control: var(--control-bg);
+  --color-control-hover: var(--control-bg-hover);
+  --color-control-line: var(--control-border);
+  --color-control-selected: var(--control-selected);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+/* The dark tokens, also for a part of a light page set apart in the dark theme, such as a chart drawn in Nova Dark. */
+:root,
+[data-theme="dark"] {
+  --bg: #0b0c10;
+  --surface: #14161d;
+  --surface-2: #1b1e27;
+  --border: #262a36;
+  --border-strong: #353b4a;
+  --text: #e8ebf2;
+  --text-muted: #9098aa;
+  --text-dim: #868ea1;
+  --brand: #6d4bff;
+  --brand-2: #8a6cff;
+  --accent: #28d9c5;
+  --accent-2: #45f1dd;
+  --ok: #34d399;
+  --bad: #ff8a8a;
+
+  --tok-keyword: #c4a7ff;
+  --tok-string: #7ee0b5;
+  --tok-number: #f6b765;
+  --tok-tag: #7fb0ff;
+  --tok-comment: #8b93a6;
+  --tok-punct: #9098aa;
+
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+  --shadow-raised: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+
+  /* Dashboard controls. The border keeps at least 3:1 against the page and panel colours (WCAG 1.4.11). */
+  --control-bg: #1b1e27;
+  --control-bg-hover: #242835;
+  --control-border: #646c80;
+  --control-selected: #2a2446;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239098aa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --surface-2: #f1f3f8;
+  --border: #e6e9f0;
+  --border-strong: #cdd4e0;
+  --text: #14161d;
+  --text-muted: #5a6175;
+  --text-dim: #646b7f;
+  --brand: #6d4bff;
+  --brand-2: #5a38f0;
+  --accent: #0fb5a4;
+  --accent-2: #0a8f82;
+  --ok: #047857;
+  --bad: #b91c1c;
+
+  --tok-keyword: #7c3aed;
+  --tok-string: #047857;
+  --tok-number: #b45309;
+  --tok-tag: #1d4ed8;
+  --tok-comment: #6b7286;
+  --tok-punct: #5a6175;
+
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+  --shadow-raised: 0 12px 28px -16px rgba(15, 17, 26, 0.28);
+
+  --control-bg: #ffffff;
+  --control-bg-hover: #f1f3f8;
+  --control-border: #7d8599;
+  --control-selected: #ebe6ff;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235a6175' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+    /* A link to a part of a page, such as a breadcrumb to a section, lands below the sticky top bar. */
+    scroll-padding-top: 5rem;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    touch-action: manipulation;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  svg {
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 40%, transparent);
+    color: var(--text);
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--text-dim);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .brand-header {
+    background-color: #2e1a78;
+    background-image: linear-gradient(100deg, #2e1a78 0%, #4226a6 44%, #1e44c4 100%);
+  }
+
+  .brand-mark {
+    background-image: linear-gradient(135deg, #6d4bff, #1e44c4);
+  }
+
+  .tok-keyword {
+    color: var(--tok-keyword);
+  }
+  .tok-string {
+    color: var(--tok-string);
+  }
+  .tok-number {
+    color: var(--tok-number);
+  }
+  .tok-tag {
+    color: var(--tok-tag);
+  }
+  .tok-comment {
+    color: var(--tok-comment);
+    font-style: italic;
+  }
+  .tok-punct {
+    color: var(--tok-punct);
+  }
+
+  /*
+   * The dashboard kit's CONTROL, for buttons and native selects on dashboards and map examples. It sits in the
+   * components layer, so a utility given beside it, such as bg-brand or h-8, wins. Focus uses the site's ring.
+   */
+  .dash-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.375rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--control-border);
+    border-radius: 0.5rem;
+    background-color: var(--control-bg);
+    color: var(--text);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 150ms, background-color 150ms, color 150ms;
+  }
+  .dash-control:hover:not(:disabled) {
+    border-color: var(--text-muted);
+    background-color: var(--control-bg-hover);
+  }
+  .dash-control:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  select.dash-control {
+    appearance: none;
+    background-image: var(--select-chevron);
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    background-size: 0.875rem;
+    text-overflow: ellipsis;
+  }
+  @media (pointer: coarse) {
+    .dash-control {
+      height: 2.875rem;
+    }
+  }
+}
+
+/* Outside the layers on purpose: a select's own padding utility must not slide its text under the chevron. */
+select.dash-control {
+  padding-right: 2rem;
+}
+
+.fc-canvas {
+  position: relative;
+  width: 100%;
+  background-color: var(--surface);
+}
+.fc-canvas > div,
+.fc-canvas span,
+.fc-canvas svg {
+  max-width: 100%;
+}
+.fc-canvas > div,
+.fc-canvas .fusioncharts-container,
+.fc-canvas svg {
+  background-color: transparent !important;
+}
+.fc-canvas > div:first-child {
+  height: 100% !important;
+  width: 100% !important;
+}
+/*
+ * The LinkedCharts Back button: an HTML span FusionCharts pins to the chart's top right corner. Its colours come
+ * from configureLink(); FusionCharts offers no corner radius or spacing, so those are set here.
+ */
+.fc-canvas .fusioncharts-container > span[style*="cursor: pointer"] {
+  margin: 4px;
+  border-radius: 8px;
+}
+
+/*
+ * FusionCharts toolbar buttons (zoom, pan, select, reset, export) are drawn white with grey icons, which glare on
+ * a dark page. They are restyled like the site's own controls in both themes. FusionCharts marks a button's state
+ * in its stroke: #e3e3e3 disabled, #b7b7b7 enabled, and a darker #9a9a9a icon on menu and mode buttons.
+ */
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > rect:first-child {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > path {
+  fill: var(--surface-2);
+  fill-opacity: 1;
+  stroke: var(--text-muted);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:has(> path[stroke="#e3e3e3"]) > rect:first-child {
+  stroke: var(--border);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > path[stroke="#e3e3e3"] {
+  stroke: var(--border-strong);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"] > path[stroke="#9a9a9a"] {
+  stroke: var(--text);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:not(:has(> path[stroke="#e3e3e3"])):hover > rect:first-child {
+  stroke: var(--brand-2);
+}
+g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:not(:has(> path[stroke="#e3e3e3"])):hover > path {
+  stroke: var(--text);
+}
+
+@layer components {
+
+  .dash-rod {
+    animation: dash-rod 3.6s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: top;
+  }
+
+  .dash-flow {
+    stroke-dasharray: 6 4;
+    animation: dash-flow 2.4s linear infinite;
+  }
+
+  .dash-wave {
+    animation: dash-wave 3.2s ease-in-out infinite alternate;
+  }
+
+  .dash-rise {
+    animation: dash-rise 2.8s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .dash-draw {
+    stroke-dasharray: 320;
+    animation: dash-draw 4s ease-in-out infinite;
+  }
+
+  .dash-breathe {
+    animation: dash-breathe 3.2s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: left bottom;
+  }
+
+  .dash-pulse {
+    animation: dash-pulse 2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .dash-ops-fast {
+    animation: dash-ops-fast 4s linear infinite;
+    will-change: transform;
+  }
+
+  .dash-ops-slow {
+    animation: dash-ops-slow 6s linear infinite;
+    will-change: transform;
+  }
+
+  .dash-ops-soft {
+    animation: dash-ops-soft 2.4s ease-in-out infinite alternate;
+  }
+
+  .dash-spin {
+    animation: dash-spin 24s linear infinite;
+  }
+
+  .dash-flip {
+    animation: dash-flip 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .dash-grow {
+    animation: dash-grow 3.2s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  .dash-race {
+    animation: dash-race 2.8s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: left center;
+  }
+
+  /* Slow primitives for dashboard tile art. Loops run 5 to 15 seconds so a page of tiles feels calm. */
+  .dash-ripple {
+    animation: dash-ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .dash-drift {
+    animation: dash-drift 4.8s ease-in-out infinite alternate;
+  }
+
+  /* Scrolls a group left by --dash-shift (default 96px). Draw the content twice so the loop is seamless. */
+  .dash-scroll {
+    animation: dash-scroll 5.6s linear infinite;
+    will-change: transform;
+  }
+
+  .dash-blink {
+    animation: dash-blink 2s ease-in-out infinite;
+  }
+
+  .dash-enter {
+    animation: dash-enter 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* A short segment that travels along a path drawn with pathLength="100", like a pass between players. */
+  .dash-pass {
+    stroke-dasharray: 7 93;
+    animation: dash-pass 3.6s linear infinite;
+  }
+
+  /* A green dot that turns red and back. */
+  .dash-alarm {
+    animation: dash-alarm 3.2s ease-in-out infinite;
+  }
+
+  /* Slow colour change between --heat-a and --heat-b. */
+  .dash-heat {
+    animation: dash-heat 3.6s ease-in-out infinite;
+  }
+
+  .dash-burst {
+    animation: dash-burst 2.4s ease-in-out infinite;
+    transform-box: view-box;
+  }
+
+}
+
+/* Tile art stays still until a reader points at the tile or focuses it. */
+.dash-tile:not(:hover):not(:focus-visible) svg,
+.dash-tile:not(:hover):not(:focus-visible) svg * {
+  animation: none;
+}
+
+/*
+ * A dashboard or map example scrolled off screen (`LiveProvider` sets data-live="off") pauses its CSS
+ * loops too, not only its simulations: pulsing dots and tickers otherwise cost 8–14% of the main thread.
+ * They resume from the same frame.
+ */
+[data-live="off"] *,
+[data-live="off"] *::before,
+[data-live="off"] *::after {
+  animation-play-state: paused !important;
+}
+
+.nf-line {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: nf-draw 1.4s ease-out forwards;
+}
+
+.nf-dot {
+  opacity: 0;
+  animation: nf-in 0.3s ease-out forwards;
+}
+
+.nf-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-fall 3.2s cubic-bezier(0.55, 0, 0.75, 0.3) 1.4s infinite;
+}
+
+@keyframes nf-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nf-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nf-fall {
+  0%,
+  18% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(18px, -14px);
+  }
+  78% {
+    transform: translate(52px, 150px);
+    opacity: 1;
+  }
+  86%,
+  100% {
+    transform: translate(56px, 160px);
+    opacity: 0;
+  }
+}
+
+@keyframes dash-rise {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes dash-draw {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 640;
+  }
+}
+
+@keyframes dash-breathe {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scaleY(0.9);
+  }
+}
+
+@keyframes dash-ops-fast {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-96px);
+  }
+}
+
+@keyframes dash-ops-slow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-64px);
+  }
+}
+
+@keyframes dash-ops-soft {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes dash-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.82);
+    opacity: 0.65;
+  }
+}
+
+@keyframes dash-flip {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes dash-grow {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scaleX(0.6);
+  }
+}
+
+@keyframes dash-race {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scaleX(0.55);
+  }
+}
+
+@keyframes dash-rod {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scaleY(0.55);
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes dash-wave {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes dash-ripple {
+  0% {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  75% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes dash-drift {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes dash-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--dash-shift, -96px));
+  }
+}
+
+@keyframes dash-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes dash-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dash-pass {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes dash-alarm {
+  0%,
+  30% {
+    fill: #3dd68c;
+  }
+  50%,
+  80% {
+    fill: #ff5d6c;
+  }
+  100% {
+    fill: #3dd68c;
+  }
+}
+
+@keyframes dash-heat {
+  0%,
+  100% {
+    fill: var(--heat-a);
+  }
+  50% {
+    fill: var(--heat-b);
+  }
+}
+
+@keyframes dash-burst {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.22) rotate(24deg);
+  }
+}
+
+
+@keyframes dash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

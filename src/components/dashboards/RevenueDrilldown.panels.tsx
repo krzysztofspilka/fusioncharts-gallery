@@ -1,5 +1,5 @@
-"use client";
-
+import { CONTROL } from "@/components/dashboards/kit";
+import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
 import {
   budgetEbitda,
@@ -23,42 +23,43 @@ import { DOWN, UP } from "@/components/dashboards/RevenueDrilldown.viz";
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 export const CARD = "rounded-2xl border border-line bg-surface";
 
-const SELECT =
-  "h-9 w-full min-w-0 rounded-lg border border-line bg-surface2 px-2.5 text-sm text-ink outline-none transition hover:border-line-strong focus-visible:border-brand";
-
+/** Text colour for a change. On the light theme it is a shade deeper than the chart colour, for 4.5:1 on tinted rows. */
 function tone(mode: ChartMode, good: boolean): string {
+  if (mode === "light") return good ? "#0f7a47" : "#bb1f35";
   return good ? UP[mode] : DOWN[mode];
 }
 
+/**
+ * The workspace filters, in the status bar: period, region and product line. Channel and market tier are picked from
+ * their own charts and legends, and every active filter shows as a chip below the bar.
+ */
 export function FilterBar({ filters, onChange, onReset }: { filters: Filters; onChange: (patch: Partial<Filters>) => void; onReset: () => void }) {
   const num = (v: string) => (v === "" ? null : Number(v));
   const fields = [
     { id: "period", label: "Period", value: filters.period, options: PERIODS.map((p) => ({ value: p.id, label: p.label })), set: (v: string) => onChange({ period: v }) },
     { id: "region", label: "Region", value: filters.region ?? "", options: [{ value: "", label: "All regions" }, ...REGIONS.map((r, i) => ({ value: String(i), label: r.name }))], set: (v: string) => onChange({ region: num(v), country: null }) },
-    { id: "product", label: "Product line", value: filters.product ?? "", options: [{ value: "", label: "All product lines" }, ...PRODUCTS.map((p, i) => ({ value: String(i), label: p }))], set: (v: string) => onChange({ product: num(v) }) },
-    { id: "channel", label: "Channel", value: filters.channel ?? "", options: [{ value: "", label: "All channels" }, ...CHANNELS.map((c, i) => ({ value: String(i), label: c }))], set: (v: string) => onChange({ channel: num(v) }) },
+    { id: "product", label: "Product line", value: filters.product ?? "", options: [{ value: "", label: "All products" }, ...PRODUCTS.map((p, i) => ({ value: String(i), label: p }))], set: (v: string) => onChange({ product: num(v) }) },
   ];
+  const filtered = filters.region !== null || filters.country !== null || filters.product !== null || filters.channel !== null || filters.tier !== null;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:items-end">
+    <>
       {fields.map((f) => (
-        <label key={f.id} className="flex min-w-0 flex-col gap-1.5">
-          <span className={LABEL}>{f.label}</span>
-          <select className={SELECT} value={String(f.value)} onChange={(e) => f.set(e.target.value)}>
-            {f.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select key={f.id} aria-label={f.label} title={f.label} className={cn(CONTROL, "max-w-36")} value={String(f.value)} onChange={(e) => f.set(e.target.value)}>
+          {f.options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
       ))}
-      <button type="button" onClick={onReset} className="col-span-2 h-9 rounded-lg border border-line px-3 text-sm font-medium text-muted transition hover:text-ink sm:col-span-4 lg:col-span-1">
+      <button type="button" onClick={onReset} disabled={!filtered} className={CONTROL}>
         Reset
       </button>
-    </div>
+    </>
   );
 }
 
+/** The active filters as chips, shown only while a filter is set. */
 export function Chips({ filters, onClear }: { filters: Filters; onClear: (dim: Dim | "all") => void }) {
   const chips: { dim: Dim; label: string; value: string }[] = [];
   if (filters.region !== null) chips.push({ dim: "region", label: "Region", value: REGIONS[filters.region].name });
@@ -67,15 +68,15 @@ export function Chips({ filters, onClear }: { filters: Filters; onClear: (dim: D
   if (filters.channel !== null) chips.push({ dim: "channel", label: "Channel", value: CHANNELS[filters.channel] });
   if (filters.tier !== null) chips.push({ dim: "tier", label: "Tier", value: TIERS[filters.tier] });
   return (
-    <div className="flex min-h-8 flex-wrap items-center gap-2" aria-live="polite">
-      <span className={LABEL}>{chips.length ? "Filtered by" : "No filters"}</span>
+    <div className={cn("flex flex-wrap items-center gap-2", !chips.length && "hidden")} aria-live="polite">
+      <span className="text-xs text-muted">{chips.length ? "Filtered by" : ""}</span>
       {chips.map((c) => (
         <button
           key={c.dim}
           type="button"
           onClick={() => onClear(c.dim)}
           aria-label={`Clear ${c.label.toLowerCase()} filter ${c.value}`}
-          className="group inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 py-1 pl-3 pr-2 text-xs text-ink transition hover:border-brand"
+          className="group inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-brand2 bg-control-selected pl-3 pr-2 text-xs text-ink transition hover:border-brand pointer-coarse:h-10"
         >
           <span className="text-muted">{c.label}</span>
           <span className="font-medium">{c.value}</span>
@@ -85,11 +86,10 @@ export function Chips({ filters, onClear }: { filters: Filters; onClear: (dim: D
         </button>
       ))}
       {chips.length > 1 && (
-        <button type="button" onClick={() => onClear("all")} className="text-xs font-medium text-brand hover:underline">
+        <button type="button" onClick={() => onClear("all")} className="inline-flex h-8 cursor-pointer items-center px-1 text-xs font-medium text-brand underline-offset-2 hover:underline dark:text-[#a08bff]">
           Clear all
         </button>
       )}
-      {!chips.length && <span className="text-xs text-muted">Click any bar, slice or ring to cross-filter.</span>}
     </div>
   );
 }
@@ -103,11 +103,11 @@ export interface Delta {
 // Not the kit's Kpi: it lists several labelled deltas under the value, coloured with the chart palette.
 export function KpiCard({ mode, label, value, sub, deltas }: { mode: ChartMode; label: string; value: string; sub: string; deltas: Delta[] }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 bg-surface p-4">
+    <div className="flex min-w-0 flex-col gap-1 bg-surface px-4 py-3.5 sm:px-5">
       <span className={LABEL}>{label}</span>
       <span className="truncate text-2xl font-light tabular-nums tracking-tight text-ink">{value}</span>
       <span className="truncate text-xs text-muted">{sub}</span>
-      <span className="mt-1 flex flex-col gap-0.5">
+      <span className="mt-0.5 flex flex-col gap-0.5">
         {deltas.map((d) => (
           <span key={d.label} className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
             <span className="text-dim">{d.label}</span>
@@ -239,14 +239,18 @@ export function PnlTable({ mode, now, budgetBase, before, periodLabel }: { mode:
 export function RingLegend({ labels, colors, rows, selected, onPick }: { labels: string[]; colors: string[]; rows: Totals[]; selected: number | null; onPick: (i: number) => void }) {
   const total = rows.reduce((a, t) => a + t.rev, 0) || 1;
   return (
-    <ul className="grid grid-cols-2 gap-1 px-3 pb-3 sm:px-4">
+    <ul className="mt-3 grid grid-cols-2 gap-1">
       {labels.map((label, i) => (
         <li key={label}>
           <button
             type="button"
             aria-pressed={selected === i}
             onClick={() => onPick(i)}
-            className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs transition hover:bg-surface2 ${selected !== null && selected !== i ? "opacity-45" : ""} ${selected === i ? "bg-surface2" : ""}`}
+            className={cn(
+              "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border px-2 text-left text-xs transition pointer-coarse:h-10",
+              selected === i ? "border-brand2 bg-control-selected" : "border-transparent hover:bg-surface2",
+              selected !== null && selected !== i && "opacity-60",
+            )}
           >
             <span className="size-2.5 shrink-0 rounded-sm" style={{ background: colors[i] }} aria-hidden />
             <span className="min-w-0 flex-1 truncate text-ink">{label}</span>
@@ -295,8 +299,8 @@ export function Movers({
                 type="button"
                 onClick={() => onPick(m)}
                 aria-pressed={on}
-                className={`grid w-full grid-cols-[minmax(0,1fr)_72px_auto] items-center gap-3 px-4 py-2 text-left transition sm:px-5 ${on ? "bg-brand/10 shadow-[inset_3px_0_0_var(--brand)]" : "hover:bg-surface2"}`}
-                aria-label={`Filter to ${COUNTRIES[m.country].name} ${PRODUCTS[m.product]}`}
+                className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_72px_auto] items-center gap-3 px-4 py-2 text-left transition sm:px-5 ${on ? "bg-brand/10 shadow-[inset_3px_0_0_var(--brand)]" : "hover:bg-surface2"}`}
+                title={`Filter to ${COUNTRIES[m.country].name} ${PRODUCTS[m.product]}`}
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm text-ink">{COUNTRIES[m.country].name}</span>

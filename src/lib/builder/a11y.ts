@@ -1,16 +1,5 @@
 export type Vision = "normal" | "protanopia" | "protanomaly" | "deuteranopia" | "deuteranomaly" | "tritanopia" | "tritanomaly" | "achromatopsia";
 
-export const VISIONS: { id: Vision; label: string }[] = [
-  { id: "normal", label: "Typical vision" },
-  { id: "protanopia", label: "Protanopia" },
-  { id: "protanomaly", label: "Protanomaly" },
-  { id: "deuteranopia", label: "Deuteranopia" },
-  { id: "deuteranomaly", label: "Deuteranomaly" },
-  { id: "tritanopia", label: "Tritanopia" },
-  { id: "tritanomaly", label: "Tritanomaly" },
-  { id: "achromatopsia", label: "Achromatopsia" },
-];
-
 type Matrix = [number, number, number, number, number, number, number, number, number];
 
 const CVD_MATRICES: Record<Exclude<Vision, "normal" | "achromatopsia">, Matrix> = {
@@ -79,7 +68,7 @@ export interface Assessment {
   passesDistinct: boolean;
 }
 
-export const MIN_CONTRAST = 3;
+const MIN_CONTRAST = 3;
 const MIN_DISTANCE = 12;
 
 export function assess(palette: string[], background: string, vision: Vision, count = 6): Assessment {
@@ -88,11 +77,4 @@ export function assess(palette: string[], background: string, vision: Vision, co
   for (let i = 0; i < colors.length; i += 1) for (let j = i + 1; j < colors.length; j += 1) minDistance = Math.min(minDistance, deltaE(colors[i], colors[j]));
   const minContrast = Math.min(...palette.slice(0, count).map((c) => contrast(c, background)));
   return { minContrast, minDistance, passesContrast: minContrast >= MIN_CONTRAST, passesDistinct: minDistance >= MIN_DISTANCE };
-}
-
-export function colorMatrixValues(vision: Vision): string | null {
-  if (vision === "normal") return null;
-  if (vision === "achromatopsia") return "0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0";
-  const m = CVD_MATRICES[vision];
-  return `${m[0]} ${m[1]} ${m[2]} 0 0 ${m[3]} ${m[4]} ${m[5]} 0 0 ${m[6]} ${m[7]} ${m[8]} 0 0 0 0 0 1 0`;
 }

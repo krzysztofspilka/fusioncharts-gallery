@@ -1,13 +1,10 @@
-"use client";
-
-import { lazy, Suspense, useSyncExternalStore, type ComponentType } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import type { Pack } from "@/lib/catalog";
 import { loadFusion } from "@/lib/fusion";
+import { useHydrated } from "@/lib/use-hydrated";
 import { LiveProvider } from "@/components/dashboards/kit";
 
 export type ShowcaseLoader = () => Promise<{ default: ComponentType }>;
-
-const subscribe = () => () => {};
 
 function Placeholder() {
   return <div className="h-[560px] animate-pulse rounded-2xl border border-line bg-surface" aria-hidden="true" />;
@@ -31,7 +28,7 @@ export function createShowcaseRegistry(loaders: Record<string, ShowcaseLoader>, 
   }
 
   function View({ slug }: { slug: string }) {
-    const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+    const mounted = useHydrated();
     const Showcase = views[slug];
     if (!Showcase || !mounted) return <Placeholder />;
     return (

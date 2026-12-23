@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
@@ -90,14 +88,14 @@ function Crumb({ current, onClick, children }: { current: boolean; onClick: () =
       {children}
     </span>
   ) : (
-    <button type="button" onClick={onClick} className="rounded-md px-1.5 py-0.5 text-muted underline-offset-4 transition hover:bg-surface2 hover:text-ink hover:underline">
+    <button type="button" onClick={onClick} className="min-h-8 rounded-md px-1.5 text-muted underline underline-offset-4 transition hover:bg-surface2 hover:text-ink">
       {children}
     </button>
   );
 }
 
-/** Breadcrumb and picker for the drill path: organisation, group, team, repository. */
-export function ScopeBar({ scope, onScope, aside }: { scope: Scope; onScope: (s: Scope) => void; aside?: ReactNode }) {
+/** The drill path while drilled in: organisation, group, team, repository. Each level above the current one is a link back. */
+export function DrillPath({ scope, onScope, aside }: { scope: Scope; onScope: (s: Scope) => void; aside?: ReactNode }) {
   const group = scope.kind === "group" ? scope.group : scope.kind === "team" || scope.kind === "repo" ? TEAMS[scope.team].group : null;
   const team = scope.kind === "team" || scope.kind === "repo" ? scope.team : null;
   const sep = (
@@ -106,7 +104,7 @@ export function ScopeBar({ scope, onScope, aside }: { scope: Scope; onScope: (s:
     </span>
   );
   return (
-    <div className="flex flex-col gap-3 border-t border-line pt-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
       <nav aria-label="Drill path" className="min-w-0">
         <ol className="flex flex-wrap items-center gap-1 text-sm">
           <li>
@@ -140,41 +138,43 @@ export function ScopeBar({ scope, onScope, aside }: { scope: Scope; onScope: (s:
           )}
         </ol>
       </nav>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {aside}
-        <label className="inline-flex items-center gap-2 text-xs text-muted">
-          <span>Open</span>
-          <select value={scopeKey(scope)} onChange={(e) => onScope(parseScope(e.target.value))} className={cn(CONTROL, "max-w-[15rem] pr-2")}>
-            <option value="org">Whole organisation</option>
-            <optgroup label="Groups">
-              {GROUPS.map((g) => (
-                <option key={g.index} value={`g${g.index}`}>
-                  {g.name}
-                </option>
-              ))}
-            </optgroup>
-            {GROUPS.map((g) => (
-              <optgroup key={g.index} label={`${g.name} teams`}>
-                {g.teams.map((t) => (
-                  <option key={t} value={`t${t}`}>
-                    {TEAMS[t].name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-            {team !== null && (
-              <optgroup label={`${TEAMS[team].name} repositories`}>
-                {TEAMS[team].repos.map((r, i) => (
-                  <option key={r.name} value={`r${team}.${i}`}>
-                    {r.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-        </label>
-      </div>
+      {aside}
     </div>
+  );
+}
+
+/** The scope picker in the status bar: the whole organisation, a group, a team or one of its repositories. */
+export function ScopeSelect({ scope, onScope }: { scope: Scope; onScope: (s: Scope) => void }) {
+  const team = scope.kind === "team" || scope.kind === "repo" ? scope.team : null;
+  return (
+    <select aria-label="Scope" value={scopeKey(scope)} onChange={(e) => onScope(parseScope(e.target.value))} className={cn(CONTROL, "max-w-[9rem]")}>
+      <option value="org">All teams</option>
+      <optgroup label="Groups">
+        {GROUPS.map((g) => (
+          <option key={g.index} value={`g${g.index}`}>
+            {g.name}
+          </option>
+        ))}
+      </optgroup>
+      {GROUPS.map((g) => (
+        <optgroup key={g.index} label={`${g.name} teams`}>
+          {g.teams.map((t) => (
+            <option key={t} value={`t${t}`}>
+              {TEAMS[t].name}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+      {team !== null && (
+        <optgroup label={`${TEAMS[team].name} repositories`}>
+          {TEAMS[team].repos.map((r, i) => (
+            <option key={r.name} value={`r${team}.${i}`}>
+              {r.name}
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </select>
   );
 }
 
@@ -200,7 +200,7 @@ export function ReplayBar({
   const ago = Math.max(0, Math.round((to - cursor) / 24));
   const atEnd = to - cursor < 6;
   return (
-    <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -229,7 +229,7 @@ export function ReplayBar({
         {label}
         <span className="ml-2 text-dim">{atEnd ? "Caught up" : `${ago} days ago`}</span>
       </p>
-    </div>
+    </section>
   );
 }
 

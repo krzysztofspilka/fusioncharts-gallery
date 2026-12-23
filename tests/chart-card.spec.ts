@@ -1,0 +1,243 @@
+import { expect, test, type Page } from "@playwright/test";
+import { chartHref, groupOf } from "@/lib/catalog";
+import { buildChart } from "@/lib/builders";
+import { mapDemoHref } from "@/lib/map-demos";
+import { ROUTES } from "@/lib/routes";
+import { CHART_SVG, collectErrors, linkTo, visit, withBase } from "./helpers";
+
+/** A demo's address, by its slug. */
+const demo = (slug: string) => chartHref({ slug });
+
+/** The colour of the series users drag, in the chart theme the card draws by default, Nova Dark. */
+const dragColour = (slug: string) => {
+  const sets = (buildChart(slug, "dark")?.dataSource.dataset ?? []) as { color?: string }[];
+  return (sets.at(-1)?.color ?? "").toLowerCase();
+};
+
+/** Every value of every series, as FusionCharts holds them after a drag. */
+const dragValues = (page: Page) =>
+  page.evaluate(() => {
+    const charts = (window as unknown as { FusionCharts: { items: Record<string, { getDataWithId: () => unknown }> } }).FusionCharts.items;
+    return JSON.stringify(Object.values(charts)[0].getDataWithId());
+  });
+
+/** What `look` sees once the chart's entry animation is over: two looks a moment apart agree. */
+async function settled<T>(look: () => Promise<T>): Promise<T> {
+  let last = "";
+  await expect
+    .poll(
+      async () => {
+        const now = JSON.stringify(await look());
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { intervals: [400], timeout: 15_000 },
+    )
+    .toBe(true);
+  return look();
+}
+
+/**
+ * The centres of the shapes drawn in `colour`, no wider than `max` pixels, in the order FusionCharts drew them, once
+ * there are at least `count` and the chart has finished drawing them.
+ */
+async function shapesIn(page: Page, colour: string, max: number, count: number) {
+  const find = () =>
+    page.locator(`${CHART_SVG} :is(rect, path)`).evaluateAll(
+      (els, [c, m]) =>
+        els
+          .filter((el) => el.getAttribute("fill")?.toLowerCase() === c)
+          .map((el) => el.getBoundingClientRect())
+          .filter((b) => b.width > 2 && b.width <= Number(m))
+          .map((b) => ({ x: b.x + b.width / 2, top: b.y, y: b.y + b.height / 2 })),
+      [colour, String(max)] as const,
+    );
+  await expect.poll(async () => (await find()).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(count);
+  return settled(find);
+}
+
+/** A real drag: press, move in steps, release. */
+async function drag(page: Page, from: { x: number; y: number }, by: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + by.x, from.y + by.y, { steps: 10 });
+  await page.mouse.up();
+}
+
+/** Where a node's label is, to the pixel. */
+const labelAt = (page: Page, text: string) =>
+  page
+    .locator(`${CHART_SVG} text`, { hasText: text })
+    .first()
+    .evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) };
+    });
+
+const DRAGGABLE: { slug: string; hint: string; grab: (page: Page) => Promise<{ x: number; y: number }> }[] = [
+  {
+    slug: "drag-column",
+    hint: "Drag the top of an orange column",
+    // The top edge is the handle: one pixel inside the second orange column.
+    grab: async (page) => {
+      const columns = await shapesIn(page, dragColour("drag-column"), 200, 5);
+      return { x: columns[1].x, y: columns[1].top + 1 };
+    },
+  },
+  { slug: "drag-line", hint: "Drag an orange dot up or down", grab: async (page) => (await shapesIn(page, dragColour("drag-line"), 16, 10))[8] },
+  { slug: "drag-area", hint: "Drag an orange dot up or down", grab: async (page) => (await shapesIn(page, dragColour("drag-area"), 16, 5))[2] },
+];
+
+for (const width of [1280, 390]) {
+  test.describe(`drag demos at ${width}px`, () => {
+    test.skip(({ isMobile }) => isMobile, "the phone width runs in the desktop project, with a mouse");
+    test.use({ viewport: { width, height: 900 } });
+
+    for (const { slug, hint, grab } of DRAGGABLE) {
+      test(`${slug} says what to drag, drags for real and resets`, async ({ page }) => {
+        const errors = collectErrors(page);
+        await visit(page, demo(slug));
+        await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+        await expect(page.getByText(hint, { exact: true })).toBeVisible();
+        // FusionCharts' own menu, with its axis limits, is gone, and no empty button is left.
+        await expect(page.locator(`${CHART_SVG} g[class$="-toolbar"] > g`)).toHaveCount(0);
+
+        const before = await dragValues(page);
+        await drag(page, await grab(page), { x: 0, y: -30 });
+        await expect.poll(() => dragValues(page)).not.toBe(before);
+
+        await page.getByRole("button", { name: "Reset" }).click();
+        await expect.poll(() => dragValues(page)).toBe(before);
+        expect(errors).toEqual([]);
+      });
+    }
+
+    test("drag-node moves a node and resets it", async ({ page }) => {
+      const errors = collectErrors(page);
+      await visit(page, demo("drag-node"));
+      await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText("Drag a place or bridge to move it", { exact: true })).toBeVisible();
+      await expect(page.locator(`${CHART_SVG} g[class$="-toolbar"] > g`)).toHaveCount(0);
+
+      const start = await settled(() => labelAt(page, "Kneiphof"));
+      await drag(page, start, { x: 40, y: 30 });
+      await expect.poll(async () => (await labelAt(page, "Kneiphof")).x - start.x).toBeGreaterThan(20);
+
+      await page.getByRole("button", { name: "Reset" }).click();
+      await expect.poll(() => labelAt(page, "Kneiphof")).toEqual(start);
+      expect(errors).toEqual([]);
+    });
+
+    test("select-scatter selects with a dragged box and clears it on Reset", async ({ page }) => {
+      const errors = collectErrors(page);
+      await visit(page, demo("select-scatter"));
+      const svg = page.locator(CHART_SVG).first();
+      await expect(svg).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText("Drag across the plot to select points", { exact: true })).toBeVisible();
+      await expect(page.locator(`${CHART_SVG} g[class$="-toolbar"] > g`)).toHaveCount(0);
+
+      // A selection is a box users can move, so FusionCharts gives it a move cursor; Reset takes every box away.
+      const boxes = () => page.locator(`${CHART_SVG} rect`).evaluateAll((els) => els.filter((el) => (el as SVGElement).style.cursor === "move").length);
+      await settled(() => labelAt(page, "Meteor showers"));
+      expect(await boxes()).toBe(0);
+      const box = (await svg.boundingBox())!;
+      await drag(page, { x: box.x + box.width * 0.35, y: box.y + box.height * 0.3 }, { x: box.width * 0.2, y: box.height * 0.25 });
+      await expect.poll(boxes).toBeGreaterThan(0);
+
+      await page.getByRole("button", { name: "Reset" }).click();
+      await expect.poll(boxes).toBe(0);
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test.describe("chart theme", () => {
+  const picker = (page: Page) => page.getByRole("combobox", { name: "Chart theme" });
+  const area = (page: Page) => page.locator("[data-chart-area]");
+
+  test("Nova Dark is the default on the light site, and the choice carries to other chart pages", async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem("seeded")) {
+        localStorage.setItem("fc-theme", "light");
+        localStorage.removeItem("fc-chart-theme");
+        sessionStorage.setItem("seeded", "1");
+      }
+    });
+    await visit(page, demo("column-chart"));
+    await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+    await expect(picker(page)).toHaveValue("dark");
+    // The preview takes the chart's theme inside the light card; the toolbar keeps the site's.
+    await expect(area(page)).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    await picker(page).selectOption("light");
+    await expect(area(page)).toHaveAttribute("data-theme", "light");
+    await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+
+    // The Code tab prints the chart in the theme it is drawn in.
+    await page.getByRole("tab", { name: "Code" }).click();
+    await expect(page.locator("pre").first()).toContainText("nova-light");
+
+    await visit(page, demo("bar-chart"));
+    await expect(picker(page)).toHaveValue("light");
+    expect(errors).toEqual([]);
+  });
+
+  test("Auto follows the site's theme", async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      localStorage.setItem("fc-theme", "dark");
+      localStorage.setItem("fc-chart-theme", "auto");
+    });
+    await visit(page, demo("column-chart"));
+    await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+    await expect(area(page)).toHaveAttribute("data-theme", "dark");
+    await page.getByRole("button", { name: /switch to light theme/i }).click();
+    await expect(area(page)).toHaveAttribute("data-theme", "light");
+    await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test("the keyboard reaches the theme menu and Reset", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard");
+    await visit(page, demo("drag-column"));
+    await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("tab", { name: "Install" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(picker(page)).toBeFocused();
+  });
+});
+
+test.describe("breadcrumbs", () => {
+  test("every crumb before the page is a link, and a group's opens the gallery on that group", async ({ page }) => {
+    const group = groupOf("drag-column")!;
+    await visit(page, demo("drag-column"));
+    const trail = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(trail.getByRole("link")).toHaveCount(2);
+    await expect(trail.locator(linkTo(ROUTES.charts))).toBeVisible();
+    await expect(trail.locator('[aria-current="page"]')).toHaveText("Draggable Column");
+
+    await trail.getByRole("link", { name: group.label }).click();
+    await expect(page).toHaveURL(new RegExp(`${withBase(ROUTES.charts)}\\?group=${group.id}$`));
+    await expect(page.getByRole("button", { name: group.label, pressed: true })).toBeVisible();
+    await expect(page.locator(`main ${linkTo(demo("drag-column"))}`)).toBeVisible();
+    await expect(page.locator(`main ${linkTo(demo("column-chart"))}`)).toHaveCount(0);
+  });
+
+  test("a Stock demo's group crumb opens the Stock gallery on its group", async ({ page }) => {
+    await visit(page, chartHref({ slug: "average-true-range" }));
+    const group = groupOf("average-true-range")!;
+    const trail = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(trail.getByRole("link", { name: group.label })).toHaveAttribute("href", withBase(`${ROUTES.stock}?group=${group.id}`));
+  });
+
+  test("a map example's trail links back to the examples on the Maps page", async ({ page }) => {
+    await visit(page, mapDemoHref("grand-tour"));
+    const trail = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(trail.getByRole("link", { name: "Advanced examples" })).toHaveAttribute("href", withBase(`${ROUTES.maps}#mh-advanced`));
+  });
+});

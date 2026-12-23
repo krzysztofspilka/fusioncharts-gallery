@@ -17,8 +17,8 @@ export const combination: ChartGroup = {
       title: "Dual-axis Combination",
       type: "mscombidy2d",
       packs: ["charts"],
-      blurb: "Revenue columns with a conversion line on a second axis",
-      tags: ["dual-axis", "secondary-y", "combination", "columns + line", "actual vs rate"],
+      blurb: "Columns with a rate line on a second axis",
+      tags: ["dual-axis", "secondary-y", "combination", "columns + line", "volume vs rate"],
     },
     {
       slug: "combination-3d",

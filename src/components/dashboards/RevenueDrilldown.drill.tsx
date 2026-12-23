@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useRef } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import type { Pack } from "@/lib/catalog";
@@ -127,15 +125,15 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
   }, [chartKey]);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <section className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface" aria-labelledby="drill-title">
         <header className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
           <div className="min-w-0">
-            <h2 id="drill-title" className={LABEL}>
+            <h2 id="drill-title" className="text-sm font-semibold text-ink">
               Drill-down
             </h2>
-            <nav aria-label="Drill path" className="mt-1.5">
-              <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-base">
+            <nav aria-label="Drill path" className="mt-1">
+              <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
                 {trail.map((n, i) => (
                   <li key={n.id} className="flex items-center gap-1.5">
                     {i > 0 && (
@@ -157,7 +155,7 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
                 aria-current={i === level ? "step" : undefined}
                 className={`flex flex-col rounded-lg border px-2.5 py-1.5 ${i === level ? "border-brand bg-brand/10" : "border-line"}`}
               >
-                <span className={`font-mono text-[10px] uppercase tracking-[0.12em] ${i === level ? "text-brand" : "text-dim"}`}>
+                <span className={`font-mono text-[10px] uppercase tracking-[0.12em] ${i === level ? "text-ink" : "text-dim"}`}>
                   L{i + 1}: {l.chart}
                 </span>
                 <span className={`text-xs ${i === level ? "text-ink" : "text-muted"}`}>{l.name}</span>
@@ -168,7 +166,7 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
         <div
           role="img"
           aria-label={`${node.name} revenue ${money(node.value)}. ${LEVELS[level].hint}`}
-          className="h-[380px] p-2 sm:h-[420px] sm:p-3 [&_.fusioncharts-container>span:last-child]:!m-2 [&_.fusioncharts-container>span:last-child]:!rounded-md"
+          className="h-[360px] p-2 sm:h-[400px] sm:p-3 [&_.fusioncharts-container>span:last-child]:!m-2 [&_.fusioncharts-container>span:last-child]:!rounded-md"
         >
           <FusionRender
             key={chartKey}
@@ -189,13 +187,13 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
 
       <section className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface" aria-labelledby="tree-title">
         <header className="border-b border-line p-4 sm:px-5">
-          <h2 id="tree-title" className={LABEL}>
+          <h2 id="tree-title" className="text-sm font-semibold text-ink">
             Whole tree
           </h2>
-          <p className="mt-1.5 text-base font-semibold text-ink">Region → Country → Product line</p>
+          <p className={`mt-0.5 ${LABEL}`}>Region, country, product line</p>
           <p className="mt-1 text-sm text-muted">Click any ring to filter the workspace.</p>
         </header>
-        <div role="img" aria-label="Sunburst of revenue by region, country and product line" className="h-[340px] p-2 sm:h-[420px] sm:p-3">
+        <div role="img" aria-label="Sunburst of revenue by region, country and product line" className="h-[360px] p-2 sm:h-[400px] sm:p-3">
           <FusionRender key={`${mode}-sun`} packs={PACKS} type="sunburst" width="100%" height="100%" dataFormat="json" dataSource={sunData} events={sunEvents} />
         </div>
       </section>

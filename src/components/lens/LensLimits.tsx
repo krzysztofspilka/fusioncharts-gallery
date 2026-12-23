@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { EXAMPLES, type DecisionExample } from "./library";

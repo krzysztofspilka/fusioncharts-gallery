@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { CodeBlock } from "@/components/CodeBlock";

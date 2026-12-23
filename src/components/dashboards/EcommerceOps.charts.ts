@@ -3,6 +3,7 @@
  * every builder takes plain numbers already converted to the chosen currency.
  */
 import { chartSkin, type ChartMode } from "@/lib/skins";
+import { mapHover } from "@/lib/map-hover";
 import type { Status } from "@/components/dashboards/kit";
 import { statusHex } from "@/components/dashboards/kit";
 
@@ -180,10 +181,9 @@ export function mapSource(points: MapPoint[], mode: ChartMode) {
       showLabels: "0",
       showLegend: "0",
       entityFillColor: C.land[mode],
-      entityFillHoverColor: C.land[mode],
       nullEntityColor: C.land[mode],
       nullEntityAlpha: "100",
-      showEntityHoverEffect: "0",
+      ...mapHover(mode),
       showEntityToolTip: "0",
       entityBorderColor: C.surface[mode],
       entityBorderThickness: "0.6",

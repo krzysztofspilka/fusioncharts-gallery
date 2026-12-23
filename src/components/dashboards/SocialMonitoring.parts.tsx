@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, fmtCompact, fmtInt, StatusBadge, StatusIcon, statusText, toneHex, TONE_SOFT, TONE_TEXT, useChartsReady, type Status, type Tone } from "@/components/dashboards/kit";
@@ -13,7 +11,6 @@ import type { BrandRow } from "@/components/dashboards/SocialMonitoring.view";
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 /** The one filled button on the board. Written out in full because `cn` does not merge competing classes. */
-const PRIMARY = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-brand bg-brand px-3 text-xs font-medium text-white transition hover:bg-brand2";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -131,64 +128,48 @@ export function filterLabel(f: Filter): string {
 
 const filterValue = (f: Filter) => (f ? `${f.kind}:${f.index}` : "");
 
-export function FilterBar({ filter, topics, onChange }: { filter: Filter; topics: number[]; onChange: (f: Filter) => void }) {
+/** The board filter, in the status bar. Clicking a chart sets it too; "All mentions" clears it. */
+export function FilterSelect({ filter, topics, onChange }: { filter: Filter; topics: number[]; onChange: (f: Filter) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5">
-      <div className="flex items-center gap-2 text-xs text-muted">
-        <label htmlFor="sm-filter" className={LABEL}>
-          Filter the board
-        </label>
-        <select
-          id="sm-filter"
-          value={filterValue(filter)}
-          onChange={(e) => {
-            const [kind, index] = e.target.value.split(":");
-            onChange(kind ? { kind: kind as NonNullable<Filter>["kind"], index: Number(index) } : null);
-          }}
-          className="h-8 max-w-[220px] rounded-lg border border-line bg-surface2 px-2 text-xs text-ink"
-        >
-          <option value="">All mentions</option>
-          <optgroup label="Topics">
-            {topics.map((i) => (
-              <option key={i} value={`topic:${i}`}>
-                {TOPICS[i].label}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Platforms">
-            {PLATFORMS.map((p, i) => (
-              <option key={p} value={`platform:${i}`}>
-                {p}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Countries">
-            {COUNTRIES.map((c, i) => (
-              <option key={c.id} value={`country:${i}`}>
-                {c.name}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label="Sentiment">
-            {SENTIMENTS.map((s, i) => (
-              <option key={s} value={`sentiment:${i}`}>
-                {s}
-              </option>
-            ))}
-          </optgroup>
-        </select>
-      </div>
-      {filter ? (
-        <span className="inline-flex items-center gap-2 rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-medium text-ink">
-          {filterLabel(filter)}
-          <button type="button" onClick={() => onChange(null)} className="rounded px-1 text-muted hover:text-ink" aria-label="Clear the filter">
-            Clear
-          </button>
-        </span>
-      ) : (
-        <span className="text-xs text-muted">Clickable charts filter the board too</span>
-      )}
-    </div>
+    <select
+      aria-label="Filter the board"
+      value={filterValue(filter)}
+      onChange={(e) => {
+        const [kind, index] = e.target.value.split(":");
+        onChange(kind ? { kind: kind as NonNullable<Filter>["kind"], index: Number(index) } : null);
+      }}
+      className={cn(CONTROL, "max-w-[160px]", filter && "border-brand2 bg-control-selected")}
+    >
+      <option value="">All mentions</option>
+      <optgroup label="Topics">
+        {topics.map((i) => (
+          <option key={i} value={`topic:${i}`}>
+            {TOPICS[i].label}
+          </option>
+        ))}
+      </optgroup>
+      <optgroup label="Platforms">
+        {PLATFORMS.map((p, i) => (
+          <option key={p} value={`platform:${i}`}>
+            {p}
+          </option>
+        ))}
+      </optgroup>
+      <optgroup label="Countries">
+        {COUNTRIES.map((c, i) => (
+          <option key={c.id} value={`country:${i}`}>
+            {c.name}
+          </option>
+        ))}
+      </optgroup>
+      <optgroup label="Sentiment">
+        {SENTIMENTS.map((s, i) => (
+          <option key={s} value={`sentiment:${i}`}>
+            {s}
+          </option>
+        ))}
+      </optgroup>
+    </select>
   );
 }
 
@@ -233,7 +214,7 @@ export function ResponseBody({
   return (
     <div className="flex flex-1 flex-col gap-3">
       {crisis ? (
-        <div className="rounded-xl border border-[#e5384c]/40 bg-[#e5384c]/8 p-3 [[data-theme=dark]_&]:border-[#ff5d6c]/40" role="status">
+        <div className="rounded-xl border border-[#e5384c]/40 bg-[#e5384c]/8 p-3 dark:border-[#ff5d6c]/40" role="status">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusBadge status="critical" label="Crisis mode" />
             <span className="font-mono text-sm tabular-nums text-ink">Case open {crisis.minutes} min</span>
@@ -258,7 +239,7 @@ export function ResponseBody({
             <span className="font-mono text-xs tabular-nums text-dim">Spike detected {clockLabel(spike.start)}</span>
           </div>
           <p className="mt-1.5 text-base font-semibold tracking-tight text-ink">{spike.cause}</p>
-          <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+          <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2">
             <Stat label="Peak" value={fmtCompact(spike.peak)} unit="/min" />
             <Stat label="Expected" value={`${spike.ratio.toFixed(1)}×`} tone={spike.ratio >= 3 ? "bad" : spike.ratio >= 1.5 ? "warn" : null} />
             <Stat label="Negative" value={`${Math.round(spike.negative * 100)}%`} tone={spike.negative >= 0.4 ? "bad" : spike.negative >= 0.25 ? "warn" : null} />
@@ -273,8 +254,8 @@ export function ResponseBody({
         <p className="text-sm text-muted">No spikes in the last two hours</p>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
-        <button type="button" onClick={onPost} disabled={!canPost} className={canPost ? PRIMARY : cn(CONTROL, "justify-center cursor-not-allowed")}>
+      <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1">
+        <button type="button" onClick={onPost} disabled={!canPost} className={cn(CONTROL, "justify-center", canPost && "border-brand bg-brand text-white")}>
           <MegaphoneIcon />
           Post official statement
         </button>
@@ -282,11 +263,11 @@ export function ResponseBody({
           <PeopleIcon />
           {extra ? "Release 4 responders" : "Add 4 responders"}
         </button>
-        <button type="button" onClick={onPosts} disabled={!crisis} className={cn(CONTROL, "justify-center", !crisis && "cursor-not-allowed")}>
+        <button type="button" onClick={onPosts} disabled={!crisis} className={cn(CONTROL, "justify-center")}>
           <ClockIcon />
           {crisis?.paused ? "Resume scheduled posts" : "Pause scheduled posts"}
         </button>
-        <button type="button" onClick={onTop} disabled={!spike} className={cn(CONTROL, "justify-center", !spike && "cursor-not-allowed")}>
+        <button type="button" onClick={onTop} disabled={!spike} className={cn(CONTROL, "justify-center")}>
           <ListIcon />
           Top 20 posts
         </button>
@@ -378,7 +359,7 @@ export function BrandSelect({ id, label, value, onChange }: { id: string; label:
   return (
     <label htmlFor={id} className="flex min-w-0 flex-1 flex-col gap-1">
       <span className={LABEL}>{label}</span>
-      <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-8 rounded-lg border border-line bg-surface2 px-2 text-xs text-ink">
+      <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))} className={cn(CONTROL, "w-full")}>
         {BRANDS.map((b, i) => (
           <option key={b.name} value={i}>
             {b.name}

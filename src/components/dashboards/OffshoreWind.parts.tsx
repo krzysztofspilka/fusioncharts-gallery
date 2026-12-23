@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusIcon, statusText, useChartsReady, type Status } from "@/components/dashboards/kit";
@@ -9,8 +7,6 @@ import type { FusionRenderProps } from "@/lib/fusion";
 import { clock, compass, MIN } from "@/components/dashboards/OffshoreWind.sim";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
-export const SELECT =
-  "h-9 min-w-0 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
 /** A chart key entry: a line, a dashed line, a square or a marker shape, then its words. */
 export function Key({ color, label, line, dashed, shape, hollow, value }: { color: string; label: string; line?: boolean; dashed?: boolean; shape?: { sides: number; angle: number }; hollow?: boolean; value?: string }) {
@@ -99,7 +95,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
   const atEnd = to - cursor < 10 * MIN;
   const agoText = ago >= 120 ? `${Math.round(ago / 60)} h ago` : `${ago} min ago`;
   return (
-    <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={cn(CONTROL, "shrink-0")}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -127,7 +123,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
       <p className="shrink-0 font-mono text-xs tabular-nums text-muted">
         <span className="text-ink">{clock(cursor)}</span> {agoText}
       </p>
-    </div>
+    </section>
   );
 }
 
@@ -147,7 +143,7 @@ const RETIRE_MS = 1200;
  * behind. So it takes a measured pixel width, and each new frame draws on a hidden layer that
  * replaces the old one once it has drawn, so it never flickers.
  */
-export function FixedChart({ packs, type, label, height, frame, build, events }: { packs: Pack[]; type: string; label: string; height: number; frame: string; build: () => object; events?: FusionRenderProps["events"] }) {
+export function FixedChart({ packs, type, label, height, frame, build, events }: { packs: Pack[]; type: string; label: string; height: number; frame: string; build: (width: number) => object; events?: FusionRenderProps["events"] }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const ready = useChartsReady(packs);
@@ -174,7 +170,7 @@ export function FixedChart({ packs, type, label, height, frame, build, events }:
   // One layer draws at a time: a chart disposed mid-draw throws, so newer frames wait their turn.
   if (ready && width > 0 && last?.key !== key && (!last || last.drawn)) {
     const id = layers.reduce((m, l) => Math.max(m, l.id), 0) + 1;
-    setLayers([...layers, { id, key, source: build(), drawn: false, retired: 0 }]);
+    setLayers([...layers, { id, key, source: build(width), drawn: false, retired: 0 }]);
   }
 
   const done = useCallback((id: number) => {

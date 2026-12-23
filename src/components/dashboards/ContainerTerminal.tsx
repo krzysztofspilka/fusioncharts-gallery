@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -7,6 +5,7 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
+  CONTROL,
   fmtInt,
   KpiGrid,
   KpiTile,
@@ -15,6 +14,7 @@ import {
   PlayPause,
   ScenarioButton,
   StatusBadge,
+  StatusBar,
   StatusIcon,
   statusText,
   TimeControl,
@@ -77,10 +77,8 @@ import {
   TERMINAL,
   testReberth,
   TICK_MS,
-  truckMedian,
   TRUCK_CRITICAL,
   TRUCK_WATCH,
-  TX_PER_VISIT,
   valueAt,
   when,
   WIND_CAUTION,
@@ -137,7 +135,7 @@ import {
   type VesselMark,
 } from "@/components/dashboards/ContainerTerminal.charts";
 import { along, NARROW_WINDOW, remainingPath, SPEED_KMH, WIDE_WINDOW } from "@/components/dashboards/ContainerTerminal.geo";
-import { BayPlan, BlockDetail, CraneSplit, CropMap, GanttFrame, Key, KeyList, LABEL, Lanes, MapLabels, Reading, ReberthBar, SELECT, toStatus, type MapInstance } from "@/components/dashboards/ContainerTerminal.parts";
+import { BayPlan, BlockDetail, CraneSplit, CropMap, GanttFrame, Key, KeyList, LABEL, Lanes, MapLabels, Reading, ReberthBar, toStatus, type MapInstance } from "@/components/dashboards/ContainerTerminal.parts";
 
 const GANTT: Pack[] = ["gantt"];
 const CHARTS: Pack[] = ["charts"];
@@ -714,29 +712,19 @@ export default function ContainerTerminal() {
     const per = Array.from({ length: 8 }, (_, k) => rolling(view, `m${k}` as SeriesKey, 60, sparkFrom, t, every));
     return per[0].map((_, j) => per.reduce((a, p) => a + (p[j] ?? 0), 0));
   }, [view, sparkFrom, t, every]);
-  const truckSpark = useMemo(() => {
-    const out: number[] = [];
-    for (let x = Math.ceil((sparkFrom + 1) / every) * every; x <= t; x += every) out.push(truckMedian(view, 60, x));
-    return out;
-  }, [view, sparkFrom, t, every]);
   const sp = (k: SeriesKey, mean = false) => sampled(view, k, sparkFrom, t, every, mean);
 
   const ago = (k: SeriesKey) => valueAt(view, k, t - 60);
   let craneBefore = 0;
   for (let k = 0; k < 8; k++) craneBefore += sumOver(view, `m${k}` as SeriesKey, 60, t - 60);
-  const gateBefore = sumOver(view, "gN", 60, t - 60) * TX_PER_VISIT;
-  const truckBefore = truckMedian(view, 60, t - 60);
   const utilBefore = ago("util");
   const pmhBefore = ago("pmh");
-  const availBefore = ago("avail");
   const pluggedBefore = ago("plugged");
   const reeferAlarms = met.reeferDev + met.reeferPower;
-  const down = Math.round((1 - met.avail / 100) * 134);
 
   const utilStatus = yardLevel(met.util);
   const truckStatus: Level = met.truckMedian > TRUCK_CRITICAL ? "critical" : met.truckMedian > TRUCK_WATCH ? "watch" : "normal";
   const craneStatus: Level = met.paused ? "critical" : met.craneHour < 150 ? "watch" : "normal";
-  const availStatus: Level = met.avail < 92 ? "critical" : met.avail < 95 ? "watch" : "normal";
   const reeferStatus: Level = met.reeferDev > 0 || met.reeferPower > 0 ? "watch" : "normal";
   const misses = view.calls.filter((c) => c.state !== "departed" && estDep(view, c) - c.planDep > DEP_TOLERANCE);
   const pmhStatus: Level = misses.some((c) => c.state === "alongside") ? "watch" : "normal";
@@ -744,7 +732,7 @@ export default function ContainerTerminal() {
   const ruleAlerts = alertList.filter((a) => a.rule);
   const worst = worstLevel(ruleAlerts);
   const headline: { status: Level; title: string; detail: string } = met.paused
-    ? { status: "critical", title: "All cranes paused for wind", detail: `Gust ${Math.round(met.gust)} km/h at crane height, stop limit ${WIND_LIMIT} km/h. ${view.wind.paused !== null ? `Paused for ${span(t - view.wind.paused)}` : ""}` }
+    ? { status: "critical", title: "All cranes paused for wind", detail: `Gust ${Math.round(met.gust)} km/h over the ${WIND_LIMIT} km/h limit, restart after 6 calm min` }
     : clashList.length
       ? (() => {
           const x = clashList[0];
@@ -753,8 +741,8 @@ export default function ContainerTerminal() {
       : worst === "critical" && ruleAlerts[0]
         ? { status: ruleAlerts[0].level, title: ruleAlerts[0].title, detail: ruleAlerts[0].detail }
         : worst === "watch"
-          ? { status: "watch", title: `Terminal running, ${ruleAlerts.length} ${ruleAlerts.length === 1 ? "item" : "items"} on watch`, detail: `${ruleAlerts[0].title}. ${met.berthed} vessels alongside, yard ${met.util.toFixed(1)}% full` }
-        : { status: "normal", title: "Terminal running normally", detail: `${met.berthed} vessels alongside, ${fmtInt(met.craneHour)} crane moves in the last hour, yard ${met.util.toFixed(1)}% full` };
+          ? { status: "watch", title: `Terminal running, ${ruleAlerts.length} ${ruleAlerts.length === 1 ? "item" : "items"} on watch`, detail: ruleAlerts[0].title }
+        : { status: "normal", title: "Terminal running normally", detail: `${met.berthed} vessels alongside, ${met.inbound24} due in the next 24 h` };
   const speed =
     range === "replay" ? "replay of recorded history, live paused" : scenario.playing ? `scenario, ${scenarioPace(scenario.elapsed)} min a second` : "simulated, 1 s is 1 min";
 
@@ -789,76 +777,36 @@ export default function ContainerTerminal() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Terminal status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusIcon status={toStatus(headline.status)} className="mt-1 size-5" />
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {headline.title}
-              </p>
-              <p className="text-sm text-muted">{headline.detail}</p>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-mono text-sm tabular-nums text-ink">
-                  {dateLabel(t)} {clock(t)}
-                </span>
-                <span className={LABEL}>
-                  {TERMINAL}, {speed}
-                </span>
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 xl:justify-end">
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stopPlay} label="Play late arrival" />
-          </div>
-        </div>
-        {met.paused && (
-          <div role="status" className="mt-4 flex flex-col gap-1 rounded-xl border border-[#e5384c]/50 bg-[#e5384c]/10 px-4 py-3 sm:flex-row sm:items-center sm:gap-3 [[data-theme=dark]_&]:border-[#ff5d6c]/50 [[data-theme=dark]_&]:bg-[#ff5d6c]/12">
-            <span className={cn("inline-flex items-center gap-2 text-sm font-semibold", statusText("critical"))}>
-              <StatusIcon status="critical" className="size-4" />
-              All cranes paused
-            </span>
-            <span className="text-sm text-ink">
-              Wind {Math.round(met.gust)} km/h at crane height, over the {WIND_LIMIT} km/h limit. Work restarts after 6 calm minutes
-            </span>
-          </div>
-        )}
-        {range === "replay" && replay && (
-          <div className="mt-4 flex flex-col gap-2 rounded-xl bg-surface2/60 p-3 sm:flex-row sm:items-center">
-            <PlayPause running={replay.on} onToggle={() => setReplay((r) => (r ? { ...r, on: !r.on } : r))} />
-            <label htmlFor="port-replay" className={cn(LABEL, "shrink-0")}>
-              Replay
-            </label>
-            <input
-              id="port-replay"
-              type="range"
-              min={replay.snaps[0]?.t ?? sim.t}
-              max={sim.t}
-              step={5}
-              value={replay.t}
-              onChange={(e) => setReplay((r) => (r ? { ...r, t: Number(e.target.value), on: false } : r))}
-              className="w-full accent-[var(--brand)]"
-              aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
-            />
-            <span className="shrink-0 font-mono text-xs tabular-nums text-ink">
-              {when(view.t, sim.t)} of {clock(sim.t)}
-            </span>
-          </div>
-        )}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Terminal status" status={toStatus(headline.status)} title={headline.title} detail={headline.detail} meta={`${dateLabel(t)} ${clock(t)}`}>
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stopPlay} label="Play late arrival" />
+      </StatusBar>
+      {range === "replay" && replay && (
+        <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+          <PlayPause running={replay.on} onToggle={() => setReplay((r) => (r ? { ...r, on: !r.on } : r))} />
+          <label htmlFor="port-replay" className="sr-only">
+            Replay position
+          </label>
+          <input
+            id="port-replay"
+            type="range"
+            min={replay.snaps[0]?.t ?? sim.t}
+            max={sim.t}
+            step={5}
+            value={replay.t}
+            onChange={(e) => setReplay((r) => (r ? { ...r, t: Number(e.target.value), on: false } : r))}
+            className="h-2 w-full min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
+            aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
+          />
+          <span className="shrink-0 font-mono text-xs tabular-nums text-muted">
+            {when(view.t, sim.t)} of {clock(sim.t)}
+          </span>
+        </section>
+      )}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         <KpiTile label="Vessels at berth" value={String(met.berthed)} unit="of 3 berths" delta={{ text: `${met.inbound24} due in 24 h`, direction: "flat" }} spark={sp("berthed")} />
-        <KpiTile
-          label="Crane moves, 1 h"
-          value={fmtInt(met.craneHour)}
-          unit="moves"
-          delta={{ text: `${signed(met.craneHour - craneBefore)} on hour before`, direction: dir(met.craneHour - craneBefore, 0.5), good: met.craneHour >= craneBefore }}
-          spark={craneSpark}
-          status={toStatus(craneStatus)}
-        />
         <KpiTile
           label="Port moves/h"
           value={met.pmh.toFixed(0)}
@@ -866,6 +814,14 @@ export default function ContainerTerminal() {
           delta={pmhBefore !== null ? { text: `${signed(met.pmh - pmhBefore, 1)} in 1 h`, direction: dir(met.pmh - pmhBefore), good: met.pmh >= pmhBefore } : undefined}
           spark={sp("pmh")}
           status={toStatus(pmhStatus)}
+        />
+        <KpiTile
+          label="Crane moves, 1 h"
+          value={fmtInt(met.craneHour)}
+          unit="moves"
+          delta={{ text: `${signed(met.craneHour - craneBefore)} in 1 h`, direction: dir(met.craneHour - craneBefore, 0.5), good: met.craneHour >= craneBefore }}
+          spark={craneSpark}
+          status={toStatus(craneStatus)}
         />
         <KpiTile
           label="Yard utilization"
@@ -876,37 +832,13 @@ export default function ContainerTerminal() {
           status={toStatus(utilStatus)}
         />
         <KpiTile
-          label="Reefers plugged"
+          label="Reefers"
           value={fmtInt(met.plugged)}
           unit={`/ ${fmtInt(REEFER_PLUGS)}`}
           delta={pluggedBefore !== null ? { text: `${signed(met.plugged - pluggedBefore)} in 1 h`, direction: dir(met.plugged - pluggedBefore, 0.5) } : undefined}
           spark={sp("plugged")}
           status={toStatus(reeferStatus)}
           note={`${reeferAlarms} in alarm`}
-        />
-        <KpiTile
-          label="Truck turnaround"
-          value={met.truckMedian.toFixed(0)}
-          unit="min median"
-          delta={{ text: `${signed(met.truckMedian - truckBefore)} min in 1 h`, direction: dir(met.truckMedian - truckBefore, 0.5), good: met.truckMedian <= truckBefore }}
-          spark={truckSpark}
-          status={toStatus(truckStatus)}
-        />
-        <KpiTile
-          label="Gate transactions"
-          value={fmtInt(met.gateHour)}
-          unit="/ h"
-          delta={{ text: `${signed(met.gateHour - gateBefore)} on hour before`, direction: dir(met.gateHour - gateBefore, 0.5) }}
-          spark={rolling(view, "gN", 60, sparkFrom, t, every).map((v) => v * TX_PER_VISIT)}
-        />
-        <KpiTile
-          label="Availability"
-          value={met.avail.toFixed(1)}
-          unit="%"
-          delta={availBefore !== null ? { text: `${signed(met.avail - availBefore, 1)} pts in 1 h`, direction: dir(met.avail - availBefore), good: met.avail >= availBefore } : undefined}
-          spark={sp("avail", true)}
-          status={toStatus(availStatus)}
-          note={`${down} units down`}
         />
       </KpiGrid>
 
@@ -921,7 +853,7 @@ export default function ContainerTerminal() {
               <label htmlFor="port-vessel" className="sr-only">
                 Vessel
               </label>
-              <select id="port-vessel" className={SELECT} value={focusCall?.id ?? ""} onChange={(e) => pickCall(e.target.value)}>
+              <select id="port-vessel" className={cn(CONTROL, "min-w-0 max-w-full")} value={focusCall?.id ?? ""} onChange={(e) => pickCall(e.target.value)}>
                 {view.calls
                   .filter((c) => estDep(view, c) > win.from && c.berth < win.to)
                   .sort((a, b) => a.berth - b.berth)
@@ -948,7 +880,7 @@ export default function ContainerTerminal() {
             {dragUi && (
               <>
                 <div
-                  className={cn("pointer-events-none absolute rounded-md border-2 border-dashed", dragUi.ok ? "border-brand bg-brand/15" : "border-[#e5384c] bg-[#e5384c]/15 [[data-theme=dark]_&]:border-[#ff5d6c]")}
+                  className={cn("pointer-events-none absolute rounded-md border-2 border-dashed", dragUi.ok ? "border-brand bg-brand/15" : "border-[#e5384c] bg-[#e5384c]/15 dark:border-[#ff5d6c]")}
                   style={{ left: dragUi.left, top: dragUi.top, width: dragUi.width, height: dragUi.height }}
                   aria-hidden="true"
                 />
@@ -1041,7 +973,7 @@ export default function ContainerTerminal() {
                     type="button"
                     onClick={() => setCrane(i)}
                     aria-pressed={focusCrane === i}
-                    className={cn("flex w-full items-center gap-2 rounded-md px-1.5 py-0.5 text-left text-xs transition", focusCrane === i ? "bg-brand/10" : "hover:bg-surface2")}
+                    className={cn("flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 py-0.5 text-left text-xs transition", focusCrane === i ? "bg-brand/10 ring-1 ring-brand/50" : "hover:bg-surface2")}
                   >
                     <span className="font-mono font-semibold text-ink">{q.id}</span>
                     <span className={cn("inline-flex items-center gap-1", lvl === "normal" ? "text-dim" : statusText(toStatus(lvl)))}>
@@ -1129,7 +1061,7 @@ export default function ContainerTerminal() {
           <ul className="mt-2 space-y-1.5" aria-label="Projected completion">
             {progressRows.map((r) => (
               <li key={r.call.id}>
-                <button type="button" onClick={() => pickCall(r.call.id)} aria-pressed={r.selected} className={cn("flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border px-1.5 py-1 text-left text-xs transition", r.selected ? "border-brand/60" : "border-transparent hover:border-line")}>
+                <button type="button" onClick={() => pickCall(r.call.id)} aria-pressed={r.selected} className={cn("flex min-h-8 w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border px-1.5 py-1 text-left text-xs transition", r.selected ? "border-brand/60" : "border-transparent hover:border-line")}>
                   <span className="font-medium text-ink">{r.call.vessel}</span>
                   <StatusBadge status={toStatus(r.level)} label={r.word} />
                   <span className="ml-auto text-dim">
@@ -1197,7 +1129,7 @@ export default function ContainerTerminal() {
           <ul className="mt-3 divide-y divide-line border-t border-line" aria-label="Inbound vessels">
             {inbound.map((m) => (
               <li key={m.call.id}>
-                <button type="button" onClick={() => pickCall(m.call.id)} aria-pressed={focusCall?.id === m.call.id} className={cn("flex w-full items-center gap-2 border-l-2 px-1.5 py-1.5 text-left text-xs transition", focusCall?.id === m.call.id ? "border-brand" : "border-transparent hover:bg-surface2")}>
+                <button type="button" onClick={() => pickCall(m.call.id)} aria-pressed={focusCall?.id === m.call.id} className={cn("flex min-h-8 w-full items-center gap-2 border-l-2 px-1.5 py-1.5 text-left text-xs transition", focusCall?.id === m.call.id ? "border-brand" : "border-transparent hover:bg-surface2")}>
                   <span className="min-w-0 flex-1 truncate font-medium text-ink">{m.call.vessel}</span>
                   <span className="hidden text-dim sm:inline">{m.call.state === "anchor" ? "At anchor" : `ETA ${when(m.call.eta, t)}`}</span>
                   <StatusBadge status={toStatus(m.level)} label={deviation(m.dev)} />
@@ -1233,7 +1165,7 @@ export default function ContainerTerminal() {
                     const lvl: Level = x.dev > REEFER_DEV ? "watch" : "normal";
                     return (
                       <li key={x.id}>
-                        <button type="button" onClick={() => setReefer(x.id)} aria-pressed={focusReeferId === x.id} className={cn("flex w-full items-center gap-2 rounded-md border px-2 py-1 text-left text-xs transition", focusReeferId === x.id ? "border-brand/60 bg-brand/5" : "border-line hover:border-line-strong")}>
+                        <button type="button" onClick={() => setReefer(x.id)} aria-pressed={focusReeferId === x.id} className={cn("flex min-h-8 w-full items-center gap-2 rounded-md border px-2 py-1 text-left text-xs transition", focusReeferId === x.id ? "border-brand/60 bg-brand/5" : "border-line hover:border-line-strong")}>
                           <span className="font-mono text-ink">{x.id}</span>
                           <span className="hidden text-dim sm:inline">{x.kind === "power" ? "No power" : `Set ${fmtTemp(x.setpoint)}`}</span>
                           <span className={cn("ml-auto inline-flex items-center gap-1 tabular-nums", lvl === "watch" ? statusText("watch") : "text-muted")}>
@@ -1403,6 +1335,9 @@ export default function ContainerTerminal() {
           </p>
         </Panel>
       </div>
+      <p className="text-xs text-dim">
+        {TERMINAL} is fictional, and its clock is {speed}.
+      </p>
     </div>
   );
 }

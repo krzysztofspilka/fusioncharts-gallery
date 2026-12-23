@@ -1,0 +1,12 @@
+---
+import ChartDemoPage from "@/components/charts/ChartDemoPage.astro";
+import { groupsIn } from "@/lib/catalog";
+
+export function getStaticPaths() {
+  return groupsIn("charts").flatMap((group) => group.items.map((chart) => ({ params: { slug: chart.slug } })));
+}
+
+const { slug } = Astro.params;
+---
+
+<ChartDemoPage slug={slug} />

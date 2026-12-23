@@ -1,9 +1,7 @@
-"use client";
-
 import { memo, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
-import { peekFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
+import { useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { CONTROL, StatusIcon, statusText, TONE_DOT, TONE_SOFT, useChartsReady, type Status } from "@/components/dashboards/kit";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
@@ -57,7 +55,9 @@ export function Key({ color, label, shape = "square" }: { color: string; label: 
   );
 }
 
-const DANGER = "border-[#e5384c] bg-[#e5384c]/10 text-[#bb1f35] [[data-theme=dark]_&]:border-[#ff5d6c] [[data-theme=dark]_&]:bg-[#ff5d6c]/14 [[data-theme=dark]_&]:text-[#ff8a95]";
+const DANGER = "border-[#e5384c] bg-[#e5384c]/10 text-[#bb1f35] dark:border-[#ff5d6c] dark:bg-[#ff5d6c]/14 dark:text-[#ff8a95]";
+/** A danger action before it is armed: the red edge of the confirm step, on the usual control fill. */
+const DANGER_EDGE = "border-[#e5384c] dark:border-[#ff5d6c]";
 
 /**
  * Two-step confirm. The first press arms the button and shows what will happen,
@@ -90,10 +90,11 @@ export function ConfirmButton({
     const id = setTimeout(() => setArmed(false), 6000);
     return () => clearTimeout(id);
   }, [armed]);
-  const h = size === "sm" ? "h-8 px-2.5" : "h-9 px-3";
+  // The kit sets the height; the small size only trims the side padding.
+  const h = size === "sm" ? "px-2.5" : undefined;
   if (!armed || disabled)
     return (
-      <button type="button" disabled={disabled} onClick={() => setArmed(true)} className={cn(CONTROL, h, tone === "danger" && !disabled && "border-line-strong", className)}>
+      <button type="button" disabled={disabled} onClick={() => setArmed(true)} className={cn(CONTROL, h, tone === "danger" && !disabled && DANGER_EDGE, className)}>
         {label}
       </button>
     );
@@ -124,7 +125,7 @@ export function ConfirmButton({
 
 export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { index: number; max: number; label: string; playing: boolean; onScrub: (i: number) => void; onToggle: () => void }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface2/50 px-3 py-2 sm:flex-row sm:items-center">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} className={CONTROL} aria-pressed={playing}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -146,10 +147,10 @@ export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { i
         onChange={(e) => onScrub(Number(e.target.value))}
         aria-label="Replay position"
         aria-valuetext={label}
-        className="min-w-0 flex-1 accent-[var(--brand)]"
+        className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
       <span className="shrink-0 font-mono text-xs tabular-nums text-muted">{label}</span>
-    </div>
+    </section>
   );
 }
 
@@ -165,7 +166,7 @@ export function Card({ title, aside, onClose, children }: { title: string; aside
           <h4 className="text-sm font-semibold text-ink">{title}</h4>
           {aside}
         </div>
-        <button type="button" onClick={onClose} className="rounded-md px-2 py-1 text-xs text-muted transition hover:bg-surface2 hover:text-ink">
+        <button type="button" onClick={onClose} className="min-h-8 rounded-md px-2 text-xs text-muted transition hover:bg-surface2 hover:text-ink">
           Close
         </button>
       </header>
@@ -186,7 +187,7 @@ export function SubBar({ pct, status, title }: { pct: number; status: Status; ti
         <span
           className={cn(
             "absolute inset-x-0 bottom-0 rounded-sm",
-            status === "critical" ? "bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]" : status === "watch" ? "bg-[#e08e0b] [[data-theme=dark]_&]:bg-[#f5a623]" : "bg-[#7c5cff]/70 [[data-theme=dark]_&]:bg-[#8a6cff]/70",
+            status === "critical" ? "bg-[#e5384c] dark:bg-[#ff5d6c]" : status === "watch" ? "bg-[#e08e0b] dark:bg-[#f5a623]" : "bg-[#7c5cff]/70 dark:bg-[#8a6cff]/70",
           )}
           style={{ height: `${Math.max(4, Math.min(100, pct))}%` }}
         />
@@ -204,10 +205,10 @@ export function ToolLamp({ phase, label }: { phase: number; label: string }) {
       <span
         className={cn(
           "absolute inset-1.5 rounded-full",
-          lit ? TONE_DOT[lit] : "bg-[#d5dae4] [[data-theme=dark]_&]:bg-[#3a3f4e]",
+          lit ? TONE_DOT[lit] : "bg-[#d5dae4] dark:bg-[#3a3f4e]",
           lit && "shadow-[0_0_10px_2px_currentColor]",
-          lit === "ok" && "text-[#1fae6a]/50 [[data-theme=dark]_&]:text-[#3dd68c]/50",
-          lit === "warn" && "text-[#e08e0b]/50 [[data-theme=dark]_&]:text-[#f5a623]/50",
+          lit === "ok" && "text-[#1fae6a]/50 dark:text-[#3dd68c]/50",
+          lit === "warn" && "text-[#e08e0b]/50 dark:text-[#f5a623]/50",
         )}
       />
     </span>
@@ -240,7 +241,7 @@ const RETIRE_MS = 1200;
  * window resize listener behind. So it gets a measured pixel width, and each new frame is drawn
  * on a hidden layer that replaces the old one once drawn, so it never flickers.
  */
-export function LayeredChart({ packs, type, label, height, frame, build, events }: { packs: Pack[]; type: string; label: string; height: number; frame: string; build: () => object; events?: FusionRenderProps["events"] }) {
+export function LayeredChart({ packs, type, label, height, frame, build, events }: { packs: Pack[]; type: string; label: string; height: number; frame: string; build: (width: number) => object; events?: FusionRenderProps["events"] }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const ready = useChartsReady(packs);
@@ -266,7 +267,7 @@ export function LayeredChart({ packs, type, label, height, frame, build, events 
   const last = layers[layers.length - 1];
   // One layer draws at a time: a chart disposed mid-draw throws, so newer frames wait their turn.
   if (ready && width > 0 && last?.key !== key && (!last || last.drawn)) {
-    setLayers([...layers, { key, source: build(), drawn: false, retired: 0 }]);
+    setLayers([...layers, { key, source: build(width), drawn: false, retired: 0 }]);
   }
 
   const done = useCallback((k: string) => {
@@ -326,10 +327,8 @@ function disposeWhenDrawn(Base: ComponentType<FusionRenderProps>): ComponentType
 
 function LayerHost(props: FusionRenderProps & { packs: Pack[] }) {
   const { packs, ...rest } = props;
-  const [Chart] = useState(() => {
-    const Base = peekFusion(packs);
-    return Base ? disposeWhenDrawn(Base) : null;
-  });
+  const Base = useLoadedFusion(packs);
+  const [Chart] = useState(() => (Base ? disposeWhenDrawn(Base) : null));
   if (!Chart) return null;
   return (
     <div className="fc-canvas h-full w-full">

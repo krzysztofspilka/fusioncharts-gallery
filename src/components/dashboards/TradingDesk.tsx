@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { useNarrow, useReducedMotion, useTick } from "@/components/dashboards/kit";
@@ -87,71 +85,73 @@ export default function TradingDesk() {
 
   return (
     <DeskContext.Provider value={desk}>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4 sm:gap-5">
         <DeskHeader running={running} onToggle={toggle} onCommand={onCommand} />
         <Kpis />
-        <div className="grid grid-cols-1 gap-3 md:grid-flow-dense md:grid-cols-2 lg:grid-flow-row lg:grid-cols-12">
-          <Slot id="watch" className="md:col-span-2 lg:col-span-3">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-flow-dense md:grid-cols-2 xl:grid-flow-row xl:grid-cols-12">
+          <Slot id="watch" className="md:col-span-2 xl:col-span-4 min-[1400px]:col-span-3">
             <Watchlist symbol={symbol} onPick={pick} />
           </Slot>
-          <Slot id="chart" className="md:col-span-2 lg:col-span-9">
+          <Slot id="chart" className="md:col-span-2 max-xl:-order-1 xl:col-span-8 min-[1400px]:col-span-9">
             <ChartPanel symbol={symbol} mode={mode} narrow={narrow} onRange={onRange} />
           </Slot>
 
-          <Slot id="intraday" className="md:col-span-2 lg:col-span-5">
+          <Slot id="intraday" className="md:col-span-2 xl:col-span-5">
             <IntradayPanel symbol={symbol} mode={mode} narrow={narrow} />
           </Slot>
-          <Slot id="range" className="lg:col-span-3">
+          <Slot id="range" className="xl:col-span-3">
             <RangePanel symbol={symbol} range={range} />
           </Slot>
-          <Slot id="alerts" className="lg:col-span-4">
+          <Slot id="alerts" className="xl:col-span-4">
             <Alerts onSelect={onAlert} />
           </Slot>
 
-          <Slot id="book" className="lg:col-span-3">
+          <Slot id="book" className="xl:col-span-3">
             <Ladder />
           </Slot>
-          <Slot id="depth" className="md:col-span-2 lg:col-span-6">
+          <Slot id="depth" className="md:col-span-2 xl:col-span-6">
             <Depth mode={mode} />
           </Slot>
-          <Slot id="tape" className="lg:col-span-3">
+          <Slot id="tape" className="xl:col-span-3">
             <Tape symbol={symbol} />
           </Slot>
 
-          <Slot id="map" className="md:col-span-2 lg:col-span-8">
+          <Slot id="map" className="md:col-span-2 xl:col-span-8">
             <SectorMap symbol={symbol} mode={mode} narrow={narrow} onPick={pick} />
           </Slot>
-          <Slot id="movers" className="lg:col-span-4">
+          <Slot id="movers" className="xl:col-span-4">
             <Movers onPick={pick} />
           </Slot>
 
-          <Slot id="world" className="lg:col-span-4">
-            <WorldIndices />
-          </Slot>
-          <Slot id="news" className="md:col-span-2 lg:col-span-4">
-            <News symbol={symbol} scope={newsScope} onScope={setNewsScope} onPick={pick} />
-          </Slot>
-          <Slot id="calendar" className="lg:col-span-4">
-            <Calendar />
-          </Slot>
-
-          <Slot id="curve" className="lg:col-span-4">
+          <Slot id="curve" className="xl:col-span-4">
             <YieldCurve mode={mode} narrow={narrow} />
           </Slot>
-          <Slot id="vol" className="lg:col-span-4">
+          <Slot id="vol" className="xl:col-span-4">
             <VolPanel symbol={symbol} mode={mode} narrow={narrow} />
           </Slot>
-          <Slot id="fx" className="lg:col-span-4">
+          <Slot id="fx" className="xl:col-span-4">
             <FxMatrix mode={mode} />
           </Slot>
 
-          <Slot id="blotter" className="md:col-span-2 lg:col-span-8">
+          <Slot id="blotter" className="md:col-span-2 xl:col-span-8">
             <Positions onPick={pick} />
           </Slot>
-          <Slot id="ticket" className="lg:col-span-4">
+          <Slot id="ticket" className="xl:col-span-4">
             <Ticket symbol={symbol} prefill={prefill} />
           </Slot>
+
+          <Slot id="world" className="xl:col-span-4">
+            <WorldIndices />
+          </Slot>
+          <Slot id="news" className="md:col-span-2 xl:col-span-4">
+            <News symbol={symbol} scope={newsScope} onScope={setNewsScope} onPick={pick} />
+          </Slot>
+          <Slot id="calendar" className="xl:col-span-4">
+            <Calendar />
+          </Slot>
         </div>
+
+        <p className="text-xs text-dim">A simulated trading session at ten times real speed. No real orders are placed.</p>
       </div>
     </DeskContext.Provider>
   );

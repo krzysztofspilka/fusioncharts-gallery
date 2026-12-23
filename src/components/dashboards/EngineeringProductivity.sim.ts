@@ -334,7 +334,6 @@ const ORG = buildOrg();
 export const GROUPS = ORG.groups;
 export const TEAMS = ORG.teams;
 export const ENGINEERS = TEAMS.reduce((a, t) => a + t.size, 0);
-export const REPOS = TEAMS.reduce((a, t) => a + t.repos.length, 0);
 
 /* Model ------------------------------------------------------------------------------------- */
 

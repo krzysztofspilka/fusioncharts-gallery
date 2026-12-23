@@ -1,9 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+// The lazy builder families, imported up front so the test runner resolves their "@/" paths.
+import "@/lib/builders/stock";
+import "@/lib/builders/creative";
+import "@/lib/builders/market";
+import "@/lib/builders/globe";
+import "@/lib/builders/hierarchy";
+import "@/lib/builders/voronoi";
+import "@/lib/builders/shapes";
+import "@/lib/builders/heatmap-advanced";
+import "@/lib/builders/pictorial";
 import { CHARTS, GROUPS } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
-import { buildDemo } from "@/lib/builders";
+import { buildDemo, loadAllBuilders, type Demo } from "@/lib/builders";
 import { codeFiles, installSteps, snippetFiles, type Framework, type SnippetSource } from "@/lib/chart-export";
 
 const mapSource = (map: string, title: string): SnippetSource => ({
@@ -14,7 +24,8 @@ const mapSource = (map: string, title: string): SnippetSource => ({
   config: { type: `maps/${map}`, dataSource: { chart: { caption: title }, data: [] } },
 });
 
-const FRAMEWORKS: Framework[] = ["react", "typescript", "angular", "javascript", "html"];
+// The code tabs; the AI prompt tab is Markdown, checked in tests/unit/ai-prompt.test.ts.
+const FRAMEWORKS: Framework[] = ["react", "typescript", "angular", "svelte", "javascript", "html"];
 
 function packageChartTypes(): string[] {
   const root = join(process.cwd(), "node_modules/fusioncharts");
@@ -33,6 +44,41 @@ function packageChartTypes(): string[] {
   return [...types].sort();
 }
 
+
+/**
+ * Charts groups that still draw generated sample data. Each moves to real data, confirmed in two sources, as described
+ * in docs/real-world-data/README.md: remove a group here when all its data lands. Until then, a demo of the group that
+ * already cites sources is checked as real.
+ */
+const GENERATED = new Set<string>([]);
+
+/**
+ * Stock & Trading demos with no open source behind them: trading volume, intraday prices and order books are not
+ * published under terms that allow a public site, and real prices rarely hold five textbook patterns in a row. They
+ * draw simulated data and say so; every other Stock & Trading demo draws real data (docs/real-world-data/stock.md).
+ */
+const SIMULATED = new Set<string>([
+  "stock-chart-with-volume",
+  "real-time-candlestick",
+  "money-flow-chart",
+  "intraday-with-vwap",
+  "depth-chart",
+  "volume-profile",
+  "order-book",
+  "on-balance-volume",
+  "anchored-vwap",
+  "chaikin-money-flow",
+  "candlestick-patterns",
+]);
+
+const demosIn = (pick: (group: (typeof GROUPS)[number]) => boolean) => GROUPS.filter(pick).flatMap((g) => g.items);
+
+const groupOf = (slug: string) => GROUPS.find((g) => g.items.some((c) => c.slug === slug))!.id;
+
+/** Everything a reader sees of a demo's data: its config, its FusionTime rows and its data summary. */
+const drawn = (demo: Demo) => JSON.stringify([demo.config.dataSource, demo.config.timeseries?.rows, demo.table.rows]);
+
+test.beforeAll(loadAllBuilders);
 test.describe("catalog data", () => {
   test("every chart type in the fusioncharts package has a demo", () => {
     const covered = new Set(CHARTS.map((c) => c.type));
@@ -71,13 +117,38 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("shuffle changes the data of every demo", () => {
-    for (const c of CHARTS) {
-      const a = buildDemo(c.slug, "light", 0)!;
-      const b = buildDemo(c.slug, "light", 3)!;
-      const before = JSON.stringify([a.config.dataSource, a.config.timeseries?.rows, a.table.rows]);
-      const after = JSON.stringify([b.config.dataSource, b.config.timeseries?.rows, b.table.rows]);
-      expect(after, c.slug).not.toBe(before);
+  test("demos show real data: the same for every seed, with a source line and two sources or more", () => {
+    const cites = (slug: string) => Boolean(buildDemo(slug, "light", 0)?.sources);
+    const real = [
+      ...demosIn((g) => !g.category).filter((c) => !GENERATED.has(groupOf(c.slug)) || cites(c.slug)),
+      ...demosIn((g) => g.id === "stock").filter((c) => !SIMULATED.has(c.slug)),
+      ...demosIn((g) => Boolean(g.category) && g.id !== "stock").filter((c) => cites(c.slug)),
+    ];
+    expect(real.length).toBeGreaterThan(0);
+    for (const c of real) {
+      const demo = buildDemo(c.slug, "light", 0)!;
+      expect(drawn(buildDemo(c.slug, "light", 3)!), c.slug).toBe(drawn(demo));
+      expect(JSON.stringify(demo.config.dataSource), c.slug).toContain('"Source: ');
+      expect(demo.sources?.length ?? 0, c.slug).toBeGreaterThanOrEqual(2);
+      expect(codeFiles(c.slug, "light", "javascript").map((f) => f.code).join("\n"), c.slug).toContain("Source: ");
+    }
+  });
+
+  test("Stock demos with no open source say their data is simulated, and cite nothing", () => {
+    const stock = new Set(demosIn((g) => g.id === "stock").map((c) => c.slug));
+    for (const slug of SIMULATED) {
+      expect(stock.has(slug), slug).toBe(true);
+      const demo = buildDemo(slug, "light", 0)!;
+      expect(demo.sources, slug).toBeUndefined();
+      expect(JSON.stringify(demo.config.dataSource), slug).toContain("Simulated data: ");
+      expect(JSON.stringify(demo.config.dataSource), slug).not.toContain("Source: ");
+    }
+  });
+
+  test("demos on generated data change with the seed, so none of it is fixed", () => {
+    const generated = demosIn((g) => g.category === "stock" || GENERATED.has(g.id)).filter((c) => !buildDemo(c.slug, "light", 0)?.sources);
+    for (const c of generated) {
+      expect(drawn(buildDemo(c.slug, "light", 3)!), c.slug).not.toBe(drawn(buildDemo(c.slug, "light", 0)!));
     }
   });
 
@@ -92,10 +163,11 @@ test.describe("catalog data", () => {
         if (fw === "javascript") expect(all).toMatch(/\w+\(FusionCharts\);/);
         if (fw === "html") expect(all).toContain("chart.render();");
         if (fw === "angular") expect(all).toContain("FusionChartsModule.fcRoot(");
+        if (fw === "svelte") expect(all).toMatch(/^ {2}fcRoot\(FusionCharts, /m);
         if (fw === "react" || fw === "typescript") expect(all).toContain("ReactFC.fcRoot(");
       }
       for (const pm of ["npm", "pnpm", "yarn", "cdn"] as const) {
-        expect(installSteps(c.slug, pm).length, `${c.slug} ${pm}`).toBe(pm === "cdn" ? 3 : 4);
+        expect(installSteps(c.slug, pm).length, `${c.slug} ${pm}`).toBe(pm === "cdn" ? 3 : 5);
       }
     }
   });

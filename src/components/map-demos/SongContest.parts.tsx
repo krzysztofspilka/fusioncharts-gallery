@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { MAP_REDRAW_GAP, useChartsReady, type MapInstance, type MapScale } from "@/components/dashboards/kit";
@@ -323,8 +321,8 @@ export function VotingProgress({ ct, step }: { ct: Contest; step: number }) {
   const tele = ACTS.filter((a) => ct.teleStep[COUNTRIES.findIndex((c) => c.code === a.code)] <= step).length;
   return (
     <div className="mb-3 grid grid-cols-2 gap-3">
-      <Bar label="Juries" value={juries} max={N} color="bg-[#b86e00] [[data-theme=dark]_&]:bg-[#f5a623]" />
-      <Bar label="Televote" value={tele} max={ACTS.length} color="bg-[#0b8a75] [[data-theme=dark]_&]:bg-[#5fdcc0]" />
+      <Bar label="Juries" value={juries} max={N} color="bg-[#b86e00] dark:bg-[#f5a623]" />
+      <Bar label="Televote" value={tele} max={ACTS.length} color="bg-[#0b8a75] dark:bg-[#5fdcc0]" />
     </div>
   );
 }

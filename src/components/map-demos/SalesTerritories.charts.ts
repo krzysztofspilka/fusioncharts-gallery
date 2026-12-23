@@ -3,6 +3,7 @@
  * charts. Pure builders: they take the model and return JSON.
  */
 
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { statusHex, type MapScale } from "@/components/dashboards/kit";
 import { SPLIT_MAPS, STATE_ROWS, US_PROJ } from "./SalesTerritories.data";
@@ -107,11 +108,8 @@ function mapChart(mode: ChartMode, narrow: boolean, county: boolean) {
     entityBorderColor: SURFACE[mode],
     entityBorderThickness: county ? "0.35" : "0.9",
     entityBorderAlpha: "100",
-    showEntityHoverEffect: "1",
-    entityFillHoverAlpha: "100",
-    entityBorderHoverColor: INK[mode],
-    entityBorderHoverThickness: county ? "1.2" : "1.8",
-    entityBorderHoverAlpha: "95",
+    ...mapHover(mode),
+    entityBorderHoverThickness: county ? "1.2" : "2",
     showMarkerHoverEffect: "0",
     showConnectorHoverEffect: "1",
     adjustViewPortForMarkers: "0",
@@ -257,7 +255,7 @@ export function usSource(v: MapView, scale: MapScale | null) {
   const k = sizeK(v.width);
   const data = STATE_CODES.map((code) => {
     const owner = stateShares(plan, code)[0]?.t ?? 0;
-    return { id: code, value: String(owner + 1), toolText: stateTip(code, v) };
+    return { id: code, value: String(owner + 1), toolText: stateTip(code, v), ...hoverFill(fillOf(owner, mode), mode) };
   });
   const repPx = Math.round((narrow ? 16 : 24) * Math.min(1, k + 0.15));
   const shapes: object[] = [{ id: "acc", type: "circle", fillColor: DOT[mode], fillAlpha: "72", borderColor: DOT_EDGE[mode], borderThickness: narrow ? "0.6" : "1", borderAlpha: "90" }];
@@ -355,6 +353,7 @@ export function stateSource(code: SplitCode, v: MapView, scale: MapScale | null)
     return {
       id: u.county!,
       value: String(t + 1),
+      ...hoverFill(fillOf(t, mode), mode),
       toolText: card(
         u.name,
         [

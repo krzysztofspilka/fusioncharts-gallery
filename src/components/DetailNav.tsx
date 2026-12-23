@@ -1,30 +1,42 @@
-import Link from "next/link";
-import { getChart, groupOf, neighbors } from "@/lib/catalog";
+import { CATEGORY_HOME, categoryOf, chartHref, getChart, groupOf, neighbors } from "@/lib/catalog";
+import { Link } from "@/components/Link";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/Icon";
+import type { Neighbour } from "@/lib/neighbours";
 
-export function Breadcrumbs({ slug }: { slug: string }) {
-  const meta = getChart(slug);
-  const group = groupOf(slug);
-  if (!meta) return null;
+/** A page above the current one in the breadcrumb trail, which links to it. A crumb without a link is a plain label. */
+export interface Crumb {
+  label: string;
+  href?: string;
+}
 
+/** The query parameter that opens the Charts or Stock gallery on one group, as the group's breadcrumb does. */
+export const GROUP_PARAM = "group";
+
+/** Links read as links, underlined, and calm: in the muted text colour until hovered. */
+const CRUMB_LINK =
+  "rounded-sm text-muted underline decoration-line-strong decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-current";
+
+/** The trail above a detail page's heading, ending with the page itself. */
+export function Crumbs({ trail, current }: { trail: Crumb[]; current: string }) {
   return (
     <nav aria-label="Breadcrumb" className="text-sm text-dim">
       <ol className="flex flex-wrap items-center gap-1.5">
-        <li>
-          <Link href="/" className="transition hover:text-ink">
-            Charts
-          </Link>
-        </li>
-        {group && (
-          <li className="flex items-center gap-1.5">
-            <span aria-hidden="true">/</span>
-            <span className="text-muted">{group.label}</span>
+        {trail.map((c, i) => (
+          <li key={c.label} className="flex items-center gap-1.5">
+            {i > 0 && <span aria-hidden="true">/</span>}
+            {c.href ? (
+              <Link href={c.href} className={CRUMB_LINK}>
+                {c.label}
+              </Link>
+            ) : (
+              <span className="text-muted">{c.label}</span>
+            )}
           </li>
-        )}
+        ))}
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true">/</span>
-          <span className="text-ink" aria-current="page">
-            {meta.title}
+          <span className="font-medium text-ink" aria-current="page">
+            {current}
           </span>
         </li>
       </ol>
@@ -32,17 +44,13 @@ export function Breadcrumbs({ slug }: { slug: string }) {
   );
 }
 
-export function PrevNext({ slug }: { slug: string }) {
-  const { prev, next } = neighbors(slug);
+const STEP = "inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm text-muted transition hover:border-line-strong hover:text-ink";
 
+export function PrevNextLinks({ prev, next }: { prev?: Neighbour; next?: Neighbour }) {
   return (
     <div className="flex items-center gap-2">
       {prev ? (
-        <Link
-          href={`/c/${prev.slug}`}
-          rel="prev"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm text-muted transition hover:border-line-strong hover:text-ink"
-        >
+        <Link href={prev.href} rel="prev" className={STEP}>
           <ChevronLeftIcon size={15} />
           <span className="hidden max-w-[10rem] truncate sm:inline">{prev.title}</span>
           <span className="sm:hidden">Prev</span>
@@ -51,11 +59,7 @@ export function PrevNext({ slug }: { slug: string }) {
         <span />
       )}
       {next ? (
-        <Link
-          href={`/c/${next.slug}`}
-          rel="next"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm text-muted transition hover:border-line-strong hover:text-ink"
-        >
+        <Link href={next.href} rel="next" className={STEP}>
           <span className="hidden max-w-[10rem] truncate sm:inline">{next.title}</span>
           <span className="sm:hidden">Next</span>
           <ChevronRightIcon size={15} />
@@ -65,4 +69,20 @@ export function PrevNext({ slug }: { slug: string }) {
       )}
     </div>
   );
+}
+
+export function Breadcrumbs({ slug }: { slug: string }) {
+  const meta = getChart(slug);
+  const group = groupOf(slug);
+  if (!meta) return null;
+  const home = CATEGORY_HOME[categoryOf(slug)];
+  // A group, such as Interactive, opens its gallery showing that group only.
+  const trail = [{ label: home.label, href: home.href }, ...(group ? [{ label: group.label, href: `${home.href}?${GROUP_PARAM}=${group.id}` }] : [])];
+  return <Crumbs trail={trail} current={meta.title} />;
+}
+
+export function PrevNext({ slug }: { slug: string }) {
+  const { prev, next } = neighbors(slug);
+  const link = (c: { slug: string; title: string }) => ({ href: chartHref(c), title: c.title });
+  return <PrevNextLinks prev={prev && link(prev)} next={next && link(next)} />;
 }

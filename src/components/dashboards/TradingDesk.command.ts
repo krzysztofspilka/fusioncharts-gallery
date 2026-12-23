@@ -1,13 +1,13 @@
 import { SECURITIES, SYMBOLS } from "@/components/dashboards/TradingDesk.data";
 
 /** The command bar's functions: a short code, a plain name and the panel it opens. */
-export interface Fn {
+interface Fn {
   code: string;
   name: string;
   panel: string;
 }
 
-export const FUNCTIONS: Fn[] = [
+const FUNCTIONS: Fn[] = [
   { code: "CHART", name: "Daily chart", panel: "chart" },
   { code: "INTRA", name: "Intraday chart", panel: "intraday" },
   { code: "BOOK", name: "Order book", panel: "book" },
@@ -24,9 +24,6 @@ export const FUNCTIONS: Fn[] = [
   { code: "BUY", name: "Buy ticket", panel: "ticket" },
   { code: "SELL", name: "Sell ticket", panel: "ticket" },
 ];
-
-/** Shortcut buttons under the command bar. */
-export const SHORTCUTS = ["MAP", "NEWS", "CURVE", "FX", "VOL", "BUY"];
 
 export interface Command {
   symbol?: string;

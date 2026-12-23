@@ -143,7 +143,7 @@ export const lineAreaContent: Record<string, ChartContent> = {
   },
   "log-axis-line": {
     description:
-      "A logarithmic-axis line chart compresses a Y scale spanning several orders of magnitude so series that differ by 100x or 1000x stay readable on one plot. Each decade occupies equal vertical space, so proportional change reads by slope rather than absolute height. The right view when small and large series must share a frame — request volume across cache and database tiers, or any metric where a linear axis would flatten the smaller series into the baseline.",
+      "A logarithmic-axis line chart compresses a Y scale spanning several orders of magnitude so series that differ by 100x or 1000x stay readable on one plot. Each decade occupies equal vertical space, so proportional change reads by slope rather than absolute height. Here the record digits of π and of the largest known prime span thirteen orders of magnitude. On a linear axis everything before 2000 would sit flat on the baseline.",
     bestFor: {
       intro: "Best for series that differ by orders of magnitude, or where proportional change matters more than absolute change.",
       points: [
@@ -185,7 +185,7 @@ export const lineAreaContent: Record<string, ChartContent> = {
   },
   "trend-zones": {
     description:
-      "This demo overlays shaded trend zones on a line chart to mark a target band — here an SLA uptime threshold — directly behind the data. Each zone is a translucent horizontal region with a start and end value, so the reader instantly sees whether each point is inside the target band or has dropped into the at-risk band. Trend zones turn an abstract goal into visible context without a second axis or a separate legend, which is why they are the standard treatment for an SLA dashboard.",
+      "Trend zones shade bands of the value axis behind a line, so the reader sees at once which side of a target each point falls on. Here the zones meet at China's air-quality standard for fine particles: green below it and amber above. Each zone is a translucent region with a start and an end value. A goal becomes visible context without a second axis or a separate legend.",
     bestFor: {
       intro: "Best for judging a metric against target bands or control limits that the reader should see directly behind the data.",
       points: [
@@ -194,6 +194,104 @@ export const lineAreaContent: Record<string, ChartContent> = {
         "Manufacturing: process readings against control limits",
         "Finance: spend against budget guardrails",
         "Health: clinical readings against normal ranges",
+      ],
+    },
+  },
+  "100-stacked-area": {
+    description:
+      "A 100% stacked area chart shows how shares shift over time while the total stays fixed at 100%. A band that widens is gaining share, and a band that narrows is losing it, whatever happens to the overall volume.",
+    bestFor: {
+      intro: "Use it for a gradual change in the mix across many periods.",
+      points: [
+        "Data: three to six parts over many periods",
+        "Technology: browser or device share by month",
+        "Energy: generation mix by year",
+        "Media: viewing time by platform",
+        "Sales: channel mix over several quarters",
+      ],
+    },
+  },
+  "control-chart": {
+    description:
+      "A control chart plots a measure over time with lines for the mean and the upper and lower limits. Points inside the limits are normal variation. A point outside them is highlighted, because it suggests that something changed.",
+    bestFor: {
+      intro: "Use it to tell normal variation from a problem worth investigating.",
+      points: [
+        "Data: repeated measurements with a mean and two limits",
+        "Manufacturing: part dimensions from each batch",
+        "Healthcare: waiting times by week",
+        "IT: error rates after each release",
+        "Laboratory: instrument checks over time",
+      ],
+    },
+  },
+  "line-with-legend-highlight": {
+    description:
+      "Hovering over a name in the legend fades every other line, so one series can be followed from start to finish. All the data stays on the chart, which keeps the context while making a crowded view readable. The highlight needs a mouse, so it does not work on touch screens.",
+    bestFor: {
+      intro: "Use it when a line chart has too many series to follow at once.",
+      points: [
+        "Data: four or more series over the same periods",
+        "Sales: revenue by region",
+        "Web: traffic by source",
+        "Finance: performance of several funds",
+        "Product: usage of different features",
+      ],
+    },
+  },
+  "line-with-missing-data": {
+    description:
+      "This line chart breaks where a value doesn't exist, rather than joining the points on either side or dropping to zero. Here each gap is a day with no sunrise at all, in a town north of the Arctic Circle. When a gap only means a missed reading, connectNullData joins the points across it instead.",
+    bestFor: {
+      intro: "Use it when some readings are missing and readers should know it.",
+      points: [
+        "Data: one measure over time with some empty values",
+        "IT: sensors or servers that went offline",
+        "Healthcare: missed measurements",
+        "Retail: days when a store was closed",
+        "Research: incomplete records",
+      ],
+    },
+  },
+  "bump-chart": {
+    description:
+      "A bump chart shows position, not value. Each line follows one competitor from period to period, and crossings mark the moment one overtakes another. First place sits at the top, so a rising line always means a better rank.",
+    bestFor: {
+      intro: "Use it when the order matters more than the size of the gap.",
+      points: [
+        "Data: a rank for each item in each period",
+        "Sport: league positions through a season",
+        "Sales: best-selling products by quarter",
+        "Marketing: brand rankings by year",
+        "Music: chart positions by week",
+      ],
+    },
+  },
+  "slope-chart": {
+    description:
+      "A slope chart joins two values for each item with a straight line. The angle shows the direction and size of the change, so gains, losses and crossings are clear without reading the numbers.",
+    bestFor: {
+      intro: "Use it for a before-and-after comparison of a few items.",
+      points: [
+        "Data: two values for each item",
+        "Finance: spending by department last year and this year",
+        "HR: engagement by team before and after a change",
+        "Healthcare: results before and after treatment",
+        "Marketing: channel share at two dates",
+      ],
+    },
+  },
+  "streamgraph": {
+    description:
+      "A streamgraph stacks its bands around a middle line instead of a flat base. The shape swells and narrows with the total, while each band shows how one part grows and fades. It trades precise reading for a strong sense of movement.",
+    bestFor: {
+      intro: "Use it to show the rise and fall of several parts over a long period.",
+      points: [
+        "Data: five or more parts over many periods",
+        "Music: listening by genre",
+        "News: coverage of topics over a year",
+        "Social media: mentions by theme",
+        "Retail: demand by product line through the seasons",
       ],
     },
   },

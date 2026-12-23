@@ -326,16 +326,6 @@ export function kpiSeries(sim: Sim, scope: Scope, range: Range, t: number): { no
   return { now, prev: point(sim, parts, scope, len, prevEnd), spark };
 }
 
-/** The rework rule, as the model checks it for teams: the weekly rate rose three weeks running on real volume. */
-export function reworkRising(sim: Sim, scope: Scope, t: number): boolean {
-  const parts = partsOf(scope);
-  if (t - 4 * 168 < sim.day0 * 24) return false;
-  const w = [0, 1, 2, 3].map((k) => metricsOf(windowAgg(sim, parts, t - 168 * (k + 1), t - 168 * k)));
-  const r = w.map((m) => m.rework ?? 0);
-  const reworks = w.reduce((a, m) => a + (m.rework ?? 0) * m.deploys, 0);
-  return w.every((m) => m.deploys >= 10) && reworks >= 7.5 && r[0] > r[1] + 0.01 && r[1] > r[2] + 0.01 && r[2] > r[3] + 0.01 && r[0] > 0.05;
-}
-
 /* DORA bands -------------------------------------------------------------------------------------- */
 
 export const BAND_NAMES = ["Low", "Medium", "High", "Elite"];

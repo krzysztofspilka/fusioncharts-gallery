@@ -1,5 +1,15 @@
 const FC = "https://www.fusioncharts.com";
 
+/** The site's name, the browser tab title of a page without its own, and the description of a page without its own. */
+export const SITE_NAME = "FusionCharts Demo Catalog";
+export const SITE_DESCRIPTION = "Live FusionCharts demos, with the code to use them in your own app.";
+
+/** A page's browser tab title: its own title, then the site. */
+export const pageTitle = (title?: string) => (title ? `${title} | FusionCharts Demo` : SITE_NAME);
+
+/** The picture shown when a page is shared, from `public/`. */
+export const SHARE_IMAGE = { path: "/og-image.png", width: 1200, height: 630, alt: "FusionCharts charts" };
+
 export interface NavLink {
   label: string;
   href: string;
@@ -63,5 +73,8 @@ export const SOCIAL_LINKS: { label: string; href: string; icon: SocialIconName }
   { label: "GitHub", href: "https://github.com/fusioncharts/", icon: "github" },
   { label: "Blog", href: `${FC}/blog/`, icon: "rss" },
 ];
+
+/** The event a page sends to open its section's sidebar as a menu on phones, such as the Browse maps button. */
+export const OPEN_SIDEBAR = "fc:open-sidebar";
 
 export const COPYRIGHT = "© 2026 FusionCharts – An Idera, Inc. Company. All Rights Reserved.";

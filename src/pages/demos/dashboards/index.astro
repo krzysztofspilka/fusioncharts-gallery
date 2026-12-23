@@ -1,0 +1,14 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { DashboardGallery } from "@/components/dashboards/DashboardGallery";
+---
+
+<SiteLayout title="Dashboards" description="Live dashboards built with FusionCharts, each running on simulated data in your browser.">
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <PageHeader title="Dashboards" subtitle="Complete screens built with FusionCharts, running live in your browser" />
+    <div class="mt-10">
+      <DashboardGallery client:load />
+    </div>
+  </div>
+</SiteLayout>

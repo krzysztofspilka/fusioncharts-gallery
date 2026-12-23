@@ -1,0 +1,33 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+import { FigureKinds } from "@/components/lens/FigureKinds";
+import { LensExperience } from "@/components/lens/LensExperience";
+import { LensInstall } from "@/components/lens/LensInstall";
+import { LensLimits } from "@/components/lens/LensLimits";
+import "@/components/lens/lens.css";
+
+// The stage and the examples browser share one island. The sections between them pass through its slot as static
+// HTML, so the limits demo, which has state of its own, is its own island inside that slot.
+---
+
+<SiteLayout
+  title="FusionLens"
+  description="FusionLens adds an analysis toolbar and a chat to FusionCharts charts. Every answer is worked out in the browser and shows its working."
+>
+  <div class={`${PAGE_CONTAINER} py-10`}>
+    <PageHeader
+      title="FusionLens"
+      subtitle="Lens puts an analysis toolbar and a chat on the charts and data your app already has. It works out every answer in the browser and shows its working."
+    >
+      <span slot="eyebrow" class="font-mono text-[11px] uppercase tracking-[0.14em] text-brand dark:text-[#a08bff]">
+        Add-on for FusionCharts
+      </span>
+    </PageHeader>
+    <LensExperience client:load>
+      <FigureKinds />
+      <LensLimits client:visible />
+    </LensExperience>
+    <LensInstall client:visible />
+  </div>
+</SiteLayout>

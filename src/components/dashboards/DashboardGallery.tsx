@@ -1,9 +1,8 @@
-"use client";
-
-import { useMemo, useState } from "react";
-import { DASHBOARD_CATEGORIES, DASHBOARD_ORDER, dashboardHref, matchesDashboard, type DashboardCategory } from "@/lib/dashboards";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { DASHBOARD_CATEGORIES, DASHBOARD_ORDER, DASHBOARD_TINT, dashboardHref, matchesDashboard, type DashboardCategory } from "@/lib/dashboards";
 import { readableOn } from "@/lib/builder/palette";
 import { cn } from "@/lib/cn";
+import { ROUTES } from "@/lib/routes";
 import { SearchIcon } from "@/components/Icon";
 import { ShowcaseTile } from "@/components/showcase/ShowcaseTile";
 import { DashboardArt } from "./DashboardArt";
@@ -11,19 +10,51 @@ import { prefetchDashboard } from "./registry";
 
 const ALL = "all";
 
-const TINT: Record<DashboardCategory, string> = {
-  Finance: "#eab308",
-  Technology: "#5b8def",
-  Transport: "#28d9c5",
-  Industry: "#ff7a59",
-  "Science & health": "#3dd68c",
-  "Sport & media": "#d946ef",
-};
+/** A category as it appears in the gallery's address, such as "science-health". */
+function categorySlug(category: string): string {
+  return category
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
+/** The gallery showing one category, such as /demos/dashboards?category=finance. The category crumb on a dashboard links here. */
+export function dashboardCategoryHref(category: DashboardCategory): string {
+  return `${ROUTES.dashboards}?category=${categorySlug(category)}`;
+}
+
+/*
+ * The chosen category lives in the address, so a crumb can open the gallery filtered and a filtered gallery can be
+ * shared. A chip click replaces the address rather than adding a history entry, then tells the gallery to re-read it.
+ */
+const CATEGORY_EVENT = "dashboards:category";
+
+function subscribeToCategory(onChange: () => void): () => void {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(CATEGORY_EVENT, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(CATEGORY_EVENT, onChange);
+  };
+}
+
+function categoryInAddress(): string {
+  const slug = new URLSearchParams(window.location.search).get("category");
+  return DASHBOARD_CATEGORIES.find((c) => categorySlug(c) === slug) ?? ALL;
+}
+
+function chooseCategory(category: string): void {
+  const url = new URL(window.location.href);
+  if (category === ALL) url.searchParams.delete("category");
+  else url.searchParams.set("category", categorySlug(category));
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event(CATEGORY_EVENT));
+}
 
 export function DashboardGallery() {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>(ALL);
+  // The server renders every category; the browser then shows the one in the address.
+  const category = useSyncExternalStore(subscribeToCategory, categoryInAddress, () => ALL);
 
   const items = useMemo(
     () => DASHBOARD_ORDER.filter((d) => (category === ALL || d.category === category) && matchesDashboard(d, query)),
@@ -54,11 +85,11 @@ export function DashboardGallery() {
             </p>
           </div>
           <div role="group" aria-label="Filter by category" className="flex flex-wrap items-center gap-1.5">
-            <Chip active={category === ALL} onClick={() => setCategory(ALL)}>
+            <Chip active={category === ALL} onClick={() => chooseCategory(ALL)}>
               All
             </Chip>
             {DASHBOARD_CATEGORIES.map((c) => (
-              <Chip key={c} tint={TINT[c]} active={category === c} onClick={() => setCategory(category === c ? ALL : c)}>
+              <Chip key={c} tint={DASHBOARD_TINT[c]} active={category === c} onClick={() => chooseCategory(category === c ? ALL : c)}>
                 {c}
               </Chip>
             ))}
@@ -69,7 +100,7 @@ export function DashboardGallery() {
       {items.length === 0 ? (
         <p className="py-16 text-center text-muted">No dashboards match “{query}”. Try another keyword.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item, i) => (
             <ShowcaseTile
               key={item.slug}

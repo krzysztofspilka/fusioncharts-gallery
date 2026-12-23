@@ -1,7 +1,70 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { DASHBOARD_CATEGORIES, DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { subscribeTick, tickSubscribers } from "@/components/dashboards/kit/clock";
-import { collectErrors } from "./helpers";
+import { ROUTES } from "@/lib/routes";
+import { collectErrors, hydrated, linkTo, visit, withBase } from "./helpers";
+
+/**
+ * Each dashboard's primary view, by the start of its panel's accessible name (a `Panel` title), or `null` for the
+ * topmost chart. See docs/dashboards/DESIGN.md.
+ */
+const PRIMARY_PANEL: Record<string, string | null> = {
+  "trading-desk": "Daily chart",
+  "retirement-odds": "Portfolio over time",
+  "revenue-drilldown": "Revenue against budget and forecast",
+  "hedge-fund": "NAV vs benchmark",
+  "payments-fraud": "Transactions and approval rate",
+  "ops-center": "Service map",
+  "earthquake-watch": "Epicentre map",
+  "mars-mission": "Crew vitals",
+  "nuclear-plant": "Plant state polygon",
+  "warehouse-flow": "Goods flow",
+  "election-night": "Electoral map",
+  "match-day": "Live player ratings",
+  "rank-race": "Bar chart race",
+  "chart-art": null,
+  "gpu-cluster": "Data hall floor",
+  "security-ops": "ATT&CK techniques",
+  "f1-pit-wall": "Race trace",
+  "social-monitoring": "Mention stream",
+  "airline-occ": "Aircraft rotations",
+  "grid-control": "Network single-line diagram",
+  "hospital-capacity": "Bed census by",
+  "ecommerce-ops": "Sales per minute by brand",
+  "taxi-fleet": "Calderport supply and demand",
+  "offshore-wind": "Farm layout",
+  "engineering-productivity": "DORA trends",
+  "ski-resort": "Resort lift map",
+  "container-terminal": "Berth plan",
+  "metro-control": "Line diagram",
+  "autonomous-mine": "Pit map",
+  "semiconductor-fab": "SPC charts",
+};
+
+/** Dashboards not yet laid out to docs/dashboards/DESIGN.md. Remove a slug once its primary chart starts high enough. */
+const LAYOUT_PENDING = new Set<string>([
+]);
+
+/** The furthest the primary chart's top may sit below the top of the page, at 1440×900 and at 1280×800. */
+const FIRST_CHART_MAX = 520;
+
+/** Where the primary view's chart starts, in page pixels: its first chart, or its panel's top plus a panel header. */
+function primaryChartTop(page: Page, label: string | null): Promise<number> {
+  return page.evaluate((label) => {
+    const missing = 99_999;
+    const live = document.querySelector("main [data-live]");
+    if (!live) return missing;
+    const top = (el: Element) => Math.round(el.getBoundingClientRect().top + window.scrollY);
+    if (label === null) {
+      const charts = [...live.querySelectorAll(".fc-canvas")].filter((c) => c.getBoundingClientRect().height > 120);
+      return charts.length > 0 ? Math.min(...charts.map(top)) : missing;
+    }
+    const panel = [...live.querySelectorAll("section[aria-label]")].find((s) => s.getAttribute("aria-label")?.startsWith(label));
+    if (!panel) return missing;
+    const chart = panel.querySelector(".fc-canvas");
+    return chart ? top(chart) : top(panel) + 75;
+  }, label);
+}
 
 test.describe("dashboard catalog", () => {
   test("every dashboard has a category, about copy and key elements", () => {
@@ -37,38 +100,39 @@ test.describe("dashboard catalog", () => {
 });
 
 test("dashboards have their own page with every dashboard in one grid, and are not on the charts page", async ({ page }) => {
-  await page.goto("/dashboards");
+  await visit(page, ROUTES.dashboards);
   await expect(page.getByRole("heading", { name: "Dashboards", exact: true, level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("main h2")).toHaveCount(0);
   await expect(page.locator("main a.dash-tile")).toHaveCount(DASHBOARDS.length);
-  for (const d of DASHBOARDS) await expect(page.locator(`main a[href="${dashboardHref(d.slug)}"]`)).toBeVisible();
+  for (const d of DASHBOARDS) await expect(page.locator(`main ${linkTo(dashboardHref(d.slug))}`)).toBeVisible();
 
   await page.getByRole("button", { name: "Industry", exact: true }).click();
   await expect(page.locator("main a.dash-tile")).toHaveCount(DASHBOARDS.filter((d) => d.category === "Industry").length);
   await page.getByRole("button", { name: "Industry", exact: true }).click();
   await page.getByLabel("Search dashboards").fill("flight director");
-  await expect(page.locator(`main a[href="${dashboardHref("mars-mission")}"]`)).toBeVisible();
-  await expect(page.locator("main a[href^='/dashboards/']")).toHaveCount(1);
+  await expect(page.locator(`main ${linkTo(dashboardHref("mars-mission"))}`)).toBeVisible();
+  await expect(page.locator(`main a[href^='${withBase(ROUTES.dashboards)}/']`)).toHaveCount(1);
 
-  await page.goto("/");
-  await expect(page.locator("main a[href^='/dashboards/'], main a[href^='/advanced/']")).toHaveCount(0);
+  await visit(page, ROUTES.charts);
+  const dashboardLinks = [ROUTES.dashboards, "/dashboards", "/advanced"].map((root) => `main a[href^='${withBase(root)}/']`);
+  await expect(page.locator(dashboardLinks.join(", "))).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Advanced", exact: true })).toHaveCount(0);
 });
 
 test("old advanced links redirect to dashboards", async ({ page }) => {
-  await page.goto("/advanced/hedge-fund");
-  await expect(page).toHaveURL(/\/dashboards\/hedge-fund$/);
-  await page.goto("/off-the-charts/match-day");
-  await expect(page).toHaveURL(/\/dashboards\/match-day$/);
-  await page.goto("/advanced");
-  await expect(page).toHaveURL(/\/dashboards$/);
+  await page.goto(withBase("/advanced/hedge-fund"));
+  await expect(page).toHaveURL(/\/demos\/dashboards\/hedge-fund$/);
+  await page.goto(withBase("/off-the-charts/match-day"));
+  await expect(page).toHaveURL(/\/demos\/dashboards\/match-day$/);
+  await page.goto(withBase("/advanced"));
+  await expect(page).toHaveURL(/\/demos\/dashboards$/);
 });
 
 test("tile art stays still until the tile is hovered", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto("/dashboards");
-  const tile = page.locator(`main a[href="${dashboardHref("ops-center")}"]`);
+  await visit(page, ROUTES.dashboards);
+  const tile = page.locator(`main ${linkTo(dashboardHref("ops-center"))}`);
   await expect(tile).toBeVisible();
   const running = () => tile.evaluate((el) => el.querySelectorAll("svg").length > 0 && [...el.querySelectorAll("svg, svg *")].some((n) => n.getAnimations().length > 0));
   await expect.poll(running).toBe(false);
@@ -81,7 +145,7 @@ test("tile art stays still until the tile is hovered", async ({ page }) => {
 for (const d of DASHBOARDS) {
   test(`dashboard ${d.slug} renders with its about section and without errors`, async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto(dashboardHref(d.slug));
+    await visit(page, dashboardHref(d.slug));
     await expect(page.getByRole("heading", { name: d.title, level: 1 })).toBeVisible();
     await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
     await expect(page.getByRole("heading", { name: "About this dashboard" })).toBeVisible();
@@ -95,13 +159,45 @@ for (const d of DASHBOARDS) {
   });
 }
 
+for (const d of DASHBOARDS) {
+  test(`dashboard ${d.slug} starts its primary chart on the first screen`, async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) < 1024, "measured at desktop sizes");
+    test.skip(LAYOUT_PENDING.has(d.slug), "not yet laid out to docs/dashboards/DESIGN.md");
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(size);
+      await visit(page, dashboardHref(d.slug));
+      await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+      await page.waitForTimeout(1000);
+      expect(await primaryChartTop(page, PRIMARY_PANEL[d.slug] ?? null), `${d.slug} at ${size.width}×${size.height}`).toBeLessThanOrEqual(FIRST_CHART_MAX);
+    }
+  });
+}
+
+test("a dashboard's category crumb opens the gallery filtered to that category", async ({ page }) => {
+  const category = "Science & health";
+  const inCategory = DASHBOARDS.filter((d) => d.category === category).length;
+  await visit(page, dashboardHref("hospital-capacity"));
+  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: category }).click();
+  await hydrated(page);
+  await expect(page).toHaveURL(/\/demos\/dashboards\?category=science-health$/);
+  await expect(page.getByRole("button", { name: category, exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("main a.dash-tile")).toHaveCount(inCategory);
+
+  await page.getByRole("button", { name: category, exact: true }).click();
+  await expect(page).toHaveURL(/\/demos\/dashboards$/);
+  await expect(page.locator("main a.dash-tile")).toHaveCount(DASHBOARDS.length);
+});
+
 test("moving between dashboards in one tab leaves no errors behind", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop only, to keep the suite fast");
   test.setTimeout(180_000);
   const errors = collectErrors(page);
-  await page.goto("/dashboards");
+  await visit(page, ROUTES.dashboards);
   for (const d of DASHBOARDS) {
-    await page.locator(`main a[href="${dashboardHref(d.slug)}"]`).click();
+    await page.locator(`main ${linkTo(dashboardHref(d.slug))}`).click();
     await expect(page.getByRole("heading", { name: d.title, level: 1 })).toBeVisible();
     await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
     await page.waitForTimeout(2500);

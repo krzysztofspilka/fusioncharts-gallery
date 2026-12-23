@@ -1,5 +1,3 @@
-"use client";
-
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useReducedMotion, useTick } from "@/components/dashboards/kit";
@@ -86,7 +84,7 @@ export function Flash({ value, children, className }: { value: number; children:
     <span
       ref={cell}
       className={cn(
-        "-mx-1 rounded-sm px-1 data-[dir=down]:bg-[#e5384c]/20 data-[dir=up]:bg-[#1fae6a]/20 [[data-theme=dark]_&]:data-[dir=down]:bg-[#ff5d6c]/25 [[data-theme=dark]_&]:data-[dir=up]:bg-[#3dd68c]/22",
+        "-mx-1 rounded-sm px-1 data-[dir=down]:bg-[#e5384c]/20 data-[dir=up]:bg-[#1fae6a]/20 dark:data-[dir=down]:bg-[#ff5d6c]/25 dark:data-[dir=up]:bg-[#3dd68c]/22",
         className,
       )}
     >

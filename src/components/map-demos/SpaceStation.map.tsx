@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { sameScale, scaleOf, useChartsReady, type MapScale } from "@/components/dashboards/kit";

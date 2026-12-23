@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { StatusIcon, useChartsReady, type Status } from "@/components/dashboards/kit";
@@ -34,7 +32,7 @@ export function SunIcon({ sunlit, className }: { sunlit: boolean; className?: st
   return sunlit ? (
     <svg
       viewBox="0 0 16 16"
-      className={cn("size-3.5 shrink-0 text-[#965a00] [[data-theme=dark]_&]:text-[#ffd166]", className)}
+      className={cn("size-3.5 shrink-0 text-[#965a00] dark:text-[#ffd166]", className)}
       fill="currentColor"
       stroke="currentColor"
       strokeWidth="1.4"

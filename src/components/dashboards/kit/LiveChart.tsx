@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState } from "react";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";

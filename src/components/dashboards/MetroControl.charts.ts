@@ -411,6 +411,15 @@ export function trainGraphSource(frames: Frame[], t0: Float64Array, line: Line, 
       showToolTip: "1",
       plotToolText: "$seriesName, $label, $dataValue km",
       pixelsPerLabel: narrow ? "70" : "84",
+      // The whole window on screen at once, so the zoom line never needs its scroll bar until someone zooms in.
+      pixelsPerPoint: "0",
+      displayStartIndex: "1",
+      displayEndIndex: String(times.length),
+      // The zoom track can't be hidden. Drawn flat in the panel's own colours, it reads as the zoom control it is.
+      scrollColor: rule(mode),
+      scrollHeight: "10",
+      scrollShowButtons: "0",
+      flatScrollBars: "1",
       chartRightMargin: narrow ? "8" : "64",
       chartBottomMargin: "30",
     },
@@ -517,6 +526,8 @@ export function headwaySource(groups: BoxGroup[], mode: ChartMode, narrow: boole
       showSD: "0",
       showAllOutliers: "0",
       plotSpacePercent: groups.length > 8 ? "30" : "45",
+      // Every group on screen: FusionCharts would otherwise scroll the plot once boxes get narrow. It counts each box, two to a group.
+      numVisiblePlot: String(groups.length * 2),
       drawCustomLegendIcon: "0",
       upperWhiskerColor: dim(mode),
       lowerWhiskerColor: dim(mode),
@@ -963,7 +974,8 @@ export function stepElapsed(inc: Incident, id: StepId, at: number): number | nul
 
 export const GANTT_ROW = 30;
 
-export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: boolean) {
+/** `width` is the chart's measured width: the grid is sized to its longest labels there, so its columns never scroll. */
+export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: boolean, width: number) {
   const starts = STEP_IDS.map((id) => inc.steps[id].start).filter((x): x is number => x !== null && x <= at);
   const ends = STEP_IDS.map((id) => inc.steps[id].end).filter((x): x is number => x !== null && x <= at);
   const from = Math.floor(((starts.length ? Math.min(...starts) : inc.openedAt) - 60) / 60) * 60;
@@ -1007,7 +1019,7 @@ export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: 
       ...quiet,
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
-      ganttWidthPercent: narrow ? "66" : "62",
+      ganttWidthPercent: String(Math.max(40, Math.floor(100 - ((narrow ? 150 : 260) / Math.max(1, width)) * 100))),
       canvasBorderAlpha: "0",
       showTaskLabels: "0",
       showTaskStartDate: "0",
@@ -1058,13 +1070,15 @@ export function ganttSource(inc: Incident, at: number, mode: ChartMode, narrow: 
       datacolumn: [
         {
           headerText: "Elapsed",
+          headerBgColor: head,
+          headerFontColor: ink(mode),
           align: "right",
           text: STEP_IDS.map((id) => {
             const e = stepElapsed(inc, id, at);
             return { label: e === null ? "" : mmssOf(e), bgColor: surface(mode), fontColor: ink(mode) };
           }),
         },
-        ...(narrow ? [] : [{ headerText: "State", align: "left", text: STEP_IDS.map((id) => ({ label: stateWord(id), bgColor: surface(mode), fontColor: stepState(inc, id, at) === "running" ? toneHex("warn", mode) : dim(mode) })) }]),
+        ...(narrow ? [] : [{ headerText: "State", headerBgColor: head, headerFontColor: ink(mode), align: "left", text: STEP_IDS.map((id) => ({ label: stateWord(id), bgColor: surface(mode), fontColor: stepState(inc, id, at) === "running" ? toneHex("warn", mode) : dim(mode) })) }]),
       ],
     },
     tasks: { task: tasks },

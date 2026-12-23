@@ -1,4 +1,5 @@
 import { chartSkin, type ChartMode } from "@/lib/skins";
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { COUNTIES, distanceKm, SITE_TYPES, STATIONS, type Point } from "@/components/dashboards/EarthquakeWatch.geo";
 import {
   clock,
@@ -23,7 +24,6 @@ type Pair = Record<ChartMode, string>;
 export const INK: Pair = { dark: "#e8ebf2", light: "#14161d" };
 export const SURFACE: Pair = { dark: "#14161d", light: "#ffffff" };
 const LAND: Pair = { dark: "#262a35", light: "#e4e8ef" };
-const LAND_HOVER: Pair = { dark: "#30353f", light: "#d6dce6" };
 const GRID: Pair = { dark: "#353b4a", light: "#cdd4e0" };
 
 /** Shaking intensity colours, from weak to extreme. Shared by the map, the rings and the legend. */
@@ -196,12 +196,7 @@ export function mapSource(levels: Record<string, number>, markers: MarkerItem[],
       entityBorderColor: SURFACE[mode],
       entityBorderThickness: "0.8",
       entityBorderAlpha: "100",
-      showEntityHoverEffect: "1",
-      entityFillHoverColor: LAND_HOVER[mode],
-      entityFillHoverAlpha: "100",
-      entityBorderHoverColor: INK[mode],
-      entityBorderHoverThickness: "1",
-      entityBorderHoverAlpha: "60",
+      ...mapHover(mode),
       markerBorderHoverColor: INK[mode],
       chartTopMargin: "0",
       chartBottomMargin: "0",
@@ -212,12 +207,15 @@ export function mapSource(levels: Record<string, number>, markers: MarkerItem[],
       const lv = levels[id];
       if (!lv) return { id, toolText: `${name} County{br}No shaking estimate` };
       const color = mmiColor(lv);
+      const alpha = mode === "dark" ? "58" : "80";
       return {
         id,
         color,
-        alpha: mode === "dark" ? "58" : "80",
-        fillHoverColor: color,
-        fillHoverAlpha: "100",
+        alpha,
+        // A county with shaking has a colour but no value, so it asks for its hover itself. Counties without shaking stay still.
+        showHoverEffect: "1",
+        ...hoverFill(color, mode),
+        fillHoverAlpha: alpha,
         toolText: `${name} County{br}Estimated shaking ${roman(lv)}, ${shakingWord(lv).toLowerCase()}`,
       };
     }),

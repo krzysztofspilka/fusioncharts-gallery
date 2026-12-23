@@ -1,9 +1,10 @@
 import type { ComponentType } from "react";
 import type { Pack } from "@/lib/catalog";
 import { isBundledMap, mapScriptUrl } from "@/lib/cdn";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export interface FusionChartInstance {
-  feedData: (message: string) => void;
+  feedData: (message: string | unknown[][]) => void;
   setJSONData: (data: unknown) => void;
   setChartData: (data: unknown, format?: string) => void;
   getEntityList?: () => { id: string; label?: string; originalId?: string }[];
@@ -12,7 +13,11 @@ export interface FusionChartInstance {
   /** Set by FusionCharts once the chart has been disposed. */
   disposed?: boolean;
   hasRendered?: () => boolean;
+  /** The chart's data as JSON, as the Code tab of a live example prints it. */
+  getJSONData?: () => unknown;
   addEventListener?: (type: string, listener: () => void) => void;
+  /** Annotations of a chart that has them, which live demos redraw by id. */
+  annotations?: { update: (id: string, attrs: Record<string, string>) => void };
 }
 
 export interface FusionRenderProps {
@@ -65,7 +70,10 @@ async function ensureCore(): Promise<ReactFCComponent> {
   const ExcelExport = (await import("fusioncharts/fusioncharts.excelexport")).default;
   const FusionTheme = (await import("fusioncharts/themes/fusioncharts.theme.fusion")).default;
   const Candy = (await import("fusioncharts/themes/fusioncharts.theme.candy")).default;
-  ReactFC.fcRoot(FusionCharts, ExcelExport, FusionTheme, Candy);
+  // Nova ("Modern Light" and "Modern Dark", FusionCharts 4.3) is the gallery's theme; dashboards and maps keep fusion and candy.
+  const NovaLight = (await import("fusioncharts/themes/fusioncharts.theme.nova-light")).default;
+  const NovaDark = (await import("fusioncharts/themes/fusioncharts.theme.nova-dark")).default;
+  ReactFC.fcRoot(FusionCharts, ExcelExport, FusionTheme, Candy, NovaLight, NovaDark);
   core = ReactFC;
   return core;
 }
@@ -93,13 +101,12 @@ function keysFor(packs: Pack[], map?: string | null): string[] {
   return [...packs.map((p) => `pack:${p}`), ...(map ? [`map:${map}`] : [])];
 }
 
-let hydrated = false;
-
-export function markHydrated(): void {
-  hydrated = true;
-}
-
-export function peekFusion(packs: Pack[], map?: string | null): ComponentType<FusionRenderProps> | null {
+/**
+ * The chart component when `packs` and `map` have loaded already, so a chart that mounts again draws at once. It is
+ * null while an island hydrates, to match the page's static HTML, which never holds a chart.
+ */
+export function useLoadedFusion(packs: Pack[], map?: string | null): ComponentType<FusionRenderProps> | null {
+  const hydrated = useHydrated();
   if (!hydrated || !core) return null;
   return keysFor(packs, map).every((k) => registered.has(k)) ? core : null;
 }
@@ -124,9 +131,20 @@ export function loadFusion(packs: Pack[], map?: string | null): Promise<ReactFCC
   return next;
 }
 
+/** The FusionCharts charts drawn inside `root`, in page order, with their types as given, such as `maps/europe`. */
+export async function chartsIn(root: Element): Promise<{ type: string; chart: FusionChartInstance; box: DOMRect }[]> {
+  const FC = (await fusionCore()) as { items: Record<string, (FusionChartInstance & { args?: { type?: string } }) | undefined> };
+  return [...root.querySelectorAll(".fusioncharts-container")].flatMap((el) => {
+    const chart = FC.items[el.id];
+    return chart && !chart.disposed ? [{ type: String(chart.args?.type ?? "").toLowerCase(), chart, box: el.getBoundingClientRect() }] : [];
+  });
+}
+
 export async function makeDataTable(data: unknown[][], schema: unknown[]): Promise<unknown> {
   const FC = (await fusionCore()) as {
     DataStore: new () => { createDataTable: (d: unknown[][], s: unknown[]) => unknown };
   };
-  return new FC.DataStore().createDataTable(data, schema);
+  // The DataStore writes its own keys, such as `index`, into the schema it gets: a copy keeps the demo's schema, which
+  // the Code tab prints, as the builder wrote it.
+  return new FC.DataStore().createDataTable(data, schema.map((column) => ({ ...(column as object) })));
 }

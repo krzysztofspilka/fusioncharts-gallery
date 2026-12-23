@@ -1,8 +1,6 @@
-"use client";
-
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { Pack } from "@/lib/catalog";
-import { loadFusion, peekFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
+import { loadFusion, useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 
 type Props = FusionRenderProps & {
   packs: Pack[];
@@ -12,8 +10,9 @@ type Props = FusionRenderProps & {
 
 export function FusionRender({ packs, map = null, fallback, ...chart }: Props) {
   const key = `${packs.join(",")}|${map ?? ""}`;
-  const [Chart, setChart] = useState<ComponentType<FusionRenderProps> | null>(() => peekFusion(packs, map));
-  const [readyKey, setReadyKey] = useState<string | null>(() => (peekFusion(packs, map) ? key : null));
+  const loaded = useLoadedFusion(packs, map);
+  const [Chart, setChart] = useState<ComponentType<FusionRenderProps> | null>(() => loaded);
+  const [readyKey, setReadyKey] = useState<string | null>(loaded ? key : null);
 
   useEffect(() => {
     let active = true;

@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { ChartMode } from "@/lib/skins";
 import type { Pack } from "@/lib/catalog";
@@ -368,7 +366,7 @@ export function EventList({ events, onSelect, className }: { events: GridEvent[]
         );
         const frame = cn(
           "block w-full rounded-lg border-l-2 bg-surface2/60 px-3 py-2 text-left",
-          e.level === "critical" ? "border-[#e5384c] [[data-theme=dark]_&]:border-[#ff5d6c]" : e.level === "watch" ? "border-[#e08e0b] [[data-theme=dark]_&]:border-[#f5a623]" : "border-[#1fae6a] [[data-theme=dark]_&]:border-[#3dd68c]",
+          e.level === "critical" ? "border-[#e5384c] dark:border-[#ff5d6c]" : e.level === "watch" ? "border-[#e08e0b] dark:border-[#f5a623]" : "border-[#1fae6a] dark:border-[#3dd68c]",
         );
         return (
           <li key={e.id}>

@@ -1,10 +1,8 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
-import { fmtCompact, fmtInt, Kpi, KpiStrip, LiveChart, mmss, Panel, PlayPause, Segmented, StatusDot, useNarrow, useSimulation, type Tone } from "@/components/dashboards/kit";
+import { fmtCompact, fmtInt, Kpi, KpiStrip, LiveChart, mmss, Panel, PlayPause, Segmented, StatusBar, useNarrow, useSimulation, type Status, type Tone } from "@/components/dashboards/kit";
 import {
   approvalOf,
   BIN,
@@ -47,7 +45,7 @@ import {
   tradeoffSource,
   type BulletSpec,
 } from "@/components/dashboards/PaymentsFraud.charts";
-import { AlertLog, HealthTable, Key, LABEL, LeverRow, MiniBullet, Reading } from "@/components/dashboards/PaymentsFraud.parts";
+import { AlertLog, HealthTable, Key, LeverRow, MiniBullet, Reading } from "@/components/dashboards/PaymentsFraud.parts";
 
 const SEED = 11;
 const WIDGETS: Pack[] = ["widgets"];
@@ -64,13 +62,15 @@ const THRESHOLD_OPTIONS = THRESHOLDS.map((t) => ({ value: String(t), label: Stri
 
 type Charts = Record<string, FusionChartInstance | undefined>;
 
-interface Status {
+interface NetStatus {
   title: string;
   detail: string;
   tone: Tone;
 }
 
-function statusOf(net: Net): Status {
+const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
+
+function statusOf(net: Net): NetStatus {
   const elapsed = `${mmss(net.tick - net.scenarioTick)} in`;
   const bank = ISSUERS[DOWN_ISSUER].name;
   if (net.scenario === "testing") {
@@ -84,7 +84,7 @@ function statusOf(net: Net): Status {
     return { title: `${bank} not responding`, detail: `Its cardholders are being declined, ${elapsed}`, tone: "bad" };
   }
   if (net.attack > 0.02 || net.traffic.down > 0) return { title: "Recovering", detail: "Traffic settling back to normal", tone: "warn" };
-  return { title: "All systems normal", detail: `${NETWORK}, simulated`, tone: "ok" };
+  return { title: "All systems normal", detail: "Approvals on target, no scenario running", tone: "ok" };
 }
 
 function activityOf(id: LeverId, on: boolean, last: Sample, down: boolean): string | undefined {
@@ -185,29 +185,13 @@ export default function PaymentsFraud() {
   const bullet = (spec: BulletSpec, value: number, label: string) => <MiniBullet {...spec} value={value} label={label} />;
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Network status" className="rounded-2xl border border-line bg-surface">
-        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusDot tone={status.tone} pulse={running && status.tone !== "ok"} className="mt-2.5 size-2.5" />
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {status.title}
-              </p>
-              <p className={LABEL}>
-                {status.detail}
-                {!running && ", paused"}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Segmented label="Scenario" options={SCENARIOS} value={net.scenario} onChange={(v) => setNet((s) => setScenario(s, v))} />
-            <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
-          </div>
-        </div>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar status={STATUS_OF[status.tone]} title={status.title} detail={status.detail} label="Network status">
+        <Segmented label="Scenario" options={SCENARIOS} value={net.scenario} onChange={(v) => setNet((s) => setScenario(s, v))} />
+        <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
+      </StatusBar>
 
-      <KpiStrip>
+      <KpiStrip count={4}>
         <Kpi
           label="Transactions"
           value={fmtInt(last.attempts)}
@@ -258,23 +242,23 @@ export default function PaymentsFraud() {
         />
       </KpiStrip>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-8"
+          className="xl:col-span-8"
           title="Transactions and approval rate"
           subtitle="Every second, last minute"
           aside={
-            <div className="flex gap-5">
-              <Reading color={C.tps[mode]} label="Transactions" value={fmtInt(last.attempts)} unit="/ s" />
-              <Reading color={C.approval[mode]} label="Approval" value={approval.toFixed(1)} unit="%" tone={approvalTone(approval)} />
-            </div>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
+              <Key color={C.tps[mode]} label="Transactions a second" />
+              <Key color={C.approval[mode]} label="Approval rate" />
+            </ul>
           }
         >
           <LiveChart
             packs={WIDGETS}
             type="realtimelinedy"
             label="Live line chart of transactions per second, with the approval rate on a second axis, over the last minute"
-            className="h-[260px] w-full sm:h-[330px] lg:h-auto lg:min-h-[330px] lg:flex-1"
+            className="h-[280px] w-full sm:h-[320px] xl:h-auto xl:min-h-[320px] xl:flex-1"
             version={version}
             build={() => streamSource(latest.current, mode, narrow)}
             onChart={() => drop("stream")}
@@ -282,7 +266,7 @@ export default function PaymentsFraud() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Actions" subtitle="Live price of each rule per minute">
+        <Panel className="xl:col-span-4" title="Actions" subtitle="Live price of each rule per minute">
           <ul className="flex flex-col gap-2">
             {LEVERS.map((l, i) => (
               <LeverRow
@@ -299,7 +283,7 @@ export default function PaymentsFraud() {
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Fraud score distribution"
           subtitle="Last minute, log scale"
           aside={
@@ -313,7 +297,7 @@ export default function PaymentsFraud() {
             packs={POWER}
             type="logmscolumn2d"
             label={`Column chart on a log scale of payments by fraud score for genuine customers and fraud, with the block threshold at ${net.levers.threshold}`}
-            className="h-[240px] w-full sm:h-[260px] lg:h-auto lg:min-h-[260px] lg:flex-1"
+            className="h-[240px] w-full xl:h-auto xl:min-h-[240px] xl:flex-1"
             version={version}
             build={() => scoreSource(latest.current, mode, narrow)}
             onChart={() => drop("score")}
@@ -327,7 +311,7 @@ export default function PaymentsFraud() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Block threshold" subtitle="Fraud stopped against good customers lost">
+        <Panel className="xl:col-span-5" title="Block threshold" subtitle="Fraud stopped against good customers lost">
           <div className="flex flex-col gap-3">
             <Segmented label="Block threshold" options={THRESHOLD_OPTIONS} value={String(net.levers.threshold)} onChange={(v) => pickThreshold(Number(v))} />
             <div className="flex gap-5">
@@ -340,7 +324,7 @@ export default function PaymentsFraud() {
             type="mscombidy2d"
             interactive
             label="Combination chart of good customers declined a minute and the share of fraud stopped at each block threshold. Click a column to set the threshold"
-            className="mt-2 h-[220px] w-full"
+            className="mt-2 h-[240px] w-full"
             version={version}
             build={() => tradeoffSource(tradeoff(latest.current.traffic, latest.current.levers), latest.current.levers.threshold, mode, narrow)}
             onChart={() => drop("tradeoff")}
@@ -349,12 +333,12 @@ export default function PaymentsFraud() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Declines by reason" subtitle="Every second, last minute" value={fmtInt(declineTotal)} unit="/ s">
+        <Panel className="xl:col-span-7" title="Declines by reason" subtitle="Every second, last minute" value={fmtInt(declineTotal)} unit="/ s">
           <LiveChart
             packs={WIDGETS}
             type="realtimestackedcolumn"
             label="Live stacked column chart of declines per second by reason over the last minute"
-            className="h-[220px] w-full"
+            className="h-[240px] w-full"
             version={version}
             build={() => declinesSource(latest.current, mode, narrow)}
             onChart={() => drop("declines")}
@@ -367,26 +351,28 @@ export default function PaymentsFraud() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Where payments are declined" subtitle="Share declined by merchant and region">
+        <Panel className="xl:col-span-5" title="Where payments are declined" subtitle="Share declined by merchant and region">
           <LiveChart
             packs={POWER}
             type="heatmap"
             label="Heat map of the share of payments declined for each merchant category and region"
-            className="h-[270px] w-full lg:h-auto lg:min-h-[270px] lg:flex-1"
+            className="h-[280px] w-full xl:h-auto xl:min-h-[280px] xl:flex-1"
             build={() => heatSource(latest.current, mode, narrow)}
             onChart={() => drop("heat")}
             onReady={(chart) => keep("heat", chart)}
           />
         </Panel>
 
-        <Panel className="lg:col-span-8" title="Issuer and acquirer health" subtitle="Updated every second">
+        <Panel className="xl:col-span-8" title="Issuer and acquirer health" subtitle="Updated every second">
           <HealthTable issuers={net.issuers} acquirers={net.acquirers} issuerStatus={issuerStatuses} acquirerStatus={acquirerStatuses} />
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Alerts and actions" subtitle="Newest first">
+        <Panel className="xl:col-span-4" title="Alerts and actions" subtitle="Newest first">
           <AlertLog log={net.log} />
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">The {NETWORK} is fictional. Every payment on this screen is simulated.</p>
     </div>
   );
 }

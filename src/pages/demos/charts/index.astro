@@ -1,0 +1,14 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { Gallery } from "@/components/charts/Gallery";
+---
+
+<SiteLayout title="Charts">
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <PageHeader title="Charts" subtitle="High-performance, beautiful charts for your app" />
+    <div class="mt-10">
+      <Gallery client:load />
+    </div>
+  </div>
+</SiteLayout>

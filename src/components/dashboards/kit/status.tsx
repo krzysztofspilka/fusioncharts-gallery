@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
@@ -14,9 +12,9 @@ export const STATUS_LABEL: Record<Status, string> = { normal: "Normal", watch: "
 const STATUS_TONE: Record<Status, Tone | null> = { normal: "ok", watch: "warn", critical: "bad", offline: null };
 
 const STATUS_BORDER: Record<Status, string> = {
-  normal: "border-[#1fae6a] [[data-theme=dark]_&]:border-[#3dd68c]",
-  watch: "border-[#e08e0b] [[data-theme=dark]_&]:border-[#f5a623]",
-  critical: "border-[#e5384c] [[data-theme=dark]_&]:border-[#ff5d6c]",
+  normal: "border-[#1fae6a] dark:border-[#3dd68c]",
+  watch: "border-[#e08e0b] dark:border-[#f5a623]",
+  critical: "border-[#e5384c] dark:border-[#ff5d6c]",
   offline: "border-line-strong",
 };
 
@@ -110,7 +108,10 @@ export interface Delta {
   good?: boolean;
 }
 
-/** A header tile: label, value, delta and sparkline. Put 5 to 8 of them in a `KpiGrid`. */
+/**
+ * A header tile: label, value, delta and sparkline. Put 4 to 6 of them in one `KpiGrid` row (docs/dashboards/DESIGN.md).
+ * The sparkline shows from `sm`; on phones the tile keeps to the number and its change.
+ */
 export function KpiTile({
   label,
   value,
@@ -130,7 +131,7 @@ export function KpiTile({
 }) {
   const deltaTone: Tone | null = delta?.good === undefined || delta.direction === "flat" ? null : delta.good ? "ok" : "bad";
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface px-3.5 py-3">
+    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface px-4 py-3.5">
       <dt className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="line-clamp-2 min-w-0 font-mono text-[11px] uppercase tracking-[0.08em] text-dim sm:tracking-[0.12em]">{label}</span>
         {status && status !== "normal" && <StatusBadge status={status} />}
@@ -149,7 +150,7 @@ export function KpiTile({
         {note && <span className="min-w-0 truncate text-muted">{note}</span>}
       </dd>
       {spark && (
-        <dd className="mt-1.5">
+        <dd className="mt-2 hidden sm:block">
           <Sparkline values={spark} status={status && status !== "normal" ? status : undefined} />
         </dd>
       )}
@@ -168,9 +169,33 @@ const KPI_COLS: Record<number, string> = {
   8: "sm:grid-cols-2 lg:grid-cols-4",
 };
 
-/** The header KPI strip: two tiles a row on phones, then even rows of three to five. */
-export function KpiGrid({ children, count, className }: { children: ReactNode; count: number; className?: string }) {
-  return <dl className={cn("grid grid-cols-2 gap-3", KPI_COLS[count] ?? "sm:grid-cols-3 lg:grid-cols-4", className)}>{children}</dl>;
+/**
+ * Columns of a one-row grid, by the width of the grid's own container rather than the window: with the section
+ * sidebar open, a dashboard is about 1,030 px wide at a 1,440 px window, 870 px at 1,280 and only 620 px at 1,024.
+ */
+const KPI_ONE_ROW: Record<4 | 5 | 6, string> = {
+  4: "@[34rem]:grid-cols-4",
+  5: "@[30rem]:grid-cols-3 @[46rem]:grid-cols-5",
+  6: "@[30rem]:grid-cols-3 @[50rem]:grid-cols-6",
+};
+
+type KpiGridProps = { children: ReactNode; className?: string } & (
+  | { count: number; oneRow?: false }
+  /** Every tile on one row once the dashboard is wide enough, two or three a row below that. Holds 4 to 6 tiles. */
+  | { count: 4 | 5 | 6; oneRow: true }
+);
+
+/** The header KPI strip: two tiles a row on phones, then even rows of three to five, or one row with `oneRow`. */
+export function KpiGrid(props: KpiGridProps) {
+  const { children, count, className } = props;
+  if (props.oneRow) {
+    return (
+      <div className="@container">
+        <dl className={cn("grid grid-cols-2 gap-3 @[60rem]:gap-4", KPI_ONE_ROW[props.count], className)}>{children}</dl>
+      </div>
+    );
+  }
+  return <dl className={cn("grid grid-cols-2 gap-3 lg:gap-4", KPI_COLS[count] ?? "sm:grid-cols-3 lg:grid-cols-4", className)}>{children}</dl>;
 }
 
 export interface Alert {
@@ -254,7 +279,10 @@ export function useScenario(duration = 90, tickMs = 250) {
   };
 }
 
-/** Play scenario button with a progress bar and time left. */
+/**
+ * Play scenario button with a progress bar and time left. It is the dashboard's one primary action, so it is filled
+ * with the brand colour until it runs; while it runs it turns into a tinted stop button with the progress behind it.
+ */
 export function ScenarioButton({
   playing,
   progress,
@@ -276,9 +304,13 @@ export function ScenarioButton({
       type="button"
       onClick={playing ? onStop : onPlay}
       aria-pressed={playing}
-      className={cn(CONTROL, "relative overflow-hidden", playing && "border-brand/60")}
+      className={cn(
+        CONTROL,
+        "relative overflow-hidden",
+        playing ? "border-brand2 bg-control-selected" : "border-brand bg-brand font-semibold text-white hover:border-brand2 hover:bg-brand",
+      )}
     >
-      <span className="absolute inset-y-0 left-0 bg-brand/15" style={{ width: `${playing ? progress * 100 : 0}%` }} aria-hidden="true" />
+      <span className="absolute inset-y-0 left-0 bg-brand/25" style={{ width: `${playing ? progress * 100 : 0}%` }} aria-hidden="true" />
       <span className="relative inline-flex items-center gap-1.5">
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? <rect x="4" y="4" width="8" height="8" rx="1.5" /> : <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z" />}
@@ -286,5 +318,56 @@ export function ScenarioButton({
         {playing ? `Stop scenario, ${left} s left` : label}
       </span>
     </button>
+  );
+}
+
+/**
+ * The one-line status and controls bar at the top of a dashboard: the state as an icon and a headline, one short line
+ * of detail, then the controls. It replaces taller status panels; see docs/dashboards/DESIGN.md. Order the controls
+ * as the reader uses them: view and time pickers first, the scenario button last.
+ *
+ * @public Kit API for the dashboard redesign; dashboards adopt it one by one.
+ */
+export function StatusBar({
+  status,
+  title,
+  detail,
+  meta,
+  label = "Status",
+  children,
+  className,
+}: {
+  status: Status;
+  /** The headline, such as "Beds flowing normally". Screen readers hear it when it changes. */
+  title: string;
+  /** One short line under the headline, about 60 characters at most. It is cut with an ellipsis, never wrapped. */
+  detail?: ReactNode;
+  /** A clock or simulated-time stamp, shown in mono before the controls. */
+  meta?: ReactNode;
+  /** The section's accessible name, such as "Hospital status". */
+  label?: string;
+  /** The controls: `Segmented`, `TimeControl`, `CONTROL` buttons and selects, then `ScenarioButton`. */
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section aria-label={label} className={cn("flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:px-5", className)}>
+      <div className="flex min-w-0 flex-1 basis-72 items-center gap-3">
+        <StatusIcon status={status} className="size-5" />
+        <p className="min-w-0">
+          <span className="block truncate text-base font-semibold text-ink" aria-live="polite">
+            <span className="sr-only">{STATUS_LABEL[status]}: </span>
+            {title}
+          </span>
+          {detail && <span className="block truncate text-sm text-muted">{detail}</span>}
+        </p>
+      </div>
+      {(meta || children) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {meta && <span className="mr-1 font-mono text-xs tabular-nums text-muted">{meta}</span>}
+          {children}
+        </div>
+      )}
+    </section>
   );
 }

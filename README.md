@@ -1,190 +1,304 @@
-# FusionCharts Demo Catalog
+# FusionCharts website
 
-A live, interactive catalog of FusionCharts, built with Next.js.
+This is the base of the new fusion.com, built with Astro. Today it holds the product demos and two tools that run in the browser. Docs and forms come in later phases, as do more landing pages. Each already has a reserved home. The blog stays on WordPress, and this site only links to it.
 
-| Stack | Version |
-| --- | --- |
-| Next.js (App Router) | 16 |
-| React | 19 |
-| Tailwind CSS | 4 |
-| FusionCharts | 4.2.3 |
+Two documents explain the site in depth. Read them before a larger change:
 
-| Area | Route | What it is |
+- [`docs/astro/SPEC.md`](docs/astro/SPEC.md) describes the site and the rules it follows.
+- [`docs/astro/PLAN.md`](docs/astro/PLAN.md) records how the move from Next.js was split into packages.
+- [`docs/roadmap.md`](docs/roadmap.md) lists what could come next.
+
+Coding agents also read [`AGENTS.md`](AGENTS.md).
+
+| Part | Choice | Version |
 | --- | --- | --- |
-| Charts | `/` and `/c/<slug>` | 120 chart demos covering every chart type in the `fusioncharts` package. Maps have their own page |
-| Dashboards | `/dashboards` and `/dashboards/<slug>` | Thirty complete screens that combine charts, live simulated data and interaction, filtered by category |
-| Lens | `/lens` | FusionLens, the FusionCharts add-on for analysis and chat, running live on example decisions from `lens/examples` |
-| Maps | `/maps` and `/maps/examples/<slug>` | Browse all 2,154 FusionCharts maps by continent, with a short wiki per map, plus twelve live map examples linked from the bottom of the sidebar. `/maps?map=<alias>` opens one map, and the address follows the map you pick |
-| Theme Editor | `/theme-editor` | Theme editor with styles, accessible palettes, data editing and theme export |
-| Solutions | `/solutions` | Twelve industries and how they use charts, as browse tiles with links to fitting dashboards |
+| Framework | Astro, fully static output | 7.5 |
+| Interactive parts | React islands | 19.3 |
+| Styles | Tailwind CSS, with the theme in `src/styles/global.css` | 4.3 |
+| Language | TypeScript, strict | 5.9 |
+| Charts | `fusioncharts` and `react-fusioncharts` | 4.3.0 and 4.2.0 |
+| Tests | Vitest for logic, Playwright for pages | 5.1 and 1.66 |
 
-Every page is excluded from search engines (`robots.ts` and the root metadata).
+## What is on the site
+
+Pages are grouped by purpose. Demos sit under `/demos` and tools under `/tools`. Landing pages sit at the top level.
+
+| Section | Address | What it is |
+| --- | --- | --- |
+| Home | `/` | A blank page for now. A later phase decides its content |
+| Charts | `/demos/charts` and `/demos/charts/<slug>` | 210 demos covering every chart type in the `fusioncharts` package. The last section, Custom, holds 34 charts that FusionCharts has no type for. Each is drawn with annotations or built from another type, and labelled as a custom example |
+| Stock | `/demos/stock` and `/demos/stock/<slug>` | 63 stock and market demos. Their indicators are worked out in code, with the signals marked |
+| Maps | `/demos/maps` | The way into every map, then tiles for the advanced examples |
+| Map browser | `/demos/maps/browse?map=<alias>` | All 2,154 FusionCharts maps by continent, each with a short wiki. The address follows the map you pick |
+| Map examples | `/demos/maps/examples/<slug>` | 17 advanced examples. Twelve are live screens with the map first. Five are map chart types in the same card as the Charts demos |
+| Dashboards | `/demos/dashboards` and `/demos/dashboards/<slug>` | 30 complete screens with live simulated data, listed by category |
+| Theme Editor | `/tools/theme-editor` | Build a chart theme and export it as code. Its accessible palettes are checked for contrast, and a share link keeps the state |
+| Lens | `/tools/lens` | FusionLens, the add-on for analysis and chat, live on example decisions |
+| Solutions | `/solutions` | Twelve industries and how they use charts, with links to fitting dashboards |
+
+Every old address of the Next.js site still works. `src/lib/redirects.ts` lists them, and `src/pages/[...legacy].astro` writes a small page at each one. That page sends the reader on and keeps the query and the `#fragment`, so map names and Theme Editor share links survive. Without JavaScript, a refresh tag does the same. SPEC.md has the full table of old and new addresses.
+
+Whether search engines and AI crawlers may read the site is one build setting, `SITE_INDEXING`. Only `on` opens it, and Netlify's build sets it. Off, robots.txt turns every crawler away and every page carries a `noindex` tag. On, robots.txt allows every crawler, names the AI crawlers and lists the sitemap. Either way the site describes itself to agents:
+
+| Address | What it is |
+| --- | --- |
+| `/llms.txt` | The llmstxt.org guide for language models: every page, linked by its Markdown twin, with a note each |
+| `/llms-full.txt` | The key pages' Markdown in one file, without code and long tables |
+| `/sitemap.xml` | Every HTML page, dated with the build |
+| `/robots.txt` | Open or closed, by `SITE_INDEXING` |
+| `<page>.md` | The Markdown twin of a page, such as `/demos/charts/column-chart.md`. The home page's is `/index.md` |
+
+Each page's head has its canonical address, a link to its Markdown twin, Open Graph and Twitter tags, and schema.org JSON-LD. Demos describe their code as `SoftwareSourceCode`, and real data as a `Dataset` with its sources. The generators live in `src/lib/discovery/`, and `tests/discovery.spec.ts` checks them on a running site.
 
 ## Quick start
 
-Requirements: Node 20.19 or newer (`.nvmrc` pins 24) and pnpm 10.
+You need Node 22.23.4 or newer, and pnpm 10. `.nvmrc` pins Node 24.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open http://127.0.0.1:3000.
+Open http://127.0.0.1:4321.
 
-| Script | Purpose |
+| Script | What it does |
 | --- | --- |
-| `pnpm dev` | Development server on 127.0.0.1:3000 |
-| `pnpm build` | Production build, statically generates every page |
-| `pnpm start` | Serves the production build on 127.0.0.1:3000 |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | TypeScript, no emit |
-| `pnpm test:e2e` | Playwright suite (see `tests/README.md`) |
+| `pnpm dev` | Development server on 127.0.0.1:4321 |
+| `pnpm build` | Static build into `dist/` |
+| `pnpm preview` | Serves `dist/` on 127.0.0.1:4322 |
+| `pnpm typecheck` | `astro check`, which checks the types in every source file |
+| `pnpm lint` | ESLint, with React and Astro rules |
+| `pnpm knip` | Finds unused code and dependencies |
+| `pnpm test:unit` | Vitest unit tests of pure logic, in under a second. `pnpm test:unit:watch` reruns them as you work |
+| `pnpm test:e2e` | Builds the site and runs the Playwright suite on `astro preview`. See [`tests/README.md`](tests/README.md) |
+| `pnpm gen:map-tiles` | Writes the outlines the Maps tiles draw into `src/components/map-demos/art/geo.ts` |
 
-Before pushing, make sure these pass:
+GitHub Actions (`.github/workflows/ci.yml`) checks every pull request, and every push to `develop` and `main`. It runs the fast checks first, in this order:
 
-- `pnpm lint`
-- `pnpm typecheck`
-- `pnpm test:e2e`
+1. `pnpm typecheck`
+2. `pnpm lint`
+3. `pnpm knip`
+4. `pnpm test:unit`
+5. `pnpm build`
+
+Once they pass, it runs `pnpm test:e2e` on desktop Chrome and a Pixel 7. Run the same checks before you push.
 
 ## Project structure
 
-```
+```text
+astro.config.ts           static output, React and Tailwind; SITE_URL and SITE_BASE place the build
+public/                   files served as they are, such as _headers and the share image
+netlify/edge-functions/   the password gate and the Markdown twins' content type, which run only on Netlify
 src/
-  app/                      routes (App Router)
-    page.tsx                demo gallery
-    c/[slug]/page.tsx       one statically generated page per demo
-    dashboards/             gallery and one statically generated page per dashboard
-    maps/                   Maps page, and one statically generated page per map example
-    theme-editor/           Theme Editor page
-    solutions/              Solutions page (industry tiles)
-    lens/                   FusionLens page, and lens.css, which maps the site's colours onto Lens's --fusionlens-* properties
-    not-found.tsx           404 page
+  pages/                  one file per address; the folder path is the URL
+    index.astro           /  (the home page)
+    demos/                one folder per demo section
+    tools/                theme-editor.astro and lens.astro
+    solutions/            landing pages; today the Solutions gallery
+    404.astro             the "off the chart" page
+    [...legacy].astro     one redirect page per old address
+    thumbs/               gallery tile pictures, one SVG per demo and theme, drawn at build time
+    *.txt.ts, *.xml.ts    llms.txt, llms-full.txt, robots.txt and sitemap.xml, written at build time
+  layouts/
+    SiteLayout.astro      the page shell, its metadata and the theme script
   components/
-    ChartFrame.tsx          the tabbed card around every demo
-    FusionChart.tsx         renders a catalog demo
-    FusionRender.tsx        renders any FusionCharts config (used by tools and builds)
-    Snippet.tsx             code block with a per-file Copy button
-    MapExplorer.tsx         map explorer with continent navigation
-    SidePanel.tsx           side column on desktop; on mobile a drawer (map list) or bottom sheet (builder controls), so the chart comes first
-    showcase/               shared by dashboards and map examples: page layout, tile, lazy registry
-    dashboards/             the dashboards, each split into UI, simulation and chart-config files
-      kit/                 shared engine for dashboards and map examples: one clock, live-visibility pause,
-                           LiveChart, TimeSeriesChart, map helpers and redraw pusher (maps.ts), panels, KPIs, transport bar
-      registry.tsx         lazy-loads one chunk per dashboard and prefetches on tile hover
-      DashboardArt.tsx     tile art, still until hovered (larger pieces in art/)
-    map-demos/              the map examples, split the same way, on the same kit
-      registry.tsx         lazy-loads one chunk per map example
-      MapDemoArt.tsx       tile art for the map examples (in art/)
-    solutions/              Solutions tiles
-    lens/                   FusionLens page: the live stage, the limits, the examples browser and install snippets
-      library.ts           index of the example decisions, with one lazy import() per example file
-      sdk.ts               loads the Lens SDK and FusionCharts on demand, draws an example and attaches Lens
-    builder/                Theme Editor UI
-  lib/
-    catalog/                demo metadata (groups/) and page copy (content/), split so the gallery bundle stays small
-    builders/               turns a demo into a FusionCharts config and a data table
-    thumbs/                 gallery thumbnails: each demo's builder data drawn as SVG markup on the server
-    data.ts                 seeded sample datasets
-    chart-export.ts         code snippets and install steps for every framework
-    react-snippet.ts        shared React snippet parts: default-import guard, type declarations, Next.js loader
-    fusion.ts               lazy loading and registration of FusionCharts modules and maps
-    builder/                presets, accessible palettes, colour-vision simulation and theme export for the builder
-    dashboards.ts           dashboard catalog: category, audience, page copy and packs
-    map-demos.ts            map example catalog: page copy and packs
-    solutions.ts            the twelve industries and the dashboards each links to
-    map-entities.ts         state ids of the bundled usa map, used by Election Night
-    map-catalog.json        names and parents of all 2,154 FusionMaps (generated snapshot)
-    map-wiki/               one short description and fact per map, sharded by first letter and loaded on demand
-lens/                       the FusionLens SDK project, self-contained (own package.json, TypeScript and Vitest)
-tests/                      Playwright tests
+    site/                 the shell around every page, such as the header and the sidebar frame
+    nav/                  each section's sidebar list, an island that ships only with its own section
+    charts/               the Charts and Stock gallery, the demo page and the chart card with its tabs
+    map-demos/            the Maps overview, the map browser and the 17 map examples; each example keeps its
+                          simulation and chart configs in files beside its UI, and registry.tsx loads one at a time
+    dashboards/           the 30 dashboards, split the same way; registry.tsx loads one chunk per dashboard
+      kit/                the engine that dashboards and map examples share, such as the clock
+      art/                tile art, still until hovered
+    showcase/             the page layout, tile and lazy registry shared by dashboards and map examples
+    builder/              the Theme Editor
+    lens/                 the Lens page, and lens.css, which maps the site's colours onto Lens's properties
+    solutions/            the Solutions tiles
+    *.tsx                 small parts shared by several sections, such as Link and Icon
+  lib/                    plain TypeScript with no markup
+    routes.ts             the address of every section, in one place
+    discovery/            what crawlers and agents read: robots.txt, the sitemap, llms.txt and each page's JSON-LD
+    edge/                 the logic of the Netlify edge functions, plain TypeScript that Vitest tests
+    redirects.ts          every old address and its new page
+    base-path.ts          adds SITE_BASE to links
+    catalog/              demo metadata (groups/) and page copy (content/)
+    builders/             turns a demo into a FusionCharts config and a data table
+    builder/              the Theme Editor's logic, such as its palettes and share links
+    fusion.ts             loads and registers FusionCharts modules and maps, in the browser only
+    chart-export.ts       code snippets and install steps for every framework
+    dashboards.ts         the dashboard catalog
+    map-demos.ts          the map example catalog
+    map-tree.ts           the 2,154 maps as a tree, and map search
+  styles/global.css       Tailwind, the theme colours and global CSS
+lens/                     the FusionLens SDK, its own project; the site imports it as @lens
+scripts/                  one-off generators, such as the outlines the map tiles draw
+tests/                    Playwright specs, and Vitest unit tests in tests/unit
+docs/                     the spec, the plan and the health check
 ```
+
+## How pages are built
+
+The site is static first. Every page is HTML written at build time, and only the parts with state or events run React in the browser. SPEC.md describes each rule in full. In short:
+
+- **Islands.** A React component with no `client:*` directive renders to HTML and ships no JavaScript. `client:load` is for what a reader uses at once, such as the header. `client:idle` and `client:visible` are for what helps later. `client:only="react"` is for parts the build can't render, such as the Theme Editor.
+- **Charts never run at build time.** FusionCharts reads `document` when imported. It is only ever loaded with `import()` inside `src/lib/fusion.ts`, after an island mounts.
+- **Hydration matches the HTML.** State that depends on the browser waits behind `useHydrated()` from `src/lib/use-hydrated.ts`.
+- **Full page loads.** There is no client-side router. Each link loads a page, and Astro prefetches it on hover. State that lasts between pages lives in the address or in `sessionStorage`, such as the collapsed sidebar.
+- **Addresses come from one place.** Section roots are in `ROUTES` in `src/lib/routes.ts`, and each item's address comes from a helper next to its data, such as `chartHref`. React links use `<Link href>`, and Astro files use `withBase()`, so the site works under a sub-path.
+- **Metadata through the layout.** Every page uses `SiteLayout` with its own `title` and `description`.
+
+## Adding a demo
+
+Each demo is an entry in `src/lib/catalog/groups/<group>.ts`, with its FusionCharts type and its tags. Its page copy, "About this chart" and "Where it works best", lives under the same slug in `src/lib/catalog/content/<group>.ts`.
+
+1. Add the entry, with `packs` set to the module that registers the type. See the FusionCharts notes below.
+2. Add its copy to the matching content file.
+3. If no builder handles the type yet, add one to the matching file in `src/lib/builders/` and register it in that file's export.
+4. Give it a glyph in `src/components/MiniGlyph.tsx` if none of the existing kinds fits.
+5. Run the tests. The suite renders every catalog entry, so the new demo is covered automatically.
+
+You don't add a page. `src/pages/demos/charts/[slug].astro` and its Stock twin list every demo in their category. A section with `category: "stock"` appears on the Stock page instead of Charts. The gallery tile picture is drawn at build time from the demo's own data.
+
+Optional fields shape a demo further:
+
+- `related` lists the slugs under Related charts, and `icon` picks another type's sidebar glyph.
+- `family` names the builder module that loads with the page, for demos with large data or extra packages.
+- `custom` marks a chart that FusionCharts has no type for. It adds the Custom label to the tile and the title.
+- `builtFrom` names the type a custom demo is built from, and ends its About text.
+- `tall` and `aspect` make a taller chart box, and `phoneAspect` sets its shape on phones.
+- `ratio` keeps a drawing's proportions, and `minWidth` lets a wide chart scroll sideways on narrow screens.
+
+### How a demo works
+
+A builder in `src/lib/builders/` turns the entry into a FusionCharts `dataSource` and the table under "Data summary". Builders are found by FusionCharts type, or by `variant` for demos that reuse a type with other data. Sample data comes from `datasets(seed)` in `src/lib/data.ts`. Every page shows seed `0`, the canonical data. Other seeds jitter each dataset in a fixed way, which the tests use to check that no demo's data is fixed.
+
+The map chart examples in `src/lib/catalog/map-charts.ts` use the same builders and chart card. They open from the Maps section at `/demos/maps/examples/<slug>`, and stay out of the Charts gallery.
+
+Gallery charts use the nova themes of FusionCharts 4.3, `nova-light` and `nova-dark`. `gallerySkin()` in `src/lib/skins.ts` only fits a chart into its card, and the theme draws the rest. Builders that colour a series or a status themselves read the theme's tokens from the build context, so both modes keep the theme's colours. Dashboards and map examples keep the site skin, `chartSkin()`, which their designs build on.
+
+Some charts need preparation that the reader should see, such as grouping values into ranges. Their builder returns `code` steps, and the Code tab shows that step in place of the finished numbers. `tests/code-tab.spec.ts` runs that code and checks it gives the chart's own data.
+
+A builder can return more than a config:
+
+- `packages`: npm packages the demo's code imports, such as `d3-geo` for the globes. The Install tab lists them, and the snippets import or load them.
+- `live`: behaviour that runs once the chart has drawn, such as dragging a globe, with controls from `LiveControls`.
+- `grid`: several small charts in one card, such as Mini Chart Grid.
+- `alt`: a text description for screen readers, for drawings whose shapes carry no data.
+
+Custom drawings in `src/lib/builders/drawing.ts` are annotation shapes on a hidden scatter chart. They are laid out on a 740 by 460 drawing that scales with the card.
+
+## Adding a dashboard
+
+1. Add an entry to `src/lib/dashboards.ts`. Fill in every field, `packs` included.
+2. Create `src/components/dashboards/<Name>.tsx` with a default export, and add it to `LOADERS` in `registry.tsx`.
+3. Add tile art in `src/components/dashboards/art/`, and a case in `DashboardArt.tsx`.
+4. Run the tests. `tests/dashboards.spec.ts` renders every catalog entry.
+
+You don't add a page. `src/pages/demos/dashboards/[slug].astro` lists every dashboard, and the gallery and sidebar read the same catalog.
+
+### How a dashboard works
+
+Each dashboard is a React island. Its simulation lives in `X.sim.ts` and its chart configs in `X.charts.ts`, both pure, beside the UI. They all run on the shared engine in `kit/`:
+
+- **One clock.** `useSimulation` and `useTick` subscribe to one scheduler in `kit/clock.ts`. It wakes once for every subscriber that is due, so React batches all panel updates into one render. It stops while the tab is hidden.
+- **Pause off screen.** `LiveProvider` wraps every dashboard. Its simulations stop when the dashboard is scrolled out of view.
+- **Charts update in place.** `LiveChart` renders a chart once and hands back the instance. Ticks push data with `feedData` or `setJSONData`, so React never compares a large `dataSource`. `TimeSeriesChart` does the same for FusionTime.
+- **Code on demand.** Each dashboard is its own chunk. `registry.tsx` loads only the one on screen, and prefetches it with its chart modules when a reader points at its tile.
+- **A fresh start per page.** Each link loads a full page, so leaving a dashboard stops all its timers.
+- **Tiles.** Tile art stays still until a reader hovers or focuses the tile, then loops slowly. It is pure CSS, some of it in CSS modules beside the art.
+
+Dashboards are laid out for the site's content width of about 1,200 px. Small panels sit two or three to a row. Only wide content spans the full width, such as time series and maps.
+
+## Adding a map example
+
+1. Add an entry to `src/lib/map-demos.ts`, with its copy and `packs`.
+2. Create `src/components/map-demos/<Name>.tsx` with a default export, and add it to `registry.tsx`.
+3. Add tile art in `src/components/map-demos/art/`, and a case in `MapDemoArt.tsx`. Draw it with the parts in `art/kit.tsx`, so it matches the other tiles.
+4. Run the tests. `tests/map-demos.spec.ts` renders every entry.
+
+The tiles draw real outlines from `art/geo.ts`, which `scripts/map-tile-geo.mjs` writes from world-atlas and the FusionCharts usa map. To add a place or a region, change the script and run `pnpm gen:map-tiles`. Tiles never load TopoJSON in the browser.
+
+You don't add a page. The Maps pages and sidebar read the same catalog, so the new example shows up by itself.
+
+### How a map example works
+
+Map examples follow the dashboard pattern and use the same kit. Each opens with the map at full width, with its key figures and linked charts below.
+
+- **Maps stay mounted.** A map is drawn once, then fed new frames with `setJSONData`. A drill-down mounts the child map in the same box and keeps the parent hidden, so going back is instant.
+- **Redraw budget.** A full map redraw repaints every shape. `usePusher` in `kit/maps.ts` sends one frame at a time and keeps only the newest waiting one. It waits at least 800 ms between redraws. The reader's own clicks skip the wait. Faster movement, such as aircraft, is drawn with annotations or an SVG layer over the map.
+- **Latitude and longitude.** FusionMaps has no projection API, so each example fits one to its map. `scaleOf` reads the map's scale after each draw, and annotations are placed in chart pixels with it.
 
 ## How the Lens page works
 
-`lens/` holds the FusionLens SDK and its example decisions. The root TypeScript, ESLint and knip skip it; the site imports its browser source through the `@lens/*` alias.
+`lens/` holds the FusionLens SDK and its example decisions. The root checks skip it. The site imports its browser source through the `@lens/*` alias.
 
-- **Loaded on demand.** The SDK (about 790 kB minified) and FusionCharts load with `import()` after the page mounts, and only on `/lens`. Each example's JSON is its own chunk, fetched when it is opened. `library.ts` is the small index of titles; `tests/lens.spec.ts` checks it against `lens/examples`.
-- **One installation per live area.** The stage and the limits each call `FusionLens.init` with `attach: "manual"` and their own `scope`. A chart example is drawn with the site's FusionCharts and handed to `lens.attach`; a rows example goes to `lens.explore`. Switching examples destroys the view, then the installation, then the chart.
-- **Theme.** Lens follows the root `color-scheme`, which the site sets from `data-theme`. `src/app/lens/lens.css` maps the site's colours and fonts onto Lens's `--fusionlens-*` properties. The stage chart is restyled in place, so the chat survives a theme switch.
-- **The chat.** No AI endpoint is configured, so the chat answers locally. It renders into an element of the page (`ui.chat.target`) beside the chart.
-- **Adding an example.** Add the JSON under `lens/examples/<function>/` and an entry to `src/components/lens/library.ts`.
+- **Loaded on demand.** The SDK, about 790 kB minified, loads with FusionCharts through `import()` after the page mounts, and only on `/tools/lens`. Each example's JSON is its own chunk, fetched when it is opened. `library.ts` is the small index of titles, and `tests/lens.spec.ts` checks it against `lens/examples`.
+- **One installation per live area.** The stage and the limits each call `FusionLens.init` with their own `scope`. Switching examples tears them down in order, from the view to the chart.
+- **Theme.** Lens follows the root `color-scheme`, which the site sets from `data-theme`. `src/components/lens/lens.css` maps the site's colours and fonts onto Lens's `--fusionlens-*` properties. The stage chart is restyled in place, so the chat survives a theme switch.
+- **The chat.** No AI endpoint is configured, so the chat answers locally, in an element beside the chart.
+- **Adding an example.** Add the JSON under `lens/examples/<function>/`, and an entry to `src/components/lens/library.ts`.
 
-## How a demo works
+## Where later work goes
 
-Each demo is an entry in `src/lib/catalog/groups/<group>.ts` with its FusionCharts type, modules and tags. Its page copy ("About this chart" and "Where it works best") lives under the same slug in `src/lib/catalog/content/<group>.ts`, which only the demo page imports.
+Each later addition already has an obvious home, so none needs a new structure.
 
-A builder in `src/lib/builders/` turns the entry into a FusionCharts `dataSource` plus the table shown under "Data summary". Builders are looked up by FusionCharts type, or by `variant` for demos that reuse a type with different data. Sample data comes from `datasets(seed)` in `src/lib/data.ts`. Seed `0` is the canonical data used for static pages; the Shuffle button increments the seed, which jitters every dataset deterministically.
+| Later | Address | Where it goes |
+| --- | --- | --- |
+| Home page content | `/` | `src/pages/index.astro`, with sections in `src/components/home/` |
+| Docs | `/docs/...` | `src/pages/docs/`, with the text in an Astro content collection under `src/content/docs/` |
+| Forms, such as contact and trial | `/contact`, `/trial` | `src/pages/contact.astro` and `src/pages/trial.astro`, with fields in `src/components/forms/`. A static site can't receive a form, so a form service or an Astro adapter comes first |
+| More landing pages | `/solutions/<industry>` | `src/pages/solutions/<industry>.astro` |
+| Blog | `/blog` | Stays on WordPress. The site only links to it |
 
-### Adding a demo
+## Deployment
 
-1. Add an entry to the right file in `src/lib/catalog/groups/`, with `packs` set to the module that registers the type (see the next section), and its copy to the matching file in `src/lib/catalog/content/`.
-2. If no builder handles the type yet, add one to the matching file in `src/lib/builders/` and register it in that file's export.
-3. Give it a glyph in `src/components/MiniGlyph.tsx` if none of the existing kinds fits.
-4. Run the tests. The suite renders every catalog entry, so the new demo is covered automatically.
+Netlify builds the `develop` branch: `netlify.toml` runs `pnpm build` and publishes `dist/`. The site stays a plain static build, so any other static host works too, GitHub Pages included. The `deploy-netlify` skill in `.claude/skills/` describes how a release goes out.
 
-## How a dashboard works
+`pnpm build` writes plain files to `dist/`, with no server code. Three environment variables shape the build. Set them at build time:
 
-Each dashboard is a client component in `src/components/dashboards/` with a pure simulation module (`X.sim.ts`), pure chart-config builders (`X.charts.ts`) and the UI. They all run on the shared engine in `kit/`:
+| Variable | Example | Default |
+| --- | --- | --- |
+| `SITE_URL` | `https://www.example.com` | Netlify's `URL` during a Netlify build, otherwise `http://127.0.0.1:4321` |
+| `SITE_BASE` | `/fusion`, for a GitHub Pages project site | `/` |
+| `SITE_INDEXING` | `on`, to let search engines and AI crawlers in | Off: robots.txt says `Disallow: /` and pages say `noindex`. `netlify.toml` sets it to `on` |
 
-- **One clock.** `useSimulation` and `useTick` subscribe to a single scheduler in `kit/clock.ts`. It wakes once for every subscriber that is due, so React batches all panel updates into one render. It stops while the tab is hidden and resumes without replaying missed ticks.
-- **Pause off screen.** `LiveProvider` wraps every dashboard. Its simulations stop when the dashboard is scrolled out of view.
-- **Charts update in place.** `LiveChart` renders a chart once and hands back the instance. Ticks push data with `feedData` or `setJSONData`, so React never diffs a large `dataSource`. `TimeSeriesChart` does the same for FusionTime, whose data table is built asynchronously, and holds new data until the last draw has finished.
-- **Shared code and modules.** FusionCharts and its modules load once through `src/lib/fusion.ts` and are shared by every page. Each dashboard is its own chunk, loaded by `registry.tsx` only when it is shown, and prefetched with its chart modules when a reader points at its tile.
-- **Tiles.** Tile art stays still until a reader hovers or focuses the tile, then loops slowly. Pure CSS, no JavaScript.
+A few things to know about hosting:
 
-### Adding a dashboard
-
-1. Add an entry to `src/lib/dashboards.ts` with its category, audience, copy and `packs`.
-2. Create `src/components/dashboards/<Name>.tsx` with a default export and register it in `registry.tsx`.
-3. Add tile art in `src/components/dashboards/art/` and a case in `DashboardArt.tsx`.
-4. Run the tests. `tests/dashboards.spec.ts` renders every catalog entry.
-
-Dashboards are laid out for the site's content width of about 1,200 px. Small panels sit two or three to a row. Only wide content such as time series, Gantt charts, heat maps and maps spans the full width.
-
-## How a map example works
-
-Map examples follow the dashboard pattern and use the same kit. Each opens with the map at full width, with its key figures and linked charts below it.
-
-- **Maps stay mounted.** A map is drawn once at a pixel height and then fed new frames with `setJSONData`. A drill-down mounts the child map in the same box and keeps the parent mounted but hidden, so going back is instant.
-- **Redraw budget.** A full map redraw repaints every shape. `usePusher` in `kit/maps.ts` sends one frame at a time, keeps only the newest waiting frame, and waits at least `MAP_REDRAW_GAP` (800 ms) between redraws. The reader's own clicks skip the wait. Anything that moves faster, such as aircraft or a satellite, is updated in place with `annotations.update` or `updateMarker`, or drawn in an SVG layer over the map.
-- **Latitude and longitude.** FusionMaps has no projection API, so each example fits one to its map definition (`worldwithcountries` is Miller, `usa` is Mercator). `scaleOf` reads the map's current scale after each draw, and annotations are placed in chart pixels with it.
-
-### Adding a map example
-
-1. Add an entry to `src/lib/map-demos.ts` with its copy and `packs`.
-2. Create `src/components/map-demos/<Name>.tsx` with a default export and register it in `registry.tsx`.
-3. Add tile art in `src/components/map-demos/art/` and a case in `MapDemoArt.tsx`.
-4. The sidebar on `/maps` lists every entry automatically.
+- **No trailing slashes.** The build writes `/demos/charts` to `dist/demos/charts.html`. The host must serve `/x` from `x.html`. Most static hosts do this out of the box, GitHub Pages included. On nginx, add `try_files $uri $uri.html =404`.
+- **Redirects are pages.** A static host can't answer with a real redirect, so each old address is a small page that moves the reader on. A host that supports redirects can later answer with a 301 from the same list in `src/lib/redirects.ts`.
+- **Security headers.** `public/_headers` sets them on hosts that read the file, such as Netlify and Cloudflare Pages: a content security policy that allows only the site itself plus the FusionCharts map CDN and the CodePen and StackBlitz forms, and a year's caching for fingerprinted files under `/_astro/`. GitHub Pages can't set headers, so the page also sets its referrer policy in a meta tag.
+- **A sub-path.** With `SITE_BASE=/fusion`, the whole site works under `/fusion`, redirects included. The test suite runs the same way: see `tests/README.md`.
+- **Licence.** Charts show the FusionCharts trial watermark until a licensed build is configured.
+- **Password gate.** While the site is a test copy, Netlify asks every visitor for a password. Netlify's own password protection needs a paid plan, so the edge function `netlify/edge-functions/site-gate.ts` does it with HTTP Basic auth: any user name, and the site's password. The password is `SITE_PASSWORD` in Netlify's environment variables, with the Functions scope: set or change it there and redeploy. The repository holds nothing about it, since it is public, and without `SITE_PASSWORD` the gate lets nobody in. To make the site public, delete `site-gate.ts` and its `[[edge_functions]]` entry in `netlify.toml`. Until then, crawlers get the same 401 as everyone else, so `SITE_INDEXING=on` takes effect only once the gate is gone. `astro dev`, `astro preview` and the test suite never run it.
+- **Markdown twins.** `netlify/edge-functions/markdown.ts` serves each `.md` twin as `text/markdown; charset=utf-8`, with a canonical link to its page. `_headers` can't do this, since a `/*.md` rule may match every path there. The same function answers a request whose `Accept` header asks for `text/markdown` by name with the page's twin, and passes every other request through. Its logic and tests are in `src/lib/edge/markdown.ts` and `tests/unit/edge.test.ts`.
 
 ## FusionCharts notes
 
 - **Modules.** Chart types live in separate render modules, listed as `Pack` in `src/lib/catalog/types.ts`. `src/lib/fusion.ts` loads and registers only the modules a page needs. The `fusioncharts` npm modules are factories, so outside React they are registered by calling them with the core, for example `Charts(FusionCharts)`. That is what `react-fusioncharts`' `fcRoot` does internally.
 - **Excel export.** The export module is registered up front. Without it FusionCharts tries to fetch it at runtime from a path relative to the page, which fails.
-- **Sizing.** Charts render at `height="100%"` inside a `.fc-canvas` wrapper (see `globals.css`). Without the wrapper FusionCharts resolves the height against the wrong element and draws a chart far taller than its box. The same rules also clear the white backdrop FusionCharts paints before the chart's own background.
+- **Sizing.** Charts render at `height="100%"` inside a `.fc-canvas` wrapper, styled in `src/styles/global.css`. Without the wrapper FusionCharts resolves the height against the wrong element, and draws a chart far taller than its box. The same rules clear the white backdrop FusionCharts paints before the chart's own background.
 - **Theme switching.** Charts remount when the site theme changes, because updating background colours in place can leave the old canvas colour behind.
-- **Hidden tabs.** A chart is mounted only while its Preview tab is visible. FusionCharts lays out against its container, so updating a chart inside a hidden panel leaves it with zero width.
-- **Maps.** The `world` and `usa` definitions ship in the `fusioncharts` package and are bundled. Every other map is loaded at runtime from the version-pinned FusionCharts CDN (`src/lib/cdn.ts`) and registered on the app's FusionCharts instance. Code snippets for those maps import them from the `fusionmaps` npm package instead.
-- **Real-time charts.** Values stream in through `chart.feedData()` from `src/lib/realtime.ts`; the snippets show the same loop.
-- **Types.** `react-fusioncharts` ships no type declarations; `src/react-fusioncharts.d.ts` covers it.
-- **React snippets.** They import the modular ES entry points, for example `fusioncharts/core`. For a world map that is about 16% less JavaScript than the bundled files. Snippets for the other frameworks keep the bundled files their own docs use. The default-import guard follows FusionCharts' docs and avoids `fcRoot is not a function` under Vite. FusionCharts reads `document` when imported, so wherever React code is shown, a short note tells Next.js users to load the chart with `ssr: false`.
-- **Map cleanup.** `react-fusioncharts` skips disposing any chart whose type contains "map" (treemaps included) the first time it unmounts. `FusionRender` disposes those itself, so switching maps does not leave detached charts redrawing in the background.
-- **Strict Mode.** `react-fusioncharts` is not built for React Strict Mode's double mount in development. In `pnpm dev` some map and real-time pages can log SVG attribute warnings from the discarded first instance. Production builds mount once and stay clean, which is what the test suite checks.
-- **Real-time crosslines.** FusionCharts 4.2.3 excludes real-time chart types from the crossline feature, so the Live Ops Center and Reactor Control Room dashboards draw their own hover line over the chart.
-- **Warm-up.** The gallery loads the FusionCharts core when the browser is idle, and a demo's own modules and map when its tile is hovered or focused, so the chart is ready by the time its page opens.
-- **Live data.** Push data only after the chart's `renderComplete` (`LiveChart`'s `onReady`). `setJSONData` closes an open tooltip, so examples hold redraws while the pointer rests on the chart.
+- **Hidden tabs.** A chart is mounted only while its Preview tab is visible. FusionCharts lays out against its container, so a chart updated inside a hidden panel ends up with zero width.
+- **Maps.** The `world` and `usa` definitions ship in the `fusioncharts` package and are bundled. Every other map loads at runtime from the version-pinned FusionCharts CDN, set in `src/lib/cdn.ts`. Code snippets for those maps import them from the `fusionmaps` npm package instead.
+- **Real-time charts.** Values stream in through `chart.feedData()` from `src/lib/realtime.ts`, and the snippets show the same loop.
+- **Types.** `react-fusioncharts` ships no type declarations, so `src/react-fusioncharts.d.ts` covers it.
+- **React snippets.** They import the modular ES entry points, for example `fusioncharts/core`. For a world map that is about 16% less JavaScript than the bundled files. Snippets for the other frameworks keep the bundled files their own docs use. The default-import guard follows FusionCharts' docs, and avoids `fcRoot is not a function` under Vite. FusionCharts reads `document` when imported, so wherever React code is shown, a short note tells Next.js users to load the chart with `ssr: false`.
+- **Map cleanup.** `react-fusioncharts` skips disposing any chart whose type contains "map" the first time it unmounts, treemaps included. `FusionRender` disposes those itself, so switching maps leaves no detached charts redrawing in the background.
+- **Strict Mode.** `react-fusioncharts` is not built for React Strict Mode's double mount. Astro's React integration doesn't use Strict Mode, so islands mount once in development too. Keep it that way.
+- **Real-time crosslines.** FusionCharts 4.3.0 draws the crossline on real-time charts only when a chart opts in. The Live Ops Center and Reactor Control Room dashboards draw their own hover line over the chart.
+- **Warm-up.** The gallery loads the FusionCharts core when the browser is idle. It loads a demo's own modules and map when its tile is hovered or focused, so the chart is ready by the time its page opens.
+- **Live data.** Push data only after the chart's `renderComplete`, which is `LiveChart`'s `onReady`. `setJSONData` closes an open tooltip, so examples hold redraws while the pointer rests on the chart.
 - **First data source.** `react-fusioncharts` re-applies the first `dataSource` whenever its component re-renders. A chart fed through `setJSONData` must not re-render with new props, so wrappers memoise it.
 - **Small charts.** A chart under about 40 px tall logs watermark errors, and the trial watermark covers most of a very small gauge. Small readouts are plain HTML or SVG instead.
 - **Gantt.** `setJSONData` on a Gantt never completes, so it is redrawn from scratch with a new key. A percentage width leaks a resize listener, so the catalog measures a pixel width and passes it as a string.
-- **Treemap.** Remounting a treemap in place can throw `kdTreePartioning`; give it a new key instead.
-- **Map markers.** `updateMarker` moves shape markers but not image markers or marker labels. Image markers are drawn at raw map units until their image loads, and are scaled with the map. Connectors are straight lines in a flat `markers.connectors` list.
-- **Annotations.** Use `showBelow: "0"` to draw above the map. A group keeps its first translation. Path annotations stroke with `fillColor` and ignore `borderColor`, and a path must write `Z M`, never `ZM`.
+- **Treemap.** Remounting a treemap in place can throw `kdTreePartioning`. Give it a new key instead.
+- **Map markers.** `updateMarker` moves shape markers, but not image markers or marker labels. Image markers are drawn at raw map units until their image loads, and are scaled with the map. Connectors are straight lines in a flat `markers.connectors` list.
+- **Annotations.** Use `showBelow: "0"` to draw above the map. A group keeps its first translation. Path annotations stroke with `fillColor` and ignore `borderColor`. A path must write `Z M`, never `ZM`.
 - **Colour ranges.** A value above the last colour range draws white, so ranges are clamped.
-- **Old links.** `next.config.ts` redirects the former `/off-the-charts`, `/advanced` and `/chart-builder` URLs, the two renamed dashboards, and the former map demos (`/c/asia-map` and the like) to their map on `/maps`.
+- **Vertical grid lines.** Category charts read `numVDivLines`, a line count. There is no `showVDivLines`. One line between each pair of categories is `categories - 1`.
 
 ## Theme Editor accessibility
 
-The Accessible tab offers ten palettes, each tuned for one condition. Every palette is checked in both light and dark mode for WCAG 1.4.11 non-text contrast (3:1 against the chart background) and for distinctness under that condition, simulated with the Machado 2009 matrices and measured as CIE76 ΔE of at least 12. The checks live in `src/lib/builder/a11y.ts` and run live in the Colours panel for any palette, including edited ones. The preview can simulate each condition with an SVG colour-matrix filter.
+The Accessible tab offers ten palettes, each tuned for one condition. Every palette is checked in light and dark mode for WCAG 1.4.11 non-text contrast, 3:1 against the chart background. Each is also checked for distinctness under its condition. That check simulates the condition with the Machado 2009 matrices, and needs a CIE76 ΔE of at least 12. The checks live in `src/lib/builder/a11y.ts`, and a palette that passes shows "WCAG ✓" on its card.
 
-## Deployment
-
-The Netlify site builds the `develop` branch with `pnpm build` on Netlify's Next.js runtime (`netlify.toml`), so pushing to `develop` deploys. Any host that runs Next.js 16 works. Charts show the FusionCharts trial watermark until a licensed build is configured.
+Share links, `#s=` in the address, are read by `src/lib/builder/share.ts`. It accepts only known settings with sane values. It strips `<` and `>` from text, because FusionCharts shows labels in HTML tooltips.

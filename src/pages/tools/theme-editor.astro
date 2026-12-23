@@ -1,0 +1,18 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+import ChartBuilder from "@/components/builder/ChartBuilder";
+
+// The editor opens from the share link in the address's #fragment, which the build can't see, so it renders only in the browser.
+---
+
+<SiteLayout title="Theme Editor" description="Style a FusionCharts chart and edit its data. Then export a ready-to-use theme.">
+  <div class={`${PAGE_CONTAINER} py-10`}>
+    <PageHeader title="Theme Editor" subtitle="Customize the charts to match your design system" />
+    <div class="mt-10">
+      <ChartBuilder client:only="react">
+        <div slot="fallback" class="h-[80vh] animate-pulse rounded-xl border border-line bg-surface"></div>
+      </ChartBuilder>
+    </div>
+  </div>
+</SiteLayout>

@@ -3,6 +3,7 @@
  * icons and flow arrows (SVG data URIs used as FusionMaps image markers), and every dataSource.
  */
 
+import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { COUNTRIES, COUNTRY_BY_ID, COUNTRY_INDEX, LINES, MARKER_XY, OUTSIDE, PASSENGERS } from "./EuropePower.geo";
 import { clockLabel, fmtGw, fmtMw, SOURCE_LABEL, SOURCES, type CountryFrame, type Frame, type Source } from "./EuropePower.sim";
@@ -235,23 +236,30 @@ export function mapSource(input: MapInput): object {
   const skin = chartSkin(mode);
   const scale = SCALES[layer];
   const forecast = lead !== null;
+  const ramp = { gradient: "1", minvalue: String(scale.min), code: scale.stops[0][1], color: scale.stops.slice(1).map(([v, c]) => ({ maxvalue: String(v), code: c })) };
+  // Each country lights up in its own colour on hover, so the layer's value stays readable under the pointer.
+  const own = (value: string) => hoverFill(rangeColor(value, ramp), mode);
 
   const data: object[] = [];
   COUNTRIES.forEach((c, i) => {
     const cf = frame.countries[i];
     const isSel = c.code === selected;
+    const value = rangeValue(layerValue(cf, layer), layer);
     data.push({
       id: c.id,
-      value: rangeValue(layerValue(cf, layer), layer),
+      value,
       tooltext: countryTip(c.name, cf, lead),
+      ...own(value),
       ...(isSel ? { borderColor: p.ink, borderThickness: "2", borderAlpha: "100" } : {}),
     });
   });
   for (const ps of PASSENGERS) {
     const v = frame.passengers[ps.id];
+    const value = rangeValue(layerValue(v, layer), layer);
     data.push({
       id: ps.id,
-      value: rangeValue(layerValue(v, layer), layer),
+      value,
+      ...own(value),
       tooltext: `<b>${ps.name}</b><br>${scale.label} ${fmtLayer(layerValue(v, layer), layer)}<br><span style="opacity:.72">Mostly supplied by its neighbours</span>`,
     });
   }
@@ -357,9 +365,7 @@ export function mapSource(input: MapInput): object {
       entityBorderColor: p.surface,
       entityBorderThickness: narrow ? "0.6" : "0.9",
       entityBorderAlpha: "100",
-      hoverOnNull: "0",
-      entityFillHoverColor: layer === "price" ? p.exportC : mode === "dark" ? "#8a6cff" : "#6d4bff",
-      entityFillHoverAlpha: "85",
+      ...mapHover(mode),
       showMarkerLabels: "0",
       showConnectorLabels: "1",
       connectorFontSize: narrow ? "9" : "11",

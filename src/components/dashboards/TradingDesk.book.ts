@@ -1,6 +1,6 @@
 /** The live order book for the security on screen. Pure functions: each step returns a new book. */
 
-export interface Print {
+interface Print {
   id: number;
   time: string;
   price: number;

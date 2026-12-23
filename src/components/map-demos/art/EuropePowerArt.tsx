@@ -1,90 +1,84 @@
-import styles from "./EuropePowerArt.module.css";
-import { smoothClosed, type Pt } from "./smooth";
+import { EUROPE } from "./geo";
+import { Art, C, EuropeMap, INK, Panel, fix, type EuropeCode, type Pt } from "./kit";
 
-const CLEAN = "#3dd68c";
-const MID = "#ffd166";
-const FOSSIL = "#f5a623";
-const COAL = "#d9653b";
+const { at } = EUROPE;
 
-/** Widens the sketch a little so Europe fills the tile. */
-const wide = ([x, y]: Pt): Pt => [14 + (x - 20) * 1.15, y];
+/** Carbon intensity of each country's power in a typical recent year, in four bands from clean to coal-heavy. */
+const BANDS: [string, number, EuropeCode[]][] = [
+  [C.green, 0.78, ["no", "se", "fr", "ch", "is", "fi", "al", "sk"]],
+  [C.teal, 0.62, ["at", "dk", "be", "es", "pt", "lv", "lt", "hu", "ro", "gb", "ie", "hr", "si", "lu"]],
+  [C.amber, 0.9, ["it", "nl", "de", "gr", "bg", "cz", "me", "ee"]],
+  [C.pink, 0.88, ["pl", "rs", "ba", "xk", "mk"]],
+];
+const SHADE = Object.fromEntries(BANDS.flatMap(([color, level, codes]) => codes.map((code) => [code, [color, level] as const])));
 
-/** A handful of countries and regions as smooth shapes, coloured by how clean their power is. */
-const LAND: [points: Pt[], fill: string][] = [
-  [[[22, 42], [29, 37], [34, 42], [32, 50], [25, 52], [20, 47]], CLEAN],
-  [[[40, 22], [47, 15], [53, 24], [56, 37], [53, 50], [43, 53], [45, 42], [38, 32]], CLEAN],
-  [[[72, 40], [71, 29], [79, 16], [93, 6], [109, 2], [117, 8], [109, 18], [104, 31], [96, 41], [84, 44]], CLEAN],
-  [[[50, 58], [61, 52], [74, 54], [80, 62], [78, 76], [70, 84], [56, 84], [47, 77], [44, 66]], CLEAN],
-  [[[28, 85], [44, 82], [57, 86], [58, 96], [50, 108], [34, 110], [23, 104], [22, 92]], MID],
-  [[[105, 47], [122, 42], [135, 48], [133, 62], [117, 66], [105, 62]], COAL],
-  [[[85, 74], [94, 72], [100, 80], [108, 90], [115, 100], [108, 104], [98, 93], [88, 84]], FOSSIL],
-  [[[106, 66], [124, 65], [140, 71], [138, 86], [125, 94], [113, 90], [107, 79]], MID],
+/** Flows across borders, from exporter to importer. Germany to France has just reversed in the evening wind. */
+const FLOWS: [Pt, Pt, boolean][] = [
+  [at.FR, at.GB, false],
+  [at.FR, at.IT, false],
+  [at.FR, at.CH, false],
+  [at.FR, at.BE, false],
+  [at.NO, at.DK, false],
+  [at.SE, at.FI, false],
+  [at.NO, at.NL, false],
+  [at.DK, at.DE, false],
+  [at.DE, at.PL, false],
+  [at.ES, at.PT, false],
+  [at.DE, at.FR, true],
 ];
 
-/** Germany: coal-heavy on a calm evening, clean once the wind arrives. */
-const GERMANY = smoothClosed(([[78, 50], [84, 44], [97, 42], [105, 48], [104, 62], [96, 70], [83, 70], [79, 62]] as Pt[]).map(wide));
+/** France's generation by hour: nuclear, hydro, wind, solar and gas, stacked. */
+const MIX = Array.from({ length: 12 }, (_, h) => {
+  const solar = Math.max(0, Math.sin(((h - 2) / 8) * Math.PI)) * 7;
+  return [16, 4 + (h % 3), 5 + 3 * Math.sin(h / 2), solar, 2 + (h > 8 ? 3 : 0)].map(fix);
+});
+const MIX_COLORS = [C.violet, C.blue, C.teal, C.yellow, C.amber];
 
-const C: Record<string, Pt> = Object.fromEntries(
-  Object.entries({ FR: [63, 69], GB: [48, 37], NO: [95, 22], DE: [91, 57], PL: [120, 54], IT: [98, 86] } as Record<string, Pt>).map(([k, p]) => [k, wide(p)]),
-);
-
-/** Power flowing from exporter to importer, bowed a little. The dashes march towards the importer. */
-const FLOWS = [
-  ["FR", "GB", 6],
-  ["FR", "IT", -6],
-  ["NO", "DE", 5],
-  ["DE", "PL", 5],
-] as const;
-
-function flow(from: Pt, to: Pt, bow: number) {
-  const [x1, y1] = from;
-  const [x2, y2] = to;
-  const len = Math.hypot(x2 - x1, y2 - y1);
-  const cx = (x1 + x2) / 2 + ((y2 - y1) / len) * bow;
-  const cy = (y1 + y2) / 2 - ((x2 - x1) / len) * bow;
-  // Arrowhead 60% of the way, turned along the curve there.
-  const t = 0.6;
-  const ax = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t ** 2 * x2;
-  const ay = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t ** 2 * y2;
-  const tx = 2 * (1 - t) * (cx - x1) + 2 * t * (x2 - cx);
-  const ty = 2 * (1 - t) * (cy - y1) + 2 * t * (y2 - cy);
-  return { d: `M${x1.toFixed(1)} ${y1}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2}`, arrow: `translate(${ax.toFixed(1)} ${ay.toFixed(1)}) rotate(${((Math.atan2(ty, tx) * 180) / Math.PI).toFixed(0)})` };
-}
-
-const SCALE = [CLEAN, MID, FOSSIL, COAL];
-
+/** Grid Carbon and Power Flows: countries by carbon intensity, power crossing borders and one country's mix. */
 export function EuropePowerArt({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 192 112" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="power-grid-europe-scale" x1="0" x2="0" y1="1" y2="0">
-          {SCALE.map((c, i) => (
-            <stop key={c} offset={i / (SCALE.length - 1)} stopColor={c} />
-          ))}
-        </linearGradient>
-      </defs>
+    <Art className={className}>
+      <EuropeMap id="power-grid-europe" x={4} y={4} shade={SHADE}>
+        {FLOWS.map(([a, b, reversed]) => {
+          const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+          const len = Math.hypot(dx, dy);
+          const [ux, uy] = [fix(dx / len), fix(dy / len)];
+          const tip: Pt = [fix(b[0] - ux * 2.6), fix(b[1] - uy * 2.6)];
+          const color = reversed ? C.pink : "#f1edff";
+          return (
+            <g key={`${a}-${b}`}>
+              {/* A dark casing under the line, so it reads over any shade. */}
+              <line x1={a[0]} y1={a[1]} x2={tip[0]} y2={tip[1]} stroke={INK} strokeOpacity="0.9" strokeWidth="1.8" strokeLinecap="round" />
+              <line className="dash-flow" style={{ animationDuration: reversed ? "1.6s" : "2.4s" }} x1={a[0]} y1={a[1]} x2={tip[0]} y2={tip[1]} stroke={color} strokeOpacity="0.9" strokeWidth="0.7" strokeLinecap="round" />
+              <path d={`M${fix(tip[0] + ux * 2)} ${fix(tip[1] + uy * 2)}L${fix(tip[0] - uy * 1.3)} ${fix(tip[1] + ux * 1.3)}L${fix(tip[0] + uy * 1.3)} ${fix(tip[1] - ux * 1.3)}Z`} fill={color} />
+            </g>
+          );
+        })}
+      </EuropeMap>
 
-      {LAND.map(([pts, fill], i) => (
-        <path key={i} d={smoothClosed(pts.map(wide))} fill={fill} fillOpacity="0.72" stroke="#0c0b14" strokeWidth="1" />
-      ))}
-      <path d={GERMANY} fill={COAL} fillOpacity="0.72" stroke="#0c0b14" strokeWidth="1" className={styles.wind} />
-
-      {FLOWS.map(([a, b, bow]) => {
-        const f = flow(C[a], C[b], bow);
+      <Panel x={124} y={8} w={64} h={62} />
+      <rect x="130" y="13" width="16" height="2" rx="1" fill="#ffffff" fillOpacity="0.3" />
+      {MIX.map((parts, h) => {
+        let top = 64;
         return (
-          <g key={`${a}${b}`}>
-            <path d={f.d} fill="none" stroke="#0c0b14" strokeOpacity="0.55" strokeWidth="3" strokeLinecap="round" />
-            <path d={f.d} className="dash-flow" fill="none" stroke="#ffffff" strokeOpacity="0.9" strokeWidth="1.2" strokeLinecap="round" />
-            <path d="M3 0L-2 -2.6L-0.9 0L-2 2.6Z" transform={f.arrow} fill="#ffffff" />
+          <g key={h} className="dash-breathe" style={{ animationDuration: "2.8s", animationDelay: `${-h * 0.22}s` }}>
+            {parts.map((v, i) => {
+              top = fix(top - v * 1.1);
+              return v > 0.2 ? <rect key={i} x={fix(130 + h * 4.6)} y={top} width="3.4" height={fix(v * 1.1 - 0.4)} rx="0.5" fill={MIX_COLORS[i]} fillOpacity="0.85" /> : null;
+            })}
           </g>
         );
       })}
 
-      {Object.entries(C).map(([code, [x, y]]) => (
-        <circle key={code} cx={x.toFixed(1)} cy={y} r="2" fill="#0c0b14" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1" />
+      {/* The colour key, clean to dirty. */}
+      {BANDS.map(([color], i) => (
+        <rect key={color} x={124 + i * 16.3} y="80" width="14.8" height="3" rx="1" fill={color} fillOpacity="0.75" />
       ))}
-
-      <rect x="170" y="22" width="5" height="68" rx="2.5" fill="url(#power-grid-europe-scale)" />
-    </svg>
+      <g stroke="#ffffff" strokeOpacity="0.3" strokeWidth="0.5">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <line key={i} x1={124 + i * 16.3 - (i === 4 ? 1.5 : 0)} x2={124 + i * 16.3 - (i === 4 ? 1.5 : 0)} y1="85" y2="87" />
+        ))}
+      </g>
+    </Art>
   );
 }

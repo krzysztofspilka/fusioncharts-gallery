@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { StatusDot, TONE_DOT, TONE_SOFT, type Tone } from "@/components/dashboards/kit";
@@ -28,10 +26,10 @@ export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim
  * so this dashboard uses one step darker in light mode and the kit colours in dark mode.
  */
 const TEXT: Record<Tone, string> = {
-  ok: "text-[#0f7a47] [[data-theme=dark]_&]:text-[#3dd68c]",
-  warn: "text-[#8f5600] [[data-theme=dark]_&]:text-[#f5a623]",
-  bad: "text-[#b8243a] [[data-theme=dark]_&]:text-[#ff5d6c]",
-  info: "text-[#3b5bdb] [[data-theme=dark]_&]:text-[#8fa8ff]",
+  ok: "text-[#0f7a47] dark:text-[#3dd68c]",
+  warn: "text-[#8f5600] dark:text-[#f5a623]",
+  bad: "text-[#b8243a] dark:text-[#ff5d6c]",
+  info: "text-[#3b5bdb] dark:text-[#8fa8ff]",
 };
 
 /** A small status label, like the kit Badge but with the darker light-mode text above. */
@@ -42,8 +40,8 @@ export function Chip({ tone, children }: { tone: Tone; children: ReactNode }) {
 const STATUS_WORD: Record<Tone, string> = { ok: "Nominal", warn: "Watch", bad: "Alert", info: "Info" };
 const BORDER: Record<Tone, string> = {
   ok: "border-line",
-  warn: "border-[#e08e0b]/55 [[data-theme=dark]_&]:border-[#f5a623]/45",
-  bad: "border-[#e5384c]/60 [[data-theme=dark]_&]:border-[#ff5d6c]/55",
+  warn: "border-[#e08e0b]/55 dark:border-[#f5a623]/45",
+  bad: "border-[#e5384c]/60 dark:border-[#ff5d6c]/55",
   info: "border-line",
 };
 
@@ -137,8 +135,8 @@ function Stat({ label, value, unit, tone }: { label: string; value: string; unit
 }
 
 const DIR_COLOR = {
-  up: "bg-[#6d4bff] text-white [[data-theme=dark]_&]:bg-[#8a6cff]",
-  down: "bg-[#0f9e8f] text-white [[data-theme=dark]_&]:bg-[#17a897] [[data-theme=dark]_&]:text-[#0c0b14]",
+  up: "bg-[#6d4bff] text-white dark:bg-[#8a6cff]",
+  down: "bg-[#0f9e8f] text-white dark:bg-[#17a897] dark:text-[#0c0b14]",
 };
 
 /** Earth on the left, the ship on the right, and every message in flight at its share of the light time. */
@@ -172,7 +170,7 @@ export function LightPath({ messages, tick, distance }: { messages: { n: number;
           className={cn(
             "absolute grid size-[18px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[10px] font-semibold tabular-nums shadow-sm transition-[left] duration-500 ease-linear",
             DIR_COLOR[msg.dir],
-            msg.kind === "order" && "ring-2 ring-[#e08e0b] ring-offset-1 ring-offset-surface2 [[data-theme=dark]_&]:ring-[#f5a623]",
+            msg.kind === "order" && "ring-2 ring-[#e08e0b] ring-offset-1 ring-offset-surface2 dark:ring-[#f5a623]",
           )}
           style={{ left: left(msg), top: msg.dir === "up" ? 50 : 90 }}
         >
@@ -249,7 +247,7 @@ export const PhaseStrip = memo(function PhaseStrip({ day }: { day: number }) {
         aria-valuenow={Math.round(day)}
         aria-valuetext={`Day ${Math.floor(day)} of ${ARRIVAL_DAY}`}
       >
-        <div className="absolute inset-y-0 left-0 rounded-full bg-[#6d4bff]/80 [[data-theme=dark]_&]:bg-[#8a6cff]/80" style={{ width: pct(day) }} />
+        <div className="absolute inset-y-0 left-0 rounded-full bg-[#6d4bff]/80 dark:bg-[#8a6cff]/80" style={{ width: pct(day) }} />
         {MILESTONES.slice(1, -1).map((ms) => (
           <span
             key={ms.day}
@@ -326,7 +324,7 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
           { label: "Seen in telemetry", at: seen, done: m.tick >= seen },
         ];
   return (
-    <div className="grid gap-4 border-t border-line p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+    <section aria-label="Director's decision" className="grid gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       <div className="min-w-0">
         <p className={LABEL}>{outcome ? "Outcome" : m.choice ? "Order in flight" : "Your decision"}</p>
         <p className="mt-1 text-base font-semibold text-ink">{outcome ? "Scenario over" : m.choice ? CHOICE_LABEL[m.choice] : question}</p>
@@ -356,7 +354,7 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
               key={p.choice}
               type="button"
               onClick={() => onDecide(p.choice)}
-              className="group flex flex-col items-start rounded-xl border border-line bg-surface px-3.5 py-3 text-left transition hover:border-brand/60 hover:bg-brand/5 focus-visible:border-brand"
+              className="group flex cursor-pointer flex-col items-start rounded-xl border border-control-line bg-control px-3.5 py-3 text-left transition hover:border-brand2 hover:bg-control-selected"
             >
               <span className="text-sm font-semibold text-ink group-hover:text-brand">{CHOICE_LABEL[p.choice]}</span>
               {OPTION_NOTE[p.choice](p).map((line) => (
@@ -368,7 +366,7 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

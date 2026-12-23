@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusBadge, StatusIcon, statusText, useChartsReady, type Status } from "@/components/dashboards/kit";
@@ -27,8 +25,6 @@ import {
 import { SERIES, type VesselMark } from "@/components/dashboards/ContainerTerminal.charts";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
-export const SELECT =
-  "h-9 max-w-full rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
 export const toStatus = (l: Level): Status => l;
 
@@ -558,7 +554,7 @@ export function BlockDetail({
                     type="button"
                     onClick={() => onReefer(r.id)}
                     aria-pressed={selectedReefer === r.id}
-                    className={cn("flex w-full items-center gap-2 rounded-md border px-2 py-1 text-left text-xs transition", selectedReefer === r.id ? "border-brand/60 bg-brand/5" : "border-line hover:border-line-strong")}
+                    className={cn("flex min-h-8 w-full items-center gap-2 rounded-md border px-2 py-1 text-left text-xs transition", selectedReefer === r.id ? "border-brand/60 bg-brand/5" : "border-line hover:border-line-strong")}
                   >
                     <span className="font-mono text-ink">{r.id}</span>
                     <span className="text-dim">Set {fmtTemp(r.setpoint)}</span>

@@ -108,7 +108,6 @@ export const SENSORS: Sensor[][] = LIFTS.map((l) => {
 });
 
 export const SENSOR_COUNT = SENSORS.reduce((a, s) => a + s.length, 0);
-export const GATE_COUNT = 120;
 export const GUNS_INSTALLED = 180;
 
 /** Periodic inspection interval in operating hours. */

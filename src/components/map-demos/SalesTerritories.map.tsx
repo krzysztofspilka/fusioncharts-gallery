@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FusionRenderProps } from "@/lib/fusion";
 import { cn } from "@/lib/cn";

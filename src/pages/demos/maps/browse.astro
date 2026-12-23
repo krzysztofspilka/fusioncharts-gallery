@@ -1,0 +1,19 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { Crumbs } from "@/components/DetailNav";
+import { MapExplorer } from "@/components/map-demos/MapExplorer";
+import { ROUTES } from "@/lib/routes";
+---
+
+<SiteLayout title="Map explorer" description="Click from the world down to any region, across 2,000+ FusionCharts maps.">
+  <div class={`${SIDEBAR_PAGE} py-8`}>
+    <Crumbs trail={[{ label: "Maps", href: ROUTES.maps }]} current="Map explorer" />
+    <div class="mt-5">
+      <PageHeader title="Map explorer" subtitle="Click your way from the world down to a single region." />
+    </div>
+    <div class="mt-6">
+      <MapExplorer client:load />
+    </div>
+  </div>
+</SiteLayout>

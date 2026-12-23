@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { StatusIcon, useChartsReady, type MapScale } from "@/components/dashboards/kit";
@@ -151,13 +149,11 @@ export interface OverlayProps {
   glide: number;
   selected: GroupId;
   onSelect: (id: GroupId) => void;
-  /** Kilometres the map's own route colouring has reached; the overlay draws the rest up to the head. */
-  raced: number;
   /** Visible part of the chart, in chart pixels. */
   view: Box;
 }
 
-export function RaceOverlay({ groups, scale, mode, narrow, glide, selected, onSelect, raced, view }: OverlayProps) {
+export function RaceOverlay({ groups, scale, mode, narrow, glide, selected, onSelect, view }: OverlayProps) {
   const head = groups[0];
   const ink = INK[mode];
   const surface = SURFACE[mode];
@@ -202,7 +198,8 @@ export function RaceOverlay({ groups, scale, mode, narrow, glide, selected, onSe
     return { id: `${prev.id}-${g.id}`, d: pathOf(routeBetween(g.km, prev.km), scale), mid: px(scale, mid.x, mid.y), text: `+${gapText(g.gapToPrev)}`, roomy, color: GROUP_COLOR[g.id][mode] };
   });
 
-  const trail = head && head.km > raced ? pathOf(routeBetween(raced, head.km), scale) : null;
+  // The whole raced road, start to head. Drawn here rather than in the map, which would need a full redraw each time.
+  const trail = head && head.km > 0 ? pathOf(routeBetween(0, head.km), scale) : null;
   const spain = px(scale, 249, 477.8);
 
   return (

@@ -1,7 +1,8 @@
 import { KindTag, type AnswerKind } from "./KindTag";
 import { Section } from "./Section";
 
-const KINDS: { kind: AnswerKind; text: string; items: string[] }[] = [
+/** The three kinds of figure, with the analyses that give each one; the Markdown twin of the Lens page lists them too. */
+export const KINDS: { kind: AnswerKind; text: string; items: string[] }[] = [
   {
     kind: "checked",
     text: "Exact arithmetic on the values in the data. Nothing to qualify.",

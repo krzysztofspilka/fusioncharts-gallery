@@ -1,10 +1,8 @@
-"use client";
-
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
-import { CONTROL, Kpi, KpiStrip, Panel, Segmented, StatusDot, TONE_SOFT, TONE_TEXT, useNarrow, useTick } from "@/components/dashboards/kit";
+import { CONTROL, Kpi, KpiStrip, Panel, Segmented, StatusBar, StatusDot, TONE_SOFT, TONE_TEXT, useNarrow, useTick, type Status, type Tone } from "@/components/dashboards/kit";
 import {
   compareSource,
   fanSource,
@@ -104,16 +102,7 @@ const VIEW_OPTIONS: { value: View; label: string }[] = [
 const SCENARIO_LABELS = Object.fromEntries(SCENARIOS.map((s) => [s.id, s.label])) as Record<ScenarioId, string>;
 const SCENARIO_SHORT: Record<ScenarioId, string> = { base: "Base", decade: "Bad decade", inflation: "Inflation", crash: "Crash" };
 
-/**
- * Six KPIs: two columns on phones, four then three on tablets, one row on desktop.
- * The kit's Kpi draws its dividers for a 4-column strip, so the later rows get their dividers here.
- */
-const KPI_GRID = [
-  "md:grid-cols-3 lg:grid-cols-6",
-  "sm:[&&>*:nth-child(5)]:border-l-0 sm:[&&>*:nth-child(n+5)]:border-t",
-  "md:[&&>*:nth-child(4)]:border-l-0 md:[&&>*:nth-child(5)]:border-l md:[&&>*:nth-child(n+4)]:border-t",
-  "lg:[&&>*:nth-child(4)]:border-l lg:[&&>*:nth-child(n+4)]:border-t-0 lg:[&&>*:nth-child(n+5)]:border-t-0",
-].join(" ");
+const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const at = (o: Outcome, view: View, value: number, t: number) => (view === "nominal" ? value * o.deflator[Math.min(t, o.deflator.length - 1)] : value);
@@ -152,53 +141,39 @@ export default function RetirementOdds() {
   const pick = useCallback((id: ScenarioId) => setScenario((cur) => (cur === id && id !== "base" ? "base" : id)), []);
 
   const holds = active.holdsTo >= active.endAge;
-  const pensionText = plan.pension > 0 ? `Pension ${money(plan.pension)} a year from ${plan.pensionAge}.` : "No pension.";
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Plan status" className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusDot tone={v.tone} className="mt-2" />
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink">
-                <span className={TONE_TEXT[v.tone]}>{v.text}</span>
-                <span className="text-muted">, </span>
-                {pct(active.success)} of {PATHS.toLocaleString("en-US")} markets fund the plan to age {active.endAge}
-              </p>
-              <p className="mt-0.5 text-sm text-muted">
-                Spending {money(plan.spending)} a year from {plan.retireAge} on the {ruleLabel(plan.rule)} rule. {pensionText}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Segmented label="Show money in" options={VIEW_OPTIONS} value={view} onChange={setView} />
-            <button type="button" onClick={() => setSeed(nextSeed())} className={CONTROL}>
-              New markets
-            </button>
-            <button type="button" aria-pressed={cycling} onClick={() => setCycling((c) => !c)} className={cn(CONTROL, cycling && "border-brand")}>
-              <StatusDot tone="info" pulse={cycling} />
-              Cycle markets
-            </button>
-          </div>
-        </div>
-        {stressed && (
-          <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-4 py-2 text-[13px] sm:px-5", TONE_SOFT.warn)}>
-            <span className={cn("font-semibold", TONE_TEXT.warn)}>Stress view, {scenarioOf(main.active?.scenario ?? scenario).label.toLowerCase()}</span>
-            <span className="text-muted">{scenarioOf(main.active?.scenario ?? scenario).note}</span>
-            <span className="text-muted">
-              Success <span className="font-medium tabular-nums text-ink">{pct(active.success)}</span>{" "}
-              <span className="tabular-nums">({points(active.success - main.base.success)})</span>
-            </span>
-            <button type="button" onClick={() => setScenario("base")} className="ml-auto text-xs font-medium text-ink underline decoration-line-strong underline-offset-2 hover:decoration-current">
-              Back to base plan
-            </button>
-          </div>
-        )}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        status={STATUS_OF[v.tone]}
+        title={`${v.text}, ${pct(active.success)} of markets fund the plan`}
+        detail={`Spending ${money(plan.spending)} a year from ${plan.retireAge}, ${ruleLabel(plan.rule)} rule`}
+        label="Plan status"
+      >
+        <Segmented label="Show money in" options={VIEW_OPTIONS} value={view} onChange={setView} />
+        <button type="button" onClick={() => setSeed(nextSeed())} className={CONTROL}>
+          New markets
+        </button>
+        <button type="button" aria-pressed={cycling} onClick={() => setCycling((c) => !c)} className={cn(CONTROL, cycling && "border-brand2 bg-control-selected")}>
+          <StatusDot tone="info" pulse={cycling} />
+          Cycle
+        </button>
+      </StatusBar>
 
-      <KpiStrip className={KPI_GRID}>
-        <Kpi label="Plan success" value={pct(active.success)} tone={v.tone} note={stressed ? `${v.text}, base ${pct(main.base.success)}` : v.text} />
+      {stressed && (
+        <section aria-label="Stress view" className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line px-4 py-3 text-sm sm:px-5", TONE_SOFT.warn)}>
+          <span className={cn("font-semibold", TONE_TEXT.warn)}>Stress view, {scenarioOf(main.active?.scenario ?? scenario).label.toLowerCase()}</span>
+          <span className="text-muted">
+            Success <span className="font-medium tabular-nums text-ink">{pct(active.success)}</span>{" "}
+            <span className="tabular-nums">({points(active.success - main.base.success)})</span>
+          </span>
+          <button type="button" onClick={() => setScenario("base")} className={cn(CONTROL, "ml-auto")}>
+            Back to base plan
+          </button>
+        </section>
+      )}
+
+      <KpiStrip count={5}>
         <Kpi label="Spending at 90%" value={results.safe ? money(results.safe.spending) : "…"} note={safeStale ? "Updating" : "Most a year at 90% odds"} />
         <Kpi label="At retirement" value={money(at(active, view, active.atRetire, retireAt))} note={`Median at age ${active.retireAge}`} />
         <Kpi label={`Left at ${active.endAge}`} value={money(at(active, view, active.finalMid, end))} note={`Worst 10% ${money(at(active, view, active.finalLow, end))}`} />
@@ -206,19 +181,19 @@ export default function RetirementOdds() {
         <Kpi label="Holds until" value={`Age ${active.holdsTo}`} note={holds ? "Even in the worst 10%" : "Worst 10% fall short"} tone={holds ? "ok" : "warn"} />
       </KpiStrip>
 
-      <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
         <Inputs plan={plan} update={update} setRule={setRule} seed={seed} ms={main.base.ms} />
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
           <FanPanel mode={mode} narrow={narrow} main={main} view={view} />
-          <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="grid gap-4 sm:gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <SuccessPanel mode={mode} narrow={narrow} main={main} floor={plan.spending * FLOOR} />
             <StressPanel mode={mode} narrow={narrow} stress={results.stress} stale={results.stress?.key !== key} scenario={scenario} onPick={pick} />
           </div>
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <IncomePanel mode={mode} narrow={narrow} main={main} view={view} />
         <TornadoPanel mode={mode} narrow={narrow} tornado={results.tornado} stale={results.tornado?.key !== key} />
         <ComparePanel mode={mode} narrow={narrow} a={active} compare={results.compare} stale={results.compare?.key !== key} alt={planB} setAlt={setAlt} view={view} plan={plan} />
@@ -249,7 +224,7 @@ const Inputs = memo(function Inputs({
   const later = portfolio(plan.stocksLater);
   const real = later.mean - plan.fee / 100 - plan.inflation / 100;
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-label="Plan inputs">
+    <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 max-xl:order-last sm:p-5" aria-label="Plan inputs">
       {GROUPS.map((g) => (
         <Group key={g.title} title={g.title}>
           {g.controls.map((c) => (
@@ -317,7 +292,7 @@ const FanPanel = memo(function FanPanel({ mode, narrow, main, view }: { mode: Ch
   const end = o.endAge - o.age;
   return (
     <Panel
-      className="lg:flex-1"
+      className="xl:flex-1"
       title="Portfolio over time"
       subtitle={`Percentiles of ${PATHS.toLocaleString("en-US")} markets, ${view === "real" ? "today's money" : "future dollars"}`}
       aside={
@@ -335,7 +310,7 @@ const FanPanel = memo(function FanPanel({ mode, narrow, main, view }: { mode: Ch
         type="stackedarea2dlinedy"
         source={source}
         label={`Fan chart of the portfolio from age ${o.age} to ${o.endAge}. Median ${money(at(o, view, o.atRetire, o.retireAge - o.age))} at retirement. Median ${money(at(o, view, o.finalMid, end))} and worst 10% ${money(at(o, view, o.finalLow, end))} at ${o.endAge}.`}
-        className="h-[300px] w-full sm:h-[380px] lg:h-auto lg:min-h-[420px] lg:flex-1"
+        className="h-[320px] w-full sm:h-[400px] xl:h-auto xl:min-h-[400px] xl:flex-1"
       />
     </Panel>
   );
@@ -364,7 +339,7 @@ const SuccessPanel = memo(function SuccessPanel({ mode, narrow, main, floor }: {
         source={source}
         push={pushGauge}
         label={`Gauge showing a ${value}% chance that spending stays above ${money(floor)} a year${ref ? `, against ${Math.round(ref.success * 100)}% for the base plan` : ""}`}
-        className="h-[190px] w-full"
+        className="h-[200px] w-full"
       />
       <p className="mt-1 text-center text-xs text-muted">
         {funded.toLocaleString("en-US")} of {PATHS.toLocaleString("en-US")} markets keep spending above {money(floor)} a year
@@ -421,10 +396,10 @@ const StressPanel = memo(function StressPanel({
           source={source}
           events={events}
           label={`Bar chart of plan success under each stress test. ${stress.rows.map((r) => `${SCENARIO_LABELS[r.scenario]} ${pct(r.success)}`).join(". ")}.`}
-          className="h-[170px] w-full"
+          className="h-[160px] w-full"
         />
       ) : (
-        <Placeholder className="h-[170px]" text="Running stress tests" />
+        <Placeholder className="h-[160px]" text="Running stress tests" />
       )}
       <ul className="mt-3 flex flex-col gap-1.5" aria-label="Stress scenarios">
         {SCENARIOS.map((s) => {
@@ -474,7 +449,7 @@ const IncomePanel = memo(function IncomePanel({ mode, narrow, main, view }: { mo
   let below = 0;
   for (let r = 0; r < o.spendMid.length; r += 1) if (o.spendMid[r] < o.spending - 1) below += 1;
   return (
-    <Panel className="lg:col-span-7" title="Retirement income by source" subtitle={`Median market, a year, ${view === "real" ? "today's money" : "future dollars"}`}>
+    <Panel className="xl:col-span-7" title="Retirement income by source" subtitle={`Median market, a year, ${view === "real" ? "today's money" : "future dollars"}`}>
       <Legend className="mb-2">
         <Key color={c.teal} label="Pension" />
         <Key color={c.brand} label="Portfolio" />
@@ -487,7 +462,7 @@ const IncomePanel = memo(function IncomePanel({ mode, narrow, main, view }: { mo
         type="stackedcolumn2dline"
         source={source}
         label={`Stacked columns of yearly income from age ${o.retireAge} to ${o.endAge - 1}, split into pension and portfolio withdrawals, with the target and the worst 10% of markets as lines`}
-        className="h-[260px] w-full sm:h-[290px]"
+        className="h-[280px] w-full"
       />
       <Stats className="mt-3 grid-cols-1 sm:grid-cols-3">
         <Stat label="Pension covers" value={pensionShare > 0 ? `${pct(Math.min(1, pensionShare))} of target` : "No pension"} />
@@ -506,7 +481,7 @@ const TornadoPanel = memo(function TornadoPanel({ mode, narrow, tornado, stale }
   const source = useMemo(() => (tornado ? tornadoSource(mode, rows, tornado.base, narrow) : null), [mode, rows, tornado, narrow]);
   const top = rows[0];
   return (
-    <Panel className="lg:col-span-5" title="What moves the odds" subtitle="Success change when one input moves" aside={<Updating on={stale} />}>
+    <Panel className="xl:col-span-5" title="What moves the odds" subtitle="Success change when one input moves" aside={<Updating on={stale} />}>
       <Legend className="mb-2">
         <Key color={c.info} label="Lower setting" />
         <Key color={c.brand} label="Higher setting" />
@@ -517,10 +492,10 @@ const TornadoPanel = memo(function TornadoPanel({ mode, narrow, tornado, stale }
           type="msbar2d"
           source={source}
           label={`Bar chart of how plan success changes when each input moves one step. ${rows.map((r) => `${r.label} from ${pct(r.low)} to ${pct(r.high)}`).join(". ")}.`}
-          className="h-[300px] w-full"
+          className="h-[280px] w-full"
         />
       ) : (
-        <Placeholder className="h-[300px]" text="Re-running the plan for each input" />
+        <Placeholder className="h-[280px]" text="Re-running the plan for each input" />
       )}
       <p className="mt-2 text-xs text-muted">
         {top && tornado
@@ -569,7 +544,7 @@ const ComparePanel = memo(function ComparePanel({
     { label: "Lowest income", a: money(a.lowIncome), b: b ? money(b.lowIncome) : "…" },
   ];
   return (
-    <Panel className="lg:col-span-7" title="Plan A against plan B" subtitle="Same markets, two plans" aside={<Updating on={stale} />}>
+    <Panel className="xl:col-span-7" title="Plan A against plan B" subtitle="Same markets, two plans" aside={<Updating on={stale} />}>
       <div className="grid gap-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           <Slider
@@ -636,10 +611,10 @@ const ComparePanel = memo(function ComparePanel({
               type="msline"
               source={source}
               label={`Line chart of the median and worst 10% portfolio for plan A and plan B. Plan A success ${pct(a.success)}. Plan B success ${pct(b.success)}.`}
-              className="min-h-[260px] w-full flex-1"
+              className="min-h-[280px] w-full flex-1"
             />
           ) : (
-            <Placeholder className="min-h-[260px] flex-1" text="Running plan B" />
+            <Placeholder className="min-h-[280px] flex-1" text="Running plan B" />
           )}
         </div>
       </div>
@@ -658,7 +633,7 @@ const OutcomesPanel = memo(function OutcomesPanel({ mode, narrow, main, view }: 
   let ranOut = 0;
   while (ranOut < o.finals.length && o.finals[ranOut] < 1_000) ranOut += 1;
   return (
-    <Panel className="lg:col-span-5" title={`Where ${PATHS.toLocaleString("en-US")} markets end`} subtitle={`Portfolio left at ${o.endAge}, ${view === "real" ? "today's money" : "future dollars"}`}>
+    <Panel className="xl:col-span-5" title={`Where ${PATHS.toLocaleString("en-US")} markets end`} subtitle={`Portfolio left at ${o.endAge}, ${view === "real" ? "today's money" : "future dollars"}`}>
       <Legend className="mb-2">
         <Key color={c.bad} alpha={0.85} label="Ran out" />
         <Key color={c.brand} alpha={0.88} label="Money left" />
@@ -668,7 +643,7 @@ const OutcomesPanel = memo(function OutcomesPanel({ mode, narrow, main, view }: 
         type="column2d"
         source={source}
         label={`Histogram of the portfolio left at age ${o.endAge}. ${pct(ranOut / PATHS)} of markets ran out. Median ${money(at(o, view, o.finalMid, end))}.`}
-        className="min-h-[250px] w-full flex-1"
+        className="min-h-[240px] w-full flex-1"
       />
       <Stats className="mt-3 grid-cols-3">
         <Stat label="Ran out" value={pct(ranOut / PATHS)} tone={ranOut > PATHS * 0.1 ? TONE_TEXT.bad : undefined} />

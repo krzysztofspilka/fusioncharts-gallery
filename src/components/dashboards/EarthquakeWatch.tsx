@@ -1,12 +1,10 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { Badge, CONTROL, fmtInt, Kpi, KpiStrip, LiveChart, Panel, PlayPause, scaleOf, Segmented, TONE_DOT, useNarrow, useSimulation, type MapScale, type Tone } from "@/components/dashboards/kit";
+import { CONTROL, fmtInt, Kpi, KpiStrip, LiveChart, Panel, PlayPause, scaleOf, Segmented, StatusBar, useNarrow, useSimulation, type MapScale, type Status, type Tone } from "@/components/dashboards/kit";
 import { MAP_ALIAS, MAP_TYPE, SCENARIO_ORDER, SCENARIOS, type ScenarioId } from "@/components/dashboards/EarthquakeWatch.geo";
 import {
   ago,
@@ -55,7 +53,6 @@ import {
   DutyLog,
   EventList,
   Glyph,
-  LABEL,
   magTone,
   MapLegend,
   MapOverlay,
@@ -72,11 +69,13 @@ const TRACE_PACKS: Pack[] = ["widgets"];
 const COMBI_PACKS: Pack[] = ["charts"];
 const LOG_PACKS: Pack[] = ["charts", "powercharts"];
 
+/** What the map hands back from `getJSONData`: the levels key it was drawn with and its markers. */
+type MapJson = { chart?: { eqLevels?: string }; markers?: { items?: MarkerItem[] } } | undefined;
+
 type MapChart = FusionChartInstance & {
   addMarker?: (item: MarkerItem) => void;
   updateMarker?: (id: string, item: Partial<MarkerItem>) => void;
   removeMarker?: (id: string) => void;
-  getJSONData?: () => { chart?: { eqLevels?: string }; markers?: { items?: MarkerItem[] } };
   apiInstance?: { config?: { scalingParams?: { sFactor: number; translateX: number; translateY: number } } };
 };
 
@@ -154,7 +153,7 @@ function QuakeMap({
       renderComplete: (e: { sender: FusionChartInstance }) => {
         const chart = e.sender as MapChart;
         if (chart !== chartRef.current) {
-          const json = chart.getJSONData?.();
+          const json = chart.getJSONData?.() as MapJson;
           drawn.current = new Map((json?.markers?.items ?? []).map((m) => [m.id, markerKey(m)]));
           levelsKey.current = json?.chart?.eqLevels ?? "";
           chartRef.current = chart;
@@ -209,7 +208,7 @@ function QuakeMap({
     : "Map of California counties with recent earthquakes as bubbles sized by magnitude";
 
   return (
-    <div className="relative h-[380px] w-full sm:h-[500px] lg:h-[540px]">
+    <div className="relative h-[360px] w-full sm:h-[440px]">
       <LiveChart
         packs={MAP_PACKS}
         map={MAP_ALIAS}
@@ -259,14 +258,17 @@ function headline(s: QuakeState, focus: Quake | null, latest: Quake | null): { t
   };
 }
 
+/** The alert level from the strongest shaking at a critical site. */
 function alertLevel(focus: Quake | null, s: QuakeState): { text: string; tone: Tone } {
-  if (!focus || s.t - focus.t > 3600) return { text: "Alert level green", tone: "ok" };
+  if (!focus || s.t - focus.t > 3600) return { text: "Green", tone: "ok" };
   const peak = Math.max(...s.sites.map((site) => level(mmiAt(focus, site))));
-  if (peak >= 8) return { text: "Alert level red", tone: "bad" };
-  if (peak >= 7) return { text: "Alert level orange", tone: "bad" };
-  if (peak >= 5) return { text: "Alert level yellow", tone: "warn" };
-  return { text: "Alert level green", tone: "ok" };
+  if (peak >= 8) return { text: "Red", tone: "bad" };
+  if (peak >= 7) return { text: "Orange", tone: "bad" };
+  if (peak >= 5) return { text: "Yellow", tone: "warn" };
+  return { text: "Green", tone: "ok" };
 }
+
+const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
 
 export default function EarthquakeWatch() {
   const { mode } = useTheme();
@@ -350,55 +352,34 @@ export default function EarthquakeWatch() {
   const sc = SCENARIOS[scenario];
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Network status" className="rounded-2xl border border-line bg-surface">
-        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="relative mt-1.5 flex size-3 shrink-0" aria-hidden="true">
-              {running && head.tone !== "ok" && <span className={cn("absolute inline-flex size-full rounded-full opacity-60 motion-safe:animate-ping", TONE_DOT[head.tone])} />}
-              <span className={cn("relative inline-flex size-3 rounded-full", TONE_DOT[head.tone])} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {head.title}
-              </p>
-              <p className="text-sm text-muted">{head.detail}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <Badge tone={alert.tone}>{alert.text}</Badge>
-                <span className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Simulated</span>
-                <span className="font-mono text-sm tabular-nums text-ink">{clock(s.t)}</span>
-                <span className={LABEL}>Local time</span>
-                {!running && <Badge tone="info">Paused</Badge>}
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2.5 lg:items-end">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={LABEL}>Major quake on</span>
-              <Segmented
-                label="Fault for the simulated major quake"
-                value={scenario}
-                onChange={setScenario}
-                options={SCENARIO_ORDER.map((id) => ({ value: id, label: SCENARIOS[id].label }))}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={start} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-medium text-white transition hover:bg-brand2">
-                <Glyph name="quake" />
-                Simulate M{sc.mag.toFixed(1)} quake
-              </button>
-              <button type="button" onClick={reset} className={CONTROL}>
-                <Glyph name="reset" />
-                Reset
-              </button>
-              <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar status={STATUS_OF[head.tone]} title={head.title} detail={head.detail} meta={clock(s.t)} label="Network status">
+        <select
+          aria-label="Fault for the simulated major quake"
+          title="Fault for the simulated major quake"
+          value={scenario}
+          onChange={(e) => setScenario(e.target.value as ScenarioId)}
+          className={CONTROL}
+        >
+          {SCENARIO_ORDER.map((id) => (
+            <option key={id} value={id}>
+              {SCENARIOS[id].label}
+            </option>
+          ))}
+        </select>
+        <button type="button" onClick={start} className={cn(CONTROL, "border-brand bg-brand text-white")}>
+          <Glyph name="quake" />
+          Simulate M{sc.mag.toFixed(1)}
+        </button>
+        <button type="button" onClick={reset} className={CONTROL}>
+          <Glyph name="reset" />
+          Reset
+        </button>
+        <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
+      </StatusBar>
 
-      <KpiStrip>
-        <Kpi label="Latest event" value={latest ? `M${latest.mag.toFixed(1)}` : "None"} note={latest ? `${ago(s.t - latest.t)}, ${latest.zone}` : undefined} tone={latest ? magTone(latest.mag) : null} />
+      <KpiStrip count={4}>
+        <Kpi label="Alert level" value={alert.text} note="From shaking at critical sites" tone={alert.tone === "ok" ? null : alert.tone} />
         <Kpi label="Largest, 24 h" value={top ? `M${top.mag.toFixed(1)}` : "None"} note={top ? `${ago(s.t - top.t)}, ${top.zone}` : undefined} tone={top ? magTone(top.mag) : null} />
         <Kpi label="Events, last hour" value={fmtInt(lastHour(s))} note={`${recentRate.toFixed(1)} per minute lately`} tone={recentRate > 10 ? "warn" : null} />
         <Kpi
@@ -409,9 +390,9 @@ export default function EarthquakeWatch() {
         />
       </KpiStrip>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-8"
           title="Epicentre map"
           subtitle="Last 24 hours, California"
           aside={
@@ -432,7 +413,7 @@ export default function EarthquakeWatch() {
         </Panel>
 
         <Panel
-          className="lg:col-span-5"
+          className="xl:col-span-4"
           title="Events"
           subtitle={focus ? `Selected M${focus.mag.toFixed(1)}, ${selected === null ? "picked automatically" : "picked by you"}` : "Newest first"}
           aside={
@@ -448,17 +429,17 @@ export default function EarthquakeWatch() {
             />
           }
         >
-          <div className="relative flex max-h-[440px] min-h-[320px] flex-1 flex-col lg:max-h-none">
-            <div className="flex min-h-0 flex-1 flex-col lg:absolute lg:inset-0">
+          <div className="relative flex max-h-[440px] min-h-[320px] flex-1 flex-col xl:max-h-none">
+            <div className="flex min-h-0 flex-1 flex-col xl:absolute xl:inset-0">
               <EventList quakes={s.quakes} t={s.t} selected={selected} focusId={focus?.id ?? null} filter={filter} onSelect={pick} />
             </div>
           </div>
         </Panel>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-8"
+          className="xl:col-span-8"
           title="Critical sites"
           subtitle={focus ? `Shaking from the M${focus.mag.toFixed(1)}, ${focus.zone}` : "Estimated shaking"}
           aside={
@@ -471,9 +452,9 @@ export default function EarthquakeWatch() {
           <SiteBoard sites={s.sites} t={s.t} focus={focus} onDispatch={(id) => setS((cur) => dispatch(cur, id))} />
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Duty log" subtitle="Newest first">
-          <div className="relative flex max-h-[360px] min-h-[280px] flex-1 flex-col lg:max-h-none">
-            <div className="flex min-h-0 flex-1 flex-col lg:absolute lg:inset-0">
+        <Panel className="xl:col-span-4" title="Duty log" subtitle="Newest first">
+          <div className="relative flex max-h-[360px] min-h-[280px] flex-1 flex-col xl:max-h-none">
+            <div className="flex min-h-0 flex-1 flex-col xl:absolute xl:inset-0">
               <DutyLog log={s.log} />
             </div>
           </div>
@@ -485,7 +466,7 @@ export default function EarthquakeWatch() {
           packs={TRACE_PACKS}
           type="realtimeline"
           label="Live seismograph traces for four stations. Bursts show earthquake waves arriving, first the P wave and then the stronger S wave."
-          className="h-[220px] w-full sm:h-[240px]"
+          className="h-[240px] w-full"
           version={chartVersion}
           build={() => traceSource(s.trace, mode)}
           onReady={traceReady}
@@ -493,8 +474,8 @@ export default function EarthquakeWatch() {
         <StationLegend focus={focus} t={s.t} peaks={s.peaks} mode={mode} />
       </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Panel className="lg:col-span-7" title="Aftershock forecast" subtitle={fc.active ? "Omori decay after the main shock" : "No active sequence, background rate"}>
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+        <Panel className="xl:col-span-7" title="Aftershock forecast" subtitle={fc.active ? "Omori decay after the main shock" : "No active sequence, background rate"}>
           <div className="mb-3 grid grid-cols-3 gap-2">
             <Stat label="M3+ next hour" value={fmtInt(fc.m3Hour)} note="Expected count" tone={fc.active && fc.m3Hour >= 10 ? "warn" : null} />
             <Stat label="M5+ next 24 h" value={percent(fc.m5Day)} note="Chance of one or more" tone={fc.m5Day >= 0.5 ? "bad" : fc.m5Day >= 0.1 ? "warn" : null} />
@@ -518,12 +499,12 @@ export default function EarthquakeWatch() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Magnitude and frequency" subtitle="Events at or above each magnitude" value={b.toFixed(2)} unit={seqOn ? "b-value, aftershocks" : "b-value"}>
+        <Panel className="xl:col-span-5" title="Magnitude and frequency" subtitle="Events at or above each magnitude" value={b.toFixed(2)} unit={seqOn ? "b-value, aftershocks" : "b-value"}>
           <LiveChart
             packs={LOG_PACKS}
             type="logmsline"
             label={`Log scale chart of how many earthquakes today reached each magnitude or more, with fitted lines. The ${seqOn ? "aftershock" : "background"} b-value is ${b.toFixed(2)}.`}
-            className="h-[300px] w-full"
+            className="h-[280px] w-full"
             version={chartVersion}
             build={() => grSource(s.gr, s.grSeq, mode, narrow)}
             onReady={grReady}

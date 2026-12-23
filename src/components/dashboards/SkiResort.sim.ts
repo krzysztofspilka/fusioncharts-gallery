@@ -282,14 +282,14 @@ function topTemp(i: number, tSummit: number): number {
 
 // ---------------------------------------------------------------- alarms
 
-export interface Active {
+interface Active {
   status: Status;
   title: string;
   lift?: number;
 }
 
 /** Conditions that need the desk's attention right now. */
-export function activeAlarms(fr: Frame): Active[] {
+function activeAlarms(fr: Frame): Active[] {
   const out: Active[] = [];
   fr.lifts.forEach((v, i) => {
     const name = liftLabel(i);
@@ -772,7 +772,7 @@ export interface Headline {
 
 export function headline(fr: Frame): Headline {
   const wind = `Summit wind ${fr.U.toFixed(0)} m/s from the ${compassWord(fr.dir)}`;
-  if (tod(fr.t) < OPEN_AT || tod(fr.t) >= CLOSE_AT) return { status: "offline", title: "Lifts closed for the night", detail: `${wind}. Snowmaking on ${Math.round(fr.guns)} guns` };
+  if (tod(fr.t) < OPEN_AT || tod(fr.t) >= CLOSE_AT) return { status: "offline", title: "Lifts closed for the night", detail: `${wind}, ${Math.round(fr.guns)} snow guns on` };
   const held = fr.lifts.map((v, i) => ({ v, i })).filter(({ v }) => v.state === "hold");
   const stopped = fr.lifts.map((v, i) => ({ v, i })).filter(({ v }) => v.state === "stopped");
   const reduced = fr.lifts.filter((v) => v.state === "reduced").length;
@@ -782,12 +782,12 @@ export function headline(fr: Frame): Headline {
     return {
       status: "critical",
       title: `${liftLabel(i)} on wind hold`,
-      detail: `Crosswind ${v.cross.toFixed(1)} m/s. Held ${since} with ${v.onLine} carriers on the line${reduced ? `. ${reduced} more at reduced speed` : ""}`,
+      detail: `Held ${since} in a ${v.cross.toFixed(1)} m/s crosswind, ${v.onLine} carriers on the line`,
     };
   }
   if (stopped.length) {
     const { v, i } = stopped[0];
-    return { status: "critical", title: `${liftLabel(i)} emergency stop`, detail: `Stopped ${v.stopAt !== null ? span(fr.t - v.stopAt) : "0:00"}. ${v.onLine} carriers on the line` };
+    return { status: "critical", title: `${liftLabel(i)} emergency stop`, detail: `Stopped ${v.stopAt !== null ? span(fr.t - v.stopAt) : "0:00"} with ${v.onLine} carriers on the line` };
   }
   if (reduced) return { status: "watch", title: `${reduced} ${reduced === 1 ? "lift" : "lifts"} at reduced speed`, detail: wind };
   if (fr.foehn > 0.2) return { status: "watch", title: "Föhn wind building at the summit", detail: wind };

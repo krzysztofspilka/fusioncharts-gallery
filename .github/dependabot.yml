@@ -1,0 +1,19 @@
+# Opens pull requests for dependency updates against develop. Minor and patch updates come grouped in one pull request a
+# week, so CI checks them together; major updates come one at a time.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly

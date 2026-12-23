@@ -1,11 +1,9 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
-import { CONTROL, fmtInt, Kpi, KpiStrip, LiveChart, Panel, PlayPause, TONE_DOT, toneHex, useNarrow, useSimulation, type Tone } from "@/components/dashboards/kit";
+import { CONTROL, fmtInt, LiveChart, Panel, PlayPause, StatusBar, toneHex, useNarrow, useSimulation, type Status, type Tone } from "@/components/dashboards/kit";
 import {
   ARRIVAL_DAY,
   CANISTER_STOCK,
@@ -59,7 +57,9 @@ import { Chip, CrewCard, Decision, FanIcon, FlightLog, Key, KeyList, LABEL, Ligh
 const PACKS: Pack[] = ["charts", "widgets"];
 const STREAMS = { co2: co2Feed, rad: radFeed, power: powerFeed } as const;
 const SUPPLY_WORD: Record<Tone, string> = { ok: "OK", warn: "Below reserve", bad: "Short", info: "OK" };
-const ACTIVE = "border-brand bg-brand/10 text-ink";
+/** A running scenario keeps its button marked, in the kit's selected style. */
+const ACTIVE = "border-brand2 bg-control-selected text-ink disabled:cursor-default disabled:opacity-100";
+const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
 
 interface Slot {
   chart: FusionChartInstance;
@@ -115,7 +115,7 @@ function headline(m: Mission, tele: Ship): { tone: Tone; title: string; detail: 
       detail: `Cabin CO2 ${fmtInt(tele.co2)} ppm and ${tele.backup ? "falling on backup canisters" : "rising"}`,
     };
   }
-  return { tone: "ok", title: "Cruise, all systems nominal", detail: `Day ${Math.floor(day)} of ${ARRIVAL_DAY}, ${(ARRIVAL_DAY - day).toFixed(1)} days to Mars orbit insertion` };
+  return { tone: "ok", title: "Cruise, all systems nominal", detail: `Day ${Math.floor(day)} of ${ARRIVAL_DAY}, ${(ARRIVAL_DAY - day).toFixed(1)} days to Mars orbit` };
 }
 
 function pick(list: Projection[] | null, choice: Choice): Projection | undefined {
@@ -276,7 +276,6 @@ export default function MarsMission() {
   const nominal = statuses.filter((s) => s.tone === "ok").length;
   const watch = statuses.filter((s) => s.tone === "warn").length;
   const alert = statuses.filter((s) => s.tone === "bad").length;
-  const crewTone: Tone | null = alert ? "bad" : watch > 1 ? "warn" : null;
   const co2Tone: Tone | null = tele.co2 >= CO2_ALARM ? "bad" : tele.co2 >= CO2_CAUTION ? "warn" : null;
   const radTone: Tone | null = habitat >= RAD_ALARM ? "bad" : habitat >= 200 ? "warn" : null;
   const margin = tele.gen - tele.load;
@@ -295,85 +294,48 @@ export default function MarsMission() {
   const scrubberText = tele.scrubber ? (tele.fault !== null ? "Repaired" : "Running") : "Stopped";
   const repairLeft = tele.fault !== null && !tele.scrubber ? (tele.fault + REPAIR_TICKS - tele.tick) * DT : 0;
   const busy = !canStart(m);
-  const pulseColor = toneHex(head.tone, mode);
 
   return (
-    <div className="flex flex-col gap-4">
-      <section
-        aria-label="Mission status"
-        className="overflow-hidden rounded-2xl border bg-surface transition-colors duration-300"
-        style={{ borderColor: head.tone === "ok" ? "var(--border)" : pulseColor }}
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        status={STATUS_OF[head.tone]}
+        title={head.title}
+        detail={head.detail}
+        meta={`Earth ${clock(m.tick)}, data ${(lt / 60).toFixed(1)} min old`}
+        label="Mission status"
       >
-        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="relative mt-2 flex size-3 shrink-0" aria-hidden="true">
-              {running && head.tone !== "ok" && <span className={cn("absolute inline-flex size-full rounded-full opacity-60 motion-safe:animate-ping", TONE_DOT[head.tone])} />}
-              <span className={cn("relative inline-flex size-3 rounded-full", TONE_DOT[head.tone])} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {head.title}
-              </p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className={`mt-1.5 ${LABEL}`}>Transit ship Meridian, simulated, 1 s = 1 min{!running && ", paused"}</p>
-            </div>
-          </div>
-          <div className="flex flex-col gap-3 lg:items-end">
-            <dl className="flex flex-wrap items-end gap-x-5 gap-y-2">
-              <div>
-                <dt className={LABEL}>Earth time</dt>
-                <dd className="font-mono text-2xl font-light tabular-nums tracking-tight text-ink">{clock(m.tick, true)}</dd>
-              </div>
-              <div>
-                <dt className={LABEL}>Telemetry from</dt>
-                <dd className="font-mono text-base tabular-nums text-muted">
-                  {clock(tele.tick, true)}
-                  <span className="ml-1.5 text-xs text-dim">{span(lt)} old</span>
-                </dd>
-              </div>
-            </dl>
-            <div role="group" aria-label="Scenarios" className="flex flex-wrap gap-2 lg:justify-end">
-              <button
-                type="button"
-                onClick={() => start(startStorm)}
-                disabled={busy}
-                aria-pressed={m.scenario === "storm" && busy}
-                className={cn(CONTROL, m.scenario === "storm" && busy && ACTIVE)}
-              >
-                <SunIcon />
-                Solar particle event
-              </button>
-              <button
-                type="button"
-                onClick={() => start(startScrubber)}
-                disabled={busy}
-                aria-pressed={m.scenario === "scrubber" && busy}
-                className={cn(CONTROL, m.scenario === "scrubber" && busy && ACTIVE)}
-              >
-                <FanIcon />
-                CO2 scrubber fault
-              </button>
-              <button type="button" onClick={reset} className={CONTROL}>
-                <ResetIcon />
-                Reset
-              </button>
-              <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
-            </div>
-          </div>
-        </div>
-        {m.scenario !== "nominal" && <Decision m={m} onDecide={choose} outcome={outcome} facts={ask.facts} question={ask.question} />}
-      </section>
+        <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
+        <button type="button" onClick={reset} className={CONTROL}>
+          <ResetIcon />
+          Reset
+        </button>
+        <button
+          type="button"
+          onClick={() => start(startStorm)}
+          disabled={busy}
+          aria-pressed={m.scenario === "storm" && busy}
+          className={cn(CONTROL, m.scenario === "storm" && busy && ACTIVE)}
+        >
+          <SunIcon />
+          Solar flare
+        </button>
+        <button
+          type="button"
+          onClick={() => start(startScrubber)}
+          disabled={busy}
+          aria-pressed={m.scenario === "scrubber" && busy}
+          className={cn(CONTROL, m.scenario === "scrubber" && busy && ACTIVE)}
+        >
+          <FanIcon />
+          Scrubber fault
+        </button>
+      </StatusBar>
 
-      <KpiStrip>
-        <Kpi label="Light time" value={(lt / 60).toFixed(2)} unit="min" note={`One way, round trip ${((lt * 2) / 60).toFixed(1)} min`} />
-        <Kpi label="Crew" value={String(nominal)} unit="of 8 nominal" note={alert ? `${alert} on alert` : watch ? `${watch} on watch` : "All in range"} tone={crewTone} />
-        <Kpi label="Cabin CO2" value={fmtInt(tele.co2)} unit="ppm" note={`Caution at ${fmtInt(CO2_CAUTION)}`} tone={co2Tone} />
-        <Kpi label="Radiation" value={fmtInt(habitat)} unit="µSv/h" note={`Habitat, alarm at ${fmtInt(RAD_ALARM)}`} tone={radTone} />
-      </KpiStrip>
+      {m.scenario !== "nominal" && <Decision m={m} onDecide={choose} outcome={outcome} facts={ask.facts} question={ask.question} />}
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-12"
+          className="xl:col-span-12"
           title="Crew vitals"
           subtitle={`Telemetry ${clock(tele.tick)}, heart rate over 20 min`}
           aside={
@@ -393,7 +355,7 @@ export default function MarsMission() {
             </KeyList>
           }
         >
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Crew">
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Crew">
             {CREW.map((def, i) => (
               <CrewCard
                 key={def.name}
@@ -413,7 +375,7 @@ export default function MarsMission() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Comms with Earth" subtitle="Messages in flight" value={(lt / 60).toFixed(2)} unit="min one way">
+        <Panel className="xl:col-span-7" title="Comms with Earth" subtitle="Messages in flight" value={(lt / 60).toFixed(2)} unit="min one way">
           <LightPath messages={inFlight} tick={m.tick} distance={`${distanceAu(earthDay).toFixed(3)} AU, ${fmtInt(distanceAu(earthDay) * 149.6)} million km`} />
           <MessageTable rows={inFlight} tick={m.tick} />
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line pt-2 text-xs text-muted">
@@ -427,7 +389,7 @@ export default function MarsMission() {
                 Ship to Earth
               </li>
               <li className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full ring-2 ring-[#e08e0b] [[data-theme=dark]_&]:ring-[#f5a623]" aria-hidden="true" />
+                <span className="size-2 rounded-full ring-2 ring-[#e08e0b] dark:ring-[#f5a623]" aria-hidden="true" />
                 Your order
               </li>
             </KeyList>
@@ -439,11 +401,11 @@ export default function MarsMission() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Light time to Earth" subtitle="Whole mission, minutes">
+        <Panel className="xl:col-span-5" title="Light time to Earth" subtitle="Whole mission, minutes">
           <LiveChart
             type="msline"
             label="Line chart of one-way and round-trip light time between Earth and the ship across the mission, with today and Mars orbit insertion marked"
-            className="h-[236px] w-full"
+            className="h-[240px] w-full"
             {...chart("light", () => lightSource(day, mode, narrow), lightKey)}
           />
           <KeyList label="Light time key" className="mt-2">
@@ -458,11 +420,11 @@ export default function MarsMission() {
           </dl>
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Life support" subtitle="Cabin CO2, last hour" value={fmtInt(tele.co2)} unit="ppm" tone={co2Tone}>
+        <Panel className="xl:col-span-7" title="Life support" subtitle="Cabin CO2, last hour" value={fmtInt(tele.co2)} unit="ppm" tone={co2Tone}>
           <LiveChart
             type="realtimearea"
             label="Live area chart of cabin CO2 in parts per million over the last hour, with caution and alarm lines"
-            className="h-[220px] w-full"
+            className="h-[240px] w-full"
             {...chart("co2", () => co2Source(m.history, mode, narrow))}
           />
           <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-3">
@@ -486,11 +448,11 @@ export default function MarsMission() {
           </dl>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Power" subtitle="Solar arrays against load" value={signed(margin)} unit="kW margin" tone={margin < 0 ? "warn" : null}>
+        <Panel className="xl:col-span-5" title="Power" subtitle="Solar arrays against load" value={signed(margin)} unit="kW margin" tone={margin < 0 ? "warn" : null}>
           <LiveChart
             type="realtimeline"
             label="Live line chart of solar array generation and ship load in kilowatts over the last hour"
-            className="h-[220px] w-full"
+            className="h-[240px] w-full"
             {...chart("power", () => powerSource(m.history, mode, narrow))}
           />
           <KeyList label="Power key" className="mt-2">
@@ -504,11 +466,11 @@ export default function MarsMission() {
           </dl>
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Radiation" subtitle="Dose rate, last hour" value={fmtInt(habitat)} unit="µSv/h" tone={radTone}>
+        <Panel className="xl:col-span-7" title="Radiation" subtitle="Dose rate, last hour" value={fmtInt(habitat)} unit="µSv/h" tone={radTone}>
           <LiveChart
             type="realtimeline"
             label="Live line chart of radiation dose rate in the habitat and the average the crew receives, in microsieverts per hour"
-            className="h-[220px] w-full"
+            className="h-[240px] w-full"
             {...chart("rad", () => radSource(m.history, mode, narrow, radHigh === "hi"), radHigh)}
           />
           <KeyList label="Radiation key" className="mt-2">
@@ -525,7 +487,7 @@ export default function MarsMission() {
         </Panel>
 
         <Panel
-          className="lg:col-span-5"
+          className="xl:col-span-5"
           title="Crew dose against limits"
           subtitle={`Career dose, limit ${CAREER_LIMIT} mSv`}
           aside={
@@ -537,7 +499,7 @@ export default function MarsMission() {
           <LiveChart
             type="stackedbar2d"
             label="Stacked bar chart of each crew member's career radiation dose against the 600 mSv career limit"
-            className="h-[272px] w-full"
+            className="h-[280px] w-full"
             {...chart("dose", () => doseSource(tele, mode, narrow), doseKey)}
           />
           <KeyList label="Dose key" className="mt-2">
@@ -548,11 +510,11 @@ export default function MarsMission() {
           </KeyList>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Consumables" subtitle="Days of supply at current use">
+        <Panel className="xl:col-span-5" title="Consumables" subtitle="Days of supply at current use">
           <LiveChart
             type="bar2d"
             label="Bar chart of days of supply left for each consumable at the current rate of use, against days to Mars and the reserve"
-            className="h-[196px] w-full"
+            className="h-[200px] w-full"
             {...chart("supply", () => supplySource(supplies, daysLeft, mode), supplyKey)}
           />
           <KeyList label="Consumables key" className="mt-2">
@@ -582,12 +544,14 @@ export default function MarsMission() {
           </table>
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Mission timeline" subtitle="Progress to Mars and the flight log">
+        <Panel className="xl:col-span-7" title="Mission timeline" subtitle="Progress to Mars and the flight log">
           <PhaseStrip day={Math.round(day * 10) / 10} />
           <p className={`mt-4 ${LABEL}`}>Flight log, Earth time</p>
           <FlightLog entries={flightLog(m)} />
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">Meridian is a fictional ship. One second on screen is one minute of mission time.</p>
     </div>
   );
 }

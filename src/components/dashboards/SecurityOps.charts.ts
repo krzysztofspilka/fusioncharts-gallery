@@ -1,5 +1,6 @@
 import { statusHex, type Status } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
+import { mapHover } from "@/lib/map-hover";
 import { CELLS, ROWS, TACTICS } from "@/components/dashboards/SecurityOps.attack";
 import { ANALYSTS, COUNTRIES, COVERAGE_TARGET, DATE, GROUPS, HQ, NL, PROFILE, SEVERITY_LABEL, SEVERITIES, SLA, SOURCES, TIER_LABEL, VULNS, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
 import {
@@ -350,8 +351,10 @@ export function mapSource(s: Soc, mode: ChartMode) {
       showLabels: "0",
       showLegend: "0",
       entityFillColor: mode === "dark" ? "#262b38" : "#e3e7ef",
-      entityFillHoverColor: mode === "dark" ? "#262b38" : "#e3e7ef",
-      showEntityHoverEffect: "0",
+      // Every area is empty here, so FusionCharts paints it with the null colour, a mid grey by default.
+      nullEntityColor: mode === "dark" ? "#262b38" : "#e3e7ef",
+      nullEntityAlpha: "100",
+      ...mapHover(mode),
       showEntityToolTip: "0",
       entityBorderColor: surface(mode),
       entityBorderThickness: "0.6",
@@ -609,7 +612,6 @@ export function ganttSource(inc: Incident, now: number, mode: ChartMode, narrow:
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
-      ganttWidthPercent: narrow ? "68" : "76",
       ganttPaneDuration: String(Math.round((to - from) / 60)),
       ganttPaneDurationUnit: "mn",
       canvasBorderAlpha: "0",

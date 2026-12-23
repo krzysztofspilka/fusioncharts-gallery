@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -7,6 +5,7 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
+  CONTROL,
   fmtInt,
   KpiGrid,
   KpiTile,
@@ -15,6 +14,7 @@ import {
   PlayPause,
   ScenarioButton,
   StatusBadge,
+  StatusBar,
   StatusIcon,
   statusText,
   TimeControl,
@@ -105,7 +105,7 @@ import {
   FixedChart,
   FleetTable,
   FlightsLayer,
-  HubFilter,
+  HubSelect,
   HubLabels,
   Key,
   KeyList,
@@ -114,7 +114,6 @@ import {
   OtpBullet,
   PaxTable,
   Reading,
-  SELECT,
   SwapBar,
   WIDE_WINDOW,
   type MapInstance,
@@ -522,11 +521,9 @@ export default function AirlineOcc() {
   const d0Delta = range === "1h" ? d0Hour - d0Prev : d0Hour - d0;
   const a14Delta = range === "1h" ? a14Hour - a14Prev : a14Hour - a14;
   const cnx = at(winSums, row, M_CNX);
-  const div = at(winSums, row, M_DIV);
   const oosNow = fleetNow.down;
   const riskNow = hub === null ? risk.pax : risk.perHub[hub];
-  const crewNow = hub === null ? crew.near : crew.perBase[hub];
-  const ago = (key: "risk" | "crew" | "oos") => {
+  const ago = (key: "risk") => {
     const list = seriesOf(view, key, row, t - 65, t - 55);
     return list.length ? list[0] : null;
   };
@@ -539,39 +536,34 @@ export default function AirlineOcc() {
     d0: rollingShare(view, sparkFrom, t + 1, row, M_D0, M_DEP),
     a14: rollingShare(view, sparkFrom, t + 1, row, M_A14, M_ARR),
     cnx: cumulative(view, sparkFrom, t + 1, row, M_CNX),
-    div: cumulative(view, sparkFrom, t + 1, row, M_DIV),
-    oos: seriesOf(view, "oos", row, sparkFrom, t),
     risk: seriesOf(view, "risk", row, sparkFrom, t),
-    crew: seriesOf(view, "crew", row, sparkFrom, t),
   };
   const d0Status: Status = d0 < 50 ? "critical" : d0 < 70 ? "watch" : "normal";
   const a14Status: Status = a14 < 65 ? "critical" : a14 < 80 ? "watch" : "normal";
   const cnxShare = scheduled ? (cnx / scheduled) * 100 : 0;
   const cnxStatus: Status = cnxShare > 3 ? "critical" : cnxShare > 1 ? "watch" : "normal";
-  const divStatus: Status = div >= (hub === null ? 15 : 8) ? "critical" : div >= (hub === null ? 5 : 3) ? "watch" : "normal";
   const oosStatus: Status = oosNow >= (hub === null ? 20 : 6) ? "critical" : oosNow >= (hub === null ? 12 : 3) ? "watch" : "normal";
   const riskStatus: Status = riskNow >= (hub === null ? 2000 : 600) ? "critical" : riskNow >= (hub === null ? 1100 : 300) ? "watch" : "normal";
-  const crewStatus: Status = (hub === null ? crew.critical.reduce((a, v) => a + v, 0) : crew.critical[hub]) >= 4 ? "critical" : crewNow >= 4 ? "watch" : "normal";
 
   /* ---------- Headline ---------- */
 
   const stormOn = !!storm && !storm.done && storm.stop === null && t - storm.start >= 30 && t - storm.start < 540;
   const stormHub = storm ? storm.hub : 0;
-  const stormDay = storm ? sums(view, dayStart(dayOf(storm.start)), dayStart(dayOf(storm.start)) + DAY) : null;
   const ruleAlerts = alertList.filter((a) => !a.id.startsWith("log-"));
   const worst: Status = ruleAlerts.some((a) => a.level === "critical") ? "critical" : ruleAlerts.some((a) => a.level === "watch") ? "watch" : "normal";
+  const now = `${dateLabel(t)}, ${clock(t)} ET`;
   const headline = stormOn
     ? {
         status: "critical" as Status,
         title: `Winter storm at ${HUB_CODES[stormHub]}`,
-        detail: `Arrival rate ${Math.round(view.cap[stormHub] * 100)}%. ${fmtInt(at(stormDay as Float64Array, stormHub, M_CNX))} flights cancelled and ${fmtInt(at(stormDay as Float64Array, stormHub, M_REB))} passengers rebooked there today`,
+        detail: `${now}. Arrival rate ${Math.round(view.cap[stormHub] * 100)}%`,
       }
     : worst === "normal"
-      ? { status: "normal" as Status, title: "Network running normally", detail: `${fmtInt(deps)} of ${fmtInt(scheduled)} flights operated ${win.label.toLowerCase()}. On-time departures ${d0.toFixed(0)}%` }
+      ? { status: "normal" as Status, title: "Network running normally", detail: hub === null ? `${now}, all hubs` : `${now}, ${HUBS[hub].city} only` }
       : {
           status: worst,
           title: `${ruleAlerts.length} ${ruleAlerts.length === 1 ? "issue needs" : "issues need"} the duty director`,
-          detail: `${fmtInt(deps)} of ${fmtInt(scheduled)} flights operated ${win.label.toLowerCase()}. On-time departures ${d0.toFixed(0)}%`,
+          detail: hub === null ? `${now}, all hubs` : `${now}, ${HUBS[hub].city} only`,
         };
   const speed =
     range === "replay" ? "Replay of recorded history" : scenario.playing ? (t < dayStart(dayOf(storm?.start ?? 0)) + 15 * 60 ? "Scenario, 8 min a second" : "Scenario, overnight at 25 min a second") : "Simulated, 1 s is 1 min";
@@ -612,63 +604,40 @@ export default function AirlineOcc() {
   const capNow = view.cap[focusHub];
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Operations status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusIcon status={headline.status} className="mt-1 size-5" />
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {headline.title}
-              </p>
-              <p className="text-sm text-muted">{headline.detail}</p>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-mono text-sm tabular-nums text-ink">
-                  {dateLabel(t)} {clock(t)} ET
-                </span>
-                <span className={LABEL}>
-                  {AIRLINE}, {speed}
-                </span>
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stopScenario} label="Play winter storm" />
-          </div>
-        </div>
-        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3 lg:flex-row lg:items-center lg:justify-between">
-          <HubFilter value={hub} onChange={pickHub} levels={hubLevel} />
-          <p className="text-xs text-dim">{hub === null ? "Click a hub here or on the map to filter every panel" : `Every panel shows ${HUB_CODES[hub]}, ${HUBS[hub].city}`}</p>
-        </div>
-        {range === "replay" && replay && (
-          <div className="mt-3 flex flex-col gap-2 rounded-xl bg-surface2/60 p-3 sm:flex-row sm:items-center">
-            <PlayPause running={replayOn} onToggle={() => setReplayOn((r) => !r)} />
-            <label htmlFor="airline-replay" className={cn(LABEL, "shrink-0")}>
-              Replay
-            </label>
-            <input
-              id="airline-replay"
-              type="range"
-              min={sim.origin}
-              max={sim.t}
-              step={10}
-              value={replay.t}
-              onChange={(e) => {
-                setReplayOn(false);
-                scrub(Number(e.target.value));
-              }}
-              className="w-full accent-[var(--brand)]"
-              aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
-            />
-            <span className="shrink-0 font-mono text-xs tabular-nums text-ink">
-              {clock(replay.t)} of {clock(sim.t)}
-            </span>
-          </div>
-        )}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar status={headline.status} title={headline.title} detail={headline.detail} label="Operations status">
+        <HubSelect value={hub} onChange={pickHub} levels={hubLevel} />
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stopScenario} label="Play winter storm" />
+      </StatusBar>
 
-      <KpiGrid count={8}>
+      {range === "replay" && replay && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+          <PlayPause running={replayOn} onToggle={() => setReplayOn((r) => !r)} />
+          <label htmlFor="airline-replay" className={cn(LABEL, "shrink-0")}>
+            Replay
+          </label>
+          <input
+            id="airline-replay"
+            type="range"
+            min={sim.origin}
+            max={sim.t}
+            step={10}
+            value={replay.t}
+            onChange={(e) => {
+              setReplayOn(false);
+              scrub(Number(e.target.value));
+            }}
+            className="w-full accent-[var(--brand)]"
+            aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
+          />
+          <span className="shrink-0 font-mono text-xs tabular-nums text-ink">
+            {clock(replay.t)} of {clock(sim.t)}
+          </span>
+        </div>
+      )}
+
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="Flights operated"
           value={fmtInt(deps)}
@@ -687,15 +656,12 @@ export default function AirlineOcc() {
           spark={sparks.cnx}
           status={cnxStatus}
         />
-        <KpiTile label="Diversions" value={fmtInt(div)} delta={{ text: `${signed(at(hourSums, row, M_DIV))} last hour`, direction: at(hourSums, row, M_DIV) > 0 ? "up" : "flat", good: false }} spark={sparks.div} status={divStatus} />
-        <KpiTile label="Out of service" value={fmtInt(oosNow)} unit="U/S" delta={deltaOf(oosNow, ago("oos"))} spark={sparks.oos} status={oosStatus} note={`${fleetNow.check} in checks`} />
         <KpiTile label="Pax at risk" value={fmtInt(riskNow)} unit="pax" delta={deltaOf(riskNow, ago("risk"))} spark={sparks.risk} status={riskStatus} note="Next 3 h" />
-        <KpiTile label="Crews at limit" value={fmtInt(crewNow)} unit="crews" delta={deltaOf(crewNow, ago("crew"))} spark={sparks.crew} status={crewStatus} note="Under 60 min" />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-12"
+          className="md:col-span-2 xl:col-span-12"
           title="Aircraft rotations"
           subtitle={`Ships based at ${HUB_CODES[focusHub]}${fleet === null ? ", by fleet" : `, ${FLEETS[fleet].name}`}${gantt.hidden ? `, ${gantt.hidden} more not shown` : ""}`}
           aside={
@@ -703,7 +669,7 @@ export default function AirlineOcc() {
               <label htmlFor="airline-fleet" className="sr-only">
                 Fleet
               </label>
-              <select id="airline-fleet" className={SELECT} value={fleet ?? ""} onChange={(e) => setFleet(e.target.value === "" ? null : Number(e.target.value))}>
+              <select id="airline-fleet" className={cn(CONTROL, "max-w-[220px]")} value={fleet ?? ""} onChange={(e) => setFleet(e.target.value === "" ? null : Number(e.target.value))}>
                 <option value="">All fleets</option>
                 {FLEETS.map((f, i) =>
                   TAILS_AT[focusHub][i].length ? (
@@ -713,11 +679,6 @@ export default function AirlineOcc() {
                   ) : null,
                 )}
               </select>
-              {hub === null && (
-                <span className="text-xs text-dim">
-                  {storm ? `Following the storm at ${HUB_CODES[focusHub]}` : "Pick a hub to switch"}
-                </span>
-              )}
             </div>
           }
         >
@@ -773,16 +734,16 @@ export default function AirlineOcc() {
           />
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Alerts" subtitle="Rules first, then the log" bodyClassName="min-h-[320px]">
-          <div className="relative flex max-h-[560px] min-h-[320px] flex-1 flex-col lg:max-h-none">
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pr-1 lg:absolute lg:inset-0">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Rules first, then the log" bodyClassName="min-h-[320px]">
+          <div className="relative flex max-h-[560px] min-h-[320px] flex-1 flex-col xl:max-h-none">
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pr-1 xl:absolute xl:inset-0">
               <AlertRail alerts={rail} onSelect={onAlert} empty="No alerts, the operation is running normally" />
             </div>
           </div>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Network map"
           subtitle={`${fmtInt(flights.length)} flights airborne${hub === null ? "" : ` to or from ${HUB_CODES[hub]}`}`}
           aside={<p className="text-xs text-dim">Hubs coloured by departure delay</p>}
@@ -813,7 +774,7 @@ export default function AirlineOcc() {
           </KeyList>
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Hub on-time performance" subtitle={`${win.label}, against target`}>
+        <Panel className="md:col-span-2 xl:col-span-7" title="Hub on-time performance" subtitle={`${win.label}, against target`}>
           <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
             <span />
             <span className={LABEL}>D0, target {D0_TARGET}%</span>
@@ -849,7 +810,7 @@ export default function AirlineOcc() {
                     type="button"
                     onClick={() => pickHub(hub === i ? null : i)}
                     aria-pressed={hub === i}
-                    className={cn("rounded-md px-1 py-1 text-left font-mono text-xs font-semibold text-ink hover:bg-surface2", hub === i && "bg-brand/10", dimmed && "opacity-60")}
+                    className={cn("flex min-h-8 items-center rounded-md border px-1.5 text-left font-mono text-xs font-semibold text-ink transition", hub === i ? "border-brand2 bg-control-selected" : "border-transparent hover:bg-control-hover", dimmed && "opacity-60")}
                   >
                     {h.code}
                   </button>
@@ -861,7 +822,7 @@ export default function AirlineOcc() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Fleet status" subtitle={hub === null ? "All 900 aircraft, now" : `Ships based at ${HUB_CODES[hub]}, now`}>
+        <Panel className="md:col-span-2 xl:col-span-5" title="Fleet status" subtitle={hub === null ? "All 900 aircraft, now" : `Ships based at ${HUB_CODES[hub]}, now`}>
           <LiveChart packs={CHARTS} type="doughnut2d" label="Doughnut of all aircraft by state, now" className="h-[220px] w-full" version={version} build={() => fleetSource(latest.current.fleetNow, mode, narrow)} onReady={keep("fleet")} />
           <ul className="mt-2 grid grid-cols-2 gap-2" aria-label="Fleet status counts">
             {FLEET_PARTS.map((p) => (
@@ -876,7 +837,7 @@ export default function AirlineOcc() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-7"
+          className="md:col-span-2 xl:col-span-7"
           title="Connections at risk"
           subtitle={`Tight connections at ${HUB_CODES[focusHub]}, next 3 h`}
           aside={
@@ -907,7 +868,7 @@ export default function AirlineOcc() {
               </div>
             )}
           </div>
-          <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Show the passengers on a band">
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Show the passengers on a band">
             {sankey.links
               .filter((f) => !f.key.endsWith("Other"))
               .map((f) => (
@@ -916,7 +877,7 @@ export default function AirlineOcc() {
                   type="button"
                   aria-pressed={flow === f.key}
                   onClick={() => setFlow((cur) => (cur === f.key ? null : f.key))}
-                  className={cn("inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[11px] transition", flow === f.key ? "border-brand bg-brand/10 text-ink" : "border-line text-muted hover:text-ink")}
+                  className={cn(CONTROL, flow === f.key && "border-brand2 bg-control-selected")}
                 >
                   {f.key === "miss" && <StatusIcon status="critical" className="size-3" />}
                   {f.from === HUB_CODES[focusHub] ? f.to : f.from}
@@ -927,7 +888,7 @@ export default function AirlineOcc() {
           {flowInfo && groups.length > 0 && <PaxTable groups={groups} title={`${flowInfo.from} to ${flowInfo.to}`} onClose={() => setFlow(null)} />}
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-5" title="Crew legality" subtitle={hub === null ? "Tightest crew finishing duty, by base and hour" : `Ten tightest crews based at ${HUB_CODES[hub]}, by hour`}>
+        <Panel className="md:col-span-2 xl:col-span-5" title="Crew legality" subtitle={hub === null ? "Tightest crew finishing duty, by base and hour" : `Ten tightest crews based at ${HUB_CODES[hub]}, by hour`}>
           <LiveChart
             packs={POWER}
             type="heatmap"
@@ -944,7 +905,7 @@ export default function AirlineOcc() {
           </KeyList>
         </Panel>
 
-        <Panel className="lg:col-span-6" title="Delay causes" subtitle={`Delay minutes, ${win.label.toLowerCase()}`}>
+        <Panel className="xl:col-span-6" title="Delay causes" subtitle={`Delay minutes, ${win.label.toLowerCase()}`}>
           <LiveChart packs={CHARTS} type="pareto2d" label="Pareto chart of departure delay minutes by cause, with the cumulative share as a line" className="h-[250px] w-full" version={version} build={() => causeSource(latest.current.winSums, latest.current.hub, mode, narrow)} onReady={keep("causes")} />
           <KeyList>
             <Key color={SERIES.violet[mode]} label="Delay minutes" />
@@ -953,7 +914,7 @@ export default function AirlineOcc() {
         </Panel>
 
         <Panel
-          className="lg:col-span-6"
+          className="xl:col-span-6"
           title="Hub capacity"
           subtitle={hub === null ? "Arrivals this hour, every hub" : `Arrivals per hour at ${HUB_CODES[hub]}`}
           aside={capNow < 0.97 ? <StatusBadge status={capNow <= 0.6 ? "critical" : "watch"} label={`${HUB_CODES[focusHub]} at ${Math.round(capNow * 100)}%`} /> : undefined}
@@ -966,7 +927,7 @@ export default function AirlineOcc() {
           </KeyList>
         </Panel>
 
-        <Panel className="lg:col-span-6" title="Disruption" subtitle={`Per hub, ${win.label.toLowerCase()}`} value={fmtInt(at(winSums, NETWORK, M_CNX) + at(winSums, NETWORK, M_DIV))} unit="flights">
+        <Panel className="xl:col-span-6" title="Disruption" subtitle={`Per hub, ${win.label.toLowerCase()}`} value={fmtInt(at(winSums, NETWORK, M_CNX) + at(winSums, NETWORK, M_DIV))} unit="flights">
           <LiveChart packs={CHARTS} type="stackedcolumn2d" label="Stacked columns of cancelled and diverted flights for each hub" className="h-[250px] w-full" version={version} build={() => disruptionSource(latest.current.winSums, latest.current.hub, mode, narrow)} onReady={keep("disr")} />
           <KeyList>
             <Key color={SERIES.pink[mode]} label="Cancelled" />
@@ -974,7 +935,7 @@ export default function AirlineOcc() {
           </KeyList>
         </Panel>
 
-        <Panel className="lg:col-span-6" title="Customer recovery" subtitle={`${hub === null ? "Network" : HUB_CODES[hub]}, ${win.label.toLowerCase()}`} value={fmtInt(at(winSums, row, M_REB))} unit="rebooked">
+        <Panel className="xl:col-span-6" title="Customer recovery" subtitle={`${hub === null ? "Network" : HUB_CODES[hub]}, ${win.label.toLowerCase()}`} value={fmtInt(at(winSums, row, M_REB))} unit="rebooked">
           <LiveChart packs={CHARTS} type="stackedcolumn2d" label="Stacked columns of customer recovery actions, by hour" className="h-[250px] w-full" version={version} build={() => recoverySource(latest.current.view, latest.current.win.from, latest.current.view.t + 1, latest.current.hub, mode, narrow)} onReady={keep("rec")} />
           <KeyList>
             {RECOVERY.map((r) => (
@@ -983,6 +944,10 @@ export default function AirlineOcc() {
           </KeyList>
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">
+        {AIRLINE}. {speed}
+      </p>
     </div>
   );
 }

@@ -5,6 +5,7 @@
  */
 
 import type { MapScale } from "@/components/dashboards/kit";
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { COUNTRIES, darkPolygons, pathOf, project, sunAt, TWILIGHT, type Point } from "./FollowTheSun.geo";
 import { EXCHANGE_BY_ID, HANDOVERS } from "./FollowTheSun.markets";
@@ -28,8 +29,8 @@ export const STATE_LABEL: Record<BusinessState, string> = {
 };
 
 const INK = {
-  dark: { city: "#eef0f6", line: "#b7bdcc", border: "#0f1117", hover: "#6d5bd0", ocean: "#14161d" },
-  light: { city: "#14161d", line: "#3f4659", border: "#ffffff", hover: "#a996ff", ocean: "#ffffff" },
+  dark: { city: "#eef0f6", line: "#b7bdcc", border: "#0f1117", ocean: "#14161d" },
+  light: { city: "#14161d", line: "#3f4659", border: "#ffffff", ocean: "#ffffff" },
 };
 
 export const NIGHT = { dark: { color: "#03040a", alpha: 19 }, light: { color: "#1b2142", alpha: 12 } };
@@ -185,10 +186,7 @@ export function mapSource(v: MapView) {
       entityBorderThickness: "0.5",
       entityBorderAlpha: "90",
       nullEntityColor: colors.rest,
-      showHoverEffect: "1",
-      showEntityHoverEffect: "1",
-      entityFillHoverColor: ink.hover,
-      entityFillHoverAlpha: "100",
+      ...mapHover(mode),
       showMarkerToolTip: "0",
       markerHoverEffect: "0",
       connectorHoverEffect: "1",
@@ -200,7 +198,11 @@ export function mapSource(v: MapView) {
       gradient: "0",
       color: STATE_ORDER.map((state, i) => ({ minValue: String(i - 0.5), maxValue: String(i + 0.5), code: colors[state], displayValue: STATE_LABEL[state] })),
     },
-    data: COUNTRIES.map(([id], i) => ({ id, value: v.states[i] ?? "0" })),
+    // Each country keeps its business-hours colour on hover, lifted a little; night's grey stays as it is.
+    data: COUNTRIES.map(([id], i) => {
+      const value = v.states[i] ?? "0";
+      return { id, value, ...hoverFill(colors[STATE_ORDER[Number(value)]], mode) };
+    }),
     markers: {
       items: markers,
       connectors: HANDOVERS.map(([from, to]) => ({

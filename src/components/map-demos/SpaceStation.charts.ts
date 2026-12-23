@@ -5,6 +5,7 @@
  */
 
 import type { MapScale } from "@/components/dashboards/kit";
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   capPolygons,
@@ -37,8 +38,8 @@ export const CRAFT_COLOR: Record<CraftId, Record<ChartMode, string>> = {
 };
 
 export const INK = {
-  dark: { land: "#262b3a", border: "#11131a", hover: "#3a4058", under: "#4b3f99", ocean: "#0f1118", text: "#eef0f6", dim: "#9aa1b2", glyph: "#ffffff" },
-  light: { land: "#dde1ea", border: "#ffffff", hover: "#c5cbda", under: "#c9bcfb", ocean: "#eef1f7", text: "#14161d", dim: "#5a6175", glyph: "#14161d" },
+  dark: { land: "#262b3a", border: "#11131a", under: "#4b3f99", ocean: "#0f1118", text: "#eef0f6", dim: "#9aa1b2", glyph: "#ffffff" },
+  light: { land: "#dde1ea", border: "#ffffff", under: "#c9bcfb", ocean: "#eef1f7", text: "#14161d", dim: "#5a6175", glyph: "#14161d" },
 };
 
 export const NIGHT = { dark: { color: "#02030a", alpha: [32, 30] }, light: { color: "#1b2142", alpha: [12, 12] } };
@@ -82,8 +83,9 @@ export interface MapView {
 }
 
 /** Country colours: the country under the selected craft is the only one with data. */
+/** Only the country under the craft holds a value, so only it reacts to the pointer, in its own colour. */
 function entityData(v: MapView) {
-  return v.under ? [{ id: v.under, value: "1" }] : [];
+  return v.under ? [{ id: v.under, value: "1", ...hoverFill(INK[v.mode].under, v.mode) }] : [];
 }
 
 export interface MarkerItem {
@@ -415,10 +417,7 @@ export function mapSource(v: MapView, sc: MapScale | null) {
       entityBorderAlpha: "90",
       nullEntityColor: ink.land,
       nullEntityAlpha: "100",
-      showHoverEffect: "1",
-      showEntityHoverEffect: "1",
-      entityFillHoverColor: ink.hover,
-      entityFillHoverAlpha: "100",
+      ...mapHover(v.mode),
       showMarkerToolTip: "0",
       markerHoverEffect: "0",
     },

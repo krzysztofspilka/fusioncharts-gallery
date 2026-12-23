@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { MAP_REDRAW_GAP, scaleOf, TimeSeriesChart, useChartsReady } from "@/components/dashboards/kit";

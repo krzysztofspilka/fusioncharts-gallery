@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { cn } from "@/lib/cn";
@@ -39,7 +37,7 @@ export function KeyList({ label, children, className }: { label: string; childre
   );
 }
 
-export function Reading({ label, value, unit, note, status }: { label: string; value: string; unit?: string; note?: string; status?: Status }) {
+function Reading({ label, value, unit, note, status }: { label: string; value: string; unit?: string; note?: string; status?: Status }) {
   return (
     <div className="min-w-0">
       <dt className={LABEL}>{label}</dt>
@@ -74,7 +72,7 @@ export function PitDetail({ stop, onClose }: { stop: PitStop; onClose: () => voi
         <p className="text-sm font-medium text-ink">
           {DRIVERS[stop.car].name}, lap {stop.lap}
         </p>
-        <button type="button" onClick={onClose} className="rounded-md px-1.5 text-xs text-muted transition hover:text-ink" aria-label="Close pit stop details">
+        <button type="button" onClick={onClose} className={cn(CONTROL, "shrink-0")} aria-label="Close pit stop details">
           Close
         </button>
       </div>
@@ -96,14 +94,14 @@ export function PitDetail({ stop, onClose }: { stop: PitStop; onClose: () => voi
 export function PitChips({ stops, picked, onPick, colorOf }: { stops: PitStop[]; picked: string | null; onPick: (id: string) => void; colorOf: (car: number) => string }) {
   if (stops.length === 0) return <p className="text-xs text-muted">No stops yet for the watched cars</p>;
   return (
-    <ul aria-label="Pit stops of the watched cars" className="flex flex-wrap gap-1.5">
+    <ul aria-label="Pit stops of the watched cars" className="flex flex-wrap items-center gap-2">
       {stops.map((s) => (
         <li key={s.id}>
           <button
             type="button"
             onClick={() => onPick(s.id)}
             aria-pressed={picked === s.id}
-            className={cn("inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-xs transition", picked === s.id ? "border-brand bg-brand/10 text-ink" : "border-line text-muted hover:text-ink")}
+            className={cn(CONTROL, picked === s.id && "border-brand2 bg-control-selected")}
           >
             <span className="size-2 rounded-full" style={{ backgroundColor: colorOf(s.car) }} aria-hidden="true" />
             {DRIVERS[s.car].code} lap {s.lap}
@@ -179,9 +177,9 @@ export function GapBullet({ gap, max }: { gap: number; max: number }) {
   return (
     <div aria-hidden="true" className="mt-1">
       <div className="relative h-3 overflow-hidden rounded-sm">
-        <span className="absolute inset-y-0 left-0 bg-[#e5384c]/45 [[data-theme=dark]_&]:bg-[#ff5d6c]/55" style={{ width: at(1) }} />
-        <span className="absolute inset-y-0 bg-[#e08e0b]/40 [[data-theme=dark]_&]:bg-[#f5a623]/50" style={{ left: at(1), width: at(1.5) }} />
-        <span className="absolute inset-y-0 right-0 bg-[#1fae6a]/28 [[data-theme=dark]_&]:bg-[#3dd68c]/35" style={{ left: at(2.5) }} />
+        <span className="absolute inset-y-0 left-0 bg-[#e5384c]/45 dark:bg-[#ff5d6c]/55" style={{ width: at(1) }} />
+        <span className="absolute inset-y-0 bg-[#e08e0b]/40 dark:bg-[#f5a623]/50" style={{ left: at(1), width: at(1.5) }} />
+        <span className="absolute inset-y-0 right-0 bg-[#1fae6a]/28 dark:bg-[#3dd68c]/35" style={{ left: at(2.5) }} />
         <span className="absolute inset-y-[3px] left-0 rounded-r-sm bg-ink/90" style={{ width: at(v) }} />
         <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: at(1) }} />
       </div>

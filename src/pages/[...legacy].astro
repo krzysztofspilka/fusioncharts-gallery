@@ -1,0 +1,40 @@
+---
+import { withBase } from "@/lib/base-path";
+import { REDIRECTS, type Redirect } from "@/lib/redirects";
+
+/**
+ * A small page at each old address that sends the reader on to the new one. A static host can't answer with a real
+ * redirect, so a script does it and keeps the query and the #fragment, which hold a map's name or a Theme Editor share
+ * link. Without JavaScript, the refresh tag does it.
+ */
+export function getStaticPaths() {
+  return REDIRECTS.map((redirect) => ({ params: { legacy: redirect.from.slice(1) }, props: { redirect } }));
+}
+
+const { redirect } = Astro.props as { redirect: Redirect };
+const to = withBase(redirect.to);
+const withQuery = redirect.withQuery ? { param: redirect.withQuery.param, to: withBase(redirect.withQuery.to) } : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>This page has moved</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to, Astro.site).href} />
+    <script is:inline define:vars={{ to, withQuery }}>
+      const query = new URLSearchParams(location.search);
+      const url = new URL(withQuery && query.has(withQuery.param) ? withQuery.to : to, location.href);
+      query.forEach((value, key) => {
+        if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+      });
+      if (location.hash) url.hash = location.hash;
+      location.replace(url.href);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${to}`} /></noscript>
+  </head>
+  <body>
+    <p>This page has moved to <a href={to}>{to}</a>.</p>
+  </body>
+</html>

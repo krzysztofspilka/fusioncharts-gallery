@@ -1,8 +1,6 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
-import { StatusBadge, StatusIcon, statusHex, statusText, toneHex, type Status } from "@/components/dashboards/kit";
+import { CONTROL, StatusIcon, statusHex, statusText, toneHex, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionChartInstance } from "@/lib/fusion";
@@ -11,7 +9,7 @@ import { CIRCUITS, circuitName, SGT_LIMIT, SGTS, SUB_BY_ID, type Sub } from "@/c
 import { ampsOf, BAND_SHARE, clock, DAY, forecastAt, loadStatus, pctText, RATING_A, SUB_INDEX, type Frame, type MinuteRow } from "@/components/dashboards/GridControl.sim";
 import { ink, SERIES, surface } from "@/components/dashboards/GridControl.charts";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 export function Key({ color, label, line, dashed }: { color: string; label: string; line?: boolean; dashed?: boolean }) {
@@ -320,7 +318,7 @@ export function BulletRow({
         role="img"
         aria-label={`${circuitName(cd)}: ${fmt(amps)} amps against a static rating of ${fmt(r)} amps and a dynamic rating of ${fmt(dyn)} amps`}
         title={`${fmt(amps)} A, static ${fmt(r)} A, dynamic ${fmt(dyn)} A`}
-        className="relative h-5 overflow-hidden rounded-sm bg-[#e3e7ef] [[data-theme=dark]_&]:bg-[#262b38]"
+        className="relative h-5 overflow-hidden rounded-sm bg-[#e3e7ef] dark:bg-[#262b38]"
       >
         <span className="absolute inset-y-0" style={{ left: at(r * 0.9), width: `calc(${at(r)} - ${at(r * 0.9)})`, background: `${toneHex("warn", mode)}66` }} />
         <span className="absolute inset-y-0 right-0" style={{ left: at(r), background: `${toneHex("bad", mode)}57` }} />
@@ -410,13 +408,13 @@ export function ReplayBar({
   const first = frames[0];
   const last = frames[frames.length - 1];
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface2/60 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onToggle}
           aria-pressed={playing}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition hover:border-line-strong"
+          className={CONTROL}
         >
           <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
             {playing ? (
@@ -447,22 +445,6 @@ export function ReplayBar({
         <span className="font-mono text-[11px] tabular-nums text-dim">{clock(last.t, false)}</span>
       </label>
       <p className="text-xs text-dim">Live is paused while you replay</p>
-    </div>
-  );
-}
-
-export function StatusLine({ status, title, detail, children }: { status: Status; title: string; detail: string; children?: ReactNode }) {
-  return (
-    <div className="flex min-w-0 items-start gap-3">
-      <StatusIcon status={status} className="mt-1 size-5" />
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-ink">
-          <span aria-live="polite">{title}</span>
-          {status !== "normal" && <StatusBadge status={status} />}
-        </p>
-        <p className="mt-0.5 text-sm text-muted">{detail}</p>
-        {children}
-      </div>
     </div>
   );
 }

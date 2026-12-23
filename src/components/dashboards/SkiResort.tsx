@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -7,7 +5,7 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
-  Badge,
+  CONTROL,
   KpiGrid,
   KpiTile,
   LiveChart,
@@ -15,6 +13,7 @@ import {
   ScenarioButton,
   Segmented,
   StatusBadge,
+  StatusBar,
   StatusIcon,
   statusHex,
   statusText,
@@ -27,9 +26,8 @@ import {
   type Status,
   type TimeRange,
 } from "@/components/dashboards/kit";
-import { compassWord, DANGER_WORD, EXPOSED, GATE_COUNT, GUNS_INSTALLED, LIFT_INDEX, LIFTS, liftLabel, RESORT, SECTORS, SENSOR_COUNT, type LiftType } from "@/components/dashboards/SkiResort.data";
+import { compassWord, DANGER_WORD, EXPOSED, GUNS_INSTALLED, LIFT_INDEX, LIFTS, liftLabel, RESORT, SECTORS, SENSOR_COUNT, type LiftType } from "@/components/dashboards/SkiResort.data";
 import {
-  activeAlarms,
   clock,
   createSki,
   DAY,
@@ -82,7 +80,7 @@ import {
   type Bucket,
   type Point,
 } from "@/components/dashboards/SkiResort.charts";
-import { BulletRow, DangerSteps, GanttChart, HBullet, Key, Keys, LABEL, LiftCard, PisteBackdrop, Reading, ReplayBar, StatusLine, VBar } from "@/components/dashboards/SkiResort.parts";
+import { BulletRow, DangerSteps, GanttChart, HBullet, Key, Keys, LABEL, LiftCard, PisteBackdrop, Reading, ReplayBar, VBar } from "@/components/dashboards/SkiResort.parts";
 
 const SEED = 11;
 const POWER: Pack[] = ["powercharts"];
@@ -303,13 +301,14 @@ export default function SkiResort() {
       run(chart);
     };
     const set = (source: object) => (chart: FusionChartInstance) => chart.setChartData(source, "json");
-    const stream = (name: "wind" | "drive", make: (p: Point) => string, pick: (fr: Frame) => number[]) => {
+    // The drive chart sits in a narrow column at every width, so it always gets the sparser time labels.
+    const stream = (name: "wind" | "drive", make: (p: Point) => string, pick: (fr: Frame) => number[], sparse = narrow) => {
       const chart = c[name];
       if (!usable(chart)) return;
       for (let i = Math.max(1, last - 4); i <= last; i++) {
         const fr = frames[i];
         if (fr.t <= streamed.current[name]) continue;
-        feed(chart, make({ t: fr.t, v: pick(fr), show: crosses(frames[i - 1].t, fr.t, labelEvery(!!ski.sc || fr.dt >= 60, narrow)) }));
+        feed(chart, make({ t: fr.t, v: pick(fr), show: crosses(frames[i - 1].t, fr.t, labelEvery(!!ski.sc || fr.dt >= 60, sparse)) }));
         streamed.current[name] = fr.t;
       }
     };
@@ -321,11 +320,11 @@ export default function SkiResort() {
 
     if (range === "live") {
       stream("wind", windFeed, windPick);
-      stream("drive", driveFeed, drivePick);
+      stream("drive", driveFeed, drivePick, true);
     } else if (range === "replay") {
       const sc = frames[idx].scMin !== null;
       push("wind", `r${idx}`, set(windSource(framePoints(frames, idx, windPick, sc, narrow), mode, narrow)));
-      push("drive", `r${idx}|${selected}`, set(driveSource(framePoints(frames, idx, drivePick, sc, narrow), selected, mode, narrow)));
+      push("drive", `r${idx}|${selected}`, set(driveSource(framePoints(frames, idx, drivePick, sc, true), selected, mode, narrow)));
     } else {
       const win = windowRows(rows, view.t, range);
       push("wind", `${range}|${minuteKey}`, set(windSource(windPoints(win, range), mode, narrow)));
@@ -426,14 +425,11 @@ export default function SkiResort() {
   const head = headline(view);
   const hourAgo = rowBefore(rows, view.t - 3600);
   const recent = rows.slice(-120);
-  const dayAgo = rowBefore(rows, view.t - DAY + 60);
   const open = view.lifts.filter((v) => v.state === "full" || v.state === "reduced").length;
   const notRunning = view.lifts.filter((v) => v.state === "hold" || v.state === "stopped").length;
   const closed = view.lifts.filter((v) => v.state === "closed").length;
   const windiest = view.lifts.reduce((best, v, i) => (v.state !== "closed" && v.cross > (best < 0 ? -1 : view.lifts[best].cross) ? i : best), -1);
   const maxCross = windiest >= 0 ? view.lifts[windiest].cross : 0;
-  const alarms = activeAlarms(view);
-  const alarmStatus: Status = alarms.some((a) => a.status === "critical") ? "critical" : alarms.length ? "watch" : "normal";
   const waitStatus: Status = view.avgWait > 10 ? "critical" : view.avgWait > 6 ? "watch" : "normal";
   const avalStatus: Status = view.aval >= 4 ? "critical" : view.aval >= 3 ? "watch" : "normal";
   const sel = view.lifts[selected];
@@ -453,41 +449,28 @@ export default function SkiResort() {
   const windSubtitle = range === "live" ? (ski.sc ? "Every second, last 3 h of scenario time" : "Every second, last 30 min") : range === "1h" ? "Last hour, every minute" : range === "24h" ? "Last 24 h, highest in each 10 min" : "Replay, 180 ticks to the cursor";
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Resort status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <StatusLine status={head.status} title={head.title} detail={head.detail}>
-            <p className={cn(LABEL, "mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1")}>
-              <span>{RESORT} mountain operations, simulated</span>
-              <span className="tabular-nums text-ink">{clock(view.t)}</span>
-              {replay ? <Badge tone="info">Replaying recorded history</Badge> : ski.sc ? <Badge tone="info">Scenario, 1 s is 1 min</Badge> : <span>1 s is 10 s</span>}
-            </p>
-          </StatusLine>
-          <div className="flex flex-wrap items-center gap-2">
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={!!ski.sc} progress={ski.sc ? ski.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label="Play föhn scenario" />
-          </div>
-        </div>
-        {replay && (
-          <div className="mt-4">
-            <ReplayBar
-              frames={frames}
-              cursor={idx}
-              playing={replaying}
-              onCursor={(i) => {
-                setCursor(i);
-                setReplaying(false);
-              }}
-              onToggle={() => {
-                if (!replaying && idx >= last) setCursor(Math.max(0, last - 120));
-                setReplaying((r) => !r);
-              }}
-            />
-          </div>
-        )}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Resort status" status={head.status} title={head.title} detail={head.detail} meta={replay ? `Replay ${clock(view.t)}` : clock(view.t)}>
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={!!ski.sc} progress={ski.sc ? ski.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label="Play föhn scenario" />
+      </StatusBar>
+      {replay && (
+        <ReplayBar
+          frames={frames}
+          cursor={idx}
+          playing={replaying}
+          onCursor={(i) => {
+            setCursor(i);
+            setReplaying(false);
+          }}
+          onToggle={() => {
+            if (!replaying && idx >= last) setCursor(Math.max(0, last - 120));
+            setReplaying((r) => !r);
+          }}
+        />
+      )}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="Lifts open"
           value={String(open)}
@@ -497,21 +480,15 @@ export default function SkiResort() {
           spark={recent.map((r) => r.open)}
         />
         <KpiTile
-          label="Skiers on mountain"
-          value={fmt(view.skiers)}
-          delta={hourAgo ? { text: signed(view.skiers - hourAgo.skiers), direction: direction(view.skiers - hourAgo.skiers, 20) } : undefined}
-          note="vs 1 h ago"
-          spark={recent.map((r) => r.skiers)}
+          label="Crosswind"
+          value={maxCross.toFixed(1)}
+          unit="m/s"
+          status={windStatus(maxCross)}
+          note={windiest >= 0 ? liftLabel(windiest) : "No lift running"}
+          spark={recent.map((r) => r.maxCross)}
         />
         <KpiTile
-          label="Gate scans/hour"
-          value={fmt(view.scans)}
-          delta={hourAgo ? { text: signed(view.scans - hourAgo.scans), direction: direction(view.scans - hourAgo.scans, 50) } : undefined}
-          note={`${GATE_COUNT} gates`}
-          spark={recent.map((r) => r.scans)}
-        />
-        <KpiTile
-          label="Average queue wait"
+          label="Queue wait"
           value={view.avgWait.toFixed(1)}
           unit="min"
           status={waitStatus}
@@ -520,30 +497,20 @@ export default function SkiResort() {
           spark={recent.map((r) => r.avgWait)}
         />
         <KpiTile
-          label="Highest crosswind"
-          value={maxCross.toFixed(1)}
-          unit="m/s"
-          status={windStatus(maxCross)}
-          note={windiest >= 0 ? liftLabel(windiest) : "No lift running"}
-          spark={recent.map((r) => r.maxCross)}
+          label="Skiers"
+          value={fmt(view.skiers)}
+          delta={hourAgo ? { text: signed(view.skiers - hourAgo.skiers), direction: direction(view.skiers - hourAgo.skiers, 20) } : undefined}
+          note="vs 1 h ago"
+          spark={recent.map((r) => r.skiers)}
         />
-        <KpiTile label="Avalanche danger" value={String(view.aval)} unit="of 5" status={avalStatus} note={DANGER_WORD[view.aval]} spark={recent.map((r) => r.aval)} />
-        <KpiTile
-          label="Summit snow depth"
-          value={view.snow.toFixed(0)}
-          unit="cm"
-          delta={dayAgo ? { text: `${signed(view.snow - dayAgo.snow, 1)} cm`, direction: direction(view.snow - dayAgo.snow, 0.2) } : undefined}
-          note="in 24 h"
-          spark={rows.slice(-1440).filter((_, k) => k % 12 === 0).map((r) => r.snow)}
-        />
-        <KpiTile label="Active alarms" value={String(alarms.length)} status={alarmStatus} note={alarms[0]?.title ?? "None"} spark={recent.map((r) => r.alarms)} />
+        <KpiTile label="Avalanche level" value={String(view.aval)} unit="of 5" status={avalStatus} note={DANGER_WORD[view.aval]} spark={recent.map((r) => r.aval)} />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Resort lift map"
-          subtitle="Every 2 s, lines coloured by lift state"
+          subtitle="Lift state, every 2 s"
           aside={<Segmented label="Lift type on the map" options={FILTERS} value={filter} onChange={changeFilter} />}
         >
           <div ref={mapBox} className="relative h-[440px] sm:h-[540px]">
@@ -568,21 +535,22 @@ export default function SkiResort() {
             <Key line dashed color={stateColor("stopped", mode)} label="Stopped" />
             <Key line dashed color={stateColor("closed", mode)} label="Closed" />
             <Key arrow color={SERIES.wind[mode]} label="Wind at summit stations, longer is stronger" />
+            <li>Thick lines are gondolas, thin ones T-bars</li>
           </Keys>
-          <p className="mt-1.5 text-xs text-dim">Click a lift badge or station to open its card. Thick lines are gondolas, thin ones T-bars.</p>
+          <p className="mt-1.5 text-xs text-dim">Click a lift badge or station to open its card</p>
           <p className="mt-1 text-xs text-muted sm:hidden">
             North is up. Summit wind {view.U.toFixed(0)} m/s from the {compassWord(view.dir)}
           </p>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-4"
+          className="md:col-span-2 xl:col-span-4"
           title="Lift card"
           subtitle={`${selDef.kind}, ${selDef.towers} towers`}
           aside={
             <label className="block">
               <span className="sr-only">Choose a lift</span>
-              <select value={selected} onChange={(e) => pickLift(Number(e.target.value))} className="h-9 max-w-[12rem] rounded-lg border border-line bg-surface px-2 text-sm text-ink">
+              <select value={selected} onChange={(e) => pickLift(Number(e.target.value))} className={cn(CONTROL, "max-w-[12rem]")}>
                 {TABS.map((g) => (
                   <optgroup key={g.value} label={g.label}>
                     {LIFTS.map((l, i) =>
@@ -602,7 +570,7 @@ export default function SkiResort() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-5"
+          className="md:col-span-2 xl:col-span-5"
           title="Wind per lift"
           subtitle={`${windSubtitle}, critical towers`}
           aside={<StatusBadge status={windStatus(Math.max(...EXPOSED.map((i) => view.lifts[i].cross)))} label={Math.max(...EXPOSED.map((i) => view.lifts[i].cross)) > WATCH_WIND ? undefined : `Under ${WATCH_WIND} m/s`} />}
@@ -635,7 +603,7 @@ export default function SkiResort() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Drive data"
           subtitle={`${selDef.id} ${selDef.name}, ${range === "live" ? "every second" : range === "replay" ? "replay" : range === "1h" ? "last hour" : "last 24 h"}`}
           aside={<StatusBadge status={liftStatus(sel)} label={STATE_WORD[sel.state]} />}
@@ -650,7 +618,7 @@ export default function SkiResort() {
               const pick = (fr: Frame) => [fr.lifts[selected].speed, fr.lifts[selected].power];
               if (range === "live" || range === "replay") {
                 streamed.current.drive = frames[idx].t;
-                return driveSource(framePoints(frames, idx, pick, !!ski.sc || frames[idx].scMin !== null, narrow), selected, mode, narrow, STREAM);
+                return driveSource(framePoints(frames, idx, pick, !!ski.sc || frames[idx].scMin !== null, true), selected, mode, narrow, STREAM);
               }
               const pts = drivePoints(windowRows(rows, view.t, range), range, selected);
               return driveSource(pts, selected, mode, narrow, pts.length);
@@ -669,14 +637,14 @@ export default function SkiResort() {
           </dl>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-3" title="Alerts" subtitle="Newest first, click one to open its lift" bodyClassName="min-h-0">
+        <Panel className="xl:col-span-3" title="Alerts" subtitle="Newest first, click one to open its lift" bodyClassName="min-h-0">
           <div className="max-h-[330px] overflow-y-auto overscroll-contain pr-1">
             <AlertRail alerts={alerts} onSelect={onAlert} empty="No alerts today" />
           </div>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-7"
+          className="md:col-span-2 xl:col-span-7"
           title="Queue waits"
           subtitle="Longest wait at each bottom station by hour, every minute"
           aside={
@@ -706,7 +674,7 @@ export default function SkiResort() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-5"
+          className="md:col-span-2 xl:col-span-5"
           title="Lift throughput"
           subtitle="Skiers per hour against design capacity, every minute"
           aside={<Segmented label="Lift type in the throughput list" options={TABS} value={tab} onChange={setTab} />}
@@ -754,7 +722,7 @@ export default function SkiResort() {
           </dl>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Snow and weather" subtitle={`Every 10 min, last at ${clock(Math.floor(view.t / 600) * 600)}`}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Snow and weather" subtitle={`Every 10 min, last at ${clock(Math.floor(view.t / 600) * 600)}`}>
           <div className="grid grid-cols-3 items-end gap-2">
             {[
               { name: "Summit snow", text: `${view.weather.snow.toFixed(0)} cm`, bar: <VBar label={`Snow depth at the summit, ${view.weather.snow.toFixed(0)} centimetres`} value={view.weather.snow} min={0} max={400} color={SERIES.snow[mode]} ticks={[0, 200, 400]} unit="cm" /> },
@@ -801,7 +769,7 @@ export default function SkiResort() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Wind rose" subtitle={range === "24h" ? "Summit station, last 24 h" : "Summit station, last hour, every minute"}>
+        <Panel className="xl:col-span-4" title="Wind rose" subtitle={range === "24h" ? "Summit station, last 24 h" : "Summit station, last hour, every minute"}>
           <LiveChart
             packs={POWER}
             type="radar"
@@ -824,7 +792,7 @@ export default function SkiResort() {
           )}
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Skier distribution" subtitle="By sector, every 5 min" value={fmt(skierTotal)} unit="skiers">
+        <Panel className="xl:col-span-4" title="Skier distribution" subtitle="By sector, every 5 min" value={fmt(skierTotal)} unit="skiers">
           <LiveChart
             packs={CHARTS}
             type="doughnut2d"
@@ -849,7 +817,7 @@ export default function SkiResort() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Snowmaking"
           subtitle={range === "24h" ? "Last 24 h, every 30 min" : "Last hour, every 2 min"}
           aside={<StatusBadge status={view.gunsPaused ? "watch" : "normal"} label={view.gunsPaused ? "Paused, too warm" : "Running to plan"} />}
@@ -875,7 +843,7 @@ export default function SkiResort() {
           </dl>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-6" title="Energy" subtitle={range === "24h" ? "Last 24 h, every 10 min" : range === "1h" ? "Last hour, every minute" : "Every minute, last 2 h"} value={totalMw.toFixed(1)} unit="MW now">
+        <Panel className="md:col-span-2 xl:col-span-6" title="Energy" subtitle={range === "24h" ? "Last 24 h, every 10 min" : range === "1h" ? "Last hour, every minute" : "Every minute, last 2 h"} value={totalMw.toFixed(1)} unit="MW now">
           <LiveChart
             packs={WIDGETS}
             type="realtimestackedarea"
@@ -901,13 +869,13 @@ export default function SkiResort() {
             ))}
           </Keys>
           <p className="mt-2 text-xs text-dim">
-            {selDef.id} draws {fmt(sel.power)} kW now. Hover the chart for each type at any minute.
+            {selDef.id} draws {fmt(sel.power)} kW now
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-12" title="Maintenance" subtitle="Operating hours since the last inspection, and planned works for the week">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-5">
+        <Panel className="md:col-span-2 xl:col-span-12" title="Maintenance" subtitle="Operating hours since the last inspection, and planned works for the week">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-5">
               <p className={LABEL}>Six lifts nearest their inspection limit</p>
               <ol className="mt-1.5 flex flex-col gap-0.5" aria-label="Hours since inspection, nearest the limit first">
                 {inspect.map((li, slot) => {
@@ -937,7 +905,7 @@ export default function SkiResort() {
                 <Key line color={statusHex("critical", mode)} label="Limit" />
               </Keys>
             </div>
-            <div className="min-w-0 lg:col-span-7">
+            <div className="min-w-0 xl:col-span-7">
               <p className={LABEL}>Planned works, next 7 days</p>
               <div className="mt-1.5">
                 <GanttChart
@@ -956,7 +924,8 @@ export default function SkiResort() {
         </Panel>
       </div>
       <p className="text-xs text-dim">
-        {RESORT} and its lifts are fictional. The model runs {LIFTS.length} lifts with {SENSOR_COUNT} anemometers, for about 45,000 skiers on a busy day.
+        {RESORT} and its lifts are fictional. The model runs {LIFTS.length} lifts with {SENSOR_COUNT} anemometers, for about 45,000 skiers on a busy day. Its clock
+        runs {ski.sc ? "a minute a second in the scenario" : "10 seconds a second"}.
       </p>
     </div>
   );

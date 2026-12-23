@@ -3,6 +3,7 @@
  * returns FusionCharts JSON, so the component can push a new frame through `setJSONData`.
  */
 import type { MapScale } from "@/components/dashboards/kit";
+import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { COUNTIES_BY_STATE, countyName, isDetail, STATES, stateProj, stateWindPoints, toMap, US_PROJ, US_WIND_POINTS, type LatLon, type Proj } from "./WildfireSmoke.geo";
 import { completedArcs, DIP_SITES, divisionsAt, evacAt, FACILITIES, perimeterAt, retardantAt, ZONES, zoneRing } from "./WildfireSmoke.incident";
@@ -207,11 +208,9 @@ function mapChart(mode: ChartMode, narrow: boolean) {
     entityBorderColor: SURFACE[mode],
     entityBorderThickness: "0.6",
     entityBorderAlpha: "100",
-    showEntityHoverEffect: "1",
-    entityFillHoverAlpha: "100",
-    entityBorderHoverColor: INK[mode],
-    entityBorderHoverThickness: narrow ? "1" : "1.6",
-    entityBorderHoverAlpha: "90",
+    ...mapHover(mode),
+    // Counties are small on a phone: a thinner outline keeps their colour readable.
+    entityBorderHoverThickness: narrow ? "1.2" : "2",
     showMarkerHoverEffect: "0",
     adjustViewPortForMarkers: "0",
     chartTopMargin: "0",
@@ -471,9 +470,11 @@ export function usSource(f: MapFrame) {
   const { m, pass, mode, narrow } = f;
   const h = hourOf(pass);
   const st = statesAt(m, h);
+  const ramp = rampColorRange(mode);
   const data = Object.values(STATES).map((s) => {
     const a = st[s.code];
     const bad = a.people[3] + a.people[4] + a.people[5];
+    const value = String(Math.min(RAMP_TOP, Math.round(bad)));
     const rows: [string, string][] = [
       ["Unhealthy or worse", `${fmtPeople(bad)} people`],
       ["Sensitive groups", `${fmtPeople(a.people[2])} people`],
@@ -481,18 +482,14 @@ export function usSource(f: MapFrame) {
     if (a.worst) rows.push(["Worst air", `AQI ${a.worst.aqi}, ${countyName(a.worst.county.name)}`]);
     const fires = FIRES.filter((x) => x.state === s.code);
     if (fires.length) rows.push(["Fires", fires.map((x) => x.short).join(", ")]);
-    return {
-      id: s.code,
-      value: String(Math.min(RAMP_TOP, Math.round(bad))),
-      toolText: card(s.name, rows, "Click to open its counties"),
-    };
+    return { id: s.code, value, toolText: card(s.name, rows, "Click to open its counties"), ...hoverFill(rangeColor(value, ramp), mode) };
   });
   const fire = fireLayer(f, US_PROJ, null, narrow ? 0.09 : 0.06, false);
   const wind = windLayer(US_WIND_POINTS, pass / PER_HOUR, US_PROJ, mode);
   const ann = overlay(f, US_PROJ, fireLabels(f, null), null);
   return {
     chart: mapChart(mode, narrow),
-    colorrange: rampColorRange(mode),
+    colorrange: ramp,
     data,
     markers: { shapes: [...fire.shapes, ...bigShapes(mode, narrow), ...wind.shapes], items: [...wind.markers, ...fire.markers, ...bigFlames(f)] },
     ...(ann ? { annotations: ann } : {}),
@@ -526,6 +523,7 @@ export function stateSource(f: MapFrame) {
           value: String(aqi),
           showLabel: "0",
           toolText: card(countyName(c.label), [["AQI", `${aqi}, ${AQI_CATS[k].name}`], ["PM2.5", `${pm.toFixed(1)} µg/m³`]], "Click for its hourly PM2.5", AQI_COLOR[mode][k]),
+          ...hoverFill(AQI_COLOR[mode][k], mode),
         };
       }),
     };
@@ -538,6 +536,7 @@ export function stateSource(f: MapFrame) {
       id: c.id,
       value: String(air.aqi[c.i]),
       showLabel: "0",
+      ...hoverFill(AQI_COLOR[mode][k], mode),
       toolText: card(
         countyName(c.name),
         [
@@ -824,9 +823,12 @@ export function incidentSource(f: MapFrame, guess: number) {
   const air = airAt(m, h);
   const data = COUNTIES_BY_STATE.CA.map((c) => {
     const k = air.cat[c.i];
+    // Counties open their hourly PM2.5, so they react to the pointer, keeping the land colour under the outline.
     return {
       id: c.id,
       color: LAND[mode],
+      showHoverEffect: "1",
+      ...hoverFill(LAND[mode], mode),
       showLabel: "0",
       toolText: card(countyName(c.name), [["Air quality", `AQI ${air.aqi[c.i]}, ${AQI_CATS[k].name}`]], "Click for its hourly PM2.5", AQI_COLOR[mode][k]),
     };
@@ -889,8 +891,6 @@ export function incidentSource(f: MapFrame, guess: number) {
       ...mapChart(mode, narrow),
       entityBorderThickness: "1.2",
       entityBorderColor: mode === "dark" ? "#3a3f4d" : "#c4c9d4",
-      entityFillHoverColor: mode === "dark" ? "#2e3340" : "#d9dde5",
-      entityFillHoverAlpha: "100",
     },
     data,
     markers: { shapes: [...shapes, ...windScaled], items: [...wind.markers, ...fire.markers, ...tags, ...facilities] },

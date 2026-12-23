@@ -1,8 +1,6 @@
-"use client";
-
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { Pack } from "@/lib/catalog";
-import { loadFusion, peekFusion } from "@/lib/fusion";
+import { loadFusion, useLoadedFusion } from "@/lib/fusion";
 import { subscribeTick } from "./clock";
 
 const LiveContext = createContext(true);
@@ -121,7 +119,8 @@ export function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number]
 /** True once every FusionCharts pack in `packs` is registered. Packs are loaded once and shared by every dashboard. */
 export function useChartsReady(packs: Pack[], map: string | null = null): boolean {
   const key = `${packs.join(",")}|${map ?? ""}`;
-  const [readyKey, setReadyKey] = useState<string | null>(() => (peekFusion(packs, map) ? key : null));
+  const loaded = useLoadedFusion(packs, map);
+  const [readyKey, setReadyKey] = useState<string | null>(loaded ? key : null);
   useEffect(() => {
     let active = true;
     const [list, alias] = key.split("|");

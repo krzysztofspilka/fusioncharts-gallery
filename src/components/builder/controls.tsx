@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { ChevronDownIcon } from "@/components/Icon";
@@ -24,20 +22,32 @@ export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: st
   );
 }
 
-export function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
+/** Why a setting does nothing for the chart on screen, such as "Columns have no markers". Shown under it, dimmed. */
+function Unused({ reason }: { reason?: string }) {
+  return reason ? <p className="mt-0.5 text-[11px] leading-4 text-dim">{reason}</p> : null;
+}
+
+export function Switch({ label, checked, onChange, unused }: { label: string; checked: boolean; onChange: (value: boolean) => void; unused?: string }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-sm text-muted">{label}</span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        onClick={() => onChange(!checked)}
-        className={cn("relative h-5 w-9 shrink-0 rounded-full border transition", checked ? "border-brand bg-brand" : "border-line-strong bg-surface2")}
-      >
-        <span className={cn("absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow transition-all", checked ? "left-[18px]" : "left-0.5")} />
-      </button>
+    <div className={cn(unused && "opacity-60")}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm text-muted">{label}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-label={label}
+          disabled={!!unused}
+          onClick={() => onChange(!checked)}
+          className={cn(
+            "relative h-5 w-9 shrink-0 rounded-full border transition disabled:cursor-not-allowed",
+            checked ? "border-brand bg-brand" : "border-line-strong bg-surface2",
+          )}
+        >
+          <span className={cn("absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow transition-all", checked ? "left-[18px]" : "left-0.5")} />
+        </button>
+      </div>
+      <Unused reason={unused} />
     </div>
   );
 }
@@ -50,6 +60,7 @@ export function Slider({
   step = 1,
   suffix = "",
   onChange,
+  unused,
 }: {
   label: string;
   value: number;
@@ -58,10 +69,11 @@ export function Slider({
   step?: number;
   suffix?: string;
   onChange: (value: number) => void;
+  unused?: string;
 }) {
   const id = useId();
   return (
-    <div>
+    <div className={cn(unused && "opacity-60")}>
       <div className="flex items-center justify-between">
         <label htmlFor={id} className="text-sm text-muted">
           {label}
@@ -79,8 +91,10 @@ export function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-1.5 w-full accent-[#6d4bff]"
+        disabled={!!unused}
+        className="mt-1.5 w-full accent-[#6d4bff] disabled:cursor-not-allowed"
       />
+      <Unused reason={unused} />
     </div>
   );
 }

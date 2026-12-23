@@ -1,9 +1,6 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
-import { cn } from "@/lib/cn";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
@@ -15,6 +12,7 @@ import {
   Panel,
   ScenarioButton,
   StatusBadge,
+  StatusBar,
   TimeControl,
   toneHex,
   useNarrow,
@@ -86,7 +84,7 @@ import {
   CareBullet,
   CareHead,
   CompareTable,
-  FilterBar,
+  FilterSelect,
   filterLabel,
   Key,
   Keys,
@@ -245,16 +243,16 @@ export default function SocialMonitoring() {
     status === "critical"
       ? `Crisis mode: ${crisisCause}`
       : status === "watch"
-        ? `Watch: volume ${cur.anomaly.toFixed(1)}× the expected band`
+        ? `Volume ${cur.anomaly.toFixed(1)}× the expected band`
         : detection && detection.end === null
           ? `Spike: ${detection.cause}`
-          : "Conversation in the expected range";
+          : "Mentions in the expected range";
   const detail =
     status === "critical"
-      ? `Negative share ${Math.round(negativeShare([cur], null) * 100)}%. Scheduled posts ${sim.crisis?.paused ? "paused" : "running"}`
+      ? `${Math.round(negativeShare([cur], null) * 100)}% negative, posts ${sim.crisis?.paused ? "paused" : "running"}`
       : status === "watch"
-        ? `${fmtInt(cur.total)} mentions a minute against ${fmtInt(cur.hi)} at the top of the band`
-        : `${fmtInt(cur.total)} mentions a minute across six platforms`;
+        ? "Above the expected range for this time of day"
+        : `Tracking ${BRAND} on six platforms`;
 
   /* Panels. */
 
@@ -380,7 +378,6 @@ export default function SocialMonitoring() {
   const stop = () => setSim((s) => stopRumour(s));
 
   const anomalyBefore = ago(sim.samples, at, 10).anomaly;
-  const frtBefore = ago(sim.samples, at, 60).frt ?? 2;
   const caseMinutes = sim.crisis ? sim.t - sim.crisis.openedAt : 0;
   const mapHeight = narrow ? 220 : 330;
   const platformColors = PLATFORM_COLORS[mode];
@@ -389,39 +386,20 @@ export default function SocialMonitoring() {
   const replayLabel = replay ? `${clockLabel(cur.t)}, ${sim.samples.length - 1 - at} min ago` : "";
 
   return (
-    <div className="flex flex-col gap-4">
-      <section
-        aria-label="Board status"
-        className={cn("rounded-2xl border bg-surface transition-colors", status === "critical" ? "border-[#e5384c] [[data-theme=dark]_&]:border-[#ff5d6c]" : "border-line")}
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        status={status}
+        title={headline}
+        detail={detail}
+        label="Board status"
+        className={status === "critical" ? "border-[#e5384c] transition-colors dark:border-[#ff5d6c]" : "transition-colors"}
       >
-        <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status={status} />
-              <p className="text-base font-semibold tracking-tight text-ink" aria-live="polite">
-                {headline}
-              </p>
-            </div>
-            <p className="mt-1 text-sm text-muted">{detail}</p>
-            <p className={cn("mt-1", LABEL)}>
-              {BRAND} dog food, simulated, {clockLabel(replay ? cur.t : sim.t)}
-              {replay ? ", replay" : ", 1 s is 1 min"}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {sim.crisis && (
-              <span className="inline-flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink">
-                <StatusBadge status={sim.crisis.paused ? "watch" : "normal"} label={sim.crisis.paused ? "Scheduled posts paused" : "Scheduled posts running"} />
-                <span className="font-mono tabular-nums">Case {caseMinutes} min</span>
-              </span>
-            )}
-            <TimeControl value={range} onChange={chooseRange} />
-            <ScenarioButton playing={playing} progress={progress} duration={SCENARIO_MINUTES} onPlay={play} onStop={stop} label="Play rumour scenario" />
-          </div>
-        </div>
-      </section>
+        <FilterSelect filter={filter} topics={fTopics} onChange={setFilter} />
+        <TimeControl value={range} onChange={chooseRange} />
+        <ScenarioButton playing={playing} progress={progress} duration={SCENARIO_MINUTES} onPlay={play} onStop={stop} />
+      </StatusBar>
 
-      <KpiGrid count={7}>
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="Mentions"
           value={fmtInt(filteredNow)}
@@ -430,7 +408,7 @@ export default function SocialMonitoring() {
           status={cur.anomaly >= 3 ? "watch" : "normal"}
           note={filter ? "Filtered" : undefined}
         />
-        <KpiTile label="Reach, 24 h" value={fmtCompact(reach)} delta={delta(reachHour, reachPrior, "% vs prior hour", null)} spark={spark((s) => s.reach)} note="Estimated" />
+        <KpiTile label="Reach, 24 h" value={fmtCompact(reach)} delta={delta(reachHour, reachPrior, "% in 1 h", null)} spark={spark((s) => s.reach)} />
         <KpiTile
           label="Net sentiment"
           value={`${net5 > 0 ? "+" : ""}${net5}`}
@@ -439,7 +417,6 @@ export default function SocialMonitoring() {
           status={net5 < -30 ? "critical" : net5 < 0 ? "watch" : "normal"}
           note={filter ? "Filtered" : undefined}
         />
-        <KpiTile label="Share of voice" value={`${(replay ? cur.sov : sov[0]).toFixed(1)}%`} delta={delta(cur.sov, ago(sim.samples, at, 60).sov, " pts", null, 1)} spark={spark((s) => s.sov)} note="Of five brands" />
         <KpiTile
           label="Anomaly"
           value={cur.anomaly.toFixed(1)}
@@ -455,22 +432,11 @@ export default function SocialMonitoring() {
           status={cur.status === "critical" ? "critical" : cur.cases > 0 ? "watch" : "normal"}
           note={sim.crisis && !replay ? `Open ${caseMinutes} min` : cur.cases ? "Spike case" : "None open"}
         />
-        <KpiTile
-          label="First response"
-          value={cur.frt === null ? "-" : String(cur.frt)}
-          unit="min"
-          delta={delta(cur.frt ?? 2, frtBefore, " min in 1 h", false)}
-          spark={spark((s) => s.frt ?? 2)}
-          status={(cur.frt ?? 0) > 30 ? "critical" : (cur.frt ?? 0) > 15 ? "watch" : "normal"}
-          note="Median"
-        />
       </KpiGrid>
 
-      <FilterBar filter={filter} topics={fTopics} onChange={setFilter} />
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Mention stream"
           subtitle={range === "24h" ? "Last 24 h in 15 min steps" : range === "1h" ? "Last hour, every minute" : range === "replay" ? "Replay of the last two hours" : "Live, every minute"}
           aside={
@@ -493,13 +459,6 @@ export default function SocialMonitoring() {
               onToggle={() => setReplaying((p) => !p)}
             />
           )}
-          <Keys label="Mention stream key" className="mb-2">
-            {PLATFORMS.map((p, i) => (
-              <Key key={p} color={platformColors[i]} label={p} />
-            ))}
-            <Key color={mode === "dark" ? "#9098aa" : "#5a6175"} label="Expected range" line={range !== "live"} dashed square={range === "live"} />
-          </Keys>
-          {filter && range === "24h" && <p className="mb-2 text-xs text-muted">The 24 h view shows all mentions. The filter applies to the last two hours</p>}
           <LiveChart
             packs={range === "live" ? WIDGETS : CHARTS}
             type={range === "live" ? "realtimestackedarea" : "stackedcolumn2dline"}
@@ -509,15 +468,22 @@ export default function SocialMonitoring() {
             build={() => (range === "live" ? liveSource(points, mode, narrow) : heroSource(range, points, mode, narrow))}
             onChart={(c) => register("hero", c, sim.t, heroKey, heroVersion)}
           />
+          <Keys label="Mention stream key" className="mt-2">
+            {PLATFORMS.map((p, i) => (
+              <Key key={p} color={platformColors[i]} label={p} />
+            ))}
+            <Key color={mode === "dark" ? "#9098aa" : "#5a6175"} label="Expected range" line={range !== "live"} dashed square={range === "live"} />
+          </Keys>
+          {filter && range === "24h" && <p className="mt-2 text-xs text-muted">The 24 h view shows all mentions. The filter applies to the last two hours</p>}
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
-          <div className="max-h-[420px] overflow-y-auto pr-1 lg:max-h-[470px]" tabIndex={0} aria-label="Alert list">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
+          <div className="max-h-[420px] overflow-y-auto pr-1 xl:max-h-[470px]" tabIndex={0} aria-label="Alert list">
             <AlertRail alerts={alerts} onSelect={openPosts} empty="No alerts in the last two hours" />
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Crisis response" subtitle={sim.crisis ? "Case open" : "Ready"}>
+        <Panel className="xl:col-span-4" title="Crisis response" subtitle={sim.crisis ? "Case open" : "Ready"}>
           <ResponseBody
             crisis={sim.crisis ? { open: true, minutes: caseMinutes, paused: sim.crisis.paused, held: owned.held } : null}
             spike={spikeSummary}
@@ -532,13 +498,13 @@ export default function SocialMonitoring() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Sentiment pulse" subtitle="Every minute, last 30 min" value={`${net5 > 0 ? "+" : ""}${net5}`} unit="net" tone={net5 < -30 ? "bad" : net5 < 0 ? "warn" : "ok"}>
+        <Panel className="xl:col-span-4" title="Sentiment pulse" subtitle="Every minute, last 30 min" value={`${net5 > 0 ? "+" : ""}${net5}`} unit="net" tone={net5 < -30 ? "bad" : net5 < 0 ? "warn" : "ok"}>
           <Keys label="Sentiment key" className="mb-2">
             {[2, 1, 0].map((k) => (
               <Key key={k} color={sent[k]} label={SENTIMENTS[k]} />
             ))}
           </Keys>
-          <div className="grid items-center gap-2 sm:grid-cols-[1fr_190px] lg:grid-cols-1">
+          <div className="grid items-center gap-2 sm:grid-cols-[1fr_190px] md:grid-cols-1">
             <LiveChart
               packs={WIDGETS}
               type="realtimestackedcolumn"
@@ -563,7 +529,7 @@ export default function SocialMonitoring() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Share of voice" subtitle="Last hour, every 3 min" value={`${sov[0].toFixed(1)}%`} unit={BRAND} aside={filter ? <Unfiltered /> : undefined}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Share of voice" subtitle="Last hour, every 3 min" value={`${sov[0].toFixed(1)}%`} unit={BRAND} aside={filter ? <Unfiltered /> : undefined}>
           <Keys label="Brand key" className="mb-2">
             {BRANDS.map((b, i) => (
               <Key key={b.name} color={brandColors[i]} label={`${b.name} ${sov[i].toFixed(0)}%`} />
@@ -580,7 +546,7 @@ export default function SocialMonitoring() {
           />
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-5" title="Trending topics" subtitle="Last 15 min, every 3 min" aside={<span className="text-xs text-muted">Click a tile to filter</span>}>
+        <Panel className="md:col-span-2 xl:col-span-5" title="Trending topics" subtitle="Last 15 min, every 3 min" aside={<span className="text-xs text-muted">Click a tile to filter</span>}>
           <p className="mb-2 text-xs text-muted">Tile size is mentions in the last 15 min</p>
           <LiveChart
             packs={TREE}
@@ -595,7 +561,7 @@ export default function SocialMonitoring() {
           />
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-7" title="Conversation flow" subtitle="Platform to topic to sentiment, last 15 min" aside={<span className="text-xs text-muted">Click a band or node to filter</span>}>
+        <Panel className="md:col-span-2 xl:col-span-7" title="Conversation flow" subtitle="Platform to topic to sentiment, last 15 min" aside={<span className="text-xs text-muted">Click a band or node to filter</span>}>
           <LiveChart
             packs={POWER}
             type="sankey"
@@ -609,7 +575,7 @@ export default function SocialMonitoring() {
           />
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-7" title="Geography" subtitle="Last 15 min, every 3 min" aside={<span className="text-xs text-muted">Click a country to filter</span>}>
+        <Panel className="md:col-span-2 xl:col-span-7" title="Geography" subtitle="Last 15 min, every 3 min" aside={<span className="text-xs text-muted">Click a country to filter</span>}>
           <MapChart
             label="World map of mentions per country in the last 15 minutes, with markers on cities running well above their usual level. Click a country to filter the board"
             height={mapHeight}
@@ -646,7 +612,7 @@ export default function SocialMonitoring() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-5" title="Influential authors" subtitle="Top 26 of 500 tracked, every 3 min" aside={filter ? <Unfiltered /> : undefined}>
+        <Panel className="md:col-span-2 xl:col-span-5" title="Influential authors" subtitle="Top 26 of 500 tracked, every 3 min" aside={filter ? <Unfiltered /> : undefined}>
           <Keys label="Author colour key" className="mb-2">
             <Key color={sent[2]} label="Mostly negative" />
             <Key color={sent[1]} label="Mixed" />
@@ -664,7 +630,7 @@ export default function SocialMonitoring() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Emotion profile" subtitle="Every 5 min" aside={filter ? <Unfiltered /> : undefined}>
+        <Panel className="xl:col-span-4" title="Emotion profile" subtitle="Every 5 min" aside={filter ? <Unfiltered /> : undefined}>
           <div className="flex gap-3">
             <BrandSelect id="sm-brand-a" label="Brand A" value={ia} onChange={(v) => setPair([v, ib])} />
             <BrandSelect id="sm-brand-b" label="Brand B" value={ib} onChange={(v) => setPair([ia, v])} />
@@ -681,7 +647,7 @@ export default function SocialMonitoring() {
           <CompareTable a={rows[ia]} b={rows[ib]} colors={[brandColors[ia], brandColors[ib]]} />
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Owned content funnel" subtitle="Today's posts, every 5 min" aside={filter ? <Unfiltered /> : undefined}>
+        <Panel className="xl:col-span-4" title="Owned content funnel" subtitle="Today's posts, every 5 min" aside={filter ? <Unfiltered /> : undefined}>
           <LiveChart
             packs={WIDGETS}
             type="funnel"
@@ -709,7 +675,7 @@ export default function SocialMonitoring() {
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Care response SLA" subtitle="First response per channel against target, every 2 min" aside={filter ? <Unfiltered /> : undefined}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Care response SLA" subtitle="First response per channel against target, every 2 min" aside={filter ? <Unfiltered /> : undefined}>
           <ul className="flex flex-col gap-2.5" aria-label="First response per channel">
             {care.map((c) => (
               <li key={c.channel}>
@@ -726,6 +692,11 @@ export default function SocialMonitoring() {
           </ul>
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">
+        {BRAND} dog food, simulated at {clockLabel(replay ? cur.t : sim.t)}
+        {replay ? " in replay" : ", where 1 s is 1 min"}
+      </p>
 
       <PostsDialog
         open={!!dialogDetection}

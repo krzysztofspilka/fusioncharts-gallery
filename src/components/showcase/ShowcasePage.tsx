@@ -1,7 +1,9 @@
-import Link from "next/link";
+import { Link } from "@/components/Link";
 import type { ReactNode } from "react";
-import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
-import { ArrowRightIcon, ChevronLeftIcon } from "@/components/Icon";
+import { PAGE_CONTAINER, PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { ArrowRightIcon } from "@/components/Icon";
+import { Crumbs, PrevNextLinks, type Crumb } from "@/components/DetailNav";
+import type { Neighbour } from "@/lib/neighbours";
 
 export interface ShowcaseElement {
   name: string;
@@ -9,60 +11,93 @@ export interface ShowcaseElement {
 }
 
 /**
- * The page around one live showcase, shared by dashboards and map examples:
- * back link and heading, the live piece, then the plain-English notes and the next item.
+ * The page around one live showcase, shared by dashboards and map examples, laid out like a chart page:
+ * breadcrumbs with Prev and Next, the heading, the live piece, then the plain-English notes and the next item.
+ * With a `tagline` the header is compact, so the live piece starts higher: see docs/dashboards/DESIGN.md.
  */
 export function ShowcasePage({
   noun,
-  back,
-  eyebrow,
+  trail,
+  neighbours,
+  wide = false,
   title,
   summary,
+  tagline,
   about,
   audience,
   elements,
   next,
+  markdown,
   children,
 }: {
   /** What one item is called in the notes heading, such as "dashboard". */
   noun: string;
-  back: { href: string; label: string };
-  /** Small label above the heading, such as the category. Leave out for none. */
-  eyebrow?: string;
+  /** The breadcrumbs above the page, such as Dashboards / Finance. */
+  trail: Crumb[];
+  neighbours: { prev?: Neighbour; next?: Neighbour };
+  /** Dashboards and large map examples get more room than a chart on wide screens. */
+  wide?: boolean;
   title: string;
   summary: string;
+  /**
+   * The compact header dashboards use: a smaller title with this one line beside it, and less room above the live
+   * piece. The summary then opens the About section instead of sitting under the title.
+   */
+  tagline?: string;
   about: string[];
   audience?: string;
   elements: ShowcaseElement[];
   next: { href: string; title: string; label: string; art: ReactNode };
+  /** The address of the page's Markdown twin, linked beside the About heading. */
+  markdown?: string;
   children: ReactNode;
 }) {
+  const container = wide ? PAGE_CONTAINER : SIDEBAR_PAGE;
+  const compact = tagline !== undefined;
+  const lead = compact ? [summary, ...about] : about;
   return (
-    <div className="py-10">
-      <div className={PAGE_CONTAINER}>
-        <Link href={back.href} className="inline-flex items-center gap-1 text-sm text-dim transition hover:text-ink">
-          <ChevronLeftIcon size={15} /> {back.label}
-        </Link>
-        <div className="mt-4">
-          <PageHeader
-            eyebrow={eyebrow ? <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-brand [[data-theme=dark]_&]:text-[#a08bff]">{eyebrow}</span> : undefined}
-            title={title}
-            subtitle={summary}
-          />
+    <div className={compact ? "pb-10 pt-5" : "py-10"}>
+      <div className={container}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Crumbs trail={trail} current={title} />
+          <PrevNextLinks prev={neighbours.prev} next={neighbours.next} />
         </div>
+        {compact ? (
+          <header className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+            <p className="text-sm text-muted sm:text-base">{tagline}</p>
+          </header>
+        ) : (
+          <div className="mt-6">
+            <PageHeader title={title} subtitle={summary} />
+          </div>
+        )}
       </div>
 
       <h2 className="sr-only">Live demo</h2>
-      <div className={`${PAGE_CONTAINER} mt-10`}>{children}</div>
+      <div className={`${container} ${compact ? "mt-5" : "mt-6"}`}>{children}</div>
 
-      <div className={PAGE_CONTAINER}>
+      <div className={container}>
         <section className="mt-12 grid gap-10 border-t border-line pt-8 lg:grid-cols-2 lg:gap-14" aria-labelledby="showcase-about">
           <div>
-            <h2 id="showcase-about" className="text-sm font-semibold text-ink">
-              About this {noun}
-            </h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="showcase-about" className="text-sm font-semibold text-ink">
+                About this {noun}
+              </h2>
+              {markdown && (
+                <Link
+                  href={markdown}
+                  target="_blank"
+                  rel="noopener"
+                  title={`This ${noun} as Markdown, for AI agents and plain-text readers`}
+                  className="inline-flex items-center rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink"
+                >
+                  Markdown
+                </Link>
+              )}
+            </div>
             <div className="mt-3 space-y-4 text-base leading-7 text-muted">
-              {about.map((p) => (
+              {lead.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>

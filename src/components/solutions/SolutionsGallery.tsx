@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/Link";
 import { dashboardHref } from "@/lib/dashboards";
 import { SOLUTIONS, solutionDashboards, type Solution } from "@/lib/solutions";
 import { ArrowRightIcon } from "@/components/Icon";

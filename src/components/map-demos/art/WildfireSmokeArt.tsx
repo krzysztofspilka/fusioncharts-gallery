@@ -1,62 +1,107 @@
-/**
- * Wildfire incident map, at a glance: the burned area with its uncontrolled edge and completed line,
- * flames at the head, an evacuation zone ahead of it, an air tanker on its run and the wind.
- * Shared `dash-*` classes only; still until the tile is hovered, and finished when still.
- */
+import { WEST } from "./geo";
+import { Art, C, Cells, INK, Land, Mover, Panel, Ripple, fix, type Pt } from "./kit";
 
-const FLAME = "M0 -6.5C1.2 -4 3.6 -2.6 3.6 0.6 3.6 3 2 4.6 0 4.6S-3.6 3 -3.6 0.6C-3.6 -1.2 -2.6 -2.3 -1.8 -3.2 -1.6 -2 -1 -1.2 -0.3 -0.8 -0.6 -3 -0.4 -4.6 0 -6.5Z";
+/** California sits in the left of the tile; the incident inset fills the right. */
+const MAP: Pt = [2, 4];
+const FIRE: Pt = [MAP[0] + WEST.at.fire[0], MAP[1] + WEST.at.fire[1]];
 
-/** Flames along the head of the fire: x, y, size. */
-const FLAMES: [number, number, number][] = [
-  [104, 38, 1],
-  [112, 47, 1.25],
-  [113, 59, 1.1],
-  [106, 68, 0.9],
+/** Smoke as cells of density, carried south-east by the wind and thinning as it spreads; unhealthy air is pink. */
+const SMOKE = (() => {
+  const size = 3;
+  const heading = 0.6;
+  const cells: { x: number; y: number; color: string; level: number }[] = [];
+  for (let x = 0; x < WEST.w; x += size) {
+    for (let y = 0; y < WEST.h; y += size) {
+      const dx = x + size / 2 - WEST.at.fire[0];
+      const dy = y + size / 2 - WEST.at.fire[1];
+      const u = dx * Math.cos(heading) + dy * Math.sin(heading);
+      const v = -dx * Math.sin(heading) + dy * Math.cos(heading);
+      if (u < -3) continue;
+      const f = Math.exp(-((v / (2 + 0.3 * Math.max(0, u))) ** 2)) * Math.exp(-Math.max(0, u) / 34);
+      if (f < 0.2) continue;
+      const [color, level] = f > 0.7 ? [C.pink, 0.95] : f > 0.5 ? [C.violet, 0.85] : f > 0.33 ? [C.lavender, 0.55] : [C.lavender, 0.28];
+      cells.push({ x: MAP[0] + x, y: MAP[1] + y, color, level });
+    }
+  }
+  return cells;
+})();
+
+/** The fire's perimeter in the inset: a head running east-south-east, with finger-like edges. */
+const CENTRE: Pt = [144, 58];
+const PERIMETER = Array.from({ length: 64 }, (_, i) => {
+  const t = (i / 64) * 2 * Math.PI;
+  const r = 15 * (1 + 0.38 * Math.cos(t - 0.3)) * (1 + 0.07 * Math.sin(5 * t) + 0.05 * Math.sin(9 * t + 1) + 0.03 * Math.sin(17 * t + 2) + 0.02 * Math.sin(29 * t));
+  return [fix(CENTRE[0] + r * Math.cos(t)), fix(CENTRE[1] + r * 0.82 * Math.sin(t))] as Pt;
+});
+const outline = (from: number, to: number) => PERIMETER.slice(from, to + 1).map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+/** Completed line round the heel, and the uncontrolled edge round the head. */
+const CONTAINED = outline(20, 56);
+const OPEN_EDGE = `${outline(56, 63)}${outline(0, 20).replace(/^M/, "L")}`;
+
+/** Division tags round the perimeter, coloured by the state of their line. */
+const DIVISIONS: [number, string][] = [
+  [26, C.green],
+  [36, C.green],
+  [46, C.green],
+  [54, C.amber],
+  [4, C.pink],
+  [14, C.amber],
 ];
 
-const PLANE = "M0 -6c.6 0 .9.7.9 1.5v2.6l5.1 2.4v1.2L.9 .5.7 3.6l1.6 1.1v.9L0 5l-2.3.6v-.9l1.6-1.1-.2-3.1-5.1 1.2V.5l5.1-2.4v-2.6C-.9-5.3-.6-6 0-6z";
+/** A helicopter's loop from the reservoir to the fire's edge and back, and the air tanker laying retardant. */
+const HELICOPTER = "M117 27Q140 20 156 44Q136 34 117 27Z";
+const TANKER = "M170 34L181 74";
 
+/** Wildfire Response Operations: the smoke over California, and the incident map of the fire itself. */
 export function WildfireSmokeArt({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 192 112" className={className} aria-hidden="true">
-      {/* Evacuation zone ahead of the head: its order boundary. */}
-      <circle cx="146" cy="70" r="17" fill="#ff6b9d" fillOpacity="0.12" />
-      <circle className="dash-flow" cx="146" cy="70" r="17" fill="none" stroke="#ff6b9d" strokeOpacity="0.85" strokeWidth="1.3" />
-      <rect x="133" y="88.5" width="26" height="5" rx="2.5" fill="#ff6b9d" fillOpacity="0.85" />
-
-      {/* The burned area grows from the heel towards the head. */}
-      <g className="dash-grow" style={{ transformBox: "fill-box", transformOrigin: "left center", animationDelay: "-3.2s" }}>
-        <path d="M30 56 C30 40 52 31 76 33 C98 35 116 42 116 54 C116 67 99 74 76 75 C52 76 30 71 30 56 Z" fill="#ff6b9d" fillOpacity="0.16" />
-        {/* Uncontrolled edge round the head. */}
-        <path d="M58 33.6 C82 31.6 116 40 116 54 C116 68 84 75.6 58 74.6" fill="none" stroke="#ff5d6c" strokeWidth="2.6" strokeLinecap="round" />
-        {/* Completed line round the heel. */}
-        <path d="M58 33.6 C42 35 30 44 30 56 C30 66 42 73.6 58 74.6" fill="none" stroke="#e8ebf2" strokeWidth="2.6" strokeLinecap="round" />
-        {/* Flames ride on the head as it runs. */}
-        {FLAMES.map(([x, y, s], i) => (
-          <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
-            <path className="dash-pulse" style={{ animationDelay: `${-i * 0.5}s` }} d={FLAME} fill="#f5a623" stroke="#0c0b14" strokeWidth="1" strokeLinejoin="round" />
-          </g>
+    <Art className={className}>
+      <defs>
+        <clipPath id="wildfire-smoke-map">
+          <rect x={MAP[0]} y={MAP[1]} width={WEST.w} height={WEST.h} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#wildfire-smoke-map)">
+        <g transform={`translate(${MAP[0]} ${MAP[1]})`}>
+          {Object.entries(WEST.states).map(([code, d]) => (
+            <Land key={code} d={d} dim={code !== "CA"} />
+          ))}
+        </g>
+        <Cells cells={SMOKE} size={3} />
+        {[WEST.at.sacramento, WEST.at.sanFrancisco, WEST.at.reno, WEST.at.redding, WEST.at.fresno, WEST.at.losAngeles, WEST.at.lasVegas].map(([x, y]) => (
+          <rect key={`${x}-${y}`} x={MAP[0] + x - 1} y={MAP[1] + y - 1} width="2" height="2" fill="#ffffff" fillOpacity="0.8" stroke={INK} strokeWidth="0.5" />
         ))}
       </g>
 
-      {/* Division tags on the line: A held, D open at the head. */}
-      <rect x="18" y="49" width="14" height="12" rx="3" fill="#3dd68c" />
-      <path d="M22.6 58L25 51.6L27.4 58M23.4 56H26.6" fill="none" stroke="#0c0b14" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="118" y="30" width="14" height="12" rx="3" fill="#ff5d6c" />
-      <path d="M123 33.4V38.6H125.1C126.9 38.6 127.8 37.6 127.8 36S126.9 33.4 125.1 33.4Z" fill="none" stroke="#0c0b14" strokeWidth="1.3" strokeLinejoin="round" />
+      {/* The zoom from the fire to its incident map. */}
+      <rect x={FIRE[0] - 4} y={FIRE[1] - 4} width="8" height="8" fill="none" stroke={C.lavender} strokeOpacity="0.7" strokeWidth="0.5" />
+      <path d={`M${FIRE[0] + 4} ${FIRE[1] - 4}L104 8`} stroke={C.lavender} strokeOpacity="0.3" strokeWidth="0.5" />
+      <Ripple at={FIRE} r={7} color={C.pink} seconds={2.4} />
+      <circle cx={FIRE[0]} cy={FIRE[1]} r="1.6" fill={C.pink} stroke={INK} strokeWidth="0.6" />
 
-      {/* An air tanker on its run to the head. */}
-      <g className="dash-drift" style={{ animationDelay: "-1.2s" }}>
-        <g transform="translate(150 24) rotate(-115) scale(1.25)">
-          <path d={PLANE} fill="#5fdcc0" stroke="#0c0b14" strokeWidth="0.8" strokeLinejoin="round" />
-        </g>
-      </g>
+      <Panel x={104} y={8} w={84} h={96} />
+      {/* Evacuation order and warning zones round the towns in the fire's path. */}
+      <rect x="164" y="40" width="20" height="16" rx="5" fill={C.pink} fillOpacity="0.06" stroke={C.pink} strokeOpacity="0.8" strokeWidth="0.5" strokeDasharray="1.4 1" />
+      <rect x="160" y="62" width="24" height="18" rx="5" fill={C.amber} fillOpacity="0.05" stroke={C.amber} strokeOpacity="0.8" strokeWidth="0.5" strokeDasharray="1.4 1" />
+      <rect x="173" y="47" width="2.4" height="2.4" fill="#ffffff" fillOpacity="0.85" />
+      <rect x="171" y="70" width="2.4" height="2.4" fill="#ffffff" fillOpacity="0.85" />
 
-      {/* Wind. */}
-      <g fill="none" stroke="#c2c8d6" strokeOpacity="0.7" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 18H32M28 14.5L32 18L28 21.5" />
-        <path d="M14 96H32M28 92.5L32 96L28 99.5" />
-      </g>
-    </svg>
+      <ellipse cx="114" cy="26" rx="4.5" ry="2.4" fill={C.blue} fillOpacity="0.35" stroke={C.blue} strokeOpacity="0.8" strokeWidth="0.5" />
+      <path d={`M${PERIMETER.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`} fill={C.pink} fillOpacity="0.12" />
+      <path d={CONTAINED} fill="none" stroke="#f1edff" strokeWidth="1.1" strokeLinejoin="round" />
+      <path className="dash-blink" style={{ animationDuration: "1.8s" }} d={OPEN_EDGE} fill="none" stroke={C.pink} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round" />
+      {DIVISIONS.map(([i, color]) => (
+        <rect key={i} x={fix(PERIMETER[i][0] - 1.6)} y={fix(PERIMETER[i][1] - 1.6)} width="3.2" height="3.2" rx="0.6" fill={INK} stroke={color} strokeWidth="0.8" />
+      ))}
+
+      <path d={TANKER} stroke={C.amber} strokeOpacity="0.8" strokeWidth="0.9" strokeDasharray="1.6 1" />
+      <path d={HELICOPTER} fill="none" stroke={C.teal} strokeOpacity="0.3" strokeWidth="0.5" strokeDasharray="1 1.2" />
+      <Mover d={HELICOPTER} color={C.teal} at={30} seconds={4.2} size={2} />
+      <Mover d={TANKER} color={C.amber} at={50} seconds={2.6} size={2.2} />
+
+      {/* Containment: completed line against the whole perimeter. */}
+      <rect x="110" y="96" width="72" height="2.4" rx="1.2" fill="#ffffff" fillOpacity="0.07" />
+      <rect className="dash-grow" style={{ animationDuration: "3.4s" }} x="110" y="96" width={72 * 0.34} height="2.4" rx="1.2" fill={C.green} />
+    </Art>
   );
 }

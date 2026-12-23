@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { StatusIcon, useChartsReady, type MapInstance, type Status } from "@/components/dashboards/kit";
@@ -187,7 +185,7 @@ export function ChangeLog({ history, pos, onJump }: { history: Entry[]; pos: num
               <span className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted">
                 <span className="min-w-0 truncate">{e.detail}</span>
                 {i > 0 && delta !== 0 && (
-                  <span className={cn("inline-flex shrink-0 items-center gap-1 tabular-nums", delta > 0 ? "text-[#0f7a47] [[data-theme=dark]_&]:text-[#3dd68c]" : "text-[#bb1f35] [[data-theme=dark]_&]:text-[#ff5d6c]")}>
+                  <span className={cn("inline-flex shrink-0 items-center gap-1 tabular-nums", delta > 0 ? "text-[#0f7a47] dark:text-[#3dd68c]" : "text-[#bb1f35] dark:text-[#ff5d6c]")}>
                     <span aria-hidden="true">{delta > 0 ? "▲" : "▼"}</span>
                     {delta > 0 ? "+" : ""}
                     {delta}

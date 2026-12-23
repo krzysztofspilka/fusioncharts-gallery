@@ -1,0 +1,26 @@
+/*
+ * Map tile art. Tiles stay still until hovered through the `.dash-tile` rule in global.css, and most motion reuses
+ * its `dash-*` classes. This file adds what only maps need.
+ */
+
+/* Moves an element along its CSS `offset-path`, such as a satellite and its footprint along the ground track. */
+.travel {
+  offset-rotate: 0deg;
+  animation: map-travel 9s linear infinite;
+}
+
+@keyframes map-travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .art * {
+    animation: none !important;
+  }
+}

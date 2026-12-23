@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, TONE_TEXT, type SpeedOption } from "@/components/dashboards/kit";

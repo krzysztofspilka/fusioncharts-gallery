@@ -1,6 +1,5 @@
-"use client";
-
-import { useNarrow, useTick } from "@/components/dashboards/kit";
+import { CONTROL, KpiGrid, KpiTile, PlayPause, StatusBar, useNarrow, useTick, type Delta, type Status } from "@/components/dashboards/kit";
+import { cn } from "@/lib/cn";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -13,14 +12,12 @@ import {
   feedValue,
   gaugeSource,
   heatmapSource,
-  heroSource,
   intradayFeed,
   intradayRange,
   intradaySource,
   mapSource,
   mapTop,
   navSource,
-  sparkSource,
   strategyColor,
   stressSource,
   utilSource,
@@ -31,7 +28,6 @@ import {
   createFund,
   dayLabel,
   limits,
-  longDate,
   periodReturns,
   rangeView,
   RANGES,
@@ -58,17 +54,12 @@ import {
   money,
   MONO_LABEL,
   Panel,
-  PauseIcon,
-  PlayIcon,
   Seg,
   sign,
   Swatch,
-  TickerTape,
-  TONE_BG,
   TONE_TEXT,
   toneClass,
   toneOf,
-  type TapeItem,
   type Tone,
 } from "@/components/dashboards/HedgeFund.ui";
 
@@ -82,6 +73,7 @@ const CORR_SHORT = ["L/S", "Evt", "Mac", "RV", "Crd", "Qnt", "Eq"];
 const SECTOR_LABELS = ["Tech", "Health", "Financials", "Industrials", "Consumer", "Energy", "Comms", "Materials"];
 const navOf = (f: Fund) => f.navOpen + f.book.reduce((t, p) => t + p.pnl, 0);
 const roll = (base: number, day: number) => (1 + base) * (1 + day) - 1;
+const dir = (v: number): Delta["direction"] => (v > 0 ? "up" : v < 0 ? "down" : "flat");
 const pct = (v: number, digits = 2) => sign(v * 100, digits);
 const tone = (v: number, digits = 2) => toneOf(v, 0.5 * 10 ** -(digits + 2));
 const usd = (v: number, digits = 1) => `$${v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}m`;
@@ -199,12 +191,7 @@ export default function HedgeFund() {
   const dayLive = pnl / fund.navOpen;
   const day = (sNav - fund.navOpen) / fund.navOpen;
   const benchDay = roll(fund.cum.eq, sc?.shock.eq ?? 0);
-  const mtd = roll(periods.mtd.fund, day);
-  const qtd = roll(periods.qtd.fund, day);
   const ytd = roll(periods.ytd.fund, day);
-  const lastDay = fund.days[fund.days.length - 1];
-  const siRet = (lastDay.fund * (1 + day)) / fund.days[0].fund - 1;
-  const siAnn = (1 + siRet) ** (252 / (fund.days.length - 1)) - 1;
   const beta = fund.betaOpen * fund.cum.eq;
   const stratPnl = STRATEGIES.map((s, i) => fund.book.reduce((t, p) => t + (p.spec.strategy === s.id ? p.pnl : 0), 0) + (active?.byStrategy[i] ?? 0));
 
@@ -261,25 +248,8 @@ export default function HedgeFund() {
     () => bubbleSource(rv, mode, selected, STRATEGIES.map((x) => x.alloc * openNav), { vol: rv.stats.vol, ret: rv.stats.ret, nav: openNav }),
     [rv, mode, selected, openNav],
   );
-  const heroDs = useMemo(() => heroSource(sp.nav, mode), [sp, mode]);
   const utilDs = useMemo(() => utilSource(slowState.limits, mode), [slowState, mode]);
-  const sparkDs = useMemo(() => {
-    const f = C.fund[mode];
-    return {
-      mtd: sparkSource(sp.mtd, f, mode, "%", 2),
-      qtd: sparkSource(sp.qtd, f, mode, "%", 2),
-      ytd: sparkSource(sp.ytd, f, mode, "%", 2),
-      sharpe: sparkSource(sp.sharpe, f, mode, "", 2),
-      sortino: sparkSource(sp.sortino, f, mode, "", 2),
-      vol: sparkSource(sp.vol, f, mode, "%", 1),
-      dd: sparkSource(sp.dd, C.down[mode], mode, "%", 2),
-      gross: sparkSource(sp.gross, f, mode, "bn", 1),
-      net: sparkSource(sp.net, f, mode, "%", 1),
-      lev: sparkSource(sp.lev, f, mode, "x", 2),
-      var95: sparkSource(sp.var95, f, mode, "%", 2),
-      beta: sparkSource(sp.beta, f, mode, "", 2),
-    };
-  }, [sp, mode]);
+  const navSpark = useMemo(() => sp.nav.map((p) => p.nav), [sp]);
 
   const varUsd = live.var95 * nav;
   const varBucket = Math.round(varUsd / 2) * 2;
@@ -296,60 +266,20 @@ export default function HedgeFund() {
     lims.forEach((l) => charts.current[`lim-${l.id}`]?.feedData(feedValue(l.value)));
   }, [lims]);
 
-  const find = (id: string) => fund.book.find((p) => p.spec.id === id);
-  const quote = (id: string, label: string, digits: number): TapeItem => {
-    const p = find(id);
-    const chg = p ? p.price / p.prev - 1 : 0;
-    return {
-      label,
-      value: (p?.price ?? 0).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }),
-      change: chg,
-      text: pct(chg),
-    };
-  };
-  const tape: TapeItem[] = [
-    { label: "Fund NAV", value: usd(nav), change: dayLive, text: pct(dayLive) },
-    { label: "Global equities", value: (fund.tape.eq * (1 + fund.cum.eq)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), change: fund.cum.eq, text: pct(fund.cum.eq) },
-    { label: "US 10Y", value: `${(fund.tape.ust + fund.cum.rates * 100).toFixed(3)}%`, change: fund.cum.rates, text: sign(fund.cum.rates * 10000, 1, "bp") },
-    { label: "IG spread", value: `${(fund.tape.ig + fund.cum.credit * 10000).toFixed(1)}bp`, change: fund.cum.credit, text: sign(fund.cum.credit * 10000, 1, "bp") },
-    { label: "USD index", value: (fund.tape.dxy * (1 + fund.cum.usd)).toFixed(2), change: fund.cum.usd, text: pct(fund.cum.usd) },
-    quote("EURUSD", "EUR/USD", 4),
-    quote("USDJPY", "USD/JPY", 2),
-    quote("GOLD", "Gold", 1),
-    quote("BRENT", "Brent", 2),
-    { label: "Equity vol", value: Math.max(9, fund.tape.vol - fund.cum.eq * 120).toFixed(2), change: -fund.cum.eq, text: sign(-fund.cum.eq * 120, 2, " pts") },
-  ];
-
-  const status: Tone = breaches ? "down" : warnings || sc ? "warn" : "up";
+  const status: Status = breaches ? "critical" : warnings || sc ? "watch" : "normal";
+  const headline = sc && active
+    ? { title: `Stress view, ${sc.label}`, detail: `Shock P&L ${money(active.pnl)}, ${pct(active.pnl / nav)} of NAV` }
+    : breaches
+      ? { title: `${breaches} risk limit${breaches > 1 ? "s" : ""} breached`, detail: `Day ${pct(dayLive)}, worst stress ${pct(worst.value)} on ${worst.label}` }
+      : warnings
+        ? { title: `${warnings} risk limit${warnings > 1 ? "s" : ""} near the line`, detail: `Day ${pct(dayLive)}, worst stress ${pct(worst.value)} on ${worst.label}` }
+        : { title: "Within all risk limits", detail: `Day ${pct(dayLive)}, worst stress ${pct(worst.value)} on ${worst.label}` };
   const closed = fund.minute >= 390;
   const selIndex = selected ? STRATEGIES.findIndex((s) => s.id === selected) : -1;
   const varLim = lims.find((l) => l.id === "var") as Limit;
   const levLim = lims.find((l) => l.id === "lev") as Limit;
   const liveVar = liveLims.find((l) => l.id === "var") as Limit;
   const liveLev = liveLims.find((l) => l.id === "lev") as Limit;
-  const stressedTag = (v: string) => (sc ? `Live ${v}` : undefined);
-
-  const kpis: {
-    id: keyof typeof sparkDs;
-    label: string;
-    tag: string;
-    value: string;
-    tone: Tone;
-    sub: string;
-  }[] = [
-    { id: "mtd", label: "MTD", tag: "Net", value: pct(mtd), tone: tone(mtd), sub: stressedTag(pct(roll(periods.mtd.fund, dayLive))) ?? `Bench ${pct(roll(periods.mtd.bench, benchDay))}` },
-    { id: "qtd", label: "QTD", tag: "Net", value: pct(qtd), tone: tone(qtd), sub: stressedTag(pct(roll(periods.qtd.fund, dayLive))) ?? `Bench ${pct(roll(periods.qtd.bench, benchDay))}` },
-    { id: "ytd", label: "YTD", tag: "Net", value: pct(ytd), tone: tone(ytd), sub: stressedTag(pct(roll(periods.ytd.fund, dayLive))) ?? `Bench ${pct(roll(periods.ytd.bench, benchDay))}` },
-    { id: "sharpe", label: "Sharpe", tag: "1Y", value: year.sharpe.toFixed(2), tone: null, sub: `Since inception ${si.sharpe.toFixed(2)}` },
-    { id: "sortino", label: "Sortino", tag: "1Y", value: year.sortino.toFixed(2), tone: null, sub: `Since inception ${si.sortino.toFixed(2)}` },
-    { id: "vol", label: "Volatility", tag: "1Y", value: `${(year.vol * 100).toFixed(1)}%`, tone: null, sub: `Bench ${(year.benchVol * 100).toFixed(1)}%` },
-    { id: "dd", label: "Max drawdown", tag: "SI", value: pct(si.maxdd), tone: "down", sub: `Now ${pct(Math.min(ddNow, 0))}` },
-    { id: "gross", label: "Gross exposure", tag: "$bn", value: `$${((snap.gross * sNav) / 1000).toFixed(1)}bn`, tone: null, sub: stressedTag(`$${((live.gross * nav) / 1000).toFixed(1)}bn`) ?? `L ${(snap.long * 100).toFixed(0)}%, S ${(Math.abs(snap.short) * 100).toFixed(0)}%` },
-    { id: "net", label: "Net exposure", tag: "NAV", value: pct(snap.net, 1), tone: null, sub: stressedTag(pct(live.net, 1)) ?? "Risk assets" },
-    { id: "lev", label: "Leverage", tag: "Gross", value: `${snap.gross.toFixed(2)}x`, tone: limitTone(levLim), sub: stressedTag(`${live.gross.toFixed(2)}x`) ?? `Limit ${levLim.limit.toFixed(2)}x` },
-    { id: "var95", label: "VaR 95%", tag: "1 day", value: `${(snap.var95 * 100).toFixed(2)}%`, tone: limitTone(varLim), sub: stressedTag(`${(live.var95 * 100).toFixed(2)}%`) ?? `${usd(snap.var95 * sNav)} (${(varLim.util * 100).toFixed(0)}% of limit)` },
-    { id: "beta", label: "Beta", tag: "Ex-ante", value: snap.beta.toFixed(2), tone: null, sub: stressedTag(live.beta.toFixed(2)) ?? `Realised 1Y ${year.beta.toFixed(2)}` },
-  ];
 
   const stats9 = [
     { label: "Fund", value: pct(rv.stats.ret), tone: tone(rv.stats.ret) },
@@ -372,147 +302,49 @@ export default function HedgeFund() {
   const selExpo = selIndex >= 0 ? snap.byStrategy[selIndex] : null;
 
   return (
-    <div className="flex flex-col gap-3">
-      <TickerTape items={tape} />
-
-      <section aria-label="Fund status" className="rounded-2xl border border-line bg-surface">
-        <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-3">
-            <span className="relative mt-1.5 flex size-2.5 shrink-0" aria-hidden="true">
-              {running && <span className={`absolute inline-flex size-full rounded-full opacity-50 motion-safe:animate-ping ${status ? TONE_BG[status] : ""}`} />}
-              <span className={`relative inline-flex size-2.5 rounded-full ${status ? TONE_BG[status] : ""}`} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-base font-semibold tracking-tight text-ink">Kestrel Multi-Strategy Fund</p>
-              <p className={MONO_LABEL} aria-live="off">
-                {longDate(fund.date)}, {closed ? "Close" : `${clock(fund.minute)} ET`}
-                {!running && ", paused"}
-              </p>
-              <p className="mt-1 text-xs text-dim">Simulated data. Not investment advice.</p>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 lg:items-end">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={MONO_LABEL}>Stress test</span>
-              <Seg label="Stress scenario" options={SCENARIO_OPTIONS} value={scenario} onChange={(id) => setScenario(id === scenario ? "live" : id)} />
-              <button
-                type="button"
-                onClick={() => setRunning((r) => !r)}
-                className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink"
-              >
-                {running ? <PauseIcon /> : <PlayIcon />}
-                {running ? "Pause" : "Resume"}
-              </button>
-            </div>
-            <p className="font-mono text-[11px] tabular-nums text-dim">{shockLine(scenario)}</p>
-          </div>
-        </div>
-        <div
-          aria-live="polite"
-          className={`flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line px-4 py-2 text-[13px] ${sc ? "bg-[#c27c00]/10 [[data-theme=dark]_&]:bg-[#f5a623]/10" : ""}`}
-        >
-          {sc && active ? (
-            <>
-              <span className={`font-semibold ${TONE_TEXT.warn}`}>Stress view, {sc.label}</span>
-              <span className="text-muted">
-                Shock P&L <span className={`font-mono tabular-nums ${toneClass(toneOf(active.pnl, 0.05))}`}>{money(active.pnl)}</span>
-              </span>
-              <span className="text-muted">
-                Of NAV <span className={`font-mono tabular-nums ${toneClass(tone(active.pnl / nav))}`}>{pct(active.pnl / nav)}</span>
-              </span>
-              <button type="button" onClick={() => setScenario("live")} className="ml-auto text-xs font-medium text-brand hover:underline">
-                Back to live
-              </button>
-            </>
-          ) : (
-            <>
-              <span className="text-muted">
-                Limits <span className="font-mono tabular-nums text-ink">{lims.length - warnings - breaches}</span> within
-              </span>
-              <span className="text-muted">
-                Warnings <span className={`font-mono tabular-nums ${warnings ? TONE_TEXT.warn : "text-ink"}`}>{warnings}</span>
-              </span>
-              <span className="text-muted">
-                Breaches <span className={`font-mono tabular-nums ${breaches ? toneClass("down") : "text-ink"}`}>{breaches}</span>
-              </span>
-              <span className="text-muted">
-                Worst stress <span className="font-mono tabular-nums text-ink">{pct(worst.value)}</span> <span className="text-dim">{worst.label}</span>
-              </span>
-            </>
-          )}
-        </div>
-      </section>
-
-      <div className="grid gap-3 lg:grid-cols-12">
-        <section aria-label="Net asset value" className="flex flex-col rounded-2xl border border-line bg-surface p-4 lg:col-span-4">
-          <div className="flex items-center justify-between">
-            <p className={MONO_LABEL}>Net asset value</p>
-            <span className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${sc ? `border-current ${TONE_TEXT.warn}` : "border-line text-dim"}`}>
-              {sc ? "Stressed" : "Live"}
-            </span>
-          </div>
-          <p className="mt-2 text-4xl font-light tabular-nums tracking-tight text-ink sm:text-[2.6rem]">
-            {usd(sNav)}
-          </p>
-          <p className={`mt-1 font-mono text-sm tabular-nums ${toneClass(tone(day))}`}>
-            {day >= 0 ? "▲" : "▼"} {money(sNav - fund.navOpen)} ({pct(day)}) today
-          </p>
-          <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-3">
-            <div>
-              <dt className={MONO_LABEL}>SI return</dt>
-              <dd className={`mt-0.5 font-mono text-sm tabular-nums ${toneClass(tone(siRet, 1))}`}>{pct(siRet, 1)}</dd>
-            </div>
-            <div>
-              <dt className={MONO_LABEL}>Annualised</dt>
-              <dd className={`mt-0.5 font-mono text-sm tabular-nums ${toneClass(tone(siAnn, 1))}`}>{pct(siAnn, 1)}</dd>
-            </div>
-            <div>
-              <dt className={MONO_LABEL}>High-water</dt>
-              <dd className="mt-0.5 font-mono text-sm tabular-nums text-ink">{usd(hwm, 0)}</dd>
-            </div>
-          </dl>
-          <Chart type="mscombi2d" dataSource={heroDs} key={`hero-${mode}`} label="Area chart of fund NAV over the last twelve months" className="mt-3 h-[140px] min-h-[120px] flex-1" />
-          <p className={`${MONO_LABEL} mt-1`}>NAV, trailing 12 months</p>
-        </section>
-
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-8 xl:grid-cols-4">
-          {kpis.map((k) => (
-            <div key={k.id} className="flex min-w-0 flex-col rounded-xl border border-line bg-surface px-3 pb-2 pt-2.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <dt className={MONO_LABEL}>{k.label}</dt>
-                <span className="font-mono text-[10px] text-dim">{k.tag}</span>
-              </div>
-              <dd className="contents">
-                <span className={`mt-1 text-xl font-light tabular-nums tracking-tight ${toneClass(k.tone)}`}>{k.value}</span>
-                <span className="truncate font-mono text-[10.5px] tabular-nums text-dim">{k.sub}</span>
-              </dd>
-              <Chart type="sparkline" dataSource={sparkDs[k.id]} label={`Sparkline of ${k.label}`} className="-mb-1 mt-1 h-12" />
-            </div>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar status={status} title={headline.title} detail={headline.detail} meta={closed ? "Close" : `${clock(fund.minute)} ET`} label="Fund status">
+        <select aria-label="Stress test" title="Stress test" value={scenario} onChange={(e) => setScenario(e.target.value as ScenarioId)} className={cn(CONTROL, sc && "border-brand2 bg-control-selected")}>
+          {SCENARIO_OPTIONS.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.id === "live" ? "No stress test" : `Stress: ${o.label}`}
+            </option>
           ))}
-        </dl>
+        </select>
+        <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
+      </StatusBar>
 
+      <KpiGrid count={5} oneRow>
+        <KpiTile label="NAV" value={usd(sNav)} delta={{ text: pct(day), direction: dir(day), good: day > 0 }} note={sc ? "Stressed" : "Today"} spark={navSpark} />
+        <KpiTile label="YTD return" value={pct(ytd)} note={`Bench ${pct(roll(periods.ytd.bench, benchDay))}`} spark={sp.ytd} />
+        <KpiTile label="Sharpe" value={year.sharpe.toFixed(2)} note={`1Y, all time ${si.sharpe.toFixed(2)}`} spark={sp.sharpe} />
+        <KpiTile label="Volatility" value={`${(year.vol * 100).toFixed(1)}%`} note={`1Y, bench ${(year.benchVol * 100).toFixed(1)}%`} spark={sp.vol} />
+        <KpiTile label="Max drawdown" value={pct(si.maxdd)} note={`Now ${pct(Math.min(ddNow, 0))}`} spark={sp.dd} />
+      </KpiGrid>
+
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-8"
+          className="xl:col-span-8"
           title="NAV vs benchmark"
           meta="Rebased to 100, net of fees"
           aside={<Seg label="Time range" options={RANGE_OPTIONS} value={range} onChange={setRange} />}
         >
-          <ul className="mb-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+          <Chart type="msline" key={`nav-${mode}`} dataSource={navDs} label="Line chart of fund NAV against the benchmark, rebased to 100" className="min-h-[240px] flex-1" />
+          <ul className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
             <Key color={C.fund[mode]} label={`Fund ${lastPoint.fund.toFixed(1)}`} />
             <Key color={C.bench[mode]} label={`Global equities ${lastPoint.bench.toFixed(1)}`} dashed />
             <li className="font-mono tabular-nums text-dim">
               {range}, from {dayLabel(rv.points[0].date)}
             </li>
           </ul>
-          <Chart type="msline" key={`nav-${mode}`} dataSource={navDs} label="Line chart of fund NAV against the benchmark, rebased to 100" className="min-h-[230px] flex-1" />
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
             <p className={MONO_LABEL}>Drawdown from peak</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
               <Key color={C.warn[mode]} label="Risk cut −5%" dashed />
               <Key color={C.down[mode]} label="Stop −7.5%" dashed />
             </ul>
           </div>
-          <Chart type="area2d" key={`dd-${mode}`} dataSource={ddDs} label="Area chart of drawdown from the high-water mark" className="h-[130px]" />
+          <Chart type="area2d" key={`dd-${mode}`} dataSource={ddDs} label="Area chart of drawdown from the high-water mark" className="h-[120px]" />
           <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-5 xl:grid-cols-9">
             {stats9.map((s) => (
               <div key={s.label} className="bg-surface px-3 py-2">
@@ -524,7 +356,7 @@ export default function HedgeFund() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Risk limits"
           meta={sc ? `After ${sc.label}` : "Utilisation against limit"}
           aside={
@@ -583,9 +415,9 @@ export default function HedgeFund() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-12" title="Stress tests" meta="Instant shock to the current book" bodyClass="p-0">
-          <div className="grid lg:grid-cols-12">
-            <div className="overflow-x-auto border-line lg:col-span-7 lg:border-r">
+        <Panel className="xl:col-span-12" title="Stress tests" meta="Instant shock to the current book" flush>
+          <div className="grid xl:grid-cols-12">
+            <div className="overflow-x-auto border-line xl:col-span-7 xl:border-r">
               <table className="w-full min-w-[640px] whitespace-nowrap text-[12.5px]">
                 <caption className="sr-only">Stress scenarios. Select one to apply it to the whole screen.</caption>
                 <thead>
@@ -633,9 +465,9 @@ export default function HedgeFund() {
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-col border-t border-line p-4 lg:col-span-5 lg:border-t-0">
+            <div className="flex flex-col border-t border-line p-4 sm:p-5 xl:col-span-5 xl:border-t-0">
               <p className={MONO_LABEL}>P&L by strategy, $m</p>
-              <Chart type="stackedbar2d" key={`stress-${mode}`} dataSource={stressDs} label="Stacked bar chart of stress P&L by strategy for each scenario" className="mt-1 min-h-[230px] flex-1" />
+              <Chart type="stackedbar2d" key={`stress-${mode}`} dataSource={stressDs} label="Stacked bar chart of stress P&L by strategy for each scenario" className="mt-1 min-h-[240px] flex-1" />
               <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">
                 {STRATEGIES.map((s, i) => (
                   <Swatch key={s.id} color={strategyColor(mode, i)} label={s.short} />
@@ -646,7 +478,7 @@ export default function HedgeFund() {
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Intraday P&L"
           meta="Live, $m, rolling 150 minutes"
           aside={
@@ -673,7 +505,7 @@ export default function HedgeFund() {
             name="intraday"
             onChart={keep}
             label="Live line chart of the fund's P&L today against market beta P&L"
-            className="h-[270px]"
+            className="h-[280px]"
           />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             <Key color={C.fund[mode]} label="Fund P&L" />
@@ -682,20 +514,20 @@ export default function HedgeFund() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Return vs risk" meta={`${range}, bubble size is capital`}>
+        <Panel className="xl:col-span-5" title="Return vs risk" meta={`${range}, bubble size is capital`}>
           <Chart
             type="bubble"
             key={`bubble-${mode}`}
             dataSource={bubbleDs}
             events={bubbleEvents}
             label="Bubble chart of each strategy's return against its volatility, sized by capital"
-            className="h-[270px]"
+            className="h-[280px]"
           />
           <p className="mt-2 text-xs text-dim">Select a bubble to open that strategy&apos;s positions.</p>
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Return attribution"
           meta={`${range}, contribution to NAV, to last close`}
           aside={
@@ -711,13 +543,13 @@ export default function HedgeFund() {
             dataSource={waterDs}
             events={waterEvents}
             label="Waterfall chart of return contribution by strategy"
-            className="h-[290px]"
+            className="h-[280px]"
           />
           <p className="mt-2 text-xs text-dim">Select a strategy bar to open its positions.</p>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Correlation" meta={`${range}, daily returns`}>
-          <Chart type="heatmap" dataSource={heatDs} label="Heat map of correlations between strategies and global equities" className="h-[290px]" />
+        <Panel className="xl:col-span-5" title="Correlation" meta={`${range}, daily returns`}>
+          <Chart type="heatmap" dataSource={heatDs} label="Heat map of correlations between strategies and global equities" className="h-[280px]" />
           <div className="mt-3" aria-hidden="true">
             <div className="h-2 rounded-full" style={{ background: `linear-gradient(to right, ${C.short[mode]}, ${C.track[mode]} 50%, ${C.long[mode]})` }} />
             <div className="mt-1 flex justify-between font-mono text-[10.5px] tabular-nums text-dim">
@@ -728,7 +560,7 @@ export default function HedgeFund() {
           </div>
         </Panel>
 
-        <div ref={blotterRef} className="min-w-0 scroll-mt-4 lg:col-span-12">
+        <div ref={blotterRef} className="min-w-0 scroll-mt-4 xl:col-span-12">
           <Panel
             title="Positions"
             meta={selected ? `${STRATEGIES[selIndex].name}, live` : "Whole book, live"}
@@ -769,7 +601,7 @@ export default function HedgeFund() {
         </div>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Exposure"
           meta={expView === "sector" ? "Single names by sector, % of NAV" : "All assets by strategy, % of NAV"}
           aside={
@@ -784,7 +616,7 @@ export default function HedgeFund() {
             />
           }
         >
-          <Chart type="stackedcolumn2dline" key={`exp-${mode}`} dataSource={expDs} label="Stacked column chart of long and short exposure with net markers" className="min-h-[290px] flex-1" />
+          <Chart type="stackedcolumn2dline" key={`exp-${mode}`} dataSource={expDs} label="Stacked column chart of long and short exposure with net markers" className="min-h-[280px] flex-1" />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             <Swatch color={C.long[mode]} label="Long" />
             <Swatch color={C.short[mode]} label="Short" />
@@ -795,7 +627,7 @@ export default function HedgeFund() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Exposure by region" meta="Risk assets, net % of NAV">
+        <Panel className="xl:col-span-5" title="Exposure by region" meta="Risk assets, net % of NAV">
           <Chart type="maps/world" packs={MAP_PACKS} map="world" px={200} dataSource={mapDs} label="World map of net exposure by region" className="h-[200px]" />
           <div className="mt-2" aria-hidden="true">
             <div className="h-2 rounded-full" style={{ background: `linear-gradient(to right, ${C.short[mode]}, ${C.track[mode]} 50%, ${C.long[mode]})` }} />
@@ -831,6 +663,8 @@ export default function HedgeFund() {
           </table>
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">Kestrel Multi-Strategy Fund is fictional. Simulated data, not investment advice.</p>
     </div>
   );
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { ArrowRightIcon } from "@/components/Icon";
 import { cn } from "@/lib/cn";

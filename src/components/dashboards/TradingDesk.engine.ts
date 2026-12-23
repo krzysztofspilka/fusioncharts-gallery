@@ -37,9 +37,9 @@ import {
 
 /** Real milliseconds per step, and simulated seconds per step: the session runs ten times faster than real time. */
 export const STEP_MS = 500;
-export const STEP_S = 5;
+const STEP_S = 5;
 /** Simulated seconds between intraday samples. */
-export const SAMPLE_S = 15;
+const SAMPLE_S = 15;
 /** Simulated seconds between KPI sparkline points. */
 const KPI_S = 30;
 const KPI_POINTS = 60;
@@ -48,7 +48,7 @@ const START_S = 13 * 3600 + 20 * 60;
 const SEED = 114;
 const SCENARIO_SEED = 71;
 
-export const VBASE = 14.2;
+const VBASE = 14.2;
 const SIG_M = 0.00016;
 const SIG_SECTOR = 0.00012;
 const SIG_FX = 0.00009;
@@ -754,7 +754,7 @@ export class Desk {
     if (this.decision === "hike") return { status: this.vix >= 20 ? "watch" : "normal", title: "Markets digest the surprise hike", detail: "Yields hold most of the jump" };
     if (this.decision === "hold") return { status: "normal", title: "Rates on hold, markets steady", detail: "The decision matched forecasts" };
     const mins = Math.max(0, Math.ceil((DECISION_S - this.clock) / 60));
-    return { status: "normal", title: "Markets steady ahead of the rate decision", detail: `Decision due at 14:00, in ${mins} min` };
+    return { status: "normal", title: "Calm ahead of the rate decision", detail: `Decision due at 14:00, in ${mins} min` };
   }
 
   calendar(): { id: string; time: string; region: string; name: string; actual: string; forecast: string; impact: 1 | 2 | 3; state: "done" | "next" | "later" | "surprise" }[] {

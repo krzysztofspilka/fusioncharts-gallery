@@ -3,7 +3,7 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const combinationContent: Record<string, ChartContent> = {
   "combination-chart": {
     description:
-      "A combination chart mixes geometries in one plot — here columns for actuals against a line for target — so two related stories share a single frame. Use it to pair a measured quantity with a target without forcing the reader to compare two separate charts.",
+      "A combination chart mixes geometries in one plot, so two related stories share a single frame. Here columns count the kākāpō chicks of each breeding season, and a line follows the whole population. Use it to pair a measured quantity with a total or a target, without asking the reader to compare two separate charts.",
     bestFor: {
       intro: "Best for pairing different kinds of measure that share a unit, such as actual results against a target or forecast.",
       points: [
@@ -17,7 +17,7 @@ export const combinationContent: Record<string, ChartContent> = {
   },
   "dual-axis": {
     description:
-      "A dual-axis (secondary-Y) combination chart plots two measures with different units on one canvas: revenue columns read against a primary dollar axis on the left while a conversion-rate line reads against an independent percentage axis on the right. Marking the line dataset secondary keeps a small-magnitude rate and a large-magnitude currency series legible together instead of one flattening the other — the standard view for correlating an absolute volume with a ratio over the same periods.",
+      "A dual-axis (secondary-Y) combination chart plots two measures with different units on one canvas. Here new electric cars, counted in thousands, read against the left axis, while their share of all new cars reads against a percentage axis on the right. Marking the line dataset secondary keeps a small rate and a large count legible together, instead of one flattening the other. It is the standard view for relating a volume to a ratio over the same periods.",
     bestFor: {
       intro: "Best for relating a volume to a rate, or any two measures in different units, over the same categories or periods.",
       points: [
@@ -31,7 +31,7 @@ export const combinationContent: Record<string, ChartContent> = {
   },
   "combination-3d": {
     description:
-      "A 3D combination chart mixes columns and lines on one shared y-axis, drawn with a three-dimensional look. Each series can use its own plot type, so measured values and targets sit in a single frame. The 3D styling adds depth but can make exact values harder to read, so use the 2D version when precision matters.",
+      "A 3D combination chart mixes columns and lines on one shared y-axis, drawn with a three-dimensional look. Each series can use its own plot type, so measured values and targets sit in a single frame. Here the columns count each season's kākāpō chicks and the pale area the older birds. The line is the population they make together. The 3D styling adds depth but can make exact values harder to read, so use the 2D version when precision matters.",
     bestFor: {
       intro: "Best for presentation views that combine columns and lines on one scale and benefit from a 3D look.",
       points: [
@@ -87,7 +87,7 @@ export const combinationContent: Record<string, ChartContent> = {
   },
   "stacked-column-line": {
     description:
-      "This chart stacks several series into columns, so each column shows a total and its parts, and overlays a line on the same y-axis. The line commonly carries a target or a related total. It lets you read composition and a benchmark in one frame. Because everything shares one scale, use the dual-axis version when the line uses a different unit.",
+      "This chart stacks several series into columns, so each column shows a total and its parts, and overlays a line on the same y-axis. The line commonly carries a target or a related total. It lets you read composition and a benchmark in one frame. Here each column stacks the games won with White and with Black in a world chess title match, and the line counts the draws. Because everything shares one scale, use the dual-axis version when the line uses a different unit.",
     bestFor: {
       intro: "Best for showing the make-up of a total by category alongside a target or trend in the same unit.",
       points: [
@@ -115,7 +115,7 @@ export const combinationContent: Record<string, ChartContent> = {
   },
   "stacked-column-3d-line": {
     description:
-      "This chart stacks series into 3D columns and overlays a line on the same y-axis. Each column shows a total and its parts, and the line carries a target or a related total. The 3D look adds depth but reduces precision, so prefer the 2D version when exact comparison matters.",
+      "This chart stacks series into 3D columns and overlays a line on the same y-axis. Each column shows a total and its parts, and the line carries a target or a related total. It draws the same chess title matches as the 2D version. The 3D look adds depth but reduces precision, so prefer the 2D version when exact comparison matters.",
     bestFor: {
       intro: "Best for presentation views of a total's composition alongside a target or trend in the same unit.",
       points: [
@@ -157,7 +157,7 @@ export const combinationContent: Record<string, ChartContent> = {
   },
   "stacked-grouped-column-line": {
     description:
-      "This chart groups stacked columns into clusters within each category, so you can compare several stacks side by side, and adds a line on a secondary y-axis. For example, each period could show a stack for this year beside a stack for last year, with a rate line on the right axis. It suits comparisons where both composition and grouping matter.",
+      "This chart groups stacked columns into clusters within each category, so you can compare several stacks side by side, and adds a line on a secondary y-axis. Here each decade shows a stack for each science prize, split into women and men, with women's share on the right axis. It suits comparisons where both composition and grouping matter.",
     bestFor: {
       intro: "Best for comparing several stacked totals side by side within each category, with a rate or ratio on a second axis.",
       points: [

@@ -1,0 +1,12 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+
+// The new home page. It holds only a heading for now; its content comes in a later round.
+---
+
+<SiteLayout>
+  <div class={`${PAGE_CONTAINER} py-10`}>
+    <PageHeader title="FusionCharts" />
+  </div>
+</SiteLayout>

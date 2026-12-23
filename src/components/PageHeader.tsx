@@ -3,6 +3,9 @@ import { cn } from "@/lib/cn";
 
 export const PAGE_CONTAINER = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10";
 
+/** Pages beside the section sidebar: the Charts, Stock, Maps and Dashboards overviews and every chart page. */
+export const SIDEBAR_PAGE = "mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-10";
+
 export function PageHeader({
   title,
   subtitle,

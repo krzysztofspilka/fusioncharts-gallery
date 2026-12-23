@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusBadge, StatusIcon, statusText, useChartsReady, type Status } from "@/components/dashboards/kit";
@@ -12,8 +10,6 @@ import { clock, estArr, estDep, findDay, shipOf, span, type Airborne, type HubNo
 import { SERIES } from "@/components/dashboards/AirlineOcc.charts";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
-export const SELECT =
-  "h-9 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
 const MAP_PACKS: Pack[] = ["maps"];
 const MAP_W = 715;
@@ -342,22 +338,23 @@ export function KeyList({ children, label = "Chart key", className }: { children
 }
 
 /** Hub filter: every panel follows it. */
-export function HubFilter({ value, onChange, levels }: { value: number | null; onChange: (h: number | null) => void; levels: Status[] }) {
-  const chip = (on: boolean) =>
-    cn("inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition", on ? "border-brand bg-brand/10 text-ink" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink");
+/** The hub filter in the status bar. A hub picked on the map or from an alert shows here too. */
+export function HubSelect({ value, onChange, levels }: { value: number | null; onChange: (h: number | null) => void; levels: Status[] }) {
   return (
-    <div role="group" aria-label="Filter by hub" className="flex flex-wrap items-center gap-1.5">
-      <button type="button" aria-pressed={value === null} onClick={() => onChange(null)} className={chip(value === null)}>
-        All hubs
-      </button>
+    <select
+      aria-label="Filter by hub"
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
+      className={cn(CONTROL, "max-w-[130px]", value !== null && "border-brand2 bg-control-selected")}
+    >
+      <option value="">All hubs</option>
       {HUB_CODES.map((code, h) => (
-        <button key={code} type="button" aria-pressed={value === h} onClick={() => onChange(value === h ? null : h)} className={chip(value === h)} title={`${HUBS[h].city}, ${levels[h] === "normal" ? "normal" : levels[h]}`}>
-          <StatusIcon status={levels[h]} className="size-3" />
-          <span className="font-mono">{code}</span>
-          {levels[h] !== "normal" && <span className="sr-only">{levels[h]}</span>}
-        </button>
+        <option key={code} value={h}>
+          {code} {HUBS[h].city}
+          {levels[h] === "normal" ? "" : `, ${levels[h]}`}
+        </option>
       ))}
-    </div>
+    </select>
   );
 }
 
@@ -441,7 +438,7 @@ export function SwapBar({
         </label>
         <select
           id="airline-swap-target"
-          className={SELECT}
+          className={cn(CONTROL, "max-w-[220px]")}
           value={target ?? ""}
           disabled={disabled}
           onChange={(e) => onTarget(e.target.value === "" ? null : Number(e.target.value))}
@@ -456,7 +453,7 @@ export function SwapBar({
               </option>
             ))}
         </select>
-        <button type="button" className={cn(CONTROL, "border-brand bg-brand text-white hover:bg-brand2 disabled:opacity-40")} disabled={disabled || !plan?.ok} onClick={onApply}>
+        <button type="button" className={cn(CONTROL, "border-brand bg-brand text-white")} disabled={disabled || !plan?.ok} onClick={onApply}>
           Apply swap
         </button>
         <button type="button" className={CONTROL} onClick={onClear}>

@@ -1,20 +1,10 @@
-"use client";
-
 import { copyText } from "@/lib/clipboard";
 import { useEffect, useMemo, useState } from "react";
-import { exportFiles, type ExportFramework, type ExportInput } from "@/lib/builder/theme";
+import { EXPORT_FRAMEWORKS, exportFiles, type ExportFramework, type ExportInput } from "@/lib/builder/theme";
 import { cn } from "@/lib/cn";
 import { CodeBlock } from "@/components/CodeBlock";
 import { NextNote } from "@/components/NextNote";
 import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon } from "@/components/Icon";
-
-const FRAMEWORKS: { id: ExportFramework; label: string }[] = [
-  { id: "react", label: "React" },
-  { id: "typescript", label: "TypeScript" },
-  { id: "angular", label: "Angular" },
-  { id: "javascript", label: "JavaScript" },
-  { id: "html", label: "HTML" },
-];
 
 export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: () => void }) {
   const [fw, setFw] = useState<ExportFramework>("react");
@@ -61,7 +51,7 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
           </button>
         </div>
         <div role="tablist" aria-label="Framework" className="flex flex-wrap gap-1 border-b border-line px-4 py-2">
-          {FRAMEWORKS.map((f) => (
+          {EXPORT_FRAMEWORKS.map((f) => (
             <button
               key={f.id}
               type="button"

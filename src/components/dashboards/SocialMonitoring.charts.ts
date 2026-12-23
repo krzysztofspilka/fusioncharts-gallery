@@ -1,4 +1,5 @@
 import { toneHex } from "@/components/dashboards/kit";
+import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { BRANDS, CITIES, COUNTRIES, EMOTIONS, PLATFORMS, SENTIMENTS, TOPICS, type Mix } from "@/components/dashboards/SocialMonitoring.data";
 import { minuteOfDay, TICK_MS, type Marker } from "@/components/dashboards/SocialMonitoring.sim";
@@ -511,6 +512,15 @@ export function mapSource(counts: number[], cities: HotCity[], selected: number 
   const max = Math.max(1, ...counts);
   const land = mode === "dark" ? "#262b38" : "#e3e7ef";
   const brand = BRAND_COLORS[mode][0];
+  // Lower-case keys, as `rangeColor` reads them; FusionCharts takes either case.
+  const range = {
+    gradient: "1",
+    minvalue: "0",
+    code: mode === "dark" ? "#2e2a52" : "#e5defe",
+    startLabel: "Few",
+    endLabel: "Most",
+    color: [{ maxvalue: round(max), code: brand }],
+  };
   return {
     chart: {
       ...chartSkin(mode),
@@ -527,9 +537,7 @@ export function mapSource(counts: number[], cities: HotCity[], selected: number 
       nullEntityAlpha: "100",
       entityBorderColor: surface(mode),
       entityBorderThickness: "0.5",
-      showEntityHoverEffect: "1",
-      entityFillHoverColor: brand,
-      entityFillHoverAlpha: "70",
+      ...mapHover(mode),
       showMarkerLabels: "0",
       showMarkerToolTip: "1",
       markerBorderColor: surface(mode),
@@ -540,17 +548,11 @@ export function mapSource(counts: number[], cities: HotCity[], selected: number 
       chartLeftMargin: "0",
       chartRightMargin: "0",
     },
-    colorRange: {
-      gradient: "1",
-      minValue: "0",
-      code: mode === "dark" ? "#2e2a52" : "#e5defe",
-      startLabel: "Few",
-      endLabel: "Most",
-      color: [{ maxValue: round(max), code: brand }],
-    },
+    colorRange: range,
     data: COUNTRIES.map((c, i) => ({
       id: c.id,
       value: round(counts[i]),
+      ...hoverFill(rangeColor(round(counts[i]), range), mode),
       toolText: `<b>${c.name}</b>{br}${Math.round(counts[i]).toLocaleString("en-US")} mentions in 15 min`,
       ...(selected === i ? { borderColor: ink(mode), borderThickness: "2" } : {}),
     })),

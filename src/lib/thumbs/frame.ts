@@ -1,4 +1,5 @@
-import { AXIS, DIM, GREEN, GRID, dots, el, g, hline, n, points, rect, stroke, text, textWidth, W, type Pt } from "@/lib/thumbs/svg";
+import { opt, str, type Raw } from "@/lib/thumbs/read";
+import { AXIS, DIM, GREEN, GRID, clip, dots, el, g, hline, n, points, rect, stroke, text, textWidth, W, type Pt } from "@/lib/thumbs/svg";
 
 /** The plot rectangle of a chart, in viewBox units. */
 export interface Box {
@@ -21,10 +22,26 @@ export interface LegendItem {
   shape?: "box" | "line" | "dot";
 }
 
-/** A centred legend row; returns nothing for a single series. */
-export function legend(items: LegendItem[], y = LEGEND_Y, size = 3.6): string {
-  if (items.length < 2) return "";
-  const widths = items.map((it) => 5 + textWidth(it.name, size) + 4);
+const ROOM = W - 4;
+
+/** Width of a legend row at a text size: a key and a gap per item, plus the names. */
+const rowWidth = (names: string[], size: number): number => names.length * 9 - 4 + names.reduce((a, name) => a + textWidth(name, size), 0);
+
+/** Rows a wrapping legend needs: two when one row would have to shrink its text below 3.2 units. */
+export const legendRows = (items: LegendItem[]): number => (items.length > 2 && rowWidth(items.map((it) => it.name), 3.2) > ROOM ? 2 : 1);
+
+/** One centred row of legend items, its text shrunk and then its longest names shortened until it fits. */
+function legendRow(items: LegendItem[], y: number, size: number): string {
+  const names = items.map((it) => it.name);
+  const keys = rowWidth(names.map(() => ""), size);
+  const chars = names.reduce((a, name) => a + name.length, 0);
+  size = Math.max(2.8, Math.min(size, (ROOM - keys) / (chars * 0.56)));
+  for (let guard = 0; rowWidth(names, size) > ROOM && guard < 400; guard++) {
+    const longest = names.reduce((k, name, i) => (name.length > names[k].length ? i : k), 0);
+    if (names[longest].length <= 4) break;
+    names[longest] = clip(items[longest].name, names[longest].length - 1);
+  }
+  const widths = names.map((name) => 5 + textWidth(name, size) + 4);
   let x = (W - widths.reduce((a, b) => a + b, 0) + 4) / 2;
   let out = "";
   items.forEach((it, i) => {
@@ -32,10 +49,23 @@ export function legend(items: LegendItem[], y = LEGEND_Y, size = 3.6): string {
     if (it.shape === "line") out += stroke(hline(x, x + 3.6, cy), it.color, 0.9);
     else if (it.shape === "dot") out += points([[x + 1.8, cy]], 1.5, it.color);
     else out += el("path", { d: rect(x, cy - 1.6, 3.4, 3.2), fill: it.color });
-    out += text(x + 5, y, it.name, { size });
+    out += text(x + 5, y, names[i], { size });
     x += widths[i];
   });
-  return g({}, out);
+  return out;
+}
+
+/**
+ * A centred legend; nothing for a single series. Long rows shrink their text, then shorten names, to fit. With `wrap`,
+ * a legend that would get too small takes two rows instead, the first 4.4 units above `y` (see `legendRows`).
+ */
+export function legend(items: LegendItem[], y = LEGEND_Y, size = 3.6, wrap = false): string {
+  if (items.length < 2) return "";
+  if (!wrap || legendRows(items) === 1) return g({}, legendRow(items, y, size));
+  const total = rowWidth(items.map((it) => it.name), size);
+  let split = 1;
+  while (split < items.length - 1 && rowWidth(items.slice(0, split + 1).map((it) => it.name), size) < total / 2) split++;
+  return g({}, legendRow(items.slice(0, split), y - 4.4, Math.min(size, 3.3)) + legendRow(items.slice(split), y, Math.min(size, 3.3)));
 }
 
 /* Scales and ticks */
@@ -84,17 +114,60 @@ export function logTicks(min: number, max: number): Ticks {
 export interface Unit {
   pre?: string;
   suf?: string;
+  /** False when the chart turns number scaling off (`formatNumberScale` 0): 12,500 rather than 12.5K. */
+  scale?: boolean;
+  /** Scaling steps, smallest first, from the chart's `numberScaleValue` and `numberScaleUnit`; K and M by default. */
+  steps?: [number, string][];
+  /** Most decimals shown, and whether to always show that many (`decimals`, `forceDecimals`). */
+  decimals?: number;
+  force?: boolean;
 }
 
-/** Compact tick label: 1.2M, 250K, 99.5, with the chart's prefix and suffix. */
+const STEPS: [number, string][] = [
+  [1000, "K"],
+  [1000, "M"],
+];
+
+/** How a chart writes its numbers, read from its `chart` attributes; the secondary axis reads the `s` variants. */
+export function unitOf(chart: Raw, secondary = false): Unit {
+  const at = (name: string): unknown => chart[secondary ? `s${name[0].toUpperCase()}${name.slice(1)}` : name];
+  const by = str(at("numberScaleValue")).split(",").map(Number);
+  const names = str(at("numberScaleUnit")).split(",").map((u) => u.trim());
+  const steps = by.length === names.length && by.every((v) => v > 0) ? by.map((v, i): [number, string] => [v, names[i]]) : undefined;
+  return {
+    pre: str(at("numberPrefix")),
+    suf: str(at("numberSuffix")),
+    scale: str(at("formatNumberScale")) !== "0",
+    steps,
+    decimals: opt(at("decimals")),
+    force: str(secondary ? chart.forceSDecimals : chart.forceDecimals) === "1",
+  };
+}
+
+/** Compact tick label: 1.2M, 250K, 99.5, 12,500, with the chart's prefix, suffix, scaling and decimals. */
 export function fmt(v: number, unit: Unit = {}): string {
-  const a = Math.abs(v);
-  const s =
-    a >= 1e6 ? `${trim(a / 1e6)}M` : a >= 1e3 ? `${trim(a / 1e3)}K` : a === 0 ? "0" : a < 10 ? trim(a, 2) : trim(a);
-  return `${v < 0 ? "-" : ""}${unit.pre ?? ""}${s}${unit.suf ?? ""}`;
+  let a = Math.abs(v);
+  let tag = "";
+  if (unit.scale !== false) {
+    for (const [by, name] of unit.steps ?? STEPS) {
+      if (a < by) break;
+      a /= by;
+      tag = name;
+    }
+  }
+  const digits = unit.decimals ?? (tag || a >= 10 ? 1 : 2);
+  const s = a === 0 ? "0" : group(a, digits, unit.force);
+  return `${v < 0 && s !== "0" ? "-" : ""}${unit.pre ?? ""}${s}${tag}${unit.suf ?? ""}`;
 }
 
-const trim = (v: number, digits = 1): string => String(Math.round(v * 10 ** digits) / 10 ** digits);
+/** A number rounded to at most `digits` decimals, with thousands separators. */
+function group(v: number, digits: number, force = false): string {
+  const r = Math.round(v * 10 ** digits) / 10 ** digits;
+  const [whole, part = ""] = String(r).split(".");
+  const decimals = force ? part.padEnd(digits, "0") : part;
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return decimals ? `${grouped}.${decimals}` : grouped;
+}
 
 /** Maps a value to a position between a and b (a for lo). */
 export function linear(t: Ticks, a: number, b: number, log = false): (v: number) => number {
@@ -109,36 +182,87 @@ export function linear(t: Ticks, a: number, b: number, log = false): (v: number)
 /** Width the value labels of an axis need. */
 export const labelWidth = (t: Ticks, unit: Unit = {}): number => Math.max(...t.values.map((v) => textWidth(fmt(v, unit), TICK)));
 
+export interface AxisOpts {
+  /** Value labels on (default) or off, as `showYAxisValues` 0 turns them off. */
+  labels?: boolean;
+  /** Labels on the first and last tick too (default), or not, as `showLimits` 0 hides them. */
+  limits?: boolean;
+}
+
+/** Ticks that get a label: every one, or every few when they would overlap; the limits only if asked. */
+function labelled(t: Ticks, pos: (v: number) => number, room: number, o: AxisOpts): number[] {
+  if (o.labels === false) return [];
+  const gap = t.values.length > 1 ? Math.abs(pos(t.values[1]) - pos(t.values[0])) : Infinity;
+  const every = Math.max(1, Math.ceil(room / gap));
+  const last = t.values.length - 1;
+  return t.values.filter((_, i) => i % every === 0 && (o.limits !== false || (i > 0 && i < last)));
+}
+
 /** Horizontal gridlines with value labels on the left (or right) of the plot. */
-export function valueAxisY(box: Box, t: Ticks, y: (v: number) => number, unit: Unit = {}, side: "left" | "right" = "left", grid = true): string {
+export function valueAxisY(
+  box: Box,
+  t: Ticks,
+  y: (v: number) => number,
+  unit: Unit = {},
+  side: "left" | "right" = "left",
+  grid = true,
+  o: AxisOpts = {},
+): string {
   const lines = grid ? t.values.map((v) => hline(box.x0, box.x1, y(v))).join("") : "";
-  const labels = t.values
+  const labels = labelled(t, y, TICK + 0.4, o)
     .map((v) => (side === "left" ? text(box.x0 - 2.2, y(v) + 1.25, fmt(v, unit)) : text(box.x1 + 2.2, y(v) + 1.25, fmt(v, unit))))
     .join("");
   return `${stroke(lines, GRID, 0.35)}${g({ "font-size": TICK, "text-anchor": side === "left" ? "end" : undefined }, labels)}`;
 }
 
 /** Vertical gridlines with value labels under the plot. */
-export function valueAxisX(box: Box, t: Ticks, x: (v: number) => number, unit: Unit = {}, absolute = false): string {
-  const lines = t.values.map((v) => `M${n(x(v))} ${n(box.y0)}V${n(box.y1)}`).join("");
-  const labels = t.values.map((v) => text(x(v), box.y1 + 5, fmt(absolute ? Math.abs(v) : v, unit))).join("");
+export function valueAxisX(box: Box, t: Ticks, x: (v: number) => number, unit: Unit = {}, absolute = false, o: AxisOpts & { grid?: boolean } = {}): string {
+  const lines = o.grid === false ? "" : t.values.map((v) => `M${n(x(v))} ${n(box.y0)}V${n(box.y1)}`).join("");
+  const widest = Math.max(...t.values.map((v) => textWidth(fmt(absolute ? Math.abs(v) : v, unit), TICK)));
+  // Kept inside the tile: the last label centres on the plot's edge and could run off it.
+  const labels = labelled(t, x, widest + 2, o)
+    .map((v) => {
+      const s = fmt(absolute ? Math.abs(v) : v, unit);
+      const w = textWidth(s, TICK);
+      return text(Math.min(Math.max(x(v), w / 2 + 0.5), W - 0.5 - w / 2), box.y1 + 5, s);
+    })
+    .join("");
   return `${stroke(lines, GRID, 0.35)}${g({ "font-size": TICK, "text-anchor": "middle" }, labels)}`;
 }
 
-/** Category labels under the plot, thinned out so they never collide. */
-export function categoryLabelsX(box: Box, labels: string[], x: (i: number) => number, opts: { rotate?: boolean; y?: number } = {}): string {
+/**
+ * Category labels under (or, with `y`, over) the plot, thinned out so they never collide: every `step`-th label, or
+ * when most labels are blank (labels only at round values), each one that has room. `step` is the chart's `labelStep`.
+ */
+export function categoryLabelsX(box: Box, labels: string[], x: (i: number) => number, opts: { rotate?: boolean; y?: number; step?: number } = {}): string {
   if (!labels.length) return "";
   const y = opts.y ?? box.y1 + 5;
+  const slot = labels.length > 1 ? Math.abs(x(1) - x(0)) : box.x1 - box.x0;
   if (opts.rotate) {
-    return g({ "font-size": 3.2, "text-anchor": "end" }, labels.map((l, i) => text(x(i) + 1, y - 1.6, l, { rotate: -40 })).join(""));
+    // Slanted labels stack about 0.64 of a slot apart; keep every one at least a line of text from the next.
+    const step = Math.max(opts.step ?? 1, Math.ceil(6.5 / slot));
+    return g({ "font-size": 3.2, "text-anchor": "end" }, labels.map((l, i) => (i % step === 0 && l ? text(x(i) + 1, y - 1.6, l, { rotate: -40 }) : "")).join(""));
   }
-  const slot = (box.x1 - box.x0) / labels.length;
-  const widest = Math.max(...labels.map((l) => textWidth(l, TICK)));
-  const step = Math.max(1, Math.ceil((widest + 2.5) / slot));
+  const place = (l: string, i: number): [number, number] => {
+    const w = textWidth(l, TICK);
+    return [Math.min(Math.max(x(i), w / 2 + 1), W - 1 - w / 2), w];
+  };
   let out = "";
-  labels.forEach((l, i) => {
-    if (i % step === 0) out += text(x(i), y, l);
-  });
+  if (labels.filter((l) => !l).length > labels.length / 2) {
+    let right = -Infinity;
+    labels.forEach((l, i) => {
+      const [cx, w] = l ? place(l, i) : [0, 0];
+      if (!l || cx - w / 2 < right + 2) return;
+      out += text(cx, y, l);
+      right = cx + w / 2;
+    });
+  } else {
+    const widest = Math.max(...labels.map((l) => textWidth(l, TICK)));
+    const step = Math.max(opts.step ?? 1, Math.ceil((widest + 2.5) / slot));
+    labels.forEach((l, i) => {
+      if (i % step === 0 && l) out += text(place(l, i)[0], y, l);
+    });
+  }
   return g({ "font-size": TICK, "text-anchor": "middle" }, out);
 }
 

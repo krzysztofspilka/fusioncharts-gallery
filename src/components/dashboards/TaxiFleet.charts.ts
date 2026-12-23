@@ -420,6 +420,8 @@ export function etaSource(lists: number[][], mode: ChartMode, narrow: boolean, c
       medianColor: C.ink[mode],
       medianThickness: "2",
       plotSpacePercent: narrow ? "30" : "45",
+      // Every district on screen: FusionCharts would otherwise scroll the plot once boxes get narrow.
+      numVisiblePlot: String(DISTRICTS.length),
       labelDisplay: compact && !narrow ? "rotate" : "auto",
       slantLabel: "1",
       chartBottomMargin: LOGO_ROOM,

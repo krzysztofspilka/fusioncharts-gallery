@@ -1,6 +1,5 @@
-"use client";
-
-import { fmtInt, TONE_DOT, useChartsReady, useNarrow, useTick } from "@/components/dashboards/kit";
+import { CONTROL, fmtInt, Kpi, KpiStrip, Panel, PlayPause, StatusBar, TONE_DOT, TONE_TEXT, useChartsReady, useNarrow, useTick, type Status } from "@/components/dashboards/kit";
+import { cn } from "@/lib/cn";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
@@ -58,23 +57,20 @@ const PACKS: Pack[] = ["charts", "powercharts", "widgets"];
 
 type Charts = Record<string, FusionChartInstance | undefined>;
 
-// Not the kit's TONE_TEXT: the light-mode hex values here are a different, slightly brighter set.
-const TONE_TEXT: Record<Tone, string> = {
-  ok: "text-[#138a52] [[data-theme=dark]_&]:text-[#3dd68c]",
-  warn: "text-[#b26b00] [[data-theme=dark]_&]:text-[#f5a623]",
-  bad: "text-[#d42a3f] [[data-theme=dark]_&]:text-[#ff5d6c]",
-};
-
 const TONE_CHIP: Record<Tone, string> = {
   ok: "border-line text-muted",
-  warn: "border-[#e08e0b]/50 bg-[#e08e0b]/10 text-[#9a5c00] [[data-theme=dark]_&]:text-[#f5a623]",
-  bad: "border-[#e5384c]/50 bg-[#e5384c]/10 text-[#c22036] [[data-theme=dark]_&]:text-[#ff5d6c]",
+  warn: "border-[#e08e0b]/50 bg-[#e08e0b]/10 text-[#9a5c00] dark:text-[#f5a623]",
+  bad: "border-[#e5384c]/50 bg-[#e5384c]/10 text-[#c22036] dark:text-[#ff5d6c]",
 };
 
-const TOGGLE = {
-  on: "border-brand bg-brand/10 text-ink hover:bg-brand/15",
-  off: "border-line text-muted hover:text-ink",
-};
+const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical" };
+
+/** A pressed toggle gets the selected-segment look: a brand border and tint. */
+const PRESSED = "border-brand2 bg-control-selected";
+
+/** Plus and minus steppers: 32 px, 40 px on touch screens, with the controls' 3:1 border. */
+const STEPPER =
+  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-control-line bg-control text-ink transition hover:bg-control-hover disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:size-10";
 
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(Math.round(n))}`;
 
@@ -167,7 +163,7 @@ export default function WarehouseFlow() {
       redraw(c.labour, labourSource(sim, need, mode, staff, compact));
     }
     if (forced || sim.tick % 8 === 0) redraw(c.flow, sankeySource(sim, mode, tones));
-    if (forced || sim.tick % 12 === 0) redraw(c.trend, trendSource(sim, mode, compact));
+    if (forced || sim.tick % 12 === 0) redraw(c.trend, trendSource(sim, mode));
   });
 
   const keep = useCallback((name: string, chart: FusionChartInstance | null, owner?: FusionChartInstance) => {
@@ -196,7 +192,6 @@ export default function WarehouseFlow() {
   const shipTone = band((k.ship / k.plan) * 100, 95, 85, false);
   const otTone = band(k.onTimePct, 99.5, 98, false);
   const cycleTone = band(k.cycle, 120, 180);
-  const spaceTone = band(k.space, 88, 93);
   const uphTone = band(k.uph, 115, 95, false);
   const surging = sim.surgeAt !== null;
   const stageKey = `${mode}-${epoch}-${compact ? "c" : "w"}`;
@@ -206,69 +201,38 @@ export default function WarehouseFlow() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className="rounded-2xl border border-line bg-surface" aria-label="Site status">
-        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="relative mt-2 flex size-3 shrink-0" aria-hidden="true">
-              {running && head.tone !== "ok" && <span className={`absolute inline-flex size-full animate-ping rounded-full opacity-60 ${TONE_DOT[head.tone]}`} />}
-              <span className={`relative inline-flex size-3 rounded-full ${TONE_DOT[head.tone]}`} />
-            </span>
-            <div className="min-w-0" aria-live="polite">
-              <p className="text-lg font-semibold tracking-tight text-ink">{head.title}</p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                DC-07 Northfield, simulated, 1 s = 2 min{!running && ", paused"}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-            <p className="mr-2 font-mono text-3xl font-light tabular-nums tracking-tight text-ink" aria-label={`Simulated time ${clock(sim.t)}`}>
-              {clock(sim.t)}
-            </p>
-            <button
-              type="button"
-              onClick={() => setRunning((r) => !r)}
-              className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink"
-            >
-              {running ? <PauseIcon /> : <PlayIcon />}
-              {running ? "Pause" : "Resume"}
-            </button>
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted transition hover:text-ink"
-            >
-              <ResetIcon />
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                act(surging ? endSurge : triggerSurge);
-                if (!surging) setRunning(true);
-              }}
-              aria-pressed={surging}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition ${TOGGLE[surging ? "on" : "off"]}`}
-            >
-              <TruckIcon className={surging ? "" : "text-brand"} />
-              Inbound surge, {SURGE_TRAILERS} trailers
-            </button>
-          </div>
-        </div>
-        <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-6">
-          <Kpi label="Shipped" value={fmtInt(k.ship)} unit="units/h" note={`Plan ${fmtInt(k.plan)}`} tone={shipTone} />
-          <Kpi label="On-time shipping" value={k.onTimePct.toFixed(2)} unit="%" note="Shift to date" tone={otTone} />
-          <Kpi label="Dock-to-stock" value={sim.d2s.toFixed(1)} unit="h" note={`Target under ${D2S_TARGET} h`} tone={d2sTone} />
-          <Kpi label="Pick rate" value={fmtInt(k.uph)} unit="UPH" note={`${k.pickHeads} pickers`} tone={uphTone} />
-          <Kpi label="Order cycle" value={fmtInt(k.cycle)} unit="min" note="Release to loaded" tone={cycleTone} />
-          <Kpi label="Space used" value={k.space.toFixed(1)} unit="%" note="Storage locations" tone={spaceTone} />
-        </dl>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Site status" status={STATUS_OF[head.tone]} title={head.title} detail={head.detail} meta={clock(sim.t)}>
+        <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
+        <button type="button" onClick={reset} className={CONTROL}>
+          <ResetIcon />
+          Reset
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            act(surging ? endSurge : triggerSurge);
+            if (!surging) setRunning(true);
+          }}
+          aria-pressed={surging}
+          className={cn(CONTROL, surging ? PRESSED : "border-brand bg-brand font-semibold text-white hover:border-brand2 hover:bg-brand")}
+        >
+          <TruckIcon />
+          {surging ? "End surge" : `Inbound surge, ${SURGE_TRAILERS} trailers`}
+        </button>
+      </StatusBar>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <KpiStrip count={5}>
+        <Kpi label="Shipped" value={fmtInt(k.ship)} unit="units/h" note={`Plan ${fmtInt(k.plan)}`} tone={shipTone} />
+        <Kpi label="On-time shipping" value={k.onTimePct.toFixed(2)} unit="%" note="Shift to date" tone={otTone} />
+        <Kpi label="Dock-to-stock" value={sim.d2s.toFixed(1)} unit="h" note={`Target under ${D2S_TARGET} h`} tone={d2sTone} />
+        <Kpi label="Pick rate" value={fmtInt(k.uph)} unit="UPH" note={`${k.pickHeads} pickers`} tone={uphTone} />
+        <Kpi label="Order cycle" value={fmtInt(k.cycle)} unit="min" note="Release to loaded" tone={cycleTone} />
+      </KpiStrip>
+
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-8"
+          className="xl:col-span-12"
           title="Goods flow"
           subtitle="Units per hour, rolling 30 min"
           aside={
@@ -282,16 +246,16 @@ export default function WarehouseFlow() {
           }
         >
           <p className="mb-2 text-xs text-dim sm:hidden">Swipe sideways for the full flow.</p>
-          <div className="-mx-1 overflow-x-auto px-1">
-            <div className="min-w-[760px]">
-              {stage("flow", "sankey", "Sankey diagram of goods flowing from inbound doors through receiving, storage zones, picking and packing to carriers", "h-[470px]", () =>
+          <div className="-mx-1 overflow-x-auto px-1 sm:mx-0 sm:overflow-visible sm:px-0" role={compact ? "region" : undefined} tabIndex={compact ? 0 : undefined} aria-label={compact ? "Goods flow, scrolls sideways" : undefined}>
+            <div className="min-w-[760px] sm:min-w-0">
+              {stage("flow", "sankey", "Sankey diagram of goods flowing from inbound doors through receiving, storage zones, picking and packing to carriers", "h-[440px]", () =>
                 sankeySource(sim, mode, tones),
               )}
             </div>
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Outbound waves" subtitle="Units by status, next cut-offs">
+        <Panel className="xl:col-span-5" title="Outbound waves" subtitle="Units by status, next cut-offs">
           {stage("waves", "stackedbar2d", "Stacked bar chart of wave progress by status for the next five carrier cut-offs", "h-[210px]", () => wavesSource(sim, proj, mode))}
           <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Wave status colours">
             <Key color={SERIES.ship[mode]} label="Loaded" />
@@ -344,20 +308,15 @@ export default function WarehouseFlow() {
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Labour"
           subtitle="Associates assigned vs needed"
           aside={
             <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => act(sim.temps ? sendTemps : callTemps)}
-                aria-pressed={sim.temps}
-                className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition ${TOGGLE[sim.temps ? "on" : "off"]}`}
-              >
+              <button type="button" onClick={() => act(sim.temps ? sendTemps : callTemps)} aria-pressed={sim.temps} className={cn(CONTROL, sim.temps && PRESSED)}>
                 Call in {TEMPS} temps
               </button>
-              <button type="button" onClick={() => act(rebalance)} className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white transition hover:bg-brand2">
+              <button type="button" onClick={() => act(rebalance)} className={cn(CONTROL, "border-brand bg-brand text-white")}>
                 Rebalance
               </button>
             </div>
@@ -396,7 +355,7 @@ export default function WarehouseFlow() {
                     aria-label={`Remove one associate from ${a.name}`}
                     onClick={() => act((s) => moveHead(s, i, -1))}
                     disabled={sim.heads[i] <= 0}
-                    className="grid size-7 place-items-center rounded-lg border border-line text-muted transition hover:text-ink disabled:opacity-40"
+                    className={STEPPER}
                   >
                     <MinusIcon />
                   </button>
@@ -408,7 +367,7 @@ export default function WarehouseFlow() {
                     aria-label={`Add one associate to ${a.name}`}
                     onClick={() => act((s) => moveHead(s, i, 1))}
                     disabled={sim.pool <= 0}
-                    className="grid size-7 place-items-center rounded-lg border border-line text-muted transition hover:text-ink disabled:opacity-40"
+                    className={STEPPER}
                   >
                     <PlusIcon />
                   </button>
@@ -418,7 +377,7 @@ export default function WarehouseFlow() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Pick load" subtitle="Work vs picker capacity, by aisle">
+        <Panel className="xl:col-span-5" title="Pick load" subtitle="Work vs picker capacity, by aisle">
           <HeatStage ready={ready} stageKey={stageKey} build={() => heatSource(sim, mode)} onChart={keep} onPick={(zone) => pickFocus(ZONES[zone].area)} />
           <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label="Heat map bands">
             {HEAT_BANDS.map((b) => (
@@ -470,9 +429,9 @@ export default function WarehouseFlow() {
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Live throughput"
-          subtitle="Units per hour, updated every tick"
+          subtitle="Units per hour"
           aside={
             <ul className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs text-muted" aria-label="Series">
               <Key color={SERIES.recv[mode]} label="Received" bar />
@@ -484,7 +443,7 @@ export default function WarehouseFlow() {
           {stage("live", "realtimeline", "Live line chart of units received, picked and shipped per hour", "h-[260px]", () => liveSource(sim, mode))}
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Dock doors" subtitle="Occupied doors, target 65–85%">
+        <Panel className="xl:col-span-5" title="Dock doors" subtitle="Occupied doors, target 65–85%">
           <DoorRow
             label="Inbound"
             value={sim.doorIn}
@@ -537,11 +496,11 @@ export default function WarehouseFlow() {
         </Panel>
 
         <Panel
-          className="lg:col-span-12"
+          className="xl:col-span-7"
           title="Shift vs plan"
-          subtitle="Units per hour, hourly, hover for all values"
+          subtitle="Units per hour, by hour"
           aside={
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted lg:justify-end" aria-label="Series">
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted xl:justify-end" aria-label="Series">
               <Key color={SERIES.recv[mode]} label="Received" />
               <Key color={SERIES.ship[mode]} label="Shipped" />
               <li className="inline-flex items-center gap-1.5">
@@ -550,15 +509,17 @@ export default function WarehouseFlow() {
               </li>
               <Key color={SERIES.ink[mode]} label="Dock-to-stock (h)" bar />
               <li className="inline-flex items-center gap-1.5">
-                <span className="w-3 border-t border-dashed border-[#e08e0b] [[data-theme=dark]_&]:border-[#f5a623]" aria-hidden="true" />
+                <span className="w-3 border-t border-dashed border-[#e08e0b] dark:border-[#f5a623]" aria-hidden="true" />
                 2 h target
               </li>
             </ul>
           }
         >
-          {stage("trend", "mscombidy2d", "Combination chart of units received and shipped per hour against plan with dock-to-stock time", "h-[280px]", () => trendSource(sim, mode, compact))}
+          {stage("trend", "mscombidy2d", "Combination chart of units received and shipped per hour against plan with dock-to-stock time", "h-[280px]", () => trendSource(sim, mode))}
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">DC-07 Northfield is a simulated distribution centre. One second on screen is two minutes of the shift.</p>
     </div>
   );
 }
@@ -672,48 +633,6 @@ function HeatStage({
   );
 }
 
-// Not the kit's Panel: its header uses gap-3 (12px rows when the aside wraps) where the kit uses gap-y-2.
-function Panel({
-  title,
-  subtitle,
-  aside,
-  className = "",
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  aside?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={`flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
-      <header className="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-ink">{title}</h3>
-          <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">{subtitle}</p>
-        </div>
-        {aside}
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-    </section>
-  );
-}
-
-// Not the kit's Kpi: six to a row with its own border rules, a 28px value and a toned note.
-function Kpi({ label, value, unit, note, tone: t }: { label: string; value: string; unit: string; note: string; tone: Tone | null }) {
-  return (
-    <div className="border-line px-4 py-3 max-sm:even:border-l max-sm:[&:nth-child(n+3)]:border-t sm:border-l sm:px-5 sm:[&:nth-child(3n+1)]:border-l-0 sm:[&:nth-child(n+4)]:border-t lg:[&:nth-child(n)]:border-t-0 lg:[&:nth-child(n+2)]:border-l">
-      <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">{label}</dt>
-      <dd className={`mt-1 text-[28px] font-light leading-tight tabular-nums tracking-tight ${t ? TONE_TEXT[t] : "text-ink"}`}>
-        {value}
-        <span className="ml-1 text-sm text-dim">{unit}</span>
-      </dd>
-      <dd className={`text-xs ${t ? TONE_TEXT[t] : "text-dim"}`}>{note}</dd>
-    </div>
-  );
-}
-
 function DoorRow({
   label,
   value,
@@ -761,7 +680,7 @@ function DoorTile({ label, sub, state, active, tone: t, fill }: { label: string;
         aria-hidden="true"
       />
       <span className={`relative block font-mono text-[10px] tabular-nums ${active ? "text-ink" : "text-dim"}`}>{label}</span>
-      <span className="relative block h-3 font-mono text-[9px] leading-3 text-dim">{sub ?? ""}</span>
+      <span className="relative block h-3 font-mono text-[9px] leading-3 text-ink">{sub ?? ""}</span>
     </li>
   );
 }
@@ -779,24 +698,6 @@ function Key({ color, className, label, bar, diamond }: { color?: string; classN
   );
 }
 
-// The kit's PlayPause uses the CONTROL button style and exports no bare glyphs, so these stay for this header's buttons.
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
-      <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
-      <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
-      <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z" />
-    </svg>
-  );
-}
-
 function ResetIcon() {
   return (
     <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -806,9 +707,9 @@ function ResetIcon() {
   );
 }
 
-function TruckIcon({ className = "" }: { className?: string }) {
+function TruckIcon() {
   return (
-    <svg viewBox="0 0 16 16" className={`size-3.5 ${className}`} fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
       <path d="M1.5 3.5h8v7h-8z" />
       <path d="M10 6h2.6l1.9 2.4v2.1H10z" />
       <circle cx="4.5" cy="12" r="1.5" />

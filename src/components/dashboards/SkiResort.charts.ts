@@ -322,8 +322,6 @@ export function driveSource(points: Point[], lift: number, mode: ChartMode, narr
   return {
     chart: {
       ...streamBase(mode, narrow, count),
-      // One time label in two, so the labels never run into each other.
-      labelStep: "2",
       chartBottomMargin: "30",
       pYAxisMinValue: "0",
       pYAxisMaxValue: String(Math.ceil(l.speed * 1.25)),
@@ -336,10 +334,7 @@ export function driveSource(points: Point[], lift: number, mode: ChartMode, narr
       sDecimals: "0",
       numberSuffix: " m/s",
       sNumberSuffix: " kW",
-      pYAxisName: narrow ? "" : "Rope speed, m/s",
-      sYAxisName: narrow ? "" : "Drive power, kW",
-      pYAxisNameFontColor: SERIES.speed[mode],
-      sYAxisNameFontColor: SERIES.power[mode],
+      // No axis names: the ticks carry the units and the key names the lines, so the plot keeps its width in a narrow panel.
       plotToolText: "$seriesName, $label{br}<b>$dataValue</b>",
     },
     categories: [{ category: points.map(category) }],
@@ -648,6 +643,7 @@ export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow:
       animation: "0",
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "ddds mns",
+      // Sized to the label column, which is measured so every row label fits: a fixed share would scroll it.
       ganttWidthPercent: String(Math.floor(100 - (labelPx / width) * 100)),
       ganttPaneDuration: "7",
       ganttPaneDurationUnit: "d",

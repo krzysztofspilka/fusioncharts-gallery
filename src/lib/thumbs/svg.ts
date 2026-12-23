@@ -1,21 +1,24 @@
 /**
- * Tiny SVG writer for the gallery thumbnails. Thumbnails are built on the server as markup strings in a
- * 160 x 90 viewBox, so the client only receives finished SVG. Attributes use single quotes, which keeps the
- * strings unescaped inside the page's RSC payload.
+ * Tiny SVG writer for the gallery thumbnails. Thumbnails are built at build time as markup strings in a 160 x 90
+ * viewBox and written to /thumbs as SVG files, so the browser only receives finished pictures.
  */
 
 /** Thumbnail width in viewBox units; the height is 90. */
 export const W = 160;
 
-export const BRAND = "#6d4bff";
-export const ACCENT = "#28d9c5";
-export const BLUE = "#5b8def";
-export const GREEN = "#3dd68c";
-export const CORAL = "#ff7a59";
-export const AMBER = "#f5a623";
+/** Colours of the nova light theme (FusionCharts 4.3), which the gallery charts use: series first, then status. */
+export const BRAND = "#1A9D70";
+export const ACCENT = "#8A6EFF";
+const ORANGE = "#E95F10";
+export const BLUE = "#348CEF";
+const CYAN = "#0E98B0";
+const PINK = "#F0507A";
+export const GREEN = "#1B9F4C";
+export const CORAL = "#EF4444";
+export const AMBER = "#AD851A";
 
-/** Series colours in the order FusionCharts hands them out on this site. */
-export const SERIES = [BRAND, ACCENT, BLUE, CORAL, GREEN, AMBER];
+/** Series colours in the order the nova theme hands them out: all twelve, so a seventh series gets the seventh. */
+export const SERIES = [BRAND, ACCENT, ORANGE, BLUE, CYAN, PINK, "#D6469E", AMBER, "#9B6BE0", "#588CD5", "#389B7B", "#7C8896"];
 
 /** Theme colours. Written as CSS (style) so they follow `[data-theme]` in every browser. */
 export const GRID = "var(--border)";
@@ -24,6 +27,27 @@ export const DIM = "var(--text-dim)";
 export const MUTED = "var(--text-muted)";
 export const INK = "var(--text)";
 export const SURFACE = "var(--surface)";
+
+let dark = false;
+
+/**
+ * Draws a tile from the demo as the given theme builds it. In a dark build a near-black or dark grey is a colour of the
+ * data (a dark tint, a night side), not the light theme's text colour, so `isTextColour` admits only the text twins.
+ */
+export function inBuild<T>(mode: "light" | "dark", draw: () => T): T {
+  dark = mode === "dark";
+  try {
+    return draw();
+  } finally {
+    dark = false;
+  }
+}
+
+/** The light theme's text colours, which a dark build hands over in place of its own (values, labels, axis names). */
+const TEXT_TWINS = new Set(["#1f2333", "#3a3f55", "#666b80"]);
+
+/** Whether a dark colour stands for the theme's text: any near-black grey in a light build, only `TEXT_TWINS` in a dark one. */
+export const isTextColour = (hex: string): boolean => !dark || TEXT_TWINS.has(hex.toLowerCase());
 
 export type Pt = [number, number];
 type Attrs = Record<string, string | number | undefined | false>;
@@ -110,13 +134,25 @@ export const points = (pts: Pt[], r: number, color: string, opacity?: number): s
     ? el("path", { d: pts.map(([x, y]) => `M${n(x)} ${n(y)}h0`).join(""), stroke: color, "stroke-width": 2 * r, "stroke-linecap": "round", opacity })
     : "";
 
-/** Hollow line markers: a coloured dot with a surface-coloured centre. */
-export const markers = (pts: Pt[], r: number, color: string): string => points(pts, r + 0.3, color) + points(pts, r - 0.3, SURFACE);
 
-/** A smooth curve through the points (Catmull-Rom, eased so it does not overshoot much). */
+/**
+ * A smooth curve through the points. Left to right, it is monotone (Fritsch-Carlson), as FusionCharts draws splines
+ * with `minimizeTendency`: it never overshoots a run of equal values or a peak. Other paths ease through Catmull-Rom.
+ */
 export function smooth(pts: Pt[]): string {
   if (pts.length < 3) return poly(pts);
+  const rising = pts.every((p, i) => i === 0 || p[0] > pts[i - 1][0]);
   let d = `M${n(pts[0][0])} ${n(pts[0][1])}`;
+  if (rising) {
+    const m = monotoneSlopes(pts);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i];
+      const [x1, y1] = pts[i + 1];
+      const h = (x1 - x0) / 3;
+      d += `C${n(x0 + h)} ${n(y0 + m[i] * h)} ${n(x1 - h)} ${n(y1 - m[i + 1] * h)} ${n(x1)} ${n(y1)}`;
+    }
+    return d;
+  }
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[Math.max(0, i - 1)];
     const p1 = pts[i];
@@ -126,6 +162,28 @@ export function smooth(pts: Pt[]): string {
     d += `C${n(p1[0] + (p2[0] - p0[0]) * k)} ${n(p1[1] + (p2[1] - p0[1]) * k)} ${n(p2[0] - (p3[0] - p1[0]) * k)} ${n(p2[1] - (p3[1] - p1[1]) * k)} ${n(p2[0])} ${n(p2[1])}`;
   }
   return d;
+}
+
+/** Tangents for a monotone cubic through points with rising x: flat at turns, never steeper than allows. */
+function monotoneSlopes(pts: Pt[]): number[] {
+  const secant = pts.slice(1).map(([x, y], i) => (y - pts[i][1]) / (x - pts[i][0]));
+  const m = pts.map((_, i) => (i === 0 ? secant[0] : i === pts.length - 1 ? secant[i - 1] : secant[i - 1] * secant[i] <= 0 ? 0 : (secant[i - 1] + secant[i]) / 2));
+  secant.forEach((s, i) => {
+    if (s === 0) {
+      m[i] = 0;
+      m[i + 1] = 0;
+      return;
+    }
+    const a = m[i] / s;
+    const b = m[i + 1] / s;
+    const r = a * a + b * b;
+    if (r > 9) {
+      const t = 3 / Math.sqrt(r);
+      m[i] = t * a * s;
+      m[i + 1] = t * b * s;
+    }
+  });
+  return m;
 }
 
 /** Point on a circle; angles in radians, 0 at three o'clock, clockwise (SVG y points down). */
@@ -162,7 +220,8 @@ export const mix = (a: string, b: string, t: number): string => {
 /** Darker (k < 0) or lighter (k > 0) shade of a hex colour. */
 export const shade = (c: string, k: number): string => mix(c, k < 0 ? "#000000" : "#ffffff", Math.abs(k));
 
-const luminance = (c: string): number => {
+/** Relative luminance of a hex colour, 0 for black to 1 for white. */
+export const luminance = (c: string): number => {
   const [r, gg, b] = hex(c).map((v) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;

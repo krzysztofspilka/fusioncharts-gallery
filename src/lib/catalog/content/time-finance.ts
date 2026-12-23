@@ -43,34 +43,6 @@ export const timeFinanceContent: Record<string, ChartContent> = {
       ],
     },
   },
-  "candlestick": {
-    description:
-      "A candlestick chart summarises each period's price movement as a single candle, the standard view for financial price action. Green and red bodies make up- and down-periods instantly legible. Each candle also shows the period's high and low as thin wicks.",
-    bestFor: {
-      intro: "Best for price action over time, where the reader needs the full price range of each period, not just the close.",
-      points: [
-        "Data: OHLC price values for each period, plus optional volume",
-        "Trading: share prices by day or hour",
-        "Crypto: price movement on any exchange pair",
-        "Finance: tracking a fund or index over time",
-        "Research: spotting reversals and gaps",
-      ],
-    },
-  },
-  "kagi": {
-    description:
-      "A Kagi chart is a price chart that ignores time. It draws a vertical line that continues while the price moves in one direction and switches to a new column only when the price reverses by a set amount. Thick lines mark demand phases and thin lines mark supply phases. By filtering out small moves, it makes the main trend and its turning points easier to see.",
-    bestFor: {
-      intro: "Useful for traders who want to filter out small price moves and focus on the main trend and its reversals.",
-      points: [
-        "Data: a series of prices, with a reversal amount chosen by the analyst",
-        "Trading: share or index prices, with noise filtered out",
-        "Currency: exchange-rate swings and trend changes",
-        "Commodities: price phases of oil",
-        "Research: spotting demand and supply phases over a long history",
-      ],
-    },
-  },
   "waterfall": {
     description:
       "A waterfall chart shows how an initial value is increased and decreased by a sequence of steps to reach a final total — the clearest way to explain a bridge: revenue to profit, or budget to spend.",
@@ -82,6 +54,104 @@ export const timeFinanceContent: Record<string, ChartContent> = {
         "Budgeting: plan to actual, showing each variance",
         "Inventory: opening to closing stock through receipts and sales",
         "HR: headcount change through hires and leavers",
+      ],
+    },
+  },
+  "area-range": {
+    description:
+      "An area range chart fills the space between a low and a high value at each point in time. The height of the band shows how much values vary, and its path shows the trend. It suits any measure where the spread matters as much as the level.",
+    bestFor: {
+      intro: "Use it when each date has a minimum and a maximum and readers need to see the gap widen or narrow.",
+      points: [
+        "Data: a low and a high value for each date",
+        "Weather: daily minimum and maximum temperature",
+        "Forecasting: lower and upper bounds of a prediction",
+        "Finance: daily price range",
+        "Engineering: sensor readings within each hour",
+      ],
+    },
+  },
+  "multi-panel-time-series": {
+    description:
+      "This chart gives each measure its own panel and scale while all panels share one time axis. Zooming affects every panel together. Measures with different units can be compared by timing without squeezing them onto one scale.",
+    bestFor: {
+      intro: "Use it when several measures share a timeline but not a unit.",
+      points: [
+        "Data: two to four measures recorded at the same times",
+        "IT: processor, memory and errors for a server",
+        "Manufacturing: temperature, pressure and output",
+        "Health: heart rate, steps and sleep",
+        "Marketing: spend, visits and orders",
+      ],
+    },
+  },
+  "time-series-with-events": {
+    description:
+      "This time series adds context to the line. A shaded period marks a stretch of time, and pins mark single events. A horizontal line marks a level to compare against. Readers can link a change in the data to what was happening at that moment.",
+    bestFor: {
+      intro: "Use it when readers will ask why the line moved.",
+      points: [
+        "Data: one measure over time plus a short list of dated events",
+        "Software: error rate with release dates",
+        "Marketing: visits with campaign periods",
+        "Finance: share price with earnings dates",
+        "Operations: output with maintenance windows",
+      ],
+    },
+  },
+  "column-range": {
+    description:
+      "A column range chart draws a floating column from the low to the high value of each period. Each period stands on its own, so it is easier to compare one day with another than in a continuous band.",
+    bestFor: {
+      intro: "Use it when single periods matter more than the overall flow.",
+      points: [
+        "Data: a low and a high value for each period",
+        "Weather: temperature range by day",
+        "Health: blood pressure readings by day",
+        "Finance: price range by week",
+        "Logistics: fastest and slowest delivery by day",
+      ],
+    },
+  },
+  "half-a-million-points": {
+    description:
+      "This chart holds 527,040 readings, one for every minute of a year, loaded from a compact file once a quick overview has drawn. FusionTime groups them into periods that fit the screen, so the chart stays fast. Each period is drawn as a band from its lowest to its highest reading, which keeps short spikes in view. The line shows the average, and it smooths the spikes away. Zoom in and the periods shrink until single minutes appear.",
+    bestFor: {
+      intro: "Use it when a series is too long to draw point by point, but rare peaks still matter.",
+      points: [
+        "Data: one value per time step, in hundreds of thousands of rows",
+        "Energy: years of meter readings",
+        "Finance: tick data over long periods",
+        "Industry: sensor logs with rare alarms",
+        "IT: server metrics kept for years",
+      ],
+    },
+  },
+  "large-time-series": {
+    description:
+      "This time series holds tens of thousands of readings and groups them to fit the space available. The full range shows the overall shape, and zooming in brings back the detail. The navigator below keeps the whole period in view.",
+    bestFor: {
+      intro: "Use it when the data is too dense to plot point by point but the detail still matters.",
+      points: [
+        "Data: one measure recorded every minute or hour for months or years",
+        "IT: server metrics collected around the clock",
+        "Energy: hourly consumption over several years",
+        "Manufacturing: sensor readings from a machine",
+        "Weather: hourly temperature records",
+      ],
+    },
+  },
+  "stacked-waterfall": {
+    description:
+      "A stacked waterfall splits every step into its parts. Floating blocks show what each part added or lost, and the first and last columns show the full totals. It explains both the change and its source.",
+    bestFor: {
+      intro: "Use it when a plain waterfall hides which group caused the change.",
+      points: [
+        "Data: a change for each step and part",
+        "Finance: revenue by product line",
+        "Human Resources: headcount by department",
+        "Sales: pipeline by region",
+        "Operations: inventory by warehouse",
       ],
     },
   },

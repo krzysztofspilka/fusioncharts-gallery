@@ -1,0 +1,73 @@
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import { snippetFiles, sourceInstallSteps, type Framework, type PkgManager, type SnippetSource } from "@/lib/chart-export";
+import type { ChartConfig } from "@/lib/builders/shared";
+import { cn } from "@/lib/cn";
+import { chartsIn } from "@/lib/fusion";
+import { ThemeScope } from "@/components/theme";
+import { useChartTheme } from "@/components/charts/ChartTheme";
+import { CodePanel, FrameToolbar, InstallPanel, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+
+/**
+ * The code of the main map a live example draws, read from the chart on screen: its type and its data as they are now.
+ * The largest map wins, so an example with an inset map prints the big one.
+ */
+async function mainMap(root: HTMLElement, title: string): Promise<SnippetSource | null> {
+  const maps = (await chartsIn(root)).filter((c) => c.type.startsWith("maps/") && c.chart.getJSONData);
+  const area = (box: DOMRect) => box.width * box.height;
+  const main = maps.sort((a, b) => area(b.box) - area(a.box))[0];
+  if (!main) return null;
+  const config = { type: main.type, dataSource: main.chart.getJSONData?.() } as ChartConfig;
+  return { title, type: main.type, packs: ["maps"], map: main.type.slice("maps/".length), config };
+}
+
+/**
+ * The card around a live map example, the same as a chart page's: Preview, Code and Install tabs, the chart theme
+ * menu, share and fullscreen. The preview draws in the chart theme the reader picked; the Code tab prints the main map.
+ */
+export function MapFrame({ title, children }: { title: string; children: ReactNode }) {
+  const { choice, mode, site, choose } = useChartTheme();
+  const [tab, setTab] = useState<FrameTab>("preview");
+  const [full, setFull] = useState(false);
+  const [source, setSource] = useState<SnippetSource | null>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  const exit = useCallback(() => setFull(false), []);
+  useFullscreen(full, exit);
+
+  async function show(next: FrameTab) {
+    if (next !== "preview" && preview.current) setSource(await mainMap(preview.current, title));
+    setTab(next);
+  }
+
+  const files = useCallback((fw: Framework) => (source ? snippetFiles(source, fw) : []), [source]);
+  const steps = useCallback((pm: PkgManager) => (source ? sourceInstallSteps(source, pm) : []), [source]);
+
+  return (
+    <section className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]"}>
+      <FrameToolbar label="Map view" tab={tab} onTab={show} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
+      <div className={cn("relative", full && "min-h-0 flex-1", tab !== "preview" && "min-h-[480px]")}>
+        {/* The example stays on, out of sight, behind the code, so it keeps its state and the code its moment. */}
+        <div
+          ref={preview}
+          data-chart-area
+          data-theme={mode}
+          style={{ colorScheme: mode }}
+          aria-hidden={tab !== "preview" || undefined}
+          className={cn("bg-bg p-3 text-ink sm:p-4", full && "h-full overflow-auto", tab !== "preview" && "invisible")}
+        >
+          <ThemeScope mode={mode}>{children}</ThemeScope>
+        </div>
+        {tab !== "preview" && (
+          <div data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
+            {source === null ? (
+              <p className="p-6 text-sm text-muted">The map is still loading. Open this tab again in a moment.</p>
+            ) : tab === "code" ? (
+              <CodePanel files={files} />
+            ) : (
+              <InstallPanel steps={steps} />
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

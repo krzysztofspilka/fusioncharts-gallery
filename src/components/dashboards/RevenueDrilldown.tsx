@@ -1,6 +1,4 @@
-"use client";
-
-import { useNarrow } from "@/components/dashboards/kit";
+import { Panel, StatusBar, useNarrow } from "@/components/dashboards/kit";
 import { useCallback, useMemo, useReducer } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
@@ -9,7 +7,6 @@ import type { FusionChartInstance } from "@/lib/fusion";
 import {
   budgetEbitda,
   budgetGross,
-  budgetOpex,
   byChannel,
   byCountryProduct,
   byProduct,
@@ -26,7 +23,6 @@ import {
   money,
   monthly,
   NO_FILTERS,
-  opex,
   periodOf,
   PRODUCTS,
   priorOf,
@@ -214,17 +210,14 @@ export default function RevenueDrilldown() {
   const gm = now.rev ? (grossProfit(now) / now.rev) * 100 : 0;
   const gmPrior = before.rev ? (grossProfit(before) / before.rev) * 100 : 0;
   const gmBudget = now.bud ? (budgetGross(now) / now.bud) * 100 : 0;
-  const aov = now.orders ? (now.rev * 1e6) / now.orders : 0;
-  const aovPrior = before.orders ? (before.rev * 1e6) / before.orders : 0;
+  const vsBudget = change(now.rev, now.bud);
   const ebitdaMargin = now.rev ? (ebitda(now) / now.rev) * 100 : 0;
 
   const kpis = [
     { label: "Revenue", value: money(now.rev), sub: `Forecast ${money(now.fc)}`, deltas: [delta("vs prior", change(now.rev, before.rev), "%"), delta("vs budget", change(now.rev, now.bud), "%")] },
     { label: "Gross margin", value: `${gm.toFixed(1)}%`, sub: `Gross profit ${money(grossProfit(now))}`, deltas: [delta("vs prior", gm - gmPrior, "pp"), delta("vs budget", gm - gmBudget, "pp")] },
     { label: "EBITDA", value: money(ebitda(now)), sub: `${ebitdaMargin.toFixed(1)}% margin`, deltas: [delta("vs prior", change(ebitda(now), ebitda(before)), "%"), delta("vs budget", change(ebitda(now), budgetEbitda(now)), "%")] },
-    { label: "Operating costs", value: money(opex(now)), sub: `${((opex(now) / (now.rev || 1)) * 100).toFixed(1)}% of revenue`, deltas: [delta("vs prior", change(opex(now), opex(before)), "%", false), delta("vs budget", change(opex(now), budgetOpex(now)), "%", false)] },
     { label: "Orders", value: count(now.orders), sub: `${count(now.orders / Math.max(1, period.end - period.start))} a month`, deltas: [delta("vs prior", change(now.orders, before.orders), "%")] },
-    { label: "Avg order value", value: `$${(aov / 1000).toFixed(2)}K`, sub: "Revenue per order", deltas: [delta("vs prior", change(aov, aovPrior), "%")] },
   ];
 
   const scope = [f.region !== null && f.country === null ? REGIONS[f.region].name : null, f.country !== null ? COUNTRIES[f.country].name : null].filter(Boolean)[0] ?? "All regions";
@@ -270,83 +263,62 @@ export default function RevenueDrilldown() {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <section className={CARD} aria-label="Filters">
-        <div className="flex flex-col gap-4 p-4 sm:p-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-base font-semibold text-ink">
-              {COMPANY} <span className="font-normal text-muted">Revenue workspace</span>
-            </p>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-              {period.label}, {scope}, simulated
-            </p>
-          </div>
-          <FilterBar filters={f} onChange={onPatch} onReset={() => onClear("all")} />
-        </div>
-        <div className="border-t border-line px-4 py-3 sm:px-5">
-          <Chips filters={f} onClear={onClear} />
-        </div>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        status={vsBudget >= 0 ? "normal" : vsBudget >= -5 ? "watch" : "critical"}
+        title={`Revenue ${Math.abs(vsBudget).toFixed(1)}% ${vsBudget >= 0 ? "above" : "below"} budget`}
+        detail={`${COMPANY}, ${period.label}, ${scope}`}
+        label="Revenue workspace"
+      >
+        <FilterBar filters={f} onChange={onPatch} onReset={() => onClear("all")} />
+      </StatusBar>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3 xl:grid-cols-6">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} mode={mode} {...k} />
-        ))}
+      <Chips filters={f} onClear={onClear} />
+
+      <div className="@container">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line @[34rem]:grid-cols-4">
+          {kpis.map((k) => (
+            <KpiCard key={k.label} mode={mode} {...k} />
+          ))}
+        </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className={`${CARD} flex min-w-0 flex-col`} aria-labelledby="trend-title">
-          <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line p-4 sm:px-5">
-            <div>
-              <h2 id="trend-title" className={LABEL}>
-                Revenue story
-              </h2>
-              <p className="mt-1.5 text-base font-semibold text-ink">Revenue against budget and forecast</p>
-            </div>
-            {legend([
-              { label: "Revenue", color: "#6d4bff" },
-              { label: "Budget", color: "#8990a2", dashed: true },
-              { label: "Forecast", color: "#28d9c5", dashed: true },
-            ])}
-          </header>
-          <div role="img" aria-label={`Monthly revenue against budget and forecast for the 24 months to the end of ${period.label}`} className="h-[260px] px-2 pt-2 sm:h-[290px] sm:px-3">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+        <Panel
+          className="xl:col-span-8"
+          title="Revenue against budget and forecast"
+          subtitle="Monthly, last 24 months"
+          aside={legend([
+            { label: "Revenue", color: "#6d4bff" },
+            { label: "Budget", color: "#8990a2", dashed: true },
+            { label: "Forecast", color: "#28d9c5", dashed: true },
+          ])}
+        >
+          <div role="img" aria-label={`Monthly revenue against budget and forecast for the 24 months to the end of ${period.label}`} className="h-[280px]">
             <FusionRender key={`${stage}-trend`} packs={PACKS} type="msline" width="100%" height="100%" dataFormat="json" dataSource={trend} />
           </div>
-          <div className="flex flex-wrap items-end justify-between gap-2 border-t border-line px-4 pb-1 pt-3 sm:px-5">
-            <h3 className={LABEL}>Variance to budget by month</h3>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
+            <h4 className={LABEL}>Variance to budget by month</h4>
             <p className="text-xs text-muted">Labels cover {period.label}</p>
           </div>
-          <div role="img" aria-label="Monthly revenue variance to budget" className="h-[170px] px-2 pb-2 sm:h-[190px] sm:px-3">
+          <div role="img" aria-label="Monthly revenue variance to budget" className="h-[160px]">
             <FusionRender key={`${stage}-variance`} packs={PACKS} type="msarea" width="100%" height="100%" dataFormat="json" dataSource={variance} />
           </div>
-        </section>
+        </Panel>
 
-        <section className={`${CARD} flex min-w-0 flex-col`} aria-labelledby="movers-title">
-          <header className="border-b border-line p-4 sm:px-5">
-            <h2 id="movers-title" className={LABEL}>
-              Top movers
-            </h2>
-            <p className="mt-1.5 text-base font-semibold text-ink">Change against {prior.label}</p>
-            <p className="mt-1 text-sm text-muted">Country and product line pairs.</p>
-          </header>
+        <Panel className="xl:col-span-4" title="Top movers" subtitle={`Against ${prior.label}`} bodyClassName="-mx-4 sm:-mx-5">
           <Movers mode={mode} up={data.up} down={data.down} country={f.country} product={f.product} onPick={onMover} />
-        </section>
+        </Panel>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         {breakdowns.map((b) => (
-          <section key={b.id} className={`${CARD} flex min-w-0 flex-col`} aria-labelledby={`${b.id}-title`}>
-            <header className="border-b border-line px-4 py-3 sm:px-5">
-              <h2 id={`${b.id}-title`} className="text-sm font-semibold text-ink">
-                {b.title}
-              </h2>
-              <p className="text-xs text-muted">{b.sub}, click to filter</p>
-            </header>
-            <div role="img" aria-label={b.title} className={`${b.legend ? "h-[200px]" : "h-[262px]"} p-2 sm:p-3`}>
+          <Panel key={b.id} title={b.title} subtitle={`${b.sub}, click to filter`}>
+            <div role="img" aria-label={b.title} className={b.legend ? "h-[240px]" : "h-[280px]"}>
               <FusionRender key={`${stage}-${b.id}`} packs={PACKS} type={b.type} width="100%" height="100%" dataFormat="json" dataSource={b.data} events={b.events} />
             </div>
             {b.legend}
-          </section>
+          </Panel>
         ))}
       </div>
 
@@ -355,10 +327,10 @@ export default function RevenueDrilldown() {
       <section className={CARD} aria-labelledby="pnl-title">
         <header className="flex flex-wrap items-end justify-between gap-2 border-b border-line p-4 sm:px-5">
           <div>
-            <h2 id="pnl-title" className={LABEL}>
+            <h2 id="pnl-title" className="text-sm font-semibold text-ink">
               Profit and loss
             </h2>
-            <p className="mt-1.5 text-base font-semibold text-ink">
+            <p className={`mt-0.5 ${LABEL}`}>
               {period.label}, {scope}
             </p>
           </div>

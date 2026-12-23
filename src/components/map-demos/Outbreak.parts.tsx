@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { TimeSeriesChart, useChartsReady } from "@/components/dashboards/kit";

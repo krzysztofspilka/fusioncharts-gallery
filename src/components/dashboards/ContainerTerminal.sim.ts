@@ -56,7 +56,7 @@ export const TRUCK_WATCH = 45;
 export const TRUCK_CRITICAL = 60;
 export const FLEET_WATCH = 4;
 /** Boxes through the gate per truck visit, drop-off plus pick-up. */
-export const TX_PER_VISIT = 1.55;
+const TX_PER_VISIT = 1.55;
 
 export const LINES = [
   { name: "Aurelis Ocean", code: "AUR" },
@@ -1300,7 +1300,7 @@ export interface Metrics {
 }
 
 /** Weighted median turnaround of the trucks that finished in the window. */
-export function truckMedian(s: Sim, minutes: number, at = s.t): number {
+function truckMedian(s: Sim, minutes: number, at = s.t): number {
   const n = series(s, "gN", at - minutes, at);
   const m = series(s, "gM", at - minutes, at);
   let a = 0;

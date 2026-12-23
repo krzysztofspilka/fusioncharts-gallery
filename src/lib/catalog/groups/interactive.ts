@@ -43,6 +43,17 @@ export const interactive: ChartGroup = {
       packs: ["powercharts"],
       blurb: "A scatter plot where users drag a box to select points",
       tags: ["scatter", "selection", "interactive", "outliers", "clusters"],
+      phoneAspect: "1/1",
+    },
+    {
+      slug: "drill-down-column",
+      title: "Drill-down Column",
+      type: "column2d",
+      packs: ["charts"],
+      variant: "drilldown",
+      blurb: "Click a column to open the detail behind it",
+      tags: ["drill-down", "LinkedCharts", "interactive", "hierarchy", "exploration"],
+      related: ["column-chart", "bar-chart", "multi-level-pie", "sunburst", "tree-map", "waterfall"],
     },
   ],
 };

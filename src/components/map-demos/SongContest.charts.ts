@@ -3,6 +3,7 @@
  * return FusionCharts JSON, so the page can push each vote through `setJSONData`.
  */
 import type { MapScale } from "@/components/dashboards/kit";
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { BLOCS, COUNTRIES, NOT_TAKING_PART, type Bloc } from "./SongContest.data";
 import { MARKER_XY } from "./SongContest.geo";
@@ -161,11 +162,7 @@ function mapChart(mode: ChartMode, narrow: boolean, k: number) {
     entityBorderColor: SURFACE[mode],
     entityBorderThickness: "0.6",
     entityBorderAlpha: "100",
-    showEntityHoverEffect: "1",
-    entityBorderHoverColor: INK[mode],
-    entityBorderHoverThickness: "1.4",
-    entityBorderHoverAlpha: "90",
-    entityFillHoverAlpha: "100",
+    ...mapHover(mode),
     markerFontColor: INK[mode],
     markerFontSize: narrow ? "9" : k > 1.6 ? "11" : "10",
     markerBorderHoverColor: INK[mode],
@@ -219,14 +216,16 @@ export function mapSource(f: MapFrame) {
     const item: Record<string, string> = { id: c.id, toolText: tip };
     if (finalist) {
       item.value = String(Math.min(score, RAMP_TOP));
-      item.fillHoverColor = rampColor(score, mode);
+      Object.assign(item, hoverFill(rampColor(score, mode), mode));
     } else {
+      // Voting countries carry no score but open their votes on click, so they react, keeping their own colour.
       item.color = VOTER[mode];
-      item.fillHoverColor = VOTER[mode];
+      item.showHoverEffect = "1";
+      Object.assign(item, hoverFill(VOTER[mode], mode));
     }
     if (final && i === ct.winner) {
       item.color = mix(rampColor(score, mode), TWELVE[mode], flood);
-      item.fillHoverColor = item.color;
+      Object.assign(item, hoverFill(item.color, mode));
     }
     if (sel !== null && i !== sel) item.alpha = "60";
     if (i === spot && !final) {

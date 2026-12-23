@@ -1,131 +1,65 @@
-import styles from "./HurricaneTrackerArt.module.css";
-import { smoothClosed, smoothOpen, type Pt } from "./smooth";
+import { GULF } from "./geo";
+import { Art, C, INK, Land, Region } from "./kit";
 
-/** The Gulf coast from Texas round to Florida's Atlantic side; land lies above it. */
-const COAST: Pt[] = [
-  [-6, 30],
-  [14, 33],
-  [32, 38],
-  [46, 45],
-  [58, 44],
-  [70, 37],
-  [86, 35],
-  [104, 37],
-  [118, 43],
-  [126, 56],
-  [132, 74],
-  [140, 92],
-  [148, 96],
-  [153, 84],
-  [153, 62],
-  [156, 40],
-  [164, 18],
-  [174, -6],
+/**
+ * States by their highest alert, in the colours forecasters use: hurricane warning red, hurricane watch pink and
+ * tropical storm warning blue. The tropical storm watch in yellow is drawn on the coast alone.
+ */
+const ALERTS: [keyof typeof GULF.states, string, number][] = [
+  ["LA", C.pink, 0.32],
+  ["MS", C.blue, 0.3],
+  ["TX", C.pink, 0.08],
 ];
 
-const COAST_PATH = smoothOpen(COAST);
-const LAND = `${COAST_PATH}L-6 -6Z`;
+/** Past positions, coloured by strength as the storm grew: tropical storm, hurricane, then major hurricane. */
+const STRENGTH = [C.teal, C.teal, C.yellow, C.amber, C.amber, C.pink, C.pink];
+const NOW = GULF.past[GULF.past.length - 1];
 
-/** One stretch of the coast, drawn on the same curve as the whole coast. */
-function stretch(from: number, to: number): string {
-  const at = (i: number) => COAST[Math.max(0, Math.min(COAST.length - 1, i))];
-  const f = (n: number) => n.toFixed(1);
-  let d = `M${f(COAST[from][0])} ${f(COAST[from][1])}`;
-  for (let i = from; i < to; i++) {
-    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
-  }
-  return d;
-}
+/** One arm of the hurricane symbol; the second is the same arm turned half a circle. */
+const ARM = "M-0.9 -1.9C-1.9 -4.4 -4.1 -5.6 -6.2 -5.3C-4.6 -4.5 -3.2 -3.1 -2.3 -0.7Z";
 
-/** Tropical storm warnings either side of the hurricane warning, where the cone meets the coast. */
-const WATCH = [stretch(1, 3), stretch(5, 7)];
-const WARNING = stretch(3, 5);
-
-const STORM: Pt = [104, 88];
-const LANDFALL: Pt = [58, 42];
-/** Where the storm has been, oldest first. */
-const PAST: Pt[] = [
-  [150, 114],
-  [138, 106],
-  [126, 99],
-  [115, 93],
-];
-
-/** The cone of uncertainty: narrow at the storm, wide by landfall, rounded at the far end. */
-const CONE = (() => {
-  const dx = LANDFALL[0] - STORM[0];
-  const dy = LANDFALL[1] - STORM[1];
-  const len = Math.hypot(dx, dy);
-  const u: Pt = [dx / len, dy / len];
-  const n: Pt = [-u[1], u[0]];
-  const along = (t: number, w: number): Pt => [STORM[0] + dx * t + n[0] * w, STORM[1] + dy * t + n[1] * w];
-  const halves = [3, 6, 10, 14];
-  const left = halves.map((w, i) => along(i / 3, w));
-  const right = halves.map((w, i) => along(i / 3, -w)).reverse();
-  const tip: Pt = [LANDFALL[0] + u[0] * 12, LANDFALL[1] + u[1] * 12];
-  const cap1: Pt = [LANDFALL[0] + u[0] * 9 + n[0] * 9, LANDFALL[1] + u[1] * 9 + n[1] * 9];
-  const cap2: Pt = [LANDFALL[0] + u[0] * 9 - n[0] * 9, LANDFALL[1] + u[1] * 9 - n[1] * 9];
-  return smoothClosed([...left, cap1, tip, cap2, ...right, [STORM[0] - u[0] * 3, STORM[1] - u[1] * 3]], 0.9);
-})();
-
-/** Forecast positions between the storm and landfall. */
-const FORECAST: Pt[] = [1 / 3, 2 / 3, 1].map((t) => [STORM[0] + (LANDFALL[0] - STORM[0]) * t, STORM[1] + (LANDFALL[1] - STORM[1]) * t]);
-
-/** One curved arm of the storm symbol. */
-const ARM = "M0 -8.5C4.5 -8.5 8 -5 8 0L4.4 0C4.4 -2.6 2.6 -4.6 0 -4.6Z";
-
+/** Hurricane Advisory Tracker: the forecast cone, coastal warnings and the storm's track into the Gulf coast. */
 export function HurricaneTrackerArt({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 192 112" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="hurricane-tracker-land" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8a6cff" stopOpacity="0.04" />
-          <stop offset="1" stopColor="#8a6cff" stopOpacity="0.26" />
-        </linearGradient>
-        <linearGradient id="hurricane-tracker-edge" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="0.12" stopColor="#ffffff" />
-        </linearGradient>
-        <mask id="hurricane-tracker-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="192" height="112">
-          <rect width="192" height="112" fill="url(#hurricane-tracker-edge)" />
-        </mask>
-      </defs>
-
-      {/* Land fades out towards the tile's edges, so it reads as a coast rather than a box. */}
-      <g mask="url(#hurricane-tracker-fade)">
-        <path d={LAND} fill="url(#hurricane-tracker-land)" />
-        <path d={COAST_PATH} fill="none" stroke="#b9a8ff" strokeOpacity="0.45" strokeWidth="0.9" />
-      </g>
-      {WATCH.map((d) => (
-        <path key={d} d={d} fill="none" stroke="#5b8def" strokeWidth="2.6" strokeLinecap="round" />
+    <Art className={className}>
+      <Land d={GULF.land} />
+      {Object.entries(GULF.states).map(([code, d]) => (
+        <Land key={code} d={d} />
       ))}
-      <path d={WARNING} className="dash-flip" fill="none" stroke="#ff5d6c" strokeWidth="2.8" strokeLinecap="round" />
-
-      {/* The track so far. */}
-      <path d={smoothOpen([...PAST, STORM])} fill="none" stroke="#e8ebf2" strokeOpacity="0.4" strokeWidth="1" />
-      {PAST.map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.7" fill="#5fdcc0" />
+      {ALERTS.map(([code, color, level]) => (
+        <Region key={code} d={GULF.states[code]} color={color} level={level} />
       ))}
 
-      {/* The forecast swings with each advisory and settles on landfall. */}
-      <g className={styles.swing}>
-        <path d={CONE} fill="#e8ebf2" fillOpacity="0.1" stroke="#e8ebf2" strokeOpacity="0.55" strokeWidth="0.9" />
-        <path d={`M${STORM[0]} ${STORM[1]}L${LANDFALL[0]} ${LANDFALL[1]}`} fill="none" stroke="#e8ebf2" strokeOpacity="0.75" strokeWidth="1" strokeDasharray="2.5 2" />
-        {FORECAST.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={i === 2 ? 3.4 : 2.8} fill={i === 2 ? "#f5a623" : "#b9a8ff"} stroke="#0c0b14" strokeWidth="0.8" />
-        ))}
-      </g>
+      <path d={GULF.cone} fill="#ffffff" fillOpacity="0.07" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="0.7" strokeLinejoin="round" />
 
-      <circle cx={STORM[0]} cy={STORM[1]} r="15" fill="#5fdcc0" fillOpacity="0.06" stroke="#5fdcc0" strokeOpacity="0.6" strokeWidth="0.8" strokeDasharray="2 1.6" />
-      <g transform={`translate(${STORM[0]} ${STORM[1]})`}>
-        <g className={styles.spin}>
-          <circle r="8.5" fill="none" />
-          <path d={ARM} fill="#ff6b9d" />
-          <path d={ARM} fill="#ff6b9d" transform="rotate(180)" />
-          <circle r="3.2" fill="#ff6b9d" stroke="#0c0b14" strokeWidth="0.8" />
+      {/* Coastal alerts, stretch by stretch: warnings solid, watches dashed. */}
+      <path d={GULF.coast.hurricaneWarning} fill="none" stroke={C.pink} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={GULF.coast.hurricaneWatch} fill="none" stroke={C.pink} strokeWidth="1.3" strokeDasharray="1.6 1.2" strokeLinejoin="round" />
+      <path d={GULF.coast.stormWarning} fill="none" stroke={C.blue} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={GULF.coast.stormWatch} fill="none" stroke={C.yellow} strokeWidth="1.2" strokeDasharray="1.6 1.2" strokeLinejoin="round" />
+
+      <path d={GULF.pastLine} fill="none" stroke="#ffffff" strokeOpacity="0.65" strokeWidth="1" />
+      <path d={GULF.forecastLine} fill="none" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="1" strokeDasharray="1.8 1.4" />
+      {GULF.past.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.9" fill={STRENGTH[i]} stroke={INK} strokeWidth="0.7" />
+      ))}
+      {GULF.forecast.slice(1).map(([x, y], i) => (
+        <circle key={i} className="dash-blink" style={{ animationDuration: "2.4s", animationDelay: `${-i * 0.4}s` }} cx={x} cy={y} r="1.8" fill={INK} stroke="#ffffff" strokeWidth="0.9" />
+      ))}
+
+      {/* Tropical-storm and hurricane-force winds around the centre, and the storm itself. */}
+      <circle className="dash-flow" style={{ animationDuration: "3s" }} cx={NOW[0]} cy={NOW[1]} r="13" fill="none" stroke={C.amber} strokeOpacity="0.7" strokeWidth="0.5" />
+      <circle cx={NOW[0]} cy={NOW[1]} r="8.5" fill={C.pink} fillOpacity="0.08" stroke={C.pink} strokeOpacity="0.8" strokeWidth="0.5" />
+      <g transform={`translate(${NOW[0]} ${NOW[1]}) scale(1.25)`}>
+        <g className="dash-spin" style={{ animationDuration: "2.6s", animationDirection: "reverse", transformOrigin: "0px 0px" }}>
+          <g fill="#f1edff" stroke={INK} strokeWidth="0.4" strokeLinejoin="round">
+            <path d={ARM} />
+            <path d={ARM} transform="rotate(180)" />
+            <circle r="2.5" />
+          </g>
+          <circle r="1" fill={C.pink} />
         </g>
       </g>
-    </svg>
+    </Art>
   );
 }

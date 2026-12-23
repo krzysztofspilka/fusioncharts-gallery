@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, Sparkline, StatusBadge, TimeSeriesChart, useChartsReady, useLive, type MapScale, type Status } from "@/components/dashboards/kit";
@@ -231,7 +229,7 @@ export function ChokeGrid({ rows, selected, onSelect, onToggle }: { rows: ChokeR
                 onClick={() => onToggle(r.id)}
                 aria-pressed={r.closed}
                 aria-label={r.closed ? `Reopen ${ch.name}` : `Close ${ch.name}`}
-                className={cn(CONTROL, "h-8 shrink-0 px-2.5", r.closed && "border-[#e5384c]/60 [[data-theme=dark]_&]:border-[#ff5d6c]/60")}
+                className={cn(CONTROL, "h-8 shrink-0 px-2.5", r.closed && "border-[#e5384c]/60 dark:border-[#ff5d6c]/60")}
               >
                 {r.closed ? "Reopen" : "Close"}
               </button>

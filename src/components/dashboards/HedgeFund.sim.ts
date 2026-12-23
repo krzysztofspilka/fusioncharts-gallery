@@ -176,15 +176,10 @@ function anchor(now: Date): string {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function dayLabel(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
-}
-
-export function longDate(date: string): string {
-  return `${WEEKDAYS[new Date(parse(date)).getUTCDay()]} ${dayLabel(date)}`;
 }
 
 export function clock(minute: number): string {

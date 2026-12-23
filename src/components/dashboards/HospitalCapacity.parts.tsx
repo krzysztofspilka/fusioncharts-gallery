@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusBadge, StatusIcon, statusText, TONE_TEXT, toneHex, useChartsReady, type Status } from "@/components/dashboards/kit";
@@ -78,7 +76,8 @@ export const PixelChart = memo(
     type: string;
     label: string;
     height: number;
-    build: () => object;
+    /** Receives the measured width, so a Gantt can size its label column. */
+    build: (width: number) => object;
     onChart?: (chart: FusionChartInstance) => void;
     onReady?: (chart: FusionChartInstance) => void;
     version: string;
@@ -102,15 +101,15 @@ export const PixelChart = memo(
     }, [width]);
     return (
       <div ref={box} role="img" aria-label={props.label} style={{ height: props.height }} className="w-full">
-        {ready && width > 0 ? <PixelMounted key={props.version} {...props} width={width} /> : <div className="h-full w-full animate-pulse rounded-xl bg-surface2" aria-hidden="true" />}
+        {ready && width > 0 ? <PixelMounted key={`${props.version}-${width}`} {...props} width={width} /> : <div className="h-full w-full animate-pulse rounded-xl bg-surface2" aria-hidden="true" />}
       </div>
     );
   },
   (a, b) => a.version === b.version && a.height === b.height && a.label === b.label,
 );
 
-function PixelMounted({ packs, type, height, width, build, onChart, onReady }: { packs: Pack[]; type: string; height: number; width: number; build: () => object; onChart?: (c: FusionChartInstance) => void; onReady?: (c: FusionChartInstance) => void }) {
-  const [dataSource] = useState(build);
+function PixelMounted({ packs, type, height, width, build, onChart, onReady }: { packs: Pack[]; type: string; height: number; width: number; build: (width: number) => object; onChart?: (c: FusionChartInstance) => void; onReady?: (c: FusionChartInstance) => void }) {
+  const [dataSource] = useState(() => build(width));
   const [first] = useState(width);
   const chart = useRef<Resizable | null>(null);
   const latest = useRef({ onChart, onReady });
@@ -188,9 +187,9 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
 /* Bed states */
 
 const BED_STYLE: Record<Bed["s"], string> = {
-  occ: "border-[#6d4bff]/40 bg-[#6d4bff]/12 [[data-theme=dark]_&]:border-[#8a6cff]/45 [[data-theme=dark]_&]:bg-[#8a6cff]/16",
-  dirty: "border-[#d98a00]/55 bg-[#d98a00]/12 [[data-theme=dark]_&]:border-[#f5a623]/55 [[data-theme=dark]_&]:bg-[#f5a623]/14",
-  clean: "border-[#1fae6a]/55 bg-[#1fae6a]/10 [[data-theme=dark]_&]:border-[#3dd68c]/50 [[data-theme=dark]_&]:bg-[#3dd68c]/12",
+  occ: "border-[#6d4bff]/40 bg-[#6d4bff]/12 dark:border-[#8a6cff]/45 dark:bg-[#8a6cff]/16",
+  dirty: "border-[#d98a00]/55 bg-[#d98a00]/12 dark:border-[#f5a623]/55 dark:bg-[#f5a623]/14",
+  clean: "border-[#1fae6a]/55 bg-[#1fae6a]/10 dark:border-[#3dd68c]/50 dark:bg-[#3dd68c]/12",
   blocked: "border-dashed border-line-strong bg-surface2/60",
 };
 
@@ -201,7 +200,7 @@ function BedGlyph({ state, className }: { state: Bed["s"]; className?: string })
   switch (state) {
     case "occ":
       return (
-        <svg {...common} fill="currentColor" className={cn(common.className, "text-[#5a3ee0] [[data-theme=dark]_&]:text-[#b9a8ff]")}>
+        <svg {...common} fill="currentColor" className={cn(common.className, "text-[#5a3ee0] dark:text-[#b9a8ff]")}>
           <circle cx="8" cy="5" r="2.6" />
           <path d="M3 13.5c.4-2.8 2.4-4.3 5-4.3s4.6 1.5 5 4.3Z" />
         </svg>
@@ -342,8 +341,8 @@ export function SiteCard({ name, beds, kpi, status }: { name: string; beds: numb
         </div>
       </div>
       <div className="flex h-3 overflow-hidden rounded-full bg-surface2" aria-hidden="true">
-        <span className="bg-[#6d4bff] [[data-theme=dark]_&]:bg-[#8a6cff]" style={{ width: `${(kpi.occupied / beds) * 100}%` }} />
-        <span className="bg-[#d98a00] [[data-theme=dark]_&]:bg-[#f5a623]" style={{ width: `${(Math.min(kpi.dirty, free) / beds) * 100}%` }} />
+        <span className="bg-[#6d4bff] dark:bg-[#8a6cff]" style={{ width: `${(kpi.occupied / beds) * 100}%` }} />
+        <span className="bg-[#d98a00] dark:bg-[#f5a623]" style={{ width: `${(Math.min(kpi.dirty, free) / beds) * 100}%` }} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Reading label="Free beds" value={String(Math.max(0, free - kpi.dirty))} />
@@ -395,7 +394,7 @@ export function SurgePrompt({
       </div>
     );
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#e5384c] bg-surface p-4 sm:flex-row sm:items-center sm:justify-between [[data-theme=dark]_&]:border-[#ff5d6c]" role="status">
+    <div className="flex flex-col gap-3 rounded-2xl border border-[#e5384c] bg-surface p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#ff5d6c]" role="status">
       <div className="flex min-w-0 items-start gap-3">
         <StatusIcon status="critical" className="mt-0.5 size-4" />
         <div className="min-w-0">

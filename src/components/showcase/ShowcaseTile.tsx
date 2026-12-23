@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/Link";
 import type { ReactNode } from "react";
 
 /** A gallery tile with animated art (still until hovered), shared by dashboards and map examples. */

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -13,6 +11,7 @@ import {
   Panel,
   ScenarioButton,
   StatusBadge,
+  StatusBar,
   StatusIcon,
   TimeControl,
   toneHex,
@@ -80,7 +79,7 @@ import {
   tonnesRows,
   type Selection,
 } from "@/components/dashboards/AutonomousMine.charts";
-import { Key, Keys, LABEL, MapLegend, PitSummary, ReplayBar, ShovelDetail, SiteFilter, StockBar, TonnesChart, TruckDetail } from "@/components/dashboards/AutonomousMine.parts";
+import { Key, Keys, MapLegend, PitSummary, ReplayBar, ShovelDetail, SiteFilter, StockBar, TonnesChart, TruckDetail } from "@/components/dashboards/AutonomousMine.parts";
 import { tiles } from "@/components/dashboards/AutonomousMine.view";
 
 const SEED = 8;
@@ -169,7 +168,6 @@ export default function AutonomousMine() {
   const worst: Status = now.reduce<Status>((a, c) => (RANK[c.status] > RANK[a] ? c.status : a), "normal");
   const selMine = sel ? (sel.kind === "truck" ? TRUCKS[sel.i].mine : SHOVELS[sel.i].mine) : null;
   const pit = site ?? selMine ?? now[0]?.mine ?? 0;
-  const pitWhy = site !== null ? "" : selMine !== null ? "Showing the pit you picked" : now[0] ? "Showing the pit that needs attention" : "Pick a site to pin the map";
 
   const headline = replay
     ? `Replay, ${dayClock(at)}`
@@ -344,64 +342,75 @@ export default function AutonomousMine() {
   const beatAt = sim.script ? sim.script.tick : -1;
 
   return (
-    <div className="flex flex-col gap-4">
-      <section
-        aria-label="Operations status"
-        className={cn("rounded-2xl border bg-surface transition-colors", worst === "critical" && !replay ? "border-[#e5384c] [[data-theme=dark]_&]:border-[#ff5d6c]" : "border-line")}
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        label="Operations status"
+        status={replay ? "offline" : worst}
+        title={headline}
+        detail={detail}
+        // Important, because `cn` joins classes without merging and the kit's own border comes later in the CSS.
+        className={cn(worst === "critical" && !replay && "border-[#e5384c]! dark:border-[#ff5d6c]!")}
       >
-        <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status={replay ? "offline" : worst} label={replay ? "Replay" : undefined} />
-              <p className="text-base font-semibold tracking-tight text-ink" aria-live="polite">
-                {headline}
-              </p>
-            </div>
-            <p className="mt-1 text-sm text-muted">{detail}</p>
-            <p className={cn("mt-1", LABEL)}>
-              {COMPANY} remote operations, simulated {dayClock(at)}, {speed}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <SiteFilter
-              value={site}
-              onChange={(v) => {
-                setSite(v);
-                setSel(null);
-              }}
-            />
-            <TimeControl value={range} onChange={chooseRange} />
-            <ScenarioButton playing={playing} progress={scenarioProgress(sim)} duration={SCENARIO_SECONDS} onPlay={play} onStop={stop} label="Play rain scenario" />
-          </div>
-        </div>
-        {(playing || (sim.ended !== null && sim.t - sim.ended < 30)) && (
-          <ol aria-label="Scenario steps" className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line px-4 py-2.5 text-xs">
-            {SCENARIO_BEATS.map((b, k) => {
-              const next = SCENARIO_BEATS[k + 1]?.tick ?? Infinity;
-              const done = !playing || beatAt >= next;
-              const on = playing && beatAt >= b.tick && beatAt < next;
-              return (
-                <li key={b.text} className={cn("inline-flex items-center gap-1.5", on ? "font-medium text-ink" : done ? "text-muted" : "text-dim")}>
-                  <StatusIcon status={done ? "normal" : on ? "watch" : "offline"} className="size-3" />
-                  {b.text}
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
+        <SiteFilter
+          value={site}
+          onChange={(v) => {
+            setSite(v);
+            setSel(null);
+          }}
+        />
+        <TimeControl value={range} onChange={chooseRange} />
+        <ScenarioButton playing={playing} progress={scenarioProgress(sim)} duration={SCENARIO_SECONDS} onPlay={play} onStop={stop} label="Play rain scenario" />
+      </StatusBar>
+      {replay && (
+        <ReplayBar
+          index={frameIdx}
+          max={sim.frames.length - 1}
+          label={`${dayClock(at)}, ${Math.round(((sim.frames.length - 1 - frameIdx) / 60) * 10) / 10} h ago`}
+          playing={replaying}
+          onScrub={(i) => {
+            setReplaying(false);
+            setCursor(i);
+          }}
+          onToggle={() => setReplaying((p) => !p)}
+        />
+      )}
+      {(playing || (sim.ended !== null && sim.t - sim.ended < 30)) && (
+        <ol aria-label="Scenario steps" className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-2xl border border-line bg-surface px-4 py-3 text-xs sm:px-5">
+          {SCENARIO_BEATS.map((b, k) => {
+            const next = SCENARIO_BEATS[k + 1]?.tick ?? Infinity;
+            const done = !playing || beatAt >= next;
+            const on = playing && beatAt >= b.tick && beatAt < next;
+            return (
+              <li key={b.text} className={cn("inline-flex items-center gap-1.5", on ? "font-medium text-ink" : done ? "text-muted" : "text-dim")}>
+                <StatusIcon status={done ? "normal" : on ? "watch" : "offline"} className="size-3" />
+                {b.text}
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         {kpis.map((k) => (
-          <KpiTile key={k.label} label={k.label} value={k.value} unit={k.unit} delta={k.delta} spark={k.spark} status={k.status} note={k.note} />
+          <KpiTile
+            key={k.label}
+            label={k.label}
+            value={k.value}
+            unit={k.unit}
+            delta={k.delta}
+            spark={k.spark}
+            status={k.status}
+            // A note on a tile in a normal state only shows when the row is wide enough to keep it beside the change.
+            note={k.note && k.status === "normal" ? <span className="hidden @[60rem]:inline">{k.note}</span> : k.note}
+          />
         ))}
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Pit map"
-          subtitle={replay ? `${MINES[pit].name}, replay at ${clock(at)}` : `${MINES[pit].name}, live every 2 s`}
+          subtitle={replay ? `${MINES[pit].name}, replay at ${clock(at)}` : `${MINES[pit].name}, ${dayClock(at)}, every 2 s`}
           aside={
             <div className="flex flex-wrap items-center justify-end gap-1.5">
               {pitConds.slice(0, 2).map((c) => (
@@ -411,22 +420,8 @@ export default function AutonomousMine() {
             </div>
           }
         >
-          {replay && (
-            <ReplayBar
-              index={frameIdx}
-              max={sim.frames.length - 1}
-              label={`${dayClock(at)}, ${Math.round((sim.frames.length - 1 - frameIdx) / 60 * 10) / 10} h ago`}
-              playing={replaying}
-              onScrub={(i) => {
-                setReplaying(false);
-                setCursor(i);
-              }}
-              onToggle={() => setReplaying((p) => !p)}
-            />
-          )}
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_250px]">
             <div className="min-w-0">
-              {pitWhy && <p className="mb-1.5 text-xs text-muted">{pitWhy}</p>}
               <LiveChart
                 packs={CHARTS}
                 type="scatter"
@@ -452,14 +447,14 @@ export default function AutonomousMine() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Alerts" subtitle={replay ? `Up to ${clock(at)}` : "Newest first"} bodyClassName="min-h-0 lg:relative">
-          <div className="max-h-[460px] overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none" tabIndex={0} aria-label="Alert list">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle={replay ? `Up to ${clock(at)}` : "Newest first"} bodyClassName="min-h-0 xl:relative">
+          <div className="max-h-[440px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} aria-label="Alert list">
             <AlertRail alerts={alerts} onSelect={openAlert} empty="No alerts in this view" />
           </div>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Tonnes against plan"
           subtitle={range === "24h" ? "Last 24 h by shift, every 5 min" : range === "1h" ? "Last hour, every 5 min" : `${shiftName(at)}, every 5 min`}
           aside={
@@ -482,7 +477,7 @@ export default function AutonomousMine() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-6" title="Fleet state" subtitle={live ? "Live, a point a minute" : `Trucks by state, ${hour(60)}`}>
+        <Panel className="xl:col-span-6" title="Fleet state" subtitle={live ? "Live, a point a minute" : `Trucks by state, ${hour(60)}`}>
           <Keys label="Fleet state key" className="mb-2">
             {FLEET.map((f, k) => (
               <Key key={f} color={FLEET_COLOR[k][mode]} label={f} />
@@ -502,7 +497,7 @@ export default function AutonomousMine() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-6" title="Crusher throughput" subtitle={live ? "Live, a point a minute" : `Tonnes an hour, ${hour(60)}`}>
+        <Panel className="xl:col-span-6" title="Crusher throughput" subtitle={live ? "Live, a point a minute" : `Tonnes an hour, ${hour(60)}`}>
           <Keys label="Crusher key" className="mb-2">
             {crushers.map(({ c, i }) => (
               <Key key={c.name} color={CRUSHER_COLOR[i][mode]} label={c.name} line />
@@ -522,7 +517,7 @@ export default function AutonomousMine() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-6" title="Haul cycle breakdown" subtitle={`${site === null ? "By mine" : "By route"}, last hour, every 5 min`}>
+        <Panel className="xl:col-span-6" title="Haul cycle breakdown" subtitle={`${site === null ? "By mine" : "By route"}, last hour, every 5 min`}>
           <Keys label="Cycle phase key" className="mb-2">
             {PARTS.map((p, k) => (
               <Key key={p} color={PART_COLOR[k][mode]} label={p} />
@@ -540,7 +535,7 @@ export default function AutonomousMine() {
         </Panel>
 
         <Panel
-          className="lg:col-span-6"
+          className="xl:col-span-6"
           title="Cycle time bridge"
           subtitle="Today against target, every 15 min"
           value={(bridge.today.reduce((a, b) => a + b, 0)).toFixed(1)}
@@ -563,7 +558,7 @@ export default function AutonomousMine() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Payload distribution"
           subtitle="Loads in the last 2 h, every 5 min"
           value={bins.mean.toFixed(0)}
@@ -586,7 +581,7 @@ export default function AutonomousMine() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-7"
+          className="md:col-span-2 xl:col-span-7"
           title="Rail network"
           subtitle="Trains on 1,700 km of track, every minute"
           aside={
@@ -632,7 +627,7 @@ export default function AutonomousMine() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-5"
+          className="md:col-span-2 xl:col-span-5"
           title="Port stockpiles"
           subtitle="By grade against ships nominated, every 5 min"
           aside={lowGrade.length ? <StatusBadge status="watch" label={`${lowGrade.length} under ${DAYS_WATCH} days`} /> : undefined}
@@ -665,11 +660,11 @@ export default function AutonomousMine() {
               );
             })}
           </ul>
-          <p className="mt-2 text-xs text-muted">Days of shipping is the stockpile divided by the daily ship rate. Ships due are those nominated for the next 5 days. The fill turns amber under {DAYS_WATCH} days</p>
+          <p className="mt-2 text-xs text-muted">Days of shipping is the stockpile divided by the daily ship rate</p>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Equipment health"
           subtitle={`${site === null ? `${health.length} trucks with the highest readings` : `${MINES[site].name} trucks`}, every 3 min`}
           aside={<span className="text-xs text-muted">Click a cell to open the truck</span>}
@@ -696,7 +691,7 @@ export default function AutonomousMine() {
             ) : (
               flagged.map((f) => (
                 <li key={`${f.i}${f.key}`}>
-                  <button type="button" onClick={() => setSel({ kind: "truck", i: f.i })} className="inline-flex items-center gap-2 rounded-lg border border-line px-2 py-1 text-xs text-ink transition hover:border-line-strong">
+                  <button type="button" onClick={() => setSel({ kind: "truck", i: f.i })} className="inline-flex min-h-8 items-center gap-2 rounded-lg border border-control-line bg-control px-2.5 py-1 text-xs text-ink transition hover:bg-control-hover">
                     <StatusBadge status={f.st} />
                     {TRUCKS[f.i].name} {f.key === "eng" ? "engine" : f.key === "tyre" ? "tyre" : "vibration"} {f.key === "vib" ? f.v.toFixed(1) : Math.round(f.v)}
                     {f.key === "eng" ? " °C" : f.key === "tyre" ? " psi" : " mm/s"}
@@ -708,7 +703,7 @@ export default function AutonomousMine() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-4"
+          className="md:col-span-2 xl:col-span-4"
           title="Ore grade"
           subtitle={`${site === null ? "All mines, blended" : MINES[site].grade}, every 5 min`}
           value={gradePoints.length ? gradePoints[gradePoints.length - 1].v.toFixed(2) : "-"}
@@ -732,6 +727,9 @@ export default function AutonomousMine() {
       </div>
       <p className="sr-only" aria-live="polite">
         {playing ? `Scenario step ${Math.min(SCENARIO_TICKS, beatAt)} of ${SCENARIO_TICKS}` : ""}
+      </p>
+      <p className="text-xs text-dim">
+        {COMPANY} remote operations is simulated. Its clock runs at {speed}.
       </p>
     </div>
   );

@@ -4,7 +4,6 @@ import {
   bucketize,
   clock,
   compassWord,
-  COUNT,
   CTV_HS,
   D07,
   DAY,
@@ -33,7 +32,7 @@ export const SPAN_WORD: Record<TimeRange, string> = { live: "3 h", "1h": "1 h", 
 
 const RANK: Record<Status, number> = { critical: 3, watch: 2, offline: 1, normal: 0 };
 
-export function worstOf(list: Status[]): Status {
+function worstOf(list: Status[]): Status {
   return list.reduce<Status>((w, s) => (RANK[s] > RANK[w] ? s : w), "normal");
 }
 
@@ -195,8 +194,7 @@ export function focusTurbine(f: Farm): number {
 
 export function headlineOf(f: Farm, storms: Storm[]): { status: Status; title: string; detail: string } {
   const farmAlarms = sortedAlarms(f).filter((a) => a.turbine < 0 || a.status === "critical");
-  const running = f.turbines.filter((x) => x.p > 0.05).length;
-  const detail = `${running} of ${COUNT} turbines generating ${Math.round(f.exp).toLocaleString("en-US")} MW in a ${f.wx.wind.toFixed(0)} m/s ${compassWord(f.wx.dir)}`;
+  const detail = `A ${f.wx.wind.toFixed(0)} m/s ${compassWord(f.wx.dir)} at hub height`;
   if (!farmAlarms.length) return { status: "normal", title: `${FARM} generating normally`, detail };
   const top = farmAlarms[0];
   return { status: worstOf(farmAlarms.map((a) => a.status)), title: describe(top, f, storms).title, detail };

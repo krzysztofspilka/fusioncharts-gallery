@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -7,6 +5,7 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
+  CONTROL,
   fmtCompact,
   fmtInt,
   KpiGrid,
@@ -16,6 +15,7 @@ import {
   ScenarioButton,
   Segmented,
   StatusBadge,
+  StatusBar,
   StatusIcon,
   statusHex,
   TimeControl,
@@ -159,23 +159,23 @@ function headline(m: Metro, frame: Frame): { title: string; detail: string } {
     const tun = TUNNELS[inc.tunnel];
     return {
       title: inc.kind === "smoke" ? `Emergency mode: smoke in tunnel ${tun.code}` : `Emergency mode: tunnel ${tun.code}`,
-      detail: `${LINES[tun.line].name}, ${tun.name}. Open ${Math.max(0, Math.round((frame.t - inc.openedAt) / 60))} min`,
+      detail: `${LINES[tun.line].name}, ${tun.name}, open ${Math.max(0, Math.round((frame.t - inc.openedAt) / 60))} min`,
     };
   }
   const crowded = STATIONS.filter((st) => Math.max(frame.dens[st.id * 3], frame.dens[st.id * 3 + 1]) >= CROWD_SAFE);
   if (crowded.length)
     return {
       title: crowded.length === 1 ? `Platform above the safe level at ${crowded[0].name}` : `${crowded.length} platforms above the safe level`,
-      detail: "Consider closing station entry. Open the station from the crowding panel",
+      detail: "Station entry can be closed from Platform crowding",
     };
   const smoky = TUNNELS.find((_, i) => tunnelStatus(frame.smoke[i], frame.temp[i]) !== "normal");
-  if (smoky) return { title: `Smoke rising in tunnel ${smoky.code}`, detail: `${smoky.name}. Watch the tunnel readings` };
+  if (smoky) return { title: `Smoke rising in tunnel ${smoky.code}`, detail: `${smoky.name}, see Tunnel environment` };
   const gaps = frame.status === "watch" ? gapsOf(frame) : [];
   if (gaps.length) {
     const line = LINES[gaps[0].line];
     return { title: `Gap in service on the ${line.name}`, detail: `About ${Math.round(gaps[0].minutes)} min between trains, scheduled every ${(line.headway / 60).toFixed(1)} min` };
   }
-  return { title: "Good service on all four lines", detail: `${frame.kpi.inService} trains running to timetable` };
+  return { title: "Good service on all four lines", detail: "Every line is running to its timetable" };
 }
 
 export default function MetroControl() {
@@ -449,70 +449,56 @@ export default function MetroControl() {
   const journeysToday = m.buckets.filter((b) => b.t > dayStart && b.t <= viewT).reduce((a, b) => a + b.entries, 0);
   const subsOff = SUBSTATIONS.filter((s) => frame.sub[s.id] === 0).length;
   const assetsTotal = frame.assets[0] + frame.assets[1] + frame.assets[2];
-  const clockLine = `${NETWORK}, simulated, ${clock(viewT, true)}${replay ? `, replay, ${Math.round((m.frames[m.frames.length - 1].t - viewT) / 60)} min ago` : m.dt === SCENARIO_DT ? ", 1 s is 30 s" : ", 1 s is 10 s"}`;
+  /** A tile note that only shows when the KPI row is wide enough to keep it on the same line as the change. */
+  const wide = (text: string) => <span className="hidden @[60rem]:inline">{text}</span>;
   const heroHeight = narrow ? "h-[440px]" : "h-[500px]";
 
   /* ---------------------------------------------------------------- render */
 
   return (
-    <div className="flex flex-col gap-4">
-      <section
-        aria-label="Network status"
-        className={cn(
-          "rounded-2xl border transition-colors duration-300",
-          emergency ? "border-[#e5384c] bg-[#e5384c]/10 [[data-theme=dark]_&]:border-[#ff5d6c] [[data-theme=dark]_&]:bg-[#ff5d6c]/12" : "border-line bg-surface",
-        )}
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        label="Network status"
+        status={status}
+        title={head.title}
+        detail={head.detail}
+        meta={clock(viewT, true)}
+        // Important, because `cn` joins classes without merging and the kit's own border and fill come later in the CSS.
+        className={cn(emergency && "border-[#e5384c]! bg-[#e5384c]/10! dark:border-[#ff5d6c]! dark:bg-[#ff5d6c]/12!")}
       >
-        <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status={status} label={emergency ? "Emergency" : undefined} />
-              <p className={cn("text-base font-semibold tracking-tight", emergency ? "text-[#bb1f35] [[data-theme=dark]_&]:text-[#ff8a95]" : "text-ink")} aria-live="polite">
-                {head.title}
-              </p>
-            </div>
-            <p className="mt-1 text-sm text-muted">{head.detail}</p>
-            <p className={cn("mt-1", LABEL)}>{clockLine}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <TimeControl value={range} onChange={chooseRange} />
-            <ScenarioButton playing={playing} progress={progress} duration={SCENARIO_TICKS} onPlay={play} onStop={() => setM(stopScenario)} label="Play tunnel smoke scenario" />
-          </div>
-        </div>
-        {replay && (
-          <div className="border-t border-line px-4 py-3">
-            <ReplayBar
-              index={at}
-              max={m.frames.length - 1}
-              label={`${clock(viewT, true)}, ${Math.round((m.frames[m.frames.length - 1].t - viewT) / 60)} min ago`}
-              playing={replaying}
-              onScrub={(i) => {
-                setReplaying(false);
-                setCursor(i);
-              }}
-              onToggle={() => setReplaying((p) => !p)}
-            />
-          </div>
-        )}
-      </section>
+        <TimeControl value={range} onChange={chooseRange} />
+        <ScenarioButton playing={playing} progress={progress} duration={SCENARIO_TICKS} onPlay={play} onStop={() => setM(stopScenario)} label="Play tunnel smoke scenario" />
+      </StatusBar>
+      {replay && (
+        <ReplayBar
+          index={at}
+          max={m.frames.length - 1}
+          label={`${clock(viewT, true)}, ${Math.round((m.frames[m.frames.length - 1].t - viewT) / 60)} min ago`}
+          playing={replaying}
+          onScrub={(i) => {
+            setReplaying(false);
+            setCursor(i);
+          }}
+          onToggle={() => setReplaying((p) => !p)}
+        />
+      )}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         <KpiTile
-          label="Trains in service"
+          label="Trains running"
           value={fmtInt(kpi.inService)}
           unit={`of ${kpi.timetable}`}
           delta={delta(kpi.inService, before.inService, " in 15 min", true)}
           spark={spark((k) => k.inService)}
           status={kpi.inService < kpi.timetable * 0.85 ? "critical" : kpi.inService < kpi.timetable * 0.97 ? "watch" : "normal"}
-          note={`Fleet ${FLEET}`}
+          note={wide(`Fleet ${FLEET}`)}
         />
         <KpiTile
-          label="Headway adherence"
+          label="On headway"
           value={`${kpi.adherence.toFixed(1)}%`}
           delta={delta(kpi.adherence, before.adherence, " pts", true, 1)}
           spark={spark((k) => k.adherence)}
           status={kpi.adherence < 75 ? "critical" : kpi.adherence < 85 ? "watch" : "normal"}
-          note="Last 30 min"
         />
         <KpiTile
           label="Over 2 min late"
@@ -523,29 +509,6 @@ export default function MetroControl() {
           status={kpi.late >= 30 ? "critical" : kpi.late >= 10 ? "watch" : "normal"}
         />
         <KpiTile
-          label="Passengers in system"
-          value={fmtCompact(kpi.pax)}
-          delta={delta((kpi.pax / Math.max(1, before.pax)) * 100 - 100, 0, "% in 15 min", null)}
-          spark={spark((k) => k.pax)}
-          note="Estimated"
-        />
-        <KpiTile
-          label="Crowding alerts"
-          value={fmtInt(kpi.crowd)}
-          unit={kpi.crowd === 1 ? "platform" : "platforms"}
-          delta={delta(kpi.crowd, before.crowd, " in 15 min", false)}
-          spark={spark((k) => k.crowd)}
-          status={kpi.crowd > 0 ? "critical" : "normal"}
-        />
-        <KpiTile
-          label="Escalators and lifts"
-          value={`${kpi.assets.toFixed(1)}%`}
-          delta={delta(kpi.assets, before.assets, " pts", true, 1)}
-          spark={spark((k) => k.assets)}
-          status={kpi.assets < 85 ? "critical" : kpi.assets < 92 ? "watch" : "normal"}
-          note="Available"
-        />
-        <KpiTile
           label="Active incidents"
           value={fmtInt(kpi.incidents)}
           spark={spark((k) => k.incidents)}
@@ -553,17 +516,16 @@ export default function MetroControl() {
           note={incOpen && inc ? `Tunnel ${TUNNELS[inc.tunnel].code}` : "None open"}
         />
         <KpiTile
-          label="Traction power"
-          value={kpi.powerOff ? "Section off" : "Normal"}
-          spark={series.length ? series.map((k) => k.subsOn) : undefined}
-          status={kpi.powerOff ? "watch" : "normal"}
-          note={`${kpi.subsOn} of ${SUBSTATIONS.length} substations on`}
+          label="Passengers"
+          value={fmtCompact(kpi.pax)}
+          delta={delta((kpi.pax / Math.max(1, before.pax)) * 100 - 100, 0, "% in 15 min", null)}
+          spark={spark((k) => k.pax)}
         />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-12 xl:col-span-8"
+          className="xl:col-span-8"
           title="Line diagram"
           subtitle="113 stations on 4 lines, every second"
           aside={<Segmented label="Focus line" options={LINE_OPTIONS} value={String(focus)} onChange={(v) => setFocus(Number(v))} />}
@@ -607,22 +569,22 @@ export default function MetroControl() {
                 onClose={() => setSel(null)}
               />
             ) : (
-              <EmptyNote>Click a train for its driver and next stops. Click a station for crowding and CCTV. Click a tunnel marker to arm the emergency tools for that section.</EmptyNote>
+              <EmptyNote>Click any marker on the diagram for its details</EmptyNote>
             )}
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-5 xl:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
+        <Panel className="xl:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
           {/* On wide screens the list fills the height its row neighbour sets, and scrolls. */}
-          <div className="relative flex-1 lg:min-h-[320px]">
-            <div className="max-h-[440px] overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none" tabIndex={0} aria-label="Alert list">
+          <div className="relative flex-1 xl:min-h-[320px]">
+            <div className="max-h-[440px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} aria-label="Alert list">
               <AlertRail alerts={alerts} onSelect={onAlert} empty="No alerts in the last hour" />
             </div>
           </div>
         </Panel>
 
         <Panel
-          className={cn("lg:col-span-7 xl:col-span-12", emergency && "border-[#e5384c] [[data-theme=dark]_&]:border-[#ff5d6c]")}
+          className={cn("xl:col-span-12", emergency && "border-[#e5384c]! dark:border-[#ff5d6c]!")}
           title="Emergency tools"
           subtitle={armed !== null ? `Armed for ${TUNNELS[armed].code}, ${LINES[TUNNELS[armed].line].name}` : "Not armed"}
           aside={
@@ -632,7 +594,7 @@ export default function MetroControl() {
                 value={armed ?? ""}
                 disabled={locked}
                 onChange={(e) => armTunnel(e.target.value === "" ? null : Number(e.target.value))}
-                className="h-8 max-w-[220px] rounded-lg border border-line bg-surface px-2 text-xs text-ink disabled:opacity-60"
+                className={cn(CONTROL, "max-w-[220px] min-w-0")}
               >
                 <option value="">Not armed</option>
                 {TUNNELS.map((t) => (
@@ -644,7 +606,7 @@ export default function MetroControl() {
             </label>
           }
         >
-          <div className={cn("mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3 py-2.5", emergency ? "border-[#e5384c]/60 [[data-theme=dark]_&]:border-[#ff5d6c]/60" : "border-line")}>
+          <div className={cn("mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3 py-2.5", emergency ? "border-[#e5384c]/60 dark:border-[#ff5d6c]/60" : "border-line")}>
             <div className="min-w-0">
               {emergency && inc ? (
                 <>
@@ -707,9 +669,9 @@ export default function MetroControl() {
           {armed !== null && <p className="mt-3 text-xs text-muted">Plan {planCode(armed)} covers this section</p>}
         </Panel>
 
-        <Panel className="lg:col-span-12" title="Tunnel environment" subtitle="Six monitored sections, every second">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-          <ul className="flex flex-col gap-1.5 md:col-span-2 lg:col-span-1" aria-label="Tunnel sections">
+        <Panel className="xl:col-span-12" title="Tunnel environment" subtitle="Six monitored sections, every second">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <ul className="flex flex-col gap-1.5 md:col-span-2 xl:col-span-1" aria-label="Tunnel sections">
             {TUNNELS.map((tun, i) => {
               const st = tunnelStatus(frame.smoke[i], frame.temp[i]);
               const isArmed = armed === i;
@@ -721,7 +683,7 @@ export default function MetroControl() {
                       onClick={() => armTunnel(isArmed ? null : i)}
                       disabled={locked}
                       aria-pressed={isArmed}
-                      className="min-w-0 truncate rounded text-left text-[13px] text-ink transition hover:text-brand disabled:cursor-not-allowed disabled:hover:text-ink"
+                      className="min-h-8 min-w-0 truncate rounded text-left text-[13px] text-ink transition hover:text-brand disabled:cursor-not-allowed disabled:hover:text-ink"
                       title={locked ? "Locked while tools are in use" : "Arm the emergency tools for this section"}
                     >
                       <span className="font-mono font-semibold">{tun.code}</span> <span className="text-muted">{tun.name}</span>
@@ -764,7 +726,7 @@ export default function MetroControl() {
           </Keys>
         </Panel>
 
-        <Panel className="lg:col-span-12" title="Incident timeline" subtitle={inc ? `Tunnel ${TUNNELS[inc.tunnel].code}, ${incOpen ? "every second" : "closed"}` : "Fills step by step in emergency mode"}>
+        <Panel className="xl:col-span-12" title="Incident timeline" subtitle={inc ? `Tunnel ${TUNNELS[inc.tunnel].code}, ${incOpen ? "every second" : "closed"}` : "Fills step by step in emergency mode"}>
           {inc ? (
             <>
               <LayeredChart
@@ -773,7 +735,7 @@ export default function MetroControl() {
                 label={`Gantt chart of incident steps in tunnel ${TUNNELS[inc.tunnel].code}, with elapsed time per step`}
                 height={GANTT_ROW * 6 + 64}
                 frame={`${inc.id}|${Math.min(viewT, inc.closedAt ?? viewT)}|${mode}|${narrow}`}
-                build={() => ganttSource(inc, Math.min(viewT, inc.closedAt ?? viewT), mode, narrow)}
+                build={(width) => ganttSource(inc, Math.min(viewT, inc.closedAt ?? viewT), mode, narrow, width)}
               />
               <ol className="sr-only">
                 {STEP_IDS.map((id) => {
@@ -816,12 +778,12 @@ export default function MetroControl() {
               </div>
             </>
           ) : (
-            <EmptyNote>No incident in the last hour. When emergency mode opens, the timeline tracks each step with its elapsed time.</EmptyNote>
+            <EmptyNote>No incident in the last hour</EmptyNote>
           )}
         </Panel>
 
         <Panel
-          className="lg:col-span-8"
+          className="xl:col-span-8"
           title="Train graph"
           subtitle={range === "24h" ? `${focusLine.name}, trains running against the timetable` : `${focusLine.name}, ${range === "1h" ? "last hour" : "last 40 min"}, every 5 s`}
           aside={
@@ -850,7 +812,7 @@ export default function MetroControl() {
               {...reg("graph")}
             />
           </div>
-          <p className="mt-1 text-xs text-muted">{graphHover ? "Updates paused while you point at the chart" : "Drag across the chart to zoom. Flat lines are trains standing still"}</p>
+          <p className="mt-1 text-xs text-muted">{graphHover ? "Updates paused while you point at the chart" : "Drag across the chart to zoom"}</p>
           <Keys label="Train graph key" className="mt-2">
             {range === "24h" ? (
               <>
@@ -869,7 +831,7 @@ export default function MetroControl() {
           </Keys>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Headway regularity" subtitle={range === "24h" ? `${focusLine.name} by hour, last 24 h` : "Actual against scheduled, last hour"}>
+        <Panel className="xl:col-span-4" title="Headway regularity" subtitle={range === "24h" ? `${focusLine.name} by hour, last 24 h` : "Actual against scheduled, last hour"}>
           <LiveChart
             packs={POWER}
             type="boxandwhisker2d"
@@ -894,7 +856,7 @@ export default function MetroControl() {
           </dl>
         </Panel>
 
-        <Panel className="lg:col-span-12 xl:col-span-8" title="Platform crowding" subtitle={`${focusLine.name}, people per m², every minute`}>
+        <Panel className="xl:col-span-8" title="Platform crowding" subtitle={`${focusLine.name}, people per m², every minute`}>
           <LiveChart
             packs={POWER}
             type="heatmap"
@@ -918,7 +880,7 @@ export default function MetroControl() {
               </p>
             )}
             {crowdedNow.slice(0, 4).map(({ st, dir, d }) => (
-              <div key={`${st.id}-${dir}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e5384c]/50 px-3 py-2 [[data-theme=dark]_&]:border-[#ff5d6c]/50">
+              <div key={`${st.id}-${dir}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e5384c]/50 px-3 py-2 dark:border-[#ff5d6c]/50">
                 <div className="min-w-0">
                   <StatusBadge status="critical" label={`${d.toFixed(1)} per m²`} />
                   <p className="mt-1 truncate text-sm text-ink">
@@ -944,7 +906,7 @@ export default function MetroControl() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-5 xl:col-span-4" title="Station assets" subtitle="Escalators and lifts, every minute" value={`${kpi.assets.toFixed(1)}%`} unit="available">
+        <Panel className="xl:col-span-4" title="Station assets" subtitle="Escalators and lifts, every minute" value={`${kpi.assets.toFixed(1)}%`} unit="available">
           <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[160px_1fr]">
             <LiveChart packs={CHARTS} type="doughnut2d" label="Doughnut of escalators and lifts by state" className="mx-auto h-[170px] w-full max-w-[200px]" version={`assets-${mode}-${narrow}`} build={() => assetSource(frame.assets, mode)} {...reg("assets")} />
             <div>
@@ -974,7 +936,7 @@ export default function MetroControl() {
           <p className="mt-1 text-[11px] text-dim">Out of {fmtInt(assetsTotal)} across 113 stations</p>
         </Panel>
 
-        <Panel className="lg:order-last lg:col-span-12 xl:order-none xl:col-span-7" title="Traction power" subtitle={`${gt.code} feed, ${range === "24h" ? "load by line over 24 h" : range === "1h" ? "load by line, last hour" : "every second"}`}>
+        <Panel className="xl:col-span-7" title="Traction power" subtitle={`${gt.code} feed, ${range === "24h" ? "load by line over 24 h" : range === "1h" ? "load by line, last hour" : "every second"}`}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {[
               { name: "g0", title: SUBSTATIONS[gt.feed].name, note: `Feeds ${gt.code}`, build: () => loadGaugeSource(subPct(frame.sub[gt.feed]), mode, `${SUBSTATIONS[gt.feed].name}, % of rating`) },
@@ -1036,12 +998,12 @@ export default function MetroControl() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-7 xl:col-span-5" title="Gate flows" subtitle={range === "24h" ? "Network, half-hourly over 24 h" : "Network, per 5 min, new bar every 30 s"}>
+        <Panel className="xl:col-span-5" title="Gate flows" subtitle={range === "24h" ? "Network, half-hourly over 24 h" : "Network, per 5 min, new bar every 30 s"}>
           <LiveChart
             packs={WIDGETS}
             type="realtimecolumn"
             label="Columns of gate entries and exits across the network for each five-minute window"
-            className="h-[260px] w-full lg:h-[320px] xl:h-[480px]"
+            className="h-[280px] w-full xl:h-[440px]"
             version={`gates-${mode}-${narrow}-${range}`}
             build={() => {
               built.current.gates = gateBuckets.at(-1)?.t ?? 0;
@@ -1065,6 +1027,9 @@ export default function MetroControl() {
           )}
         </Panel>
       </div>
+      <p className="text-xs text-dim">
+        {NETWORK} is simulated. Its clock runs {m.dt === SCENARIO_DT ? "30 seconds a second in the scenario" : "10 seconds a second"}.
+      </p>
     </div>
   );
 }
@@ -1162,7 +1127,7 @@ function StationCard({
         <div>
           <p className={LABEL}>CCTV</p>
           <p className="mt-1 text-sm text-ink">{st.cameras} cameras</p>
-          <button type="button" onClick={onCctv} aria-pressed={cctv} className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-medium text-ink transition hover:border-line-strong">
+          <button type="button" onClick={onCctv} aria-pressed={cctv} className={cn(CONTROL, "mt-2", cctv && "border-brand2 bg-control-selected")}>
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <rect x="1.5" y="4" width="9" height="8" rx="1.5" />
               <path d="m10.5 7 4-2.2v6.4l-4-2.2" />

@@ -1,3 +1,4 @@
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { clock, MAJORITY, TOTAL_EV, type Election, type Party, type Pick, type StateRace, type Tally, type Tier } from "@/components/dashboards/ElectionNight.sim";
 
@@ -60,10 +61,7 @@ export function mapSource(election: Election, picks: Record<string, Pick>, flips
       entityBorderColor: BASE[mode],
       entityBorderThickness: "1",
       entityBorderAlpha: "100",
-      showEntityHoverEffect: "1",
-      entityBorderHoverColor: INK[mode],
-      entityBorderHoverThickness: "2",
-      entityBorderHoverAlpha: "100",
+      ...mapHover(mode),
       showToolTip: "1",
       chartTopMargin: "0",
       chartBottomMargin: "0",
@@ -79,7 +77,8 @@ export function mapSource(election: Election, picks: Record<string, Pick>, flips
         id: s.id,
         value: String(s.ev),
         color,
-        fillHoverColor: mix(color, contrast, 0.8),
+        // Uncalled states are grey: a lifted grey reads as another state, so they keep their fill and show the outline only.
+        ...(pick === null ? { fillHoverColor: color } : hoverFill(color, mode)),
         fontColor: OUTSIDE_LABELS.has(s.id) ? INK[mode] : contrast,
         fontSize: "10",
         ...(flipped ? { borderColor: INK[mode], borderThickness: "2" } : {}),

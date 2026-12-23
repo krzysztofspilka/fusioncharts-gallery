@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { LiveChart, type LiveChartProps } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
@@ -113,7 +111,7 @@ export function Slider({
         value={value}
         aria-valuetext={format(value)}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-5 w-full cursor-pointer accent-[#6d4bff]"
+        className="h-8 w-full cursor-pointer accent-brand"
       />
     </div>
   );

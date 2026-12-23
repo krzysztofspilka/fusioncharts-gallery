@@ -1,4 +1,4 @@
-const FUSIONCHARTS_VERSION = "4.2.3";
+const FUSIONCHARTS_VERSION = "4.3.0";
 
 export const CDN = `https://cdn.fusioncharts.com/fusioncharts/${FUSIONCHARTS_VERSION}`;
 

@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { EXAMPLES } from "@/components/lens/library";
 import { HERO } from "@/components/lens/LensStage";
-import { collectErrors } from "./helpers";
+import { ROUTES } from "@/lib/routes";
+import { collectErrors, visit } from "./helpers";
 
 type Example = {
   id: string;
@@ -62,7 +63,7 @@ test("the example index matches lens/examples", () => {
 
 test("the Lens page renders with its heading and Lens on the stage chart", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("/lens");
+  await visit(page, ROUTES.lens);
   await expect(page.getByRole("heading", { name: "FusionLens", exact: true, level: 1 })).toBeVisible();
   await expect(page).toHaveTitle(/^FusionLens/);
   await stageReady(page, HERO[0]);
@@ -72,7 +73,7 @@ test("the Lens page renders with its heading and Lens on the stage chart", async
 
 test("a question chip is answered in the chat", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("/lens");
+  await visit(page, ROUTES.lens);
   await stageReady(page, HERO[0]);
   const check = read(HERO[0]).checks[1];
   await page.getByRole("group", { name: "Ask in the chat" }).getByRole("button", { name: check.question }).click();
@@ -84,7 +85,7 @@ test("a question chip is answered in the chat", async ({ page }) => {
 
 test("switching decisions on the stage works without errors", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("/lens");
+  await visit(page, ROUTES.lens);
   await stageReady(page, HERO[0]);
   for (const id of [...HERO.slice(1), HERO[0]]) {
     const tab = page.getByRole("tab", { name: new RegExp(read(id).role.split(",")[0]) });
@@ -107,7 +108,7 @@ test("switching decisions on the stage works without errors", async ({ page }) =
 
 test("the examples browser opens a decision on the stage", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("/lens");
+  await visit(page, ROUTES.lens);
   await stageReady(page, HERO[0]);
   const example = read("march-revenue-by-region");
   const browser = page.getByRole("list", { name: "Example decisions" });
@@ -124,7 +125,7 @@ test("the examples browser opens a decision on the stage", async ({ page }) => {
 
 test("the limits are asked live and Lens says what the data cannot establish", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("/lens");
+  await visit(page, ROUTES.lens);
   const example = read("churned-revenue-by-plan");
   const cause = example.limits.find((limit) => /cause/.test(limit.question))!;
   const section = page.locator("#limits");
@@ -138,7 +139,7 @@ test("the limits are asked live and Lens says what the data cannot establish", a
 
 test("Lens follows the site theme", async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto("/lens");
+  await visit(page, ROUTES.lens);
   await stageReady(page, HERO[0]);
   const root = page.locator(`${STAGE} ${TOOLBAR} .fl-root`).first();
   const before = await page.evaluate(() => document.documentElement.dataset.theme);

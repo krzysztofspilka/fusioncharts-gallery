@@ -1,4 +1,9 @@
-import { categories, chart, money, pct, table, values, type BuildContext, type Builder } from "@/lib/builders/shared";
+import { BINNING, binned, numberList } from "@/lib/builders/cartesian";
+import { categories, chart, mix, str, surface, table, values, type Builder, type DataTable } from "@/lib/builders/shared";
+import { cited, copyAttrs, unitText, type Copy, type Real } from "@/lib/real-data";
+import { COMBINATION, COMBINATION_AXES, COMBINATION_GROUPED, type Combo, type Rate } from "@/lib/real-data/combination";
+import { SCROLL_COMBI, SCROLL_STACKS } from "@/lib/real-data/scroll";
+import { XY_BINNED } from "@/lib/real-data/xy";
 
 const line = { lineThickness: "2.5", anchorRadius: "4", anchorBorderThickness: "2" };
 const tip = { plotToolText: "<b>$seriesName</b><br/>$label: $dataValue" };
@@ -6,292 +11,412 @@ const flat3d = { use3DLighting: "0", showCanvasBg: "0", canvasBgAlpha: "0", show
 
 const is3d = (type: string) => type.includes("3d");
 
-function monthly(ctx: BuildContext, dual: boolean, dataset: Record<string, unknown>[]) {
-  const { meta, d } = ctx;
+/** Colours that carry meaning, as palette positions by series name: the sun in gold, wind in blue, fossil fuels in grey. */
+const HUE: Record<string, number> = {
+  Wind: 3,
+  Solar: 7,
+  "Fossil and other": 11,
+  Nuclear: 1,
+  Renewables: 0,
+  "Battery-electric": 0,
+  "New battery-electric cars": 0,
+  "Petrol, diesel and hybrid": 11,
+  "Chicks added": 7,
+  "Birds from earlier seasons": 4,
+  "Population after the season": 0,
+  "Distance from the Sun": 3,
+  "Daylight in Edinburgh": 7,
+};
+
+/** A legend whose names run long reaches the corner where FusionCharts prints its trial notice, so it moves up. */
+const clearLegend = (names: readonly string[]) => (names.join("").length > 40 ? { chartBottomMargin: "26" } : {});
+
+/** A demo's dataset from one of the combination tables. Every demo of these builders has one. */
+function need<T>(sets: Readonly<Record<string, T>>, slug: string): T {
+  const set = sets[slug];
+  if (!set) throw new Error(`No real data for "${slug}"`);
+  return set;
+}
+
+/** The two value axes of a dual-axis chart: the main one takes the copy's name and limits, the second the rate's. */
+function dualAttrs(copy: Copy, rate: Rate): Record<string, string> {
   return {
-    type: meta.type,
-    dataSource: {
-      chart: chart(ctx, {
-        xAxisName: "Month",
-        ...(dual
-          ? { pYAxisName: "Revenue", sYAxisName: "Conversion rate", sNumberSuffix: "%", sYAxisMinValue: "0", sYAxisMaxValue: "5", setAdaptiveSYMin: "0" }
-          : { yAxisName: "Revenue" }),
-        numberPrefix: "$",
-        ...(is3d(meta.type) ? flat3d : {}),
-        ...tip,
-      }),
-      categories: categories(d.combo.categories),
-      dataset,
-    },
+    ...(copy.yAxis ? { pYAxisName: copy.yAxis } : {}),
+    ...(copy.range ? { pYAxisMinValue: String(copy.range.min), pYAxisMaxValue: String(copy.range.max) } : {}),
+    sYAxisName: rate.axis,
+    ...(rate.suffix ? { sNumberSuffix: rate.suffix } : {}),
+    ...(rate.range ? { sYAxisMinValue: String(rate.range.min), sYAxisMaxValue: String(rate.range.max), setAdaptiveSYMin: "0" } : {}),
   };
 }
 
-const comboTable = (ctx: BuildContext, cols: ("revenue" | "target" | "margin" | "conversion")[]) => {
-  const c = ctx.d.combo;
-  const names = { revenue: "Revenue", target: "Target", margin: "Gross margin", conversion: "Conversion %" };
+/** The data summary of a combination: one column per series, then the rate on the second axis, each with its unit. */
+function comboTable(set: Real<Combo>): DataTable {
+  const { categories: cats, series, rate } = set.data;
+  const fmt = unitText(set.copy);
   return table(
-    "Monthly revenue, target, margin and conversion.",
-    ["Month", ...cols.map((k) => names[k])],
-    c.categories.map((m, i) => [m, ...cols.map((k) => (k === "conversion" ? pct(c.conversion[i]) : money(c[k][i])))]),
+    `${set.copy.caption}.`,
+    [set.copy.xAxis ?? "Category", ...series.map((s) => s.name), ...(rate ? [rate.name] : [])],
+    cats.map((c, i) => [c, ...series.map((s) => fmt(s.values[i])), ...(rate ? [unitText(rate)(rate.values[i])] : [])]),
   );
-};
-
-const combi2d: Builder = (ctx) => {
-  const c = ctx.d.combo;
-  return {
-    config: monthly(ctx, false, [
-      { seriesname: "Revenue", data: values(c.revenue) },
-      { seriesname: "Target", renderAs: "line", ...line, data: values(c.target) },
-    ]),
-    table: comboTable(ctx, ["revenue", "target"]),
-  };
-};
-
-const combi3d: Builder = (ctx) => {
-  const c = ctx.d.combo;
-  return {
-    config: monthly(ctx, false, [
-      { seriesname: "Revenue", data: values(c.revenue) },
-      { seriesname: "Target", renderAs: "line", ...line, data: values(c.target) },
-      { seriesname: "Gross margin", renderAs: "area", alpha: "45", data: values(c.margin) },
-    ]),
-    table: comboTable(ctx, ["revenue", "target", "margin"]),
-  };
-};
-
-const combiDual: Builder = (ctx) => {
-  const c = ctx.d.combo;
-  const columns = ctx.meta.type === "mscombidy2d" ? [{ seriesname: "Revenue", data: values(c.revenue) }] : [
-    { seriesname: "Revenue", data: values(c.revenue) },
-    { seriesname: "Gross margin", data: values(c.margin) },
-  ];
-  return {
-    config: monthly(ctx, true, [
-      ...columns,
-      { seriesname: "Conversion %", parentYAxis: "S", renderAs: "line", ...line, data: values(c.conversion) },
-    ]),
-    table: comboTable(ctx, ctx.meta.type === "mscombidy2d" ? ["revenue", "conversion"] : ["revenue", "margin", "conversion"]),
-  };
-};
-
-const columnLine3d: Builder = (ctx) => {
-  const c = ctx.d.combo;
-  return {
-    config: monthly(ctx, false, [
-      { seriesname: "Revenue", data: values(c.revenue) },
-      { seriesname: "Gross margin", data: values(c.margin) },
-      { seriesname: "Target", renderAs: "line", ...line, data: values(c.target) },
-    ]),
-    table: comboTable(ctx, ["revenue", "margin", "target"]),
-  };
-};
-
-const splineDual: Builder = (ctx) => {
-  const c = ctx.d.combo;
-  return {
-    config: monthly(ctx, true, [
-      { seriesname: "Revenue", ...line, data: values(c.revenue) },
-      { seriesname: "Conversion %", parentYAxis: "S", ...line, data: values(c.conversion) },
-    ]),
-    table: comboTable(ctx, ["revenue", "conversion"]),
-  };
-};
-
-function quarterly(ctx: BuildContext, dual: boolean, extra: Record<string, unknown>) {
-  const { meta, d } = ctx;
-  return {
-    type: meta.type,
-    dataSource: {
-      chart: chart(ctx, {
-        xAxisName: "Quarter",
-        ...(dual
-          ? { pYAxisName: "Revenue", sYAxisName: "Margin", sNumberSuffix: "%", sYAxisMinValue: "0", sYAxisMaxValue: "30", setAdaptiveSYMin: "0" }
-          : { yAxisName: "Revenue" }),
-        numberPrefix: "$",
-        ...(is3d(meta.type) ? flat3d : {}),
-        ...tip,
-      }),
-      categories: categories(d.multi.categories),
-      ...extra,
-    },
-  };
 }
 
-const regionsTable = (ctx: BuildContext, last: "target" | "margin") => {
-  const m = ctx.d.multi;
-  return table(
-    `Revenue by region per quarter, with ${last === "target" ? "the revenue target" : "gross margin %"}.`,
-    ["Quarter", ...m.series.map((s) => s.name), last === "target" ? "Target" : "Margin"],
-    m.categories.map((q, i) => [q, ...m.series.map((s) => money(s.data[i])), last === "target" ? money(m.target[i]) : pct(m.margin[i])]),
-  );
-};
-
-const stackedLine: Builder = (ctx) => {
-  const m = ctx.d.multi;
-  return {
-    config: quarterly(ctx, false, {
-      dataset: [
-        ...m.series.map((s) => ({ seriesname: s.name, data: values(s.data) })),
-        { seriesname: "Target", renderAs: "line", ...line, data: values(m.target) },
-      ],
-    }),
-    table: regionsTable(ctx, "target"),
-  };
-};
-
-const stackedLineDual: Builder = (ctx) => {
-  const m = ctx.d.multi;
-  return {
-    config: quarterly(ctx, true, {
-      dataset: [
-        ...m.series.map((s) => ({ seriesname: s.name, ...(ctx.meta.type === "stackedarea2dlinedy" ? { alpha: "70" } : {}), data: values(s.data) })),
-        { seriesname: "Margin %", renderAs: "line", parentYAxis: "S", ...line, data: values(m.margin) },
-      ],
-    }),
-    table: regionsTable(ctx, "margin"),
-  };
-};
-
-const stackedGroupedLine: Builder = (ctx) => {
-  const m = ctx.d.multi;
-  return {
-    config: quarterly(ctx, true, {
-      dataset: m.series.map((s) => {
-        const fresh = s.data.map((v) => Math.round(v * 0.6));
-        return {
-          dataset: [
-            { seriesname: `${s.name} (new)`, data: values(fresh) },
-            { seriesname: `${s.name} (expansion)`, data: values(s.data.map((v, i) => v - fresh[i])) },
-          ],
-        };
-      }),
-      lineset: [{ seriesname: "Margin %", ...line, data: values(m.margin) }],
-    }),
-    table: regionsTable(ctx, "margin"),
-  };
-};
-
-const multiAxis: Builder = (ctx) => {
-  const { meta, d } = ctx;
-  const a = d.multiAxis;
+/**
+ * Columns, lines and areas on the main axis, each drawn as its data says, and a line on the second axis where the
+ * data has a rate. Series with a meaning take its colour; the rate takes the first colour no series uses.
+ */
+const combo: Builder = (ctx) => {
+  const { meta } = ctx;
+  const set = need(COMBINATION, meta.slug);
+  const { categories: cats, series, rate } = set.data;
+  const hues = series.map((s, i) => HUE[s.name] ?? i);
+  const rateHue = rate ? (HUE[rate.name] ?? [0, 1, 5, 2].find((h) => !hues.includes(h)) ?? 5) : 0;
+  // Spline charts draw every series as a curve; the other types need to be told which series aren't columns.
+  const spline = meta.type === "mssplinedy";
+  const combined = meta.type.startsWith("mscombi");
+  const look = (plot: Combo["series"][number]["plot"]) =>
+    plot === "line"
+      ? { ...(spline ? {} : { renderAs: "line" }), ...line }
+      : plot === "area"
+        ? combined
+          ? // FusionCharts draws an area over the columns, so it stays pale enough for them to show through.
+            { renderAs: "area", alpha: "28" }
+          : { alpha: "70" }
+        : {};
   return {
     config: {
       type: meta.type,
       dataSource: {
-        chart: chart(ctx, { xAxisName: "Month", ...line, ...tip }),
-        categories: categories(a.categories),
-        axis: [
-          { title: "Revenue", titlePos: "left", numberPrefix: "$", numberSuffix: "K", dataset: [{ seriesname: "Revenue", data: values(a.revenue) }] },
-          { title: "Orders", titlePos: "left", dataset: [{ seriesname: "Orders", data: values(a.orders) }] },
-          { title: "Conversion", axisOnLeft: "0", titlePos: "right", numberSuffix: "%", dataset: [{ seriesname: "Conversion %", data: values(a.conversion) }] },
+        chart: chart(ctx, {
+          ...copyAttrs(set.copy),
+          ...(rate ? dualAttrs(set.copy, rate) : {}),
+          ...(is3d(meta.type) ? flat3d : {}),
+          // The curves stay within their data rather than overshoot it.
+          ...(spline ? { minimizeTendency: "1" } : {}),
+          ...clearLegend([...series.map((s) => s.name), ...(rate ? [rate.name] : [])]),
+          ...tip,
+        }),
+        categories: categories(cats),
+        dataset: [
+          ...series.map((s, i) => ({ seriesname: s.name, color: ctx.palette[hues[i]], ...look(s.plot), data: values(s.values) })),
+          ...(rate ? [{ seriesname: rate.name, parentYAxis: "S", ...look("line"), color: ctx.palette[rateHue], data: values(rate.values) }] : []),
+        ],
+      },
+    },
+    table: comboTable(set),
+    ...cited(set),
+  };
+};
+
+/** Theme palette positions for the groups of a grouped chart, in order. */
+const GROUP_HUES = [3, 0, 2, 5];
+
+/**
+ * Stacks side by side in each category, with a line on the second axis. Each group has its own hue: its first stack
+ * in full colour at the bottom, and the rest paler above it.
+ */
+const groupedCombo: Builder = (ctx) => {
+  const { meta, mode } = ctx;
+  const set = need(COMBINATION_GROUPED, meta.slug);
+  const { categories: cats, groups, rate } = set.data;
+  const base = surface(mode);
+  const colour = (g: number, s: number) => (s === 0 ? ctx.palette[GROUP_HUES[g]] : mix(base, ctx.palette[GROUP_HUES[g]], 0.5));
+  const name = (group: string, stack: string) => `${group}, ${stack.toLowerCase()}`;
+  const fmt = unitText(set.copy);
+  return {
+    config: {
+      type: meta.type,
+      dataSource: {
+        chart: chart(ctx, {
+          ...copyAttrs(set.copy),
+          ...dualAttrs(set.copy, rate),
+          ...(meta.type.includes("spline") ? { minimizeTendency: "1" } : {}),
+          chartBottomMargin: "26",
+          ...tip,
+        }),
+        categories: categories(cats),
+        dataset: groups.map((g, gi) => ({
+          dataset: g.stacks.map((s, si) => ({ seriesname: name(g.name, s.name), color: colour(gi, si), data: values(s.values) })),
+        })),
+        lineset: [{ seriesname: rate.name, color: ctx.palette[6], ...line, data: values(rate.values) }],
+      },
+    },
+    table: table(
+      `${set.copy.caption}.`,
+      [set.copy.xAxis ?? "Category", ...groups.flatMap((g) => g.stacks.map((s) => name(g.name, s.name))), rate.name],
+      cats.map((c, i) => [c, ...groups.flatMap((g) => g.stacks.map((s) => fmt(s.values[i]))), unitText(rate)(rate.values[i])]),
+    ),
+    ...cited(set),
+  };
+};
+
+/** One line per measure, each on its own axis with its own unit: the last axis sits on the right. */
+const multiAxis: Builder = (ctx) => {
+  const { meta } = ctx;
+  const set = need(COMBINATION_AXES, meta.slug);
+  const { categories: cats, axes } = set.data;
+  const last = axes.length - 1;
+  return {
+    config: {
+      type: meta.type,
+      dataSource: {
+        chart: chart(ctx, { ...copyAttrs(set.copy), ...line, ...tip }),
+        categories: categories(cats),
+        axis: axes.map((a, i) => ({
+          title: a.title,
+          ...(i === last ? { axisOnLeft: "0", titlePos: "right" } : { titlePos: "left" }),
+          numberSuffix: a.suffix,
+          dataset: [{ seriesname: a.series.name, data: values(a.series.values) }],
+        })),
+      },
+    },
+    table: table(
+      `${set.copy.caption}.`,
+      [set.copy.xAxis ?? "Category", ...axes.map((a) => a.series.name)],
+      cats.map((c, i) => [c, ...axes.map((a) => unitText(a)(a.series.values[i]))]),
+    ),
+    ...cited(set),
+  };
+};
+
+/** Colours that carry meaning in the scrolling combinations: gold sunshine, and a line that stands out from its columns. */
+const SCROLL_HUES: Record<string, number> = {
+  "Sunshine in the month": 7,
+  "12-month average": 1,
+  Teams: 3,
+  Matches: 0,
+  "Goals per match": 2,
+};
+
+/** A value with a fixed number of decimals, or a dash where there is none. */
+const decimal = (v: number | null, places: number) => (v === null ? "–" : v.toFixed(places));
+
+/**
+ * About a dozen categories at a time, two dozen when there are hundreds; then only every third label shows, slanted.
+ * FusionCharts counts columns side by side, so a category of two columns is two plots. A legend of three or more names
+ * sits clear of the corner where FusionCharts prints its trial notice.
+ */
+const scrolling = (count: number, columns: number, legend: number) => ({
+  numVisiblePlot: String((count > 100 ? 24 : 12) * columns),
+  scrollheight: "8",
+  flatScrollBars: "1",
+  scrollShowButtons: "0",
+  ...(count > 100 ? { labelDisplay: "rotate", slantLabel: "1" } : {}),
+  ...(legend > 2 ? { chartBottomMargin: "26" } : {}),
+});
+
+const scrollCategories = (cats: readonly string[]) =>
+  cats.length > 100 ? [{ category: cats.map((label, i) => ({ label, ...(i % 3 ? { showLabel: "0" } : {}) })) }] : categories(cats);
+
+/** Columns and lines on one axis, and a rate on a second axis where the data has one. */
+const scrollCombi: Builder = (ctx) => {
+  const { meta } = ctx;
+  const set = need(SCROLL_COMBI, meta.slug);
+  const { categories: cats, series, rate, detail } = set.data;
+  const fmt = unitText(set.copy);
+  const colour = (name: string, i: number) => ctx.palette[SCROLL_HUES[name] ?? i];
+  // A category with a second figure, such as a tournament's goals, gives it in every tooltip.
+  const tipFor = (i: number, name: string, value: string) => ({ toolText: `<b>${cats[i]}</b><br/>${name}: ${value}${detail ? `<br/>${detail.head}: ${detail.values[i]}` : ""}` });
+  return {
+    config: {
+      type: meta.type,
+      dataSource: {
+        chart: chart(ctx, {
+          ...copyAttrs(set.copy),
+          ...(rate
+            ? {
+                pYAxisName: set.copy.yAxis ?? "",
+                sYAxisName: rate.axis,
+                sYAxisMinValue: String(rate.range.min),
+                sYAxisMaxValue: String(rate.range.max),
+                setAdaptiveSYMin: "0",
+                sDecimals: String(rate.decimals),
+                forceSDecimals: "1",
+              }
+            : {}),
+          ...scrolling(cats.length, series.filter((s) => s.plot === "column").length, series.length + (rate ? 1 : 0)),
+          ...tip,
+        }),
+        categories: scrollCategories(cats),
+        dataset: [
+          ...series.map((s, si) => ({
+            seriesname: s.name,
+            color: colour(s.name, si),
+            ...(s.plot === "line" ? { renderAs: "line", ...line, anchorBgColor: colour(s.name, si) } : {}),
+            data: s.values.map((v, i) => (v === null ? {} : { value: str(v), ...(detail ? tipFor(i, s.name, fmt(v)) : {}) })),
+          })),
+          ...(rate
+            ? [
+                {
+                  seriesname: rate.name,
+                  parentYAxis: "S",
+                  renderAs: "line",
+                  ...line,
+                  color: colour(rate.name, series.length),
+                  anchorBgColor: colour(rate.name, series.length),
+                  data: rate.values.map((v, i) => (v === null ? {} : { value: str(v), ...(detail ? tipFor(i, rate.name, v.toFixed(rate.decimals)) : {}) })),
+                },
+              ]
+            : []),
         ],
       },
     },
     table: table(
-      "Monthly revenue, orders and conversion rate.",
-      ["Month", "Revenue", "Orders", "Conversion"],
-      a.categories.map((m, i) => [m, `$${a.revenue[i]}K`, a.orders[i].toLocaleString("en-US"), pct(a.conversion[i])]),
+      `${set.copy.caption}.`,
+      [set.copy.xAxis ?? "Category", ...series.map((s) => s.name), ...(rate ? [rate.name] : []), ...(detail ? [detail.head] : [])],
+      cats.map((c, i) => [
+        c,
+        ...series.map((s) => fmt(s.values[i])),
+        ...(rate ? [decimal(rate.values[i], rate.decimals)] : []),
+        ...(detail ? [detail.values[i]] : []),
+      ]),
     ),
+    ...cited(set),
   };
 };
 
-function longChannels(ctx: BuildContext, dual: boolean, extra: Record<string, unknown>) {
-  const { meta, d } = ctx;
+/**
+ * Stacks side by side in every category, one group per stack, with a line on a second axis in the variant that has
+ * one. Each stack keeps one colour in every group: full strength in the first group and lighter in the second.
+ */
+const scrollStackedGrouped =
+  (withLine: boolean): Builder =>
+  (ctx) => {
+    const { meta, mode } = ctx;
+    const set = need(SCROLL_STACKS, meta.slug);
+    const { categories: cats, groups, line: rate } = set.data;
+    const fmt = unitText(set.copy);
+    const hues = [ctx.palette[3], ctx.palette[2], ctx.palette[0], ctx.palette[7]];
+    const colour = (gi: number, si: number) => (gi === 0 ? hues[si % hues.length] : mix(surface(mode), hues[si % hues.length], 0.55));
+    const lined = withLine && rate ? rate : undefined;
+    return {
+      config: {
+        type: meta.type,
+        dataSource: {
+          chart: chart(ctx, {
+            ...copyAttrs(set.copy),
+            ...(lined
+              ? {
+                  pYAxisName: set.copy.yAxis ?? "",
+                  sYAxisName: lined.axis,
+                  sNumberSuffix: lined.suffix,
+                  sYAxisMinValue: String(lined.range.min),
+                  sYAxisMaxValue: String(lined.range.max),
+                  setAdaptiveSYMin: "0",
+                }
+              : {}),
+            decimals: "1",
+            ...scrolling(cats.length, groups.length, groups.reduce((n, g) => n + g.stacks.length, lined ? 1 : 0)),
+            ...tip,
+          }),
+          categories: categories(cats),
+          dataset: groups.map((g, gi) => ({ dataset: g.stacks.map((s, si) => ({ seriesname: s.name, color: colour(gi, si), data: values(s.values) })) })),
+          // A rising line is good news here, so it is green.
+          ...(lined ? { lineset: [{ seriesname: lined.name, color: ctx.tone.gain, anchorBgColor: ctx.tone.gain, ...line, data: values(lined.values) }] } : {}),
+        },
+      },
+      table: table(
+        `${set.copy.caption}.`,
+        [set.copy.xAxis ?? "Category", ...groups.flatMap((g) => g.stacks.map((s) => s.name)), ...(lined ? [lined.name] : [])],
+        cats.map((c, i) => [c, ...groups.flatMap((g) => g.stacks.map((s) => fmt(s.values[i]))), ...(lined ? [unitText(lined)(lined.values[i])] : [])]),
+      ),
+      ...cited(set),
+    };
+  };
+
+/** The histogram's ranges with the normal curve that has the same mean and spread, worked out here; the chart only draws it. */
+const histogramNormal: Builder = (ctx) => {
+  const { meta, mode } = ctx;
+  const set = need(XY_BINNED, meta.slug);
+  const b = set.data;
+  const bins = binned(b);
+  const n = b.values.length;
+  const mean = b.values.reduce((a, v) => a + v, 0) / n;
+  const sd = Math.sqrt(b.values.reduce((a, v) => a + (v - mean) ** 2, 0) / n);
+  // Expected count in each range: the normal density at the range's middle, times the count and the range width.
+  const curve = bins.map((_, i) => {
+    const mid = b.start + (i + 0.5) * b.width;
+    return (n * b.width * Math.exp(-((mid - mean) ** 2) / (2 * sd * sd))) / (sd * Math.sqrt(2 * Math.PI));
+  });
+  const y = (set.copy.yAxis ?? "Count").replace(/\s*\([^)]*\)$/, "");
+  const tenth = (v: number) => Math.round((v / b.per) * 10) / 10;
+  // Rain in blue, and the curve in a colour that stands out from it.
+  const countStyle = { seriesname: y, color: ctx.palette[3] };
+  const curveStyle = { seriesname: "Normal curve", renderAs: "spline", color: ctx.palette[2], lineThickness: "2.5", drawAnchors: "0" };
   return {
-    type: meta.type,
-    dataSource: {
-      chart: chart(ctx, {
-        xAxisName: "Month",
-        ...(dual
-          ? { pYAxisName: "Revenue", sYAxisName: "Conversion rate", sNumberSuffix: "%", sYAxisMinValue: "0", sYAxisMaxValue: "6", setAdaptiveSYMin: "0" }
-          : { yAxisName: "Revenue" }),
-        numberPrefix: "$",
-        numVisiblePlot: "12",
-        scrollheight: "8",
-        flatScrollBars: "1",
-        scrollShowButtons: "0",
-        ...tip,
-      }),
-      categories: categories(d.long.categories),
-      ...extra,
+    config: {
+      type: meta.type,
+      dataSource: {
+        chart: chart(ctx, {
+          ...copyAttrs(set.copy),
+          plotSpacePercent: "0",
+          showPlotBorder: "1",
+          plotBorderThickness: "1",
+          plotBorderAlpha: "100",
+          plotBorderColor: surface(mode),
+          showValues: "0",
+          plotToolText: `<b>$seriesName</b>, $label${b.unit}<br/>$dataValue`,
+        }),
+        categories: categories(bins.map((r) => r.label)),
+        dataset: [
+          { ...countStyle, data: bins.map((r) => ({ value: str(r.count) })) },
+          { ...curveStyle, data: curve.map((v) => ({ value: v.toFixed(1) })) },
+        ],
+      },
+      code: {
+        before: [
+          `const values = ${numberList([...b.values])};`,
+          "",
+          BINNING(b),
+          "",
+          "const mean = values.reduce((sum, v) => sum + v, 0) / values.length;",
+          "const sd = Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length);",
+          "const curve = counts.map((_, i) => {",
+          "  const mid = start + (i + 0.5) * width;",
+          "  return (values.length * width * Math.exp(-((mid - mean) ** 2) / (2 * sd * sd))) / (sd * Math.sqrt(2 * Math.PI));",
+          "});",
+        ].join("\n"),
+        fields: {
+          categories: "[{ category: counts.map((_, i) => ({ label: label(i) })) }]",
+          dataset: [
+            "[",
+            `    { ...${JSON.stringify(countStyle)}, data: counts.map((count) => ({ value: String(count) })) },`,
+            `    { ...${JSON.stringify(curveStyle)}, data: curve.map((value) => ({ value: value.toFixed(1) })) },`,
+            "  ]",
+          ].join("\n"),
+        },
+      },
     },
-  };
-}
-
-const longTable = (ctx: BuildContext, withConversion: boolean) => {
-  const l = ctx.d.long;
-  return table(
-    "Monthly revenue by sales channel over 24 months.",
-    ["Month", "Online", "Stores", ...(withConversion ? ["Conversion"] : [])],
-    l.categories.map((m, i) => [m, money(l.online[i]), money(l.stores[i]), ...(withConversion ? [pct(l.conversion[i])] : [])]),
-  );
-};
-
-const scrollCombi: Builder = (ctx) => {
-  const l = ctx.d.long;
-  return {
-    config: longChannels(ctx, false, {
-      dataset: [
-        { seriesname: "Online", data: values(l.online) },
-        { seriesname: "Stores", renderAs: "line", ...line, data: values(l.stores) },
-      ],
-    }),
-    table: longTable(ctx, false),
+    table: table(
+      `${set.copy.caption}: ${n} ${y.toLowerCase()} in ranges of ${b.width / b.per}${b.unit}, against the normal curve for a mean of ${tenth(mean)}${b.unit} and a spread of ${tenth(sd)}${b.unit}.`,
+      [set.copy.category ?? "Range", y, "Normal curve"],
+      bins.map((r, i) => [`${r.label}${b.unit}`, str(r.count), curve[i].toFixed(1)]),
+    ),
+    ...cited(set),
   };
 };
 
-const scrollCombiDual: Builder = (ctx) => {
-  const l = ctx.d.long;
-  return {
-    config: longChannels(ctx, true, {
-      dataset: [
-        { seriesname: "Online", data: values(l.online) },
-        { seriesname: "Stores", data: values(l.stores) },
-        { seriesname: "Conversion %", parentYAxis: "S", renderAs: "line", ...line, data: values(l.conversion) },
-      ],
-    }),
-    table: longTable(ctx, true),
-  };
-};
-
-const scrollStackedGrouped = (withLine: boolean): Builder => (ctx) => {
-  const l = ctx.d.long;
-  const split = (data: number[]) => {
-    const fresh = data.map((v) => Math.round(v * 0.55));
-    return [values(fresh), values(data.map((v, i) => v - fresh[i]))];
-  };
-  const [onlineNew, onlineRepeat] = split(l.online);
-  const [storesNew, storesRepeat] = split(l.stores);
-  return {
-    config: longChannels(ctx, withLine, {
-      dataset: [
-        { dataset: [{ seriesname: "Online (new)", data: onlineNew }, { seriesname: "Online (repeat)", data: onlineRepeat }] },
-        { dataset: [{ seriesname: "Stores (new)", data: storesNew }, { seriesname: "Stores (repeat)", data: storesRepeat }] },
-      ],
-      ...(withLine ? { lineset: [{ seriesname: "Conversion %", ...line, data: values(l.conversion) }] } : {}),
-    }),
-    table: longTable(ctx, withLine),
-  };
+export const combinationVariants: Record<string, Builder> = {
+  histnormal: histogramNormal,
 };
 
 export const combinationBuilders: Record<string, Builder> = {
-  mscombi2d: combi2d,
-  mscombi3d: combi3d,
-  mscombidy2d: combiDual,
-  mscombidy3d: combiDual,
-  mscolumnline3d: columnLine3d,
-  mscolumn3dlinedy: combiDual,
-  mssplinedy: splineDual,
-  stackedcolumn2dline: stackedLine,
-  stackedcolumn3dline: stackedLine,
-  stackedcolumn2dlinedy: stackedLineDual,
-  stackedcolumn3dlinedy: stackedLineDual,
-  stackedarea2dlinedy: stackedLineDual,
-  msstackedcolumn2dlinedy: stackedGroupedLine,
-  msstackedcolumn2dsplinedy: stackedGroupedLine,
+  mscombi2d: combo,
+  mscombi3d: combo,
+  mscombidy2d: combo,
+  mscombidy3d: combo,
+  mscolumnline3d: combo,
+  mscolumn3dlinedy: combo,
+  mssplinedy: combo,
+  stackedcolumn2dline: combo,
+  stackedcolumn3dline: combo,
+  stackedcolumn2dlinedy: combo,
+  stackedcolumn3dlinedy: combo,
+  stackedarea2dlinedy: combo,
+  msstackedcolumn2dlinedy: groupedCombo,
+  msstackedcolumn2dsplinedy: groupedCombo,
   multiaxisline: multiAxis,
   scrollcombi2d: scrollCombi,
-  scrollcombidy2d: scrollCombiDual,
+  scrollcombidy2d: scrollCombi,
   scrollmsstackedcolumn2d: scrollStackedGrouped(false),
   scrollmsstackedcolumn2dlinedy: scrollStackedGrouped(true),
 };

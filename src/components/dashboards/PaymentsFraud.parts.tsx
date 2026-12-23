@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import { fmtInt, Segmented, StatusDot, TONE_DOT, TONE_TEXT, type Tone } from "@/components/dashboards/kit";
@@ -13,7 +11,7 @@ import {
   type LogEntry,
 } from "@/components/dashboards/PaymentsFraud.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 /** A live number with a line swatch, used as the legend of a chart. */
 export function Reading({ color, label, value, unit, tone }: { color: string; label: string; value: string; unit?: string; tone?: Tone | null }) {
@@ -85,11 +83,11 @@ export function LeverRow({
           aria-checked={on}
           aria-labelledby={`${id}-t`}
           onClick={onToggle}
-          className="inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-1 text-xs font-medium text-muted transition hover:text-ink"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1 text-xs font-medium text-muted transition hover:text-ink pointer-coarse:h-10"
         >
           <span className="w-6 text-right">{on ? "On" : "Off"}</span>
-          <span className={cn("relative inline-flex h-5 w-9 items-center rounded-full transition", on ? "bg-brand" : "bg-line-strong")} aria-hidden="true">
-            <span className={cn("absolute size-4 rounded-full bg-white shadow-sm transition-transform", on ? "translate-x-[18px]" : "translate-x-0.5")} />
+          <span className={cn("relative inline-flex h-5 w-9 items-center rounded-full border transition", on ? "border-brand bg-brand" : "border-control-line bg-control")} aria-hidden="true">
+            <span className={cn("absolute size-3.5 rounded-full transition-transform", on ? "translate-x-[18px] bg-white" : "translate-x-[2px] bg-muted")} />
           </span>
         </button>
       </div>

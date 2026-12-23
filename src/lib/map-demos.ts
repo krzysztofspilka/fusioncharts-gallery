@@ -1,4 +1,6 @@
 import type { Pack } from "@/lib/catalog";
+import type { Source } from "@/lib/real-data/types";
+import { ROUTES } from "@/lib/routes";
 
 interface MapDemoElement {
   name: string;
@@ -19,10 +21,13 @@ export interface MapDemo {
   elements: MapDemoElement[];
   /** FusionCharts packs the example uses, warmed when its tile is hovered. */
   packs: Pack[];
+  /** For an example built on real facts: how they were confirmed, and where they come from. The others are simulated. */
+  note?: string;
+  sources?: readonly Source[];
 }
 
 export function mapDemoHref(slug: string): string {
-  return `/maps/examples/${slug}`;
+  return `${ROUTES.mapExamples}/${slug}`;
 }
 
 export const MAP_DEMOS: MapDemo[] = [
@@ -254,8 +259,150 @@ export const MAP_DEMOS: MapDemo[] = [
     ],
     packs: ["maps", "charts", "widgets", "timeseries", "gantt"],
   },
+  {
+    slug: "route-map",
+    title: "Route Map",
+    tagline: "Three record trips around the world",
+    summary: "Three record journeys around the world, from 72 days by sea and rail to under 8 days by air.",
+    about: [
+      "The map follows three real journeys around the world, stop by stop. Nellie Bly went by steamship and train in 1889. The airship Graf Zeppelin flew round in 1929, and Wiley Post flew alone in 1933. Each route follows the great circle between its stops, and the countries where a traveller stopped are shaded.",
+      "Play the clock to watch all three set off on the same day, or pick one traveller to follow. Click a stop on the map or in the list for the date and what happened there. The charts below show how far each had come by the end of every day, and how much of each trip went on waiting.",
+    ],
+    elements: [
+      { name: "Great-circle routes", text: "Each leg is a chain of connectors between invisible markers, so long hops curve the way they were flown or sailed. Train legs are dashed." },
+      { name: "Stops", text: "A marker at every stop. Its tooltip gives the day of the journey and a fact from the sources." },
+      { name: "Travellers", text: "Each traveller moves along the route on a shared clock, with the road behind them drawn bright." },
+      { name: "Countries with a stop", text: "Shaded from a colour range by how many of the shown journeys stopped there. Hover one to see where." },
+      { name: "Distance by day", text: "One line a journey, growing as the clock runs. Post's line ends on day 8 and Bly's on day 73." },
+      { name: "Moving and waiting", text: "Stacked bars of days on the way and days waiting, leg by leg. Click a bar to open that stop." },
+    ],
+    packs: ["maps", "charts"],
+    note: "Dates and totals are confirmed in at least two sources each; Bly's dates for Brindisi come from her own record of the trip. Distances on the chart are measured along the drawn route, from stop to stop, so they run shorter than the totals the travellers logged.",
+    sources: [
+      { name: "Nellie Bly: Around the World in Seventy-Two Days (1890), University of Pennsylvania transcription", url: "https://digital.library.upenn.edu/women/bly/world/world.html" },
+      { name: "Heinz History Center: Nellie Bly's trip day by day", url: "https://www.heinzhistorycenter.org/learn/women-forging-the-way/nellie-bly/" },
+      { name: "PBS American Experience: Nellie Bly milestones", url: "https://www.pbs.org/wgbh/americanexperience/features/world-nellie-milestones" },
+      { name: "Airships.net: Graf Zeppelin's round-the-world flight", url: "https://www.airships.net/blog/graf-zeppelin-round-the-world-flight-august-1929/" },
+      { name: "Wikipedia: LZ 127 Graf Zeppelin operational history", url: "https://en.wikipedia.org/wiki/LZ_127_Graf_Zeppelin_operational_history" },
+      { name: "Smithsonian National Air and Space Museum: Wiley Post", url: "https://airandspace.si.edu/stories/editorial/wiley-post" },
+      { name: "Oklahoma Historical Society: Wiley H. Post's around-the-world solo flight", url: "https://gateway.okhistory.org/ark:/67531/metadc2099518/m2/1/high_res_d/1977-v55-n03_a06.pdf" },
+      { name: "This Day in Aviation: 22 July 1933", url: "https://www.thisdayinaviation.com/22-july-1933/" },
+    ],
+  },
+  {
+    slug: "icon-map",
+    title: "Icon Map",
+    tagline: "The world's great telescopes, by kind",
+    summary: "Nineteen great observatories, each marked with an icon for its kind, and which have a dark sky right now.",
+    about: [
+      "Each of the 19 observatories is an image marker, drawn as an icon for its kind. Optical telescopes are domes and radio telescopes are dishes. Gravitational-wave detectors show the two long arms they are built around. Where icons would overlap, as in northern Chile, they move apart and a thin line leads back to the real site.",
+      "Turn each kind on or off, and the host countries recolour with them. The sun moves too. A ring marks every optical telescope under a dark sky right now, and Play a day runs the next 24 hours in six seconds. Click an icon or a bar in the chart for the observatory's numbers and its story.",
+    ],
+    elements: [
+      { name: "Icons by kind", text: "Image markers drawn from SVG, one shape and colour per kind, so the type of place reads without a legend." },
+      { name: "Overlap handling", text: "Icons that would cover each other move apart, with a dot and a line back to the true site." },
+      { name: "Dark sky now", text: "The sun's position is worked out for the time shown. Optical telescopes more than 12° into the night get a turning ring." },
+      { name: "Host countries", text: "Shaded from a colour range by how many of the shown observatories they hold." },
+      { name: "Kind filter", text: "Buttons above the map turn each kind on or off. The map, the chart and the numbers follow." },
+      { name: "Years at work", text: "A bar for each observatory, longest first, labelled with its year of first light. Click a bar to open it." },
+    ],
+    packs: ["maps", "charts"],
+    note: "Positions, sizes and years of first light are confirmed in two sources each, usually the operator and an encyclopedia. A few heights come from one source, and the height of FAST is approximate. The dark-sky ring follows the sun for the time shown; it cannot see clouds.",
+    sources: [
+      { name: "ESO: Very Large Telescope", url: "https://www.eso.org/public/teles-instr/paranal-observatory/vlt/" },
+      { name: "ESO: ALMA", url: "https://www.eso.org/public/teles-instr/alma/" },
+      { name: "W. M. Keck Observatory: 25 years of first light", url: "https://keckobservatory.org/first_light_marks_25_years_of_hawaiis_leadership_in_astronomy/" },
+      { name: "IAC: Gran Telescopio Canarias", url: "https://www.gtc.iac.es/gtc/gtc.php" },
+      { name: "SALT: The telescope", url: "https://www.salt.ac.za/telescope/" },
+      { name: "Rubin Observatory: Key numbers", url: "https://rubinobservatory.org/for-scientists/rubin-101/key-numbers" },
+      { name: "Max Planck Institute for Radio Astronomy: Effelsberg", url: "https://www.mpifr-bonn.mpg.de/en/effelsberg" },
+      { name: "SARAO: About MeerKAT", url: "https://www.sarao.ac.za/science/meerkat/about-meerkat/" },
+      { name: "CSIRO: Parkes radio telescope users guide", url: "https://www.parkes.atnf.csiro.au/observing/documentation/users_guide/pkug.html" },
+      { name: "ASTRON: LOFAR", url: "https://www.astron.nl/telescopes/lofar/" },
+      { name: "LIGO Caltech: Facts", url: "https://www.ligo.caltech.edu/page/facts" },
+      { name: "EGO: Virgo history", url: "https://www.virgo-gw.eu/about/virgo-history/" },
+      { name: "ICRR, University of Tokyo: KAGRA", url: "https://www.icrr.u-tokyo.ac.jp/en/facility/4219/" },
+      { name: "Wikipedia: the article on each observatory", url: "https://en.wikipedia.org/wiki/List_of_largest_optical_reflecting_telescopes" },
+    ],
+  },
+  {
+    slug: "drill-down-map",
+    title: "Drill-down Map",
+    tagline: "World Heritage by continent and country",
+    summary: "UNESCO World Heritage sites on a world map that opens each continent's countries, with the split by kind at every level.",
+    about: [
+      "The world map shades each continent by the World Heritage sites of its countries, 1,273 sites in all after the 2026 session. Click a continent and its own map opens, with every country shaded by its count. Click a country for its sites by kind and one famous example.",
+      "A switch above the map picks one kind of site, and every level recolours. The bars rank the continents, or the countries inside one, and a click on a bar drills down too. The doughnut gives the split by kind for the level on screen; click a slice to filter by it.",
+    ],
+    elements: [
+      { name: "Two levels of map", text: "The world map with its continents, then a continent's own map with its countries. Back and the trail above the map return." },
+      { name: "Shading", text: "A gradient colour range for each kind of site, from few sites to many. Countries with none stay plain and do not react." },
+      { name: "Kind of site", text: "A switch that recolours every level by one kind. The doughnut and the bars follow it." },
+      { name: "Linked bars", text: "Sites by kind, stacked, for the continents or a continent's top countries. A click on a bar drills down." },
+      { name: "Doughnut", text: "The split by kind for the level on screen. Click a slice to filter the map by it." },
+      { name: "Country panel", text: "The counts by kind, and a famous example for the countries with the most sites." },
+    ],
+    packs: ["maps", "charts"],
+    note: "Counts are UNESCO's, after the 48th session of the World Heritage Committee in July 2026, and match Wikipedia's country lists apart from two places where UNESCO's own listing differs. A site shared by two countries counts for each, so continent sums run higher than the world total. Russia and Türkiye count with Europe.",
+    sources: [
+      { name: "UNESCO: World Heritage List statistics", url: "https://whc.unesco.org/en/list/stat" },
+      { name: "UNESCO: World Heritage List", url: "https://whc.unesco.org/en/list/" },
+      { name: "UNESCO: Properties inscribed in 2026", url: "https://whc.unesco.org/en/newproperties/" },
+      { name: "Wikipedia: World Heritage Site", url: "https://en.wikipedia.org/wiki/World_Heritage_Site" },
+      { name: "Wikipedia: Lists of World Heritage Sites", url: "https://en.wikipedia.org/wiki/Lists_of_World_Heritage_Sites" },
+    ],
+  },
 ];
 
+
+/**
+ * Map chart examples: single maps with markers, routes or a drill-down, shown in the gallery's chart frame with its
+ * Code and Install tabs. Their chart settings live in `src/lib/catalog/map-charts.ts` under the same slugs.
+ */
+export const MAP_CHART_DEMOS: MapDemo[] = [
+  {
+    slug: "bubble-map",
+    title: "Bubble Map",
+    tagline: "Circles sized by value at each location",
+    summary: "Circles sized by value at exact locations",
+    about: [
+      "A bubble map places a circle at each location and sizes it by value. Unlike a shaded map, it does not let large countries dominate the picture, so a small city with a high value still stands out.",
+      "Use it when values belong to cities, sites or stores and not to whole regions.",
+    ],
+    elements: [
+      { name: "Data", text: "One value for each of a few to a few dozen locations" },
+      { name: "Retail", text: "Revenue by store or city" },
+      { name: "Marketing", text: "Event attendance by venue" },
+      { name: "Operations", text: "Stock held at each warehouse" },
+      { name: "IT", text: "Traffic served by each data center" },
+    ],
+    packs: ["maps"],
+  },
+  {
+    slug: "diverging-choropleth",
+    title: "Diverging Choropleth",
+    tagline: "Above and below zero on a map",
+    summary: "Above and below zero on a map",
+    about: [
+      "A diverging choropleth uses two colors that meet at a neutral middle. Regions that rose take one color, regions that fell take the other, and pale regions barely changed. Direction and strength are visible in one view.",
+      "Use it for change, balance or distance from an average.",
+    ],
+    elements: [
+      { name: "Data", text: "Values on both sides of a meaningful middle" },
+      { name: "Business", text: "Growth or decline by state" },
+      { name: "Politics", text: "Swing between two parties" },
+      { name: "Climate", text: "Difference from the normal temperature" },
+      { name: "Real estate", text: "Price change by region" },
+    ],
+    packs: ["maps"],
+  },
+];
+
+/** Every map example in one list, as the Maps section shows them: the larger live examples, then the map charts. */
+export const MAP_EXAMPLES: MapDemo[] = [...MAP_DEMOS, ...MAP_CHART_DEMOS];
+
 export function getMapDemo(slug: string): MapDemo | undefined {
-  return MAP_DEMOS.find((d) => d.slug === slug);
+  return MAP_DEMOS.find((d) => d.slug === slug) ?? MAP_CHART_DEMOS.find((d) => d.slug === slug);
 }
+
+export const isMapChartDemo = (slug: string) => MAP_CHART_DEMOS.some((d) => d.slug === slug);

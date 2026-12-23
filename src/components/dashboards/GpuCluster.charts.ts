@@ -697,6 +697,7 @@ export function waitSource(q: Queue, mode: ChartMode, narrow: boolean) {
       showMean: "0",
       showAllOutliers: "0",
       plotSpacePercent: "45",
+      numVisiblePlot: String(PRIORITIES.length),
       upperBoxColor: PRIORITY_COLORS[mode][1],
       lowerBoxColor: PRIORITY_COLORS[mode][2],
       upperWhiskerColor: muted(mode),

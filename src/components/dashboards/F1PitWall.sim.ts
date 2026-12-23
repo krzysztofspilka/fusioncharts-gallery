@@ -38,7 +38,6 @@ const STILL = 2.4;
 const BATTERY_MJ = 4;
 
 export type Track = "green" | "yellow" | "vsc" | "sc" | "red";
-export const TRACK_LABEL: Record<Track, string> = { green: "Green", yellow: "Yellow", vsc: "VSC", sc: "Safety car", red: "Red flag" };
 export const TRACK_STATUS: Record<Track, Status> = { green: "normal", yellow: "watch", vsc: "watch", sc: "critical", red: "critical" };
 /** Time lost driving through the pit lane, on top of the stop itself. Smaller when the field is slowed. */
 const LANE: Record<Track, number> = { green: 19.2, yellow: 19.2, vsc: 13.5, sc: 10.8, red: 0 };

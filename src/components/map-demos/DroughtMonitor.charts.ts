@@ -3,6 +3,7 @@
  * returns FusionCharts JSON, so the component can push it through `setJSONData`.
  */
 
+import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { RESERVOIRS, STATES, toUs, type Reservoir, type StateFrame, type StateGeo } from "./DroughtMonitor.geo";
 import {
@@ -129,11 +130,7 @@ function mapChart(mode: ChartMode, narrow: boolean, county: boolean) {
     entityBorderColor: EDGE[mode],
     entityBorderThickness: county ? "0.4" : "0.8",
     entityBorderAlpha: county ? "70" : "100",
-    showEntityHoverEffect: "1",
-    entityBorderHoverColor: INK[mode],
-    entityBorderHoverThickness: "1.4",
-    entityBorderHoverAlpha: "90",
-    entityFillHoverAlpha: "100",
+    ...mapHover(mode),
     showMarkerHoverEffect: "1",
     markerBorderHoverColor: INK[mode],
     markerBorderHoverThickness: "2",
@@ -312,6 +309,7 @@ function stateTip(f: Frame, i: number): string {
 /** The national map: states shaded by severe drought, or by how much of each got worse. */
 export function nationalSource(f: Frame) {
   const ch = f.mode === "change" ? changeOver(f.model, f.w, f.window) : null;
+  const range = ch ? changeRange(f.theme) : severeRange(f.theme);
   const data = STATES.map((st, i) => {
     const value = ch ? netBucket((ch.worse[i] - ch.better[i]) * 100) : clamp(severe(shares(f.model, i, f.w)) * 100, 0, 100);
     return {
@@ -319,6 +317,7 @@ export function nationalSource(f: Frame) {
       value: value.toFixed(2),
       showLabel: "0",
       toolText: stateTip(f, i),
+      ...hoverFill(rangeColor(value.toFixed(2), range), f.theme),
     };
   });
   const items = reservoirMarkers(f, (r) => toUs(r.lat, r.lon));
@@ -326,7 +325,7 @@ export function nationalSource(f: Frame) {
   const ann = stamp(f, f.mode === "change" ? `Change over ${windowText(f.window)}` : `${weekNo(f.w)}, ${fmtPct(severe(s))} severe or worse`);
   return {
     chart: mapChart(f.theme, f.narrow, false),
-    colorrange: ch ? changeRange(f.theme) : severeRange(f.theme),
+    colorrange: range,
     data,
     ...(items.length ? { markers: { items } } : {}),
     ...(ann ? { annotations: ann } : {}),
@@ -359,6 +358,7 @@ function countyTip(f: Frame, cm: CountyModel, i: number, st: StateGeo): string {
 
 /** A state's counties: drought category, or how many categories each moved. */
 export function countySource(f: Frame, st: StateGeo, cm: CountyModel, frame: StateFrame) {
+  const range = f.mode === "change" ? changeRange(f.theme) : catRange(f.theme);
   const data = cm.ids.map((id, i) => {
     const now = cm.cat[i * WEEKS + f.w];
     const value = f.mode === "change" ? diffBucket(now - cm.cat[i * WEEKS + Math.max(0, f.w - f.window)]) : now;
@@ -367,6 +367,7 @@ export function countySource(f: Frame, st: StateGeo, cm: CountyModel, frame: Sta
       id,
       value: String(value),
       toolText: countyTip(f, cm, i, st),
+      ...hoverFill(rangeColor(value, range), f.theme),
       ...(sel ? { borderColor: INK[f.theme], borderThickness: "2.2", borderAlpha: "100" } : {}),
     };
   });
@@ -383,7 +384,7 @@ export function countySource(f: Frame, st: StateGeo, cm: CountyModel, frame: Sta
   const ann = stamp(f, sub);
   return {
     chart: mapChart(f.theme, f.narrow, true),
-    colorrange: f.mode === "change" ? changeRange(f.theme) : catRange(f.theme),
+    colorrange: range,
     data,
     ...(items.length ? { markers: { items } } : {}),
     ...(ann ? { annotations: ann } : {}),

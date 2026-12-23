@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useRef } from "react";
 import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
@@ -60,7 +58,7 @@ const LadderRow = memo(function LadderRow({ price, size, max, side }: { price: n
         aria-hidden="true"
         className={cn(
           "absolute inset-y-0.5 right-0 w-full origin-right rounded-sm opacity-15 transition-transform duration-500 ease-out",
-          side === "bid" ? "bg-[#1fae6a] [[data-theme=dark]_&]:bg-[#3dd68c]" : "bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]",
+          side === "bid" ? "bg-[#1fae6a] dark:bg-[#3dd68c]" : "bg-[#e5384c] dark:bg-[#ff5d6c]",
         )}
         style={{ transform: `scaleX(${size / max})` }}
       />
@@ -162,7 +160,7 @@ export const Tape = memo(function Tape({ symbol }: { symbol: string }) {
         <span className="text-right">Size</span>
       </div>
       {/* Older trades fade by position, in CSS, so a new trade only renders its own row. */}
-      <ol className="mt-1 space-y-px [&>li:nth-child(n+5)]:opacity-85 [&>li:nth-child(n+8)]:opacity-70 [&>li:nth-child(n+11)]:opacity-55" aria-label="Latest trades, newest first">
+      <ol className="mt-1 space-y-px" aria-label="Latest trades, newest first">
         {rows.map((p) => (
           <TapeRow key={p.id} time={p.time} price={p.price} size={p.size} buy={p.side === "buy"} block={p.size >= book.base * 1.2} />
         ))}

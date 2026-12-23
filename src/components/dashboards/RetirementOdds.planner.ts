@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { mainReply, runPipeline, type Outcome, type Reply, type Request, type Summary, type TornadoRow } from "@/components/dashboards/RetirementOdds.sim";
 

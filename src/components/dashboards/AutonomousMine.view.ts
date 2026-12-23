@@ -1,16 +1,6 @@
 import type { Delta, Status } from "@/components/dashboards/kit";
-import { MINES, SHOVELS, TRUCKS } from "@/components/dashboards/AutonomousMine.geo";
-import {
-  DAYS_WATCH,
-  fmtDays,
-  type MineSim,
-  planMoved,
-  planRailed,
-  type Sample,
-  SHIP_RATE,
-  targetCycle,
-  TRAINS,
-} from "@/components/dashboards/AutonomousMine.sim";
+import { MINES, TRUCKS } from "@/components/dashboards/AutonomousMine.geo";
+import { type MineSim, planMoved, type Sample, targetCycle } from "@/components/dashboards/AutonomousMine.sim";
 
 /**
  * What the header tiles show, for one mine or all four, at any recorded minute.
@@ -63,12 +53,10 @@ function utilOf(p: Sample, mine: number | null): number {
   return v / w;
 }
 
-function daysOf(p: Sample, mine: number | null): number {
-  if (mine !== null) return p.days[mine];
-  return p.stock.reduce((a, b) => a + b, 0) / SHIP_RATE.reduce((a, b) => a + b, 0);
-}
-
-/** Header tiles. `short` drops the words after each change and the notes, for two tiles a row on phones. */
+/**
+ * The five header tiles, most checked first. Rail and port have their own panels, so they have no tile.
+ * `short` drops the words after each change and the notes, for two tiles a row on phones.
+ */
 export function tiles(s: MineSim, idx: number, mine: number | null, wide: boolean, short = false): Tile[] {
   const list = s.samples;
   const cur = list[idx];
@@ -97,17 +85,6 @@ export function tiles(s: MineSim, idx: number, mine: number | null, wide: boolea
   const target = targetCycle(mine);
 
   const util = utilOf(cur, mine);
-  const transit = sum(cur.transit, mine);
-  const held = sum(cur.held, mine);
-
-  const railed = sum(cur.railed, mine);
-  const railPlan = mines(mine).reduce((a, m) => a + planRailed(m, t), 0);
-  const railRatio = railPlan > 0 ? railed / railPlan : 1;
-
-  const days = daysOf(cur, mine);
-  const lowest = mines(mine).reduce((a, m) => (cur.days[m] < cur.days[a] ? m : a), mines(mine)[0]);
-  const lowDays = cur.days[lowest];
-
   const safety = sum(cur.safety, mine);
   const lvOpen = s.lv && (mine === null || s.lv.mine === mine) && s.lv.until > t ? 1 : 0;
 
@@ -122,7 +99,6 @@ export function tiles(s: MineSim, idx: number, mine: number | null, wide: boolea
       delta: pctDelta(ratio),
       spark: spark((p) => (sum(p.moved, mine) - mines(mine).reduce((a, m) => a + planMoved(m, p.t), 0)) / 1000),
       status: ratio < 0.95 ? "critical" : ratio < 0.975 ? "watch" : "normal",
-      note: `Plan ${(plan / 1000).toLocaleString("en-US", { maximumFractionDigits: 0 })} kt`,
     },
     {
       label: "Trucks operating",
@@ -142,42 +118,15 @@ export function tiles(s: MineSim, idx: number, mine: number | null, wide: boolea
       status: cyc > target * 1.3 ? "critical" : cyc > target * 1.12 ? "watch" : "normal",
     },
     {
-      label: short ? "Shovel use" : "Shovel utilization",
+      label: "Shovel use",
       value: util.toFixed(0),
       unit: "%",
       delta: change(util - utilOf(hour, mine), 1, w(" pts in 1 h"), true),
       spark: spark((p) => utilOf(p, mine)),
       status: util < 70 ? "watch" : "normal",
-      note: `${SHOVELS.filter((x) => mine === null || x.mine === mine).length} shovels`,
     },
     {
-      label: "Trains in transit",
-      value: String(transit),
-      unit: mine === null ? `of ${TRAINS}` : undefined,
-      delta: change(transit - sum(hour.transit, mine), 0, w(" in 1 h"), null),
-      spark: spark((p) => sum(p.transit, mine)),
-      status: held > 0 ? "watch" : "normal",
-      note: held > 0 ? `${held} held` : undefined,
-    },
-    {
-      label: "Railed today",
-      value: (railed / 1000).toLocaleString("en-US", { maximumFractionDigits: 0 }),
-      unit: "kt",
-      delta: pctDelta(railRatio),
-      spark: spark((p) => sum(p.railed, mine) / 1000),
-      status: railRatio < 0.85 ? "watch" : "normal",
-    },
-    {
-      label: "Port stockpile",
-      value: fmtDays(days),
-      unit: "days",
-      delta: change(days - daysOf(hour, mine), 2, "", true),
-      spark: spark((p) => daysOf(p, mine)),
-      status: lowDays < DAYS_WATCH ? "watch" : "normal",
-      note: mine === null ? `${MINES[lowest].grade} ${fmtDays(lowDays)}` : MINES[mine].grade,
-    },
-    {
-      label: short ? "Safety" : "Safety interactions",
+      label: "Safety events",
       value: String(safety),
       unit: "today",
       delta: change(safety - (sum(hour.safety, mine) > safety ? 0 : sum(hour.safety, mine)), 0, w(" in 1 h"), false),

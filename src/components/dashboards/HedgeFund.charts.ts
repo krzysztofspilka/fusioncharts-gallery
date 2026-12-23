@@ -1,3 +1,4 @@
+import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { REGIONS, STRATEGIES, type StrategyId } from "@/components/dashboards/HedgeFund.book";
 import {
@@ -361,6 +362,7 @@ export const mapTop = (rows: Expo[]) => Math.ceil(Math.max(5, ...rows.map((r) =>
 
 export function mapSource(rows: Expo[], mode: ChartMode) {
   const top = mapTop(rows);
+  const range = { gradient: "1", minvalue: String(-top), code: C.short[mode], color: [{ maxvalue: "0", code: C.track[mode] }, { maxvalue: String(top), code: C.long[mode] }] };
   return {
     chart: {
       ...chartSkin(mode),
@@ -368,11 +370,9 @@ export function mapSource(rows: Expo[], mode: ChartMode) {
       showLegend: "0",
       entityBorderColor: C.surface[mode],
       entityBorderThickness: "1",
-      entityFillHoverColor: C.warn[mode],
-      entityFillHoverAlpha: "60",
       nullEntityColor: C.track[mode],
       nullEntityAlpha: "100",
-      showEntityHoverEffect: "1",
+      ...mapHover(mode),
       numberSuffix: "%",
       decimals: "1",
       chartTopMargin: "2",
@@ -380,15 +380,7 @@ export function mapSource(rows: Expo[], mode: ChartMode) {
       chartLeftMargin: "2",
       chartRightMargin: "2",
     },
-    colorRange: {
-      gradient: "1",
-      minValue: String(-top),
-      code: C.short[mode],
-      color: [
-        { maxValue: "0", code: C.track[mode] },
-        { maxValue: String(top), code: C.long[mode] },
-      ],
-    },
+    colorRange: range,
     data: REGIONS.map((g, i) => {
       const r = rows[i];
       const empty = Math.abs(r.long) + Math.abs(r.short) < 1e-6;
@@ -397,6 +389,7 @@ export function mapSource(rows: Expo[], mode: ChartMode) {
         : {
             id: g.id,
             value: (r.net * 100).toFixed(1),
+            ...hoverFill(rangeColor((r.net * 100).toFixed(1), range), mode),
             toolText: `<b>${g.name}</b>{br}Long ${signed(r.long * 100, 1)}{br}Short ${signed(r.short * 100, 1)}{br}Net <b>${signed(r.net * 100, 1)}</b>`,
           };
     }),
@@ -543,75 +536,6 @@ export function stressSource(matrix: number[][], mode: ChartMode, active: Scenar
       data: SCENARIOS.map((sc, j) => ({ value: matrix[j][i].toFixed(1), alpha: active !== "live" && active !== sc.id ? "25" : "95" })),
     })),
     trendlines: [{ line: [{ startValue: "0", color: C.dim[mode], thickness: "1", displayValue: " " }] }],
-  };
-}
-
-export function sparkSource(values: number[], color: string, mode: ChartMode, suffix: string, digits: number) {
-  return {
-    chart: {
-      ...chartSkin(mode),
-      bgAlpha: "0",
-      canvasBgAlpha: "0",
-      lineColor: color,
-      lineThickness: "1.5",
-      showOpenAnchor: "0",
-      showCloseAnchor: "1",
-      showHighAnchor: "0",
-      showLowAnchor: "0",
-      closeColor: color,
-      anchorRadius: "2.5",
-      showOpenValue: "0",
-      showCloseValue: "0",
-      showHighLowValue: "0",
-      setAdaptiveYMin: "1",
-      chartLeftMargin: "0",
-      chartRightMargin: "3",
-      chartTopMargin: "3",
-      chartBottomMargin: "17",
-      periodLength: "0",
-      animation: "0",
-      numberSuffix: suffix,
-      decimals: String(digits),
-      plotToolText: "$dataValue",
-    },
-    dataset: [{ data: values.map((v) => ({ value: v.toFixed(4) })) }],
-  };
-}
-
-export function heroSource(nav: { date: string; nav: number }[], mode: ChartMode) {
-  const data = nav.map((d) => ({ value: d.nav.toFixed(1) }));
-  return {
-    chart: {
-      ...chartSkin(mode),
-      bgAlpha: "0",
-      canvasBgAlpha: "0",
-      showLabels: "0",
-      showYAxisValues: "0",
-      numDivLines: "0",
-      divLineAlpha: "0",
-      showLegend: "0",
-      setAdaptiveYMin: "1",
-      usePlotGradientColor: "1",
-      plotGradientColor: C.surface[mode],
-      plotFillAngle: "90",
-      plotFillRatio: "0,100",
-      showPlotBorder: "0",
-      drawAnchors: "0",
-      lineThickness: "2",
-      chartLeftMargin: "0",
-      chartRightMargin: "0",
-      chartTopMargin: "6",
-      chartBottomMargin: "16",
-      numberPrefix: "$",
-      numberSuffix: "m",
-      decimals: "0",
-      plotToolText: "$label, NAV <b>$dataValue</b>",
-    },
-    categories: [{ category: nav.map((d) => ({ label: shortDate(d.date) })) }],
-    dataset: [
-      { seriesname: "NAV area", renderAs: "area", color: C.fund[mode], alpha: "32", showToolTip: "0", data },
-      { seriesname: "NAV", renderAs: "line", color: C.fund[mode], data },
-    ],
   };
 }
 

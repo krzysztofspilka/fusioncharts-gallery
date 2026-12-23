@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -7,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
+  CONTROL,
   fmtInt,
   KpiGrid,
   KpiTile,
@@ -14,6 +13,7 @@ import {
   Panel,
   ScenarioButton,
   Segmented,
+  StatusBar,
   StatusIcon,
   statusText,
   TimeControl,
@@ -108,8 +108,6 @@ const POWER: Pack[] = ["powercharts"];
 const WIDGETS: Pack[] = ["widgets"];
 const TIME: Pack[] = ["timeseries"];
 const REPLAY_MS = 800;
-/** A wide gap between the clock and the company line. */
-const SEP = "\u2002\u2002";
 const MIX_WINDOW = 60;
 
 type Charts = Record<string, FusionChartInstance | undefined>;
@@ -134,22 +132,12 @@ const signed = (n: number, digits = 0) => {
 };
 const money = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${fmtInt(n / 1000)}k`);
 
+/** Five tiles, most checked first. Utilization, rating and safety have their own panels below. */
 const KPIS: KpiDef[] = [
-  { key: "online", label: "Drivers online", value: (v) => fmtInt(v), delta: (d) => signed(d), upGood: true, status: () => "normal" },
-  { key: "util", label: "Fleet utilization", unit: "%", value: (v) => v.toFixed(0), delta: (d) => `${signed(d)} pts`, upGood: null, status: (v) => (v > 85 ? "critical" : v > 72 || v < 35 ? "watch" : "normal") },
-  { key: "reqMin", label: "Requests / min", value: (v) => fmtInt(v), delta: (d) => signed(d), upGood: null, status: () => "normal" },
+  { key: "eta", label: "Pickup ETA", unit: "min", value: (v) => v.toFixed(1), delta: (d) => `${signed(d, 1)} min`, upGood: false, status: (v) => (v > 10 ? "critical" : v > 7 ? "watch" : "normal") },
   { key: "unfulfilled", label: "Unfulfilled", unit: "%", value: (v) => v.toFixed(1), delta: (d) => `${signed(d, 1)} pts`, upGood: false, status: (v) => (v > 15 ? "critical" : v > 5 ? "watch" : "normal") },
-  { key: "eta", label: "Median pickup ETA", unit: "min", value: (v) => v.toFixed(1), delta: (d) => `${signed(d, 1)} min`, upGood: false, status: (v) => (v > 10 ? "critical" : v > 7 ? "watch" : "normal") },
-  { key: "rating", label: "Average rating", value: (v) => v.toFixed(2), delta: (d) => signed(d, 2), upGood: true, status: (v) => (v < 4.6 ? "critical" : v < 4.72 ? "watch" : "normal") },
-  {
-    key: "safety",
-    label: "Safety events",
-    unit: "/ h",
-    value: (v) => fmtInt(v),
-    delta: (d) => signed(d),
-    upGood: false,
-    status: (v, s) => (s.pin && !s.pin.safe ? "critical" : v > 330 ? "watch" : "normal"),
-  },
+  { key: "reqMin", label: "Requests / min", value: (v) => fmtInt(v), delta: (d) => signed(d), upGood: null, status: () => "normal" },
+  { key: "online", label: "Drivers online", value: (v) => fmtInt(v), delta: (d) => signed(d), upGood: true, status: () => "normal" },
   { key: "revenue", label: "Revenue today", value: (v) => money(v), delta: (d) => `${d >= 0 ? "+" : "−"}${money(Math.abs(d))}`, upGood: true, status: () => "normal" },
 ];
 
@@ -513,7 +501,7 @@ export default function TaxiFleet() {
   };
 
   /* Header status */
-  const status = headerStatus(sim, zoneCounts, range, replaySnap);
+  const status = headerStatus(sim, zoneCounts, range, replaySnap, busiest[0]);
   const alerts: Alert[] = sim.notes
     .filter((n) => !replaySnap || n.t <= replaySnap.t + MIN)
     .slice(0, 14)
@@ -527,38 +515,23 @@ export default function TaxiFleet() {
   const shownCounts = mapView.cars ? countCars(mapView.cars) : null;
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Fleet status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusIcon status={status.status} className="mt-1 size-5" />
-            <div className="min-w-0">
-              <p className={cn("text-lg font-semibold tracking-tight", status.status === "normal" ? "text-ink" : statusText(status.status))} aria-live="polite">
-                {status.title}
-              </p>
-              <p className={LABEL}>{status.detail}</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stop} label="Play concert surge" />
-          </div>
-        </div>
-        {range === "replay" && (
-          <div className="mt-4">
-            <ReplayBar
-              cursor={replaySnap?.t ?? replay.cursor}
-              from={replayFrom}
-              to={replayTo}
-              playing={replay.playing}
-              onToggle={() => setReplay((r) => (r.playing ? { ...r, playing: false } : { cursor: r.cursor >= replayTo ? replayFrom : r.cursor, playing: true }))}
-              onSeek={(t) => setReplay({ cursor: t, playing: false })}
-            />
-          </div>
-        )}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Fleet status" status={status.status} title={status.title} detail={status.detail} meta={status.meta}>
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stop} label="Play concert surge" />
+      </StatusBar>
+      {range === "replay" && (
+        <ReplayBar
+          cursor={replaySnap?.t ?? replay.cursor}
+          from={replayFrom}
+          to={replayTo}
+          playing={replay.playing}
+          onToggle={() => setReplay((r) => (r.playing ? { ...r, playing: false } : { cursor: r.cursor >= replayTo ? replayFrom : r.cursor, playing: true }))}
+          onSeek={(t) => setReplay({ cursor: t, playing: false })}
+        />
+      )}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         {KPIS.map((def) => {
           const v = k[def.key];
           const st = def.status(v, sim);
@@ -571,15 +544,15 @@ export default function TaxiFleet() {
               delta={deltaOf(def, v, ref?.k[def.key])}
               spark={[...kSeries.map((p) => p.k[def.key]), v]}
               status={st}
-              note={<span className="hidden sm:inline">{RANGE_WORD[range]}</span>}
+              note={<span className="hidden @[60rem]:inline">{RANGE_WORD[range]}</span>}
             />
           );
         })}
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-8"
+          className="xl:col-span-8"
           title={`${CITY} supply and demand`}
           subtitle={range === "live" ? "120 zones, every 2 s" : range === "replay" ? "Recorded minutes, live feed paused" : `Average over the ${range === "1h" ? "last hour" : "last 24 hours"}`}
           aside={
@@ -592,7 +565,7 @@ export default function TaxiFleet() {
         >
           <div className="flex min-w-0 flex-col gap-4">
             <div className="min-w-0 flex-1">
-              <div ref={mapBox} className="h-[230px] w-full sm:h-[400px] lg:h-[440px] xl:h-[460px]">
+              <div ref={mapBox} className="h-[280px] w-full sm:h-[400px] xl:h-[440px]">
                 {size && (
                   <LiveChart
                     packs={CHARTS}
@@ -613,7 +586,7 @@ export default function TaxiFleet() {
               <MapLegend mode={mode} showCars={!!mapView.cars} counts={shownCounts} />
               <label className="mt-3 flex items-center gap-2 text-xs text-muted">
                 <span className="shrink-0">Zone</span>
-                <select value={zone} onChange={(e) => setZone(Number(e.target.value))} className="h-8 min-w-0 max-w-[16rem] flex-1 rounded-lg border border-line bg-surface px-2 text-xs text-ink">
+                <select value={zone} onChange={(e) => setZone(Number(e.target.value))} className={cn(CONTROL, "w-full min-w-0 max-w-[16rem]")}>
                   {DISTRICTS.map((d, di) => (
                     <optgroup key={d.code} label={d.name}>
                       {ZONES.filter((z) => z.district === di).map((z) => (
@@ -650,12 +623,12 @@ export default function TaxiFleet() {
         </Panel>
 
         {/* Alerts and utilization share the column beside the map, so it has no empty space. */}
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
-        <Panel className="lg:flex-1" title="Alerts" subtitle={replaySnap ? `Up to ${clock(replaySnap.t)}` : "Newest first"}>
-          <div className="max-h-[460px] overflow-y-auto pr-1 lg:max-h-[320px]" tabIndex={0} role="region" aria-label="Alert list">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:col-span-4 xl:flex xl:flex-col">
+        <Panel className="xl:flex-1" title="Alerts" subtitle={replaySnap ? `Up to ${clock(replaySnap.t)}` : "Newest first"}>
+          <div className="max-h-[440px] overflow-y-auto pr-1 xl:max-h-[320px]" tabIndex={0} role="region" aria-label="Alert list">
             <AlertRail alerts={alerts} onSelect={onAlert} empty="All zones balanced" />
           </div>
-          <div className="mt-4 border-t border-line pt-3 lg:mt-auto">
+          <div className="mt-4 border-t border-line pt-3 xl:mt-auto">
             <h4 className={LABEL}>{range === "live" || range === "replay" ? "Busiest zones" : `Busiest zones, ${range === "1h" ? "hour" : "24-hour"} average`}</h4>
             <ol className="mt-2 flex flex-col gap-1">
               {busiest.map((b) => (
@@ -664,7 +637,7 @@ export default function TaxiFleet() {
                     type="button"
                     onClick={() => setZone(b.zone)}
                     aria-pressed={zone === b.zone}
-                    className={cn("flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-surface2", zone === b.zone && "bg-surface2")}
+                    className={cn("flex min-h-8 w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition hover:bg-surface2", zone === b.zone && "bg-surface2 text-ink")}
                   >
                     <span className="min-w-0 truncate text-ink">{zoneName(b.zone)}</span>
                     <span className={cn("inline-flex shrink-0 items-center gap-1 font-mono tabular-nums", b.status === "normal" ? "text-muted" : statusText(b.status))}>
@@ -695,7 +668,7 @@ export default function TaxiFleet() {
         </div>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Driver state mix"
           subtitle={range === "live" ? "Cars by state, every 5 s" : range === "1h" ? "Cars by state, each minute" : range === "24h" ? "Cars by state, each 15 min" : "Paused during replay"}
         >
@@ -725,7 +698,7 @@ export default function TaxiFleet() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="EV fleet" subtitle={`${fmtInt(ev.online)} of ${fmtInt(EV_COUNT)} EVs online, every minute`}>
+        <Panel className="xl:col-span-5" title="EV fleet" subtitle={`${fmtInt(ev.online)} of ${fmtInt(EV_COUNT)} EVs online, every minute`}>
           <div className="flex min-w-0 gap-3">
             <LiveChart
               packs={CHARTS}
@@ -751,7 +724,7 @@ export default function TaxiFleet() {
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Demand against forecast"
           subtitle={range === "24h" ? "Requests every 15 min, last 24 hours" : range === "1h" ? "Requests every 15 min, last hour and next" : "Requests every 15 min, updated each minute"}
           aside={
@@ -771,7 +744,7 @@ export default function TaxiFleet() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Pickup ETA by district" subtitle="Quoted at dispatch over the last 10 min">
+        <Panel className="xl:col-span-5" title="Pickup ETA by district" subtitle="Quoted at dispatch over the last 10 min">
           <LiveChart
             packs={POWER}
             type="boxandwhisker2d"
@@ -784,47 +757,49 @@ export default function TaxiFleet() {
           />
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Driver quality" subtitle="40 busiest drivers online, every 5 min">
-          <div className="flex min-w-0 flex-col gap-4 lg:flex-row">
-            <div className="min-w-0 flex-1">
-              <LiveChart
-                packs={CHARTS}
-                type="bubble"
-                interactive
-                label="Bubble chart of the 40 busiest drivers by acceptance rate and rating, sized by trips and coloured by safety score. Click a bubble for the shift card"
-                className="h-[300px] w-full"
-                version={`${version}-${epoch}`}
-                build={() => qualitySource(view.current.rows, view.current.driver, mode, narrow)}
-                onChart={() => drop("quality")}
-                onReady={(chart) => keep("quality", chart)}
-                events={qualityEvents}
-              />
-              <div className="mt-3 flex flex-col gap-2">
-                <SafetyKey mode={mode} />
-                <label className="flex items-center gap-2 text-xs text-muted">
-                  <span className="shrink-0">Driver</span>
-                  <select value={driver ?? ""} onChange={(e) => setDriver(e.target.value === "" ? null : Number(e.target.value))} className="h-8 min-w-0 max-w-[18rem] flex-1 rounded-lg border border-line bg-surface px-2 text-xs text-ink">
-                    <option value="">Click a bubble or pick a driver</option>
-                    {rows.map((r) => (
-                      <option key={r.car} value={r.car}>
-                        {DRIVERS[r.car].name}, {DRIVERS[r.car].car}, {r.trips} trips
-                      </option>
-                    ))}
-                  </select>
-                </label>
+        <Panel className="xl:col-span-7" title="Driver quality" subtitle="40 busiest drivers online, every 5 min">
+          <div className="@container">
+            <div className="flex min-w-0 flex-col gap-4 @[40rem]:flex-row">
+              <div className="min-w-0 flex-1">
+                <LiveChart
+                  packs={CHARTS}
+                  type="bubble"
+                  interactive
+                  label="Bubble chart of the 40 busiest drivers by acceptance rate and rating, sized by trips and coloured by safety score. Click a bubble for the shift card"
+                  className="h-[300px] w-full"
+                  version={`${version}-${epoch}`}
+                  build={() => qualitySource(view.current.rows, view.current.driver, mode, narrow)}
+                  onChart={() => drop("quality")}
+                  onReady={(chart) => keep("quality", chart)}
+                  events={qualityEvents}
+                />
+                <div className="mt-3 flex flex-col gap-2">
+                  <SafetyKey mode={mode} />
+                  <label className="flex items-center gap-2 text-xs text-muted">
+                    <span className="shrink-0">Driver</span>
+                    <select value={driver ?? ""} onChange={(e) => setDriver(e.target.value === "" ? null : Number(e.target.value))} className={cn(CONTROL, "w-full min-w-0 max-w-[18rem]")}>
+                      <option value="">Click a bubble or pick a driver</option>
+                      {rows.map((r) => (
+                        <option key={r.car} value={r.car}>
+                          {DRIVERS[r.car].name}, {DRIVERS[r.car].car}, {r.trips} trips
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
               </div>
-            </div>
-            <div className="w-full shrink-0 lg:w-[260px]">
-              {shift ? (
-                <ShiftCard shift={shift} onClose={() => setDriver(null)} />
-              ) : (
-                <div className="grid h-full min-h-[120px] place-items-center rounded-xl border border-dashed border-line p-4 text-center text-xs text-muted">Click a driver for the shift card</div>
-              )}
+              <div className="w-full shrink-0 @[40rem]:w-[260px]">
+                {shift ? (
+                  <ShiftCard shift={shift} onClose={() => setDriver(null)} />
+                ) : (
+                  <div className="hidden h-full min-h-[120px] place-items-center rounded-xl border border-dashed border-line p-4 text-center text-xs text-muted @[40rem]:grid">Click a driver for the shift card</div>
+                )}
+              </div>
             </div>
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="Corporate accounts" subtitle={`On-time pickups today against the ${SLA}% contract`} aside={<p className="text-xs text-muted">{fmtInt(accountsMeeting)} of {ACCOUNT_COUNT} at or above</p>}>
+        <Panel className="xl:col-span-5" title="Corporate accounts" subtitle={`On-time pickups today against the ${SLA}% contract`} aside={<p className="text-xs text-muted">{fmtInt(accountsMeeting)} of {ACCOUNT_COUNT} at or above</p>}>
           <ul className="flex flex-col gap-1">
             {Array.from({ length: SHOWN_ACCOUNTS }, (_, a) => {
               const pct = onTimeOf(sim, a);
@@ -853,7 +828,7 @@ export default function TaxiFleet() {
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="xl:col-span-7"
           title="Safety telematics"
           subtitle="Events per 100 km by weekday and hour, every 15 min"
           aside={<Segmented label="Safety event" options={SAFETY_KINDS.map((label, i) => ({ value: String(i), label }))} value={String(kind)} onChange={(v) => setKind(Number(v) as SafetyKind)} />}
@@ -869,11 +844,10 @@ export default function TaxiFleet() {
               onReady={(chart) => keep("heat", chart)}
             />
           </div>
-          <p className="mt-2 text-xs text-muted">Four-week averages with today blended in. The cell marked Now is the current hour</p>
         </Panel>
 
         <Panel
-          className="lg:col-span-5"
+          className="xl:col-span-5"
           title="Airport rank"
           subtitle="Last 6 hours, updated each minute"
           aside={
@@ -895,6 +869,9 @@ export default function TaxiFleet() {
           />
         </Panel>
       </div>
+      <p className="text-xs text-dim">
+        {COMPANY} in {CITY} is a simulated fleet of 2,500 cars. Live data moves every 2 seconds.
+      </p>
     </div>
   );
 }
@@ -933,16 +910,22 @@ function demandWindow(sim: Sim, range: TimeRange) {
   return { from: sim.t - 6 * HOUR, to: sim.t + 2 * HOUR };
 }
 
-function headerStatus(sim: Sim, counts: { watch: number; critical: number }, range: TimeRange, snap: Snap | null): { status: Status; title: string; detail: string } {
-  const when = snap ? `Replaying ${clock(snap.t)}` : `${dayName(sim.t) === "Thu" ? "Thursday" : dayName(sim.t)} ${clockS(sim.t)}`;
-  const detail = `${when} ${SEP} ${COMPANY} in ${CITY}, simulated`;
+function headerStatus(
+  sim: Sim,
+  counts: { watch: number; critical: number },
+  range: TimeRange,
+  snap: Snap | null,
+  top: { zone: number; ratio: number } | undefined,
+): { status: Status; title: string; detail: string; meta: string } {
+  const meta = snap ? `Replay ${clock(snap.t)}` : `${dayName(sim.t)} ${clockS(sim.t)}`;
+  const detail = snap ? "Recorded minutes, the live feed is paused" : top ? `Busiest: ${zoneName(top.zone)}, ${top.ratio >= 9.95 ? "over 10" : top.ratio.toFixed(1)} demand ÷ free cars` : "";
   if (!snap && range === "live" && sim.pin && !sim.pin.safe) {
     const d = DRIVERS[sim.pin.car];
-    return { status: "critical", title: `${sim.pin.kind === "crash" ? "Crash detected" : "Panic button"}, ${d.car}, ${d.name}`, detail };
+    return { status: "critical", title: `${sim.pin.kind === "crash" ? "Crash detected" : "Panic button"}, ${d.car}`, detail: `Calling ${d.name} now`, meta };
   }
-  const scope = range === "1h" ? " over the last hour" : range === "24h" ? " over the last 24 hours" : "";
-  if (counts.critical > 0) return { status: "critical", title: `${counts.critical} ${counts.critical === 1 ? "zone" : "zones"} short of cars${scope}`, detail };
-  if (counts.watch > 0) return { status: "watch", title: `${counts.watch} ${counts.watch === 1 ? "zone" : "zones"} running tight${scope}`, detail };
-  return { status: "normal", title: `All 120 zones balanced${scope}`, detail };
+  const scope = range === "1h" ? ", last hour" : range === "24h" ? ", last 24 h" : "";
+  if (counts.critical > 0) return { status: "critical", title: `${counts.critical} ${counts.critical === 1 ? "zone" : "zones"} short of cars${scope}`, detail, meta };
+  if (counts.watch > 0) return { status: "watch", title: `${counts.watch} ${counts.watch === 1 ? "zone" : "zones"} running tight${scope}`, detail, meta };
+  return { status: "normal", title: `All 120 zones balanced${scope}`, detail, meta };
 }
 

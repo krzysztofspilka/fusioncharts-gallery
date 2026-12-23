@@ -1,17 +1,16 @@
-.next
 node_modules
+dist
+.astro
 playwright-report
 test-results
-dist
 coverage
 .DS_Store
 *.log
 *.tsbuildinfo
-next-env.d.ts
 .env*
 !.env.example
 /output
 /tmp
-.claude
-
-.netlify
+# Claude Code's local settings stay private; the project's skills are shared with the repo.
+.claude/*
+!.claude/skills/

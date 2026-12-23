@@ -87,7 +87,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "stacked-grouped-column": {
     description:
-      "A multi-series stacked column combines grouping and stacking in one frame: each category holds several side-by-side clusters, and every cluster bar is itself a stack of sub-series. Here the three regions form the groups within each quarter and each region bar stacks new against expansion revenue. Group comparison and bar composition read at once. The data is a dataset-of-datasets: each group nests its own stacked series.",
+      "A multi-series stacked column combines grouping and stacking in one frame: each category holds several side-by-side clusters, and every cluster bar is itself a stack of sub-series. Here each nation has one bar for each of two Paralympic Games, and each bar stacks its medals by colour. Group comparison and bar composition read at once. The data is a dataset-of-datasets: each group nests its own stacked series.",
     bestFor: {
       intro: "Use it when each category holds several groups and each group is itself a breakdown. Grouping and composition then appear in one chart.",
       points: [
@@ -269,7 +269,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "log-stacked-column": {
     description:
-      "A logarithmic stacked column chart stacks its series on a logarithmic y-axis, so totals that differ by orders of magnitude stay readable. Each gridline is a multiple of the one below. Segment heights show relative scale rather than absolute amounts, which can mislead, so use it with care and label the axis clearly. A linear stacked column is better when totals are similar.",
+      "A logarithmic stacked column chart stacks its series on a logarithmic y-axis, so totals that differ by orders of magnitude stay readable. Each gridline is a multiple of the one below. Segment heights show relative scale rather than absolute amounts, which can mislead, so use it with care and label the axis clearly. A linear stacked column is better when totals are similar. Here each column counts the stars of one brightness, split between the northern and southern sky.",
     bestFor: {
       intro: "Use it when stacked totals span orders of magnitude and a linear axis would flatten the smaller categories.",
       points: [
@@ -297,7 +297,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "negative-columns": {
     description:
-      "A column chart with both positive and negative values renders each bar from a shared zero baseline — gains rise above it, losses drop below — so the direction and magnitude of change read instantly. Per-point colour (green for positive, pink for negative) reinforces the sign, and forcing the axis to include zero keeps the baseline visible and the comparison honest. The natural view for any signed metric, such as net profit and loss.",
+      "A column chart with both positive and negative values renders each bar from a shared zero baseline — gains rise above it, losses drop below — so the direction and magnitude of change read instantly. Per-point colour reinforces the sign: warm above zero and cool below, as the planets' temperatures read here. Forcing the axis to include zero keeps the baseline visible and the comparison honest. It is the natural view for any signed metric, such as a temperature or a change from last year.",
     bestFor: {
       intro: "Use it for signed measures where direction matters as much as size. Gains and losses are then clear against a zero baseline.",
       points: [
@@ -325,7 +325,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "data-labels": {
     description:
-      "This column chart turns on data labels so the exact value is printed on every bar, removing the need to read heights against the axis. The labels sit inside the top of each column in bold white type, which reads cleanly on the coloured fills in both light and dark themes, and number scaling keeps them compact. Use it whenever precise figures matter as much as the visual comparison — such as a board deck or any chart that doubles as a data table.",
+      "This column chart turns on data labels so the exact value is printed on every bar, removing the need to read heights against the axis. The labels sit inside the top of each column in bold white type, which reads cleanly on the coloured fills in both light and dark themes. Number scaling is off, so every length prints in full. Use it whenever precise figures matter as much as the visual comparison — such as a board deck or any chart that doubles as a data table.",
     bestFor: {
       intro: "Use it when readers need exact figures as well as the visual comparison, such as in a deck or a chart that doubles as a table.",
       points: [
@@ -339,7 +339,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "rotated-labels": {
     description:
-      "When a column chart has many categories with long names, horizontal axis labels collide and get truncated. Slanting the labels angles them about 45 degrees so every one of a dozen-plus names stays readable without widening the chart. This demo charts revenue across twelve markets with full country names — reach for it any time you have ten or more categories or wordy labels and a plain column chart would clip the axis.",
+      "When a column chart has many categories with long names, horizontal axis labels collide and get truncated. Slanting the labels angles them about 45 degrees so every one of a dozen-plus names stays readable without widening the chart. This demo charts the twelve largest moons, each named with its planet. Reach for it any time you have ten or more categories or wordy labels and a plain column chart would clip the axis.",
     bestFor: {
       intro: "Use it when a column chart has many categories or long names that would overlap on a horizontal axis.",
       points: [
@@ -348,6 +348,132 @@ export const columnBarContent: Record<string, ChartContent> = {
         "Retail: sales by store name or location",
         "Education: results by course or institution name",
         "Operations: output by plant or supplier with full names",
+      ],
+    },
+  },
+  "100-stacked-column": {
+    description:
+      "A 100% stacked column chart stretches every column to the same height, so each segment shows a share instead of an amount. It makes changes in the mix easy to compare, even when one period is far larger than another.",
+    bestFor: {
+      intro: "Use it when the split matters more than the total.",
+      points: [
+        "Data: a few parts for each category or period",
+        "Sales: revenue mix by channel each quarter",
+        "Marketing: traffic share by source each month",
+        "HR: contract types by department",
+        "Energy: generation mix by year",
+      ],
+    },
+  },
+  "100-stacked-bar": {
+    description:
+      "A 100% stacked bar chart gives every row the same length and splits it into shares. The horizontal layout leaves room for long labels, which makes it a natural fit for survey questions and named groups. Here each bar is a gemstone, split into the elements it is made of by weight.",
+    bestFor: {
+      intro: "Use it to compare the split of answers or parts across rows with long names.",
+      points: [
+        "Data: a few parts for each named row",
+        "Research: agree, neutral and disagree by question",
+        "HR: engagement answers by team",
+        "Retail: product mix by store",
+        "Finance: cost split by project",
+      ],
+    },
+  },
+  "patterned-columns": {
+    description:
+      "Patterned columns fill each series with lines, dots or squares. Readers can tell the series apart without relying on color, which helps people with color blindness and charts printed in black and white.",
+    bestFor: {
+      intro: "Use it when a chart will be printed, or when color alone should not carry the meaning.",
+      points: [
+        "Data: two or three series across a few categories",
+        "Reporting: actual and forecast values",
+        "Government: publications with accessibility rules",
+        "Education: worksheets printed in black and white",
+        "Finance: audited and unaudited figures",
+      ],
+    },
+  },
+  "diverging-stacked-bar": {
+    description:
+      "A diverging stacked bar places negative answers to the left of zero and positive answers to the right. The balance of opinion is visible from which side is longer, and darker shades can show how strongly people feel. Here each bar is a state convention's vote on the US Constitution, for to the right and against to the left.",
+    bestFor: {
+      intro: "Use it for rating scales where the balance between two sides is the main message.",
+      points: [
+        "Data: shares for each answer, split into two opposite sides",
+        "HR: engagement survey results by question",
+        "Product: satisfaction ratings by feature",
+        "Research: agree and disagree answers by statement",
+        "Marketing: positive and negative feedback by campaign",
+      ],
+    },
+  },
+  "column-with-target-line": {
+    description:
+      "This column chart adds a horizontal line at the target value. Each column can be read twice: how it compares with its neighbors, and whether it reached the goal. The line carries its own label, so no legend is needed.",
+    bestFor: {
+      intro: "Use it when every category or period is measured against the same goal.",
+      points: [
+        "Data: one measure by category plus a single target value",
+        "Sales: monthly revenue against plan",
+        "Support: response times against the promised level",
+        "Manufacturing: daily output against quota",
+        "Finance: spending against a budget limit",
+      ],
+    },
+  },
+  "highlighted-column": {
+    description:
+      "This column chart gives one column a strong color and keeps the others pale. Readers see the point of the chart first and can still compare it with the rest, which suits slides and reports that make a single argument.",
+    bestFor: {
+      intro: "Use it when the chart has one message and one column carries it.",
+      points: [
+        "Data: one measure by category, with one value to point out",
+        "Sales: the best month of the year",
+        "Marketing: the channel that brought the most leads",
+        "HR: the team with the highest turnover",
+        "Operations: the shift with the most defects",
+      ],
+    },
+  },
+  "lollipop-chart": {
+    description:
+      "A lollipop chart replaces each column with a thin stem and a dot. The value sits at the dot, which draws the eye to the end of the stem. With many high values it looks much lighter than a wall of solid columns. Here the foggiest month at Milan's city airport, December, takes a second colour.",
+    bestFor: {
+      intro: "Use it when many similar values would make a column chart feel heavy.",
+      points: [
+        "Data: one measure across a set of categories",
+        "Sales: revenue by month",
+        "Web: visits by page",
+        "Survey: average score by question",
+        "Operations: tickets closed by agent",
+      ],
+    },
+  },
+  "dumbbell-chart": {
+    description:
+      "A dumbbell chart marks two values for each category and joins them with a bar. The length of the bar is the gap, so the chart answers which categories are furthest apart and which have closed the distance.",
+    bestFor: {
+      intro: "Use it when the difference between two values is the story.",
+      points: [
+        "Data: two values for each category",
+        "HR: pay for two groups by role",
+        "Retail: price at two stores by product",
+        "Education: scores at the start and end of a course",
+        "Real estate: asking and selling price by city",
+      ],
+    },
+  },
+  "variable-width-column": {
+    description:
+      "In a variable-width column chart, height shows one measure and width shows a second. The area combines the two, so a narrow, tall column can be compared fairly with a wide, low one.",
+    bestFor: {
+      intro: "Use it when a rate only makes sense next to the size of the group behind it.",
+      points: [
+        "Data: a rate and a size for each category",
+        "Economics: GDP per person by population",
+        "Sales: margin by revenue share",
+        "Energy: cost per unit by amount produced",
+        "HR: average pay by team size",
       ],
     },
   },

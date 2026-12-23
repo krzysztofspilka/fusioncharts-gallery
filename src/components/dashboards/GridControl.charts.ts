@@ -712,6 +712,8 @@ export function costSource(cost: number[], mode: ChartMode, narrow: boolean) {
       animationDuration: "0.4",
       showValues: "1",
       showSumAtEnd: "0",
+      // A waterfall scrolls by itself once a bar gets narrower than about 40 px. The three steps and the total stay in view.
+      numVisiblePlot: "4",
       yAxisMinValue: "0",
       numDivLines: "4",
       numberPrefix: "£",

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -16,6 +14,7 @@ import {
   ScenarioButton,
   Segmented,
   StatusBadge,
+  StatusBar,
   statusText,
   TimeControl,
   useNarrow,
@@ -38,7 +37,6 @@ import {
   msOf,
   PAYMENTS,
   POLICY_DAY,
-  REPOS,
   SCENARIO_DAYS,
   SCENARIO_S,
   stepSim,
@@ -64,7 +62,6 @@ import {
   ORG,
   pulses,
   reviewRows,
-  reworkRising,
   rhythm,
   safetySeries,
   scopeKey,
@@ -105,18 +102,11 @@ import {
   valueFeed,
   type HeroMarker,
 } from "@/components/dashboards/EngineeringProductivity.charts";
-import { BandKey, CompareTable, Key, LABEL, Note, Ramp, Reading, ReplayBar, ScopeBar, SeatsBar, TimeChart } from "@/components/dashboards/EngineeringProductivity.parts";
+import { BandKey, CompareTable, DrillPath, Key, LABEL, Note, Ramp, Reading, ReplayBar, ScopeSelect, SeatsBar, TimeChart } from "@/components/dashboards/EngineeringProductivity.parts";
 
 const POWER: Pack[] = ["powercharts"];
 const CHARTS: Pack[] = ["charts"];
 const WIDGETS: Pack[] = ["widgets"];
-
-const WINDOW_WORDS: Record<TimeRange, string> = {
-  live: "Rolling 7 days",
-  "1h": "Last hour",
-  "24h": "Last 24 hours",
-  replay: "Rolling 7 days, replayed",
-};
 
 const SPARK_WORDS: Record<TimeRange, string> = {
   live: "30 days",
@@ -203,7 +193,6 @@ export default function EngineeringProductivity() {
   const cycle = useMemo(() => cycleRows(sim, scope, viewT), [sim, scope, viewT]);
   const review = useMemo(() => reviewRows(sim, scope, viewT), [sim, scope, viewT]);
   const ci = useMemo(() => ciBuckets(sim, scope, range, viewT), [sim, scope, range, viewT]);
-  const rework3 = useMemo(() => reworkRising(sim, scope, viewT), [sim, scope, viewT]);
   // Daily panels only read finished days, so they are worked out once a day.
   const daily = useMemo(
     () => ({
@@ -407,24 +396,20 @@ export default function EngineeringProductivity() {
       const up = pay0.perDay > 0 ? Math.round(((pay.perDay - pay0.perDay) / pay0.perDay) * 100) : 0;
       const code = pay.lines[0] + pay.lines[1] + pay.lines[2];
       const ai = code > 0 ? Math.round(((pay.lines[1] + pay.lines[2]) / code) * 100) : 0;
-      if (storyDay < 4) return { title: "Payments starts a coding agent pilot", detail: "The agent opens its own PRs. See how much of the code it writes over the next four weeks" };
-      if (storyDay < 14) return { title: "Payments ships faster with the agent", detail: `The AI share of its code is ${ai}%. Deploys are up ${up}% on the start of the pilot` };
-      if (storyDay < POLICY_DAY)
-        return {
-          title: "Payments merges agent PRs without review",
-          detail: `${pctText(pay.noRevAgent)}% of its agent PRs skipped review this week. Change failure rate ${pctText(pay.cfr)}%`,
-        };
-      if (storyDay < POLICY_DAY + 5) return { title: "Review policy changed for Payments", detail: "Agent PRs now need a human approval before they merge" };
-      return { title: "Payments settles under the new review policy", detail: `Deploys are still up ${up}% on the start. Change failure rate is ${pctText(pay.cfr)}%` };
+      if (storyDay < 4) return { title: "Payments starts a coding agent pilot", detail: "The agent opens its own PRs from today" };
+      if (storyDay < 14) return { title: "Payments ships faster with the agent", detail: `Deploys are up ${up}%, and AI writes ${ai}% of its code` };
+      if (storyDay < POLICY_DAY) return { title: "Payments merges agent PRs without review", detail: `${pctText(pay.noRevAgent)}% of its agent PRs skipped review this week` };
+      if (storyDay < POLICY_DAY + 5) return { title: "Review policy changed for Payments", detail: "Agent PRs now need a human approval to merge" };
+      return { title: "Payments settles under the new policy", detail: `Change failure rate is now ${pctText(pay.cfr)}%` };
     }
-    const critical = rail.open.filter((a) => a.status === "critical").length;
-    if (rail.open.length === 0) return { title: `All ${TEAMS.length} teams within their limits`, detail: "Every team is inside its delivery and review limits" };
+    if (rail.open.length === 0) return { title: `All ${TEAMS.length} teams within their limits`, detail: "Delivery and review are inside every limit" };
     return {
       title: `${rail.open.length} ${rail.open.length === 1 ? "alert" : "alerts"} open across ${TEAMS.length} teams`,
-      detail: critical ? rail.open[0].title : `${rail.open[0].title}. ${rail.open[0].detail}`,
+      detail: rail.open[0].title,
     };
   })();
-  const speed = scenario.playing ? ", 12 hours a second" : "";
+  /** A tile note that only shows when the KPI row is wide enough to keep it on the same line as the change. */
+  const wide = (text: string) => <span className="hidden @[60rem]:inline">{text}</span>;
 
   /* KPI tiles ---------------------------------------------------------------------------------------------- */
 
@@ -435,8 +420,6 @@ export default function EngineeringProductivity() {
   const weekly = range === "live" || range === "replay";
   const deploysValue = (k: KpiPoint) => (hourly ? k.m.deploys : k.m.perDay);
   const cfrStatus: Status = weekly && (now.m.cfr ?? 0) > 0.15 ? "watch" : "normal";
-  const reworkStatus: Status = weekly && rework3 ? "watch" : "normal";
-  const vulnStatus: Status = now.aged > 0 ? "critical" : "normal";
   const leadV = hoursValue(now.m.lead);
   const recV = hoursValue(now.m.recover);
   const windowNote = weekly ? "7-day average" : hourly ? "Last hour" : "Last 24 h";
@@ -461,120 +444,62 @@ export default function EngineeringProductivity() {
   const fit = daily.bubble.fit;
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Engineering status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusBadge status={worst} className="mt-1" />
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {head.title}
-              </p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className={cn(LABEL, "mt-1.5")}>
-                {COMPANY} engineering, simulated. {clockText(sim, viewT)}. {WINDOW_WORDS[range]}
-                {speed}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={stop} />
-          </div>
-        </div>
-        {range === "replay" && (
-          <ReplayBar cursor={viewT} from={replayFrom} to={sim.t} playing={replay.playing} label={clockText(sim, viewT)} onToggle={toggleReplay} onSeek={(t) => setReplay({ cursor: t, playing: false })} />
-        )}
-        <div className="mt-4">
-          <ScopeBar
-            scope={scope}
-            onScope={setScope}
-            aside={
-              <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted" aria-label="Scope size">
-                <li>
-                  <span className="tabular-nums text-ink">{fmtInt(engineersOf(scope))}</span> engineers
-                </li>
-                {scope.kind === "org" && (
-                  <li>
-                    <span className="tabular-nums text-ink">{REPOS}</span> repositories
-                  </li>
-                )}
-                <li className="inline-flex items-center gap-1.5" title="Metrics are for team reflection, not for ranking people">
-                  <svg viewBox="0 0 16 16" className="size-3.5 text-dim" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                    <rect x="3.5" y="7" width="9" height="6.5" rx="1.5" />
-                    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
-                  </svg>
-                  Individual views off
-                </li>
-              </ul>
-            }
-          />
-        </div>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Engineering status" status={worst} title={head.title} detail={head.detail}>
+        <ScopeSelect scope={scope} onScope={setScope} />
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={stop} />
+      </StatusBar>
+      {range === "replay" && (
+        <ReplayBar cursor={viewT} from={replayFrom} to={sim.t} playing={replay.playing} label={clockText(sim, viewT)} onToggle={toggleReplay} onSeek={(t) => setReplay({ cursor: t, playing: false })} />
+      )}
+      {scope.kind !== "org" && (
+        <DrillPath
+          scope={scope}
+          onScope={setScope}
+          aside={
+            <p className="text-xs text-muted">
+              <span className="tabular-nums text-ink">{fmtInt(engineersOf(scope))}</span> engineers
+            </p>
+          }
+        />
+      )}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="Deploys"
           value={hourly ? fmtInt(now.m.deploys) : now.m.perDay >= 10 ? fmtInt(now.m.perDay) : now.m.perDay.toFixed(1)}
           unit={hourly ? "/ h" : "/ day"}
           delta={delta(deploysValue(prev), deploysValue(now), "rel", true)}
           spark={line(deploysValue)}
-          note={windowNote}
+          note={wide(windowNote)}
         />
-        <KpiTile label="Lead time" value={leadV.value} unit={leadV.unit} delta={delta(prev.m.lead, now.m.lead, "abs", false, " h")} spark={line((k) => k.m.lead)} note="Median" />
+        <KpiTile label="Lead time" value={leadV.value} unit={leadV.unit} delta={delta(prev.m.lead, now.m.lead, "abs", false, " h")} spark={line((k) => k.m.lead)} note={wide("Median")} />
         <KpiTile
-          label={narrow ? "Failure rate" : "Change failure rate"}
+          label="Failure rate"
           value={pctText(now.m.cfr)}
           unit={now.m.cfr === null ? undefined : "%"}
           delta={delta(prev.m.cfr, now.m.cfr, "pt", false)}
           spark={line((k) => k.m.cfr)}
           status={cfrStatus}
-          note={cfrStatus === "watch" ? "Above 15%" : narrow ? "Limit 15%" : "Watch above 15%"}
+          note={cfrStatus === "watch" ? "Above 15%" : wide("Limit 15%")}
         />
-        <KpiTile label="Recovery time" value={recV.value} unit={recV.unit} delta={delta(prev.m.recover, now.m.recover, "abs", false, " h")} spark={line((k) => k.m.recover)} note={narrow ? "Median" : "Failed deploys, median"} />
-        <KpiTile
-          label="Rework rate"
-          value={pctText(now.m.rework)}
-          unit={now.m.rework === null ? undefined : "%"}
-          delta={delta(prev.m.rework, now.m.rework, "pt", false)}
-          spark={line((k) => k.m.rework)}
-          status={reworkStatus}
-          note={reworkStatus === "watch" ? "Rising 3 weeks" : narrow ? "Unplanned" : "Unplanned deploys"}
-        />
-        <KpiTile
-          label="Active AI users"
-          value={fmtInt(now.m.active)}
-          unit={`/ ${fmtInt(now.m.seats)}`}
-          delta={delta(prev.m.active, now.m.active, "rel", true)}
-          spark={line((k) => k.m.active)}
-          note={`${now.m.seats > 0 ? Math.round((now.m.active / now.m.seats) * 100) : 0}% of seats`}
-        />
-        <KpiTile label="AI-assisted PRs" value={pctText(now.m.aiShare, 0)} unit={now.m.aiShare === null ? undefined : "%"} delta={delta(prev.m.aiShare, now.m.aiShare, "pt", undefined)} spark={line((k) => k.m.aiShare)} note={narrow ? "Merged" : "Of merged PRs"} />
-        <KpiTile
-          label={narrow ? "Critical vulns" : "Open critical vulns"}
-          value={String(now.vulns)}
-          delta={delta(prev.vulns, now.vulns, "abs", false, "", 0)}
-          spark={line((k) => k.vulns)}
-          status={vulnStatus}
-          note={now.aged > 0 ? `${now.aged} over 7 days` : narrow ? "None aged" : "None over 7 days"}
-        />
+        <KpiTile label="Recovery time" value={recV.value} unit={recV.unit} delta={delta(prev.m.recover, now.m.recover, "abs", false, " h")} spark={line((k) => k.m.recover)} note={wide("Median")} />
+        <KpiTile label="AI-assisted PRs" value={pctText(now.m.aiShare, 0)} unit={now.m.aiShare === null ? undefined : "%"} delta={delta(prev.m.aiShare, now.m.aiShare, "pt", undefined)} spark={line((k) => k.m.aiShare)} note={wide("Of merged PRs")} />
       </KpiGrid>
-      <p className="-mt-2 text-xs text-dim">
-        {scopeLabel}. {WINDOW_WORDS[range]}. Trend lines cover {SPARK_WORDS[range]}
-      </p>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="DORA trends"
-          subtitle={`${scopeLabel}, rolling 7 days, a point a day`}
+          subtitle={`${scopeLabel}, rolling 7 days to ${dayText(sim, Math.floor(viewT / 24))}`}
           aside={
-            <button type="button" onClick={() => setCompareOn((v) => !v)} aria-pressed={compareOn} className={cn(CONTROL, compareOn && "border-brand/60")} disabled={rollouts.length === 0}>
+            <button type="button" onClick={() => setCompareOn((v) => !v)} aria-pressed={compareOn} className={cn(CONTROL, compareOn && "border-brand2 bg-control-selected")} disabled={rollouts.length === 0}>
               <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <rect x="1.5" y="3" width="5.5" height="10" rx="1" />
                 <rect x="9" y="3" width="5.5" height="10" rx="1" />
               </svg>
-              Compare before and after
+              Compare rollout
             </button>
           }
         >
@@ -632,7 +557,7 @@ export default function EngineeringProductivity() {
           )}
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Team DORA grid" subtitle={`${level}, last 7 days, hourly`}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Team DORA grid" subtitle={`${level}, last 7 days, hourly`}>
           <LiveChart
             packs={POWER}
             type="heatmap"
@@ -654,13 +579,13 @@ export default function EngineeringProductivity() {
           {narrow && <Note>Dep is deploys a day. Rec is recovery time. Rew is rework rate</Note>}
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Alerts" subtitle="All teams, open first" bodyClassName="relative min-h-[240px]">
-          <div className="max-h-[520px] overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none" tabIndex={0} aria-label="Alert list">
+        <Panel className="xl:col-span-4" title="Alerts" subtitle="All teams, open first" bodyClassName="relative min-h-[240px]">
+          <div className="max-h-[440px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} aria-label="Alert list">
             <AlertRail alerts={railItems} onSelect={selectAlert} empty="No alerts open" />
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="PR cycle time" subtitle={`${splitWord(scope)}, last 7 days, hourly`}>
+        <Panel className="xl:col-span-4" title="PR cycle time" subtitle={`${splitWord(scope)}, last 7 days, hourly`}>
           <LiveChart
             packs={CHARTS}
             type="stackedbar2d"
@@ -678,7 +603,7 @@ export default function EngineeringProductivity() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Review load" subtitle={`${splitWord(scope)}, last 7 days, hourly`}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Review load" subtitle={`${splitWord(scope)}, last 7 days, hourly`}>
           <LiveChart
             packs={POWER}
             type="boxandwhisker2d"
@@ -689,11 +614,11 @@ export default function EngineeringProductivity() {
             onChart={drop("review")}
             onReady={ready("review")}
           />
-          <Note>Hours from opening a PR to its first review. The box holds the middle half</Note>
+          <Note>Hours from opening a PR to its first review</Note>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Commit rhythm"
           subtitle="Last 4 weeks by weekday and hour, daily"
           aside={
@@ -719,7 +644,7 @@ export default function EngineeringProductivity() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-6" title="AI adoption" subtitle="Seats and suggestions, daily">
+        <Panel className="xl:col-span-6" title="AI adoption" subtitle="Seats and suggestions, daily">
           <div className="grid grid-cols-2 gap-3">
             <Reading label="Active users" value={fmtInt(daily.adopt.active)} unit={`of ${fmtInt(daily.adopt.seats)} seats`} color={C.deploys[mode]} />
             <Reading label="Engineers" value={fmtInt(daily.adopt.engineers)} />
@@ -750,9 +675,9 @@ export default function EngineeringProductivity() {
         </Panel>
 
         <Panel
-          className="lg:col-span-6"
+          className="xl:col-span-6"
           title="AI share of code"
-          subtitle={`${splitWord(scope)}, merged lines, last 7 days`}
+          subtitle={`${splitWord(scope)}, merged lines, last 7 days, daily`}
           aside={<Reading label="AI share" value={shareNow === null ? "–" : shareNow.toFixed(0)} unit="%" />}
         >
           <LiveChart
@@ -770,10 +695,9 @@ export default function EngineeringProductivity() {
               <Key key={a.label} color={a.color[mode]} label={a.label} />
             ))}
           </ul>
-          <Note>Updated daily</Note>
         </Panel>
 
-        <Panel className="lg:col-span-6" title="AI against outcomes" subtitle="Each bubble is a team, last 7 days, daily">
+        <Panel className="xl:col-span-6" title="AI against outcomes" subtitle="Each bubble is a team, last 7 days, daily">
           <LiveChart
             packs={CHARTS}
             type="bubble"
@@ -798,7 +722,7 @@ export default function EngineeringProductivity() {
         </Panel>
 
         <Panel
-          className="lg:col-span-6"
+          className="xl:col-span-6"
           title="Review safety net"
           subtitle="Merged without review, rolling 7 days, daily"
           aside={<Reading label="Agent PRs" value={agentNoRev === null ? "–" : agentNoRev.toFixed(1)} unit="%" color={C.agent[mode]} status={(agentNoRev ?? 0) > 5 ? "critical" : "normal"} />}
@@ -820,7 +744,7 @@ export default function EngineeringProductivity() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-6" title="Defects by component" subtitle="Escaped to production, last 28 days, daily" value={fmtInt(defectTotal)} unit="defects">
+        <Panel className="xl:col-span-6" title="Defects by component" subtitle="Escaped to production, last 28 days, daily" value={fmtInt(defectTotal)} unit="defects">
           <LiveChart
             packs={CHARTS}
             type="pareto2d"
@@ -837,7 +761,7 @@ export default function EngineeringProductivity() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-8" title="CI health" subtitle={CI_WORDS[range]}>
+        <Panel className="md:col-span-2 xl:col-span-8" title="CI health" subtitle={CI_WORDS[range]}>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
             <div className="min-w-0">
               <LiveChart
@@ -883,7 +807,7 @@ export default function EngineeringProductivity() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Developer experience" subtitle="Monthly pulse, % favourable">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Developer experience" subtitle="Monthly pulse, % favourable">
           <LiveChart
             packs={POWER}
             type="radar"
@@ -898,13 +822,15 @@ export default function EngineeringProductivity() {
             <Key color={C.now[mode]} label={pulseLabels.current} />
             <Key color={C.before[mode]} label={pulseLabels.previous} line dashed />
           </ul>
-          <Note>Scores are per team. Higher is better on every axis</Note>
+          <Note>Higher is better on every axis</Note>
         </Panel>
       </div>
 
       <p className="text-xs leading-5 text-dim">
-        All names and figures are fictional. Magnitudes follow public DORA research for a {fmtInt(ENGINEERS)}-engineer organisation. Individual views are off, because these
-        metrics are for team reflection rather than ranking people
+        {COMPANY} engineering is simulated, and all names and figures are fictional. Magnitudes follow public DORA research for a {fmtInt(ENGINEERS)}-engineer organisation.{" "}
+        Tile trend lines cover {SPARK_WORDS[range]}
+        {scenario.playing ? ", and the scenario runs at 12 hours a second" : ""}. Individual views are off, because these metrics are for team reflection rather than ranking
+        people.
       </p>
     </div>
   );

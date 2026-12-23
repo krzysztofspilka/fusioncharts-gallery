@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
@@ -143,7 +141,7 @@ export const Movers = memo(function Movers({ onPick }: { onPick: (s: string) => 
                     <span
                       className={cn(
                         "block h-full w-full origin-left rounded-full transition-transform duration-500",
-                        view === "active" ? "bg-brand/70" : r.changePct >= 0 ? "bg-[#1fae6a] [[data-theme=dark]_&]:bg-[#3dd68c]" : "bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]",
+                        view === "active" ? "bg-brand/70" : r.changePct >= 0 ? "bg-[#1fae6a] dark:bg-[#3dd68c]" : "bg-[#e5384c] dark:bg-[#ff5d6c]",
                       )}
                       style={{ transform: `scaleX(${size / max})` }}
                     />
@@ -252,11 +250,11 @@ const NewsRow = memo(function NewsRow({ item, fresh, onPick }: { item: NewsItem;
   }, [isFresh, reduced]);
   const s = SENTIMENT[item.sentiment];
   return (
-    <li ref={ref} className={cn("rounded-lg border-l-2 px-2.5 py-2", item.breaking ? "border-[#e5384c] [[data-theme=dark]_&]:border-[#ff5d6c]" : "border-transparent")}>
+    <li ref={ref} className={cn("rounded-lg border-l-2 px-2.5 py-2", item.breaking ? "border-[#e5384c] dark:border-[#ff5d6c]" : "border-transparent")}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-dim">
         <span className="tabular-nums">{clockLabel(item.t).slice(0, 5)}</span>
         <span>{item.source}</span>
-        {item.breaking && <span className="font-sans font-semibold uppercase tracking-[0.08em] text-[#bb1f35] [[data-theme=dark]_&]:text-[#ff5d6c]">Breaking</span>}
+        {item.breaking && <span className="font-sans font-semibold uppercase tracking-[0.08em] text-[#bb1f35] dark:text-[#ff5d6c]">Breaking</span>}
         <span className={cn("ml-auto inline-flex items-center gap-1 font-sans", s.tone)}>
           <span aria-hidden="true" className="text-[9px]">
             {s.glyph}
@@ -268,7 +266,7 @@ const NewsRow = memo(function NewsRow({ item, fresh, onPick }: { item: NewsItem;
       <div className="mt-1 flex flex-wrap gap-1">
         {item.tags.map((t) =>
           SYMBOLS.includes(t) ? (
-            <button key={t} type="button" onClick={() => onPick(t)} className="rounded border border-line px-1.5 font-mono text-[11px] text-ink transition hover:border-brand">
+            <button key={t} type="button" onClick={() => onPick(t)} className="inline-flex h-8 cursor-pointer items-center rounded-md border border-control-line bg-control px-2 font-mono text-xs text-ink transition hover:border-brand2 pointer-coarse:h-10">
               {t}
             </button>
           ) : (
@@ -301,7 +299,7 @@ export const Calendar = memo(function Calendar() {
             className={cn(
               "grid min-h-8 grid-cols-[2.4rem_minmax(0,1fr)_4rem_3.2rem] items-center gap-1.5 rounded-md px-2 py-1 text-xs",
               r.state === "next" && "bg-brand/10",
-              r.state === "surprise" && "bg-[#e5384c]/10 [[data-theme=dark]_&]:bg-[#ff5d6c]/12",
+              r.state === "surprise" && "bg-[#e5384c]/10 dark:bg-[#ff5d6c]/12",
             )}
           >
             <span className={cn("font-mono tabular-nums", r.state === "done" ? "text-dim" : "text-ink")}>{r.time}</span>
@@ -313,7 +311,7 @@ export const Calendar = memo(function Calendar() {
               <span className="mt-0.5 flex items-center gap-1.5">
                 <span className="inline-flex gap-0.5" aria-label={`Impact ${["low", "medium", "high"][r.impact - 1]}`} role="img">
                   {[1, 2, 3].map((n) => (
-                    <span key={n} className={cn("h-1.5 w-2.5 rounded-sm", n <= r.impact ? "bg-[#e08e0b] [[data-theme=dark]_&]:bg-[#f5a623]" : "bg-surface2")} />
+                    <span key={n} className={cn("h-1.5 w-2.5 rounded-sm", n <= r.impact ? "bg-[#e08e0b] dark:bg-[#f5a623]" : "bg-surface2")} />
                   ))}
                 </span>
                 {r.state === "surprise" && <StatusBadge status="critical" label="Surprise" className="py-0" />}

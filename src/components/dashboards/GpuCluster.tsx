@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -19,8 +17,10 @@ import {
   Segmented,
   type Status,
   StatusBadge,
+  StatusBar,
   StatusIcon,
   TimeControl,
+  TONE_TEXT,
   type TimeRange,
   toneHex,
   useNarrow,
@@ -466,7 +466,6 @@ export default function GpuCluster() {
   const utilStatus: Status = kpis.util < 50 ? "critical" : kpis.util < 90 ? "watch" : "normal";
   const ettStatus: Status = kpis.ett < ETT_TARGET ? "watch" : "normal";
   const healthyStatus: Status = kpis.healthyGpus < GPUS * 0.99 ? "watch" : "normal";
-  const intStatus: Status = kpis.interruptions >= 12 ? "watch" : "normal";
   const lost24 = ((100 - kpis.ett) / 100) * 24 * 60;
   const fatalRows = topErrorNodes(errors).filter((r) => r.counts[1] + r.counts[5] > 0).length;
   const busiest = fabric.reduce((a, b) => (b.congestion > a.congestion ? b : a), fabric[0]);
@@ -475,38 +474,26 @@ export default function GpuCluster() {
   const sinceCkpt = open ? viewT - open.ckpt : null;
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Cluster status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusBadge status={worst} className="mt-1" />
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {head.title}
-              </p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className={cn(LABEL, "mt-1.5")}>
-                {OPERATOR}, {HALL}, simulated. Clock {clock(viewT)}
-                {speed > 1 && `, running ${speed}× faster`}
-                {range === "replay" && ", replaying"}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-            {sinceCkpt !== null && (
-              <p className="mr-1 flex flex-col">
-                <span className={LABEL}>Since last checkpoint</span>
-                <span className="font-mono text-2xl font-light tabular-nums tracking-tight text-[#bb1f35] [[data-theme=dark]_&]:text-[#ff5d6c]">{mmss(sinceCkpt / SEC)}</span>
-              </p>
-            )}
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={scenario.stop} />
-          </div>
-        </div>
-        {range === "replay" && <ReplayBar cursor={viewT} from={sim.t - HOUR} to={sim.t} playing={replay.playing} onToggle={toggleReplay} onSeek={seek} />}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar
+        label="Cluster status"
+        status={worst}
+        title={head.title}
+        detail={head.detail}
+        meta={
+          <>
+            {clock(viewT)}
+            {speed > 1 && ` ×${speed}`}
+            {sinceCkpt !== null && <span className={TONE_TEXT.bad}>, {mmss(sinceCkpt / SEC)} since checkpoint</span>}
+          </>
+        }
+      >
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={scenario.stop} />
+      </StatusBar>
+      {range === "replay" && <ReplayBar cursor={viewT} from={sim.t - HOUR} to={sim.t} playing={replay.playing} onToggle={toggleReplay} onSeek={seek} />}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="GPUs healthy"
           value={fmtInt(kpis.healthyGpus)}
@@ -534,14 +521,6 @@ export default function GpuCluster() {
           note={`Target ${ETT_TARGET}%`}
         />
         <KpiTile
-          label="Interruptions"
-          value={String(kpis.interruptions)}
-          delta={delta(first.interruptions, kpis.interruptions, 0, "", false)}
-          spark={line((k) => k.interruptions)}
-          status={intStatus}
-          note="Last 24 h"
-        />
-        <KpiTile
           label="Facility power"
           value={kpis.facility.toFixed(1)}
           unit="MW"
@@ -550,7 +529,6 @@ export default function GpuCluster() {
           status={facilityStatus}
           note={`Limit ${CONTRACT_MW} MW`}
         />
-        <KpiTile label="PUE" value={kpis.pue.toFixed(2)} delta={delta(first.pue, kpis.pue, 2, "", false)} spark={line((k) => k.pue)} note="Liquid cooled" />
         <KpiTile
           label="Hottest inlet"
           value={hot.inlet.toFixed(1)}
@@ -560,23 +538,16 @@ export default function GpuCluster() {
           status={hotStatus}
           note={`Rack ${rackName(hot.rack)}`}
         />
-        <KpiTile
-          label="Jobs queued"
-          value={String(kpis.queued)}
-          delta={delta(first.queued, kpis.queued, 0, "", false)}
-          spark={line((k) => k.queued)}
-          note={`${kpis.queuedHigh} high priority`}
-        />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-12"
+          className="md:col-span-2 xl:col-span-12"
           title="Data hall floor"
           subtitle={`${HALL}, 256 racks in 16 rows, every 10 s`}
           aside={<Segmented label="Hall map view" options={HALL_VIEWS} value={hallView} onChange={setHallView} />}
         >
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]">
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]">
             <div className="min-w-0">
               <LiveChart
                 packs={POWER}
@@ -592,23 +563,21 @@ export default function GpuCluster() {
               />
               <div className="mt-2 flex flex-col gap-1.5">
                 <BandKey bands={HALL_BANDS[hallView]} mode={mode} label="Hall map colours" />
-                <p className="text-xs text-dim">
-                  Rows A to P, positions 1 to 16. A ◆ marks the rack shown on the right, and a ! marks a rack past its alert line
-                </p>
+                <p className="text-xs text-dim">A ◆ marks the rack shown. A ! marks a rack past its alert line.</p>
               </div>
             </div>
             <RackDetail rack={shownRack} cell={racks[shownRack]} nodes={nodes} onRack={setRack} />
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Alerts" subtitle="Open first, then recoveries" bodyClassName="relative lg:min-h-[360px]">
-          <div className="max-h-[480px] overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none" tabIndex={0} aria-label="Alert list">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Open first, then recoveries" bodyClassName="relative xl:min-h-[360px]">
+          <div className="max-h-[480px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} aria-label="Alert list">
             <AlertRail alerts={rail} onSelect={selectAlert} empty="No alerts open" />
           </div>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Training job progress"
           subtitle={`${MODEL} pretraining on ${fmtInt(JOB_GPUS)} GPUs. ${words.job}`}
           aside={
@@ -647,7 +616,7 @@ export default function GpuCluster() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Effective training time"
           subtitle="Productive share, last 24 h"
           value={kpis.ett.toFixed(1)}
@@ -684,12 +653,12 @@ export default function GpuCluster() {
           <LostList items={started} now={viewT} />
         </Panel>
 
-        <Panel className="lg:col-span-8" title="Energy per run" subtitle="Updated daily" value={fmtInt(today)} unit="MWh today">
+        <Panel className="xl:col-span-8" title="Energy per run" subtitle="Updated daily" value={fmtInt(today)} unit="MWh today">
           <LiveChart
             packs={CHARTS}
             type="mscombidy2d"
             label="Combination chart of energy used by each training run in megawatt-hours, with estimated emissions in tonnes of CO2 on a second axis"
-            className="h-[240px] w-full lg:h-auto lg:min-h-[240px] lg:flex-1"
+            className="h-[240px] w-full xl:h-auto xl:min-h-[240px] xl:flex-1"
             version={staticVersion}
             build={() => build("energy", energyKey, () => energySource(runsAt(sim, viewT), mode, narrow))}
             onChart={drop("energy")}
@@ -703,7 +672,7 @@ export default function GpuCluster() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Power"
           subtitle={words.power}
           aside={
@@ -718,7 +687,7 @@ export default function GpuCluster() {
             packs={WIDGETS}
             type="realtimelinedy"
             label="Live line chart of IT load and facility load in megawatts, with the swing over the last 10 seconds on a second axis and the contracted capacity marked"
-            className="h-[260px] w-full sm:h-[290px] lg:h-auto lg:min-h-[290px] lg:flex-1"
+            className="h-[260px] w-full sm:h-[290px] xl:h-auto xl:min-h-[290px] xl:flex-1"
             version={streamVersion}
             build={() =>
               build("power", "", () => {
@@ -737,10 +706,9 @@ export default function GpuCluster() {
             <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label={`Contract ${CONTRACT_MW} MW`} line dashed />
             <Key color={mode === "dark" ? "#f5a623" : "#e08e0b"} label={`Watch from ${WATCH_MW.toFixed(1)} MW`} line dashed />
           </ul>
-          <p className="mt-2 text-xs text-dim">Each training step computes for about 4.7 s, then every GPU waits on the network together. The hall load drops by about 7 MW each time</p>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-6" title="Cooling" subtitle={`Liquid loop. ${words.cool}`}>
+        <Panel className="md:col-span-2 xl:col-span-6" title="Cooling" subtitle={`Liquid loop. ${words.cool}`}>
           <div className="grid gap-4">
             <div className="min-w-0">
               <LiveChart
@@ -792,7 +760,7 @@ export default function GpuCluster() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Interruptions by cause" subtitle={`${RUN_DAY} days of this run`} value={fmtInt(counts.reduce((a, b) => a + b, 0))} unit="total">
+        <Panel className="xl:col-span-4" title="Interruptions by cause" subtitle={`${RUN_DAY} days of this run`} value={fmtInt(counts.reduce((a, b) => a + b, 0))} unit="total">
           <LiveChart
             packs={CHARTS}
             type="pareto2d"
@@ -803,13 +771,11 @@ export default function GpuCluster() {
             onChart={drop("pareto")}
             onReady={ready("pareto")}
           />
-          <p className="mt-2 text-xs text-dim">
-            {latestCause !== null ? `The latest interruption is marked in red. ` : ""}GPU and memory faults cause about half of all stops
-          </p>
+          {latestCause !== null && <p className="mt-2 text-xs text-dim">The latest interruption is marked in red.</p>}
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Network fabric"
           subtitle="Leaf and spine switches, every 30 s"
           aside={<Segmented label="Fabric view" options={FABRIC_VIEWS} value={fabricView} onChange={setFabricView} />}
@@ -834,7 +800,7 @@ export default function GpuCluster() {
         </Panel>
 
         <Panel
-          className="md:col-span-1 lg:col-span-4"
+          className="md:col-span-1 xl:col-span-4"
           title="GPU errors"
           subtitle="Memory errors and resets, worst 10 nodes, 24 h"
           aside={fatalRows > 0 ? <StatusBadge status="critical" label={`${fatalRows} with fatal errors`} /> : undefined}
@@ -853,7 +819,7 @@ export default function GpuCluster() {
           {compact && <p className="mt-1.5 text-xs text-dim">Corr. and Uncorr. are corrected and uncorrected memory errors</p>}
         </Panel>
 
-        <Panel className="md:col-span-1 lg:col-span-3" title="Node lifecycle" subtitle={`${fmtInt(NODES)} nodes, updated every minute`}>
+        <Panel className="md:col-span-1 xl:col-span-3" title="Node lifecycle" subtitle={`${fmtInt(NODES)} nodes, updated every minute`}>
           <LiveChart
             packs={CHARTS}
             type="doughnut2d"
@@ -878,7 +844,7 @@ export default function GpuCluster() {
           <p className="mt-2 text-xs text-dim">{life.spares} hot spares ready to replace a failed node</p>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-5" title="Job queue" subtitle="Pending jobs and wait times, every minute" value={String(queue.total)} unit="pending">
+        <Panel className="md:col-span-2 xl:col-span-5" title="Job queue" subtitle="Pending jobs and wait times, every minute" value={String(queue.total)} unit="pending">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="min-w-0">
               <p className={cn(LABEL, "mb-1")}>By team and priority</p>
@@ -914,7 +880,7 @@ export default function GpuCluster() {
           </ul>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Capacity by team" subtitle="GPU-hours this month, updated hourly">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Capacity by team" subtitle="GPU-hours this month, updated hourly">
           <ul className="flex flex-col gap-2.5">
             {teams.map((u) => {
               const ratio = u.used / u.toDate;
@@ -924,7 +890,7 @@ export default function GpuCluster() {
                     <span className="truncate font-medium text-ink">{u.team}</span>
                     <span className="shrink-0 font-mono tabular-nums text-muted">
                       {fmtInt(u.used)}k of {fmtInt(u.toDate)}k
-                      <span className={cn("ml-1.5", ratio > 1.05 ? "text-[#965a00] [[data-theme=dark]_&]:text-[#f5a623]" : "text-dim")}>{sign((ratio - 1) * 100, 0, "%")}</span>
+                      <span className={cn("ml-1.5", ratio > 1.05 ? "text-[#965a00] dark:text-[#f5a623]" : "text-dim")}>{sign((ratio - 1) * 100, 0, "%")}</span>
                     </span>
                   </div>
                   <UseBar
@@ -947,7 +913,7 @@ export default function GpuCluster() {
         </Panel>
       </div>
       <p className="text-xs text-dim">
-        All names and figures are fictional. Magnitudes follow public reports on a 16,384-GPU training run
+        {OPERATOR}&apos;s {HALL} is simulated, and every name and figure is fictional. Magnitudes follow public reports on a 16,384-GPU training run.
       </p>
     </div>
   );

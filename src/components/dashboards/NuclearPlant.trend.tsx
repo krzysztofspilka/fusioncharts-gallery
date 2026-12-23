@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type MouseEvent, type ReactNode } from "react";
 import type { FusionChartInstance } from "@/lib/fusion";
 import type { Sample } from "@/components/dashboards/NuclearPlant.sim";

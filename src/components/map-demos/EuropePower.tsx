@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -474,7 +472,7 @@ function CountryPanel({
             Exporting, right of zero
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="size-2 rounded-sm bg-[#b86e00] [[data-theme=dark]_&]:bg-[#f5a623]" aria-hidden="true" />
+            <span className="size-2 rounded-sm bg-[#b86e00] dark:bg-[#f5a623]" aria-hidden="true" />
             Importing, left of zero
           </span>
         </p>

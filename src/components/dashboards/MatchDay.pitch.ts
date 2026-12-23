@@ -3,6 +3,8 @@ import { FULL_TIME, type Match, type Side } from "@/components/dashboards/MatchD
 import { COLS, RADAR_AXES, ROWS, type Defence, type Network } from "@/components/dashboards/MatchDay.stats";
 
 export const SIDE_COLOR = ["#6d4bff", "#ff7a59"] as const;
+/** Text on each side's colour at 4.5:1 or more: white on violet, ink on orange. */
+export const SIDE_INK = ["#ffffff", "#14161d"] as const;
 const PITCH_MARGIN = 12;
 
 const FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";

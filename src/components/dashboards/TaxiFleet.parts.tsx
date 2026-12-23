@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
@@ -266,7 +264,7 @@ export function ShiftCard({ shift, onClose }: { shift: Shift; onClose: () => voi
             {shift.state} in {shift.zone}
           </p>
         </div>
-        <button type="button" onClick={onClose} className="shrink-0 rounded-md px-1.5 py-1 text-xs text-muted underline underline-offset-2 hover:text-ink">
+        <button type="button" onClick={onClose} className="min-h-8 shrink-0 rounded-md px-2 text-xs text-muted underline underline-offset-2 hover:text-ink">
           Close
         </button>
       </div>
@@ -302,7 +300,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
   const ago = Math.max(0, Math.round((to - cursor) / MIN));
   const atEnd = to - cursor < 30;
   return (
-    <div className="flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -331,7 +329,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
         {clock(cursor)}
         <span className="ml-2 text-dim">{atEnd ? "Latest" : `${ago} min earlier`}</span>
       </p>
-    </div>
+    </section>
   );
 }
 

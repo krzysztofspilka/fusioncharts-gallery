@@ -72,8 +72,8 @@ export const COLORS: Record<ChartMode, Record<string, string>> = {
 };
 
 /** Text colour classes for rising and falling numbers. They pass contrast checks at 11 px in both themes. */
-export const UP = "text-[#0f7a47] [[data-theme=dark]_&]:text-[#3dd68c]";
-export const DOWN = "text-[#bb1f35] [[data-theme=dark]_&]:text-[#ff5d6c]";
+export const UP = "text-[#0f7a47] dark:text-[#3dd68c]";
+export const DOWN = "text-[#bb1f35] dark:text-[#ff5d6c]";
 export const dirClass = (v: number) => (v > 0 ? UP : v < 0 ? DOWN : "text-muted");
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";

@@ -1,5 +1,3 @@
-"use client";
-
 import { type ReactNode } from "react";
 import { CONTROL, Sparkline, StatusBadge, TimeSeriesChart, TONE_TEXT, type Status, type Tone } from "@/components/dashboards/kit";
 import { cn } from "@/lib/cn";
@@ -21,7 +19,7 @@ import {
 } from "@/components/dashboards/AutonomousMine.sim";
 import { STATE_COLOR, STATE_SHAPE, tonnesSchema, tonnesSource } from "@/components/dashboards/AutonomousMine.charts";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 /* Keys ----------------------------------------------------------------------------------------- */
 
@@ -114,16 +112,13 @@ export function SiteFilter({ value, onChange }: { value: number | null; onChange
   const current = value === null ? "all" : String(value);
   const set = (v: string) => onChange(v === "all" ? null : Number(v));
   return (
-    <label className="flex items-center gap-2">
-      <span className={LABEL}>Site</span>
-      <select value={current} onChange={(e) => set(e.target.value)} className={cn(CONTROL, "pr-2")}>
+    <select aria-label="Site" value={current} onChange={(e) => set(e.target.value)} className={CONTROL}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
-    </label>
+    </select>
   );
 }
 
@@ -131,18 +126,18 @@ export function SiteFilter({ value, onChange }: { value: number | null; onChange
 
 export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { index: number; max: number; label: string; playing: boolean; onScrub: (i: number) => void; onToggle: () => void }) {
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl bg-surface2 px-3 py-2">
+    <section aria-label="Replay" className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:px-5">
       <button type="button" onClick={onToggle} className={CONTROL} aria-pressed={playing}>
         {playing ? "Pause replay" : "Play replay"}
       </button>
       <label className="flex min-w-[180px] flex-1 items-center gap-3 text-xs text-muted">
         <span className="whitespace-nowrap">8 h ago</span>
         <span className="sr-only">Replay position</span>
-        <input type="range" min={0} max={max} value={index} onChange={(e) => onScrub(Number(e.target.value))} className="w-full accent-brand" />
+        <input type="range" min={0} max={max} value={index} onChange={(e) => onScrub(Number(e.target.value))} className="h-2 w-full cursor-pointer accent-[#6d4bff]" />
         <span className="whitespace-nowrap">Now</span>
       </label>
       <span className="font-mono text-xs tabular-nums text-ink">{label}</span>
-    </div>
+    </section>
   );
 }
 

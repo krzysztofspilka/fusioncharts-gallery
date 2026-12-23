@@ -29,7 +29,6 @@ export const SYSTEM = "Kestrel Health";
 const ED_SPACES = 50;
 const PACU_BAYS = 24;
 export const ROOMS = 35;
-export const SOURCES = 14;
 /** The forecast's alert looks this far ahead, in minutes. */
 const PEAK_WINDOW = 12 * 60;
 const EVS_SURGE = 10;

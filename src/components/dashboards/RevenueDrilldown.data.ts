@@ -239,7 +239,7 @@ export function grossProfit(t: Totals): number {
   return t.rev - t.cogs;
 }
 
-export function opex(t: Totals): number {
+function opex(t: Totals): number {
   return t.sm + t.rd + t.ga;
 }
 
@@ -251,7 +251,7 @@ export function budgetGross(t: Totals): number {
   return t.bud - t.budCogs;
 }
 
-export function budgetOpex(t: Totals): number {
+function budgetOpex(t: Totals): number {
   return t.budSm + t.budRd + t.budGa;
 }
 

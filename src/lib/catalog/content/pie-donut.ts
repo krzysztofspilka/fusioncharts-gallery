@@ -17,7 +17,7 @@ export const pieDonutContent: Record<string, ChartContent> = {
   },
   "donut-chart": {
     description:
-      "The donut chart frees its centre for a headline total or KPI while the ring carries composition. A clean dashboard choice when one number should lead and the breakdown supports it — total revenue in the middle, the mix around the edge.",
+      "The donut chart frees its centre for a headline total or KPI while the ring carries composition. A clean dashboard choice when one number should lead and the breakdown supports it — the main share in the middle, the mix around the edge.",
     bestFor: {
       intro: "Use it to show a split into parts with a headline figure in the centre, as in a dashboard tile.",
       points: [
@@ -45,7 +45,7 @@ export const pieDonutContent: Record<string, ChartContent> = {
   },
   "donut-3d": {
     description:
-      "A 3D donut chart shows share-of-whole as a ring with depth, freeing the centre for a headline total while the slices carry composition. The added dimension gives dashboards and decks a polished look; reserve it for a small number of slices where relative proportion — not precise value comparison — is the point. Here it splits the same revenue-by-channel total into its five contributing slices, with smart labels and percentage values.",
+      "A 3D donut chart shows share-of-whole as a ring with depth, freeing the centre for a headline total while the slices carry composition. The added dimension gives dashboards and decks a polished look; reserve it for a small number of slices where relative proportion — not precise value comparison — is the point. Here it splits the salt in a kilogram of seawater into its main parts, with the total in the centre.",
     bestFor: {
       intro: "Use it in presentations for a split into a few parts with space for a headline figure. Depth makes slice sizes harder to compare exactly.",
       points: [
@@ -59,7 +59,7 @@ export const pieDonutContent: Record<string, ChartContent> = {
   },
   "pie-styling": {
     description:
-      "A styling showcase built on the standard 2D pie: the same share-of-whole composition, dressed for a dashboard hero or marketing screenshot. Each slice has a gradient that fades toward a highlight for a glossy sheen. The leading slice is pulled out with a slicing gap. A custom starting angle rotates the layout for balance. Smart labels sit outside the ring on thin leader lines, so even small slices stay legible. None of this changes the chart type or data.",
+      "A styling showcase built on the standard 2D pie: the same share-of-whole composition, dressed for a dashboard hero or marketing screenshot. The leading slice is pulled out with a slicing gap and filled with a striped pattern, so it stands out without relying on colour alone. A custom starting angle rotates the layout for balance. Smart labels sit outside the ring on thin leader lines, so even small slices stay legible. None of this changes the chart type or data.",
     bestFor: {
       intro: "Use it when a pie is the hero of a dashboard or marketing page and styling matters as much as the data.",
       points: [
@@ -110,6 +110,48 @@ export const pieDonutContent: Record<string, ChartContent> = {
         "HR: staff by seniority level",
         "Product: users by plan, from free to enterprise",
         "Education: students by level of attainment",
+      ],
+    },
+  },
+  "semi-circle-donut": {
+    description:
+      "A semi-circle donut spreads the slices over the top half of a ring. It keeps the familiar look of a donut, takes half the height, and leaves room underneath for a headline figure or a legend.",
+    bestFor: {
+      intro: "Use it for a few shares in a wide, shallow space such as a dashboard tile.",
+      points: [
+        "Data: up to five parts of a whole",
+        "Marketing: traffic by source",
+        "Politics: share of votes by party",
+        "Finance: budget by category",
+        "Support: tickets by priority",
+      ],
+    },
+  },
+  "nightingale-rose": {
+    description:
+      "A Nightingale rose gives every category the same angle and lets the radius show the value. Florence Nightingale made the form famous in 1858. It suits things that repeat in a cycle, such as months or hours, because the last petal sits next to the first.",
+    bestFor: {
+      intro: "Use it for cyclical data where the overall shape matters more than exact values.",
+      points: [
+        "Data: one value for each step in a cycle",
+        "Weather: rainfall by month",
+        "Health: cases by month",
+        "Transport: trips by hour of the day",
+        "Tourism: visitors by season",
+      ],
+    },
+  },
+  "waffle-chart": {
+    description:
+      "A waffle chart splits a square into one hundred cells, each worth one percent. Counting cells is easier than judging angles, so small differences between shares are clearer than in a pie chart.",
+    bestFor: {
+      intro: "Use it to make a few percentages easy to picture.",
+      points: [
+        "Data: whole percentages that add up to 100",
+        "Energy: electricity by source",
+        "Survey: answers to a single question",
+        "Finance: budget by category",
+        "Health: share of people vaccinated",
       ],
     },
   },

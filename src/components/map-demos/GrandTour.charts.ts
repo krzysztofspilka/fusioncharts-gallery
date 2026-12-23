@@ -1,4 +1,5 @@
 /** FusionCharts data sources for the grand tour stage. Pure functions of the model. */
+import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { altitudeAt, climbAt, DEPARTMENTS, DEPT_SPANS, gradientAt, PLACES, routeAt, STAGE_KM, type Place } from "./GrandTour.geo";
 import { gapText, GROUP_NAME, type GroupId, type GroupNow } from "./GrandTour.race";
@@ -48,8 +49,6 @@ const quiet = {
 export interface MapInput {
   mode: ChartMode;
   narrow: boolean;
-  /** Whole kilometres the head of the race has passed; the route is coloured up to here. */
-  raced: number;
   /** Where the head of the race is, for the department colours. */
   headKm: number;
   climb: string | null;
@@ -67,6 +66,12 @@ function deptState(id: string, headKm: number): DeptState | null {
   if (headKm >= span.from) return "current";
   return "next";
 }
+
+/**
+ * Changes only when the head of the race crosses into another department. The map is drawn about 17 times its
+ * normal size, so a full redraw is a long task: redraw it on this key, not on every kilometre raced.
+ */
+export const deptKey = (headKm: number) => DEPT_SPANS.map((s) => deptState(s.id, headKm)).join(",");
 
 const DEPT_WORD: Record<DeptState, string> = { done: "Raced", current: "Head of the race is here", next: "Still to come" };
 const DEPT_VALUE: Record<DeptState, string> = { done: "1", current: "2", next: "3" };
@@ -112,7 +117,7 @@ export function waypointLabel(p: Place, narrow: boolean): { text: string; pos: s
 }
 
 export function mapSource(input: MapInput) {
-  const { mode, narrow, raced, headKm, climb, pxPerUnit } = input;
+  const { mode, narrow, headKm, climb, pxPerUnit } = input;
   const ink = INK[mode];
   const data = DEPARTMENTS.map((d) => {
     const state = deptState(d.id, headKm);
@@ -122,6 +127,8 @@ export function mapSource(input: MapInput) {
       id: d.id,
       value: DEPT_VALUE[state],
       showLabel: "0",
+      // Each department lights up in its own colour; the grey of those still to come stays as it is.
+      ...hoverFill(DEPT_COLOR[state][mode], mode),
       toolText: [`<b>${d.name}</b>`, DEPT_WORD[state], `km ${fmt(span.from)} to ${fmt(span.to)} of the route`].join("{br}"),
     };
   });
@@ -158,11 +165,12 @@ export function mapSource(input: MapInput) {
     });
   }
 
+  // The road is drawn once in the still-to-come style. The race overlay draws the raced part on top as the race moves,
+  // so progress never needs a full map redraw.
   const connectors: object[] = [];
   for (let i = 1; i < kms.length; i++) {
     const a = kms[i - 1];
     const b = kms[i];
-    const done = b <= raced;
     const c = climbAt((a + b) / 2);
     const lines = [`<b>km ${fmt(a)} to ${b === STAGE_KM ? STAGE_KM : fmt(b)}</b>`, `${(STAGE_KM - b).toFixed(1)} km to the finish`, `${fmt(altitudeAt(b))} m, ${gradientAt(a).toFixed(1)} %`];
     if (c) lines.push(`${c.name}, ${(c.km - b).toFixed(1)} km to the summit`);
@@ -170,9 +178,9 @@ export function mapSource(input: MapInput) {
       from: `k${String(a).replace(".", "_")}`,
       to: `k${String(b).replace(".", "_")}`,
       // Solid, not dashed: a dashed connector only takes the pointer on its dashes, so hovering the road would miss.
-      color: done ? RACED[mode] : TO_COME[mode],
-      alpha: done ? "100" : "75",
-      thickness: done ? (narrow ? "3" : "4.5") : narrow ? "2.5" : "3.5",
+      color: TO_COME[mode],
+      alpha: "75",
+      thickness: narrow ? "2.5" : "3.5",
       tooltext: lines.join("{br}"),
       showhovereffect: "1",
       hovercolor: ink,
@@ -201,11 +209,7 @@ export function mapSource(input: MapInput) {
       entityBorderColor: SEA[mode],
       entityBorderThickness: "1.2",
       entityBorderAlpha: "100",
-      showEntityHoverEffect: "1",
-      entityFillHoverColor: mode === "dark" ? "#3a4256" : "#cfd7e6",
-      entityFillHoverAlpha: "100",
-      entityBorderHoverColor: ink,
-      entityBorderHoverThickness: "1.2",
+      ...mapHover(mode),
       chartTopMargin: "0",
       chartBottomMargin: "0",
       chartLeftMargin: "0",

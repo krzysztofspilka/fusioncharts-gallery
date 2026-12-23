@@ -1,0 +1,121 @@
+import { chartHref, groupsIn } from "@/lib/catalog";
+import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
+import { LATEST_CDN } from "@/lib/ai-prompt";
+import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
+import { MAPS } from "@/lib/map-tree";
+import { markdownPathFor } from "@/lib/markdown/paths";
+import { ROUTES } from "@/lib/routes";
+import { DOCS_URL, SITE_NAME } from "@/lib/site";
+
+/** The two plain-text guides for language models, at the root of the site. */
+export const LLMS_PATH = "/llms.txt";
+export const LLMS_FULL_PATH = "/llms-full.txt";
+
+/** Turns a site path, such as /demos/charts.md, into the absolute address a model can fetch. */
+export type UrlOf = (path: string) => string;
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+
+/** A page's Markdown twin where it has one, otherwise the page itself. */
+const twin = (path: string): string => markdownPathFor(path) ?? path;
+
+/** One entry of an llms.txt file list: a link, then a colon and a note, as llmstxt.org defines it. */
+const item = (url: UrlOf, title: string, path: string, note: string): string => `- [${title}](${url(twin(path))}): ${note}`;
+
+/** Counts the summary and the sections quote, so the text never drifts from the catalogs. */
+function siteCounts() {
+  return {
+    charts: groupsIn("charts").reduce((n, g) => n + g.items.length, 0),
+    stock: groupsIn("stock").reduce((n, g) => n + g.items.length, 0),
+    maps: MAPS.length,
+    mapExamples: MAP_EXAMPLES.length,
+    dashboards: DASHBOARD_ORDER.length,
+  };
+}
+
+/** The blockquote and the paragraph under it, shared by llms.txt and llms-full.txt. */
+export function siteSummary(): { summary: string; about: string; notes: string[] } {
+  const c = siteCounts();
+  return {
+    summary:
+      `Live demos of FusionCharts, a JavaScript charting library, each with the code to use it: ${fmt(c.charts)} chart demos, ` +
+      `${fmt(c.stock)} stock and market demos, ${fmt(c.maps)} maps with ${fmt(c.mapExamples)} advanced map examples, ` +
+      `${fmt(c.dashboards)} live dashboards and two browser tools. Every page has a Markdown copy at its own address plus \`.md\`.`,
+    about:
+      "FusionCharts draws interactive charts, gauges, maps and time series in the browser from one JSON configuration, " +
+      "the `dataSource`. It works in plain JavaScript and HTML, and in React, Angular, Svelte and other frameworks. " +
+      "This site is FusionCharts' own demo catalog. Every demo runs the real library, and its Markdown copy holds what " +
+      "the page explains, the data behind the chart, and the code that draws it.",
+    notes: [
+      `Use the latest FusionCharts. Install \`fusioncharts\` from npm, or load \`${LATEST_CDN}/fusioncharts.js\` from the FusionCharts CDN.`,
+      "A chart's `type` is its FusionCharts alias, such as `column2d`. Each demo's Markdown names it, with the modules to register.",
+      "The world and usa maps ship in `fusioncharts`. Every other map comes from the `fusionmaps` package or the CDN.",
+      "Demos that list sources draw real data, each dataset confirmed by at least two independent pages. The rest draw sample data.",
+      "Dashboards and live map examples run on data simulated in the browser.",
+      "Charts show a FusionCharts trial watermark until a licence key is set.",
+      `The FusionCharts documentation is at ${DOCS_URL}.`,
+    ],
+  };
+}
+
+/**
+ * The site's /llms.txt, in the llmstxt.org format: an H1 with the site's name, a blockquote summary, notes, then H2
+ * sections that list pages as links with a note each. Links point to the Markdown twins. The "Optional" section holds
+ * links a model can skip when it needs a shorter context. Built from the catalogs, so every demo is listed.
+ */
+export function llmsTxt(url: UrlOf): string {
+  const { summary, about, notes } = siteSummary();
+  const c = siteCounts();
+
+  const chartItems = (category: "charts" | "stock") =>
+    groupsIn(category).flatMap((group) =>
+      group.items.map((chart) => {
+        const title = chart.custom ? `${chart.title} (custom example)` : chart.title;
+        return item(url, title, chartHref(chart), `${chart.blurb} (${group.label})`);
+      }),
+    );
+
+  return [
+    `# ${SITE_NAME}`,
+    "",
+    `> ${summary}`,
+    "",
+    about,
+    "",
+    ...notes.map((note) => `- ${note}`),
+    "",
+    "## Charts",
+    "",
+    item(url, "Charts gallery", ROUTES.charts, `All ${fmt(c.charts)} chart demos, by section`),
+    ...chartItems("charts"),
+    "",
+    "## Stock",
+    "",
+    item(url, "Stock gallery", ROUTES.stock, `All ${fmt(c.stock)} stock and market demos, with indicators worked out in code`),
+    ...chartItems("stock"),
+    "",
+    "## Maps",
+    "",
+    item(url, "Maps", ROUTES.maps, `Every FusionCharts map, and the advanced map examples`),
+    item(url, "Map explorer", ROUTES.allMaps, `All ${fmt(c.maps)} FusionCharts maps, from the world down to single regions`),
+    ...MAP_EXAMPLES.map((example) => item(url, example.title, mapDemoHref(example.slug), example.summary)),
+    "",
+    "## Dashboards",
+    "",
+    item(url, "Dashboards gallery", ROUTES.dashboards, `All ${fmt(c.dashboards)} dashboards, by category`),
+    ...DASHBOARD_ORDER.map((dashboard) => item(url, dashboard.title, dashboardHref(dashboard.slug), `${dashboard.tagline} (${dashboard.category})`)),
+    "",
+    "## Tools",
+    "",
+    item(url, "Theme Editor", ROUTES.themeEditor, "Style a chart, edit its data and export the theme as code"),
+    item(url, "FusionLens", ROUTES.lens, "An add-on that puts an analysis toolbar and a chat on FusionCharts charts"),
+    "",
+    "## Optional",
+    "",
+    `- [All key pages in one file](${url(LLMS_FULL_PATH)}): The Markdown of the overviews, tools and every demo's summary, in one file`,
+    item(url, "Solutions", ROUTES.solutions, "How teams in twelve industries use FusionCharts, with dashboards to try"),
+    item(url, "Home", ROUTES.home, "The site's front page"),
+    `- [FusionCharts documentation](${DOCS_URL}): Guides, chart attributes and API reference`,
+    "",
+  ].join("\n");
+}

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -8,6 +6,7 @@ import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import {
   AlertRail,
   alive,
+  CONTROL,
   KpiGrid,
   KpiTile,
   LiveChart,
@@ -15,6 +14,7 @@ import {
   ScenarioButton,
   Segmented,
   StatusBadge,
+  StatusBar,
   StatusIcon,
   statusText,
   TimeControl,
@@ -106,7 +106,7 @@ import {
   wipStatus,
   type SpcInput,
 } from "@/components/dashboards/SemiconductorFab.charts";
-import { BandKey, Key, LABEL, LotCard, Reading, ReplayBar, SpcChart, WaferStrip } from "@/components/dashboards/SemiconductorFab.parts";
+import { BandKey, Key, LotCard, Reading, ReplayBar, SpcChart, WaferStrip } from "@/components/dashboards/SemiconductorFab.parts";
 import {
   bayCells,
   bayChambers,
@@ -196,6 +196,10 @@ function cachedMap(lot: LotBasis, w: number): ReturnType<typeof waferMap> {
   }
   return v;
 }
+
+
+/** The five header tiles, by their index in KPI_DEFS, most checked first. WIP, cycle time and tools down have their own panels. */
+const KPI_SHOWN = [2, 1, 6, 7, 0];
 
 export default function SemiconductorFab() {
   const { mode } = useTheme();
@@ -498,33 +502,11 @@ export default function SemiconductorFab() {
   const statesTotal = states.map((row) => row.reduce((a, b) => a + b, 0));
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Fab status" className="rounded-2xl border border-line bg-surface">
-        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusIcon status={head.status} className="mt-1 size-5" />
-            <div className="min-w-0">
-              <p className={cn("text-lg font-semibold tracking-tight", head.status === "normal" ? "text-ink" : statusText(head.status))} aria-live="polite">
-                {head.title}
-              </p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className={cn(LABEL, "mt-1.5")}>
-                {FAB}, 300 mm, {TOOL_COUNT} tools, {fmt(CHAMBER_COUNT)} chambers
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 lg:items-end">
-            <div className="flex flex-wrap items-center gap-2">
-              <TimeControl value={range} onChange={chooseRange} />
-              <ScenarioButton playing={scenario} progress={progress} onPlay={play} onStop={stop} label="Play chamber drift" />
-            </div>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-              <span className="font-mono tabular-nums text-ink">{dayClock(view.t)}</span>
-              <span>{scen && !replaying ? "Scenario, 1 s is 8 simulated minutes" : RANGE_NOTE[range]}</span>
-            </p>
-          </div>
-        </div>
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Fab status" status={head.status} title={head.title} detail={head.detail} meta={dayClock(view.t)}>
+        <TimeControl value={range} onChange={chooseRange} />
+        <ScenarioButton playing={scenario} progress={progress} onPlay={play} onStop={stop} label="Play chamber drift" />
+      </StatusBar>
 
       {replaying && (
         <ReplayBar
@@ -537,10 +519,13 @@ export default function SemiconductorFab() {
         />
       )}
 
-      <KpiGrid count={8}>
-        {KPI_DEFS.map((def, i) => {
+      <KpiGrid count={5} oneRow>
+        {KPI_SHOWN.map((i) => {
+          const def = KPI_DEFS[i];
           const value = kpis[i] ?? 0;
           const trend = trendOf(view, range, i);
+          const status = kpiStatus(i, value, view);
+          const note = kpiNote(i, view);
           return (
             <KpiTile
               key={def.label}
@@ -549,32 +534,19 @@ export default function SemiconductorFab() {
               unit={def.unit === "wafers" ? undefined : def.unit}
               delta={deltaOf(i, value, trend.then, view)}
               spark={trend.spark}
-              status={kpiStatus(i, value, view)}
-              note={kpiNote(i, view)}
+              status={status}
+              // A note on a tile in a normal state only shows when the row is wide enough to keep it beside the change.
+              note={note && status === "normal" ? <span className="hidden @[60rem]:inline">{note}</span> : note}
             />
           );
         })}
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="SPC charts"
           subtitle={`${AREAS[TOOLS[toolOf(primary)].area].step} on ${chamberName(primary)}, ${SPAN_TEXT[range]}, per lot`}
-          aside={
-            <div className="flex flex-wrap gap-5">
-              {PARAMS.map((p, i) => (
-                <Reading
-                  key={p.short}
-                  label={p.short}
-                  value={latestPoint ? latestPoint.v[i].toFixed(2) : "No lots"}
-                  unit={latestPoint ? p.unit : undefined}
-                  status={latestPoint ? zStatus(latestZ[i]) : undefined}
-                  color={C[["cd", "ov", "th"][i]][mode]}
-                />
-              ))}
-            </div>
-          }
         >
           <SpcChart
             input={spcInput}
@@ -584,18 +556,28 @@ export default function SemiconductorFab() {
             onPick={pickTime}
             label={`Three stacked SPC charts, one per measurement, for each lot run on ${chamberName(primary)}. Control limits and rule violations are marked. Click a point to open that lot's wafer maps`}
           />
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          {/* The latest reading of each measurement, coloured as its line, so it doubles as the chart's key. */}
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3" aria-label="Latest lot">
+            {PARAMS.map((p, i) => (
+              <Reading
+                key={p.short}
+                label={p.name}
+                value={latestPoint ? latestPoint.v[i].toFixed(2) : "No lots"}
+                unit={latestPoint ? p.unit : undefined}
+                status={latestPoint ? zStatus(latestZ[i]) : undefined}
+                color={C[["cd", "ov", "th"][i]][mode]}
+              />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-              <Key color={C.cd[mode]} label="Critical dimension" shape="line" />
-              <Key color={C.ov[mode]} label="Overlay" shape="line" />
-              <Key color={C.th[mode]} label="Thickness" shape="line" />
               <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label="Control limits" shape="dash" />
               <Key color={mode === "dark" ? "#f5a623" : "#e08e0b"} label="W marks a rule break, ! a point outside the limits" shape="dot" />
             </ul>
             <label className="flex items-center gap-2 text-xs text-muted">
               <span>Click a point, or pick a lot</span>
               <select
-                className="h-8 max-w-[14rem] rounded-lg border border-line bg-surface px-2 text-xs text-ink"
+                className={cn(CONTROL, "min-w-0 max-w-[14rem]")}
                 value={lotPick?.kind === "point" && lotPick.ch === primary ? String(lotPick.k) : ""}
                 onChange={(e) => {
                   setLotPick(e.target.value ? { kind: "point", ch: primary, k: Number(e.target.value) } : null);
@@ -626,7 +608,7 @@ export default function SemiconductorFab() {
                         setLotPick({ kind: "point", ch: v.ch, k: v.k });
                         setWafer(null);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface2/60 px-2 py-1 text-xs text-ink hover:border-line-strong"
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-control-line bg-control px-2.5 py-1 text-xs text-ink hover:bg-control-hover"
                     >
                       <StatusIcon status={v.rule === "beyond" ? "critical" : "watch"} className="size-3" />
                       {PARAMS[v.p].short}, {RULE_TEXT[v.rule].toLowerCase()}, {clock(v.t)}
@@ -639,10 +621,10 @@ export default function SemiconductorFab() {
           )}
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Wafer map" subtitle={lotView ? `Die test bins, wafer ${waferIndex + 1} of lot ${lotView.id}` : "Die test bins"}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Wafer map" subtitle={lotView ? `Die test bins, wafer ${waferIndex + 1} of lot ${lotView.id}` : "Die test bins"}>
           {lotView && map ? (
             <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-1">
+              <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-1">
                 <div>
                   <LiveChart
                     packs={POWER}
@@ -660,7 +642,7 @@ export default function SemiconductorFab() {
               </div>
               <WaferStrip yields={yields} base={lotView.base} selected={waferIndex} onSelect={setWafer} />
               {lotPick && (
-                <button type="button" className="self-start text-xs text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLotPick(null)}>
+                <button type="button" className="min-h-8 self-start text-xs text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLotPick(null)}>
                   Follow the latest lot on {chamberName(primary)}
                 </button>
               )}
@@ -671,13 +653,13 @@ export default function SemiconductorFab() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Tool health"
           subtitle="Fault score per tool and chamber, every minute"
           aside={
             <label className="flex items-center gap-2 text-xs text-muted">
               <span className="sr-only">Choose a bay</span>
-              <select className="h-8 max-w-[15rem] rounded-lg border border-line bg-surface px-2 text-xs text-ink" value={bay} onChange={(e) => setBay(Number(e.target.value))}>
+              <select className={cn(CONTROL, "min-w-0 max-w-[15rem]")} value={bay} onChange={(e) => setBay(Number(e.target.value))}>
                 {AREAS.map((a, ai) => (
                   <optgroup key={a.name} label={a.name}>
                     {BAYS.map((b, bi) =>
@@ -707,9 +689,7 @@ export default function SemiconductorFab() {
               />
               <div className="mt-3 flex flex-col gap-2">
                 <BandKey bands={FAULT_BANDS[mode]} label="Fault score bands" />
-                <p className="text-xs text-muted">
-                  {BAYS[bay].name}, {BAYS[bay].count} tools. Click a chamber to make it the SPC chamber and compare it with the last one
-                </p>
+                <p className="text-xs text-muted">Click a chamber to chart it and compare it with the last one</p>
               </div>
             </div>
             <div className="flex min-w-0 flex-col gap-3 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
@@ -720,7 +700,7 @@ export default function SemiconductorFab() {
                 </div>
                 <label className="flex items-center gap-2 text-xs text-muted">
                   <span className="shrink-0">Compare with</span>
-                  <select className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-xs text-ink" value={partner} onChange={(e) => setPartner(Number(e.target.value))}>
+                  <select className={cn(CONTROL, "w-full min-w-0")} value={partner} onChange={(e) => setPartner(Number(e.target.value))}>
                     {(chambersInBay.includes(partner) ? chambersInBay : [partner, ...chambersInBay])
                       .filter((x) => x !== primary)
                       .map((x) => (
@@ -747,21 +727,21 @@ export default function SemiconductorFab() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
           <div className="max-h-[420px] overflow-y-auto overscroll-contain pr-1" tabIndex={0} role="region" aria-label="Alert list">
             <AlertRail alerts={alerts} onSelect={selectAlert} empty="No alerts in this window" />
           </div>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Yield trend"
           subtitle="Die yield per lot, 30 days"
           aside={
             brush ? (
               <button
                 type="button"
-                className="text-xs text-muted underline underline-offset-2 hover:text-ink"
+                className={CONTROL}
                 onClick={() => {
                   setBrush(null);
                   setLink(null);
@@ -795,7 +775,7 @@ export default function SemiconductorFab() {
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-6"
+          className="md:col-span-2 xl:col-span-6"
           title="Commonality analysis"
           subtitle={brush ? `Failing lots, ${dateLabel(commonFrom)} ${clock(commonFrom)} to ${dateLabel(commonTo)} ${clock(commonTo)}` : "Failing lots, product to step to tool to chamber"}
           aside={
@@ -804,7 +784,7 @@ export default function SemiconductorFab() {
               {!brush && (
                 <label className="flex items-center gap-2 text-xs text-muted">
                   <span className="sr-only">Window</span>
-                  <select className="h-8 rounded-lg border border-line bg-surface px-2 text-xs text-ink" value={commonWindow} onChange={(e) => setCommonWindow(e.target.value)}>
+                  <select className={CONTROL} value={commonWindow} onChange={(e) => setCommonWindow(e.target.value)}>
                     {COMMON_WINDOWS.map((w) => (
                       <option key={w.value} value={w.value}>
                         {w.label}
@@ -837,7 +817,7 @@ export default function SemiconductorFab() {
                 <p className="text-sm font-medium text-ink">
                   {selectedFlow.from} to {selectedFlow.to}
                 </p>
-                <button type="button" className="text-xs text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLink(null)}>
+                <button type="button" className="min-h-8 px-1 text-xs text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLink(null)}>
                   Clear
                 </button>
               </div>
@@ -845,7 +825,7 @@ export default function SemiconductorFab() {
               <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
                 {flowLots.slice(0, 10).map((l) => (
                   <li key={l.id}>
-                    <button type="button" onClick={() => openRecord(l)} className="flex w-full items-baseline justify-between gap-3 border-b border-line py-1 text-left hover:text-ink">
+                    <button type="button" onClick={() => openRecord(l)} className="flex min-h-8 w-full items-center justify-between gap-3 border-b border-line py-1 text-left hover:text-ink">
                       <span className="font-mono text-ink">{l.id}</span>
                       <span className="truncate text-muted">
                         {l.yield.toFixed(1)}%, {dateLabel(l.t)} {clock(l.t)}
@@ -863,7 +843,7 @@ export default function SemiconductorFab() {
           )}
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Equipment states" subtitle="Share of tools by state, every 15 min" value={String(totalDown)} unit="down">
+        <Panel className="xl:col-span-4" title="Equipment states" subtitle="Share of tools by state, every 15 min" value={String(totalDown)} unit="down">
           <LiveChart packs={CHARTS} type="stackedbar2d" label="Stacked bar chart of the share of tools in each equipment state for every tool group" className="h-[280px] w-full" version={version} build={() => statesSource(equipmentStates(latest.current, latest.current.t), mode, narrow)} {...reg("states")} />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
             {TOOL_STATES.map((s, si) => (
@@ -873,7 +853,7 @@ export default function SemiconductorFab() {
           <p className="sr-only">{AREAS.map((a, i) => `${a.name}: ${states[i][0]} of ${statesTotal[i]} productive`).join(". ")}</p>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="OEE loss bridge" subtitle={`Wafer moves, ${clock(oee.hour)} to ${clock(oee.hour + 60)}, hourly`} value={oeePct.toFixed(1)} unit="% OEE">
+        <Panel className="xl:col-span-4" title="OEE loss bridge" subtitle={`Wafer moves, ${clock(oee.hour)} to ${clock(oee.hour + 60)}, hourly`} value={oeePct.toFixed(1)} unit="% OEE">
           <LiveChart packs={POWER} type="waterfall2d" label={`Waterfall chart from ${fmt(oee.theoretical)} theoretical wafer moves to ${fmt(oee.actual)} actual, with one bar for each loss`} className="h-[280px] w-full" version={version} build={() => oeeSource(oeeAt(latest.current, latest.current.t), mode, narrow)} {...reg("oee")} />
           <div className="mt-2 grid grid-cols-3 gap-3">
             <Reading label="Availability" value={(100 - (oee.availability / oee.theoretical) * 100).toFixed(1)} unit="%" />
@@ -882,7 +862,7 @@ export default function SemiconductorFab() {
           </div>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="WIP by layer" subtitle="Wafers waiting against line balance, every 5 min" value={fmt(wip.reduce((a, b) => a + b, 0))} unit="wafers">
+        <Panel className="xl:col-span-4" title="WIP by layer" subtitle="Wafers waiting against line balance, every 5 min" value={fmt(wip.reduce((a, b) => a + b, 0))} unit="wafers">
           <LiveChart packs={CHARTS} type="mscombi2d" label="Column chart of wafers waiting at each process layer with the target line balance as a line" className="h-[280px] w-full" version={version} build={() => wipSource(wipByLayer(latest.current, latest.current.t), mode, narrow, true)} {...reg("wip")} />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
             <Key color={C.wip[mode]} label="Waiting" />
@@ -896,7 +876,7 @@ export default function SemiconductorFab() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Cycle time" subtitle="Days per lot by product, last 40 lots, hourly">
+        <Panel className="xl:col-span-4" title="Cycle time" subtitle="Days per lot by product, last 40 lots, hourly">
           <LiveChart packs={POWER} type="boxandwhisker2d" label="Box and whisker chart of cycle time in days for the last 40 lots of each product" className="h-[280px] w-full" version={version} build={() => cycleSource(cycleValues(latest.current), mode, narrow)} {...reg("cycle")} />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
             <Key color={C.box[mode]} label="Middle half" />
@@ -905,7 +885,7 @@ export default function SemiconductorFab() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Defect Pareto" subtitle="Inline inspection, last 24 h, hourly" value={fmt(defects.reduce((a, b) => a + b, 0))} unit="defects">
+        <Panel className="xl:col-span-4" title="Defect Pareto" subtitle="Inline inspection, last 24 h, hourly" value={fmt(defects.reduce((a, b) => a + b, 0))} unit="defects">
           <LiveChart packs={CHARTS} type="pareto2d" label="Pareto chart of inspection defects by type with the cumulative share" className="h-[280px] w-full" version={version} build={() => paretoSource(defects24(latest.current, latest.current.t), rising, mode, narrow, true)} {...reg("pareto")} />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
             <Key color={C.defect[mode]} label="Defects" />
@@ -920,7 +900,7 @@ export default function SemiconductorFab() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Cleanroom"
           subtitle={range === "24h" ? "Particles per bay, last 24 h" : "Particles per bay, every minute"}
           aside={<Segmented label="Bay for the gauges" options={CLEAN_BAYS.map((b, i) => ({ value: String(i), label: b }))} value={String(cleanBay)} onChange={(v) => setCleanBay(Number(v))} />}
@@ -950,7 +930,7 @@ export default function SemiconductorFab() {
               );
             })}
           </ul>
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
             <GaugeRow label={`${CLEAN_BAYS[cleanBay]} temperature`} value={`${cleanNow[cleanBay].temp.toFixed(2)} °C`} status={tempStatus(cleanNow[cleanBay].temp)}>
               <LiveChart packs={WIDGETS} type="hlineargauge" label={`Linear gauge of ${CLEAN_BAYS[cleanBay]} bay temperature, ${cleanNow[cleanBay].temp.toFixed(2)} °C against a 22.0 °C set point`} className="h-[66px] w-full" version={`${version}-${cleanBay}`} build={() => gaugeSource("temp", cleanAt(latest.current, cleanBay, latest.current.t).temp, mode, "Temperature")} {...reg("temp")} />
             </GaugeRow>
@@ -960,6 +940,9 @@ export default function SemiconductorFab() {
           </div>
         </Panel>
       </div>
+      <p className="text-xs text-dim">
+        {FAB} is a simulated 300 mm fab of {TOOL_COUNT} tools with {fmt(CHAMBER_COUNT)} chambers. {scen && !replaying ? "In the scenario, 1 s is 8 simulated minutes" : RANGE_NOTE[range]}.
+      </p>
     </div>
   );
 }

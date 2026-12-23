@@ -1119,10 +1119,10 @@ export interface Headline {
 export function headline(s: Soc): Headline {
   const incs = incidentsOf(s);
   const hot = incs.find((i) => i.severity === "critical" && i.confirmed !== null && i.contained === null && i.closed === null);
-  if (hot) return { status: "critical", title: `${hot.id} confirmed, ${hot.title.charAt(0).toLowerCase()}${hot.title.slice(1)}`, detail: `Open ${span(s.t - hot.detected)}. Owner ${hot.owner}` };
+  if (hot) return { status: "critical", title: `${hot.title}, confirmed`, detail: `${hot.id} open ${span(s.t - hot.detected)}. Owner ${hot.owner}` };
   const health = sourceHealth(s);
   const blind = health.findIndex((h) => h < DROP_WATCH);
-  if (blind >= 0) return { status: "watch", title: `Blind spot, ${SOURCES[blind].name.toLowerCase()} ingestion down ${Math.round((1 - health[blind]) * 100)}%`, detail: "Detections that rely on it may miss activity" };
+  if (blind >= 0) return { status: "watch", title: `${SOURCES[blind].name} ingestion down ${Math.round((1 - health[blind]) * 100)}%`, detail: "Detections that rely on it may miss activity" };
   if (s.breach) return { status: "watch", title: `${s.breach.id} missed its response target`, detail: "High severity case open past 4 h" };
   const contained = incs.find((i) => i.severity === "critical" && i.contained !== null && i.closed === null);
   if (contained) return { status: "watch", title: `${contained.id} contained, investigation open`, detail: `Contained in ${span(contained.contained! - contained.detected)}` };

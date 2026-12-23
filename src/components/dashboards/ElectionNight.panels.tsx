@@ -1,38 +1,7 @@
-"use client";
-
-import type { ReactNode } from "react";
-import { fmtCompact, fmtInt } from "@/components/dashboards/kit";
+import { fmtCompact, fmtInt, Panel } from "@/components/dashboards/kit";
 import type { ChartMode } from "@/lib/skins";
 import { PARTIES, partyColor, shade } from "@/components/dashboards/ElectionNight.charts";
 import { clock, estimate, MAJORITY, reporting, type Election, type Paths, type Pick, type StateRace, type Tally } from "@/components/dashboards/ElectionNight.sim";
-
-// Not the kit's Panel: the header never wraps and children sit directly in the card, with no body wrapper.
-export function Card({
-  title,
-  subtitle,
-  aside,
-  className = "",
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  aside?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={`flex flex-col rounded-2xl border border-line bg-surface p-4 ${className}`} aria-label={title}>
-      <header className="mb-3 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-ink">{title}</h3>
-          {subtitle && <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">{subtitle}</p>}
-        </div>
-        {aside}
-      </header>
-      {children}
-    </section>
-  );
-}
 
 export function Dot({ color, className = "size-2.5" }: { color: string; className?: string }) {
   return <span className={`inline-block shrink-0 rounded-sm ${className}`} style={{ backgroundColor: color }} aria-hidden="true" />;
@@ -41,7 +10,7 @@ export function Dot({ color, className = "size-2.5" }: { color: string; classNam
 export function Ticker({ election, called, mode }: { election: Election; called: number; mode: ChartMode }) {
   const latest = election.calls.slice(Math.max(0, called - 9), called).reverse();
   return (
-    <Card title="Latest calls" subtitle={`${called} of 51 called, newest first`} className="flex-1">
+    <Panel title="Latest calls" subtitle="Newest first" className="flex-1">
       {latest.length === 0 ? (
         <p className="py-6 text-center text-sm text-dim">First polls close at 7:00 PM.</p>
       ) : (
@@ -60,7 +29,7 @@ export function Ticker({ election, called, mode }: { election: Election; called:
           ))}
         </ol>
       )}
-    </Card>
+    </Panel>
   );
 }
 
@@ -89,7 +58,7 @@ export function Battleground({
     .sort((a, b) => Math.abs(a.lead) - Math.abs(b.lead))
     .slice(0, 8);
   return (
-    <Card title="Battleground" subtitle="Closest states right now" className="flex-1">
+    <Panel title="Battleground" subtitle="Closest states right now" className="flex-1">
       <ul className="flex flex-col">
         {rows.map(({ s, lead }) => {
           const side = lead >= 0 ? 0 : 1;
@@ -125,7 +94,7 @@ export function Battleground({
         <span>← {PARTIES[0].short} lead</span>
         <span>{PARTIES[1].short} lead →</span>
       </p>
-    </Card>
+    </Panel>
   );
 }
 
@@ -152,14 +121,7 @@ function Chips({ states, empty, mode, party }: { states: StateRace[]; empty: str
 
 export function PathsPanel({ paths, tally, mode }: { paths: Paths; tally: Tally; mode: ChartMode }) {
   return (
-    <Card
-      title="Paths to 270"
-      subtitle="Every way the open states can fall"
-      className="flex-1"
-      aside={
-        <span className="shrink-0 rounded-md border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Exact count</span>
-      }
-    >
+    <Panel title="Paths to 270" subtitle="Every way the open states can fall" className="flex-1">
       <div className="grid gap-4 sm:grid-cols-2">
         {paths.parties.map((p, i) => {
           const party = i as 0 | 1;
@@ -205,6 +167,6 @@ export function PathsPanel({ paths, tally, mode }: { paths: Paths; tally: Tally;
           ? "Every state is decided."
           : `${paths.open.length} open ${paths.open.length === 1 ? "state makes" : "states make"} ${fmtInt(paths.total)} combinations. ${fmtInt(paths.ties)} end in a 269–269 tie.`}
       </p>
-    </Card>
+    </Panel>
   );
 }

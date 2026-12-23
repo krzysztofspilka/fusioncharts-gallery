@@ -519,6 +519,8 @@ export function bridgeSource(b: { target: number[]; today: number[] }, mode: Cha
       connectorColor: muted(mode),
       connectorAlpha: "60",
       plotSpacePercent: "30",
+      // All seven columns on screen: FusionCharts would otherwise scroll the plot once columns get narrow.
+      numVisiblePlot: String(short.length + 2),
       divLineAlpha: mode === "dark" ? "8" : "10",
       labelFontSize: narrow ? "9" : "11",
       labelDisplay: narrow ? "rotate" : "auto",

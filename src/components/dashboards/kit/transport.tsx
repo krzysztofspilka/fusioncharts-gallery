@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { CONTROL, Segmented } from "./ui";
@@ -58,7 +56,7 @@ export function TransportBar<S extends string | number = Speed>({
 }) {
   const options = speeds.map((o) => ({ value: String(o.value), label: o.label }));
   return (
-    <div className={cn("flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-2", className)}>
+    <div className={cn("flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-2 sm:gap-3 sm:p-3", className)}>
       <button type="button" onClick={onPlayPause} className={CONTROL} aria-pressed={!playing}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -92,9 +90,9 @@ export function TransportBar<S extends string | number = Speed>({
           value={position}
           aria-valuetext={stamp}
           onChange={(e) => onScrub(Number(e.target.value))}
-          className="w-full accent-[#6d4bff]"
+          className="h-8 w-full cursor-pointer accent-brand pointer-coarse:h-10"
         />
-        <span className="shrink-0 font-mono text-xs tabular-nums text-muted">{stamp}</span>
+        <span className="shrink-0 font-mono text-xs tabular-nums text-ink">{stamp}</span>
       </label>
       <ScenarioButton
         playing={scenario.playing}

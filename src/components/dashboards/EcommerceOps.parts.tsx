@@ -1,16 +1,12 @@
-"use client";
-
-import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
-import { CONTROL, StatusBadge, StatusDot, StatusIcon, statusText, useChartsReady, type MapInstance, type Status, type Tone } from "@/components/dashboards/kit";
+import { CONTROL, StatusBadge, StatusIcon, statusText, useChartsReady, type MapInstance, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { STREAM_SCHEMA, streamSource, type StreamOptions } from "@/components/dashboards/EcommerceOps.charts";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
-const SELECT =
-  "h-9 min-w-0 max-w-full rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
 // ---------------------------------------------------------------- small pieces
 
@@ -31,37 +27,16 @@ export function Key({ color, label, line, dashed, status }: { color?: string; la
   );
 }
 
+/** A filter select. Its accessible name is the label; a chosen value other than "All" gets the selected look. */
 export function Pick({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
   return (
-    <label className="inline-flex min-w-0 items-center gap-2">
-      <span className={LABEL}>{label}</span>
-      <select className={SELECT} value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-export function StatusLine({ status, title, children }: { status: Status; title: string; children?: ReactNode }) {
-  const tone: Tone = status === "critical" ? "bad" : status === "watch" ? "warn" : "ok";
-  return (
-    <div className="flex min-w-0 items-start gap-3">
-      <StatusDot tone={tone} pulse={status !== "normal"} className="mt-2.5 size-2.5" />
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-          <span className={cn("inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em]", statusText(status))}>
-            <StatusIcon status={status} />
-            {status === "normal" ? "Normal" : status === "watch" ? "Watch" : "Critical"}
-          </span>
-          <span className="min-w-0">{title}</span>
-        </p>
-        {children}
-      </div>
-    </div>
+    <select aria-label={label} className={cn(CONTROL, "max-w-[150px]", value !== "" && "border-brand2 bg-control-selected")} value={value} onChange={(e) => onChange(e.target.value)}>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -203,7 +178,7 @@ export function OrderMap({ label, build, onReady, events, pings }: { label: stri
             {pings.map((p) => (
               <span
                 key={p.id}
-                className="absolute rounded-full border-2 border-[#0f9e8e] [[data-theme=dark]_&]:border-[#28d9c5]"
+                className="absolute rounded-full border-2 border-[#0f9e8e] dark:border-[#28d9c5]"
                 style={{
                   left: `${(p.x / MAP_W) * 100}%`,
                   top: `${(p.y / MAP_H) * 100}%`,
@@ -369,7 +344,7 @@ export function SkuDetail({ sku, color, onClear }: { sku: SkuView | null; color:
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge status={sku.status} label={sku.statusLabel} />
-          <button type="button" onClick={onClear} className="rounded-md px-1.5 py-0.5 text-xs text-muted underline-offset-2 hover:text-ink hover:underline">
+          <button type="button" onClick={onClear} className={CONTROL}>
             Clear
           </button>
         </div>

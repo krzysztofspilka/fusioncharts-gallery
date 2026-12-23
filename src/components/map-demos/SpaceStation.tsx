@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { Badge, CONTROL, LiveChart, Panel, Segmented, TransportBar, useNarrow, useReducedMotion, useTick, type Speed, type Status } from "@/components/dashboards/kit";

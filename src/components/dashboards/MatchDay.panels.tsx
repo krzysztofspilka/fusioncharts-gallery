@@ -1,13 +1,10 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { FULL_TIME, ratingAt, type Match, type Player, type Side, type TimelineEvent } from "@/components/dashboards/MatchDay.engine";
-import { SIDE_COLOR } from "@/components/dashboards/MatchDay.pitch";
+import { SIDE_COLOR, SIDE_INK } from "@/components/dashboards/MatchDay.pitch";
 import type { TeamStats } from "@/components/dashboards/MatchDay.stats";
 import type { ChartMode } from "@/lib/skins";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
-export const CARD = "rounded-2xl border border-line bg-surface";
 
 export function useWidth(): [(node: HTMLDivElement | null) => void, number] {
   const [node, setNode] = useState<HTMLDivElement | null>(null);
@@ -21,18 +18,19 @@ export function useWidth(): [(node: HTMLDivElement | null) => void, number] {
   return [setNode, width];
 }
 
+/** Badge colours, each at 4.5:1 or more against the ink text on it. */
 function ratingColor(r: number): string {
   if (r >= 8) return "#1e88e5";
   if (r >= 7) return "#22a06b";
   if (r >= 6) return "#d9891f";
-  return "#e0475b";
+  return "#e65a6c";
 }
 
 export function RatingBadge({ value, large = false }: { value: number | null; large?: boolean }) {
   if (value === null) return null;
   return (
     <span
-      className={`inline-grid place-items-center rounded-md font-mono font-semibold tabular-nums text-white ${large ? "h-8 min-w-12 px-2 text-base" : "h-4 min-w-7 px-1 text-[10px]"}`}
+      className={`inline-grid place-items-center rounded-md font-mono font-semibold tabular-nums text-[#14161d] ${large ? "h-8 min-w-12 px-2 text-base" : "h-4 min-w-7 px-1 text-[10px]"}`}
       style={{ background: ratingColor(value) }}
     >
       {value.toFixed(1)}
@@ -74,14 +72,13 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
                 type="button"
                 onClick={() => onSelect(p.id)}
                 aria-pressed={active}
-                aria-label={`${p.name}, number ${p.number}, ${team.name}${r !== null ? `, rating ${r.toFixed(1)}` : ""}`}
                 className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 outline-none"
                 style={{ left: `${Math.min(92, Math.max(6, left))}%`, top: `${Math.min(88, Math.max(12, top))}%` }}
               >
                 <span className="relative">
                   <span
-                    className={`grid size-6 place-items-center rounded-full text-[11px] font-semibold text-white shadow-sm ring-2 transition sm:size-8 sm:text-xs ${active ? "ring-ink" : "ring-transparent group-hover:ring-white/70 group-focus-visible:ring-ink"} ${p.starter ? "" : "rounded-md"}`}
-                    style={{ background: SIDE_COLOR[side] }}
+                    className={`grid size-6 place-items-center rounded-full text-[11px] font-semibold shadow-sm ring-2 transition sm:size-8 sm:text-xs ${active ? "ring-ink" : "ring-transparent group-hover:ring-white/70 group-focus-visible:ring-ink"} ${p.starter ? "" : "rounded-md"}`}
+                    style={{ background: SIDE_COLOR[side], color: SIDE_INK[side] }}
                   >
                     {p.number}
                   </span>
@@ -90,6 +87,13 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
                   </span>
                 </span>
                 <span className={`hidden max-w-20 truncate rounded px-1 text-[10px] leading-4 sm:block ${active ? "bg-ink text-bg" : "bg-surface/80 text-ink"}`}>{p.name}</span>
+                {/* The accessible name starts with the visible text, as WCAG 2.5.3 asks. Phones show only the number, so the name and rating follow. */}
+                <span className="sr-only sm:hidden">
+                  {" "}
+                  {p.name}
+                  {r !== null && `, rating ${r.toFixed(1)}`}
+                </span>
+                <span className="sr-only">, {team.name}</span>
               </button>
             );
           }),
@@ -116,7 +120,7 @@ const COMPARE: { label: string; key: keyof TeamStats; format: (v: number) => str
 
 export function CompareList({ stats }: { stats: [TeamStats, TeamStats] }) {
   return (
-    <ul className="flex flex-col gap-3 p-4 sm:px-5">
+    <ul className="flex flex-col gap-3">
       {COMPARE.map((row) => {
         const a = stats[0][row.key];
         const b = stats[1][row.key];
@@ -179,7 +183,7 @@ function Marker({ e }: { e: TimelineEvent }) {
 export function Timeline({ match, minute, onSelect }: { match: Match; minute: number; onSelect: (id: string) => void }) {
   const events = match.timeline.filter((e) => e.minute <= minute).reverse();
   return (
-    <ol className="h-[360px] overflow-y-auto" aria-live="polite" aria-relevant="additions">
+    <ol className="-mx-2 h-[360px] overflow-y-auto" aria-live="polite" aria-relevant="additions">
       {events.map((e) => {
         const { title, detail } = eventText(e, match);
         const body = (
@@ -198,11 +202,11 @@ export function Timeline({ match, minute, onSelect }: { match: Match; minute: nu
         return (
           <li key={e.id} className="border-b border-line last:border-b-0">
             {e.player ? (
-              <button type="button" onClick={() => onSelect(e.player ?? "")} className="flex w-full items-start gap-3 px-4 py-2.5 text-left transition hover:bg-surface2 sm:px-5">
+              <button type="button" onClick={() => onSelect(e.player ?? "")} className="flex w-full items-start gap-3 rounded-lg px-2 py-2.5 text-left transition hover:bg-surface2">
                 {body}
               </button>
             ) : (
-              <div className="flex items-start gap-3 px-4 py-2.5 sm:px-5">{body}</div>
+              <div className="flex items-start gap-3 px-2 py-2.5">{body}</div>
             )}
           </li>
         );
@@ -227,7 +231,7 @@ export function TopRated({ match, minute, selected, onSelect }: { match: Match; 
             aria-pressed={selected === p.id}
             className={`flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition hover:border-line-strong ${selected === p.id ? "border-brand bg-brand/10" : "border-line"}`}
           >
-            <span className="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-white" style={{ background: SIDE_COLOR[p.side] }}>
+            <span className="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold" style={{ background: SIDE_COLOR[p.side], color: SIDE_INK[p.side] }}>
               {p.number}
             </span>
             <span className="min-w-0 flex-1">

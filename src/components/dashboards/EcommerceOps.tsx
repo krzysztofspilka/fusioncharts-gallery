@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -7,7 +5,6 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
 import {
   AlertRail,
-  Badge,
   fmtCompact,
   fmtInt,
   KpiGrid,
@@ -17,6 +14,7 @@ import {
   ScenarioButton,
   Segmented,
   StatusBadge,
+  StatusBar,
   statusHex,
   TimeControl,
   TONE_TEXT,
@@ -27,7 +25,7 @@ import {
   type MapInstance,
   type Status,
 } from "@/components/dashboards/kit";
-import { BRANDS, CATALOG, CLOCK_CITY, GROUP, NS, P95_LIMIT, project, SLA, STOREFRONTS } from "@/components/dashboards/EcommerceOps.model";
+import { BRANDS, CLOCK_CITY, GROUP, P95_LIMIT, project, SLA, STOREFRONTS } from "@/components/dashboards/EcommerceOps.model";
 import { createShop, dayName, hhmm, hhmmss, LIVE_MS, SCENARIO_MS, SCENARIO_START, SCENARIO_TICKS, settle, startScenario, stepShop, type Range, type Shop } from "@/components/dashboards/EcommerceOps.sim";
 import {
   BRAND_COLORS,
@@ -67,14 +65,13 @@ import {
   payments,
   payStatus,
   realtimePoints,
-  skuStatus,
   skuView,
   storeValues,
   streamRows,
   STREAM_MINUTES,
   type Lens,
 } from "@/components/dashboards/EcommerceOps.view";
-import { Bar, Key, LABEL, OrderMap, Pick, Reading, ReplayBar, SkuDetail, SlaBullet, StatusLine, StreamChart, type Ping } from "@/components/dashboards/EcommerceOps.parts";
+import { Bar, Key, LABEL, OrderMap, Pick, Reading, ReplayBar, SkuDetail, SlaBullet, StreamChart, type Ping } from "@/components/dashboards/EcommerceOps.parts";
 
 const SEED = 7;
 const CHARTS: Pack[] = ["charts"];
@@ -454,11 +451,6 @@ export default function EcommerceOps() {
     .slice(0, 14)
     .map((e) => ({ id: e.id, status: e.status, time: hhmm(e.t), title: e.title, detail: e.detail }));
   const pct = (k.gmv / Math.max(1, k.target)) * 100;
-  const topStatus: Status = shop.top.reduce<Status>((w, id) => {
-    if (brand !== null && shop.world.skus[id].brand !== brand) return w;
-    const st = skuStatus(shop, id);
-    return st === "critical" || w === "critical" ? "critical" : st === "watch" || w === "watch" ? "watch" : "normal";
-  }, "normal");
   const scope = [brand !== null ? BRANDS[brand].name : null, store !== null ? STOREFRONTS[store].name : null].filter(Boolean).join(" in ") || "All brands and storefronts";
   const windowWord = range === "24h" ? "last 24 h" : "last hour";
   const funnelRows = funnel(shop, lens);
@@ -476,110 +468,50 @@ export default function EcommerceOps() {
   const timeWord = sc ? `Scenario at ${(1000 / SCENARIO_MS) * 80}× time` : range === "replay" ? "Replay" : "Real time";
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Live status and controls" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <StatusLine status={head.status} title={head.title}>
-            <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-            <p className={cn(LABEL, "mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1")}>
-              <span>{GROUP}, simulated</span>
-              <span className="tabular-nums text-ink">
-                {dayName(end)} {range === "replay" ? hhmm(end) : hhmmss(end)} {CLOCK_CITY}
-              </span>
-              {sc ? <Badge tone="info">{timeWord}</Badge> : <span>{timeWord}</span>}
-            </p>
-          </StatusLine>
-          <div className="flex flex-wrap items-center gap-2">
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={!!sc} progress={sc ? sc.k / SCENARIO_TICKS : 0} duration={90} onPlay={play} onStop={stop} />
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4">
-          <Pick label="Brand" value={brand === null ? "" : String(brand)} options={BRAND_OPTIONS} onChange={(v) => setBrand(v === "" ? null : Number(v))} />
-          <Pick label="Storefront" value={store === null ? "" : String(store)} options={STORE_OPTIONS} onChange={(v) => setStore(v === "" ? null : Number(v))} />
-          <div className="inline-flex items-center gap-2">
-            <span className={LABEL}>Currency</span>
-            <Segmented label="Currency" options={CURRENCIES} value={cur} onChange={setCur} />
-          </div>
-          {(brand !== null || store !== null) && (
-            <button
-              type="button"
-              onClick={() => {
-                setBrand(null);
-                setStore(null);
-              }}
-              className="text-xs font-medium text-muted underline-offset-2 hover:text-ink hover:underline"
-            >
-              Show everything
-            </button>
-          )}
-        </div>
-        {range === "replay" && (
-          <div className="mt-4">
-            <ReplayBar
-              min={replayMin}
-              max={replayMax}
-              value={end}
-              playing={replaying}
-              label={`${dayName(end)} ${hhmm(end)}`}
-              onChange={(v) => {
-                setCursor(v);
-                setReplaying(false);
-              }}
-              onToggle={() => {
-                if (!replaying && end >= replayMax) setCursor(Math.max(replayMin, replayMax - 3 * 3600));
-                setReplaying((r) => !r);
-              }}
-            />
-          </div>
-        )}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar status={head.status} title={head.title} detail={head.detail} label="Live status and controls">
+        <Pick label="Brand" value={brand === null ? "" : String(brand)} options={BRAND_OPTIONS} onChange={(v) => setBrand(v === "" ? null : Number(v))} />
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={!!sc} progress={sc ? sc.k / SCENARIO_TICKS : 0} duration={90} onPlay={play} onStop={stop} />
+      </StatusBar>
 
-      <KpiGrid count={8}>
+      {range === "replay" && (
+        <ReplayBar
+          min={replayMin}
+          max={replayMax}
+          value={end}
+          playing={replaying}
+          label={`${dayName(end)} ${hhmm(end)}`}
+          onChange={(v) => {
+            setCursor(v);
+            setReplaying(false);
+          }}
+          onToggle={() => {
+            if (!replaying && end >= replayMax) setCursor(Math.max(replayMin, replayMax - 3 * 3600));
+            setReplaying((r) => !r);
+          }}
+        />
+      )}
+
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="GMV today"
           value={money(k.gmv, cur)}
           delta={{ text: `${pct.toFixed(0)}%`, direction: "up", good: pct >= 100 ? true : undefined }}
-          note={k.crossedAt !== null ? `target hit at ${hhmm(k.crossedAt)}` : `of ${money(k.target, cur)} target`}
+          note={k.crossedAt !== null ? `hit at ${hhmm(k.crossedAt)}` : `of ${money(k.target, cur)}`}
           spark={k.spark.gmv}
         />
         <KpiTile label="Sales / min" value={money(k.sales, cur)} delta={pctDelta(k.sales, k.salesLy, "")} note="vs last year" spark={k.spark.sales} />
         <KpiTile label="Orders / min" value={fmtInt(k.orders)} delta={pctDelta(k.orders, k.ordersLy, "")} note="vs last year" spark={k.spark.orders} />
-        <KpiTile
-          label="Conversion"
-          value={k.conv.toFixed(2)}
-          unit="%"
-          delta={{ text: `${signed(k.conv - k.convHourAgo, 2)} pts`, direction: Math.abs(k.conv - k.convHourAgo) < 0.005 ? "flat" : k.conv > k.convHourAgo ? "up" : "down", good: k.conv >= k.convHourAgo }}
-          note="vs 1 h ago"
-          spark={k.spark.conv}
-        />
         <KpiTile label="Avg order" value={money(k.aov, cur, true)} delta={pctDelta(k.aov, k.aovLy, "")} note="vs last year" spark={k.spark.aov} />
-        <KpiTile
-          label="Payment success"
-          value={k.pay.toFixed(1)}
-          unit="%"
-          status={payStatus(k.pay)}
-          delta={{ text: `${signed(k.pay - SLA)} pts`, direction: k.pay >= SLA ? "up" : "down", good: k.pay >= SLA }}
-          note={`vs ${SLA}% SLA`}
-          spark={k.spark.pay}
-        />
-        <KpiTile
-          label="Out of stock"
-          value={fmtInt(k.oos)}
-          unit={`of ${fmtCompact(brand === null ? CATALOG : BRANDS[brand].catalog)}`}
-          status={live ? topStatus : undefined}
-          delta={{ text: `${signed(k.oos - k.oosHourAgo, 0)}`, direction: k.oos === k.oosHourAgo ? "flat" : k.oos > k.oosHourAgo ? "up" : "down", good: k.oos <= k.oosHourAgo }}
-          note="vs 1 h ago"
-          spark={k.spark.oos}
-        />
         <KpiTile label="Live visitors" value={fmtCompact(k.visitors)} delta={pctDelta(k.visitors, k.visitorsHourAgo, "")} note="vs 1 h ago" spark={k.spark.visitors} />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Sales per minute by brand"
-          subtitle={`${scope}, ${range === "24h" ? "last 24 hours, every minute" : range === "1h" ? "last hour, every 5 s" : range === "replay" ? "2 hours to the replay time" : "last 2 hours, every 5 s"}`}
+          subtitle={`${brand !== null || store !== null ? `${scope}, ` : ""}${range === "24h" ? "last 24 hours, every minute" : range === "1h" ? "last hour, every 5 s" : range === "replay" ? "2 hours to the replay time" : "last 2 hours, every 5 s"}`}
           aside={
             <div className="flex flex-wrap gap-5">
               <Reading label="Now" value={money(k.sales, cur)} unit="/ min" />
@@ -593,7 +525,7 @@ export default function EcommerceOps() {
             mount={`${version}-${shownBrands.join("")}`}
             refresh={`${streamKey}|${mode}|${crossed ?? ""}`}
             label={`Stacked area chart of sales per minute by brand over the last ${streamMinutes >= 1440 ? "24 hours" : `${streamMinutes} minutes`}, with the same minute last year as a dashed line${crossed !== null ? ", and a marker where GMV crossed the daily target" : ""}`}
-            className="h-[300px] w-full sm:h-[360px] lg:h-auto lg:min-h-[360px] lg:flex-1"
+            className="h-[300px] w-full sm:h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1"
           />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
             {shownBrands.map((b) => (
@@ -604,15 +536,15 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-4 lg:max-h-[520px]" bodyClassName="min-h-0 overflow-y-auto pr-1" title="Alerts" subtitle={live ? "Newest first, click one to go to it" : `Up to ${hhmm(end)}`}>
+        <Panel className="max-h-[480px] md:col-span-2 xl:col-span-4 xl:max-h-[520px]" bodyClassName="min-h-0 overflow-y-auto pr-1" title="Alerts" subtitle={live ? "Newest first" : `Up to ${hhmm(end)}`}>
           <AlertRail alerts={alerts} onSelect={onAlert} empty="No alerts yet today" />
         </Panel>
 
         <Panel
-          className="lg:col-span-7"
+          className="md:col-span-2 xl:col-span-7"
           title="Live orders by storefront"
-          subtitle={`${range === "live" ? "Orders a minute" : range === "replay" ? `Orders a minute at ${hhmm(end)}` : `Orders in the ${windowWord}`}, every 2 s, click a storefront to filter`}
-          aside={<Reading label="Storefronts live" value={`${points.filter((p) => p.live).length} of ${NS}`} />}
+          subtitle={`${range === "live" ? "Orders a minute" : range === "replay" ? `Orders a minute at ${hhmm(end)}` : `Orders in the ${windowWord}`}, every 2 s`}
+          aside={<Pick label="Storefront" value={store === null ? "" : String(store)} options={STORE_OPTIONS} onChange={(v) => setStore(v === "" ? null : Number(v))} />}
         >
           <OrderMap
             label="World map with a marker for each storefront sized by orders. Click a marker to filter the dashboard to that storefront"
@@ -632,7 +564,7 @@ export default function EcommerceOps() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setStore(on ? null : v.st)}
-                    className={cn("flex w-full flex-col gap-1 rounded-lg border px-2 py-1.5 text-left transition", on ? "border-brand bg-brand/10" : "border-line hover:border-line-strong")}
+                    className={cn("flex min-h-10 w-full flex-col justify-center gap-1 rounded-lg border px-2 py-1.5 text-left transition", on ? "border-brand2 bg-control-selected" : "border-control-line hover:bg-control-hover")}
                   >
                     <span className="flex items-center justify-between gap-1 text-xs">
                       <span className="truncate font-medium text-ink">{s.name}</span>
@@ -650,13 +582,18 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-5" title="GMV against today's target" subtitle="Brand by storefront, % of target, every minute, click a cell to filter">
+        <Panel
+          className="md:col-span-2 xl:col-span-5"
+          title="GMV against today's target"
+          subtitle="Brand by storefront, every minute"
+          aside={<span className="text-xs text-muted">Click a cell to filter</span>}
+        >
           <LiveChart
             packs={POWER}
             type="heatmap"
             interactive
             label="Heat map of GMV as a share of today's target for each brand in each storefront. Click a cell to filter to that brand and storefront"
-            className="h-[300px] w-full sm:h-[340px] lg:h-auto lg:min-h-[340px] lg:flex-1"
+            className="h-[300px] w-full sm:h-[340px] xl:h-auto xl:min-h-[340px] xl:flex-1"
             build={buildFor("heat")}
             {...keep("heat")}
             events={heatEvents}
@@ -668,7 +605,7 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
 
-        <div id="ecom-payments" className="flex lg:col-span-5">
+        <div id="ecom-payments" className="flex md:col-span-2 xl:col-span-5">
           <Panel
             className="w-full"
             title="Payments health"
@@ -715,12 +652,12 @@ export default function EcommerceOps() {
           </Panel>
         </div>
 
-        <Panel className="lg:col-span-4" title="Conversion funnel" subtitle={`${brand !== null ? BRANDS[brand].name : "All brands"}, ${windowWord}, every minute`}>
+        <Panel className="xl:col-span-4" title="Conversion funnel" subtitle={`${brand !== null ? BRANDS[brand].name : "All brands"}, ${windowWord}, every minute`}>
           <LiveChart
             packs={WIDGETS}
             type="funnel"
             label="Conversion funnel from sessions to paid orders, one slice per step"
-            className="h-[260px] w-full lg:h-auto lg:min-h-[260px] lg:flex-1"
+            className="h-[260px] w-full xl:h-auto xl:min-h-[260px] xl:flex-1"
             version={version}
             build={buildFor("funnel")}
             {...keep("funnel")}
@@ -736,7 +673,7 @@ export default function EcommerceOps() {
         </Panel>
 
         <Panel
-          className="lg:col-span-3"
+          className="xl:col-span-3"
           title="Site performance"
           subtitle="Whole site, every 5 s"
           aside={
@@ -750,7 +687,7 @@ export default function EcommerceOps() {
             packs={WIDGETS}
             type="realtimelinedy"
             label="Real-time line chart of p95 page load time in seconds and error rate in percent, with the 3 second limit"
-            className="h-[240px] w-full lg:h-auto lg:min-h-[240px] lg:flex-1"
+            className="h-[240px] w-full xl:h-auto xl:min-h-[240px] xl:flex-1"
             version={`site-${rtVersion}`}
             build={() => siteSource(rt.site, mode, rt.display)}
             {...rtReady("site")}
@@ -762,7 +699,7 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-7" title="Hero products" subtitle={`Top 30 SKUs by revenue, ${windowWord}, with cumulative share, every minute`}>
+        <Panel className="md:col-span-2 xl:col-span-7" title="Hero products" subtitle={`Top 30 SKUs by revenue, ${windowWord}, with cumulative share, every minute`}>
           <LiveChart
             packs={CHARTS}
             type="pareto2d"
@@ -780,7 +717,7 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
 
-        <div id="ecom-stock" className="flex lg:col-span-5">
+        <div id="ecom-stock" className="flex md:col-span-2 xl:col-span-5">
           <Panel className="w-full" title="Stock risk" subtitle="Top 200 SKUs, days of cover against this week's stock sold, every 5 min">
             <LiveChart
               packs={CHARTS}
@@ -802,7 +739,7 @@ export default function EcommerceOps() {
           </Panel>
         </div>
 
-        <Panel className="lg:col-span-4" title="Marketing return" subtitle="Spend today and return on ad spend, every 15 min" aside={<Reading label="Spend today" value={money(spendTotal, cur)} />}>
+        <Panel className="xl:col-span-4" title="Marketing return" subtitle="Spend today and return on ad spend, every 15 min" aside={<Reading label="Spend today" value={money(spendTotal, cur)} />}>
           <LiveChart
             packs={CHARTS}
             type="mscombidy2d"
@@ -819,7 +756,7 @@ export default function EcommerceOps() {
         </Panel>
 
         <Panel
-          className="lg:col-span-4"
+          className="xl:col-span-4"
           title="Fulfilment pipeline"
           subtitle="Open orders by stage, and shipped in the last hour, every 5 min"
           aside={<Reading label="Waiting to pick" value={waiting < 1000 ? fmtInt(waiting) : fmtCompact(waiting)} status={waiting > shipped * 0.25 && waiting > 2000 ? "watch" : "normal"} />}
@@ -840,7 +777,14 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
 
-        <Panel className="lg:col-span-4" title="Revenue bridge" subtitle="Plan to actual, today so far, every 15 min" aside={<Reading label="Against plan" value={`${signed(((actual - br.plan) / Math.max(1, br.plan)) * 100)}%`} />}>
+        <Panel
+          className="md:col-span-2 xl:col-span-4"
+          title="Revenue bridge"
+          subtitle="Plan to actual, today so far"
+          value={`${signed(((actual - br.plan) / Math.max(1, br.plan)) * 100)}%`}
+          unit="vs plan"
+          aside={<Segmented label="Currency" options={CURRENCIES} value={cur} onChange={setCur} />}
+        >
           <LiveChart
             packs={POWER}
             type="waterfall2d"
@@ -858,6 +802,10 @@ export default function EcommerceOps() {
           </ul>
         </Panel>
       </div>
+
+      <p className="text-xs text-dim">
+        {GROUP}, simulated. {dayName(end)} {range === "replay" ? hhmm(end) : hhmmss(end)} {CLOCK_CITY} time, {timeWord.toLowerCase()}
+      </p>
     </div>
   );
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { sameScale, scaleOf, useChartsReady, type MapScale } from "@/components/dashboards/kit";
@@ -218,7 +216,7 @@ export function WorldMap({ view, onPick, label }: { view: Omit<MapView, "scale">
       ref={box}
       role="group"
       aria-label={label}
-      className="relative w-full overflow-hidden rounded-xl bg-[#eef1f7] [[data-theme=dark]_&]:bg-[#0f1118] [&_g[class$=fts-sun]]:pointer-events-none"
+      className="relative w-full overflow-hidden rounded-xl bg-[#eef1f7] dark:bg-[#0f1118] [&_g[class$=fts-sun]]:pointer-events-none"
       style={{ height: height || 300 }}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();

@@ -59,7 +59,7 @@ export const scrollContent: Record<string, ChartContent> = {
   },
   "scroll-stacked-column": {
     description:
-      "A scroll stacked column chart stacks several series into each column and adds a horizontal scrollbar so many categories fit in a fixed-width plot. You read totals and composition together without crowding the axis. It suits long periods such as monthly revenue mix over several years. For few categories, use a standard stacked column.",
+      "A scroll stacked column chart stacks several series into each column and adds a horizontal scrollbar so many categories fit in a fixed-width plot. You read totals and composition together without crowding the axis. It suits long runs of categories, such as every element from hydrogen to krypton. For few categories, use a standard stacked column.",
     bestFor: {
       intro: "Use it when totals and their makeup must be shown across more categories than a normal stacked column can hold.",
       points: [
@@ -129,7 +129,7 @@ export const scrollContent: Record<string, ChartContent> = {
   },
   "scroll-dual-axis": {
     description:
-      "A scroll dual-axis combination chart mixes columns and lines and adds a secondary y-axis, so measures with different units or scales can share one plot. A horizontal scrollbar moves across many categories. Typical pairs are revenue as columns and margin as a line. Use it for long periods with two measures; for one scale, the single-axis version is simpler.",
+      "A scroll dual-axis combination chart mixes columns and lines and adds a secondary y-axis, so measures with different units or scales can share one plot. A horizontal scrollbar moves across many categories. Typical pairs are counts as columns and a rate as a line, such as matches and goals per match. Use it for long periods with two measures; for one scale, the single-axis version is simpler.",
     bestFor: {
       intro: "Use it for a long series where two measures use different units or scales and need separate y-axes.",
       points: [

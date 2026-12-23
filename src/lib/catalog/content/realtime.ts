@@ -155,4 +155,32 @@ export const realtimeContent: Record<string, ChartContent> = {
       ],
     },
   },
+  "bar-chart-race": {
+    description:
+      "Bars grow, shrink and change places as the years go by. The large label shows the current year. It turns a long table of rankings into a short story.",
+    bestFor: {
+      intro: "Use it to show how leaders change over a long period.",
+      points: [
+        "Data: a value for each item and year",
+        "Technology: popular programming languages",
+        "Economics: largest economies",
+        "Sports: titles by team",
+        "Media: most-followed accounts",
+      ],
+    },
+  },
+  "animated-bubble-chart": {
+    description:
+      "Each bubble is one group, placed by two measures and sized by a third. Press play and the bubbles move from year to year. Groups that move together or break away are easy to spot.",
+    bestFor: {
+      intro: "Use it to tell a story about change with several measures.",
+      points: [
+        "Data: two measures, a size and a year",
+        "Development: income and life expectancy",
+        "Business: price, share and revenue",
+        "Education: spending and results",
+        "Energy: use, cost and emissions",
+      ],
+    },
+  },
 };

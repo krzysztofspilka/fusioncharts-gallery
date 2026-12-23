@@ -1,7 +1,6 @@
-"use client";
-
-import { useLive } from "@/components/dashboards/kit";
+import { CONTROL, Panel, Segmented, TONE_TEXT, useLive } from "@/components/dashboards/kit";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -13,7 +12,11 @@ import { growth, historySource, percent, raceSource, treeSource, units, type Met
 const FRAME_MS = 80;
 const YEAR_MS = 1500;
 const TREE_EVERY = 3;
-const SPEEDS = [0.5, 1, 2];
+const SPEEDS = [0.5, 1, 2].map((s) => ({ value: String(s), label: `${s}×` }));
+const METRICS: { value: Metric; label: string }[] = [
+  { value: "units", label: "Units" },
+  { value: "share", label: "Share" },
+];
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 
 type Kind = "race" | "tree" | "history";
@@ -190,43 +193,29 @@ export default function RankRace() {
   const moment = MOMENTS.filter((m) => m.year <= snap.year).at(-1)?.year ?? FIRST_YEAR;
 
   return (
-    <div className="grid gap-4">
-      <section aria-label="Market summary" className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-4">
-        <Kpi label="Year" value={String(snap.year)} note="Simulated market" />
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <section aria-label="Market summary" className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-3">
+        <Kpi label="Leader" value={leader.name} swatch={leader.color} note={`${percent(leader.share)} share`} wide />
         <Kpi
           label="Market"
           value={`${units(snap.total)} units`}
           note={snap.growth === null ? "First year" : `${growth(snap.growth)} year on year`}
           tone={snap.growth === null ? undefined : snap.growth >= 0 ? "up" : "down"}
         />
-        <Kpi label="Leader" value={leader.name} swatch={leader.color} note={`${percent(leader.share)} share`} />
         <Kpi label="Top three" value={percent(top3)} note="Combined share" />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <section aria-label="Bar chart race" className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
-            <p className={LABEL}>{metric === "units" ? "Units shipped" : "Market share"}</p>
-            <Segmented
-              label="Measure"
-              options={[
-                ["units", "Units"],
-                ["share", "Share"],
-              ]}
-              value={metric}
-              onChange={(v) => pickMetric(v as Metric)}
-            />
-          </header>
-          <div role="img" aria-label={`Bar chart race of fictional phone makers in ${snap.year}. ${leader.name} leads.`} className="h-[400px] px-2 pt-2 sm:h-[460px] sm:px-3">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Panel
+          title="Bar chart race"
+          subtitle={metric === "units" ? "Units shipped" : "Market share"}
+          aside={<Segmented label="Measure" options={METRICS} value={metric} onChange={pickMetric} />}
+        >
+          <div role="img" aria-label={`Bar chart race of fictional phone makers in ${snap.year}. ${leader.name} leads.`} className="h-[400px] sm:h-[440px]">
             <LiveChart key={`race-${mode}`} kind="race" mode={mode} t={t} metric={metric} onReady={onReady} />
           </div>
-          <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3 sm:flex-nowrap sm:px-5">
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={playing ? "Pause" : ended ? "Replay" : "Play"}
-              className="inline-flex h-9 w-24 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-3 text-sm font-medium text-white transition hover:opacity-90"
-            >
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-4 sm:flex-nowrap">
+            <button type="button" onClick={toggle} aria-pressed={!playing && !ended} className={cn(CONTROL, "shrink-0")}>
               <Glyph kind={playing ? "pause" : ended ? "replay" : "play"} />
               {playing ? "Pause" : ended ? "Replay" : "Play"}
             </button>
@@ -244,58 +233,48 @@ export default function RankRace() {
                   setPlaying(false);
                   seek(Number(e.target.value));
                 }}
-                className="min-w-0 flex-1 accent-[#6d4bff]"
+                className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
               />
               <span className="font-mono text-xs text-dim tabular-nums">{LAST_YEAR}</span>
             </div>
-            <div className="ml-auto sm:ml-0">
-              <Segmented label="Speed" options={SPEEDS.map((s) => [String(s), `${s}×`])} value={String(speed)} onChange={(v) => setSpeed(Number(v))} />
+            <div className="ml-auto shrink-0 sm:ml-0">
+              <Segmented label="Speed" options={SPEEDS} value={String(speed)} onChange={(v) => setSpeed(Number(v))} />
             </div>
           </div>
-        </section>
+        </Panel>
 
-        <section aria-label="Market share treemap" className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-          <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-            <p className={LABEL}>Share of {snap.year}</p>
-            <p className="font-mono text-[11px] text-dim">Share, Units, YoY</p>
-          </header>
-          <div className="relative h-[360px] lg:h-auto lg:min-h-[360px] lg:flex-1">
-            <div role="img" aria-label={`Treemap of ${snap.year} market share`} className="absolute inset-2">
+        <Panel title="Market share" subtitle={`${snap.year}, share and units by brand`}>
+          <div className="relative h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1">
+            <div role="img" aria-label={`Treemap of ${snap.year} market share`} className="absolute inset-0">
               <LiveChart key={`tree-${mode}`} kind="tree" mode={mode} t={t} metric={metric} onReady={onReady} />
             </div>
           </div>
-        </section>
+        </Panel>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <section aria-label="Share history" className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-            <p className={LABEL}>Share history</p>
-            <p className="font-mono text-[11px] text-dim tabular-nums">
-              {FIRST_YEAR}–{snap.year}
-            </p>
-          </header>
-          <div role="img" aria-label={`Market share by brand from ${FIRST_YEAR} to ${snap.year}`} className="h-[300px] px-2 pb-2 pt-1 sm:h-[350px] sm:px-3">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Panel title="Share history" subtitle={`${FIRST_YEAR}–${snap.year}`}>
+          <div role="img" aria-label={`Market share by brand from ${FIRST_YEAR} to ${snap.year}`} className="h-[280px] sm:h-[360px]">
             <LiveChart key={`history-${mode}`} kind="history" mode={mode} t={t} metric={metric} onReady={onReady} />
           </div>
-        </section>
+        </Panel>
 
-        <section aria-label="Key moments" className="flex flex-col rounded-2xl border border-line bg-surface p-4">
-          <p className={LABEL}>Key moments</p>
+        <Panel title="Key moments" subtitle="Click one to jump to its year">
           <MomentList current={moment} reached={snap.year} onSeek={seek} />
-          <dl className="mt-auto space-y-1.5 border-t border-line pt-3">
-            <Readout label="Frame rate" value={cost ? `${Math.round(cost.fps)} fps` : "–"} />
-            <Readout label="setChartData()" value={cost ? `${cost.ms.toFixed(1)} ms` : "–"} />
-          </dl>
-        </section>
+        </Panel>
       </div>
+
+      <p className="text-xs text-dim">
+        A simulated market of fictional phone makers.{" "}
+        {cost ? `Each frame redraws the race with setChartData() in ${cost.ms.toFixed(1)} ms, at ${Math.round(cost.fps)} frames a second.` : "Each frame redraws the race with setChartData()."}
+      </p>
     </div>
   );
 }
 
 const MomentList = memo(function MomentList({ current, reached, onSeek }: { current: number; reached: number; onSeek: (t: number) => void }) {
   return (
-    <ol className="mb-4 mt-3 space-y-0.5">
+    <ol className="-mx-2 space-y-0.5">
       {MOMENTS.map((m) => {
         const active = m.year === current;
         const hidden = m.year > reached && m.color !== null;
@@ -305,8 +284,7 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
             <button
               type="button"
               onClick={() => onSeek(m.year - FIRST_YEAR)}
-              aria-label={`Jump to ${m.year}: ${text}`}
-              className={`flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition ${active ? "bg-surface2 text-ink" : m.year > reached ? "text-dim hover:bg-surface2 hover:text-ink" : "text-muted hover:bg-surface2 hover:text-ink"}`}
+              className={`flex min-h-8 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition ${active ? "bg-surface2 text-ink" : m.year > reached ? "text-dim hover:bg-surface2 hover:text-ink" : "text-muted hover:bg-surface2 hover:text-ink"}`}
             >
               <span className="font-mono text-xs text-dim tabular-nums">{m.year}</span>
               {m.color && !hidden ? (
@@ -315,6 +293,7 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-line-strong" aria-hidden="true" />
               )}
               <span className={active ? "font-medium" : ""}>{text}</span>
+              <span className="sr-only">, jump to this year</span>
             </button>
           </li>
         );
@@ -323,44 +302,16 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
   );
 });
 
-// Not the kit's Kpi: it has a colour swatch, a monospaced note and its own up and down colours.
-function Kpi({ label, value, note, swatch, tone }: { label: string; value: string; note: string; swatch?: string; tone?: "up" | "down" }) {
+// Not the kit's Kpi: it has a colour swatch and a monospaced note. Hairlines on its top and left edges divide the strip; the strip clips the outer ones.
+function Kpi({ label, value, note, swatch, tone, wide }: { label: string; value: string; note: string; swatch?: string; tone?: "up" | "down"; wide?: boolean }) {
   return (
-    <div className="border-line p-4 sm:px-5 [&:nth-child(-n+2)]:border-b [&:nth-child(2n)]:border-l md:border-l md:[&:first-child]:border-l-0 md:[&:nth-child(-n+2)]:border-b-0">
+    <div className={cn("px-4 py-3.5 shadow-[-1px_0_0_0_var(--border),0_-1px_0_0_var(--border)] sm:px-5 sm:py-4", wide && "col-span-2 sm:col-span-1")}>
       <p className={LABEL}>{label}</p>
       <p className="mt-1 flex items-center gap-2 text-2xl font-light tracking-tight text-ink tabular-nums sm:text-3xl">
         {swatch && <span className="h-3 w-3 shrink-0 rounded-[3px]" style={{ background: swatch }} aria-hidden="true" />}
         {value}
       </p>
-      <p className={`mt-0.5 font-mono text-xs tabular-nums ${tone === "up" ? "text-accent" : tone === "down" ? "text-[#e5484d]" : "text-dim"}`}>{note}</p>
-    </div>
-  );
-}
-
-// Not the kit's Segmented: a pressed-button group in the monospaced type this race uses for numbers.
-function Segmented({ label, options, value, onChange }: { label: string; options: string[][]; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="flex shrink-0 rounded-lg border border-line p-0.5" role="group" aria-label={label}>
-      {options.map(([key, text]) => (
-        <button
-          key={key}
-          type="button"
-          aria-pressed={value === key}
-          onClick={() => onChange(key)}
-          className={`rounded-md px-2.5 py-1 font-mono text-xs transition ${value === key ? "bg-surface2 text-ink" : "text-muted hover:text-ink"}`}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Readout({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-baseline justify-between font-mono text-[11px]">
-      <dt className="text-dim">{label}</dt>
-      <dd className="text-muted tabular-nums">{value}</dd>
+      <p className={cn("mt-0.5 font-mono text-xs tabular-nums", tone === "up" ? TONE_TEXT.ok : tone === "down" ? TONE_TEXT.bad : "text-dim")}>{note}</p>
     </div>
   );
 }

@@ -35,7 +35,7 @@ const FAST_WINDOW = 300;
 const SLOW_WINDOW = 360;
 const SLOW_BUCKET = 20;
 
-export const BASE_COST = 1180;
+const BASE_COST = 1180;
 export const SCALE_COST = 420;
 const EGRESS_COST = 6;
 const SCALE_GAIN = 0.6;

@@ -1,5 +1,3 @@
-"use client";
-
 import type { BuilderData } from "@/lib/builder/theme";
 import { CloseIcon } from "@/components/Icon";
 

@@ -38,4 +38,6 @@ export {
   type Status,
   type TimeRange,
 } from "./status";
+/** @public The one-line status bar from docs/dashboards/DESIGN.md, which dashboards adopt one by one. */
+export { StatusBar } from "./status";
 export { TransportBar, type Speed, type SpeedOption } from "./transport";

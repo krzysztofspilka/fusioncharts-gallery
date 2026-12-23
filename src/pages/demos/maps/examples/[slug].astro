@@ -1,0 +1,21 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { ChartFrame } from "@/components/charts/ChartFrame";
+import { MapExamplePage } from "@/components/map-demos/MapExamplePage";
+import { MapDemoView } from "@/components/map-demos/MapDemoView";
+import { getMapDemo, isMapChartDemo, MAP_EXAMPLES } from "@/lib/map-demos";
+
+export function getStaticPaths() {
+  return MAP_EXAMPLES.map((d) => ({ params: { slug: d.slug } }));
+}
+
+const { slug } = Astro.params;
+const item = getMapDemo(slug);
+if (!item) throw new Error(`No map example "${slug}"`);
+---
+
+<SiteLayout title={`${item.title} map example`} description={item.tagline}>
+  <MapExamplePage slug={slug}>
+    {isMapChartDemo(slug) ? <ChartFrame client:load slug={slug} /> : <MapDemoView client:load slug={slug} />}
+  </MapExamplePage>
+</SiteLayout>

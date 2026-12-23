@@ -9,6 +9,7 @@ import {
   brandOfCell,
   CHANNELS,
   cellOf,
+  CLOCK_CITY,
   DAY,
   FLOOR,
   FX_EUR,
@@ -29,6 +30,7 @@ import {
 import {
   cellsFor,
   coverOf,
+  dayName,
   gmvAt,
   hhmm,
   hhmmss,
@@ -185,8 +187,9 @@ export function headline(s: Shop, l: Lens, k: Kpis): Headline {
   const live = liveCount(l.end);
   const calm = {
     status: "normal" as Status,
-    title: `Black Friday live in ${live} of ${NS} storefronts`,
-    detail: k.crossedAt !== null ? `Daily target crossed at ${hhmm(k.crossedAt)}` : `GMV at ${Math.round((k.gmv / Math.max(1, k.target)) * 100)}% of today's target`,
+    title: `Live in ${live} of ${NS} storefronts`,
+    // GMV against target is the first KPI tile, so the detail line carries the clock instead.
+    detail: k.crossedAt !== null ? `Daily target crossed at ${hhmm(k.crossedAt)}` : `${dayName(l.end)} ${hhmm(l.end)}, ${CLOCK_CITY} time`,
   };
   if (!isLive(l)) return { ...calm, title: `Replay of ${hhmm(l.end)}`, detail: calm.title };
   const worst = PROVIDERS.map((p, i) => ({ p, i, v: s.success[i] })).sort((a, b) => a.v - b.v)[0];
@@ -330,7 +333,7 @@ function storeShare(rows: MinuteRow[], store: number | null): number[] {
   });
 }
 
-export function skuStatus(s: Shop, k: number): Status {
+function skuStatus(s: Shop, k: number): Status {
   if (stockOf(s, k) <= 0.5) return "critical";
   return coverOf(s, k) < 1 ? "watch" : "normal";
 }

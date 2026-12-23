@@ -1,5 +1,3 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusBadge, StatusIcon, statusText, useChartsReady, type Status } from "@/components/dashboards/kit";
@@ -188,7 +186,7 @@ export function TechniqueDetail({ cell, alerts, sourceHealth, incident, onClear,
           {linked && <StatusBadge status="critical" label={`Seen in ${incident.id}`} />}
         </div>
         {picked && (
-          <button type="button" onClick={onClear} className="mt-2 text-xs font-medium text-muted underline-offset-2 transition hover:text-ink hover:underline">
+          <button type="button" onClick={onClear} className={cn(CONTROL, "mt-2")}>
             Clear selection
           </button>
         )}
@@ -321,7 +319,7 @@ export function Containment({
                 </p>
               </div>
               {!done && !asking && (
-                <button type="button" onClick={() => onAsk(n.id)} disabled={disabled || incident.closed !== null} className={cn(CONTROL, "h-8 disabled:cursor-not-allowed")}>
+                <button type="button" onClick={() => onAsk(n.id)} disabled={disabled || incident.closed !== null} className={CONTROL}>
                   {action.verb}
                 </button>
               )}
@@ -333,14 +331,10 @@ export function Containment({
                 </p>
                 <p className="mt-0.5 text-xs text-muted">{action.effect}</p>
                 <div className="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onConfirm(n.id)}
-                    className="inline-flex h-8 items-center rounded-lg border border-brand bg-brand px-3 text-xs font-medium text-white transition hover:bg-brand2"
-                  >
+                  <button type="button" onClick={() => onConfirm(n.id)} className={cn(CONTROL, "border-brand bg-brand text-white")}>
                     Confirm
                   </button>
-                  <button type="button" onClick={onCancel} className={cn(CONTROL, "h-8")}>
+                  <button type="button" onClick={onCancel} className={CONTROL}>
                     Cancel
                   </button>
                 </div>

@@ -47,6 +47,7 @@ export const FONTS: { id: string; label: string; stack: string }[] = [
   { id: "serif", label: "Serif", stack: "Iowan Old Style, Palatino Linotype, Georgia, serif" },
   { id: "mono", label: "Mono", stack: "SF Mono, JetBrains Mono, Menlo, Consolas, monospace" },
   { id: "rounded", label: "Rounded", stack: "ui-rounded, SF Pro Rounded, Nunito, system-ui, sans-serif" },
+  { id: "arial", label: "Arial", stack: "Arial, Helvetica, sans-serif" },
 ];
 
 const base: Theme = {
@@ -76,6 +77,22 @@ const base: Theme = {
 const preset = (id: string, name: string, overrides: Partial<Theme>): Preset => ({ id, name, theme: { ...base, ...overrides } });
 
 export const PRESETS: Preset[] = [
+  // The nova themes of FusionCharts 4.3 ("Modern Light" and "Modern Dark"), as a starting point to adjust.
+  preset("nova", "Nova", {
+    palette: ["#1A9D70", "#8A6EFF", "#E95F10", "#348CEF", "#0E98B0", "#F0507A", "#D6469E", "#AD851A"],
+    darkPalette: ["#1FBD87", "#8A6EFF", "#F0722A", "#3E92F0", "#12C0DE", "#F0507A", "#D6469E", "#C99A1E"],
+    surfaces: {
+      light: { background: "#ffffff", text: "#1F2333", muted: "#666B80", grid: "#7182B4" },
+      dark: { background: "#0D0D10", text: "#F4F5F9", muted: "#8A90A8", grid: "#82ABFF" },
+    },
+    font: "arial",
+    fontSize: 13,
+    fillAlpha: 100,
+    lineWidth: 2,
+    anchors: false,
+    // At 12% these grid colours give nova's own grid lines, #EEF0F6 on white and #1B2036 on #0D0D10.
+    gridAlpha: 12,
+  }),
   preset("fusion", "Fusion", {}),
   preset("midnight", "Midnight", {
     palette: ["#4cc9f0", "#4361ee", "#7209b7", "#f72585", "#4895ef", "#b5179e", "#3a0ca3", "#560bad"],
@@ -166,6 +183,19 @@ export const PRESETS: Preset[] = [
       dark: { background: "#031a20", text: "#e0f7fa", muted: "#86b5bd", grid: "#e0f7fa" },
     },
     lineWidth: 2,
+  }),
+  preset("forest", "Forest", {
+    palette: ["#2d6a4f", "#bc6c25", "#4a7fa7", "#a8763e", "#6a994e", "#8c5e83", "#386641", "#dda15e"],
+    darkPalette: ["#74c69d", "#f4a261", "#8ecae6", "#e9c46a", "#a7c957", "#d4a5c9", "#52b788", "#ffd6a5"],
+    surfaces: {
+      light: { background: "#f6f8f2", text: "#1f2a1c", muted: "#5b6b55", grid: "#1f2a1c" },
+      dark: { background: "#0f1a14", text: "#e6efe4", muted: "#94a894", grid: "#e6efe4" },
+    },
+    font: "rounded",
+    fillAlpha: 90,
+    lineWidth: 2,
+    gridDashed: true,
+    gridAlpha: 12,
   }),
   preset("colorblind", "Colorblind safe", {
     palette: ["#0072b2", "#e69f00", "#009e73", "#cc79a7", "#56b4e9", "#d55e00", "#f0e442", "#999999"],

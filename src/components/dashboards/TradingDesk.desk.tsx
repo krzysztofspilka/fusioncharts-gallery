@@ -1,8 +1,6 @@
-"use client";
-
 import { memo, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { AlertRail, Panel, Segmented, StatusBadge, type Alert, type Status } from "@/components/dashboards/kit";
+import { AlertRail, CONTROL, Panel, Segmented, StatusBadge, type Alert, type Status } from "@/components/dashboards/kit";
 import { clockLabel } from "@/components/dashboards/TradingDesk.book";
 import { compactMoney, signedMoney, VAR_LIMIT, type DeskAlert } from "@/components/dashboards/TradingDesk.engine";
 import { useDesk, useDeskRead } from "@/components/dashboards/TradingDesk.hooks";
@@ -31,7 +29,7 @@ export const Positions = memo(function Positions({ onPick }: { onPick: (s: strin
             <span
               className={cn(
                 "block h-full w-full origin-left rounded-full transition-transform duration-500",
-                varStatus === "critical" ? "bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]" : varStatus === "watch" ? "bg-[#e08e0b] [[data-theme=dark]_&]:bg-[#f5a623]" : "bg-brand/70",
+                varStatus === "critical" ? "bg-[#e5384c] dark:bg-[#ff5d6c]" : varStatus === "watch" ? "bg-[#e08e0b] dark:bg-[#f5a623]" : "bg-brand/70",
               )}
               style={{ transform: `scaleX(${Math.min(1, use)})` }}
             />
@@ -184,7 +182,7 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
               inputMode="numeric"
               value={qty}
               onChange={(e) => setQty(e.target.value.replace(/[^\d,]/g, ""))}
-              className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 font-mono text-sm text-ink tabular-nums focus:border-brand focus:outline-none"
+              className={cn(CONTROL, "w-full cursor-text font-mono tabular-nums")}
             />
           </label>
           <label className="flex min-w-0 flex-col gap-1">
@@ -195,13 +193,13 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
               placeholder={type === "limit" ? "" : "At market"}
               disabled={type !== "limit"}
               onChange={(e) => setLimit(e.target.value.replace(/[^\d.]/g, ""))}
-              className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 font-mono text-sm text-ink tabular-nums placeholder:font-sans placeholder:text-dim focus:border-brand focus:outline-none disabled:bg-surface2/60"
+              className={cn(CONTROL, "w-full cursor-text font-mono tabular-nums placeholder:font-sans placeholder:text-dim")}
             />
           </label>
         </div>
         <div role="group" aria-label="Quick sizes" className="flex flex-wrap gap-1.5">
           {SIZES.map((s) => (
-            <button key={s} type="button" onClick={() => setQty(String(s))} className="h-7 rounded-md border border-line px-2 font-mono text-[11px] text-muted transition hover:border-line-strong hover:text-ink">
+            <button key={s} type="button" onClick={() => setQty(String(s))} className={CONTROL}>
               {s >= 1000 ? `${s / 1000}K` : s}
             </button>
           ))}
@@ -211,14 +209,15 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
           <button
             type="submit"
             className={cn(
-              "inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-xs font-semibold text-white transition",
-              side === "buy" ? "bg-[#0f7a47] hover:bg-[#0c6a3d] [[data-theme=dark]_&]:bg-[#1f8f5f]" : "bg-[#bb1f35] hover:bg-[#a51b2f] [[data-theme=dark]_&]:bg-[#c43a55]",
+              CONTROL,
+              "shrink-0 font-semibold text-white",
+              side === "buy" ? "border-[#0f7a47] bg-[#0f7a47]" : "border-[#bb1f35] bg-[#bb1f35]",
             )}
           >
             {side === "buy" ? "Buy" : "Sell"} {Number.isFinite(n) && n > 0 ? num(n, 0) : ""} {symbol}
           </button>
         </div>
-        <p role="status" className={cn("min-h-4 text-xs", result && !result.ok ? "text-[#bb1f35] [[data-theme=dark]_&]:text-[#ff5d6c]" : "text-muted")}>
+        <p role="status" className={cn("min-h-4 text-xs", result && !result.ok ? "text-[#bb1f35] dark:text-[#ff5d6c]" : "text-muted")}>
           {result?.text}
         </p>
       </form>
@@ -231,7 +230,7 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
                 <span className="text-ink">
                   {o.side === "buy" ? "Buy" : "Sell"} {num(o.qty, 0)} {o.symbol} at {o.limit.toFixed(2)}
                 </span>
-                <button type="button" onClick={() => desk.cancel(o.id)} className="rounded border border-line px-1.5 font-sans text-[11px] text-muted hover:text-ink">
+                <button type="button" onClick={() => desk.cancel(o.id)} className={cn(CONTROL, "font-sans")}>
                   Cancel
                 </button>
               </li>

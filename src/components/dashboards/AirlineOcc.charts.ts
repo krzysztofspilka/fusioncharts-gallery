@@ -1,5 +1,6 @@
 /** FusionCharts data sources for the airline operations control dashboard. Pure functions of the simulation. */
 import { statusHex, type Status } from "@/components/dashboards/kit";
+import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { AIRPORTS, baseRate, DAY, FLEETS, flightName, HUB_CODES, HUBS, MCT, NET, TAILS_AT } from "@/components/dashboards/AirlineOcc.net";
 import {
@@ -343,7 +344,6 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
       ...quiet,
       dateFormat: "mm/dd/yyyy",
       outputDateFormat: "hh:mn",
-      ganttWidthPercent: narrow ? "78" : "86",
       canvasBorderAlpha: "0",
       showTaskLabels: "1",
       showTaskStartDate: "0",
@@ -474,8 +474,10 @@ export function mapSource(now: HubNow[], mode: ChartMode, selected: number | nul
       showLabels: "0",
       showLegend: "0",
       entityFillColor: mode === "dark" ? "#262b38" : "#e3e7ef",
-      entityFillHoverColor: mode === "dark" ? "#262b38" : "#e3e7ef",
-      showEntityHoverEffect: "0",
+      // Every area is empty here, so FusionCharts paints it with the null colour, a mid grey by default.
+      nullEntityColor: mode === "dark" ? "#262b38" : "#e3e7ef",
+      nullEntityAlpha: "100",
+      ...mapHover(mode),
       showEntityToolTip: "0",
       entityBorderColor: surface(mode),
       entityBorderThickness: "0.6",

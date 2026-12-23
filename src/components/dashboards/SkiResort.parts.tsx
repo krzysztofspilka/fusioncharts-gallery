@@ -1,8 +1,6 @@
-"use client";
-
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
-import { Segmented, StatusBadge, StatusIcon, statusText, type Status } from "@/components/dashboards/kit";
+import { CONTROL, Segmented, StatusBadge, StatusIcon, statusText, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
@@ -72,35 +70,14 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
   );
 }
 
-export function StatusLine({ status, title, detail, children }: { status: Status; title: string; detail: string; children?: ReactNode }) {
-  return (
-    <div className="flex min-w-0 items-start gap-3">
-      <StatusIcon status={status} className="mt-1 size-5" />
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight text-ink">
-          <span aria-live="polite">{title}</span>
-          {status !== "normal" && <StatusBadge status={status} label={status === "offline" ? "Closed" : undefined} />}
-        </p>
-        <p className="mt-0.5 text-sm text-muted">{detail}</p>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------- replay
 
 export function ReplayBar({ frames, cursor, playing, onCursor, onToggle }: { frames: Frame[]; cursor: number; playing: boolean; onCursor: (i: number) => void; onToggle: () => void }) {
   const fr = frames[cursor];
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface2/60 px-3 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-pressed={playing}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition hover:border-line-strong"
-        >
+        <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
           <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
             {playing ? (
               <>
@@ -130,7 +107,7 @@ export function ReplayBar({ frames, cursor, playing, onCursor, onToggle }: { fra
         <span className="font-mono text-[11px] tabular-nums text-dim">{clock(frames[frames.length - 1].t)}</span>
       </label>
       <p className="text-xs text-dim">Live is paused while you replay</p>
-    </div>
+    </section>
   );
 }
 
@@ -339,7 +316,7 @@ export function LiftCard({
       </div>
 
       {held && (
-        <div className={cn("rounded-lg border px-3 py-2", "border-[#e5384c]/40 bg-[#e5384c]/8 [[data-theme=dark]_&]:border-[#ff5d6c]/40 [[data-theme=dark]_&]:bg-[#ff5d6c]/10")}>
+        <div className={cn("rounded-lg border px-3 py-2", "border-[#e5384c]/40 bg-[#e5384c]/8 dark:border-[#ff5d6c]/40 dark:bg-[#ff5d6c]/10")}>
           <p className={cn("flex items-center gap-1.5 text-sm font-medium", statusText("critical"))}>
             <StatusIcon status="critical" />
             {v.state === "stopped" ? "Emergency stop" : "Wind hold"} for {span(since)}
@@ -355,7 +332,7 @@ export function LiftCard({
               </span>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface2" role="progressbar" aria-label="Time on hold against the evacuation decision point" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(evacShare * 100)}>
-              <div className="h-full rounded-full bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]" style={{ width: `${evacShare * 100}%` }} />
+              <div className="h-full rounded-full bg-[#e5384c] dark:bg-[#ff5d6c]" style={{ width: `${evacShare * 100}%` }} />
             </div>
           </div>
         </div>
@@ -427,7 +404,7 @@ export function LiftCard({
 export function HBullet({ value, max, bands, target, targetColor, label }: { value: number; max: number; bands: { from: number; to: number; color: string }[]; target?: number; targetColor?: string; label: string }) {
   const at = (x: number) => Math.max(0, Math.min(100, (x / max) * 100));
   return (
-    <div role="img" aria-label={label} className="relative h-5 overflow-hidden rounded-sm bg-[#e3e7ef] [[data-theme=dark]_&]:bg-[#262b38]">
+    <div role="img" aria-label={label} className="relative h-5 overflow-hidden rounded-sm bg-[#e3e7ef] dark:bg-[#262b38]">
       {bands.map((b) => (
         <span key={`${b.from}-${b.to}`} className="absolute inset-y-0" style={{ left: `${at(b.from)}%`, width: `${Math.max(0, at(b.to) - at(b.from))}%`, background: b.color }} />
       ))}
@@ -489,7 +466,7 @@ export function BulletRow({ title, meta, status, selected, onPick, children }: {
   return (
     <li className={cn("grid grid-cols-1 items-center gap-x-3 rounded-lg border px-2 py-0.5 sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)]", selected ? "border-brand/60 bg-brand/5" : "border-transparent")}>
       {onPick ? (
-        <button type="button" onClick={onPick} aria-pressed={selected} className="min-w-0 text-left">
+        <button type="button" onClick={onPick} aria-pressed={selected} className="min-h-8 min-w-0 text-left">
           {head}
         </button>
       ) : (

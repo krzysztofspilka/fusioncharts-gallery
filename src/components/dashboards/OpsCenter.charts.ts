@@ -1,4 +1,5 @@
 import { toneHex } from "@/components/dashboards/kit";
+import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import {
   baselineOf,
@@ -415,8 +416,8 @@ export function mapSource(s: OpsState, mode: ChartMode) {
       showLabels: "0",
       showLegend: "0",
       entityFillColor: mode === "dark" ? "#262b38" : "#e3e7ef",
-      entityFillHoverColor: mode === "dark" ? "#262b38" : "#e3e7ef",
-      showEntityHoverEffect: "0",
+      // No area carries data, so with the shared hover nothing reacts and no grey hover fill appears.
+      ...mapHover(mode),
       showEntityToolTip: "0",
       entityBorderColor: surface(mode),
       entityBorderThickness: "0.6",

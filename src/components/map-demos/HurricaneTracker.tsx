@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { cn } from "@/lib/cn";

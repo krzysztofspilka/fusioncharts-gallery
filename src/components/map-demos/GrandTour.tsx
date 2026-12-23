@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { KpiTile, LiveChart, Panel, scaleOf, StatusBadge, TransportBar, useNarrow, useReducedMotion, useSimulation, type MapInstance, type MapScale, type Speed, type Status } from "@/components/dashboards/kit";
@@ -31,7 +29,7 @@ import {
   WINNER,
   type GroupId,
 } from "./GrandTour.race";
-import { climbSource, fmt, gradientColor, leadSource, mapSource, profileSource, SEA, speedSource } from "./GrandTour.charts";
+import { climbSource, deptKey, fmt, gradientColor, leadSource, mapSource, profileSource, SEA, speedSource } from "./GrandTour.charts";
 import { frameFor, MapChart, MapLegend, RaceOverlay, RaceRadio, RaceStrip, RiderList, Stat } from "./GrandTour.parts";
 
 const CHART_PACKS: Pack[] = ["charts"];
@@ -48,7 +46,7 @@ interface Model {
   /** False right after a jump in time, so groups move there at once instead of gliding. */
   glide: boolean;
   tick: number;
-  /** Kilometres of route the map colours as raced. Refreshed every 5 seconds, as the spec asks, or at once after a jump. */
+  /** Where the head of the race was at the last department check. Refreshed every 5 seconds, as the spec asks, or at once after a jump. */
   raced: number;
 }
 
@@ -194,12 +192,12 @@ export default function GrandTour() {
   }, []);
 
   const pxPerUnit = scale?.s ?? (frame ? frame.chartW / BASE.w : 15);
-  const mapInput = { mode, narrow, raced: m.raced, headKm: m.raced, climb: climbPick, pxPerUnit };
+  const mapInput = { mode, narrow, headKm: m.raced, climb: climbPick, pxPerUnit };
   // Restyle the map when what it shows has changed. While the reader hovers an item, wait (up to 6 s) so the tooltip stays put.
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || chart.disposed || busy.current) return;
-    const key = [mode, narrow, m.raced, climbPick, pxPerUnit.toFixed(2)].join("|");
+    const key = [mode, narrow, deptKey(m.raced), climbPick, pxPerUnit.toFixed(2)].join("|");
     const hovering = hoverAt.current > 0 && performance.now() - hoverAt.current < 6000;
     if (key === drawn.current || hovering) return;
     drawn.current = key;
@@ -318,7 +316,7 @@ export default function GrandTour() {
             <div className="absolute" style={{ left: frame.left, top: frame.top, width: frame.chartW, height: frame.chartH }}>
               <MapChart width={frame.chartW} height={frame.chartH} build={buildMap} events={events} />
               {scale && view && (
-                <RaceOverlay groups={race.groups} scale={scale} mode={mode} narrow={narrow} glide={glide} selected={sel.id} onSelect={setSelected} raced={m.raced} view={view} />
+                <RaceOverlay groups={race.groups} scale={scale} mode={mode} narrow={narrow} glide={glide} selected={sel.id} onSelect={setSelected} view={view} />
               )}
             </div>
           )}

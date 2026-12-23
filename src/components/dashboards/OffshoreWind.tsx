@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
@@ -8,6 +6,7 @@ import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import {
   AlertRail,
+  CONTROL,
   fmtInt,
   KpiGrid,
   KpiTile,
@@ -16,6 +15,7 @@ import {
   ScenarioButton,
   Sparkline,
   StatusBadge,
+  StatusBar,
   statusHex,
   TimeControl,
   toneHex,
@@ -85,7 +85,7 @@ import {
   wakeSource,
   type GanttRow,
 } from "@/components/dashboards/OffshoreWind.charts";
-import { Compass, EnergyBar, FixedChart, Key, LABEL, Reading, ReplayBar, SELECT } from "@/components/dashboards/OffshoreWind.parts";
+import { Compass, EnergyBar, FixedChart, Key, LABEL, Reading, ReplayBar } from "@/components/dashboards/OffshoreWind.parts";
 import {
   accessNote,
   accessWindows,
@@ -102,7 +102,6 @@ import {
   stageOf,
   stormsAt,
   thin,
-  worstOf,
 } from "@/components/dashboards/OffshoreWind.view";
 
 const CHARTS: Pack[] = ["charts"];
@@ -354,21 +353,14 @@ export default function OffshoreWind() {
     if (hit && hit.turbine >= 0) setPicked(hit.turbine);
   };
   const running = view.turbines.filter((x) => x.p > 0.05).length;
-  const stopped = COUNT - running;
   const could = view.exp + view.curt * 0.97;
   const fcGap = view.fc > 50 ? (100 * (view.exp - view.fc)) / view.fc : 0;
   const outputStatus: Status = view.fc - could > 200 && could < view.fc * 0.4 ? "critical" : view.fc - could > 200 && could < view.fc * 0.7 ? "watch" : "normal";
   const availability = cur?.availability ?? 100;
   const availStatus: Status = availability < 90 ? "critical" : availability < 95 ? "watch" : "normal";
   const windStatus: Status = view.wx.wind > 25 ? "critical" : view.wx.wind > 22 ? "watch" : "normal";
-  const runStatus: Status = stopped > 40 ? "critical" : stopped > 8 ? "watch" : "normal";
-  const curtStatus: Status = view.order ? "watch" : "normal";
   const energyRatio = budgetNow > 0 ? view.day.mwh / budgetNow : 1;
   const energyStatus: Status = energyRatio < 0.7 ? "watch" : "normal";
-  const activeAlarms = view.alarms.filter((a) => !(a.kind === "wind" && a.turbine >= 0));
-  const critical = activeAlarms.filter((a) => a.status === "critical").length;
-  // Turbines that run a little below their curve are listed, but they do not raise the farm's alarm state.
-  const alarmStatus = worstOf(activeAlarms.filter((a) => a.kind !== "perf").map((a) => a.status));
   const speed = view.m !== null && scenario.playing ? Math.round(SPEED * 60) : 60;
   const below = belowCurve(view);
   const counts = STATE_ORDER.map((st) => ({ st, n: view.turbines.filter((x) => x.st === st).length }));
@@ -381,37 +373,14 @@ export default function OffshoreWind() {
   const sl = (pick: (x: (typeof spark)[number]) => number) => spark.map(pick);
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Farm status" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <StatusBadge status={head.status} className="mt-1" />
-            <div className="min-w-0">
-              <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
-                {head.title}
-              </p>
-              <p className="mt-0.5 text-sm text-muted">{head.detail}</p>
-              <p className={cn(LABEL, "mt-1.5")}>
-                Simulated clock {clock(tv)}
-                {replaying ? ", replaying" : `, ${speed} times real time`}. Tile changes cover the last {word}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-            {stage && !replaying && (
-              <p className="flex min-w-0 flex-col">
-                <span className={LABEL}>Storm scenario</span>
-                <span className="text-sm font-medium text-ink">{stage}</span>
-              </p>
-            )}
-            <TimeControl value={range} onChange={changeRange} />
-            <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={stop} label="Play storm scenario" />
-          </div>
-        </div>
-        {replaying && <ReplayBar cursor={tv} from={sim.frames[0]?.t ?? sim.farm.t - DAY} to={sim.farm.t} playing={replay.playing} onToggle={toggleReplay} onSeek={(at) => setReplay({ at, playing: false })} />}
-      </section>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <StatusBar label="Farm status" status={head.status} title={head.title} detail={stage && !replaying ? `Storm scenario: ${stage}` : head.detail} meta={replaying ? `Replay ${clock(tv)}` : clock(tv)}>
+        <TimeControl value={range} onChange={changeRange} />
+        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={stop} label="Play storm scenario" />
+      </StatusBar>
+      {replaying && <ReplayBar cursor={tv} from={sim.frames[0]?.t ?? sim.farm.t - DAY} to={sim.farm.t} playing={replay.playing} onToggle={toggleReplay} onSeek={(at) => setReplay({ at, playing: false })} />}
 
-      <KpiGrid count={8}>
+      <KpiGrid count={5} oneRow>
         <KpiTile
           label="Farm output"
           value={fmtInt(view.exp)}
@@ -419,24 +388,7 @@ export default function OffshoreWind() {
           delta={{ text: `${sign(fcGap, 0)}%`, direction: fcGap > 0.5 ? "up" : fcGap < -0.5 ? "down" : "flat", good: fcGap >= 0 }}
           spark={sl((x) => x.exp)}
           status={outputStatus}
-          note={`vs ${fmtInt(view.fc)} forecast`}
-        />
-        <KpiTile
-          label="Availability"
-          value={availability.toFixed(1)}
-          unit="%"
-          delta={change(first?.availability ?? availability, availability, 1, " pt", true)}
-          spark={sl((x) => x.availability)}
-          status={availStatus}
-          note="Today"
-        />
-        <KpiTile
-          label="Capacity factor"
-          value={(cur?.cf ?? 0).toFixed(1)}
-          unit="%"
-          delta={change(first?.cf ?? 0, cur?.cf ?? 0, 1, " pt", true)}
-          spark={sl((x) => x.cf)}
-          note="Today so far"
+          note="vs forecast"
         />
         <KpiTile
           label="Hub-height wind"
@@ -448,22 +400,13 @@ export default function OffshoreWind() {
           note={`From ${compass(view.wx.dir)}`}
         />
         <KpiTile
-          label="Turbines running"
-          value={String(running)}
-          unit={`of ${COUNT}`}
-          delta={change(first?.run ?? running, running, 0, "", true)}
-          spark={sl((x) => x.run)}
-          status={runStatus}
-          note={`${stopped} stopped`}
-        />
-        <KpiTile
-          label="Curtailment"
-          value={fmtInt(view.curt)}
-          unit="MW"
-          delta={change(first?.curt ?? 0, view.curt, 0, "", false)}
-          spark={sl((x) => x.curt)}
-          status={curtStatus}
-          note={view.order ? `Grid order ${view.order.mw} MW` : view.curt > 1 ? "At export limit" : "None ordered"}
+          label="Availability"
+          value={availability.toFixed(1)}
+          unit="%"
+          delta={change(first?.availability ?? availability, availability, 1, " pt", true)}
+          spark={sl((x) => x.availability)}
+          status={availStatus}
+          note="Today"
         />
         <KpiTile
           label="Energy today"
@@ -472,21 +415,21 @@ export default function OffshoreWind() {
           delta={{ text: `${sign((energyRatio - 1) * 100, 0)}%`, direction: energyRatio > 1.005 ? "up" : energyRatio < 0.995 ? "down" : "flat", good: energyRatio >= 1 }}
           spark={sl((x) => x.mwh)}
           status={energyStatus}
-          note={`vs ${(budgetNow / 1000).toFixed(2)} budget`}
+          note="vs budget"
         />
         <KpiTile
-          label="Active alarms"
-          value={String(activeAlarms.length)}
-          delta={change(first?.alarms ?? activeAlarms.length, activeAlarms.length, 0, "", false)}
-          spark={sl((x) => x.alarms)}
-          status={alarmStatus}
-          note={critical ? `${critical} critical` : "None critical"}
+          label="Capacity factor"
+          value={(cur?.cf ?? 0).toFixed(1)}
+          unit="%"
+          delta={change(first?.cf ?? 0, cur?.cf ?? 0, 1, " pt", true)}
+          spark={sl((x) => x.cf)}
+          note="Today"
         />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
-          className="md:col-span-2 lg:col-span-12"
+          className="md:col-span-2 xl:col-span-12"
           title="Farm layout"
           subtitle={`${COUNT} turbines by state and output, every minute`}
           aside={
@@ -495,7 +438,7 @@ export default function OffshoreWind() {
             </p>
           }
         >
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
             <div className="min-w-0">
               <div className="relative">
                 <LiveChart
@@ -518,21 +461,22 @@ export default function OffshoreWind() {
                 ))}
                 <Key color={SERIES.ink[mode]} shape={{ sides: 6, angle: 90 }} label="Offshore substation" />
                 <Key color={SERIES.cable[mode]} line dashed label={`Export cable, ${CABLE_KM} km to ${SUBSTATION}`} />
+                <li>Bigger markers make more power</li>
               </ul>
-              <p className="mt-1.5 text-xs text-dim">Bigger markers make more power. Select a turbine on the map for its detail</p>
+              <p className="mt-1.5 text-xs text-dim">Select a turbine on the map for its detail</p>
             </div>
             <TurbineCard sim={sim} view={view} index={focus} picked={picked !== null} rows={rows} onPick={setPicked} />
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Alerts" subtitle="Active first, then cleared" bodyClassName="relative lg:min-h-[420px]">
-          <div className="max-h-[520px] overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none" tabIndex={0} role="region" aria-label="Alert list">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Active first, then cleared" bodyClassName="relative xl:min-h-[420px]">
+          <div className="max-h-[440px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} role="region" aria-label="Alert list">
             <AlertRail alerts={rail} onSelect={selectAlert} />
           </div>
         </Panel>
 
         <Panel
-          className="md:col-span-2 lg:col-span-8"
+          className="md:col-span-2 xl:col-span-8"
           title="Output against forecast"
           subtitle={OUTPUT_WORDS[range]}
           aside={
@@ -580,7 +524,7 @@ export default function OffshoreWind() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Power curve" subtitle="Each turbine's output against its wind" value={String(below)} unit="below curve" tone={below > 2 ? "warn" : null}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Power curve" subtitle="Each turbine's output against its wind" value={String(below)} unit="below curve" tone={below > 2 ? "warn" : null}>
           <LiveChart
             packs={CHARTS}
             type="scatter"
@@ -598,12 +542,12 @@ export default function OffshoreWind() {
             <Key color={toneHex("bad", mode)} line dashed label="Cut-out 25 m/s" />
             <Key color={stateColor("run", mode)} shape={STATE_SHAPE.run} label="Generating" />
           </ul>
-          <p className="mt-2 text-xs text-dim">Points well under the curve point to a fault worth a visit. Curtailed turbines sit flat below it on purpose</p>
+          <p className="mt-2 text-xs text-dim">Curtailed turbines sit flat below the curve on purpose</p>
         </Panel>
 
         <GridPanel view={view} tv={tv} orders={orders} mode={mode} version={version} build={build} drop={drop} ready={ready} />
 
-        <Panel className="lg:col-span-4" title="Wake losses by row" subtitle="Power lost to turbines upwind" value={view.wake.toFixed(1)} unit="% now">
+        <Panel className="xl:col-span-4" title="Wake losses by row" subtitle="Power lost to turbines upwind" value={view.wake.toFixed(1)} unit="% now">
           <LiveChart
             packs={CHARTS}
             type="mscolumn2d"
@@ -620,11 +564,11 @@ export default function OffshoreWind() {
             <Key color={SERIES.ink[mode]} line dashed label="Farm average now" />
           </ul>
           <p className="mt-2 text-xs text-dim">
-            Row {ROW_NAMES[front]} takes the wind first, marked ▸. Wakes cost most below rated wind and vanish once every turbine is at full power
+            Row {ROW_NAMES[front]} takes the wind first, marked ▸
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-12" title="Metocean" subtitle={MET_WORDS[range]}>
+        <Panel className="md:col-span-2 xl:col-span-12" title="Metocean" subtitle={MET_WORDS[range]}>
           <div className="mb-2 grid grid-cols-3 gap-3 sm:grid-cols-5">
             <Reading label="Wind" value={view.wx.wind.toFixed(1)} unit="m/s" color={SERIES.wind[mode]} status={windStatus} />
             <Reading label="Gusts" value={view.wx.gust.toFixed(0)} unit="m/s" color={SERIES.gust[mode]} />
@@ -656,14 +600,14 @@ export default function OffshoreWind() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-8" title="Maintenance and vessels" subtitle="Crew transfer jobs, 6 hours back and 18 ahead">
+        <Panel className="md:col-span-2 xl:col-span-8" title="Maintenance and vessels" subtitle="Crew transfer jobs, 6 hours back and 18 ahead">
           <FixedChart
             packs={GANTT}
             type="gantt"
             label={`Gantt chart of ${rows.length} turbine jobs for the crew transfer vessels, with the windows when the sea allows a transfer`}
             height={ganttHeight(rows.length, narrow)}
             frame={ganttFrame}
-            build={() => ganttSource(rows, windows, gw.from, gw.to, tv, mode, narrow, true)}
+            build={(width) => ganttSource(rows, windows, gw.from, gw.to, tv, mode, narrow, true, width)}
           />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Gantt key">
             <Key color={statusHex("normal", mode)} label={`Sea under ${CTV_HS} m`} />
@@ -673,7 +617,7 @@ export default function OffshoreWind() {
           </ul>
         </Panel>
 
-        <Panel className="md:col-span-2 lg:col-span-4" title="Alarms by turbine" subtitle={`Raised in the last ${range === "1h" ? "hour" : "24 hours"}, worst first`}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alarms by turbine" subtitle={`Raised in the last ${range === "1h" ? "hour" : "24 hours"}, worst first`}>
           {/* Always mounted: a chart swapped out while the pointer is over it throws from its hover timers. */}
           <div className="relative">
             <LiveChart
@@ -698,7 +642,8 @@ export default function OffshoreWind() {
         </Panel>
       </div>
       <p className="text-xs text-dim">
-        All names and figures are fictional. {fmtInt(INSTALLED)} MW of 14 MW turbines, with magnitudes taken from large North Sea farms
+        All names and figures are fictional. {fmtInt(INSTALLED)} MW of 14 MW turbines, with magnitudes taken from large North Sea farms. The clock runs at{" "}
+        {speed} times real time, and tile changes cover the last {word}.
       </p>
     </div>
   );
@@ -724,7 +669,7 @@ function TurbineCard({ sim, view, index, picked, rows, onPick }: { sim: Sim; vie
       <div className="flex items-center justify-between gap-2">
         <label className="flex min-w-0 items-center gap-2">
           <span className={LABEL}>Turbine</span>
-          <select className={SELECT} value={index} onChange={(e) => onPick(Number(e.target.value))}>
+          <select className={cn(CONTROL, "min-w-0")} value={index} onChange={(e) => onPick(Number(e.target.value))}>
             {TURBINES.map((t, i) => (
               <option key={t.id} value={i}>
                 {t.id}, {STATE_LABEL[view.turbines[i].st].toLowerCase()}
@@ -733,7 +678,7 @@ function TurbineCard({ sim, view, index, picked, rows, onPick }: { sim: Sim; vie
           </select>
         </label>
         {picked && (
-          <button type="button" onClick={() => onPick(null)} className="text-xs text-muted underline-offset-2 hover:text-ink hover:underline">
+          <button type="button" onClick={() => onPick(null)} className="min-h-8 shrink-0 px-1 text-xs text-muted underline underline-offset-2 hover:text-ink">
             Follow alarms
           </button>
         )}
@@ -815,7 +760,7 @@ function GridPanel({
   const headroom = view.limit - view.exp;
   const cableStatus: Status = view.cable > CABLE_MAX - 2 ? "critical" : view.cable > 84 ? "watch" : "normal";
   return (
-    <Panel className="lg:col-span-4" title="Grid export" subtitle={`At ${SUBSTATION} substation, every minute`} value={fmtInt(view.exp)} unit="MW" tone={view.order ? "warn" : null}>
+    <Panel className="xl:col-span-4" title="Grid export" subtitle={`At ${SUBSTATION} substation, every minute`} value={fmtInt(view.exp)} unit="MW" tone={view.order ? "warn" : null}>
       <LiveChart
         packs={WIDGETS}
         type="angulargauge"

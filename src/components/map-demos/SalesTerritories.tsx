@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { CONTROL, KpiGrid, KpiTile, LiveChart, Panel, StatusIcon, TransportBar, useNarrow, useReducedMotion, useSimulation, type Status } from "@/components/dashboards/kit";
@@ -452,7 +450,7 @@ export default function SalesTerritories() {
                 <div key={label} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-2 text-xs">
                   <dt className="text-muted">{label}</dt>
                   <dd className="h-1.5 overflow-hidden rounded-full bg-surface2" aria-hidden="true">
-                    <span className="block h-full rounded-full bg-[#e5384c] [[data-theme=dark]_&]:bg-[#ff5d6c]" style={{ width: `${Math.min(100, (value / 25) * 100)}%` }} />
+                    <span className="block h-full rounded-full bg-[#e5384c] dark:bg-[#ff5d6c]" style={{ width: `${Math.min(100, (value / 25) * 100)}%` }} />
                   </dd>
                   <dd className="text-right font-mono tabular-nums text-ink">{value >= 0.5 ? `\u2212${Math.round(value)}` : "0"}</dd>
                 </div>

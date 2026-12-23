@@ -1,198 +1,222 @@
-import { categories, chart, money, PALETTE, str, surface, table, values, type Builder } from "@/lib/builders/shared";
+import { categories, chart, mix, str, surface, table, type Builder } from "@/lib/builders/shared";
+import { categoricalTable, cited, copyAttrs, needReal, points, unitText } from "@/lib/real-data";
+import { PIE_DONUT } from "@/lib/real-data/pie-donut";
 
+/** Values either side of zero, coloured by side: warm above it and cool below, as a temperature reads. */
 const negative: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const { meta } = ctx;
+  const set = needReal(meta.slug, "categorical");
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
-          xAxisName: "Month",
-          yAxisName: "Net profit / loss",
-          numberPrefix: "$",
-          formatNumberScale: "1",
+          ...copyAttrs(set.copy),
           setAdaptiveYMin: "0",
           showValues: "1",
           placeValuesInside: "0",
           valueFontBold: "1",
           plotToolText: "<b>$label</b><br/>$value",
         }),
-        data: d.netProfit.map((p) => ({ label: p.label, value: str(p.value), color: p.value >= 0 ? PALETTE[6] : PALETTE[4] })),
+        data: points(set, (v) => ({ color: (v ?? 0) >= 0 ? ctx.palette[2] : ctx.palette[3] })),
       },
     },
-    table: table("Monthly net profit / loss.", ["Month", "Net profit / loss"], d.netProfit.map((p) => [p.label, money(p.value)])),
+    table: categoricalTable(set),
+    ...cited(set),
   };
 };
 
 const labels: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const { meta } = ctx;
+  const set = needReal(meta.slug, "categorical");
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
-          xAxisName: "Channel",
-          yAxisName: "Revenue",
-          numberPrefix: "$",
-          formatNumberScale: "1",
+          ...copyAttrs(set.copy),
           showValues: "1",
           placeValuesInside: "1",
           rotateValues: "0",
           valueFontColor: "#ffffff",
           valueFontBold: "1",
           valueFontSize: "12",
+          // Wide enough for a value with its unit, such as "4,989 km", to fit inside its column.
+          maxColWidth: "96",
           plotToolText: "<b>$label</b><br/>$value",
         }),
-        data: d.single.map((s) => ({ label: s.label, value: str(s.value) })),
+        data: points(set),
       },
     },
-    table: table("Revenue by acquisition channel.", ["Channel", "Revenue"], d.single.map((s) => [s.label, money(s.value)])),
+    table: categoricalTable(set),
+    ...cited(set),
   };
 };
 
 const rotated: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const { meta } = ctx;
+  const set = needReal(meta.slug, "categorical");
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
-          xAxisName: "Country",
-          yAxisName: "Revenue",
-          numberPrefix: "$",
-          formatNumberScale: "1",
+          ...copyAttrs(set.copy),
           labelDisplay: "rotate",
           slantLabel: "1",
           labelStep: "1",
           showValues: "0",
           plotToolText: "<b>$label</b><br/>$value",
         }),
-        data: d.countryRevenue.map((c) => ({ label: c.label, value: str(c.value) })),
+        data: points(set),
       },
     },
-    table: table("Revenue by country (12 markets).", ["Country", "Revenue"], d.countryRevenue.map((c) => [c.label, money(c.value)])),
+    table: categoricalTable(set),
+    ...cited(set),
   };
 };
 
+/** A dressed-up pie: the lead slice pulled out and striped, smart labels on thin lines, and each slice's share printed. */
 const styled: Builder = (ctx) => {
-  const { meta, d, mode, skin } = ctx;
-  const total = d.single.reduce((a, s) => a + s.value, 0);
+  const { meta, mode } = ctx;
+  const set = PIE_DONUT[meta.slug];
+  if (!set) throw new Error(`No real data for "${meta.slug}"`);
+  const { slices, hues, measure } = set.data;
+  const fmt = unitText(set.copy);
+  const total = slices.reduce((a, s) => a + s.value, 0);
+  const share = (v: number) => `${((v / total) * 100).toFixed(1)}%`;
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
-          numberPrefix: "$",
-          showPercentInTooltip: "1",
+          ...copyAttrs(set.copy),
+          showValues: "1",
           showPercentValues: "1",
+          decimals: "1",
           showLabels: "1",
           enableSmartLabels: "1",
           manageLabelOverflow: "1",
           enableSlicing: "1",
           startingAngle: "235",
-          usePlotGradientColor: "1",
-          plotGradientColor: "#ffffff",
-          plotFillAngle: "120",
-          plotFillAlpha: "98",
+          // Patterns are set for the whole pie: each plain slice gets a background in its own colour, so only the lead slice shows one.
+          usePattern: "1",
+          // Lifts the legend clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "26",
           slicingDistance: "14",
           showPlotBorder: "1",
           plotBorderColor: surface(mode),
           plotBorderThickness: "1",
           smartLineThickness: "1",
-          smartLineColor: skin.labelFontColor,
+          smartLineColor: ctx.ink.label,
           smartLineAlpha: "60",
           labelDistance: "6",
-          plotToolText: "<b>$label</b><br/>$value, $percentValue",
         }),
-        data: d.single.map((s, i) => ({ label: s.label, value: str(s.value), ...(i === 0 ? { isSliced: "1" } : {}) })),
+        data: slices.map((s, i) => {
+          const color = ctx.palette[hues[i] % ctx.palette.length];
+          const slice = { label: s.label, value: str(s.value), color, toolText: `<b>${s.label}</b><br/>${fmt(s.value)}, ${share(s.value)}` };
+          return i === 0
+            ? { ...slice, isSliced: "1", patterntype: "line", patternAngle: "45", patternSize: "3", patternBgColor: mix(surface(mode), color, mode === "dark" ? 0.32 : 0.2) }
+            : { ...slice, patternBgColor: color };
+        }),
       },
     },
     table: table(
-      "Share of revenue by channel.",
-      ["Channel", "Revenue", "Share"],
-      d.single.map((s) => [s.label, money(s.value), `${((s.value / total) * 100).toFixed(1)}%`]),
+      `${set.copy.caption}.`,
+      [set.copy.category ?? "Slice", measure, "Share"],
+      slices.map((s) => [s.label, fmt(s.value), share(s.value)]),
     ),
+    ...cited(set),
   };
 };
 
+/**
+ * A line over two shaded zones that meet at the data's target: below it in green, above it in amber, for a measure
+ * where lower is better. Each point takes the colour of the zone it falls in, and the line joins across years without
+ * a value.
+ */
 const trendZones: Builder = (ctx) => {
-  const { meta, d } = ctx;
-  const u = d.uptime;
+  const { meta } = ctx;
+  const set = needReal(meta.slug, "categorical");
+  const line = set.data.target;
+  if (!line) throw new Error(`"${meta.slug}" needs a target`);
+  const top = set.copy.range?.max ?? 100;
+  const fmt = unitText(set.copy);
+  const series = set.data.series[0];
+  const zone = (v: number) => (v <= line.value ? ctx.tone.gain : ctx.tone.warn);
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
-          xAxisName: "Quarter",
-          yAxisName: "Uptime",
-          numberSuffix: "%",
-          yAxisMinValue: "95",
-          yAxisMaxValue: "100",
+          ...copyAttrs(set.copy),
+          connectNullData: "1",
+          color: ctx.palette[3],
           lineThickness: "2.5",
-          anchorRadius: "4",
+          drawAnchors: "1",
+          anchorAlpha: "100",
+          anchorRadius: "5",
           anchorBorderThickness: "2",
-          plotToolText: "<b>$seriesName</b><br/>$label: $dataValue%",
+          plotToolText: "<b>$label</b><br/>$dataValue",
         }),
-        categories: categories(u.categories),
-        dataset: [{ seriesname: "Service uptime", data: values(u.data) }],
+        categories: categories(set.data.categories),
+        dataset: [
+          {
+            seriesname: series.name,
+            data: series.values.map((v) => (v === null ? {} : { value: str(v), anchorBgColor: zone(v), anchorBorderColor: zone(v) })),
+          },
+        ],
         trendlines: [
           {
             line: [
-              { startValue: "99.9", endValue: "100", isTrendZone: "1", color: PALETTE[6], alpha: "12", displayValue: "SLA target", valueOnRight: "1" },
-              { startValue: "99", endValue: "99.9", isTrendZone: "1", color: PALETTE[3], alpha: "10", displayValue: "At risk", valueOnRight: "1" },
+              { startValue: "0", endValue: str(line.value), isTrendZone: "1", color: ctx.tone.gain, alpha: "14", valueAlpha: "100", displayValue: `Meets ${line.label}`, valueOnRight: "1" },
+              { startValue: str(line.value), endValue: str(top), isTrendZone: "1", color: ctx.tone.warn, alpha: "12", valueAlpha: "100", displayValue: `Above ${line.label}`, valueOnRight: "1" },
             ],
           },
         ],
       },
     },
     table: table(
-      "Service uptime per quarter against the SLA band.",
-      ["Quarter", "Uptime", "SLA band"],
-      u.categories.map((q, i) => {
-        const v = u.data[i];
-        return [q, `${v}%`, v >= 99.9 ? "On target" : v >= 99 ? "At risk" : "Below"];
+      `${set.copy.caption}, against ${line.label} of ${fmt(line.value)}.`,
+      [set.copy.xAxis ?? "Category", series.name, "Zone"],
+      set.data.categories.flatMap((c, i) => {
+        const v = series.values[i];
+        return v === null ? [] : [[c, fmt(v), v <= line.value ? `Meets ${line.label}` : `Above ${line.label}`]];
       }),
     ),
+    ...cited(set),
   };
 };
 
+/** Two series back to back: the first is stored as negative numbers so it draws to the left, and tooltips print it unsigned. */
 const pyramid: Builder = (ctx) => {
-  const { meta, d } = ctx;
-  const p = d.population;
+  const { meta } = ctx;
+  const set = needReal(meta.slug, "categorical");
+  const { categories: bands, series } = set.data;
+  const fmt = unitText(set.copy);
+  const colours = [ctx.palette[2], ctx.palette[4]];
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
-          xAxisName: "Age band",
-          yAxisName: "Population",
+          ...copyAttrs(set.copy),
           plotSpacePercent: "10",
           showValues: "0",
-          formatNumberScale: "1",
           numberScaleUnit: "K,M",
           numberScaleValue: "1000,1000",
           plotToolText: "<b>$seriesName, $label</b><br/>$dataValue",
         }),
-        categories: categories(p.bands),
-        dataset: [
-          {
-            seriesname: "Male",
-            color: PALETTE[2],
-            data: p.male.map((v, i) => ({ value: str(-v), toolText: `<b>Male, ${p.bands[i]}</b><br/>${v.toLocaleString("en-US")}` })),
-          },
-          {
-            seriesname: "Female",
-            color: PALETTE[4],
-            data: p.female.map((v, i) => ({ value: str(v), toolText: `<b>Female, ${p.bands[i]}</b><br/>${v.toLocaleString("en-US")}` })),
-          },
-        ],
+        categories: categories(bands),
+        dataset: series.map((s, si) => ({
+          seriesname: s.name,
+          color: colours[si],
+          data: s.values.map((v, i) => ({ value: str(si === 0 ? -(v ?? 0) : (v ?? 0)), toolText: `<b>${s.name}, ${bands[i]}</b><br/>${fmt(v)}` })),
+        })),
       },
     },
-    table: table(
-      "Population by age band and gender (absolute counts).",
-      ["Age band", "Male", "Female"],
-      p.bands.map((b, i) => [b, p.male[i].toLocaleString("en-US"), p.female[i].toLocaleString("en-US")]),
-    ),
+    table: categoricalTable(set),
+    ...cited(set),
   };
 };
 
