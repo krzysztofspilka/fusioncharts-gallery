@@ -166,10 +166,17 @@ test.describe("reactor control room grounds its unit in McGuire 1's real year", 
   test("every control works with real clicks", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "nuclear-plant");
+    // Wide screens get scenario buttons; a phone gets a select, since four buttons don't fit.
     const scenario = page.getByRole("radiogroup", { name: "Scenario" });
+    const picker = page.getByRole("combobox", { name: "Scenario" });
     for (const name of ["Load follow", "Turbine trip", "Tube leak", "Normal"]) {
-      await scenario.getByRole("radio", { name }).click();
-      await expect(scenario.getByRole("radio", { name })).toHaveAttribute("aria-checked", "true");
+      if (await picker.isVisible()) {
+        await picker.selectOption({ label: name });
+        await expect(picker.locator("option:checked")).toHaveText(name);
+      } else {
+        await scenario.getByRole("radio", { name }).click();
+        await expect(scenario.getByRole("radio", { name })).toHaveAttribute("aria-checked", "true");
+      }
     }
     await page.getByRole("button", { name: "Pause" }).click();
     await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();

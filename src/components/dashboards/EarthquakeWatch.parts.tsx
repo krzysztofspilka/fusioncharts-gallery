@@ -310,10 +310,13 @@ export function MapLegend({ view, by, mode }: { view: "whatif" | "live"; by: Col
     <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted" aria-label="Map key">
       <li className="flex items-center gap-2">
         Shaking
+        {/* Each level's colour as a swatch with its numeral beneath, in the page's ink: text on the strongest reds can't
+            reach a readable contrast, in white or in black. */}
         <span className="flex" aria-hidden="true">
           {[3, 4, 5, 6, 7, 8, 9, 10].map((lv) => (
-            <span key={lv} className="w-6 py-0.5 text-center text-xs font-semibold first:rounded-l-sm last:rounded-r-sm" style={{ backgroundColor: mmiColor(lv), color: lv >= 9 ? "#ffffff" : "#14161d" }}>
-              {roman(lv)}
+            <span key={lv} className="flex w-6 flex-col items-center gap-0.5">
+              <span className="h-2 w-full first:rounded-l-sm" style={{ backgroundColor: mmiColor(lv) }} />
+              <span className="text-xs font-semibold leading-none text-muted">{roman(lv)}</span>
             </span>
           ))}
         </span>

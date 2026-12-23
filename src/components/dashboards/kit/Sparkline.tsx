@@ -246,6 +246,15 @@ const SparkChart = memo(
     onReady: (chart: FusionChartInstance, shown: Shown) => void;
   }) {
     const [first] = useState(() => ({ shown: { key: dataKey, color }, dataSource: sparkSource(points, color) }));
+    // A tile can re-render and drop its chart within a moment of drawing it, as a quick change of time range does.
+    // The fallback check must not touch a chart that is gone: FusionCharts throws when a disposed chart is asked.
+    const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(
+      () => () => {
+        if (fallback.current) clearTimeout(fallback.current);
+      },
+      [],
+    );
     const handleRender = useCallback(
       (chart: FusionChartInstance) => {
         let done = false;
@@ -255,7 +264,15 @@ const SparkChart = memo(
           onReady(chart, first.shown);
         };
         chart.addEventListener?.("renderComplete", () => setTimeout(ready, 0));
-        setTimeout(() => chart.hasRendered?.() && ready(), 600);
+        fallback.current = setTimeout(() => {
+          fallback.current = null;
+          if (chart.disposed) return;
+          try {
+            if (chart.hasRendered?.()) ready();
+          } catch {
+            // Disposed without the flag set: there is nothing left to draw.
+          }
+        }, 600);
       },
       [onReady, first],
     );
