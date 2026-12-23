@@ -13,6 +13,8 @@
   # "on" lets search engines and AI crawlers in: robots.txt allows them by name and lists the sitemap, and pages drop
   # their noindex tag. Remove the line, or set any other value, to keep every crawler out again.
   SITE_INDEXING = "on"
+  # The site was a Next.js app, so Netlify still installs its Next.js Runtime, which then fails on this static build.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
 
 # The password gate runs first, on every path. Declared here rather than in the function file, because functions
 # declared in netlify.toml run before inline ones, such as the Markdown twins. To make the site public, delete this
