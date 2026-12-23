@@ -193,7 +193,8 @@ test("a dashboard's category crumb opens the gallery filtered to that category",
 
 test("moving between dashboards in one tab leaves no errors behind", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop only, to keep the suite fast");
-  test.setTimeout(180_000);
+  // Thirty dashboards take about two and a half minutes on their own, and longer while the rest of the suite runs.
+  test.setTimeout(300_000);
   const errors = collectErrors(page);
   await visit(page, ROUTES.dashboards);
   for (const d of DASHBOARDS) {
