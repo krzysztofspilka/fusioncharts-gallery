@@ -11,128 +11,202 @@ import { XY_CREATIVE } from "@/lib/real-data/xy-creative";
  * and prints the same steps in the Code tab.
  */
 
-/* Stacked Waterfall: a stacked column chart whose first, see-through series lifts each step to the running total. */
+/* Stacked Waterfall: a stacked column chart whose first, see-through series lifts each step to where it starts. */
 
-interface Step {
-  step: string;
-  total: boolean;
-  lift: number;
-  parts: number[];
-  level: number;
+interface Block {
+  name: string;
+  color: string;
+  /** The block's bottom and top on the value axis. */
+  from: number;
+  to: number;
+  tip: string;
+  legend: boolean;
+}
+
+interface Piece extends Block {
+  /** Where the piece starts: it grows up from here, or down for a negative size. */
+  base: number;
+  size: number;
 }
 
 const sum = (values: readonly number[]) => values.reduce((total, v) => total + v, 0);
-const signed = (v: number, plus: boolean) => `${v < 0 ? "-" : plus ? "+" : ""}${Math.abs(v).toLocaleString("en-US")}`;
+const round = (v: number) => Math.round(v * 100) / 100;
+const money = (v: number, plus = false) => `${v < 0 ? "-" : plus ? "+" : ""}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
 
-/** The same steps as the printed code: each step starts where the losses of that step end. */
-function waterfallSteps(steps: readonly string[], totals: number[][]): Step[] {
+/**
+ * The same steps as the printed code. Every part moves the running total in turn, so money in climbs and money out
+ * falls, and each step's parts make one floating column. A stacked column grows up from zero for positive values and
+ * down from zero for negative ones, so a column that crosses zero is split there, and a see-through lift moves the rest
+ * away from zero to where it starts.
+ */
+function waterfallStacks(steps: readonly { label: string; parts: readonly { name: string; value: number; color: string }[] }[], total: { label: string; detail: string; color: string }) {
   let level = 0;
-  return steps.map((step, i) => {
-    const [a, b] = totals.map((part) => part[i]);
-    const total = i === 0 || i === steps.length - 1;
-    const lift = total ? 0 : level + Math.min(a, 0) + Math.min(b, 0);
-    level = total ? a + b : level + a + b;
-    return { step, total, lift, parts: [a, b], level };
+  const columns = steps.map((step) => {
+    const start = level;
+    const blocks = step.parts.map((part): Block => {
+      const from = level;
+      level = round(level + part.value);
+      const tip = `<b>${step.label}</b><br>${part.name}: ${money(part.value, true)} billion<br>Running total: ${money(level)} billion`;
+      return { name: part.name, color: part.color, from: Math.min(from, level), to: Math.max(from, level), tip, legend: step.parts.length > 1 };
+    });
+    const change = money(level - start, true);
+    return { label: `${step.label}{br}${change}`, summary: `<b>${step.label}</b><br>${change} billion<br>Running total: ${money(level)} billion`, blocks };
+  });
+  const tip = `<b>${total.label}</b><br>${total.detail}: ${money(level, true)} billion`;
+  const end: Block = { name: total.label, color: total.color, from: Math.min(level, 0), to: Math.max(level, 0), tip, legend: false };
+  columns.push({ label: `${total.label}{br}${money(level, true)}`, summary: tip, blocks: [end] });
+  return columns.map((column) => {
+    const pieces = column.blocks.flatMap((b): Piece[] => [
+      ...(b.to > 0 ? [{ ...b, base: Math.max(b.from, 0), size: round(b.to - Math.max(b.from, 0)) }] : []),
+      ...(b.from < 0 ? [{ ...b, base: Math.min(b.to, 0), size: round(b.from - Math.min(b.to, 0)), legend: b.legend && b.to <= 0 }] : []),
+    ]);
+    const up = pieces.filter((p) => p.size > 0).sort((a, b) => a.base - b.base);
+    const down = pieces.filter((p) => p.size < 0).sort((a, b) => b.base - a.base);
+    return { label: column.label, summary: column.summary, lift: up.length ? up[0].base : down[0].base, pieces: [...up, ...down] };
   });
 }
 
 const WATERFALL_CODE = [
-  "const sum = (values = [0]) => values.reduce((total, v) => total + v, 0);",
-  'const signed = (v = 0, plus = false) => `${v < 0 ? "-" : plus ? "+" : ""}${Math.abs(v).toLocaleString("en-US")}`;',
-  "const totals = parts.map((part) => [...part.values, sum(part.values)]);",
+  "const round = (v = 0) => Math.round(v * 100) / 100;",
+  'const money = (v = 0, plus = false) => `${v < 0 ? "-" : plus ? "+" : ""}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;',
   "let level = 0;",
-  "const columns = steps.map((step, i) => {",
-  "  const [a, b] = totals.map((part) => part[i]);",
-  "  const total = i === 0 || i === steps.length - 1;",
-  "  const lift = total ? 0 : level + Math.min(a, 0) + Math.min(b, 0);",
-  "  level = total ? a + b : level + a + b;",
-  "  return { step, total, lift, parts: [a, b], level };",
+  "const columns = steps.map((step) => {",
+  "  const start = level;",
+  "  const blocks = step.parts.map((part) => {",
+  "    const from = level;",
+  "    level = round(level + part.value);",
+  "    const tip = `<b>${step.label}</b><br>${part.name}: ${money(part.value, true)} billion<br>Running total: ${money(level)} billion`;",
+  "    return { name: part.name, color: part.color, from: Math.min(from, level), to: Math.max(from, level), tip, legend: step.parts.length > 1 };",
+  "  });",
+  "  const change = money(level - start, true);",
+  "  return { label: `${step.label}{br}${change}`, summary: `<b>${step.label}</b><br>${change} billion<br>Running total: ${money(level)} billion`, blocks };",
   "});",
-  "const series = (k = 0, lost = false) => ({",
-  "  seriesname: lost ? `${parts[k].name} lost` : parts[k].name,",
-  "  color: colors[lost ? k + 2 : k],",
-  "  data: columns.map((c) => {",
-  "    const v = c.parts[k];",
-  "    const show = lost ? !c.total && v < 0 : c.total || v > 0;",
-  '    const tip = `<b>${c.step}</b><br>${parts[k].name}: ${signed(v, !c.total)}<br>${c.total ? "Both countries" : "Running total"}: ${signed(c.level, false)}`;',
-  '    return { value: show ? String(Math.abs(v)) : "", tooltext: tip };',
-  "  }),",
+  "const tip = `<b>${total.label}</b><br>${total.detail}: ${money(level, true)} billion`;",
+  "const end = { name: total.label, color: total.color, from: Math.min(level, 0), to: Math.max(level, 0), tip, legend: false };",
+  "columns.push({ label: `${total.label}{br}${money(level, true)}`, summary: tip, blocks: [end] });",
+  "const stacks = columns.map((column) => {",
+  "  const pieces = column.blocks.flatMap((b) => [",
+  "    ...(b.to > 0 ? [{ ...b, base: Math.max(b.from, 0), size: round(b.to - Math.max(b.from, 0)) }] : []),",
+  "    ...(b.from < 0 ? [{ ...b, base: Math.min(b.to, 0), size: round(b.from - Math.min(b.to, 0)), legend: b.legend && b.to <= 0 }] : []),",
+  "  ]);",
+  "  const up = pieces.filter((p) => p.size > 0).sort((a, b) => a.base - b.base);",
+  "  const down = pieces.filter((p) => p.size < 0).sort((a, b) => b.base - a.base);",
+  "  return { label: column.label, summary: column.summary, lift: up.length ? up[0].base : down[0].base, pieces: [...up, ...down] };",
   "});",
-  "const losses = [0, 1].filter((k) => columns.some((c) => !c.total && c.parts[k] < 0));",
 ].join("\n");
 
 const WATERFALL_DATASET = [
   "[",
-  '    { seriesname: "Lift", includeinlegend: "0", alpha: "0", showhovereffect: "0", data: columns.map((c) => ({ value: String(c.lift), alpha: "0", tooltext: " " })) },',
-  "    ...losses.map((k) => series(k, true)),",
-  "    series(0),",
-  "    series(1),",
+  '    { seriesname: "Lift", includeinlegend: "0", alpha: "0", showhovereffect: "0", data: stacks.map((s) => ({ value: s.lift ? String(s.lift) : "", alpha: "0", tooltext: s.summary })) },',
+  "    ...stacks.flatMap((s, i) =>",
+  "      s.pieces.map((p) => ({",
+  "        seriesname: p.name,",
+  "        color: p.color,",
+  '        includeinlegend: p.legend ? "1" : "0",',
+  '        data: stacks.map((_, j) => (j === i ? { value: String(p.size), tooltext: p.tip } : {})),',
+  "      })),",
+  "    ),",
   "  ]",
 ].join("\n");
 
-/** Wild tigers in India and Nepal across three surveys: which country drove each gain. */
+/** A year of US federal revenue and spending: each step is money in or out, and its stack shows what makes it up. */
 export const stackedWaterfall: Builder = (ctx) => {
   const set = TIME_FINANCE_CREATIVE["stacked-waterfall"];
-  const { steps, parts } = set.data;
-  const colors = [ctx.palette[2], ctx.palette[1], ctx.tone.loss, mix(ctx.tone.loss, "#ffffff", 0.45)];
-  const totals = parts.map((part) => [...part.values, sum(part.values)]);
-  const columns = waterfallSteps(steps, totals);
-  const series = (k: number, lost = false): Attrs => ({
-    seriesname: lost ? `${parts[k].name} lost` : parts[k].name,
-    color: colors[lost ? k + 2 : k],
-    data: columns.map((c) => {
-      const v = c.parts[k];
-      const show = lost ? !c.total && v < 0 : c.total || v > 0;
-      const tip = `<b>${c.step}</b><br>${parts[k].name}: ${signed(v, !c.total)}<br>${c.total ? "Both countries" : "Running total"}: ${signed(c.level, false)}`;
-      return { value: show ? String(Math.abs(v)) : "", tooltext: tip };
-    }),
-  });
-  const losses = [0, 1].filter((k) => columns.some((c) => !c.total && c.parts[k] < 0));
-  // A round axis: the tallest column plus a little room, in steps of a power of ten.
-  const top = Math.max(...columns.map((c) => c.lift + sum(c.parts.map((v) => (c.total ? v : Math.max(v, 0) - Math.min(v, 0))))));
-  const step = 10 ** Math.floor(Math.log10(top));
+  const { total } = set.data;
+  // Money in takes the cool colours and money out the warm ones; the total is neutral grey.
+  const gains = [ctx.palette[0], ctx.palette[4], ctx.palette[3], ctx.palette[1]];
+  const losses = [ctx.palette[2], ctx.palette[5], ctx.palette[6], ctx.palette[7], ctx.tone.loss, mix(ctx.tone.loss, "#ffffff", 0.45)];
+  let gain = 0;
+  let loss = 0;
+  const steps = set.data.steps.map((step) => ({
+    label: step.label,
+    parts: step.parts.map((part) => ({ ...part, color: part.value < 0 ? losses[loss++ % losses.length] : gains[gain++ % gains.length] })),
+  }));
+  const end = { ...total, color: ctx.palette[11] };
+  const stacks = waterfallStacks(steps, end);
+  // A round axis from the lowest column to the highest, with a little room, in steps of a power of ten.
+  const top = Math.max(0, ...stacks.map((s) => Math.max(s.lift, 0) + sum(s.pieces.map((p) => Math.max(p.size, 0)))));
+  const bottom = Math.min(0, ...stacks.map((s) => Math.min(s.lift, 0) + sum(s.pieces.map((p) => Math.min(p.size, 0)))));
+  const step = 10 ** Math.floor(Math.log10(top - bottom));
   const max = Math.ceil((top * 1.04) / step) * step;
+  const min = Math.floor((bottom * 1.04) / step) * step;
+  let running = 0;
+  const rows = steps.flatMap((s) =>
+    s.parts.map((part) => {
+      running = round(running + part.value);
+      return [s.label, part.name, money(part.value, true), money(running)];
+    }),
+  );
   return {
     config: {
       type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
           ...copyAttrs(set.copy),
-          yAxisMinValue: "0",
+          yAxisMinValue: String(min),
           yAxisMaxValue: String(max),
           adjustDiv: "0",
-          numDivLines: String(max / step - 1),
+          numDivLines: String((max - min) / step - 1),
           showSum: "0",
           showValues: "0",
-          plotSpacePercent: "35",
+          plotSpacePercent: "30",
+          labelDisplay: "wrap",
           drawCrossLine: "0",
           showLegend: "1",
+          // Hiding a part would move every block above it, so the legend only names the parts.
+          interactiveLegend: "0",
+          // Ten parts fit two to a row on a phone at this size.
+          legendItemFontSize: "13",
+          legendIconScale: "0.8",
+          showZeroPlane: "1",
+          zeroPlaneColor: ctx.ink.subtext,
+          zeroPlaneThickness: "2",
+          zeroPlaneAlpha: "90",
         }),
-        categories: [{ category: steps.map((label) => ({ label })) }],
+        categories: [{ category: stacks.map((s) => ({ label: s.label })) }],
         dataset: [
-          { seriesname: "Lift", includeinlegend: "0", alpha: "0", showhovereffect: "0", data: columns.map((c) => ({ value: String(c.lift), alpha: "0", tooltext: " " })) },
-          ...losses.map((k) => series(k, true)),
-          series(0),
-          series(1),
+          {
+            seriesname: "Lift",
+            includeinlegend: "0",
+            alpha: "0",
+            showhovereffect: "0",
+            data: stacks.map((s) => ({ value: s.lift ? String(s.lift) : "", alpha: "0", tooltext: s.summary })),
+          },
+          ...stacks.flatMap((s, i) =>
+            s.pieces.map(
+              (p): Attrs => ({
+                seriesname: p.name,
+                color: p.color,
+                includeinlegend: p.legend ? "1" : "0",
+                data: stacks.map((_, j) => (j === i ? { value: String(p.size), tooltext: p.tip } : {})),
+              }),
+            ),
+          ),
         ],
       },
       code: {
         before: [
-          `const steps = ${list(steps)};`,
-          "const parts = [",
-          ...parts.map((p) => `  { name: ${JSON.stringify(p.name)}, values: ${list(p.values)} },`),
+          "const steps = [",
+          ...steps.flatMap((s) => [
+            "  {",
+            `    label: ${json(s.label)},`,
+            "    parts: [",
+            ...s.parts.map((p) => `      { name: ${json(p.name)}, value: ${p.value}, color: ${json(p.color)} },`),
+            "    ],",
+            "  },",
+          ]),
           "];",
-          `const colors = ${list(colors)};`,
+          `const total = { label: ${json(end.label)}, detail: ${json(end.detail)}, color: ${json(end.color)} };`,
           "",
           WATERFALL_CODE,
         ].join("\n"),
-        fields: { categories: "[{ category: steps.map((label) => ({ label })) }]", dataset: WATERFALL_DATASET },
+        fields: { categories: "[{ category: stacks.map((s) => ({ label: s.label })) }]", dataset: WATERFALL_DATASET },
       },
     },
     table: table(
-      "Wild tigers counted in each national survey, and how many each country added at every step.",
-      ["Step", ...parts.map((p) => p.name), "Change", "Both countries"],
-      columns.map((c) => [c.step, ...c.parts.map((v) => signed(v, !c.total)), c.total ? "\u2014" : signed(sum(c.parts), true), signed(c.level, false)]),
+      `Each part of every step in billions of dollars, with the running total after it. The last row is the ${end.label.toLowerCase()}.`,
+      ["Step", "Part", "Change", "Running total"],
+      [...rows, [end.label, end.detail, "\u2014", money(running)]],
     ),
     ...cited(set),
   };

@@ -37,7 +37,7 @@ How to read this file:
 | `column-range` | The Moon's nearest and farthest points in 2026 | Yes |
 | `large-time-series` | Earth's day length since 1962 | Yes |
 | `half-a-million-points` | A year of solar X-rays, minute by minute | Yes: a 0.4 MB compact file with a tested recipe; the flare peak is in four sources |
-| `stacked-waterfall` | Wild tigers in India and Nepal, 2010 to 2022 | Yes: India's 2022 figure is now in the government's release too |
+| `stacked-waterfall` | US federal revenue and spending, fiscal 2026 | Yes: every published line matches in the Treasury's statement and CBO's review |
 | `gantt` | Building the Eiffel Tower, 1887 to 1889 | Yes |
 | `gantt-with-dependencies` | Apollo 11, to the Moon and back | Yes |
 | `draggable-gantt` | Ingenuity's first flight on Mars, rescheduled | Yes |
@@ -2285,36 +2285,39 @@ export const loadXrs = async (url) => decodeXrs(await (await fetch(url)).arrayBu
 ### stacked-waterfall
 
 - **Identity:** `stacked-waterfall`, Stacked Waterfall, type `stackedcolumn2d`, variant `stacked-waterfall` (`src/lib/builders/creative-part4.ts`).
-- **Topic:** Wild tigers in India and Nepal across three national surveys. Both countries grew at every step, and Nepal nearly tripled its tigers. The stacked steps show which country drove each gain.
+- **Topic:** The US federal budget for fiscal year 2026 (1 October 2025 to 30 September 2026). Revenue climbs from zero, stacked by source. Two spending steps take it back down, each stacked by area, and the grey total column shows the deficit. It replaces wild tigers in India and Nepal, whose floating survey steps readers could not follow; money in and out is what a stacked waterfall is for.
 - **Suggested copy:**
-  - Caption: "Wild tigers in India and Nepal, 2010 to 2022" (44 characters)
-  - Subtitle: `Source: NTCA (India), DNPWC (Nepal), Mongabay, Kathmandu Post`
-  - Y-axis: "Wild tigers"; parts: "India" and "Nepal"
-- **Data:** same shape as today's `products`/`services` lists, with three steps instead of four.
+  - Caption: "US federal revenue and spending, fiscal 2026" (44 characters)
+  - Source line: `Source: US Treasury and CBO`
+  - Y-axis: "Billions of dollars", with no prefix, so negative ticks read "-1,000"
+  - Steps: "Revenue", "Benefits" (the three largest programmes, as CBO groups them), "Other costs" and the total "Deficit"
+- **Data:** billions of dollars to two decimals, from the Treasury's figures in millions, so every rounded value and the deficit match the publishers. Money in is positive and money out negative; each part moves the running total in turn.
 
-```json
-{
-  "steps": ["2010 survey", "2014", "2018", "2022", "2022 survey"],
-  "parts": [
-    { "name": "India", "values": [1706, 520, 741, 715] },
-    { "name": "Nepal", "values": [121, 77, 37, 120] }
-  ],
-  "levels": {
-    "India": { "2006": 1411, "2010": 1706, "2014": 2226, "2018": 2967, "2022": 3682 },
-    "Nepal": { "2009": 121, "2013": 198, "2018": 235, "2022": 355, "2026": 429 }
-  }
-}
-```
+| Step | Part | Billions of dollars | Treasury line (Monthly Treasury Statement, September 2026) | CBO (Monthly Budget Review, 9 November 2026) |
+| --- | --- | --- | --- | --- |
+| Revenue | Income tax | 2,845.53 | Table 4: Total, Individual Income Taxes, 2,845,527 million | Individual income taxes, 2,846 |
+| Revenue | Payroll taxes | 1,811.79 | Table 4: Total, Social Insurance and Retirement Receipts, 1,811,795 million | Payroll taxes, 1,812 |
+| Revenue | Corporate tax | 381.41 | Table 4: Corporation Income Taxes, 381,415 million | Corporate income taxes, 381 |
+| Revenue | Other revenue | 364.59 | Table 4: excise, estate and gift, customs and miscellaneous receipts | Customs duties 173 and other receipts 191 |
+| Benefits | Social Security | -1,654.46 | Table 5: benefit payments of the two Social Security trust funds, 1,494,559 and 159,903 million | Social Security benefits, 1,654 |
+| Benefits | Medicare | -1,068.78 | Table 5: the two Medicare trust funds, 468,277 and 816,646 million, less HHS receipts from the public (mostly premiums), 216,142 million | Medicare, net of offsetting receipts, 1,069 |
+| Benefits | Medicaid | -722.98 | Table 5: Grants to States for Medicaid, 722,977 million | Medicaid, 723 |
+| Other costs | Defence | -916.84 | Table 5: Total, Department of Defense, Military Programs, 916,836 million | DoD, military, 917 |
+| Other costs | Interest | -1,142.28 | Table 5: interest on the public debt, 1,359,953 million, less interest received by trust funds, 217,671 million | Net interest on the public debt, 1,142 |
+| Other costs | Other programmes | -1,890.46 | Total outlays less the lines above | Total outlays less the lines above: 1,891 |
+| Total | Receipts | 5,403.33 | Total Receipts, 5,403,327 million | 5,403 |
+| Total | Outlays | 7,395.80 | Total Outlays, 7,395,800 million | 7,396 |
+| Total | Deficit | -1,992.47 | Total Surplus or Deficit, -1,992,473 million | -1,992 |
 
 - **Sources:**
-  - https://ntca.gov.in/monitoring (National Tiger Conservation Authority, India): India's levels from 2006 to 2018 in the data block. Read 2026-12-23.
-  - https://news.mongabay.com/2015/01/indias-tiger-population-up-by-more-than-500-animals-in-four-years/ (Mongabay): India's levels from 2006 to 2014. Read 2026-12-23.
-  - https://india.mongabay.com/2023/08/improved-tiger-numbers-come-with-hidden-messages-on-invasives-habitat-connectivity/amp/ (Mongabay India, citing the NTCA report of 29 July 2023): 3,682 on average in 2022, with an upper limit of 3,925. Read 2026-12-23.
-  - https://kathmandupost.com/climate-environment/2022/07/30/tigers-return-in-nepal-their-number-now-reaches-355 (Kathmandu Post): Nepal's four survey counts up to 2022. Read 2026-12-23.
-  - https://iucn.org/node/47474?language=en (IUCN, 29 July 2026): Nepal's counts from 2009 to 2026. Read 2026-12-23.
-  - https://kathmandupost.com/national/2026/07/29/nepal-s-tiger-population-rises-to-429-latest-census-shows (Kathmandu Post): Nepal 355 in 2022 and 429 in 2026. Read 2026-12-23.
-  - https://pib.gov.in/PressReleasePage.aspx?PRID=2076921 (Press Information Bureau, Ministry of Environment, Forest and Climate Change, answer to Parliament, 25 November 2024): 3,682 tigers in 2022 (range 3,167 to 3,925), against 2,967 in 2018 and 2,226 in 2014. Read 2026-12-23 in a browser, as the page blocks scripts.
-- **Notes:** Nepal's surveys fall up to a year off India's, so the steps are labelled by India's years; say so in a tooltip. Nepal's first count is dated 2009 by IUCN and 2010 by the Kathmandu Post. India's 2022 value (3,682) is now confirmed by the government's own release (Press Information Bureau) as well as Mongabay India. India's next estimate is not out yet, so the chart stops at 2022. Nepal's 2026 count (429) is ready for a later step. India's figures are model estimates with ranges, not head counts; the 2022 range is 3,167 to 3,925.
+  - https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202609.pdf (US Treasury, Bureau of the Fiscal Service: Monthly Treasury Statement for September 2026, the final one for the fiscal year; public domain). Tables 4 and 5, read 2026-12-23.
+  - https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/ (the same statement as open data; the API tables `mts_table_4` and `mts_table_5` for 2026-09-30 give the same values to the dollar). Read 2026-12-23.
+  - https://www.cbo.gov/publication/61986 (Congressional Budget Office: Monthly Budget Review, Summary for Fiscal Year 2026, 9 November 2026; public domain). Tables 1 to 3, read 2026-12-23 in a browser, as the site refuses scripted requests.
+- **Notes:**
+  - CBO is independent of the Treasury and compiles its own review, though its final figures reflect the Treasury's September statement. Every line CBO publishes matches the Treasury's to the nearest billion, for 2025 as well as 2026.
+  - The two remainders are rounding apart: other revenue rounds to 365 from the Treasury and 364 from CBO's rounded parts, and other programmes to 1,890 and 1,891.
+  - Medicare follows CBO's definition, net of premiums and other offsetting receipts; the Treasury's own Medicare function (1,072.6) counts slightly differently. Interest is CBO's net interest on the public debt; the Treasury's net interest function (1,051.8) nets out other interest too.
+  - Neutral framing: the chart shows a fact, with no comparison or comment. Steps follow CBO's order, so the largest programmes come first and the remainder last.
 
 ## Project
 

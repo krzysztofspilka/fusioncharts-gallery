@@ -143,15 +143,15 @@ export const timeFinanceContent: Record<string, ChartContent> = {
   },
   "stacked-waterfall": {
     description:
-      "A stacked waterfall splits every step into its parts. Floating blocks show what each part added or lost, and the first and last columns show the full totals. It explains both the change and its source.",
+      "A stacked waterfall follows money in and out, step by step, and splits each step into its parts. Here revenue rises from zero and spending brings it back down. Each block floats where the last one ended, and the grey column shows where the year finished.",
     bestFor: {
-      intro: "Use it when a plain waterfall hides which group caused the change.",
+      intro: "Use it when a plain waterfall hides what makes up each step.",
       points: [
-        "Data: a change for each step and part",
-        "Finance: revenue by product line",
-        "Human Resources: headcount by department",
-        "Sales: pipeline by region",
-        "Operations: inventory by warehouse",
+        "Data: money in and out for each step, split into parts",
+        "Budgets: income by source against spending by area",
+        "Finance: revenue to profit, with each cost broken down",
+        "Projects: funding against costs by work stream",
+        "Households: pay against bills by category",
       ],
     },
   },

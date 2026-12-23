@@ -23,7 +23,7 @@ import {
   type Ticks,
   type Unit,
 } from "@/lib/thumbs/frame";
-import { attr, inLegend, isHidden, isVLine, labels, list, num, opt, paint, str, type Raw } from "@/lib/thumbs/read";
+import { attr, inLegend, isHidden, isVLine, labels, labelText, list, num, opt, paint, str, type Raw } from "@/lib/thumbs/read";
 import {
   AXIS,
   BRAND,
@@ -303,7 +303,7 @@ function plan(meta: ChartMeta, ds: Raw): Plan {
   if (Array.isArray(ds.data)) {
     // A single series, with any vertical lines listed among its points.
     const data = withoutLines(list(ds.data));
-    cats = data.map((d) => str(d.label));
+    cats = data.map((d) => labelText(d.label));
     // Columns coloured point by point, as the live chart draws them: their own colours, or the chart's palette (the
     // nova theme gives a single series one colour unless the chart sets a palette).
     const own = data.some((d) => d.color);
@@ -312,7 +312,7 @@ function plan(meta: ChartMeta, ds: Raw): Plan {
     series.push({ ...make({ data }, fallback, { color: paint(c.lineColor, palette[0]) }), pointColors });
   } else {
     // Categories, with any vertical lines listed among them.
-    cats = withoutLines(list(list(ds.categories)[0]?.category)).map((d) => str(d.label));
+    cats = withoutLines(list(list(ds.categories)[0]?.category)).map((d) => labelText(d.label));
     for (const set of list(ds.dataset)) {
       const nested = list(set.dataset);
       if (nested.length) {
@@ -988,7 +988,7 @@ function variableWidth(ds: Raw): string {
       }
       acc += v;
     });
-    labelsOut += text(x + w / 2, box.y1 + 5, str(cat.label), { anchor: "middle" });
+    labelsOut += text(x + w / 2, box.y1 + 5, labelText(cat.label), { anchor: "middle" });
     x += w;
   });
   return valueAxisY(box, t, y, unit) + bars + baseline(box) + g({ "font-size": TICK }, labelsOut) + values;

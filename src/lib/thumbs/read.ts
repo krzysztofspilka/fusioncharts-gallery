@@ -12,6 +12,9 @@ export const opt = (v: unknown): number | undefined => (v === undefined || v ===
 /** A vertical line drawn among the categories or points (`vLine` true), which is not a category itself. */
 export const isVLine = (d: Raw): boolean => ["true", "1"].includes(str(attr(d, "vLine")).toLowerCase());
 
+/** A label on one line, for drawers that print it so: its line breaks ({br} or <br>) become spaces. */
+export const labelText = (v: unknown): string => str(v).replace(/\{br\}|<br\s*\/?>/gi, " ");
+
 /** Category labels, leaving out the vertical lines listed among them. */
 export const labels = (ds: Raw): string[] =>
   list(list(ds.categories)[0]?.category)

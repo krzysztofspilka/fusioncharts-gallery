@@ -46,6 +46,18 @@ describe("hidden helper series", () => {
   });
 });
 
+describe("category labels", () => {
+  it("print a line break ({br}) as a space, not as text", () => {
+    const svg = cartesian(meta("column2d"), {
+      chart: {},
+      categories: [{ category: [{ label: "Revenue{br}+$5,403" }, { label: "Deficit<br>-$1,992" }] }],
+      dataset: [{ seriesname: "Change", data: [{ value: "5403" }, { value: "-1992" }] }],
+    });
+    expect(svg).not.toMatch(/\{br\}|<br/i);
+    expect(svg).toContain("Revenue +$5,403");
+  });
+});
+
 describe("log axes", () => {
   const units = unitOf({ numberScaleValue: "1000,1000,1000,1000", numberScaleUnit: "K,M,B,T", formatNumberScale: "1" });
 

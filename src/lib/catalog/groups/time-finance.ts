@@ -110,6 +110,7 @@ export const timeFinance: ChartGroup = {
       tags: ["waterfall", "stacked", "bridge", "change", "finance"],
       related: ["waterfall", "stacked-column", "diverging-stacked-bar", "combination-chart", "stacked-grouped-column", "variable-width-column"],
       builtFrom: "Stacked Column",
+      phoneAspect: "3/4",
     },
   ],
 };
