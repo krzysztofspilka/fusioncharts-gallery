@@ -119,6 +119,11 @@ export interface Demo {
   table: DataTable;
   /** Every page that confirms real data. The demo page lists them under the chart. */
   sources?: readonly Source[];
+  /**
+   * One line under the chart on where its data comes from: "Source: A and B" for real data, or why it is simulated. It is
+   * kept out of the chart's own subtitle, so the title stands alone.
+   */
+  source?: string;
   /** What a reader needs to know about real data, such as how it was measured. It shows above the sources. */
   note?: string;
 }

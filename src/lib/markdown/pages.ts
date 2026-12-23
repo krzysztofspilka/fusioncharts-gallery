@@ -47,8 +47,11 @@ export function galleryTwin(category: Category, site: MarkdownSite): string {
   );
 }
 
-/** The home page: what the site holds, section by section, each with its own twin. */
-export function homeTwin(site: MarkdownSite): string {
+/**
+ * The guide that follows the story in the home page's twin: what the site holds, section by section, each with its own
+ * twin, and how the Markdown versions work.
+ */
+export function homeGuide(site: MarkdownSite): string {
   const sections: { title: string; path: string; text: string }[] = [
     { title: "Charts", path: ROUTES.charts, text: `${count(groupsIn("charts").flatMap((g) => g.items).length, "live chart demo")}, each with its data and code` },
     { title: "Stock", path: ROUTES.stock, text: `${count(groupsIn("stock").flatMap((g) => g.items).length, "stock and trading chart")}, with the indicators traders read` },
@@ -60,20 +63,17 @@ export function homeTwin(site: MarkdownSite): string {
     { title: "Solutions", path: ROUTES.solutions, text: `How teams in ${SOLUTIONS.length} industries use FusionCharts` },
   ];
   const first = CHARTS[0];
-  return twin(
-    { title: "FusionCharts", description: SITE_DESCRIPTION, path: ROUTES.home, type: "home" },
-    site,
-    [SITE_DESCRIPTION, "", livePage("Home", ROUTES.home, site)],
-    [
-      section("What this site holds", ...sections.map((s) => itemLine(s.title, s.text, s.path, site))),
-      section(
-        "Markdown versions",
-        `Every demo and overview page has a Markdown version at its own address plus \`.md\`, such as ${twinLink(first.title, chartHref(first), site)}. This page's is \`/index.md\`.`,
-        "",
-        "A chart demo's Markdown holds its data as a table and its FusionCharts configuration as JSON. It ends with an AI prompt that rebuilds the chart.",
-      ),
-    ],
-  );
+  return [
+    section("What this site holds", ...sections.map((s) => itemLine(s.title, s.text, s.path, site))),
+    section(
+      "Markdown versions",
+      `Every demo and overview page has a Markdown version at its own address plus \`.md\`, such as ${twinLink(first.title, chartHref(first), site)}. This page's is \`/index.md\`.`,
+      "",
+      "A chart demo's Markdown holds its data as a table and its FusionCharts configuration as JSON. It ends with an AI prompt that rebuilds the chart.",
+    ),
+  ]
+    .map((lines) => lines.join("\n"))
+    .join("\n\n");
 }
 
 /** The Theme Editor: what it edits and what it exports. The editor itself runs only in the browser. */
@@ -94,7 +94,7 @@ export function themeEditorTwin(site: MarkdownSite): string {
       ),
       section("Chart types", table(["Chart", "FusionCharts type"], CHART_TYPES.map((t) => [inline(t.label), `\`${t.alias}\``]))),
       section("Presets", ...PRESETS.map((p) => `- ${p.name}`)),
-      section("Accessible presets", ...ACCESSIBLE_PRESETS.map((p) => `- **${p.name}.** ${p.note ?? ""}`.trim())),
+      section("Accessible presets", ...ACCESSIBLE_PRESETS.map((p) => `- ${p.name}`)),
       section("Palette harmonies", "A palette can be generated from one base colour, in one of these harmonies:", "", ...HARMONIES.map((h) => `- ${h.label}`)),
     ],
   );

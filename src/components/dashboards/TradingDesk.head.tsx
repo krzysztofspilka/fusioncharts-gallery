@@ -3,10 +3,10 @@ import { cn } from "@/lib/cn";
 import { CONTROL, KpiGrid, KpiTile, ScenarioButton, StatusBar, useScenario, type Delta, type Status } from "@/components/dashboards/kit";
 import { clockLabel } from "@/components/dashboards/TradingDesk.book";
 import { complete, parse, suggest, type Command, type Suggestion } from "@/components/dashboards/TradingDesk.command";
-import { compactMoney, signedMoney, STEP_MS } from "@/components/dashboards/TradingDesk.engine";
+import { compactMoney, shortDate, signedMoney, STEP_MS } from "@/components/dashboards/TradingDesk.engine";
 import { useDesk, useDeskRead } from "@/components/dashboards/TradingDesk.hooks";
-import { bp, num, pct, signed } from "@/components/dashboards/TradingDesk.theme";
-import { CURVE_CLOSE, INDICES, SCENARIO_S, TEN_YEAR, TWO_YEAR } from "@/components/dashboards/TradingDesk.world";
+import { bp, pct } from "@/components/dashboards/TradingDesk.theme";
+import { SCENARIO_S } from "@/components/dashboards/TradingDesk.world";
 
 /* Header: what is happening, the clock, pause and the scenario ------------------------------- */
 
@@ -21,7 +21,7 @@ export const DeskHeader = memo(function DeskHeader({
 }) {
   const desk = useDesk();
   const scenario = useScenario(SCENARIO_S, STEP_MS);
-  const head = useDeskRead((d) => ({ ...d.headline(), clock: clockLabel(d.clock) }), 1000);
+  const head = useDeskRead((d) => ({ ...d.headline(), clock: `${shortDate(d.date)} ${clockLabel(d.clock).slice(0, 5)}` }), 1000);
 
   // The model and the button run on the same clock. If either ends first, end the other.
   const { playing, stop } = scenario;
@@ -57,7 +57,7 @@ export const DeskHeader = memo(function DeskHeader({
           {running ? "Pause" : "Resume"}
         </button>
       )}
-      <ScenarioButton playing={playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={halt} label="Play rate shock" />
+      <ScenarioButton playing={playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={halt} label="Replay 14:00" />
     </StatusBar>
   );
 });
@@ -96,7 +96,7 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
     const parsed = parse(value);
     if (!parsed) return;
     if (!parsed.ok) {
-      setMessage({ ok: false, text: `No ticker or function called ${parsed.token}` });
+      setMessage({ ok: false, text: `No instrument or function called ${parsed.token}` });
       return;
     }
     setMessage({ ok: true, text: onCommand(parsed.command) });
@@ -126,8 +126,8 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
         aria-describedby={`${listId}-status`}
         autoComplete="off"
         spellCheck={false}
-        placeholder="Ticker or function"
-        title="Type a ticker or a function. Press / to jump here."
+        placeholder="Code or function"
+        title="Type an instrument or a function. Press / to jump here."
         value={text}
         onChange={(e) => {
           setText(e.target.value);
@@ -173,7 +173,7 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
               onPointerEnter={() => setActive(i)}
               className={cn("flex cursor-pointer items-baseline gap-3 px-3 py-1.5 text-sm", i === active ? "bg-surface2 text-ink" : "text-muted")}
             >
-              <span className="w-16 shrink-0 font-mono text-xs font-semibold text-ink">{s.code}</span>
+              <span className="w-[4.5rem] shrink-0 font-mono text-xs font-semibold text-ink">{s.code}</span>
               <span className="truncate">{s.label}</span>
             </li>
           ))}
@@ -197,15 +197,16 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
 /* Cross-asset strip ------------------------------------------------------------------------- */
 
 interface KpiRead {
-  eq: number;
-  vix: number;
-  vixOpen: number;
-  y2: number;
-  y10: number;
+  y2: Pair;
+  y10: Pair;
+  eur: Pair;
+  brent: Pair;
   pnl: number;
   var95: number;
-  path: { eq: number[]; vix: number[]; y2: number[]; y10: number[]; eur: number[]; pnl: number[] };
+  path: { y2: number[]; y10: number[]; eur: number[]; brent: number[]; pnl: number[] };
 }
+
+type Pair = { last: number; prev: number };
 
 const dir = (v: number): Delta["direction"] => (v > 0 ? "up" : v < 0 ? "down" : "flat");
 
@@ -227,37 +228,30 @@ export const Kpis = memo(function Kpis() {
   const k = useDeskRead<KpiRead>(
     (d) => {
       const r = d.risk();
-      const p = d.kpiPath;
-      return {
-        eq: d.indexLevel(0),
-        vix: d.vix,
-        vixOpen: d.vixOpen,
-        y2: d.yieldAt(TWO_YEAR),
-        y10: d.yieldAt(TEN_YEAR),
-        pnl: r.dayPnl,
-        var95: r.var95,
-        path: p,
+      const q = (s: string) => {
+        const x = d.quote(s);
+        return { last: x.last, prev: x.prevClose };
       };
+      return { y2: q("UST2Y"), y10: q("UST10Y"), eur: q("EURUSD"), brent: q("BRENT"), pnl: r.dayPnl, var95: r.var95, path: d.kpiPath };
     },
     1000,
   );
-  const eqChg = k.eq / INDICES[0].close - 1;
-  const y2Chg = (k.y2 - CURVE_CLOSE[TWO_YEAR]) * 100;
-  const y10Chg = (k.y10 - CURVE_CLOSE[TEN_YEAR]) * 100;
-  const vixChg = k.vix - k.vixOpen;
-  const eqStatus: Status = eqChg <= -0.025 ? "critical" : eqChg <= -0.015 ? "watch" : "normal";
-  const vixStatus: Status = k.vix >= 25 ? "critical" : k.vix >= 20 ? "watch" : "normal";
-  const y2Status: Status = y2Chg >= 30 ? "critical" : y2Chg >= 15 ? "watch" : "normal";
-  const y10Status: Status = y10Chg >= 15 ? "watch" : "normal";
+  const y2Chg = (k.y2.last - k.y2.prev) * 100;
+  const y10Chg = (k.y10.last - k.y10.prev) * 100;
+  const eurChg = k.eur.last / k.eur.prev - 1;
+  const oilChg = k.brent.last / k.brent.prev - 1;
+  const y2Status: Status = Math.abs(y2Chg) >= 15 ? "critical" : Math.abs(y2Chg) >= 8 ? "watch" : "normal";
+  const eurStatus: Status = Math.abs(eurChg) >= 0.012 ? "critical" : Math.abs(eurChg) >= 0.006 ? "watch" : "normal";
+  const oilStatus: Status = Math.abs(oilChg) >= 0.06 ? "critical" : Math.abs(oilChg) >= 0.03 ? "watch" : "normal";
   const pnlStatus: Status = k.pnl <= -600_000 ? "critical" : k.pnl <= -300_000 ? "watch" : "normal";
 
   return (
     <KpiGrid count={5} oneRow>
-      <Tile label="US large cap" value={num(k.eq)} delta={{ text: pct(eqChg, true, 2), direction: dir(eqChg), good: eqChg > 0 }} spark={k.path.eq} status={eqStatus} />
-      <Tile label="Vol index" value={k.vix.toFixed(1)} delta={{ text: signed(vixChg, 1), direction: dir(vixChg), good: vixChg < 0 }} spark={k.path.vix} status={vixStatus} />
-      <Tile label="2-year yield" value={k.y2.toFixed(2)} unit="%" delta={{ text: bp(y2Chg), direction: dir(Math.round(y2Chg)) }} spark={k.path.y2} status={y2Status} />
-      <Tile label="10-year yield" value={k.y10.toFixed(2)} unit="%" delta={{ text: bp(y10Chg), direction: dir(Math.round(y10Chg)) }} spark={k.path.y10} status={y10Status} />
-      <Tile label="Desk P&L" value={signedMoney(k.pnl)} spark={k.path.pnl} status={pnlStatus} note={`Today, VaR ${compactMoney(k.var95)}`} />
+      <Tile label="2-year yield" value={k.y2.last.toFixed(2)} unit="%" delta={{ text: bp(y2Chg), direction: dir(Math.round(y2Chg)) }} spark={k.path.y2} status={y2Status} />
+      <Tile label="10-year yield" value={k.y10.last.toFixed(2)} unit="%" delta={{ text: bp(y10Chg), direction: dir(Math.round(y10Chg)) }} spark={k.path.y10} />
+      <Tile label="EUR/USD" value={k.eur.last.toFixed(4)} delta={{ text: pct(eurChg, true, 2), direction: dir(eurChg) }} spark={k.path.eur} status={eurStatus} />
+      <Tile label="Brent" value={`$${k.brent.last.toFixed(2)}`} delta={{ text: pct(oilChg, true, 2), direction: dir(oilChg) }} spark={k.path.brent} status={oilStatus} />
+      <Tile label="Desk P&L" value={signedMoney(k.pnl)} spark={k.path.pnl} status={pnlStatus} note={`Simulated, VaR ${compactMoney(k.var95)}`} />
     </KpiGrid>
   );
 });

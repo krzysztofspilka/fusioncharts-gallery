@@ -29,19 +29,19 @@ its panel title, so keep that title, or update `PRIMARY_PANEL` in `tests/dashboa
 
 | Dashboard | Designed for | Primary view, by panel title |
 | --- | --- | --- |
-| trading-desk | Equity trader | Daily chart, with the watchlist beside it |
+| trading-desk | Macro trader | Daily chart, with the watchlist beside it |
 | retirement-odds | Financial planner | Portfolio over time, with the plan inputs beside it |
 | revenue-drilldown | Finance lead | Revenue against budget and forecast |
 | hedge-fund | Portfolio manager | NAV vs benchmark |
 | payments-fraud | Payments and fraud lead | Transactions and approval rate, with Actions beside it |
 | ops-center | On-call engineer | Service map, with the runbook beside it |
-| earthquake-watch | Seismic duty officer | Epicentre map, with the event list beside it |
+| earthquake-watch | Emergency planner | Epicentre map, with the scenario builder beside it |
 | mars-mission | Flight director | Crew vitals |
 | nuclear-plant | Reactor operator | Plant state polygon, between the safety functions and the alarms |
 | warehouse-flow | Shift manager | Goods flow |
 | election-night | Newsroom data desk | Electoral map, under the race to 270 bar |
 | match-day | Match analyst | Live player ratings, the pitch |
-| rank-race | Market analyst | Bar chart race |
+| rank-race | Political data desk | Bar chart race |
 | chart-art | Designer | The artwork canvas, measured as the topmost chart |
 | gpu-cluster | Cluster SRE | Data hall floor |
 | security-ops | SOC analyst and CISO | ATT&CK techniques |
@@ -51,7 +51,7 @@ its panel title, so keep that title, or update `PRIMARY_PANEL` in `tests/dashboa
 | grid-control | Grid control engineer | Network single-line diagram, with system frequency beside it |
 | hospital-capacity | Capacity command lead | Bed census by unit, with unit beds beside it |
 | ecommerce-ops | E-commerce director | Sales per minute by brand |
-| taxi-fleet | Fleet operations manager | Calderport supply and demand, the hexagon map |
+| taxi-fleet | Fleet operations manager | New York supply and demand, the hexagon map |
 | offshore-wind | Wind farm control room operator | Farm layout |
 | engineering-productivity | VP Engineering | DORA trends |
 | ski-resort | Lift operations manager | Resort lift map, with the lift card beside it |

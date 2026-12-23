@@ -8,11 +8,11 @@
  * qualifiers, then by a close spelling; OVERRIDES holds the few that differ in other ways, such as Sachsen and Saxony.
  * Only the names are read from the map files: the outlines are skipped and nothing is stored but the table.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { loadAreas } from "./lib/map-areas.mjs";
+import { BY_ALIAS, CONTINENT_MAPS, countryOf, MAPS, REGIONS_OF, ROOT, ROOT_COUNTRIES } from "./lib/map-catalog.mjs";
 
-const CDN = "https://cdn.fusioncharts.com/fusioncharts/4.3.0/maps";
-const CATALOG = fileURLToPath(new URL("../src/lib/map-catalog.json", import.meta.url));
 const OUT = fileURLToPath(new URL("../src/lib/map-drill.json", import.meta.url));
 const cacheArg = process.argv.find((a) => a.startsWith("--cache="));
 const CACHE = cacheArg ? cacheArg.slice("--cache=".length) : null;
@@ -69,37 +69,6 @@ const CONSTITUENTS = {
 
 const MAIN_CONTINENTS = { Africa: "africa", Asia: "asia", Europe: "europe", "North America": "northamerica", "South America": "southamerica", Oceania: "oceania" };
 
-/* ---------- The catalogue, arranged as map-tree.ts arranges it ---------- */
-
-const MAPS = JSON.parse(readFileSync(CATALOG, "utf8"));
-const BY_ALIAS = new Map(MAPS.map((m) => [m[0], m]));
-const COUNTRIES = MAPS.filter((m) => m[2] === "country");
-const COUNTRY_BY_NAME = new Map(COUNTRIES.map((m) => [m[1], m]));
-
-function rootCountry(row) {
-  const base = COUNTRIES.filter((c) => c !== row && c[3] === row[3] && row[1].startsWith(`${c[1]} `)).sort((a, b) => b[1].length - a[1].length)[0];
-  return base ? rootCountry(base) : row;
-}
-const ROOT = new Map(COUNTRIES.map((m) => [m[0], rootCountry(m)[0]]));
-const ROOT_COUNTRIES = COUNTRIES.filter((m) => ROOT.get(m[0]) === m[0]);
-const CONTINENT_MAPS = MAPS.filter((m) => m[2] === "continent");
-
-/** The country a map belongs to, as the alias of its plain map: France for France (Departments) and for Paris. */
-function countryOf(row) {
-  if (row[2] === "country") return ROOT.get(row[0]);
-  if (row[2] === "region") {
-    const owner = COUNTRY_BY_NAME.get(row[3]);
-    return owner ? ROOT.get(owner[0]) : undefined;
-  }
-  return undefined;
-}
-const REGIONS_OF = new Map();
-for (const m of MAPS) {
-  if (m[2] !== "region") continue;
-  const c = countryOf(m);
-  if (c) REGIONS_OF.set(c, [...(REGIONS_OF.get(c) ?? []), m]);
-}
-
 /**
  * The maps an area of `row` may open. Inside a region that leaves out the country's own areas: a county named
  * Washington, or a town named Nagasaki, sits beside those maps rather than above them.
@@ -123,52 +92,6 @@ function pool(row, areas) {
   const regions = (REGIONS_OF.get(country) ?? []).filter((m) => m[0] !== alias && !beside(m));
   const constituents = (CONSTITUENTS[alias] ?? []).map((a) => BY_ALIAS.get(a)).filter(Boolean);
   return [...regions, ...constituents];
-}
-
-/* ---------- Reading the areas of a map definition ---------- */
-
-const decode = (s) => JSON.parse(`"${s}"`);
-
-/** The areas of a map file, as [id, name], read without running it. Most files write `label`, a few `labels[].text`. */
-function areasOf(source) {
-  const starts = [...source.matchAll(/(?:"((?:[^"\\]|\\.)+)"|([A-Za-z0-9_$.-]+))\s*:\s*\{\s*(?:"?options"?\s*:\s*\{[^{}]*\}\s*,\s*)?"?outlines"?\s*:/g)];
-  return starts.map((m, i) => {
-    const end = i + 1 < starts.length ? starts[i + 1].index : source.length;
-    const body = source.slice(m.index, end);
-    const label = body.match(/[,{]\s*"?label"?\s*:\s*"((?:[^"\\]|\\.)*)"/) ?? body.match(/[,{]\s*"?text"?\s*:\s*"((?:[^"\\]|\\.)*)"/);
-    const id = m[1] !== undefined ? decode(m[1]) : m[2];
-    return [id, label ? decode(label[1]).trim() : id];
-  });
-}
-
-async function fetchAreas(alias) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const res = await fetch(`${CDN}/fusioncharts.${alias}.js`);
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`${alias}: HTTP ${res.status}`);
-      return areasOf(await res.text());
-    } catch (error) {
-      if (attempt >= 3) throw error;
-      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
-    }
-  }
-}
-
-async function loadAreas() {
-  const cached = CACHE && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : {};
-  const todo = MAPS.map((m) => m[0]).filter((a) => !cached[a]?.length);
-  let done = 0;
-  const worker = async () => {
-    while (todo.length) {
-      const alias = todo.shift();
-      cached[alias] = await fetchAreas(alias);
-      if (++done % 100 === 0) process.stderr.write(`  read ${done} maps\n`);
-    }
-  };
-  await Promise.all(Array.from({ length: 12 }, worker));
-  if (CACHE) writeFileSync(CACHE, JSON.stringify(cached));
-  return cached;
 }
 
 /* ---------- Matching area names to maps ---------- */
@@ -315,7 +238,7 @@ function wayUp(drill) {
 
 /* ---------- Run ---------- */
 
-const areas = await loadAreas();
+const areas = await loadAreas(MAPS.map((m) => m[0]), CACHE);
 const drill = {};
 let total = 0;
 let drillable = 0;

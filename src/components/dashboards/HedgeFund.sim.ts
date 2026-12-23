@@ -1,11 +1,19 @@
 import { rng } from "@/lib/data";
 import { BOOK, REGIONS, SECTORS, STRATEGIES, type Spec } from "@/components/dashboards/HedgeFund.book";
+import { FUND_CLOSES, FUND_DAYS, FUND_REPLAY } from "@/components/dashboards/HedgeFund.real";
 
-export const TICK_MS = 250;
+/**
+ * A simulated fund on a real market backdrop. Rates and dollar moves are real: each day's change in the ten-year
+ * Treasury yield and in the euro against the dollar, from 2023 on. Equities, credit, crowding and the fund itself
+ * are simulated, drawn so that they correlate with the real moves as the model assumes. Live sessions replay real
+ * days from December 2026: the rates and dollar paths within a day are a model that ends on the real close.
+ */
+
+/** Real milliseconds per simulated minute: a trading day replays in about three minutes. */
+export const TICK_MS = 500;
 const SESSION = 390;
 const OPEN = 9 * 60 + 30;
 const WARM = 120;
-const HISTORY = 1000;
 const RF = 0.04;
 const FEE = 0.025 / 252;
 const NAV_CLOSE = 6412;
@@ -39,7 +47,9 @@ function cholesky(m: number[][]): number[][] {
   return l;
 }
 
-const CHOL = cholesky(CORR);
+/** The same correlations with the two real factors first, so the others can be drawn given them. */
+const REAL_FIRST: Factor[] = ["rates", "usd", "eq", "credit", "crowd"];
+const CHOL_REAL = cholesky(REAL_FIRST.map((a) => REAL_FIRST.map((b) => CORR[FACTORS.indexOf(a)][FACTORS.indexOf(b)])));
 
 const zero = (): Vec => ({ eq: 0, rates: 0, credit: 0, usd: 0, crowd: 0 });
 const dot = (a: Vec, b: Vec) => FACTORS.reduce((t, f) => t + a[f] * b[f], 0);
@@ -49,16 +59,75 @@ function gauss(r: Rand): number {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
 }
 
-function draw(r: Rand, scale: number): Vec {
-  const z = FACTORS.map(() => gauss(r));
+/**
+ * A factor move given the real rates and dollar moves: those two are kept as they are, and equities, credit and
+ * crowding are drawn from their distribution given them.
+ */
+function drawGiven(r: Rand, scale: number, rates: number, usd: number): Vec {
+  const L = CHOL_REAL;
+  const w0 = rates / SIGMA.rates / scale / L[0][0];
+  const w1 = (usd / SIGMA.usd / scale - L[1][0] * w0) / L[1][1];
+  const w = [w0, w1, gauss(r), gauss(r), gauss(r)];
   const out = zero();
-  FACTORS.forEach((f, i) => {
-    let s = 0;
-    for (let k = 0; k <= i; k++) s += CHOL[i][k] * z[k];
-    out[f] = s * SIGMA[f] * scale;
-  });
+  out.rates = rates;
+  out.usd = usd;
+  for (let i = 2; i < 5; i++) {
+    let x = 0;
+    for (let k = 0; k <= i; k++) x += L[i][k] * w[k];
+    out[REAL_FIRST[i]] = x * SIGMA[REAL_FIRST[i]] * scale;
+  }
   return out;
 }
+
+/* Real days ------------------------------------------------------------------------------------------- */
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const DATES: string[] = (() => {
+  const [y, m, d] = FUND_DAYS.first.split("-").map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d));
+  const out = [FUND_DAYS.first];
+  for (const g of FUND_DAYS.gaps) {
+    at.setUTCDate(at.getUTCDate() + Number(g));
+    out.push(`${at.getUTCFullYear()}-${pad2(at.getUTCMonth() + 1)}-${pad2(at.getUTCDate())}`);
+  }
+  return out;
+})();
+const REPLAY = Math.max(2, DATES.indexOf(FUND_REPLAY));
+/** Days of history before the replay starts. */
+const HISTORY = REPLAY;
+
+/** The real backdrop: the ten-year and two-year yields in percent, the euro in dollars and Brent in dollars. */
+interface Macro {
+  ust10: number;
+  ust2: number;
+  eur: number;
+  brent: number;
+}
+const MACRO_KEYS = ["ust10", "ust2", "eur", "brent"] as const;
+const SCALE: Record<(typeof MACRO_KEYS)[number], number> = { ust10: 100, ust2: 100, eur: 10000, brent: 100 };
+const macroAt = (day: number): Macro =>
+  Object.fromEntries(MACRO_KEYS.map((k) => [k, FUND_CLOSES[k][Math.max(0, Math.min(DATES.length - 1, day))] / SCALE[k]])) as unknown as Macro;
+
+/** The real rates and dollar factor moves from one day's close to the next: yields in decimals, the dollar as a log change. */
+function realMove(from: Macro, to: Macro): { rates: number; usd: number } {
+  return { rates: (to.ust10 - from.ust10) / 100, usd: -Math.log(to.eur / from.eur) };
+}
+
+/** Usual daily move of each backdrop series in the year before the replay, for the intraday paths. */
+const MACRO_SIGMA: Macro = (() => {
+  const out = {} as Macro;
+  for (const k of MACRO_KEYS) {
+    const xs: number[] = [];
+    for (let i = Math.max(1, REPLAY - 252); i < REPLAY; i++) {
+      const a = macroAt(i - 1)[k];
+      const b = macroAt(i)[k];
+      xs.push(k === "eur" || k === "brent" ? Math.log(b / a) : b - a);
+    }
+    const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+    out[k] = Math.sqrt(xs.reduce((t, x) => t + (x - m) ** 2, 0) / (xs.length - 1));
+  }
+  return out;
+})();
 
 function load(s: Spec, sign: number): Vec {
   return { eq: s.beta, rates: -s.dur, credit: -s.sdur, usd: -s.fx, crowd: sign * s.crowd };
@@ -110,14 +179,6 @@ export interface Sample {
   beta: number;
 }
 
-interface Tape {
-  eq: number;
-  ust: number;
-  ig: number;
-  dxy: number;
-  vol: number;
-}
-
 export interface Fund {
   days: Day[];
   dd: number[];
@@ -129,7 +190,11 @@ export interface Fund {
   betaOpen: number;
   cum: Vec;
   samples: Sample[];
-  tape: Tape;
+  /** The replayed day as an index into the real days, the day before's close, the day's close and now. */
+  day: number;
+  prev: Macro;
+  target: Macro;
+  now: Macro;
   tick: number;
   session: number;
 }
@@ -153,27 +218,6 @@ const EXPO = STRATEGIES.map((s) => {
   const idio = Math.sqrt(rows.reduce((t, p) => t + (p.weight * p.idio) ** 2, 0));
   return { e, idio, alpha: (s.alloc * s.alpha) / 252 };
 });
-
-const DAY_MS = 86400000;
-
-function parse(date: string): number {
-  const [y, m, d] = date.split("-").map(Number);
-  return Date.UTC(y, m - 1, d);
-}
-
-const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
-
-function shiftWeekday(date: string, dir: 1 | -1): string {
-  let t = parse(date) + dir * DAY_MS;
-  while ([0, 6].includes(new Date(t).getUTCDay())) t += dir * DAY_MS;
-  return iso(t);
-}
-
-function anchor(now: Date): string {
-  let t = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  while ([0, 6].includes(new Date(t).getUTCDay())) t += DAY_MS;
-  return iso(t);
-}
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -208,13 +252,8 @@ function walk(r: Rand, n: number, keep: number, size: number): number[] {
   return out.map((v) => v - last);
 }
 
-function history(r: Rand, today: string, now: Snapshot): Day[] {
-  const dates: string[] = [];
-  let d = today;
-  for (let i = 0; i < HISTORY; i++) {
-    d = shiftWeekday(d, -1);
-    dates.unshift(d);
-  }
+function history(r: Rand, now: Snapshot): Day[] {
+  const dates = DATES.slice(0, HISTORY);
   const scales: number[] = [];
   const raw: { ret: number; bret: number; contrib: number[] }[] = [{ ret: 0, bret: 0, contrib: STRATEGIES.map(() => 0) }];
   let calm = 0;
@@ -224,7 +263,8 @@ function history(r: Rand, today: string, now: Snapshot): Day[] {
     calm = calm * 0.97 + gauss(r) * 0.05;
     const scale = stress ? 2.1 : 0.95 + Math.abs(calm);
     scales.push(scale);
-    const f = draw(r, scale);
+    const real = realMove(macroAt(t - 1), macroAt(t));
+    const f = drawGiven(r, scale, real.rates, real.usd);
     f.eq += stress ? -0.004 : 0.00048;
     f.crowd += stress ? -0.0015 : 0;
     f.credit += stress ? 0.00012 : 0;
@@ -265,6 +305,10 @@ function drawdowns(days: Day[]): number[] {
   });
 }
 
+/** Positions whose price is a real series: they open on the day before's close and follow the replayed path. */
+const REAL_PRICE: Record<string, keyof Macro> = { EURUSD: "eur", BRENT: "brent" };
+const realPrices = (m: Macro) => new Map(Object.entries(REAL_PRICE).map(([id, k]) => [id, m[k]]));
+
 function openBook(nav: number, prices: Map<string, number>, mtd: Map<string, number>): Pos[] {
   return BOOK.map((spec) => {
     const price = prices.get(spec.id) ?? spec.price;
@@ -292,12 +336,13 @@ function seedMtd(r: Rand, days: Day[], today: string): Map<string, number> {
   return out;
 }
 
-export function createFund(now: Date): { fund: Fund; rand: Rand } {
+export function createFund(): { fund: Fund; rand: Rand } {
   const rand = rng(SEED);
-  const date = anchor(now);
-  const initial = openBook(NAV_CLOSE, new Map(), new Map());
-  const days = history(rand, date, snapshot(initial, NAV_CLOSE));
-  const book = openBook(NAV_CLOSE, new Map(), seedMtd(rand, days, date));
+  const date = DATES[REPLAY];
+  const prev = macroAt(REPLAY - 1);
+  const initial = openBook(NAV_CLOSE, realPrices(prev), new Map());
+  const days = history(rand, snapshot(initial, NAV_CLOSE));
+  const book = openBook(NAV_CLOSE, realPrices(prev), seedMtd(rand, days, date));
   const dd = drawdowns(days);
   let fund: Fund = {
     days,
@@ -310,7 +355,10 @@ export function createFund(now: Date): { fund: Fund; rand: Rand } {
     betaOpen: betaOf(book),
     cum: zero(),
     samples: [{ minute: 0, pnl: 0, beta: 0 }],
-    tape: { eq: 4812.35, ust: 4.18, ig: 94, dxy: 101.84, vol: 15.6 },
+    day: REPLAY,
+    prev,
+    target: macroAt(REPLAY),
+    now: prev,
     tick: 0,
     session: 0,
   };
@@ -320,13 +368,30 @@ export function createFund(now: Date): { fund: Fund; rand: Rand } {
 
 const TICK_SCALE = 1 / Math.sqrt(SESSION);
 
+/** One minute of the backdrop: each series on a bridge from where it is to the day's real close. */
+function bridge(f: Fund, r: Rand): Macro {
+  const left = SESSION - f.minute;
+  const out = {} as Macro;
+  for (const k of MACRO_KEYS) {
+    const log = k === "eur" || k === "brent";
+    const x = log ? Math.log(f.now[k]) : f.now[k];
+    const t = log ? Math.log(f.target[k]) : f.target[k];
+    const next = left <= 1 ? t : x + (t - x) / left + MACRO_SIGMA[k] * TICK_SCALE * Math.sqrt((left - 1) / left) * gauss(r);
+    out[k] = log ? Math.exp(next) : next;
+  }
+  return out;
+}
+
 export function step(f: Fund, r: Rand): Fund {
   if (f.minute >= SESSION) return roll(f);
-  const move = draw(r, TICK_SCALE);
+  const now = bridge(f, r);
+  const real = realMove(f.now, now);
+  const move = drawGiven(r, TICK_SCALE, real.rates, real.usd);
   move.eq += 0.00036 / SESSION;
   const book = f.book.map((p) => {
     const sign = p.mv < 0 ? -1 : 1;
-    const dp = dot(load(p.spec, sign), move) + p.spec.idio * TICK_SCALE * gauss(r) + (sign * (DRIFT.get(p.spec.strategy) ?? 0)) / SESSION;
+    const real = REAL_PRICE[p.spec.id];
+    const dp = real ? now[real] / p.price - 1 : dot(load(p.spec, sign), move) + p.spec.idio * TICK_SCALE * gauss(r) + (sign * (DRIFT.get(p.spec.strategy) ?? 0)) / SESSION;
     const pnl = p.mv * dp;
     return { ...p, mv: p.mv + pnl, price: p.price * (1 + dp), pnl: p.pnl + pnl };
   });
@@ -341,12 +406,18 @@ export function step(f: Fund, r: Rand): Fund {
     book,
     cum,
     minute,
+    now,
     tick: f.tick + 1,
     samples: [...f.samples, { minute, pnl, beta: f.betaOpen * cum.eq }],
   };
 }
 
 function roll(f: Fund): Fund {
+  // The replay has reached the last real day: start it again.
+  if (f.day + 1 >= DATES.length) {
+    const fresh = createFund().fund;
+    return { ...fresh, tick: f.tick + 1, session: f.session + 1 };
+  }
   const pnl = f.book.reduce((t, p) => t + p.pnl, 0);
   const ret = pnl / f.navOpen - FEE;
   const nav = f.navOpen * (1 + ret);
@@ -365,7 +436,7 @@ function roll(f: Fund): Fund {
     var95: snap.var95,
   };
   const days = [...f.days, day];
-  const next = shiftWeekday(f.date, 1);
+  const next = DATES[f.day + 1];
   const sameMonth = next.slice(0, 7) === f.date.slice(0, 7);
   const prices = new Map(f.book.map((p) => [p.spec.id, p.price]));
   const mtd = new Map(f.book.map((p) => [p.spec.id, sameMonth ? p.mtd + p.pnl : 0]));
@@ -382,13 +453,10 @@ function roll(f: Fund): Fund {
     betaOpen: betaOf(book),
     cum: zero(),
     samples: [{ minute: 0, pnl: 0, beta: 0 }],
-    tape: {
-      eq: f.tape.eq * (1 + f.cum.eq),
-      ust: f.tape.ust + f.cum.rates * 100,
-      ig: f.tape.ig + f.cum.credit * 10000,
-      dxy: f.tape.dxy * (1 + f.cum.usd),
-      vol: Math.max(9, f.tape.vol - f.cum.eq * 120),
-    },
+    day: f.day + 1,
+    prev: macroAt(f.day),
+    target: macroAt(f.day + 1),
+    now: macroAt(f.day),
     tick: f.tick + 1,
     session: f.session + 1,
   };

@@ -46,12 +46,9 @@ function liveLine(feed: Feed, real: boolean): string {
   return `Live: the chart takes a new ${item} every ${every}, simulated in the browser${real ? " around the real figures" : ""}.`;
 }
 
-/** The line under the chart's title, which names its source or says the data is simulated. */
+/** The line printed under the chart, which names its source or says the data is simulated. */
 function sourceLine(demo: Demo): string | null {
-  const source = demo.config.dataSource as Record<string, unknown>;
-  const chart = source.chart as Record<string, unknown> | undefined;
-  const sub = chart?.subCaption ?? chart?.subcaption ?? (source.subcaption as { text?: unknown } | undefined)?.text;
-  return typeof sub === "string" && sub.trim() ? sub.replace(/\{br\}/g, " ").trim() : null;
+  return demo.source?.trim() || null;
 }
 
 /** What kind of data the chart draws, as the page says it: real with sources, simulated, or live. */

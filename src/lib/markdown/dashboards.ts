@@ -82,7 +82,7 @@ export function dashboardTwin(slug: string, site: MarkdownSite): string {
   const path = dashboardHref(slug);
   const siblings = DASHBOARD_ORDER.filter((d) => d.category === item.category && d.slug !== slug);
   return twin(
-    { title: item.title, description: item.tagline, path, type: "dashboard" },
+    { title: item.title, description: item.summary, path, type: "dashboard" },
     site,
     [
       item.tagline,
@@ -91,7 +91,7 @@ export function dashboardTwin(slug: string, site: MarkdownSite): string {
       `- Category: ${item.category}`,
       `- Designed for: ${item.audience}`,
       `- FusionCharts modules: ${item.packs.map((p) => `\`${p}\``).join(", ")}`,
-      "- Data: simulated in the browser, so the screen moves as you watch.",
+      `- Data: ${item.data ?? "simulated in the browser, so the screen moves as you watch."}`,
     ],
     [
       section("About this dashboard", [item.summary, ...item.about].join("\n\n")),

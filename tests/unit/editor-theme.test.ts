@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dataSourceFor, themeAttrs, unusedSettings, CHART_TYPES, SAMPLE_DATA, type BuilderType } from "@/lib/builder/theme";
-import { PRESETS } from "@/lib/builder/presets";
+import { ACCESSIBLE_PRESETS, PRESETS, paletteFor } from "@/lib/builder/presets";
 import { assess } from "@/lib/builder/a11y";
 import { generatePalette, hexToHsl, hslToHex, isHex, HARMONIES } from "@/lib/builder/palette";
 
@@ -100,5 +100,19 @@ describe("colour helpers", () => {
     expect(assess(["#f5f5f5"], "#ffffff", "normal").passesContrast).toBe(false);
     expect(assess(["#d62728", "#d62728"], "#ffffff", "normal").passesDistinct).toBe(false);
     expect(assess(["#1f77b4", "#ff7f0e"], "#ffffff", "normal").passesDistinct).toBe(true);
+  });
+});
+
+describe("accessible styles", () => {
+  it.each(ACCESSIBLE_PRESETS.map((p) => [p.name, p] as const))("%s passes contrast and stays distinct for its vision types", (_, preset) => {
+    for (const mode of ["light", "dark"] as const) {
+      const colors = paletteFor(preset.theme, mode);
+      const background = preset.theme.surfaces[mode].background;
+      for (const vision of preset.checks ?? []) {
+        const result = assess(colors, background, vision);
+        expect(result.passesContrast, `${preset.name} ${mode} ${vision} contrast`).toBe(true);
+        expect(result.passesDistinct, `${preset.name} ${mode} ${vision} distinct`).toBe(true);
+      }
+    }
   });
 });

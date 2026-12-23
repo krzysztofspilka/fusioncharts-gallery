@@ -16,6 +16,19 @@ import {
   type Ship,
   type Tone,
 } from "@/components/dashboards/MarsMission.sim";
+import {
+  hourLabel,
+  MARATHON_SOL,
+  RANGE,
+  SOL_DRIVE,
+  SOL_ODOMETER,
+  solNumber,
+  stepAt,
+  TICKS_PER_STEP,
+  valueAt,
+  WINDOW,
+  type Metric,
+} from "@/components/dashboards/MarsMission.jezero";
 
 /** Series colours, checked for colour-blind separation against both chart surfaces. */
 export const SERIES = {
@@ -275,6 +288,105 @@ export function supplySource(items: Supply[], daysLeft: number, mode: ChartMode)
           { startvalue: daysLeft.toFixed(1), color: ink(mode), alpha: "55", displayvalue: " ", thickness: "1", dashed: "1" },
           { startvalue: (daysLeft + RESERVE_DAYS).toFixed(1), color: toneHex("warn", mode), displayvalue: " ", thickness: "1", dashed: "1" },
         ],
+      },
+    ],
+  };
+}
+
+const METRIC_TEXT: Record<Metric, { name: string; unit: string; decimals: string }> = {
+  air: { name: "Air", unit: " °C", decimals: "1" },
+  pa: { name: "Pressure", unit: " Pa", decimals: "1" },
+};
+
+/** A replay step as the stream labels it: the sol and its Mars hour. */
+function stepLabel(k: number) {
+  const { sol, hour } = stepAt(k);
+  // No commas: the real-time feed reads a comma as a second point. Midnight is just the sol, to keep axis labels short.
+  return { label: hour === 0 ? `Sol ${solNumber(sol)}` : `Sol ${solNumber(sol)} ${hourLabel(hour)}`, showLabel: hour === 0 ? "1" : "0" };
+}
+
+const cell = (v: number | null) => (v === null ? "" : v.toFixed(1));
+
+/** Perseverance's air temperature or pressure by Mars hour, the last three sols up to replay step `k`. */
+export function jezeroSource(k: number, metric: Metric, mode: ChartMode) {
+  const color = metric === "air" ? SERIES.pink[mode] : SERIES.blue[mode];
+  const steps = Array.from({ length: WINDOW }, (_, i) => k - WINDOW + 1 + i);
+  const [min, max] = RANGE[metric];
+  const text = METRIC_TEXT[metric];
+  return {
+    chart: {
+      ...stream(mode),
+      refreshInterval: String((TICKS_PER_STEP * TICK_MS) / 1000),
+      updateInterval: String((TICKS_PER_STEP * TICK_MS) / 1000),
+      numDisplaySets: String(WINDOW),
+      paletteColors: color,
+      yAxisMinValue: String(min),
+      yAxisMaxValue: String(max),
+      numberSuffix: text.unit,
+      decimals: text.decimals,
+      plotToolText: `$label ${text.name.toLowerCase()} <b>$dataValue</b>`,
+    },
+    categories: [{ category: steps.map(stepLabel) }],
+    dataset: [{ seriesname: text.name, data: steps.map((s) => ({ value: cell(valueAt(s, metric)) })) }],
+  };
+}
+
+export function jezeroFeed(k: number, metric: Metric) {
+  const { label, showLabel } = stepLabel(k);
+  return `&label=${label}&showLabel=${showLabel}&value=${cell(valueAt(k, metric))}`;
+}
+
+/** Metres driven on each sol of the replay, with the odometer on the right axis. Sols after `sol` are faint. */
+export function drivesSource(sol: number, mode: ChartMode, narrow: boolean) {
+  const every = narrow ? 33 : 20;
+  const category: object[] = [];
+  SOL_DRIVE.forEach((_, i) => {
+    if (solNumber(i) === MARATHON_SOL) {
+      category.push({ vline: "true", label: "Marathon", linePosition: "1", color: toneHex("warn", mode), alpha: "80", thickness: "1", dashed: "1" });
+    }
+    category.push({ label: String(solNumber(i)), showLabel: i % every === 0 ? "1" : "0" });
+  });
+  return {
+    chart: {
+      ...chartSkin(mode),
+      showLegend: "0",
+      animation: "0",
+      labelDisplay: "none",
+      numDivLines: "3",
+      yAxisMinValue: "0",
+      yAxisMaxValue: "400",
+      numberSuffix: " m",
+      decimals: "0",
+      sYAxisMinValue: "42",
+      sYAxisMaxValue: "45.5",
+      sNumberSuffix: " km",
+      sDecimals: "1",
+      sForceDecimals: "1",
+      plotSpacePercent: "20",
+      drawAnchors: "0",
+      lineThickness: "2",
+      lineDashLen: "4",
+      lineDashGap: "4",
+      showDivLineSecondaryValue: "0",
+      vLineLabelBgColor: mode === "dark" ? "#14161d" : "#ffffff",
+      showVLineLabelBorder: "0",
+      chartRightMargin: "4",
+      plotToolText: "Sol $label, $seriesName <b>$dataValue</b>",
+    },
+    categories: [{ category }],
+    dataset: [
+      {
+        seriesname: "Drive",
+        renderAs: "column",
+        // Sols still to come stay faint, so the whole window reads at once and the replay fills it in.
+        data: SOL_DRIVE.map((m, i) => ({ value: m.toFixed(1), color: i === sol ? SERIES.purple[mode] : i < sol ? SERIES.teal[mode] : SERIES.quiet[mode] })),
+      },
+      {
+        seriesname: "Odometer",
+        renderAs: "line",
+        parentYAxis: "S",
+        color: SERIES.blue[mode],
+        data: SOL_ODOMETER.map((m, i) => ({ value: (m / 1000).toFixed(3), ...(i > sol ? { dashed: "1", alpha: "45" } : {}) })),
       },
     ],
   };

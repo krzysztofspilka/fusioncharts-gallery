@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { FULL_TIME, ratingAt, type Match, type Player, type Side, type TimelineEvent } from "@/components/dashboards/MatchDay.engine";
+import { memo, useEffect, useState } from "react";
+import { ratingAt, type Match, type Player, type Side, type TimelineEvent } from "@/components/dashboards/MatchDay.engine";
 import { SIDE_COLOR, SIDE_INK } from "@/components/dashboards/MatchDay.pitch";
 import type { TeamStats } from "@/components/dashboards/MatchDay.stats";
 import type { ChartMode } from "@/lib/skins";
@@ -39,13 +39,12 @@ export function RatingBadge({ value, large = false }: { value: number | null; la
 }
 
 function onPitch(p: Player, minute: number): boolean {
-  return p.starter ? p.off > minute || p.off === FULL_TIME : p.on <= minute;
+  return p.on <= minute && p.off >= minute;
 }
 
 export function Lineup({ mode, match, minute, selected, onSelect }: { mode: ChartMode; match: Match; minute: number; selected: string | null; onSelect: (id: string) => void }) {
   const dark = mode === "dark";
   const line = dark ? "border-white/25" : "border-[#3f7a58]/40";
-  const sentOff = new Set(match.timeline.filter((e) => e.kind === "red" && e.minute <= minute).map((e) => e.player));
   return (
     <div className={`relative aspect-[105/68] w-full overflow-hidden rounded-xl border border-line ${dark ? "bg-[#122019]" : "bg-[#eef6f0]"}`}>
       <div className={`pointer-events-none absolute inset-2 rounded-sm border ${line}`} />
@@ -55,12 +54,13 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
       <div className={`pointer-events-none absolute right-2 top-1/2 h-[59%] w-[15.7%] -translate-y-1/2 border border-r-0 ${line}`} />
       {match.teams.map((team, side) => (
         <span key={team.short} className={`absolute top-2 hidden px-3 py-1.5 font-mono sm:block text-[10px] uppercase tracking-[0.12em] ${dark ? "text-[#8fb3a0]" : "text-[#4f7a62]"} ${side === 0 ? "left-2" : "right-2"}`}>
-          {team.short}, {team.formation}
+          {team.short}
+          {team.players.filter((p) => onPitch(p, minute)).length < 11 ? ", 10 men" : ""}
         </span>
       ))}
       {match.teams.flatMap((team, side) =>
         team.players
-          .filter((p) => onPitch(p, minute) && !sentOff.has(p.id))
+          .filter((p) => onPitch(p, minute))
           .map((p) => {
             const left = side === 0 ? (p.x / 100) * 50 : 100 - (p.x / 100) * 50;
             const top = side === 0 ? 100 - p.y : p.y;
@@ -86,7 +86,7 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
                     <RatingBadge value={r} />
                   </span>
                 </span>
-                <span className={`hidden max-w-20 truncate rounded px-1 text-[10px] leading-4 sm:block ${active ? "bg-ink text-bg" : "bg-surface/80 text-ink"}`}>{p.name}</span>
+                <span className={`hidden max-w-20 truncate rounded px-1 text-[10px] leading-4 sm:block ${active ? "bg-ink text-bg" : "bg-surface/80 text-ink"}`}>{p.short}</span>
                 {/* The accessible name starts with the visible text, as WCAG 2.5.3 asks. Phones show only the number, so the name and rating follow. */}
                 <span className="sr-only sm:hidden">
                   {" "}
@@ -104,18 +104,14 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
 
 const COMPARE: { label: string; key: keyof TeamStats; format: (v: number) => string; pct?: boolean }[] = [
   { label: "Possession", key: "possession", format: (v) => `${Math.round(v)}%`, pct: true },
-  { label: "Field tilt", key: "tilt", format: (v) => `${Math.round(v)}%`, pct: true },
-  { label: "Expected goals", key: "xg", format: (v) => v.toFixed(2) },
   { label: "Shots", key: "shots", format: (v) => String(v) },
   { label: "On target", key: "onTarget", format: (v) => String(v) },
+  { label: "Corners", key: "corners", format: (v) => String(v) },
   { label: "Passes completed", key: "passes", format: (v) => String(v) },
-  { label: "Pass accuracy", key: "accuracy", format: (v) => `${Math.round(v)}%`, pct: true },
-  { label: "Progressive passes", key: "progressive", format: (v) => String(v) },
-  { label: "Long balls", key: "longBalls", format: (v) => String(v) },
-  { label: "Tackles won", key: "tackles", format: (v) => String(v) },
-  { label: "Interceptions", key: "interceptions", format: (v) => String(v) },
-  { label: "Clearances", key: "clearances", format: (v) => String(v) },
-  { label: "Aerials won", key: "aerials", format: (v) => String(v) },
+  { label: "Pass accuracy", key: "accuracy", format: (v) => `${v.toFixed(1)}%`, pct: true },
+  { label: "Offsides", key: "offsides", format: (v) => String(v) },
+  { label: "Yellow cards", key: "yellow", format: (v) => String(v) },
+  { label: "Red cards", key: "red", format: (v) => String(v) },
 ];
 
 export function CompareList({ stats }: { stats: [TeamStats, TeamStats] }) {
@@ -135,10 +131,10 @@ export function CompareList({ stats }: { stats: [TeamStats, TeamStats] }) {
             </div>
             <div className="flex h-1.5 gap-1">
               <span className="flex flex-1 justify-end overflow-hidden rounded-full bg-surface2">
-                <span className="h-full rounded-full transition-[width] duration-500" style={{ width: `${row.pct ? a : (a / total) * 100}%`, background: SIDE_COLOR[0], opacity: lead === 1 ? 0.55 : 1 }} />
+                <span className="h-full rounded-full" style={{ width: `${row.pct ? a : (a / total) * 100}%`, background: SIDE_COLOR[0], opacity: lead === 1 ? 0.55 : 1 }} />
               </span>
               <span className="flex flex-1 overflow-hidden rounded-full bg-surface2">
-                <span className="h-full rounded-full transition-[width] duration-500" style={{ width: `${row.pct ? b : (b / total) * 100}%`, background: SIDE_COLOR[1], opacity: lead === 0 ? 0.55 : 1 }} />
+                <span className="h-full rounded-full" style={{ width: `${row.pct ? b : (b / total) * 100}%`, background: SIDE_COLOR[1], opacity: lead === 0 ? 0.55 : 1 }} />
               </span>
             </div>
           </li>
@@ -148,26 +144,26 @@ export function CompareList({ stats }: { stats: [TeamStats, TeamStats] }) {
   );
 }
 
+const WHERE: Record<string, string> = { "6": "from close range", C: "from the centre of the box", L: "from the left of the box", R: "from the right of the box", O: "from outside the box" };
+
 function eventText(e: TimelineEvent, match: Match): { title: string; detail: string } {
   const name = (id?: string) => (id ? match.players[id].name : "");
   const team = match.teams[e.side].name;
   switch (e.kind) {
-    case "kickoff":
-      return { title: "Kick-off", detail: `${match.teams[0].name} v ${match.teams[1].name}` };
-    case "half":
-      return { title: "Half-time", detail: `${e.score[0]}–${e.score[1]}` };
-    case "full":
-      return { title: "Full time", detail: `${e.score[0]}–${e.score[1]}` };
+    case "period":
+      return { title: e.title ?? "", detail: e.minute === 0 ? `${match.teams[0].name} v ${match.teams[1].name}` : `${e.score[0]}–${e.score[1]}` };
     case "goal":
-      return { title: `Goal ${e.score[0]}–${e.score[1]}: ${name(e.player)}`, detail: `${e.other ? `Assist ${name(e.other)}, ` : ""}${e.shot?.body ?? ""}, ${(e.shot?.xg ?? 0).toFixed(2)} xG` };
-    case "yellow":
-      return { title: `Yellow card: ${name(e.player)}`, detail: team };
+      return { title: `Goal ${e.score[0]}–${e.score[1]}: ${name(e.player)}`, detail: `${e.other ? `Assist ${name(e.other)}, ` : ""}${e.shot?.body.toLowerCase() ?? ""}` };
+    case "yellow": {
+      const p = e.player ? match.players[e.player] : null;
+      return { title: `Yellow card: ${name(e.player)}`, detail: p && p.off < e.minute ? `${team}, after his substitution` : team };
+    }
     case "red":
-      return { title: `Red card: ${name(e.player)}`, detail: team };
+      return { title: `Red card: ${name(e.player)}`, detail: `Second yellow, ${team}` };
     case "sub":
       return { title: `On: ${name(e.player)}`, detail: `Off: ${name(e.other)}` };
     default:
-      return { title: `Big chance: ${name(e.player)}`, detail: `${e.shot?.outcome ?? ""}, ${(e.shot?.xg ?? 0).toFixed(2)} xG` };
+      return { title: `Saved: ${name(e.player)}`, detail: `${e.shot?.body ?? ""}, ${e.shot ? WHERE[e.shot.zone] : ""}` };
   }
 }
 
@@ -180,7 +176,10 @@ function Marker({ e }: { e: TimelineEvent }) {
   return <span className="size-2 rounded-full bg-dim" aria-hidden />;
 }
 
-export function Timeline({ match, minute, onSelect }: { match: Match; minute: number; onSelect: (id: string) => void }) {
+/** The timeline redraws only when a new event comes in, so pass the minute of the latest one. */
+export const Timeline = memo(TimelineList);
+
+function TimelineList({ match, minute, onSelect }: { match: Match; minute: number; onSelect: (id: string) => void }) {
   const events = match.timeline.filter((e) => e.minute <= minute).reverse();
   return (
     <ol className="-mx-2 h-[360px] overflow-y-auto" aria-live="polite" aria-relevant="additions">
@@ -188,7 +187,7 @@ export function Timeline({ match, minute, onSelect }: { match: Match; minute: nu
         const { title, detail } = eventText(e, match);
         const body = (
           <>
-            <span className="w-8 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-dim">{e.minute}&apos;</span>
+            <span className="w-11 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-dim">{e.label}</span>
             <span className="grid h-5 w-3.5 shrink-0 place-items-center">
               <Marker e={e} />
             </span>
@@ -235,8 +234,8 @@ export function TopRated({ match, minute, selected, onSelect }: { match: Match; 
               {p.number}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm text-ink">{p.name}</span>
-              <span className="block truncate text-[11px] text-muted">{p.pos}</span>
+              <span className="block truncate text-sm text-ink">{p.short}</span>
+              <span className="block truncate text-[11px] text-muted">{p.group}</span>
             </span>
             <RatingBadge value={r} />
           </button>
@@ -249,6 +248,6 @@ export function TopRated({ match, minute, selected, onSelect }: { match: Match; 
 export function scorers(match: Match, side: Side, minute: number): string[] {
   const goals = match.shots.filter((s) => s.side === side && s.outcome === "Goal" && s.minute <= minute);
   const byPlayer = new Map<string, string[]>();
-  goals.forEach((g) => byPlayer.set(g.player, [...(byPlayer.get(g.player) ?? []), `${g.minute}'${g.body === "Penalty" ? " pen" : ""}`]));
-  return [...byPlayer.entries()].map(([id, mins]) => `${match.players[id].name} ${mins.join(", ")}`);
+  goals.forEach((g) => byPlayer.set(g.player, [...(byPlayer.get(g.player) ?? []), g.label]));
+  return [...byPlayer.entries()].map(([id, mins]) => `${match.players[id].short} ${mins.join(", ")}`);
 }

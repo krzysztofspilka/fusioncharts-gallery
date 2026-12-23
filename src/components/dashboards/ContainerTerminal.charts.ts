@@ -6,6 +6,7 @@ import {
   CRANE_COUNT,
   CRANE_TARGET,
   DAY,
+  dayDate,
   DEP_TOLERANCE,
   cranesOf,
   deviation,
@@ -37,6 +38,7 @@ import {
   type Sim,
 } from "@/components/dashboards/ContainerTerminal.sim";
 import { ANCHORAGE, PORT, project, type Point } from "@/components/dashboards/ContainerTerminal.geo";
+import type { PortQuarter } from "@/components/dashboards/ContainerTerminal.data";
 
 /** Bottom margin that keeps the trial watermark clear of axis labels and data. */
 const WATERMARK = "28";
@@ -69,11 +71,11 @@ export function levelHex(level: Level, mode: ChartMode): string {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Simulated minute to the Gantt date format. Minute 0 is midnight on Thursday 17 December 2026. */
+/** Simulated minute to the Gantt date format. Minute 0 is midnight on the replayed quarter's middle Thursday. */
 function ganttDate(t: number): string {
   const day = Math.floor(t / DAY);
   const m = Math.round(t - day * DAY);
-  const date = new Date(Date.UTC(2026, 11, 17 + day));
+  const date = dayDate(day);
   return `${pad(date.getUTCMonth() + 1)}/${pad(date.getUTCDate())}/${date.getUTCFullYear()} ${pad(Math.floor(m / 60))}:${pad(m % 60)}:00`;
 }
 
@@ -735,7 +737,7 @@ export function dayCells(w: GanttWindow, narrow: boolean): { start: number; end:
   while (d * DAY < w.to) {
     const start = Math.max(d * DAY, w.from);
     const end = Math.min((d + 1) * DAY, w.to);
-    const date = new Date(Date.UTC(2026, 11, 17 + d));
+    const date = dayDate(d);
     const label = narrow
       ? date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" })
       : date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -817,7 +819,7 @@ export function mapSource(marks: VesselMark[], s: Sim, mode: ChartMode, selected
     markers: {
       shapes: [{ id: "port", type: "polygon", sides: "4", startangle: "45", fillcolor: SERIES.violet[mode], bordercolor: surface(mode), borderthickness: "2", radius: "8" }],
       items: [
-        { id: "port", shapeid: "port", x: port.x.toFixed(2), y: port.y.toFixed(2), label: "", tooltext: "<b>Westmaas Gateway Terminal</b>{br}1,000 m quay, 8 cranes" },
+        { id: "port", shapeid: "port", x: port.x.toFixed(2), y: port.y.toFixed(2), label: "", tooltext: "<b>Westmaas Gateway Terminal</b>{br}Fictional terminal, port of Rotterdam{br}1,000 m quay, 8 cranes" },
         { id: "anchor", shapeid: "circle", x: anchor.x.toFixed(2), y: anchor.y.toFixed(2), label: "", radius: "3", fillcolor: dim(mode), fillalpha: "60", bordercolor: dim(mode), borderthickness: "1", tooltext: "Pilot station and anchorage" },
         ...marks.map((v) => vesselMarker(v, s, mode, v.call.id === selected)),
       ],
@@ -1072,3 +1074,76 @@ export function dwellSource(rows: { line: string; code: string; days: number; bo
   };
 }
 
+
+/* ---------- Port of Rotterdam, real ---------- */
+
+/** Column colour for each year, so the seasons line up by colour. */
+export const YEAR_COLORS: Record<string, { dark: string; light: string }> = { "2024": SERIES.blue, "2025": SERIES.teal, "2026": SERIES.violet };
+export const EUROSTAT_COLOR = SERIES.amber;
+
+const teuText = (thousands: number) => `${(thousands / 1000).toFixed(2)}M TEU`;
+
+/** Real TEU per quarter: the port's count as columns, Eurostat's as a line. The replayed quarter is solid. */
+export function portSource(quarters: PortQuarter[], selected: string, mode: ChartMode, narrow: boolean) {
+  const yearAgo = (q: PortQuarter) => quarters.find((p) => p.id === `${Number(q.id.slice(0, 4)) - 1}${q.id.slice(4)}`);
+  return {
+    chart: {
+      ...chartSkin(mode),
+      animation: "0",
+      showLegend: "0",
+      yAxisName: narrow ? "" : "TEU per quarter",
+      yAxisMinValue: "0",
+      yAxisMaxValue: "4000000",
+      adjustDiv: "0",
+      numDivLines: "3",
+      formatNumberScale: "1",
+      numberScaleValue: "1000,1000",
+      numberScaleUnit: "K,M",
+      decimals: "1",
+      showValues: "0",
+      plotSpacePercent: narrow ? "30" : "40",
+      labelFontSize: narrow ? "9" : "10",
+      labelDisplay: narrow ? "rotate" : "auto",
+      slantLabel: "1",
+      lineThickness: "2",
+      anchorRadius: "3",
+      anchorBorderThickness: "2",
+      drawCrossLine: "0",
+      chartTopMargin: "12",
+      chartBottomMargin: WATERMARK,
+    },
+    categories: [{ category: quarters.map((q) => ({ label: narrow ? `${q.label.slice(0, 2)} ${q.label.slice(5)}` : q.label })) }],
+    dataset: [
+      {
+        seriesname: "Port of Rotterdam",
+        renderAs: "column",
+        data: quarters.map((q) => {
+          const prior = yearAgo(q);
+          const change = prior ? `{br}${q.port >= prior.port ? "+" : "−"}${Math.abs((q.port / prior.port - 1) * 100).toFixed(1)}% on ${prior.label}` : "";
+          const on = q.id === selected;
+          return {
+            value: String(q.port * 1000),
+            color: YEAR_COLORS[q.id.slice(0, 4)][mode],
+            alpha: on ? "100" : "55",
+            showBorder: "1",
+            borderColor: on ? ink(mode) : surface(mode),
+            borderThickness: on ? "2" : "0",
+            toolText: `<b>${q.label}${on ? ", replayed" : ""}</b>{br}Port of Rotterdam: ${teuText(q.port)}${change}`,
+          };
+        }),
+      },
+      {
+        seriesname: "Eurostat",
+        renderAs: "line",
+        color: EUROSTAT_COLOR[mode],
+        anchorBgColor: EUROSTAT_COLOR[mode],
+        anchorBorderColor: surface(mode),
+        data: quarters.map((q) =>
+          q.eurostat === null
+            ? { value: "" }
+            : { value: String(q.eurostat * 1000), toolText: `<b>${q.label}</b>{br}Eurostat: ${teuText(q.eurostat)}{br}${((1 - q.eurostat / q.port) * 100).toFixed(1)}% below the port's count` },
+        ),
+      },
+    ],
+  };
+}

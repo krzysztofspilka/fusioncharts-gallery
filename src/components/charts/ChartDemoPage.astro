@@ -115,29 +115,6 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
     }
 
     {
-      relations.length > 0 && (
-        <section class="mt-10 border-t border-line pt-8" aria-labelledby="related-charts">
-          <h2 id="related-charts" class="text-sm font-semibold text-ink">Related charts</h2>
-          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {relations.map((item) => (
-              <a
-                href={withBase(chartHref(item))}
-                class="group flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 transition hover:border-line-strong hover:bg-surface2"
-              >
-                <div class="grid h-10 w-14 shrink-0 place-items-center rounded-lg bg-surface2 transition group-hover:bg-bg">
-                  <MiniGlyph type={item.type} />
-                </div>
-                <span class="min-w-0 flex-1 truncate text-sm font-medium text-ink">{item.title}</span>
-                {item.custom && <CustomBadge />}
-                <ArrowRightIcon size={15} className="shrink-0 text-dim opacity-0 transition group-hover:opacity-100" />
-              </a>
-            ))}
-          </div>
-        </section>
-      )
-    }
-
-    {
       sources.length > 0 && (
         <section class="mt-8 max-w-3xl" aria-label="Sources">
           <details class="group">
@@ -162,6 +139,29 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
               ))}
             </ul>
           </details>
+        </section>
+      )
+    }
+
+    {
+      relations.length > 0 && (
+        <section class="mt-10 border-t border-line pt-8" aria-labelledby="related-charts">
+          <h2 id="related-charts" class="text-sm font-semibold text-ink">Related charts</h2>
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {relations.map((item) => (
+              <a
+                href={withBase(chartHref(item))}
+                class="group flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 transition hover:border-line-strong hover:bg-surface2"
+              >
+                <div class="grid h-10 w-14 shrink-0 place-items-center rounded-lg bg-surface2 transition group-hover:bg-bg">
+                  <MiniGlyph type={item.type} />
+                </div>
+                <span class="min-w-0 flex-1 truncate text-sm font-medium text-ink">{item.title}</span>
+                {item.custom && <CustomBadge />}
+                <ArrowRightIcon size={15} className="shrink-0 text-dim opacity-0 transition group-hover:opacity-100" />
+              </a>
+            ))}
+          </div>
         </section>
       )
     }

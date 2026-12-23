@@ -128,9 +128,10 @@ test.describe("catalog data", () => {
     for (const c of real) {
       const demo = buildDemo(c.slug, "light", 0)!;
       expect(drawn(buildDemo(c.slug, "light", 3)!), c.slug).toBe(drawn(demo));
-      expect(JSON.stringify(demo.config.dataSource), c.slug).toContain('"Source: ');
+      // The source line sits under the chart, outside the chart's own subtitle.
+      expect(demo.source, c.slug).toMatch(/^Source: /);
+      expect(JSON.stringify(demo.config.dataSource), c.slug).not.toContain("Source: ");
       expect(demo.sources?.length ?? 0, c.slug).toBeGreaterThanOrEqual(2);
-      expect(codeFiles(c.slug, "light", "javascript").map((f) => f.code).join("\n"), c.slug).toContain("Source: ");
     }
   });
 
@@ -140,7 +141,7 @@ test.describe("catalog data", () => {
       expect(stock.has(slug), slug).toBe(true);
       const demo = buildDemo(slug, "light", 0)!;
       expect(demo.sources, slug).toBeUndefined();
-      expect(JSON.stringify(demo.config.dataSource), slug).toContain("Simulated data: ");
+      expect(demo.source, slug).toMatch(/^Simulated data: /);
       expect(JSON.stringify(demo.config.dataSource), slug).not.toContain("Source: ");
     }
   });

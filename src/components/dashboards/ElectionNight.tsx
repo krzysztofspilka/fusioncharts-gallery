@@ -5,26 +5,31 @@ import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { mapSource, needleSource, NEUTRAL, PARTIES, partyColor, raceSource, shade } from "@/components/dashboards/ElectionNight.charts";
-import { Battleground, Dot, PathsPanel, Ticker } from "@/components/dashboards/ElectionNight.panels";
+import { mapSource, needleSource, NEUTRAL, PARTIES, partyColor, raceSource, shade, TIER_LABEL } from "@/components/dashboards/ElectionNight.charts";
+import { Closest, Dot, PathsPanel, Ticker } from "@/components/dashboards/ElectionNight.panels";
 import {
-  calledCount,
-  chances,
-  CLOSE_TIMES,
+  BY_ID,
+  CLINCH,
   clock,
+  CONTESTS,
   cyclePick,
+  END,
+  LENGTH_S,
   MAJORITY,
-  MINUTES_PER_SECOND,
+  minuteAt,
   pathsTo270,
   picksFor,
-  simulate,
+  popularVote,
+  secondAt,
+  shownAt,
   START,
+  STATES,
   tallyOf,
   type Overrides,
   type Party,
-} from "@/components/dashboards/ElectionNight.sim";
+  type Tally,
+} from "@/components/dashboards/ElectionNight.model";
 
-const FIRST_SEED = 2028;
 const TICK_MS = 100;
 const SPEEDS = [1, 2, 4].map((s) => ({ value: String(s), label: `${s}×` }));
 const MAP_PACKS: Pack[] = ["maps"];
@@ -32,8 +37,8 @@ const CHART_PACKS: Pack[] = ["charts"];
 const GAUGE_PACKS: Pack[] = ["widgets"];
 
 interface Night {
-  seed: number;
-  minute: number;
+  /** Seconds into the replay at 1×. */
+  s: number;
   playing: boolean;
   speed: number;
   overrides: Overrides;
@@ -44,31 +49,30 @@ type Action =
   | { type: "toggle" }
   | { type: "speed"; speed: number }
   | { type: "seek"; minute: number }
-  | { type: "new" }
+  | { type: "end" }
   | { type: "flip"; id: string }
   | { type: "reset" };
 
 function reduce(night: Night, action: Action): Night {
-  const end = simulate(night.seed).end;
   switch (action.type) {
     case "tick": {
-      const minute = Math.min(end, night.minute + (MINUTES_PER_SECOND * night.speed * TICK_MS) / 1000);
-      return { ...night, minute, playing: minute < end };
+      const s = Math.min(LENGTH_S, night.s + (night.speed * TICK_MS) / 1000);
+      return { ...night, s, playing: s < LENGTH_S };
     }
     case "toggle":
       if (night.playing) return { ...night, playing: false };
-      return night.minute >= end ? { ...night, minute: START, playing: true, overrides: {} } : { ...night, playing: true };
+      return night.s >= LENGTH_S ? { ...night, s: 0, playing: true, overrides: {} } : { ...night, playing: true };
     case "speed":
       return { ...night, speed: action.speed };
     case "seek":
-      return { ...night, minute: Math.max(START, Math.min(end, action.minute)) };
-    case "new":
-      return { ...night, seed: night.seed + 1, minute: START, playing: true, overrides: {} };
+      return { ...night, s: secondAt(Math.max(START, Math.min(END, action.minute))) };
+    case "end":
+      return { ...night, s: LENGTH_S, playing: false };
     case "flip": {
-      const election = simulate(night.seed);
-      const state = election.byId[action.id];
-      if (!state) return night;
-      const actual = state.at <= night.minute ? state.winner : null;
+      const contest = BY_ID[action.id];
+      if (!contest) return night;
+      const shown = shownAt(night.s);
+      const actual = CONTESTS.indexOf(contest) < shown ? contest.winner : null;
       const current = action.id in night.overrides ? night.overrides[action.id] : actual;
       const next = actual === null ? cyclePick(current) : current === actual ? (actual === 0 ? 1 : 0) : actual;
       const overrides = { ...night.overrides };
@@ -83,20 +87,19 @@ function reduce(night: Night, action: Action): Night {
 
 export default function ElectionNight() {
   const { mode } = useTheme();
-  const [night, dispatch] = useReducer(reduce, { seed: FIRST_SEED, minute: START, playing: true, speed: 1, overrides: {} });
-  const { seed, minute, playing, speed, overrides } = night;
+  const [night, dispatch] = useReducer(reduce, { s: 0, playing: true, speed: 1, overrides: {} });
+  const { s, playing, speed, overrides } = night;
 
   useTick(() => dispatch({ type: "tick" }), TICK_MS, playing);
 
-  const election = useMemo(() => simulate(seed), [seed]);
-  const called = calledCount(election, minute);
-  const closedThrough = CLOSE_TIMES.filter((t) => t <= minute).at(-1) ?? -Infinity;
-  const bucket = Math.floor(minute / 4);
+  const minute = minuteAt(s);
+  const shown = shownAt(s);
+  const ended = s >= LENGTH_S;
 
-  const picks = useMemo(() => picksFor(election, called, overrides), [election, called, overrides]);
-  const tally = useMemo(() => tallyOf(election, picks), [election, picks]);
-  const paths = useMemo(() => pathsTo270(election, picks, tally), [election, picks, tally]);
-  const odds = useMemo(() => chances(election, bucket * 4, picks), [election, bucket, picks]);
+  const picks = useMemo(() => picksFor(shown, overrides), [shown, overrides]);
+  const tally = useMemo(() => tallyOf(picks), [picks]);
+  const paths = useMemo(() => pathsTo270(picks, tally), [picks, tally]);
+  const votes = useMemo(() => popularVote(shown), [shown]);
   const flips = useMemo(() => new Set(Object.keys(overrides)), [overrides]);
   const whatIf = flips.size > 0;
 
@@ -113,43 +116,40 @@ export default function ElectionNight() {
     [],
   );
 
-  const mapData = useMemo(
-    () => mapSource(election, picks, flips, closedThrough, mode, labelled),
-    [election, picks, flips, closedThrough, mode, labelled],
-  );
+  const mapData = useMemo(() => mapSource(picks, flips, mode, labelled), [picks, flips, mode, labelled]);
   const raceData = useMemo(() => raceSource(tally, mode), [tally, mode]);
-
-  const winner: Party | null = tally.ev[0] >= MAJORITY ? 0 : tally.ev[1] >= MAJORITY ? 1 : null;
-  const over = minute >= election.end;
-
-  const clinchAt = election.clinch && called > election.clinch.index ? election.clinch.at : null;
-  const head = headline(winner, whatIf, tally, clinchAt, called);
+  const head = headline(tally, whatIf, shown === CONTESTS.length);
+  const counted = votes[0] + votes[1];
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <StatusBar label="Election status" status={winner === null ? "watch" : "normal"} title={head.title} detail={head.detail} meta={`${clock(minute)} ET`}>
+      <StatusBar label="Election status" status={head.reached ? "normal" : "watch"} title={head.title} detail={head.detail} meta={`${clock(minute)} ET`}>
         <button type="button" onClick={() => dispatch({ type: "toggle" })} aria-pressed={!playing} className={CONTROL}>
           {playing ? <PauseIcon /> : <PlayIcon />}
-          {playing ? "Pause" : over ? "Replay" : "Play"}
+          {playing ? "Pause" : ended ? "Replay" : "Play"}
         </button>
-        <Segmented label="Speed" options={SPEEDS} value={String(speed)} onChange={(s) => dispatch({ type: "speed", speed: Number(s) })} />
-        <button type="button" onClick={() => dispatch({ type: "new" })} className={CONTROL}>
-          <ShuffleIcon />
-          New election
+        <Segmented label="Speed" options={SPEEDS} value={String(speed)} onChange={(v) => dispatch({ type: "speed", speed: Number(v) })} />
+        <button type="button" onClick={() => dispatch({ type: "end" })} disabled={ended} className={CONTROL}>
+          <SkipIcon />
+          Final result
         </button>
       </StatusBar>
 
       <section className="rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5" aria-label="Race to 270">
         <div className="grid grid-cols-2 items-center gap-x-5 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-          <PartyScore party={0} ev={tally.ev[0]} states={tally.states[0]} chance={odds[0]} mode={mode} align="left" />
+          <PartyScore party={0} ev={tally.ev[0]} states={tally.states[0]} mode={mode} align="left" />
           <div className="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1">
             <p className="mb-1 text-center text-xs font-medium text-ink">{MAJORITY} to win</p>
-            <div className="h-10" role="img" aria-label={`Race to ${MAJORITY}: ${PARTIES[0].short} ${tally.ev[0]}, ${PARTIES[1].short} ${tally.ev[1]}, ${tally.ev[2]} uncalled`}>
+            <div
+              className="h-10"
+              role="img"
+              aria-label={`Race to ${MAJORITY}: ${PARTIES[0].short} ${tally.ev[0]}, ${PARTIES[1].short} ${tally.ev[1]}, ${tally.ev[2]} with no result yet`}
+            >
               <RaceBar dataSource={raceData} />
             </div>
-            <Timeline minute={minute} end={election.end} onSeek={(m) => dispatch({ type: "seek", minute: m })} />
+            <Timeline minute={minute} onSeek={(m) => dispatch({ type: "seek", minute: m })} />
           </div>
-          <PartyScore party={1} ev={tally.ev[1]} states={tally.states[1]} chance={odds[1]} mode={mode} align="right" />
+          <PartyScore party={1} ev={tally.ev[1]} states={tally.states[1]} mode={mode} align="right" />
         </div>
       </section>
 
@@ -157,20 +157,22 @@ export default function ElectionNight() {
         <Panel
           className="xl:col-span-8"
           title="Electoral map"
-          subtitle={whatIf ? `What-if, ${flips.size} ${flips.size === 1 ? "state" : "states"} changed` : "Click a state to flip it"}
+          subtitle={whatIf ? `What-if, ${flips.size} ${flips.size === 1 ? "state" : "states"} changed` : "Real data replay, 5 November 2024"}
           aside={
             whatIf ? (
               <button type="button" onClick={() => dispatch({ type: "reset" })} aria-label="Reset to results" className={CONTROL}>
                 Reset<span className="hidden sm:inline"> to results</span>
               </button>
-            ) : undefined
+            ) : (
+              <span className="hidden text-xs text-dim sm:inline">Click a state to flip it</span>
+            )
           }
         >
           <div
             ref={mapBox}
             className="h-[280px] sm:h-[400px] xl:h-auto xl:min-h-[440px] xl:flex-1"
             role="img"
-            aria-label="Map of the United States coloured by projected winner in each state"
+            aria-label="Map of the United States coloured by each state's certified winner"
           >
             {mapHeight > 0 && <UsMap dataSource={mapData} events={mapEvents} height={mapHeight} />}
           </div>
@@ -178,49 +180,63 @@ export default function ElectionNight() {
         </Panel>
 
         <div className="flex flex-col gap-4 sm:gap-5 xl:col-span-4">
-          <Panel title="Chance of winning" subtitle="3,000 simulated finishes">
-            <Needle summit={odds[1] * 100} mode={mode} />
-            <div className="mt-1 flex items-end justify-between">
-              <Odds party={0} value={odds[0]} mode={mode} />
-              <p className="pb-1 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Tie {(odds[2] * 100).toFixed(1)}%</p>
-              <Odds party={1} value={odds[1]} mode={mode} align="right" />
+          <Panel title="Popular vote" subtitle="Two-candidate share so far">
+            <Needle share={counted > 0 ? (votes[1] / counted) * 100 : 50} mode={mode} />
+            <div className="mt-1 flex items-end justify-between gap-2">
+              <Votes party={0} votes={votes} mode={mode} />
+              <p className="pb-1 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                {counted > 0 ? `Gap ${millions(Math.abs(votes[0] - votes[1]))}` : "No votes yet"}
+              </p>
+              <Votes party={1} votes={votes} mode={mode} align="right" />
             </div>
           </Panel>
-          <Ticker election={election} called={called} mode={mode} />
+          <Ticker shown={shown} mode={mode} />
         </div>
       </div>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <div className="flex flex-col xl:col-span-5">
-          <Battleground election={election} minute={minute} picks={picks} overrides={overrides} mode={mode} />
+          <Closest shown={shown} overrides={overrides} mode={mode} />
         </div>
         <div className="flex flex-col xl:col-span-7">
           <PathsPanel paths={paths} tally={tally} mode={mode} />
         </div>
       </div>
 
-      <p className="text-xs text-dim">A simulated result with fictional parties. Electoral votes follow the 2020 apportionment.</p>
+      <p className="text-xs text-dim">
+        Certified results from the FEC and the Clerk of the House, checked against state certificates at the National Archives. Poll closing times
+        from PBS NewsHour and CBS News. Each state shows its certified count the moment its last polls close, not when it was counted.
+      </p>
     </div>
   );
 }
 
-function headline(winner: Party | null, whatIf: boolean, tally: { ev: [number, number, number] }, clinchAt: number | null, called: number): { title: string; detail: string } {
+function headline(tally: Tally, whatIf: boolean, over: boolean): { title: string; detail: string; reached: boolean } {
+  const winner: Party | null = tally.ev[0] >= MAJORITY ? 0 : tally.ev[1] >= MAJORITY ? 1 : null;
+  const decided = tally.states[0] + tally.states[1];
   if (winner === null) {
-    return { title: whatIf ? "Your scenario has no winner yet" : "No projection yet", detail: `${called} of 51 called, ${tally.ev[2]} electoral votes open` };
+    const title = whatIf ? "Your scenario has no winner yet" : decided === 0 ? "Polls are still open" : `No one at ${MAJORITY} yet`;
+    return { title, detail: `${decided} of ${STATES.length} states in, ${tally.ev[2]} electoral votes open`, reached: false };
   }
-  const name = PARTIES[winner].name;
-  if (whatIf) return { title: `${name} wins your scenario`, detail: `Reaches ${tally.ev[winner]} electoral votes` };
-  return { title: `${name} projected to win`, detail: clinchAt === null ? `Reaches ${tally.ev[winner]} electoral votes` : `Crossed ${MAJORITY} at ${clock(clinchAt)} ET` };
+  const name = PARTIES[winner].short;
+  const other = tally.ev[winner === 0 ? 1 : 0];
+  if (whatIf) return { title: `${name} wins your scenario`, detail: `${tally.ev[winner]} to ${other} electoral votes`, reached: true };
+  if (over) return { title: `${name} wins ${tally.ev[winner]} to ${other}`, detail: "Certified result, all 538 electoral votes", reached: true };
+  return {
+    title: `${name} passes ${MAJORITY}`,
+    detail: CLINCH ? `With the ${clock(CLINCH.close)} ET poll closings` : `${tally.ev[winner]} electoral votes`,
+    reached: true,
+  };
 }
 
-function Timeline({ minute, end, onSeek }: { minute: number; end: number; onSeek: (minute: number) => void }) {
+function Timeline({ minute, onSeek }: { minute: number; onSeek: (minute: number) => void }) {
   return (
     <div className="mt-1 flex items-center gap-3 font-mono text-[11px] tabular-nums text-dim">
-      <span aria-hidden="true">{clock(START).replace(":00", "")}</span>
+      <span aria-hidden="true">{clock(START)}</span>
       <input
         type="range"
         min={START}
-        max={end}
+        max={END}
         step={1}
         value={Math.round(minute)}
         onChange={(e) => onSeek(Number(e.target.value))}
@@ -228,7 +244,7 @@ function Timeline({ minute, end, onSeek }: { minute: number; end: number; onSeek
         aria-valuetext={`${clock(minute)} Eastern`}
         className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
       />
-      <span aria-hidden="true">{clock(end).replace(":00", "")}</span>
+      <span aria-hidden="true">{clock(END)}</span>
     </div>
   );
 }
@@ -263,62 +279,46 @@ const RaceBar = memo(function RaceBar({ dataSource }: { dataSource: object }) {
   return <FusionRender packs={CHART_PACKS} type="stackedbar2d" width="100%" height="100%" dataFormat="json" dataSource={dataSource} />;
 });
 
-function Needle({ summit, mode }: { summit: number; mode: ChartMode }) {
+function Needle({ share, mode }: { share: number; mode: ChartMode }) {
   const chart = useRef<FusionChartInstance | null>(null);
   const keep = useCallback((c: FusionChartInstance) => {
     chart.current = c;
   }, []);
   useEffect(() => {
-    chart.current?.feedData?.(`&value=${summit.toFixed(1)}`);
-  }, [summit]);
+    chart.current?.feedData?.(`&value=${share.toFixed(2)}`);
+  }, [share]);
   return (
-    <div className="h-[150px]" role="img" aria-label={`Needle showing ${PARTIES[1].short} chance of ${Math.round(summit)} percent`}>
-      <NeedleChart key={mode} summit={summit} mode={mode} onChart={keep} />
+    <div className="h-[150px]" role="img" aria-label={`Needle showing ${PARTIES[1].short} at ${share.toFixed(1)} percent of the two-candidate vote`}>
+      <NeedleChart key={mode} share={share} mode={mode} onChart={keep} />
     </div>
   );
 }
 
 const NeedleChart = memo(
-  function NeedleChart({ summit, mode, onChart }: { summit: number; mode: ChartMode; onChart: (c: FusionChartInstance) => void }) {
-    const [dataSource] = useState(() => needleSource(summit, mode));
+  function NeedleChart({ share, mode, onChart }: { share: number; mode: ChartMode; onChart: (c: FusionChartInstance) => void }) {
+    const [dataSource] = useState(() => needleSource(share, mode));
     return <FusionRender packs={GAUGE_PACKS} type="angulargauge" width="100%" height="100%" dataFormat="json" dataSource={dataSource} onRender={onChart} />;
   },
   () => true,
 );
 
-function Odds({ party, value, mode, align = "left" }: { party: Party; value: number; mode: ChartMode; align?: "left" | "right" }) {
+const millions = (v: number) => `${(v / 1e6).toFixed(v >= 1e7 ? 1 : 2)}M`;
+
+function Votes({ party, votes, mode, align = "left" }: { party: Party; votes: [number, number]; mode: ChartMode; align?: "left" | "right" }) {
+  const sum = votes[0] + votes[1];
   return (
     <div className={align === "right" ? "text-right" : ""}>
       <p className={`flex items-center gap-1.5 text-xs text-muted ${align === "right" ? "justify-end" : ""}`}>
         <Dot color={partyColor(party, mode)} className="size-2" />
         {PARTIES[party].short}
       </p>
-      <p className="text-2xl font-light tabular-nums tracking-tight text-ink">{formatChance(value)}</p>
+      <p className="text-2xl font-light tabular-nums tracking-tight text-ink">{sum ? `${((votes[party] / sum) * 100).toFixed(1)}%` : "–"}</p>
+      <p className="font-mono text-[11px] tabular-nums text-dim">{millions(votes[party])} votes</p>
     </div>
   );
 }
 
-function formatChance(p: number): string {
-  if (p >= 0.995 && p < 1) return ">99%";
-  if (p > 0 && p < 0.005) return "<1%";
-  return `${Math.round(p * 100)}%`;
-}
-
-function PartyScore({
-  party,
-  ev,
-  states,
-  chance,
-  mode,
-  align,
-}: {
-  party: Party;
-  ev: number;
-  states: number;
-  chance: number;
-  mode: ChartMode;
-  align: "left" | "right";
-}) {
+function PartyScore({ party, ev, states, mode, align }: { party: Party; ev: number; states: number; mode: ChartMode; align: "left" | "right" }) {
   return (
     <div className={align === "right" ? "text-right" : ""}>
       <p className={`flex items-center gap-2 text-sm font-medium text-ink ${align === "right" ? "justify-end" : ""}`}>
@@ -329,14 +329,14 @@ function PartyScore({
       <p className="mt-1.5 text-4xl font-light leading-none tabular-nums tracking-tight text-ink">{ev}</p>
       <p className="mt-1.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
         {states} {states === 1 ? "state" : "states"}
-        <span className="hidden sm:inline">, {formatChance(chance)} chance</span>
+        <span className="hidden sm:inline">, {PARTIES[party].party}</span>
       </p>
     </div>
   );
 }
 
 function Legend({ mode }: { mode: ChartMode }) {
-  const tiers = ["Safe", "Likely", "Lean"] as const;
+  const tiers = ["Wide", "Clear", "Narrow"] as const;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
       {([0, 1] as const).map((party) => (
@@ -345,15 +345,11 @@ function Legend({ mode }: { mode: ChartMode }) {
           {tiers.map((tier) => (
             <span key={tier} className="flex items-center gap-1">
               <Dot color={shade(party, tier, mode)} />
-              {tier}
+              {TIER_LABEL[tier]}
             </span>
           ))}
         </span>
       ))}
-      <span className="flex items-center gap-1">
-        <Dot color={NEUTRAL.counting[mode]} />
-        Counting
-      </span>
       <span className="flex items-center gap-1">
         <Dot color={NEUTRAL.open[mode]} className="size-2.5 ring-1 ring-line-strong ring-inset" />
         Polls open
@@ -384,10 +380,11 @@ function PlayIcon() {
   );
 }
 
-function ShuffleIcon() {
+function SkipIcon() {
   return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 4.5h2.5c2.5 0 3.5 7 6 7H14M2 11.5h2.5c1 0 1.7-1 2.3-2.2M10.5 4.5H14M12 2.5l2 2-2 2M12 9.5l2 2-2 2" />
+    <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
+      <path d="M2.5 3.3v9.4a.7.7 0 0 0 1.1.6l6.6-4.7a.7.7 0 0 0 0-1.2L3.6 2.7a.7.7 0 0 0-1.1.6Z" />
+      <rect x="11" y="2.5" width="2.5" height="11" rx="1" />
     </svg>
   );
 }

@@ -78,6 +78,8 @@ export const relationship: ChartGroup = {
       packs: ["powercharts"],
       blurb: "Compare profiles across many axes",
       tags: ["radar", "spider", "multi-axis", "profile", "scorecard"],
+      aspect: "4/3",
+      phoneAspect: "4/5",
     },
     {
       slug: "marimekko",

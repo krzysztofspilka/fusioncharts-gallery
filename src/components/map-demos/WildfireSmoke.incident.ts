@@ -296,12 +296,13 @@ export interface Zone {
   structures: number;
 }
 
+/** Real towns, at their USGS GNIS positions (as in `WildfireSmoke.basemap.ts`). Their zones and people are simulated. */
 export const ZONES: Zone[] = [
-  { id: "stonyford", name: "Stonyford", at: [39.375, -122.545], r: 4.2, people: 420, structures: 230 },
-  { id: "lodoga", name: "Lodoga", at: [39.298, -122.492], r: 3.8, people: 310, structures: 170 },
-  { id: "elkcreek", name: "Elk Creek", at: [39.605, -122.54], r: 3.8, people: 380, structures: 200 },
-  { id: "sites", name: "Sites", at: [39.311, -122.336], r: 3.4, people: 140, structures: 80 },
-  { id: "leesville", name: "Leesville", at: [39.186, -122.33], r: 3.4, people: 95, structures: 50 },
+  { id: "stonyford", name: "Stonyford", at: [39.375, -122.544], r: 4.2, people: 420, structures: 230 },
+  { id: "lodoga", name: "Lodoga", at: [39.302, -122.489], r: 3.8, people: 310, structures: 170 },
+  { id: "elkcreek", name: "Elk Creek", at: [39.605, -122.539], r: 3.8, people: 380, structures: 200 },
+  { id: "sites", name: "Sites", at: [39.309, -122.339], r: 3.4, people: 140, structures: 80 },
+  { id: "leesville", name: "Leesville", at: [39.189, -122.424], r: 3.4, people: 95, structures: 50 },
   { id: "maxwell", name: "Maxwell", at: [39.276, -122.191], r: 4, people: 1100, structures: 470 },
 ];
 
@@ -366,16 +367,16 @@ export function evacTotals(m: Model, pass: number): { order: number; warning: nu
 /* Facilities --------------------------------------------------------------------------------------- */
 
 export const FACILITIES = [
-  { id: "icp", name: "Incident command post", short: "ICP", at: [39.524, -122.193] as LatLon, note: "Willows" },
-  { id: "staging", name: "Staging area", short: "Staging", at: [39.154, -122.149] as LatLon, note: "Williams" },
+  { id: "icp", name: "Incident command post", short: "ICP", at: [39.524, -122.194] as LatLon, note: "Willows" },
+  { id: "staging", name: "Staging area", short: "Staging", at: [39.155, -122.149] as LatLon, note: "Williams" },
   { id: "helibase", name: "Helibase", short: "Helibase", at: [39.47, -122.33] as LatLon, note: "Glenn County" },
 ];
 
-/** Where helicopters fill their buckets. */
+/** Where helicopters fill their buckets: open water on each reservoir, checked against its TIGER outline. */
 export const DIP_SITES: { name: string; at: LatLon }[] = [
-  { name: "East Park Reservoir", at: [39.36, -122.515] },
-  { name: "Stony Gorge Reservoir", at: [39.58, -122.53] },
-  { name: "Indian Valley Reservoir", at: [39.08, -122.53] },
+  { name: "East Park Reservoir", at: [39.359, -122.507] },
+  { name: "Stony Gorge Reservoir", at: [39.583, -122.528] },
+  { name: "Indian Valley Reservoir", at: [39.092, -122.536] },
 ];
 
 /** Air tankers come in from their base to the south-east. */

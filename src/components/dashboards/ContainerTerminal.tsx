@@ -57,6 +57,7 @@ import {
   modalLastWeek,
   modalToday,
   MODES,
+  quarterOf,
   quayText,
   REEFER_DEV,
   REEFER_PLUGS,
@@ -118,6 +119,7 @@ import {
   mapSource,
   MODE_COLORS,
   modalSource,
+  portSource,
   progressSource,
   reeferFeed,
   reeferStreamSource,
@@ -128,13 +130,16 @@ import {
   vesselMarker,
   windFeed,
   windSource,
+  EUROSTAT_COLOR,
   YARD_BANDS,
+  YEAR_COLORS,
   yardColor,
   yardSource,
   type ProgressRow,
   type VesselMark,
 } from "@/components/dashboards/ContainerTerminal.charts";
 import { along, NARROW_WINDOW, remainingPath, SPEED_KMH, WIDE_WINDOW } from "@/components/dashboards/ContainerTerminal.geo";
+import { PORT_QUARTERS, PORT_SOURCES } from "@/components/dashboards/ContainerTerminal.data";
 import { BayPlan, BlockDetail, CraneSplit, CropMap, GanttFrame, Key, KeyList, LABEL, Lanes, MapLabels, Reading, ReberthBar, toStatus, type MapInstance } from "@/components/dashboards/ContainerTerminal.parts";
 
 const GANTT: Pack[] = ["gantt"];
@@ -152,7 +157,14 @@ interface Slot {
   born: number;
   /** For streams: the last bucket fed. */
   fed: number;
+  /** The chart's box, watched so charts off screen skip their updates. */
+  el: Element | null;
 }
+
+/** The element FusionCharts draws a chart into. */
+const boxOf = (chart: FusionChartInstance) => (chart as FusionChartInstance & { options?: { containerElement?: Element } }).options?.containerElement ?? null;
+
+const SOURCE_LINK = "underline decoration-dotted underline-offset-2 hover:text-ink";
 
 const signed = (n: number, digits = 0) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(digits)}`;
 const dir = (d: number, eps = 0.05): Delta["direction"] => (d > eps ? "up" : d < -eps ? "down" : "flat");
@@ -293,16 +305,29 @@ export default function ContainerTerminal() {
     latest.current = { view, mode, narrow, range, focusCrane, focusBlock, focusReefer, blockVals, marks, gate, modalNow, dwell, progressRows, sel: focusCall?.id ?? null };
   });
 
+  // Charts off screen skip their updates, and catch up on the first tick back in view.
+  const onScreen = useRef(new WeakMap<Element, boolean>());
+  const observer = useRef<IntersectionObserver | null>(null);
+  const watch = useCallback((el: Element | null) => {
+    if (!el || typeof IntersectionObserver === "undefined") return el;
+    observer.current ??= new IntersectionObserver((entries) => {
+      for (const e of entries) onScreen.current.set(e.target, e.isIntersecting);
+    }, { rootMargin: "120px 0px" });
+    observer.current.observe(el);
+    return el;
+  }, []);
+  useEffect(() => () => observer.current?.disconnect(), []);
+
   const drawnMarkers = useRef(new Map<string, string>());
   const onMapReady = useCallback((chart: MapInstance) => {
     const l = latest.current;
-    slots.current.map = { chart, struct: l.mode, data: "", at: 0, busy: false, born: performance.now(), fed: 0 };
+    slots.current.map = { chart, struct: l.mode, data: "", at: 0, busy: false, born: performance.now(), fed: 0, el: watch(boxOf(chart)) };
     drawnMarkers.current = new Map(l.marks.map((m) => [m.call.id, markerKey(vesselMarker(m, l.view, l.mode, m.call.id === l.sel))]));
-  }, []);
+  }, [watch]);
 
   const keep = useCallback(
     (name: string) => (chart: FusionChartInstance) => {
-      const slot: Slot = { chart: chart as FusionChartInstance, struct: "", data: "", at: 0, busy: false, born: performance.now(), fed: built.current[name] ?? latest.current.view.t };
+      const slot: Slot = { chart: chart as FusionChartInstance, struct: "", data: "", at: 0, busy: false, born: performance.now(), fed: built.current[name] ?? latest.current.view.t, el: watch(boxOf(chart)) };
       chart.addEventListener?.("renderComplete", () => {
         slot.busy = false;
       });
@@ -311,7 +336,7 @@ export default function ContainerTerminal() {
       });
       slots.current[name] = slot;
     },
-    [],
+    [watch],
   );
 
   // A theme or layout change remounts most charts. The yard heat map and the map stay mounted and are restyled.
@@ -329,6 +354,7 @@ export default function ContainerTerminal() {
     const alive = (name: string) => {
       const slot = slots.current[name];
       if (!slot || slot.chart.disposed || nowMs - slot.born < 400) return null;
+      if (slot.el && onScreen.current.get(slot.el) === false) return null;
       return slot;
     };
     const sync = (name: string, struct: string, data: string, every: number, build: () => object) => {
@@ -684,9 +710,39 @@ export default function ContainerTerminal() {
     setRange(r);
   };
 
+  // Another real quarter: start the terminal again at that quarter's volume and date.
+  const pickQuarter = (id: string) => {
+    if (id === sim.quarter) return;
+    if (scenario.playing) scenario.stop();
+    const b = bootWithHistory(T_LIVE, false, id);
+    snaps.current = b.snaps;
+    setSim(b.sim);
+    setRange("live");
+    setReplay(null);
+    setSel(null);
+    setTest(null);
+    setCrane(null);
+    setBlock(null);
+    setReefer(null);
+  };
+  const pickQuarterRef = useRef(pickQuarter);
+  useEffect(() => {
+    pickQuarterRef.current = pickQuarter;
+  });
+  const portEvents = useMemo<FusionRenderProps["events"]>(
+    () => ({
+      dataplotClick: (_e, args) => {
+        const i = (args as { dataIndex?: number } | undefined)?.dataIndex;
+        const q = typeof i === "number" ? PORT_QUARTERS[i] : undefined;
+        if (q) pickQuarterRef.current(q.id);
+      },
+    }),
+    [],
+  );
+
   const play = () => {
     const now = Math.round(sim.t / 5) * 5;
-    const b = bootWithHistory(now, true);
+    const b = bootWithHistory(now, true, sim.quarter);
     snaps.current = b.snaps;
     setSim(b.sim);
     setRange("live");
@@ -744,7 +800,10 @@ export default function ContainerTerminal() {
           ? { status: "watch", title: `Terminal running, ${ruleAlerts.length} ${ruleAlerts.length === 1 ? "item" : "items"} on watch`, detail: ruleAlerts[0].title }
         : { status: "normal", title: "Terminal running normally", detail: `${met.berthed} vessels alongside, ${met.inbound24} due in the next 24 h` };
   const speed =
-    range === "replay" ? "replay of recorded history, live paused" : scenario.playing ? `scenario, ${scenarioPace(scenario.elapsed)} min a second` : "simulated, 1 s is 1 min";
+    range === "replay" ? "is replaying recorded history" : scenario.playing ? `runs the scenario at ${scenarioPace(scenario.elapsed)} min a second` : "runs 1 min a second";
+  const quarter = quarterOf(sim.quarter);
+  const yearAgo = PORT_QUARTERS.find((q) => q.id === `${Number(quarter.id.slice(0, 4)) - 1}${quarter.id.slice(4)}`);
+  const portChange = yearAgo ? (quarter.port / yearAgo.port - 1) * 100 : null;
 
   const rail: RailAlert[] = alertList.map((a) => ({ id: a.id, status: toStatus(a.level), time: when(a.t, t), title: a.title, detail: a.detail }));
 
@@ -753,7 +812,7 @@ export default function ContainerTerminal() {
   const mapWin = narrow ? NARROW_WINDOW : WIDE_WINDOW;
   const ganttHeight = GANTT_HEAD + SECTIONS * ganttRowPx(narrow) + GANTT_FOOT;
   const testKey = testResult ? `${test?.id}|${test?.sec}|${test?.shift}` : "";
-  const ganttFrame = `${version}|${Math.floor(t / 15)}|${view.rev}|${focusCall?.id}|${testKey}|${win.from}|${clashList.length}|${range === "replay"}`;
+  const ganttFrame = `${version}|${Math.floor(t / 30)}|${view.rev}|${focusCall?.id}|${testKey}|${win.from}|${clashList.length}|${range === "replay"}`;
   const avgRate = craneRates.filter((_, i) => view.cranes[i].call).reduce((a, v, _, arr) => a + v / arr.length, 0);
   const windStatus: Level = met.paused ? "critical" : met.gust > WIND_CAUTION ? "watch" : "normal";
   const inbound = marks.slice(0, narrow ? 4 : 6);
@@ -846,7 +905,7 @@ export default function ContainerTerminal() {
         <Panel
           className="md:col-span-2 xl:col-span-12"
           title="Berth plan"
-          subtitle={`Quay by time, ${days} days, updates every minute`}
+          subtitle={`Simulated at Rotterdam's real ${quarter.label} volume, ${days} days`}
           aside={
             <div className="flex flex-wrap items-center gap-2">
               {clashList.length > 0 && <StatusBadge status="critical" label={`${clashList.length} ${clashList.length === 1 ? "clash" : "clashes"}`} />}
@@ -945,7 +1004,50 @@ export default function ContainerTerminal() {
           )}
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Rules first, then the log" bodyClassName="min-h-[320px]">
+        <Panel
+          className="md:col-span-2 xl:col-span-12"
+          title="Port of Rotterdam"
+          subtitle={`Real volumes, ${quarter.label} replayed`}
+          value={(quarter.port / 1000).toFixed(2)}
+          unit="M TEU"
+          aside={
+            <div className="flex items-center gap-2">
+              <label htmlFor="port-quarter" className="text-xs text-muted">
+                Quarter
+              </label>
+              <select id="port-quarter" className={CONTROL} value={sim.quarter} onChange={(e) => pickQuarter(e.target.value)}>
+                {PORT_QUARTERS.map((q) => (
+                  <option key={q.id} value={q.id}>
+                    {q.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          }
+        >
+          <LiveChart
+            packs={CHARTS}
+            type="mscombi2d"
+            label={`Columns of containers handled by the port of Rotterdam each quarter from ${PORT_QUARTERS[0].label} to ${PORT_QUARTERS[PORT_QUARTERS.length - 1].label}, in TEU, with Eurostat's count as a line. ${quarter.label} is replayed`}
+            className="h-[240px] w-full"
+            version={`${version}|${sim.quarter}`}
+            build={() => portSource(PORT_QUARTERS, sim.quarter, mode, narrow)}
+            events={portEvents}
+            interactive
+          />
+          <KeyList label="Port chart key">
+            {Object.entries(YEAR_COLORS).map(([year, c]) => (
+              <Key key={year} color={c[mode]} label={`Port count, ${year}`} />
+            ))}
+            <Key color={EUROSTAT_COLOR[mode]} label="Eurostat count" kind="line" />
+          </KeyList>
+          <p className="mt-2 text-xs text-muted">
+            {quarter.label} handled {(quarter.port / 1000).toFixed(2)} million TEU
+            {portChange !== null && `, ${portChange >= 0 ? "up" : "down"} ${Math.abs(portChange).toFixed(1)}% on ${yearAgo?.label}`}. Eurostat counts 2% to 4% fewer on its own definition.
+          </p>
+        </Panel>
+
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Simulated, rules first" bodyClassName="min-h-[320px]">
           <div className="relative flex max-h-[560px] min-h-[320px] flex-1 flex-col xl:max-h-none">
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pr-1 xl:absolute xl:inset-0">
               <AlertRail alerts={rail} onSelect={onAlert} empty="No alerts, the terminal is running normally" />
@@ -956,7 +1058,7 @@ export default function ContainerTerminal() {
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Crane productivity"
-          subtitle="Gross moves an hour over the last 60 min, updates every minute"
+          subtitle="Simulated gross moves an hour, last 60 min"
           value={avgRate.toFixed(1)}
           unit="avg / h"
           tone={met.paused ? "bad" : null}
@@ -1020,7 +1122,7 @@ export default function ContainerTerminal() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Crane wind" subtitle="At crane height, peak of 5 s readings each minute" value={String(Math.round(met.gust))} unit="km/h" tone={windStatus === "critical" ? "bad" : windStatus === "watch" ? "warn" : null}>
+        <Panel className="xl:col-span-6" title="Crane wind" subtitle="Simulated peak gust at crane height, each minute" value={String(Math.round(met.gust))} unit="km/h" tone={windStatus === "critical" ? "bad" : windStatus === "watch" ? "warn" : null}>
           <LiveChart
             packs={WIDGETS}
             type="realtimeline"
@@ -1046,7 +1148,7 @@ export default function ContainerTerminal() {
           </dl>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Vessel progress" subtitle="Moves done and left, updates every minute">
+        <Panel className="xl:col-span-6" title="Vessel progress" subtitle="Simulated moves done and left, every minute">
           <LiveChart
             packs={CHARTS}
             type="stackedbar2d"
@@ -1073,7 +1175,7 @@ export default function ContainerTerminal() {
           </ul>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-12" title="Yard occupancy" subtitle="Utilization per block, updates every minute">
+        <Panel className="md:col-span-2 xl:col-span-12" title="Yard occupancy" subtitle="Simulated utilization per block, every minute">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div className="min-w-0">
               <LiveChart
@@ -1104,7 +1206,7 @@ export default function ContainerTerminal() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Approaching vessels" subtitle="Next 3 days, positions every 5 min" aside={<p className="text-xs text-dim">Shape and colour show ETA against plan</p>}>
+        <Panel className="xl:col-span-6" title="Approaching vessels" subtitle="Simulated, next 3 days, positions every 5 min" aside={<p className="text-xs text-dim">Shape and colour show ETA against plan</p>}>
           <CropMap
             win={mapWin}
             label={`Map of the sea approaches to the terminal with ${marks.length} inbound vessels, marked by how late they are against plan. Click a vessel to open it in the berth plan`}
@@ -1139,7 +1241,7 @@ export default function ContainerTerminal() {
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-6" title="Reefer monitoring" subtitle="Set-point deviations and power alarms, every minute" value={String(reeferAlarms)} unit="in alarm" tone={reeferAlarms ? "warn" : null}>
+        <Panel className="xl:col-span-6" title="Reefer monitoring" subtitle="Simulated set-point deviations and power alarms" value={String(reeferAlarms)} unit="in alarm" tone={reeferAlarms ? "warn" : null}>
           <LiveChart
             packs={WIDGETS}
             type="realtimeline"
@@ -1201,7 +1303,7 @@ export default function ContainerTerminal() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-12" title="Truck gate" subtitle={`Turnaround by hour and appointment adherence, last ${gateSpan} h, every 5 min`}>
+        <Panel className="md:col-span-2 xl:col-span-12" title="Truck gate" subtitle={`Simulated turnaround and slot adherence, last ${gateSpan} h`}>
           <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div className="min-w-0">
               <LiveChart
@@ -1241,7 +1343,7 @@ export default function ContainerTerminal() {
         </Panel>
 
 
-        <Panel className="xl:col-span-4" title="Automated fleet" subtitle="Vehicles by state, every minute" value={String(met.fleet.work)} unit={`of ${FLEET_SIZE} working`}>
+        <Panel className="xl:col-span-4" title="Automated fleet" subtitle="Simulated vehicles by state" value={String(met.fleet.work)} unit={`of ${FLEET_SIZE} working`}>
           <LiveChart
             packs={WIDGETS}
             type="realtimestackedarea"
@@ -1262,7 +1364,7 @@ export default function ContainerTerminal() {
           </dl>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Modal split" subtitle="Boxes by mode, every 15 min">
+        <Panel className="xl:col-span-4" title="Modal split" subtitle="Simulated boxes by mode">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-cols-1">
             <LiveChart
               packs={POWER}
@@ -1316,7 +1418,7 @@ export default function ContainerTerminal() {
           <p className="mt-2 text-[11px] text-dim">Solid slices are today, faded slices the same time last week</p>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Dwell time" subtitle="Import container-days by line, hourly">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Dwell time" subtitle="Simulated container-days by line">
           <LiveChart
             packs={CHARTS}
             type="pareto2d"
@@ -1336,7 +1438,15 @@ export default function ContainerTerminal() {
         </Panel>
       </div>
       <p className="text-xs text-dim">
-        {TERMINAL} is fictional, and its clock is {speed}.
+        Rotterdam&rsquo;s container volumes per quarter are real. {TERMINAL} is fictional and simulated, and its clock {speed}. Sources:{" "}
+        <a href={PORT_SOURCES.port.url} target="_blank" rel="noreferrer" className={SOURCE_LINK}>
+          {PORT_SOURCES.port.name}
+        </a>{" "}
+        and{" "}
+        <a href={PORT_SOURCES.eurostat.url} target="_blank" rel="noreferrer" className={SOURCE_LINK}>
+          {PORT_SOURCES.eurostat.name}
+        </a>
+        .
       </p>
     </div>
   );

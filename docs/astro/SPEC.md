@@ -222,7 +222,7 @@ All eight were met when phase 1 finished. Keep them true.
 | A `Link` component and `withBase()` | `SITE_BASE` can move the whole site under a sub-path with no code change |
 | Redirect pages written from a list, not Astro's `redirects` config | Astro's static redirects drop the query and the fragment, which carry map names and Theme Editor share links |
 | `build.format: "file"` and no trailing slash | Keeps the old address shape and avoids a redirect hop on GitHub Pages |
-| Share image as a static file, `public/og-image.png` | The image never changed per page. Drawing it at build time would add a dependency for nothing. It is the image the Next.js site served |
+| Share pictures: one per section in `public/og/`, one per Charts and Stock demo drawn at build time | A link to a demo previews that demo. Astro's own image service draws the PNGs with sharp, which Astro installs, so no dependency is added. `src/lib/discovery/share-images.ts` says which page gets which |
 | Security headers in `public/_headers` | Netlify and Cloudflare Pages read it. GitHub Pages can't set headers, so the page also sets its referrer policy in a meta tag |
 | `useHydrated()` instead of a global "hydrated" flag | Islands hydrate one by one, so only each island can know when it is hydrated |
 | No `"type": "module"` in `package.json` | Playwright then loads specs as CommonJS, and specs keep importing `src/lib` with its JSON files |

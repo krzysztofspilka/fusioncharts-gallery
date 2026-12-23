@@ -2,10 +2,14 @@ export type Scenario = "steady" | "load" | "trip" | "leak";
 export type Priority = 1 | 2 | 3;
 export type CsfState = "sat" | "idle" | "yellow" | "orange" | "red";
 
-export const TICK_MS = 250;
+const TICK_MS = 250;
 export const SPEED = 10;
 export const DT = (TICK_MS / 1000) * SPEED;
-export const WINDOW = 240;
+/** The screen redraws twice a second and the plant steps twice per redraw, so it keeps its pace at half the drawing. */
+const STEPS_PER_FRAME = 2;
+export const FRAME_MS = TICK_MS * STEPS_PER_FRAME;
+/** Trend samples kept: one a redraw, 5 plant seconds apart, so ten plant minutes. */
+export const WINDOW = 120;
 const RATED_MWE = 1150;
 export const BANKS = ["SA", "SB", "SC", "SD", "A", "B", "C", "D"];
 const SG_NAMES = ["A", "B", "C", "D"];
@@ -38,7 +42,8 @@ const ISOLATE_AFTER = 60;
 const NO_LOAD_TAVG = 291.7;
 const FULL_LOAD_RISE = 15.3;
 const PZR_SET = 15.51;
-const CLOCK_START = Date.UTC(2026, 0, 12, 8, 50, 0);
+/** The shift starts on the last day of the real unit history, 23 December 2026, with McGuire 1 at 100%. */
+const CLOCK_START = Date.UTC(2026, 11, 23, 8, 50, 0);
 const RESTORE_S = 60;
 const LEAK_FADE_S = 10;
 
@@ -269,9 +274,15 @@ function initial(): Plant {
   };
 }
 
+/** Trends keep one sample a redraw, and every sample that carries an event marker. */
+function record(history: Sample[], p: Plant, sample: Sample): Sample[] {
+  if (p.tick % STEPS_PER_FRAME !== 0 && !sample.marker) return history;
+  return [...history.slice(history.length >= WINDOW ? 1 : 0), sample];
+}
+
 export function createPlant(): Plant {
   let p = initial();
-  for (let i = 0; i < WINDOW; i += 1) p = step(p);
+  for (let i = 0; i < WINDOW * STEPS_PER_FRAME; i += 1) p = step(p);
   return { ...p, alarms: [] };
 }
 
@@ -317,7 +328,7 @@ function restoring(prev: Plant): Plant {
   p.rods = p.rods.map(Math.round);
   const events = prev.marker ? [prev.marker] : [];
   p.marker = null;
-  p.history = [...prev.history.slice(prev.history.length >= WINDOW ? 1 : 0), sampleOf({ ...p, marker: events.at(-1) ?? null })];
+  p.history = record(prev.history, p, sampleOf({ ...p, marker: events.at(-1) ?? null }));
   p.alarms = updateAlarms(prev.alarms, p);
   return p;
 }
@@ -473,8 +484,7 @@ export function step(prev: Plant): Plant {
   p.subcool = tsat(p.pzrP) - p.thot;
 
   p.marker = null;
-  const sample = sampleOf({ ...p, marker: events.at(-1) ?? null });
-  p.history = [...prev.history.slice(prev.history.length >= WINDOW ? 1 : 0), sample];
+  p.history = record(prev.history, p, sampleOf({ ...p, marker: events.at(-1) ?? null }));
   p.alarms = updateAlarms(prev.alarms, p);
   return p;
 }

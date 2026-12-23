@@ -10,10 +10,12 @@ import {
   values,
   type BuildContext,
   type Builder,
+  type Live,
 } from "@/lib/builders/shared";
 import { dragHelp } from "@/lib/builders/drag-help";
-import { categoricalTable, cited, copyAttrs, needReal, points, realData, sample, sourceLine, unitText, type Categorical, type Real } from "@/lib/real-data";
+import { categoricalTable, cited, copyAttrs, needReal, points, realData, sample, unitText, type Categorical, type Real } from "@/lib/real-data";
 import { INTERACTIVE_SHAPES } from "@/lib/real-data/interactive";
+import { RELATIONSHIP_SHAPES } from "@/lib/real-data/relationship";
 import { XY_BINNED, type Binned } from "@/lib/real-data/xy";
 
 const SINGLE_3D = new Set(["column3d", "bar3d", "pareto3d", "mscolumn3d", "msbar3d", "stackedcolumn3d", "stackedbar3d"]);
@@ -180,7 +182,75 @@ const multiSeries: Builder = (ctx) => regionSeries(ctx);
 
 const stacked: Builder = (ctx) => regionSeries(ctx, { showSum: "1" });
 
-const radar: Builder = (ctx) => regionSeries(ctx, { radarFillAlpha: "12", xAxisName: "", yAxisName: "" });
+/** FusionCharts draws a radar's axes anticlockwise from the top, so the first stays on top and the rest turn round to read clockwise. */
+const clockwise = <T>(list: readonly T[]): T[] => [list[0], ...list.slice(1).reverse()];
+
+const RADAR_HINT: Live = {
+  controls: [{ id: "hint", kind: "hint", label: "Hover a dot or a legend name", gesture: "move" }],
+  attach: () => ({ stop: () => undefined }),
+};
+
+/**
+ * Two decathlon world records as two shapes in contrasting colours, each with a firm outline and a dot on every event
+ * over a light fill, so both outlines stay clear where the shapes overlap. Each event's name takes the colour of the
+ * athlete who scored more there. A dot's tooltip gives the mark behind its points and the gap to the other athlete, and
+ * pointing at a name in the legend fades the other shape. The rings' values are left off, as they would sit on the shapes.
+ */
+const radar: Builder = (ctx) => {
+  const set = RELATIONSHIP_SHAPES.radar;
+  const { categories: events, series } = set.data;
+  const hues = [ctx.palette[2], ctx.palette[1]];
+  // On a light card the names take a deeper shade of their colour, which keeps them at 4.5:1 contrast.
+  const ink = hues.map((hue) => (ctx.mode === "light" ? mix(hue, ctx.ink.text, 0.25) : hue));
+  const pts = unitText(set.copy);
+  const leader = (i: number) => (series[0].values[i] >= series[1].values[i] ? 0 : 1);
+  const tip = (k: number, i: number) => {
+    const own = series[k];
+    const other = series[1 - k];
+    const gap = own.values[i] - other.values[i];
+    const against = gap === 0 ? `Level with ${other.surname}` : `${pts(Math.abs(gap))} ${gap > 0 ? "ahead of" : "behind"} ${other.surname}`;
+    return `<b>${events[i]}</b><br>${own.name}<br>${own.marks[i]} for ${pts(own.values[i])}<br>${against}`;
+  };
+  return {
+    config: {
+      type: ctx.meta.type,
+      dataSource: {
+        chart: chart(ctx, {
+          ...copyAttrs(set.copy),
+          showYAxisValues: "0",
+          plotFillAlpha: "30",
+          showPlotBorder: "1",
+          plotBorderThickness: "3",
+          plotBorderAlpha: "100",
+          drawAnchors: "1",
+          anchorAlpha: "100",
+          anchorRadius: "5",
+          anchorBorderThickness: "2",
+          anchorHoverRadius: "8",
+          labelFontBold: "1",
+          plotHighlightEffect: "fadeout|alpha=8",
+        }),
+        categories: [{ category: clockwise(events.map((label, i) => ({ label, fontColor: ink[leader(i)] }))) }],
+        dataset: series.map((s, k) => ({
+          seriesname: s.name,
+          color: hues[k],
+          plotBorderColor: hues[k],
+          data: clockwise(s.values.map((v, i) => ({ value: str(v), toolText: tip(k, i) }))),
+        })),
+      },
+      live: RADAR_HINT,
+    },
+    table: table(
+      `${set.copy.caption}.`,
+      [set.copy.category, ...series.map((s) => s.name)],
+      [
+        ...events.map((event, i) => [event, ...series.map((s) => `${s.marks[i]}, ${pts(s.values[i])}`)]),
+        ["Total", ...series.map((s) => pts(s.values.reduce((sum, v) => sum + v, 0)))],
+      ],
+    ),
+    ...cited(set),
+  };
+};
 
 const marimekko: Builder = (ctx) =>
   regionSeries(ctx, { showValues: "0", decimals: "1", plotToolText: "<b>$seriesName</b>, $label<br/>$dataValue ($percentValue)" });
@@ -226,8 +296,9 @@ const stackedGrouped: Builder = (ctx) => {
 };
 
 /**
- * Series drawn in the same slot. Each later series covers the one before, so the last is an outline over a pale fill:
- * the series behind it shows through wherever it is the shorter one. Only the first series prints its values.
+ * Series drawn in the same slot. FusionCharts draws each later series narrower and on top, so the data lists the
+ * benchmark first and the result last. The benchmark is a wide, pale frame with a solid edge; the result is a narrow,
+ * solid column inside it that prints its values, so the overlap reads at a glance whichever is the larger.
  */
 const overlapped: Builder = (ctx) => {
   const { meta } = ctx;
@@ -241,14 +312,27 @@ const overlapped: Builder = (ctx) => {
         chart: chart(ctx, {
           ...copyAttrs(set.copy),
           showPlotBorder: "1",
+          // Set, the gap between slots also lifts FusionCharts' cap on the width of overlapped columns.
+          plotSpacePercent: "30",
+          // A halo round each value, so the benchmark's edge can't cross the digits where the two are close.
+          textOutline: "1",
           plotToolText: "<b>$seriesName</b><br/>$label: $dataValue",
         }),
         categories: categories(cats),
         dataset: series.map((s, i) => {
-          const color = ctx.palette[i];
+          // The result keeps the first hue; each benchmark behind it takes the next.
+          const color = ctx.palette[i === front ? 0 : i + 1];
           return i === front
-            ? { seriesname: s.name, color, alpha: "22", plotBorderColor: color, plotBorderThickness: "2", plotBorderAlpha: "100", data: values(s.values) }
-            : { seriesname: s.name, color, plotBorderAlpha: "0", ...(i === 0 ? { showValues: "1" } : {}), data: values(s.values) };
+            ? { seriesname: s.name, color, alpha: "100", plotBorderAlpha: "0", showValues: "1", data: values(s.values) }
+            : {
+                seriesname: s.name,
+                color,
+                alpha: "30",
+                plotBorderColor: color,
+                plotBorderThickness: "2",
+                plotBorderAlpha: "100",
+                data: values(s.values),
+              };
         }),
       },
     },
@@ -700,7 +784,7 @@ const drillDown: Builder = (ctx) => {
         chart: chart(ctx, {
           ...copyAttrs(set.copy),
           // The source line carries the hint too, as nothing else says the columns open.
-          subCaption: `${sourceLine(set.copy)}. Click a column to see each ${partName.toLowerCase()}`,
+          subCaption: `Click a column to see each ${partName.toLowerCase()}`,
           showValues: "1",
           plotToolText: `<b>$label</b><br/>$dataValue<br/>Click for each ${partName.toLowerCase()}`,
         }),

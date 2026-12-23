@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
 import { CONTROL, fmtInt, StatusBadge, StatusIcon, statusText, toneHex, type Status } from "@/components/dashboards/kit";
 import { C, CAR_KEYS, CAR_LABELS, safetyStatus, SAFETY_BANDS, ZONE_STEPS, zoneColor } from "@/components/dashboards/TaxiFleet.charts";
-import { clock, MIN, type NearCar, type Shift, type Waiting } from "@/components/dashboards/TaxiFleet.sim";
+import { CAR_STEP, clock, DAY_LABEL, MIN, type NearCar, type Shift, type Waiting } from "@/components/dashboards/TaxiFleet.sim";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
 
@@ -60,7 +60,7 @@ export function Reading({ color, label, value, unit, status, shape = "line" }: {
 /** What the hexagons and car marks on the map mean. */
 export function MapLegend({ mode, showCars, counts }: { mode: ChartMode; showCars: boolean; counts: number[] | null }) {
   return (
-    <div className="mt-3 flex flex-col gap-2 text-xs text-muted lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+    <div className="flex flex-col gap-3 text-xs text-muted">
       <div className="min-w-0">
         <p className={LABEL}>Demand ÷ free cars</p>
         <ul className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1" aria-label="Zone colours">
@@ -78,7 +78,7 @@ export function MapLegend({ mode, showCars, counts }: { mode: ChartMode; showCar
       </div>
       {showCars && (
         <div className="min-w-0 shrink-0">
-          <p className={LABEL}>Cars, one mark per eight</p>
+          <p className={LABEL}>Simulated cars, one mark per {CAR_STEP}</p>
           <ul className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1" aria-label="Car marks">
             {CAR_KEYS.map((k, i) => (
               <Key key={k} color={C[k][mode]} label={CAR_LABELS[i]} shape={i === 0 ? "circle" : i === 1 ? "triangle" : i === 2 ? "diamond" : "ring"} value={counts ? fmtInt(counts[i]) : undefined} />
@@ -113,6 +113,7 @@ export function ZoneCard({
   sendable,
   moved,
   liveNote,
+  real,
 }: {
   name: string;
   district: string;
@@ -130,6 +131,8 @@ export function ZoneCard({
   sendable: boolean;
   moved: string | null;
   liveNote: string | null;
+  /** Recorded trips from this zone: pickups so far, with the day's average fare, card tip and miles. */
+  real: { pickups: number; fare: number; tip: number; miles: number };
 }) {
   const id = useId();
   return (
@@ -142,6 +145,17 @@ export function ZoneCard({
         <StatusBadge status={status} label={`${ratio >= 9.95 ? "Over 10" : ratio.toFixed(1)} demand ÷ free cars`} />
       </div>
       {liveNote && <p className="text-xs text-muted md:col-span-3">{liveNote}</p>}
+      <section aria-labelledby={`${id}-real`} className="md:col-span-3">
+        <h4 id={`${id}-real`} className={LABEL}>
+          Real trips from here, {DAY_LABEL}
+        </h4>
+        <dl className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+          <RealStat label="Pickups so far" value={fmtInt(real.pickups)} />
+          <RealStat label="Average fare" value={`$${real.fare.toFixed(2)}`} />
+          <RealStat label="Card tip" value={`${Math.round(real.tip)}%`} />
+          <RealStat label="Average trip" value={`${real.miles.toFixed(1)} mi`} />
+        </dl>
+      </section>
 
       <section aria-labelledby={`${id}-q`}>
         <div className="flex items-baseline justify-between gap-2">
@@ -235,6 +249,15 @@ export function ZoneCard({
         </button>
         {moved && <p className="mt-2 text-xs text-muted">{moved}</p>}
       </section>
+    </div>
+  );
+}
+
+function RealStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] text-muted">{label}</dt>
+      <dd className="font-mono text-sm tabular-nums text-ink">{value}</dd>
     </div>
   );
 }
@@ -357,7 +380,8 @@ export function BaysBar({ used, total, color }: { used: number; total: number; c
   return (
     <div className="flex h-[170px] gap-1.5" aria-hidden="true">
       <div className="relative w-7 overflow-hidden rounded-md border border-line bg-surface2">
-        <div className="absolute inset-x-0 bottom-0 transition-[height] duration-700" style={{ height: `${pct}%`, background: color }} />
+        {/* No transition: the value moves every tick, and an animated height would lay out the page each frame. */}
+        <div className="absolute inset-x-0 bottom-0" style={{ height: `${pct}%`, background: color }} />
       </div>
       <div className="flex flex-col justify-between py-0.5 font-mono text-[10px] text-dim">
         <span>{total}</span>

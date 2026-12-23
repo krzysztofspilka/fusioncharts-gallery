@@ -79,6 +79,39 @@ const tone = (v: number, digits = 2) => toneOf(v, 0.5 * 10 ** -(digits + 2));
 const usd = (v: number, digits = 1) => `$${v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}m`;
 const limitTone = (l: Limit): Tone => (l.status === "breach" ? "down" : l.status === "warn" ? "warn" : null);
 const fmtLimit = (l: Limit, v = l.value) => `${v.toFixed(l.digits)}${l.unit}`;
+const bpText = (v: number) => `${v >= 0.5 ? "+" : v <= -0.5 ? "−" : ""}${Math.abs(Math.round(v))} bp`;
+
+const SOURCES = [
+  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" },
+  { name: "Federal Reserve H.10", url: "https://www.federalreserve.gov/releases/h10/" },
+  { name: "EIA spot prices", url: "https://www.eia.gov/dnav/pet/hist/rbrted.htm" },
+];
+
+/** The real backdrop for the replayed day: where each series stands now against the day before's close. */
+function Backdrop({ fund }: { fund: Fund }) {
+  const { now, prev } = fund;
+  const items = [
+    { label: "US 10-year", value: `${now.ust10.toFixed(2)}%`, change: bpText((now.ust10 - prev.ust10) * 100), dir: now.ust10 - prev.ust10 },
+    { label: "US 2-year", value: `${now.ust2.toFixed(2)}%`, change: bpText((now.ust2 - prev.ust2) * 100), dir: now.ust2 - prev.ust2 },
+    { label: "Euro in dollars", value: now.eur.toFixed(4), change: pct(now.eur / prev.eur - 1), dir: now.eur - prev.eur },
+    { label: "Brent", value: `$${now.brent.toFixed(2)}`, change: pct(now.brent / prev.brent - 1), dir: now.brent - prev.brent },
+  ];
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <p className={MONO_LABEL}>Real market today, replayed</p>
+      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+        {items.map((x) => (
+          <div key={x.label} className="min-w-0">
+            <dt className="truncate text-xs text-muted">{x.label}</dt>
+            <dd className="font-mono text-sm tabular-nums text-ink">
+              {x.value} <span className={`text-[11px] ${toneClass(toneOf(x.dir, 1e-9))}`}>{x.change}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 function shockLine(id: ScenarioId): string {
   const s = scenarioOf(id);
@@ -91,7 +124,7 @@ function shockLine(id: ScenarioId): string {
 export default function HedgeFund() {
   const { mode } = useTheme();
   const narrow = useNarrow();
-  const [init] = useState(() => createFund(new Date()));
+  const [init] = useState(() => createFund());
   const rand = useRef(init.rand);
   const latest = useRef(init.fund);
   const fed = useRef(init.fund.tick);
@@ -105,12 +138,30 @@ export default function HedgeFund() {
   const [selected, setSelected] = useState<StrategyId | null>(null);
   const [expView, setExpView] = useState<ExposureView>("sector");
 
+  // The positions table takes its own snapshot: once a second, and only while it is on screen.
+  const [table, setTable] = useState(init.fund);
+  const tableOn = useRef(false);
+  useEffect(() => {
+    const el = blotterRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        tableOn.current = entry.isIntersecting;
+        if (entry.isIntersecting) setTable(latest.current);
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useTick(() => {
       const prev = latest.current;
       const next = step(prev, rand.current);
       latest.current = next;
       setFund(next);
       if (next.tick % 40 === 0 || next.session !== prev.session) setSlow(next);
+      if (tableOn.current && (next.tick % 2 === 0 || next.session !== prev.session)) setTable(next);
     }, TICK_MS, running);
 
   const keep = useCallback((name: string, chart: FusionChartInstance | null) => {
@@ -195,6 +246,16 @@ export default function HedgeFund() {
   const beta = fund.betaOpen * fund.cum.eq;
   const stratPnl = STRATEGIES.map((s, i) => fund.book.reduce((t, p) => t + (p.spec.strategy === s.id ? p.pnl : 0), 0) + (active?.byStrategy[i] ?? 0));
 
+  const tableView = useMemo(() => {
+    const hit = sc ? shock(table.book, sc) : null;
+    return {
+      book: hit ? hit.book : table.book,
+      nav: navOf(table) + (hit?.pnl ?? 0),
+      shocks: hit ? hit.byPos : null,
+      stratPnl: STRATEGIES.map((s, i) => table.book.reduce((t, p) => t + (p.spec.strategy === s.id ? p.pnl : 0), 0) + (hit?.byStrategy[i] ?? 0)),
+    };
+  }, [table, sc]);
+
   const pods = useMemo(
     () =>
       STRATEGIES.map((s, i) => {
@@ -262,8 +323,17 @@ export default function HedgeFund() {
     if (last.minute > 0) charts.current.intraday?.feedData(intradayFeed(last));
   }, [fund]);
 
+  // Feed a gauge only when the value it shows has changed, so a quiet tick costs no chart work.
+  const gauged = useRef<Record<string, string>>({});
   useEffect(() => {
-    lims.forEach((l) => charts.current[`lim-${l.id}`]?.feedData(feedValue(l.value)));
+    lims.forEach((l) => {
+      const msg = feedValue(Number(l.value.toFixed(l.digits)));
+      if (gauged.current[l.id] === msg) return;
+      const chart = charts.current[`lim-${l.id}`];
+      if (!chart) return;
+      gauged.current[l.id] = msg;
+      chart.feedData(msg);
+    });
   }, [lims]);
 
   const status: Status = breaches ? "critical" : warnings || sc ? "watch" : "normal";
@@ -303,7 +373,7 @@ export default function HedgeFund() {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <StatusBar status={status} title={headline.title} detail={headline.detail} meta={closed ? "Close" : `${clock(fund.minute)} ET`} label="Fund status">
+      <StatusBar status={status} title={headline.title} detail={headline.detail} meta={`${dayLabel(fund.date)}, ${closed ? "close" : `${clock(fund.minute)} ET`}`} label="Fund status">
         <select aria-label="Stress test" title="Stress test" value={scenario} onChange={(e) => setScenario(e.target.value as ScenarioId)} className={cn(CONTROL, sc && "border-brand2 bg-control-selected")}>
           {SCENARIO_OPTIONS.map((o) => (
             <option key={o.id} value={o.id}>
@@ -332,7 +402,7 @@ export default function HedgeFund() {
           <Chart type="msline" key={`nav-${mode}`} dataSource={navDs} label="Line chart of fund NAV against the benchmark, rebased to 100" className="min-h-[240px] flex-1" />
           <ul className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
             <Key color={C.fund[mode]} label={`Fund ${lastPoint.fund.toFixed(1)}`} />
-            <Key color={C.bench[mode]} label={`Global equities ${lastPoint.bench.toFixed(1)}`} dashed />
+            <Key color={C.bench[mode]} label={`Equities, simulated ${lastPoint.bench.toFixed(1)}`} dashed />
             <li className="font-mono tabular-nums text-dim">
               {range}, from {dayLabel(rv.points[0].date)}
             </li>
@@ -512,6 +582,7 @@ export default function HedgeFund() {
             <Key color={C.bench[mode]} label="Market beta P&L" dashed />
             <Key color={C.down[mode]} label={`VaR 95%, −$${varBucket}m`} dashed />
           </ul>
+          <Backdrop fund={fund} />
         </Panel>
 
         <Panel className="xl:col-span-5" title="Return vs risk" meta={`${range}, bubble size is capital`}>
@@ -588,14 +659,14 @@ export default function HedgeFund() {
               </dl>
             )}
             <Blotter
-              book={active ? active.book : fund.book}
-              nav={sNav}
-              shocks={active ? active.byPos : null}
+              book={tableView.book}
+              nav={tableView.nav}
+              shocks={tableView.shocks}
               scenarioLabel={sc?.label ?? null}
               selected={selected}
               onSelect={setSelected}
               mode={mode}
-              stratPnl={stratPnl}
+              stratPnl={tableView.stratPnl}
             />
           </Panel>
         </div>
@@ -664,7 +735,18 @@ export default function HedgeFund() {
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">Kestrel Multi-Strategy Fund is fictional. Simulated data, not investment advice.</p>
+      <p className="text-xs text-dim">
+        Kestrel Multi-Strategy Fund is fictional. Rates and dollar moves are real from 2023, and December 2026 replays day by day; holdings, equities,
+        credit and P&L are simulated. Not investment advice.
+        <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+          <span>Sources</span>
+          {SOURCES.map((x) => (
+            <a key={x.url} href={x.url} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-ink">
+              {x.name}
+            </a>
+          ))}
+        </span>
+      </p>
     </div>
   );
 }

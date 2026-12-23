@@ -1,12 +1,14 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+import { Story } from "@/components/story/Story";
+import { storyModel } from "@/components/story/model";
+import { STORY_DESCRIPTION } from "@/components/story/copy";
 
-// The new home page. It holds only a heading for now; its content comes in a later round.
+// The home page is the story: a scroll-driven tour of humanity in charts. The whole story is built here, at build
+// time, from the copy and the real-data modules, and handed to one island. Its design contract is docs/showcase/STORY.md.
+const model = storyModel();
 ---
 
-<SiteLayout>
-  <div class={`${PAGE_CONTAINER} py-10`}>
-    <PageHeader title="FusionCharts" />
-  </div>
+<SiteLayout description={STORY_DESCRIPTION}>
+  <Story client:load model={model} />
 </SiteLayout>

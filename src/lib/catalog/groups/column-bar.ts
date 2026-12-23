@@ -73,6 +73,7 @@ export const columnBar: ChartGroup = {
       title: "Overlapped Column",
       type: "overlappedcolumn2d",
       packs: ["overlappedcolumn2d"],
+      phoneAspect: "4/5",
       blurb: "Series drawn on top of each other, such as target and actual",
       tags: ["overlapped", "target vs actual", "comparison", "columns", "benchmark"],
     },

@@ -90,9 +90,10 @@ describe("copy helpers", () => {
   it("turn the copy into a caption, a source line, axis names and units", () => {
     expect(sourceLine(copy)).toBe("Source: USGS and Explorersweb");
     expect(sourceLine({ caption: "x", source: ["NASA"] })).toBe("Source: NASA");
+    // The source line sits under the chart, so the chart's own subtitle stays empty.
+    expect(copyAttrs(copy)).not.toHaveProperty("subCaption");
     expect(copyAttrs(copy)).toMatchObject({
       caption: copy.caption,
-      subCaption: "Source: USGS and Explorersweb",
       xAxisName: "Continent",
       yAxisName: "Height",
       numberSuffix: " m",

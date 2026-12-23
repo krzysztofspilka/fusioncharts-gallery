@@ -48,14 +48,11 @@ export const SIMULATED = {
   patterns: "Simulated data: hand-made prices that hold five patterns",
 } as const;
 
-/** A simulated chart's title, and why it is simulated as its subtitle, styled as real charts' titles and source lines. */
-export const simCaption = (caption: string, why: keyof typeof SIMULATED) => ({
+/** A simulated chart's title, styled as real charts' titles. Why it is simulated goes under the chart, as its source line. */
+export const simCaption = (caption: string) => ({
   caption,
-  subCaption: SIMULATED[why],
   captionFontSize: "15",
-  subCaptionFontSize: "12",
   captionFontBold: "1",
-  subCaptionFontBold: "0",
   alignCaptionWithCanvas: "0",
   captionPadding: "14",
 });

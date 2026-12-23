@@ -249,7 +249,7 @@ export function curveSource(f: Farm, mode: ChartMode, selected: number | null, n
       xAxisMinValue: "0",
       xAxisMaxValue: "30",
       yAxisMinValue: "0",
-      yAxisMaxValue: "16",
+      yAxisMaxValue: String(RATED + 1),
       numDivLines: "3",
       numVDivLines: "5",
       vDivLineAlpha: mode === "dark" ? "5" : "7",
@@ -323,7 +323,7 @@ export function outputSource(points: OutPoint[], now: number, labelEvery: number
       drawAnchors: "0",
       lineThickness: "2",
       yAxisMinValue: "0",
-      yAxisMaxValue: "1200",
+      yAxisMaxValue: String(GAUGE_MAX),
       numDivLines: "3",
       yAxisName: "MW",
       yAxisNameFontSize: "11",
@@ -385,6 +385,9 @@ export function outputSource(points: OutPoint[], now: number, labelEvery: number
 
 /* Grid export ---------------------------------------------------------------------------------- */
 
+/** Top of the export scale, MW: a little over the farm's capacity. */
+const GAUGE_MAX = Math.ceil((EXPORT_LIMIT * 1.15) / 100) * 100;
+
 export function exportGauge(exp: number, limit: number, mode: ChartMode) {
   const t = SERIES;
   const bands =
@@ -392,11 +395,11 @@ export function exportGauge(exp: number, limit: number, mode: ChartMode) {
       ? [
           { minValue: "0", maxValue: String(limit), code: t.planned[mode], alpha: "100" },
           { minValue: String(limit), maxValue: String(EXPORT_LIMIT), code: toneHex("warn", mode), alpha: "75" },
-          { minValue: String(EXPORT_LIMIT), maxValue: "1200", code: toneHex("bad", mode), alpha: "75" },
+          { minValue: String(EXPORT_LIMIT), maxValue: String(GAUGE_MAX), code: toneHex("bad", mode), alpha: "75" },
         ]
       : [
           { minValue: "0", maxValue: String(EXPORT_LIMIT), code: t.planned[mode], alpha: "100" },
-          { minValue: String(EXPORT_LIMIT), maxValue: "1200", code: toneHex("bad", mode), alpha: "75" },
+          { minValue: String(EXPORT_LIMIT), maxValue: String(GAUGE_MAX), code: toneHex("bad", mode), alpha: "75" },
         ];
   return {
     chart: {
@@ -404,7 +407,7 @@ export function exportGauge(exp: number, limit: number, mode: ChartMode) {
       animation: "1",
       animationDuration: "0.3",
       lowerLimit: "0",
-      upperLimit: "1200",
+      upperLimit: String(GAUGE_MAX),
       showValue: "0",
       gaugeStartAngle: "200",
       gaugeEndAngle: "-20",
@@ -434,7 +437,7 @@ export function exportGauge(exp: number, limit: number, mode: ChartMode) {
       plotToolText: "Export <b>$value MW</b>",
     },
     colorRange: { color: bands },
-    dials: { dial: [{ value: num(Math.min(1200, exp), 0), bgColor: t.ink[mode], borderAlpha: "0", baseWidth: "6", topWidth: "1", radius: "86%" }] },
+    dials: { dial: [{ value: num(Math.min(GAUGE_MAX, exp), 0), bgColor: t.ink[mode], borderAlpha: "0", baseWidth: "6", topWidth: "1", radius: "86%" }] },
     trendPoints: {
       point: [{ startValue: String(limit), useMarker: "1", markerColor: hex(limit < EXPORT_LIMIT ? toneHex("warn", mode) : t.ink[mode]), markerBorderColor: hex(t.surface[mode]), markerRadius: "6", displayValue: " ", color: t.ink[mode], thickness: "2", alpha: "90" }],
     },
@@ -524,7 +527,7 @@ export function metSource(points: MetPoint[], now: number, labelEvery: number, m
     categories: [{ category: categories }],
     dataset: [
       { seriesname: "Wave height", renderAs: "area", parentYAxis: "S", color: t.hs[mode], plotBorderColor: t.hs[mode], showPlotBorder: "1", plotBorderThickness: "1.5", data: points.map((p) => v(p.hs, 2)) },
-      { seriesname: "Wave forecast", renderAs: "line", parentYAxis: "S", color: t.hs[mode], dashed: "1", lineDashLen: "4", lineDashGap: "3", lineThickness: "1.5", data: points.map((p) => v(p.fcHs, 2)) },
+      { seriesname: "Waves ahead, hindcast", renderAs: "line", parentYAxis: "S", color: t.hs[mode], dashed: "1", lineDashLen: "4", lineDashGap: "3", lineThickness: "1.5", data: points.map((p) => v(p.fcHs, 2)) },
       { seriesname: "Gusts", renderAs: "line", color: t.gust[mode], lineThickness: "1", alpha: "70", data: points.map((p) => v(p.gust)) },
       { seriesname: "Wind", renderAs: "line", color: t.wind[mode], data: points.map((p) => v(p.wind)) },
       { seriesname: "Wind forecast", renderAs: "line", color: t.wind[mode], dashed: "1", lineDashLen: "4", lineDashGap: "3", lineThickness: "1.6", data: points.map((p) => v(p.fcWind)) },

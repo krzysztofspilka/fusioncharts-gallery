@@ -19,7 +19,7 @@ Each demo keeps its chart type. Only the data and the copy change. The JSON bloc
 | 6 | `stacked-bar` | Triathlon formats split into their three legs | yes |
 | 7 | `stacked-grouped-column` | Paralympic medals, Tokyo 2020 and Paris 2024, top four nations | yes |
 | 8 | `multi-series-stacked-bar` | Big Three Grand Slam titles by tournament and decade | yes |
-| 9 | `overlapped-column` | Mars surface missions, planned and actual sols | yes |
+| 9 | `overlapped-column` | Four EU countries' renewable energy shares against their 2020 targets | yes (replaces the Mars missions) |
 | 10 | `overlapped-bar` | Nepal's wild tigers against the goal of 250 | yes |
 | 11 | `column-3d` | Original heights of the three pyramids of Giza | yes |
 | 12 | `bar-3d` | Primary mirrors of the largest optical telescopes | yes |
@@ -74,6 +74,8 @@ Four topics were swapped during research because the first choice could not be v
 - `multi-series-bar`: the world's deepest lakes became the Great Lakes. Lake Baikal's published depths differ by up to 100 m.
 - `overlapped-bar`: tiger counts for several countries became Nepal alone. WWF says most national counts since 2010 can't be compared.
 - `inverse-column`: year-end record history became today's records across five events. The record-history pages refuse automated reading.
+
+A fourth pass on 23 December 2026 swapped `overlapped-column` from the Mars missions to the EU's 2020 renewable energy targets. Each plan was a sliver under its mission, 7 sols under 83 and 90 under 5,111, so the chart showed no overlap at all. Each result is 7 to 23% above its target, close enough for the two to overlap. Section 9 has the research.
 
 ---
 
@@ -314,31 +316,38 @@ Four topics were swapped during research because the first choice could not be v
 
 ## 9. `overlapped-column` — Overlapped Column
 
-- **Identity:** type `overlappedcolumn2d`, builder `overlapped`. Shape: categories plus two series, drawn in order as Target, then Actual. The builder hard-codes quarterly revenue copy.
-- **Topic:** Mars surface missions, planned against actual length in sols (Martian days). Each plan sits inside the mission it became, which is exactly what overlapped columns show.
-- **Suggested copy:** caption "Mars missions that outlived their plans"; subtitle `Source: NASA/JPL, The Planetary Society`; x-axis "Mission"; y-axis "Mission length (sols)"; no prefix; suffix " sols".
+- **Identity:** type `overlappedcolumn2d`, builder `overlapped`. Shape: categories plus two series, Target first and Achieved second. FusionCharts draws each later series narrower, so the target becomes a wide, pale frame and the result a solid column inside it.
+- **Topic:** four EU countries' share of energy from renewable sources in 2020, against the binding 2020 target the EU set each of them in 2009. All four beat their targets, by 2.5 to 11.1 points.
+- **Copy:** caption "How four EU countries beat their 2020 renewables targets"; subtitle `Source: Eurostat and national energy statistics`; x-axis "Country"; y-axis "Share of energy from renewables"; no prefix; suffix "%".
 
 ```json
-{"categories": ["Sojourner (1997)", "Spirit (2004)", "Opportunity (2004)", "Phoenix (2008)"],
- "series": [{"name": "Planned", "values": [7, 90, 90, 90]},
-            {"name": "Actual", "values": [83, 2210, 5111, 152]}]}
+{"categories": ["Sweden", "Finland", "Austria", "Estonia"],
+ "series": [{"name": "Target", "values": [49, 38, 34, 25]},
+            {"name": "Achieved", "values": [60.1, 43.9, 36.5, 30.1]}]}
 ```
 
+| Country | Target | Achieved | Target confirmed by | Achieved confirmed by |
+|---|---|---|---|---|
+| Sweden | 49% | 60.1% | Directive Annex I; Swedish Energy Agency | Eurostat (60.124); Swedish Energy Agency |
+| Finland | 38% | 43.9% | Directive Annex I; Statistics Finland | Eurostat (43.939); Statistics Finland |
+| Austria | 34% | 36.5% | Directive Annex I; Austria's climate ministry | Eurostat (36.545); Austria's climate ministry |
+| Estonia | 25% | 30.1% | Directive Annex I; EurObserv'ER | Eurostat (30.069); Statistics Estonia |
+
 - **Sources:**
-  - https://spectrum.ieee.org/mars-pathfinder-rover — Sojourner was designed to run for a week and worked 83 Martian days (read 2026-12-23)
-  - https://www.astronomy.com/space-exploration/sojourner-nasas-first-mars-rover/ — 7 sols planned, 83 survived (read 2026-12-23)
-  - https://www.planetary.org/space-missions/mars-exploration-rovers — 90-sol plans, Spirit's last contact on sol 2,210 and Opportunity's on sol 5,111 (read 2026-12-23)
-  - https://www.astronomy.com/science/martian-driving-record/ — the 90-sol plan and Spirit's last contact on sol 2,210 (read 2026-12-23)
-  - https://www.jpl.nasa.gov/images/pia22929-opportunitys-last-message/ — Opportunity's last message on 10 June 2018, its 5,111th sol (read 2026-12-23)
-  - https://www.jpl.nasa.gov/news/mars-phoenix-lander-finishes-successful-work-on-red-planet/ — Phoenix: three months planned, 152 Martian days (read 2026-12-23)
-  - https://spaceflightnow.com/news/n0811/10phoenix/ — Phoenix: three months planned, 152 sols (read 2026-12-23)
-  - https://science.nasa.gov/mission/phoenix/ — Phoenix's "originally planned 90-day mission" (read 2026-12-23)
+  - https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_ren/default/table?lang=en — Eurostat's `nrg_ind_ren` table, share of renewables in gross final energy consumption for 2020, updated 18 December 2026 and read through its open API (read 2026-12-23)
+  - https://ec.europa.eu/eurostat/web/products-eurostat-news/-/DDN-20220119-1 — Eurostat's news item of 19 January 2022: the EU reached 22%, Sweden 60%, and 26 countries met their targets (read 2026-12-23)
+  - https://www.legislation.gov.uk/eudr/2009/28/annex/I — Annex I of Directive 2009/28/EC: Sweden 49%, Finland 38%, Austria 34%, Estonia 25% (read 2026-12-23). EUR-Lex refused automated reading.
+  - https://energimyndigheten.a-w2m.se/arkitektkopia/GetTemplateResource/121?id=8dddf75ad20f4d5b9df566d44f505cc3&res=2e8606cd87b742e1a719b36c9dfdc942&lr=False&fn=ER+2025_27webb.pdf&elp=portal&elt=t&eloid=8dddf75ad20f4d5b9df566d44f505cc3 — Swedish Energy Agency, ER 2025:27 (November 2025): Sweden reached the EU target of 49% with 60.1% in 2020 (read 2026-12-23)
+  - https://stat.fi/til/ehk/2020/ehk_2020_2021-12-16_tie_001_en.html — Statistics Finland, 16 December 2021: the binding target of 38%, and 43.9% after Finland sold part of its surplus to Belgium (read 2026-12-23)
+  - https://nachhaltigwirtschaften.at/resources/nw_pdf/Erneuerbare_Energie_2020_in_Oesterreich_BMK.pdf — Austria's climate ministry (BMK), "Erneuerbare Energien 2020", January 2022: the 34.0% target met with 36.5%, from Statistik Austria's energy balance (read 2026-12-23)
+  - https://www.stat.ee/en/find-statistics/statistics-theme/energy-and-transport/energy — Statistics Estonia's energy indicators: 30.1% for 2020 (read 2026-12-23)
+  - https://eurobserv-er.org/pdf/renewable-energy-policy-factsheet-2022-estonia — EurObserv'ER factsheet, June 2022: Estonia's 2020 target of 25.0% (read 2026-12-23)
+- **Licensing:** Eurostat data may be reused with acknowledgement. Targets set in law and national shares are plain facts.
 - **Notes:**
-  - The builder draws Actual after Target, so the much smaller plan would be hidden. Swap the draw order, or make Actual partly transparent.
-  - Sojourner's bars are tiny next to Opportunity's 5,111. Value labels help.
-  - Phoenix's three months is about 88 sols, shown as 90.
-  - Spirit's and Opportunity's figures are their last-contact sols. NASA formally ended the missions later.
-  - InSight was left out because its planned length in sols could not be confirmed.
+  - Eurostat is the official keeper of these shares. Each national office or ministry computes its own country's share and publishes it separately, which is the second confirmation.
+  - Shares count after statistical transfers. Finland sold part of its surplus to Belgium, so its share before the sale, 44.6%, is not the one shown.
+  - Croatia, Denmark and Latvia were left out. Croatia's own early estimate was 29.6% against Eurostat's 31.0%, and the Croatian report that gives 31.02% could not be opened. Denmark's 31.7% (Danish Energy Agency, KF23 sector note 11B) and Latvia's 42.1% (Statistics Latvia, energy balance 2021) were confirmed, but with six countries a phone broke their names over two lines.
+  - The Mars missions this replaces are still in git history. Their plans were 2 to 9% of the missions' real lengths, too small to show as an overlap.
 
 ## 10. `overlapped-bar` — Overlapped Bar
 
@@ -362,7 +371,7 @@ Four topics were swapped during research because the first choice could not be v
   - https://ianslive.in/from-121-in-2009-to-429-in-2026-nepal-witnesses-significant-increase-in-tiger-population--20260729145843 — 121 in 2009, 355 in 2022 and 429 in 2026 (read 2026-12-23)
 - **Notes:**
   - Sources date the baseline 2008/09, 2009 or 2010. The 198 survey ran in 2013 and was published in 2014.
-  - Counted is drawn over Goal, which hides the Goal bar in 2022 and 2026. Swap the order, make one series transparent, or use a trend line at 250.
+  - Counted is drawn over Goal, so Goal comes first in the data. FusionCharts draws it as the wider band, and Counted shows as a solid bar inside it.
   - This replaces a several-country comparison. WWF's 2016 status note says most national counts since 2010 can't be compared, and the Bhutan and Russia baselines could not be confirmed.
 
 ## 11. `column-3d` — Column 3D
@@ -991,7 +1000,7 @@ Built into `src/lib/real-data/column-bar.ts` on 23 December 2026. Where the code
 - **`column-3d` shows only the three Giza pyramids.** The Red Pyramid's 105 m and Meidum's 92 m each rest on one solid source, so they were dropped, as section 11 suggests. The caption is "Original heights of the pyramids of Giza".
 - **`variable-width-column` has five oceans.** The South China Sea is folded into the Pacific, giving 46.6% of the area and an average depth of 3,970 m, as section 34 works out. Widths keep one decimal. The labels are the short names, such as "Pacific", and stagger under the narrow columns.
 - **Long labels are shortened, with the full text kept.** The telescope names drop their sites into a "Site" detail. The gemstones keep their mineral and formula in a "Mineral" detail.
-- **`overlapped-column` and `overlapped-bar` draw the larger series behind.** Actual and Counted come first and print their values. Planned and Goal follow as a pale outline, so the series behind shows through.
+- **`overlapped-column` and `overlapped-bar` draw the target behind.** Target and Goal come first, as a wide, pale frame with a solid edge. Achieved and Counted follow, narrower and solid, and print their values with a halo so the frame's edge never crosses the digits.
 - **`dumbbell-chart`** runs from 0 to 24 hours in 6-hour steps, with no forced gap between the two values.
 - **`highlighted-column`** no longer multiplies by 100, and highlights the largest value, the Geminids.
 - **Colours that carry meaning:**

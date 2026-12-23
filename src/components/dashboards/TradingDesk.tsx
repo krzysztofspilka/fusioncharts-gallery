@@ -2,25 +2,35 @@ import { useCallback, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { useNarrow, useReducedMotion, useTick } from "@/components/dashboards/kit";
 import type { Command } from "@/components/dashboards/TradingDesk.command";
-import { SECURITIES, securityIndex } from "@/components/dashboards/TradingDesk.data";
+import { security, securityIndex } from "@/components/dashboards/TradingDesk.data";
 import { Alerts, Positions, Ticket, type Prefill } from "@/components/dashboards/TradingDesk.desk";
 import { Desk, STEP_MS, type DeskAlert } from "@/components/dashboards/TradingDesk.engine";
 import { DeskHeader, Kpis } from "@/components/dashboards/TradingDesk.head";
 import { DeskContext, Slot } from "@/components/dashboards/TradingDesk.hooks";
 import { Depth, Ladder, Tape } from "@/components/dashboards/TradingDesk.live";
-import { Calendar, FxMatrix, Movers, News, SectorMap, WorldIndices, YieldCurve, type NewsScope } from "@/components/dashboards/TradingDesk.market";
+import { Calendar, DailyCloses, FxMatrix, Movers, News, SectorMap, YieldCurve, type NewsScope } from "@/components/dashboards/TradingDesk.market";
 import { ChartPanel, IntradayPanel, RangePanel, VolPanel, Watchlist, type Range } from "@/components/dashboards/TradingDesk.security";
 
 /**
- * A multi-panel market terminal. One model (`Desk`) is stepped on the shared clock by this component,
- * which never re-renders on a tick: each panel reads the model at its own pace and re-renders alone.
+ * A multi-panel market terminal that replays real days: currencies, Treasury yields and energy close on their real
+ * daily values. One model (`Desk`) is stepped on the shared clock by this component, which never re-renders on a
+ * tick: each panel reads the model at its own pace and re-renders alone.
  */
+
+const SOURCES = [
+  { name: "Federal Reserve H.10", url: "https://www.federalreserve.gov/releases/h10/" },
+  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" },
+  { name: "EIA spot prices", url: "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm" },
+  { name: "Fed decisions", url: "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+];
 export default function TradingDesk() {
   const { mode } = useTheme();
   const narrow = useNarrow();
   const reduced = useReducedMotion();
   const [desk] = useState(() => new Desk());
-  const [symbol, setSymbol] = useState(SECURITIES[0].symbol);
+  const [symbol, setSymbol] = useState("EURUSD");
+  // The book and the ticket follow the last instrument the desk can trade; yields are for watching.
+  const [trade, setTrade] = useState("EURUSD");
   const [range, setRange] = useState<Range>(null);
   const [running, setRunning] = useState(true);
   const [prefill, setPrefill] = useState<Prefill>({ n: 0, side: "buy" });
@@ -33,6 +43,7 @@ export default function TradingDesk() {
       if (securityIndex(s) < 0) return;
       desk.setActive(s);
       setSymbol(s);
+      if (security(s).tradable) setTrade(s);
       setRange(null);
     },
     [desk],
@@ -54,18 +65,19 @@ export default function TradingDesk() {
       const sym = c.symbol ?? symbol;
       if (c.symbol) pick(c.symbol);
       if (c.order) {
+        if (!security(sym).tradable) return `${security(sym).label} is for watching. Trade currencies or energy`;
         setPrefill((p) => ({ n: p.n + 1, side: c.order?.side ?? "buy", qty: c.order?.qty, limit: c.order?.limit }));
         jump("ticket");
-        return `Order ticket ready to ${c.order.side} ${sym}`;
+        return `Order ticket ready to ${c.order.side} ${security(sym).label}`;
       }
       if (c.fn) {
         if (c.fn.code === "NEWS" && c.symbol) setNewsScope("one");
         jump(c.fn.panel);
-        return c.symbol ? `${c.fn.name} for ${sym}` : `${c.fn.name}`;
+        return c.symbol ? `${c.fn.name} for ${security(sym).label}` : `${c.fn.name}`;
       }
       if (c.symbol) {
         jump("chart");
-        return `Showing ${sym}`;
+        return `Showing ${security(sym).label}`;
       }
       return "";
     },
@@ -113,7 +125,7 @@ export default function TradingDesk() {
             <Depth mode={mode} />
           </Slot>
           <Slot id="tape" className="xl:col-span-3">
-            <Tape symbol={symbol} />
+            <Tape />
           </Slot>
 
           <Slot id="map" className="md:col-span-2 xl:col-span-8">
@@ -127,7 +139,7 @@ export default function TradingDesk() {
             <YieldCurve mode={mode} narrow={narrow} />
           </Slot>
           <Slot id="vol" className="xl:col-span-4">
-            <VolPanel symbol={symbol} mode={mode} narrow={narrow} />
+            <VolPanel symbol={trade} mode={mode} narrow={narrow} />
           </Slot>
           <Slot id="fx" className="xl:col-span-4">
             <FxMatrix mode={mode} />
@@ -137,11 +149,11 @@ export default function TradingDesk() {
             <Positions onPick={pick} />
           </Slot>
           <Slot id="ticket" className="xl:col-span-4">
-            <Ticket symbol={symbol} prefill={prefill} />
+            <Ticket symbol={trade} prefill={prefill} />
           </Slot>
 
           <Slot id="world" className="xl:col-span-4">
-            <WorldIndices />
+            <DailyCloses />
           </Slot>
           <Slot id="news" className="md:col-span-2 xl:col-span-4">
             <News symbol={symbol} scope={newsScope} onScope={setNewsScope} onPick={pick} />
@@ -151,7 +163,18 @@ export default function TradingDesk() {
           </Slot>
         </div>
 
-        <p className="text-xs text-dim">A simulated trading session at ten times real speed. No real orders are placed.</p>
+        <p className="text-xs text-dim">
+          Real market data, December 2026, replayed at ten times speed. Each day ends on its real close; the path within it, the book and the P&L are
+          simulated. No real orders are placed.
+          <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+            <span>Sources</span>
+            {SOURCES.map((s) => (
+              <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-ink">
+                {s.name}
+              </a>
+            ))}
+          </span>
+        </p>
       </div>
     </DeskContext.Provider>
   );

@@ -29,7 +29,6 @@ import {
   circuitName,
   LINKS,
   MIX,
-  OPERATOR,
   PROVIDERS,
   REGION_NAMES,
   SERVICES,
@@ -53,6 +52,8 @@ import {
   normalize,
   pctText,
   RATING_A,
+  REPLAY_END,
+  REPLAY_SPEED,
   SCENARIO_TICKS,
   SERVICE_CAP,
   startScenario,
@@ -93,14 +94,15 @@ import {
   valueFeed,
   type Point,
 } from "@/components/dashboards/GridControl.charts";
-import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, Reading, ReplayBar, StatRow, SubstationCard } from "@/components/dashboards/GridControl.parts";
+import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, Reading, ReplayBar, Sources, StatRow, SubstationCard } from "@/components/dashboards/GridControl.parts";
 
 const SEED = 7;
 const POWER: Pack[] = ["powercharts"];
 const WIDGETS: Pack[] = ["widgets"];
 const CHARTS: Pack[] = ["charts"];
 const LIVE_WINDOW = 180;
-const MIX_WINDOW = 60;
+/** Two hours of 30 s mix rows in Live, so the evening swing from solar to gas shows. */
+const MIX_WINDOW = 240;
 const TOP = 10;
 
 type Live = FusionChartInstance & { hasRendered?: () => boolean; gridReadyAt?: number };
@@ -175,7 +177,8 @@ function hourPoints(frames: Frame[], end: number): Point[] {
   const list = [];
   for (let i = end; i >= 0 && frames[i].t > start; i--) list.push({ t: frames[i].t, v: frames[i].f });
   list.reverse();
-  return labelled(worstPerBucket(list, 10), 600);
+  // Replay frames are 15 s apart, so two a bucket keeps the worst in each 30 s.
+  return labelled(worstPerBucket(list, 2), 600);
 }
 
 function dayPoints(minutes: MinuteRow[], now: number): Point[] {
@@ -195,12 +198,15 @@ function mixWindow(rows: MixRow[], now: number, range: TimeRange): MixRow[] {
 }
 
 function mixLabel(range: TimeRange): number {
-  return range === "24h" ? 10800 : range === "1h" ? 600 : 300;
+  return range === "24h" ? 10800 : range === "1h" ? 600 : 1800;
 }
 
 function alertTime(t: number, now: number): string {
   return Math.floor(t / DAY) < Math.floor(now / DAY) ? `Yesterday ${clock(t, false)}` : clock(t);
 }
+
+/** One tick. The recorded day ends at midnight, so the replay then starts again from the afternoon. */
+const advance = (s: GridState): GridState => (!s.sc && s.t >= REPLAY_END ? { ...createGrid(SEED), run: s.run + 1 } : stepGrid(s));
 
 export default function GridControl() {
   const { mode } = useTheme();
@@ -208,7 +214,7 @@ export default function GridControl() {
   const reduced = useReducedMotion();
   const [range, setRange] = useState<TimeRange>("live");
   const [epoch, setEpoch] = useState(0);
-  const [grid, setGrid] = useSimulation(() => createGrid(SEED, Date.now()), stepGrid, TICK_MS, range !== "replay");
+  const [grid, setGrid] = useSimulation(() => createGrid(SEED), advance, TICK_MS, range !== "replay");
   const [level, setLevel] = useState<Level>("400");
   const [pickedSub, setPickedSub] = useState<string | null>(null);
   const [pickedCircuit, setPickedCircuit] = useState<string | null>(null);
@@ -225,7 +231,7 @@ export default function GridControl() {
   const last = frames.length - 1;
   const idx = replay ? Math.min(cursor, last) : last;
   const view = frames[idx];
-  const version = `${mode}-${narrow}-${epoch}`;
+  const version = `${mode}-${narrow}-${epoch}-${grid.run}`;
   const streamVersion = `${version}-${range}`;
 
   useTick(
@@ -316,7 +322,8 @@ export default function GridControl() {
     push("net", `${level}|${view.rev.node}|${pickedSub}|${pickedCircuit}|${blink}|${replay ? idx : ""}`, set(networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, blink)));
     const lf = since(frames, idx, "links");
     push("links", `${lf.t}`, set(linksSource(lf, mode, narrow)));
-    push("heat", `${view.rev.minute}|${mode}|${narrow}|${sgtIdx}|${epoch}|${replay ? idx : ""}`, set(heatSource(heatCells(grid.minutes, view), mode, narrow, sgtIdx)));
+    // The heat map shows hourly cells, so every 5 grid minutes is plenty.
+    push("heat", `${Math.floor(view.t / 300)}|${mode}|${narrow}|${sgtIdx}|${epoch}|${replay ? idx : ""}`, set(heatSource(heatCells(grid.minutes, view), mode, narrow, sgtIdx)));
     push("fault", `${view.rev.fault}|${level}|${pickedSub}`, set(faultSource(level, view, mode, narrow, pickedSub)));
     push("resp", `${view.rev.resp}`, set(responseSource(view.held, view.req, mode, narrow)));
     push("cost", `${view.rev.cost}`, set(costSource(view.costPanel, mode, narrow)));
@@ -436,7 +443,7 @@ export default function GridControl() {
   };
 
   const play = () => {
-    setGrid(startScenario(SEED, Date.now()));
+    setGrid(startScenario(SEED));
     setEpoch((e) => e + 1);
     setRange("live");
     setLevel("400");
@@ -446,14 +453,15 @@ export default function GridControl() {
   const stop = () => setGrid((s: GridState) => normalize(s));
 
   // ---------------------------------------------------------------- KPIs
-  const f10 = back(frames, idx, 10);
+  const fBack = back(frames, idx, view.speed);
   const minutes = replay ? minutesNow.filter((m) => m.t <= view.t) : minutesNow;
   const hourAgo = minutes[Math.max(0, minutes.length - 61)];
   const fStatus = freqStatus(view.f);
   const loadSt: Status = view.load.some((v) => v > 100) ? "critical" : view.over90 > 0 ? "watch" : "normal";
   const fSpark = frames.slice(Math.max(0, idx - 119), idx + 1).map((x) => x.f);
   const mSpark = minutes.slice(-120);
-  const lowest = frames.slice(Math.max(0, idx - 599), idx + 1).reduce((a, x) => Math.min(a, x.f), 99);
+  let lowest = view.f;
+  for (let i = idx; i >= 0 && frames[i].t > view.t - 600; i--) lowest = Math.min(lowest, frames[i].f);
 
   const alerts: Alert[] = grid.log
     .filter((e) => e.t <= view.t)
@@ -478,7 +486,7 @@ export default function GridControl() {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <StatusBar status={head.status} title={head.title} detail={head.detail} meta={clock(view.t)} label="Grid status">
+      <StatusBar status={head.status} title={head.title} detail={head.detail} meta={`22 Apr ${clock(view.t)}`} label="Grid status">
         <TimeControl value={range} onChange={changeRange} />
         <ScenarioButton playing={!!grid.sc} progress={grid.sc ? grid.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label="Play scenario" />
       </StatusBar>
@@ -504,8 +512,8 @@ export default function GridControl() {
           label="Frequency"
           value={view.f.toFixed(3)}
           unit="Hz"
-          delta={{ text: `${Math.abs(view.f - f10.f).toFixed(3)} Hz`, direction: view.f - f10.f > 0.0005 ? "up" : view.f - f10.f < -0.0005 ? "down" : "flat" }}
-          note="in 10 s"
+          delta={{ text: `${Math.abs(view.f - fBack.f).toFixed(3)} Hz`, direction: view.f - fBack.f > 0.0005 ? "up" : view.f - fBack.f < -0.0005 ? "down" : "flat" }}
+          note={`in ${view.speed} s`}
           spark={fSpark}
           status={fStatus}
         />
@@ -527,19 +535,26 @@ export default function GridControl() {
         <KpiTile
           label="Inertia"
           value={fmt(view.inertia)}
-          unit="GVAs"
+          unit="GVA.s"
           delta={{ text: signed(view.inertia - hourAgo.inertia), direction: view.inertia >= hourAgo.inertia ? "up" : "down" }}
           note="in 1 h"
           spark={mSpark.map((m) => m.inertia)}
         />
-        <KpiTile label="Largest infeed" value={fmt(view.largest)} unit="MW" note={view.largestName} spark={mSpark.map((m) => m.largest)} />
+        <KpiTile
+          label="System price"
+          value={signed(view.price, 0).replace("+", "")}
+          unit="£/MWh"
+          delta={{ text: `${signed(view.price - hourAgo.price)}`, direction: view.price > hourAgo.price ? "up" : view.price < hourAgo.price ? "down" : "flat" }}
+          note="in 1 h"
+          spark={mSpark.map((m) => m.price)}
+        />
       </KpiGrid>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Network single-line diagram"
-          subtitle="Loading, every 2 s"
+          subtitle="Simulated network, real totals"
           aside={
             <Segmented
               label="Voltage level"
@@ -588,7 +603,17 @@ export default function GridControl() {
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:col-span-2 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
           <Panel
             title="System frequency"
-            subtitle={range === "live" ? "Every second, last 3 min" : range === "1h" ? "Last hour, worst in each 10 s" : range === "24h" ? "Last 24 h, worst in each 4 min" : "Replay, 3 min to the cursor"}
+            subtitle={
+              view.speed !== REPLAY_SPEED && range === "live"
+                ? "Simulated trip, every second"
+                : range === "live"
+                  ? "Real, every 15 s, last 45 min"
+                  : range === "1h"
+                    ? "Real, last hour, worst in each 30 s"
+                    : range === "24h"
+                      ? "Real, last 24 h, worst in each 4 min"
+                      : "Replay, 180 samples to the cursor"
+            }
             aside={<StatusBadge status={fStatus} label={fStatus === "normal" ? "Inside 49.8 to 50.2 Hz" : undefined} />}
           >
             <div className="@container">
@@ -632,7 +657,7 @@ export default function GridControl() {
             </Keys>
           </Panel>
 
-          <Panel title="Alarms and events" subtitle="Newest first, click one to locate it" className="xl:max-h-[440px]" bodyClassName="min-h-0">
+          <Panel title="Alarms and events" subtitle="Simulated, click one to locate it" className="xl:max-h-[440px]" bodyClassName="min-h-0">
             <div className="max-h-[320px] overflow-y-auto overscroll-contain pr-1 xl:max-h-none xl:flex-1">
               <AlertRail alerts={alerts} onSelect={onAlert} empty="No alarms recorded" />
             </div>
@@ -642,7 +667,7 @@ export default function GridControl() {
         <Panel
           className="xl:col-span-4"
           title="Top 10 loaded circuits"
-          subtitle="Current against static rating, every 5 s"
+          subtitle="Simulated, current against static rating"
           aside={<StatusBadge status={loadSt} label={loadSt === "normal" ? "All under 90%" : undefined} />}
         >
           <ol className="flex flex-col gap-0.5" aria-label="Most loaded circuits, highest first">
@@ -661,7 +686,7 @@ export default function GridControl() {
         <Panel
           className="xl:col-span-4"
           title="Circuit detail"
-          subtitle={range === "24h" ? "Last 24 h, every 15 min" : "Last hour, every minute"}
+          subtitle={range === "24h" ? "Simulated, last 24 h, every 15 min" : "Simulated, last hour, every minute"}
           aside={
             <div className="flex items-center gap-2">
               <span className="text-xs text-dim">{pickedCircuit ? "Selected" : "Most loaded"}</span>
@@ -697,7 +722,7 @@ export default function GridControl() {
         <Panel
           className="md:col-span-2 xl:col-span-4"
           title="Transformer thermal"
-          subtitle={`Hottest hot-spot each hour, ${SGTS.length} of ${SGTS_MONITORED} supergrid transformers`}
+          subtitle={`Simulated, hottest hot-spot each hour, ${SGTS.length} of ${SGTS_MONITORED}`}
         >
           <LiveChart
             packs={POWER}
@@ -740,13 +765,13 @@ export default function GridControl() {
         <Panel
           className="xl:col-span-5"
           title="Generation mix"
-          subtitle={range === "live" ? "Every 30 s, last 30 min" : range === "1h" ? "Last hour, every 30 s" : range === "24h" ? "Last 24 h, every 5 min" : "Replay, 30 min to the cursor"}
-          aside={<p className="text-right text-xs text-muted">Batteries <span className="block font-mono text-sm tabular-nums text-ink">{fmt(lastMix ? lastMix.mix[5] : 0)} MW</span></p>}
+          subtitle={range === "live" ? "Real, 5 min data, last 2 h" : range === "1h" ? "Real, last hour" : range === "24h" ? "Real, last 24 h, every 5 min" : "Replay, 2 h to the cursor"}
+          aside={<p className="text-right text-xs text-muted">Gas <span className="block font-mono text-sm tabular-nums text-ink">{fmt(lastMix ? lastMix.mix[2] : 0)} MW</span></p>}
         >
           <LiveChart
             packs={WIDGETS}
             type="realtimestackedarea"
-            label="Live stacked area chart of generation by source in gigawatts"
+            label="Live stacked area chart of Great Britain's generation by source in gigawatts, replayed from 22 April 2026"
             className="h-[250px] w-full"
             version={streamVersion}
             build={() => {
@@ -767,14 +792,14 @@ export default function GridControl() {
         <Panel
           className="xl:col-span-3"
           title="Interconnector flows"
-          subtitle="Every 30 s, import positive"
+          subtitle="Real, import positive"
           aside={<p className="text-right text-xs text-muted">Net import <span className="block font-mono text-sm tabular-nums text-ink">{fmt(netImport)} MW</span></p>}
         >
           <LiveChart
             packs={CHARTS}
             type="bar2d"
-            label="Bar chart of flow on each of the eight interconnectors in megawatts, imports to the right of zero and exports to the left"
-            className="h-[280px] w-full"
+            label="Bar chart of flow on each of Great Britain's ten interconnectors in megawatts, imports to the right of zero and exports to the left"
+            className="h-[320px] w-full"
             version={version}
             build={() => linksSource(since(frames, idx, "links"), mode, narrow)}
             onChart={drop("links")}
@@ -787,29 +812,29 @@ export default function GridControl() {
                 {linkOut[0].name}, {fmt(linkOut[0].cap)} MW
               </>
             ) : (
-              "All eight in service"
+              `All ${LINKS.length} in service`
             )}
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Demand vs forecast" subtitle="Every minute, day-ahead forecast with its band">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Demand vs forecast" subtitle="Real, national demand and day-ahead forecast">
           <DemandChart
             rows={demandRows}
             mode={mode}
             day0={grid.day0}
             now={grid.minutes[grid.minutes.length - 1].t}
             range={range === "replay" ? "live" : range}
-            label="Time series of actual national demand against the day-ahead forecast and its confidence band"
+            label="Time series of Great Britain's national demand against the day-ahead forecast, with a band of 2.5% either side"
             className="h-[280px] w-full"
           />
           <Keys label="Demand chart key" className="mt-2">
             <Key color={SERIES.actual[mode]} label="Actual" line />
             <Key color={SERIES.forecast[mode]} label="Day-ahead forecast" line dashed />
-            <Key color={SERIES.band[mode]} label="Forecast band" />
+            <Key color={SERIES.band[mode]} label="Forecast ±2.5%" />
           </Keys>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Fault level" subtitle={`${level} kV substations against breaker rating, every 15 min`}>
+        <Panel className="xl:col-span-4" title="Fault level" subtitle={`Simulated, ${level} kV against breaker rating`}>
           <LiveChart
             packs={CHARTS}
             type="mscombi2d"
@@ -830,7 +855,7 @@ export default function GridControl() {
         <Panel
           className="xl:col-span-4"
           title="Response holding"
-          subtitle="MW held against requirement, every 5 min"
+          subtitle="Simulated, MW held against requirement"
           aside={<StatusBadge status={shortfall ? "watch" : "normal"} label={shortfall ? "Below requirement" : "Requirement met"} />}
         >
           <LiveChart
@@ -854,11 +879,11 @@ export default function GridControl() {
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Balancing cost build-up" subtitle="Today so far, every 15 min" value={money(view.costPanel[0] + view.costPanel[1] + view.costPanel[2])}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Balancing cost build-up" subtitle="Real, today so far, every 15 min" value={money(view.costPanel[0] + view.costPanel[1] + view.costPanel[2])}>
           <LiveChart
             packs={POWER}
             type="waterfall2d"
-            label="Waterfall chart of today's balancing cost, built up step by step to the total so far"
+            label="Waterfall chart of the balancing cost on 22 April 2026, built up step by step to the total so far"
             className="h-[250px] w-full"
             version={version}
             build={() => costSource(view.costPanel, mode, narrow)}
@@ -868,9 +893,7 @@ export default function GridControl() {
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">
-        {OPERATOR} control room, simulated {replay ? "from recorded history" : view.speed > 1 ? `at ${view.speed}× time` : "in real time"}
-      </p>
+      <Sources sim={view.speed !== REPLAY_SPEED} />
     </div>
   );
 }

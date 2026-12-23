@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusBadge, StatusIcon, statusText, useChartsReady, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
@@ -10,6 +10,26 @@ import { clock, estArr, estDep, findDay, shipOf, span, type Airborne, type HubNo
 import { SERIES } from "@/components/dashboards/AirlineOcc.charts";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+
+/**
+ * A block that reports whether it is on screen, or near it. Charts off screen skip their updates,
+ * so an idle page only redraws what the reader can see.
+ */
+export function OnScreen<K extends string>({ name, onSeen, children, ...rest }: { name: K; onSeen: (name: K, on: boolean) => void; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => onSeen(name, e.isIntersecting), { rootMargin: "200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [name, onSeen]);
+  return (
+    <div ref={box} {...rest}>
+      {children}
+    </div>
+  );
+}
 
 const MAP_PACKS: Pack[] = ["maps"];
 const MAP_W = 715;
@@ -253,7 +273,8 @@ function arcPath(a: number, b: number): string {
   return pts.join(" ");
 }
 
-export function FlightsLayer({ flights, mode, focus }: { flights: Airborne[]; mode: ChartMode; focus: number | null }) {
+/** Airborne flights over the map. While the map is off screen (`frozen`) it keeps its last drawing. */
+export const FlightsLayer = memo(function FlightsLayer({ flights, mode, focus }: { flights: Airborne[]; mode: ChartMode; focus: number | null; frozen: boolean }) {
   const color = SERIES.teal[mode];
   const late = mode === "dark" ? "#f5a623" : "#c77700";
   return (
@@ -272,7 +293,7 @@ export function FlightsLayer({ flights, mode, focus }: { flights: Airborne[]; mo
       })}
     </g>
   );
-}
+}, (a, b) => b.frozen || (a.flights === b.flights && a.mode === b.mode && a.focus === b.focus));
 
 type Side = "left" | "right" | "top" | "bottom";
 const LABEL_SIDE: Record<string, Side> = { ATL: "right", ORD: "top", DFW: "left", DEN: "left", JFK: "right", LAX: "left", SEA: "right", MIA: "right" };

@@ -13,7 +13,7 @@ export interface ShowcaseElement {
 /**
  * The page around one live showcase, shared by dashboards and map examples, laid out like a chart page:
  * breadcrumbs with Prev and Next, the heading, the live piece, then the plain-English notes and the next item.
- * With a `tagline` the header is compact, so the live piece starts higher: see docs/dashboards/DESIGN.md.
+ * A `compact` header is just the title, so the live piece starts higher: see docs/dashboards/DESIGN.md.
  */
 export function ShowcasePage({
   noun,
@@ -22,7 +22,7 @@ export function ShowcasePage({
   wide = false,
   title,
   summary,
-  tagline,
+  compact = false,
   about,
   audience,
   elements,
@@ -40,10 +40,10 @@ export function ShowcasePage({
   title: string;
   summary: string;
   /**
-   * The compact header dashboards use: a smaller title with this one line beside it, and less room above the live
-   * piece. The summary then opens the About section instead of sitting under the title.
+   * The compact header dashboards use: a smaller title on its own and less room above the live piece. The summary then
+   * opens the About section instead of sitting under the title.
    */
-  tagline?: string;
+  compact?: boolean;
   about: string[];
   audience?: string;
   elements: ShowcaseElement[];
@@ -53,7 +53,6 @@ export function ShowcasePage({
   children: ReactNode;
 }) {
   const container = wide ? PAGE_CONTAINER : SIDEBAR_PAGE;
-  const compact = tagline !== undefined;
   const lead = compact ? [summary, ...about] : about;
   return (
     <div className={compact ? "pb-10 pt-5" : "py-10"}>
@@ -63,10 +62,7 @@ export function ShowcasePage({
           <PrevNextLinks prev={neighbours.prev} next={neighbours.next} />
         </div>
         {compact ? (
-          <header className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
-            <p className="text-sm text-muted sm:text-base">{tagline}</p>
-          </header>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink">{title}</h1>
         ) : (
           <div className="mt-6">
             <PageHeader title={title} subtitle={summary} />

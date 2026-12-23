@@ -49,11 +49,13 @@ import {
 import {
   AircraftLayer,
   AqiKey,
+  BaseMap,
   Fact,
   IncidentLegend,
   MapChart,
   MapLegend,
   Pill,
+  ScaleBar,
   SELECT,
   useImageMarkerFix,
   type Plane,
@@ -586,8 +588,10 @@ function Dashboard({ m }: { m: Model }) {
         }
       >
         <div ref={boxRef} className="wildfire-map relative w-full overflow-hidden rounded-xl" style={{ height: mapH || 320 }}>
-          {/* Smoke, fire layers, labels and wind arrows sit above the map: let the pointer through to counties, flames and units. */}
-          <style>{`.wildfire-map g[class$="-wfsmoke"],.wildfire-map image[*|href*="rotate("]{pointer-events:none}`}</style>
+          {/* Smoke, fire layers, labels and wind arrows sit above the map: let the pointer through to counties, flames and units. The California map's canvas is clear, so the base map shows through it. */}
+          <style>{`.wildfire-map g[class$="-wfsmoke"],.wildfire-map image[*|href*="rotate("]{pointer-events:none}.wildfire-map [data-map=incident] .fc-canvas{background-color:transparent}`}</style>
+          {/* Real geography under the incident map, drawn once per size and theme: the map above it is clear. */}
+          {mapH > 0 && S > 0 && <BaseMap mode={mode} narrow={narrow} width={width} height={mapH} ox={incLeft + incScale.tx} oy={incTop + incScale.ty} s={incScale.s} hidden={view !== "incident"} />}
           {mapH > 0 && (
             <div data-map="us" className={cn("absolute inset-0", view !== "US" && "invisible")} aria-hidden={view !== "US" ? true : undefined}>
               <MapChart
@@ -638,6 +642,7 @@ function Dashboard({ m }: { m: Model }) {
                 />
               </div>
             ))}
+          {view === "incident" && S > 0 && <ScaleBar mode={mode} narrow={narrow} pxPerKm={(incScale.s * CA_PROJ.kx) / (111.32 * Math.cos(INCIDENT_CENTER[0] * (Math.PI / 180)))} />}
           {view === "incident" && <Aircraft m={m} hoursNow={hoursNow} toBox={toBox} mode={mode} narrow={narrow} playing={isPlaying} />}
         </div>
         {view === "incident" ? (

@@ -1,5 +1,6 @@
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { BANKS, LIMITS, rodLimit, TICK_MS, WINDOW, type Plant, type Priority, type Sample } from "@/components/dashboards/NuclearPlant.sim";
+import { BANKS, FRAME_MS, LIMITS, rodLimit, WINDOW, type Plant, type Priority, type Sample } from "@/components/dashboards/NuclearPlant.sim";
+import { OUTAGES, POWER, POWER_FIRST } from "@/components/dashboards/NuclearPlant.real";
 
 export type Tone = 0 | Priority;
 
@@ -124,7 +125,7 @@ export function trendSpecs(mode: ChartMode): Record<string, TrendSpec> {
   };
 }
 
-const cadence = { refreshInterval: String(TICK_MS / 1000), updateInterval: String(TICK_MS / 2000) };
+const cadence = { refreshInterval: String(FRAME_MS / 1000), updateInterval: String(FRAME_MS / 1000) };
 
 const markerTone = (text: string): Tone => (/trip|rupture/i.test(text) ? 1 : /leak/i.test(text) ? 2 : 0);
 
@@ -233,8 +234,8 @@ const gaugeBase = (mode: ChartMode) => ({
   majorTMAlpha: "80",
   minorTMAlpha: "50",
   showValue: "0",
-  animation: "1",
-  animationDuration: "0.2",
+  // Pointers jump to each new reading: an animation on every update kept the page busy all the time.
+  animation: "0",
   baseFontSize: "11",
 });
 
@@ -462,6 +463,70 @@ export function polygonSource(p: Plant, tone: Tone, mode: ChartMode) {
         plotBorderColor: color,
         anchorBgColor: color,
         data: s.map((x) => ({ value: x.radius.toFixed(1), toolText: `${x.label}{br}<b>${x.text}</b>` })),
+      },
+    ],
+  };
+}
+
+/* Unit history ----------------------------------------------------------------------------------- */
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dayOf = (i: number) => new Date(Date.parse(`${POWER_FIRST}T00:00:00Z`) + i * 86_400_000);
+const dateText = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+/** Real daily power of McGuire 1 from NRC reports, with each refuelling outage shaded behind it. */
+export function historySource(mode: ChartMode, narrow: boolean) {
+  const c = PAL[mode];
+  const inOutage = (i: number) => {
+    const t = dayOf(i).getTime();
+    return OUTAGES.some((o) => t >= Date.parse(`${o.from}T00:00:00Z`) && t < Date.parse(`${o.full}T00:00:00Z`));
+  };
+  // A label on the first of each quarter, or each half year on a phone.
+  const every = narrow ? 6 : 3;
+  return {
+    chart: {
+      ...chartSkin(mode),
+      animation: "0",
+      showLegend: "0",
+      drawAnchors: "0",
+      showValues: "0",
+      yAxisMinValue: "0",
+      yAxisMaxValue: "100",
+      numDivLines: "3",
+      adjustDiv: "0",
+      numberSuffix: "%",
+      plotFillAlpha: "100",
+      showPlotBorder: "1",
+      plotBorderThickness: "1.5",
+      chartTopMargin: "10",
+      chartLeftMargin: "2",
+      chartRightMargin: "8",
+      labelDisplay: "none",
+      plotToolText: "$label{br}Power <b>$dataValue</b>",
+    },
+    categories: [
+      {
+        category: POWER.map((_, i) => {
+          const d = dayOf(i);
+          const show = d.getUTCDate() === 1 && d.getUTCMonth() % every === 0;
+          return { label: show ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : dateText(d), showLabel: show ? "1" : "0" };
+        }),
+      },
+    ],
+    dataset: [
+      {
+        seriesname: "refuelling outage",
+        color: c.blue,
+        alpha: "45",
+        plotBorderAlpha: "0",
+        data: POWER.map((_, i) => (inOutage(i) ? { value: "100", toolText: `${dateText(dayOf(i))}{br}Refuelling outage` } : { value: "" })),
+      },
+      {
+        seriesname: "power",
+        color: c.soft,
+        alpha: "35",
+        plotBorderColor: c.ink,
+        data: POWER.map((v) => ({ value: String(v) })),
       },
     ],
   };

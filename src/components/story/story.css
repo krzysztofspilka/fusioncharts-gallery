@@ -1,0 +1,782 @@
+/*
+ * The story on the home page. Always dark, whatever the site's theme. Every chapter is full screen and edge to edge:
+ * words straight on the scene, charts drawn straight onto it, no cards. Layout follows `layout.ts`: wide screens put
+ * the words on the left and the picture from 37% across; below 1024 px the picture sits high and the words low.
+ */
+
+/* Metric-matched fallbacks, so nothing moves when the display and quote faces arrive. */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial"), local("Helvetica"), local("Roboto");
+  size-adjust: 102.4%;
+  ascent-override: 90.8%;
+  descent-override: 26.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Serif Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 90%;
+  ascent-override: 100%;
+  descent-override: 27.8%;
+  line-gap-override: 0%;
+}
+
+/* The page behind and around the story stays dark too, even in the light theme, so its edges never flash white. */
+html:has(.story) {
+  background: #04030a;
+  color-scheme: dark;
+}
+
+.story {
+  --story-night: #04030a;
+  --story-top: 4rem;
+  --story-ink: #ece8f8;
+  --story-muted: #b9b3d3;
+  --story-dim: #8f89ad;
+  --story-scrim: rgb(4 3 14 / 0.6);
+  --story-line: rgb(255 255 255 / 0.14);
+  --story-shadow: 0 2px 28px rgb(0 0 0 / 0.85), 0 0 2px rgb(0 0 0 / 0.9);
+  --story-display: "Bricolage Grotesque Variable", "Bricolage Fallback", ui-sans-serif, system-ui, sans-serif;
+  --story-serif: "Instrument Serif", "Serif Fallback", Georgia, serif;
+  position: relative;
+  background: var(--story-night);
+  color: var(--story-ink);
+  isolation: isolate;
+  /*
+   * Glows and scrims may reach past the edges, and the pinned stage, with its negative bottom margin, would hang a full
+   * screen past the story's end and cover the footer. Clip keeps sticky positioning working, unlike hidden.
+   */
+  overflow: clip;
+}
+
+/* Nothing in the story catches the pointer except words, links, controls and charts, so a drag reaches the globe. */
+.story-opening,
+.story-chapter,
+.story-coda,
+.story-scrolly,
+.story-steps,
+.story-step,
+.story-figure,
+.story-chart,
+.story-chart-inner {
+  pointer-events: none;
+}
+.story :is(a, button, summary, details, p, h1, h2, h3, li, blockquote, .story-plot) {
+  pointer-events: auto;
+}
+.story .story-plot[data-orbit] {
+  pointer-events: none;
+}
+
+.story-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * The stage, pinned for the whole story. Its own background is the first frame painted from CSS: a deep-space gradient,
+ * a field of stars and the purple glow, so the page is never a flat colour while the WebGL scene starts. The canvas
+ * then fades in over it, from the same composition.
+ */
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 22% at 50% 104%, rgb(120 92 230 / 0.34), transparent 75%),
+    radial-gradient(70% 50% at 50% 40%, rgb(70 40 150 / 0.16), transparent 75%),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><g fill='%23c9c2ee'><circle cx='194' cy='91' r='0.7' fill-opacity='0.27'/><circle cx='43' cy='322' r='0.5' fill-opacity='0.18'/><circle cx='35' cy='304' r='0.5' fill-opacity='0.16'/><circle cx='260' cy='42' r='0.5' fill-opacity='0.16'/><circle cx='255' cy='496' r='0.5' fill-opacity='0.16'/><circle cx='134' cy='376' r='1.1' fill-opacity='0.50'/><circle cx='346' cy='238' r='1.2' fill-opacity='0.53'/><circle cx='28' cy='515' r='0.5' fill-opacity='0.17'/><circle cx='87' cy='71' r='0.5' fill-opacity='0.17'/><circle cx='490' cy='108' r='0.6' fill-opacity='0.24'/><circle cx='383' cy='223' r='0.6' fill-opacity='0.23'/><circle cx='38' cy='36' r='0.5' fill-opacity='0.16'/><circle cx='408' cy='257' r='0.5' fill-opacity='0.17'/><circle cx='351' cy='272' r='0.5' fill-opacity='0.17'/><circle cx='477' cy='419' r='0.5' fill-opacity='0.17'/><circle cx='345' cy='315' r='1.0' fill-opacity='0.43'/><circle cx='438' cy='173' r='1.2' fill-opacity='0.54'/><circle cx='71' cy='251' r='0.8' fill-opacity='0.33'/><circle cx='91' cy='293' r='0.5' fill-opacity='0.16'/><circle cx='401' cy='459' r='0.6' fill-opacity='0.24'/><circle cx='525' cy='188' r='0.7' fill-opacity='0.29'/><circle cx='357' cy='348' r='0.5' fill-opacity='0.20'/><circle cx='504' cy='567' r='0.5' fill-opacity='0.20'/><circle cx='398' cy='36' r='0.7' fill-opacity='0.30'/><circle cx='388' cy='596' r='0.9' fill-opacity='0.38'/><circle cx='171' cy='231' r='0.7' fill-opacity='0.28'/><circle cx='14' cy='277' r='0.5' fill-opacity='0.16'/><circle cx='70' cy='35' r='0.8' fill-opacity='0.34'/><circle cx='78' cy='149' r='0.5' fill-opacity='0.18'/><circle cx='523' cy='48' r='0.5' fill-opacity='0.20'/><circle cx='330' cy='530' r='0.9' fill-opacity='0.38'/><circle cx='518' cy='167' r='0.5' fill-opacity='0.19'/><circle cx='215' cy='531' r='1.2' fill-opacity='0.51'/><circle cx='91' cy='106' r='0.5' fill-opacity='0.16'/><circle cx='140' cy='291' r='0.6' fill-opacity='0.24'/><circle cx='158' cy='2' r='0.5' fill-opacity='0.19'/><circle cx='222' cy='340' r='1.1' fill-opacity='0.51'/><circle cx='414' cy='309' r='0.6' fill-opacity='0.25'/><circle cx='406' cy='32' r='1.0' fill-opacity='0.45'/><circle cx='468' cy='525' r='0.9' fill-opacity='0.36'/><circle cx='235' cy='239' r='0.5' fill-opacity='0.16'/><circle cx='381' cy='37' r='0.5' fill-opacity='0.16'/><circle cx='125' cy='97' r='0.5' fill-opacity='0.18'/><circle cx='32' cy='0' r='0.5' fill-opacity='0.16'/><circle cx='61' cy='218' r='0.5' fill-opacity='0.16'/><circle cx='525' cy='368' r='0.5' fill-opacity='0.16'/><circle cx='151' cy='208' r='0.5' fill-opacity='0.18'/><circle cx='74' cy='509' r='1.2' fill-opacity='0.55'/><circle cx='280' cy='290' r='0.5' fill-opacity='0.16'/><circle cx='61' cy='206' r='0.5' fill-opacity='0.17'/><circle cx='497' cy='97' r='0.5' fill-opacity='0.16'/><circle cx='571' cy='317' r='0.5' fill-opacity='0.16'/><circle cx='326' cy='16' r='0.6' fill-opacity='0.22'/><circle cx='587' cy='518' r='0.7' fill-opacity='0.29'/><circle cx='157' cy='220' r='0.5' fill-opacity='0.16'/><circle cx='463' cy='320' r='0.8' fill-opacity='0.35'/><circle cx='198' cy='134' r='0.9' fill-opacity='0.37'/><circle cx='591' cy='512' r='0.9' fill-opacity='0.37'/><circle cx='491' cy='444' r='0.5' fill-opacity='0.16'/><circle cx='311' cy='213' r='0.5' fill-opacity='0.16'/><circle cx='17' cy='168' r='0.5' fill-opacity='0.17'/><circle cx='416' cy='574' r='0.5' fill-opacity='0.20'/><circle cx='562' cy='593' r='1.1' fill-opacity='0.51'/><circle cx='219' cy='132' r='0.5' fill-opacity='0.16'/><circle cx='118' cy='123' r='0.6' fill-opacity='0.26'/><circle cx='540' cy='504' r='0.5' fill-opacity='0.20'/><circle cx='392' cy='480' r='0.5' fill-opacity='0.16'/><circle cx='396' cy='546' r='0.8' fill-opacity='0.35'/><circle cx='450' cy='287' r='0.5' fill-opacity='0.16'/><circle cx='473' cy='200' r='0.9' fill-opacity='0.37'/><circle cx='583' cy='238' r='0.5' fill-opacity='0.19'/><circle cx='568' cy='435' r='0.5' fill-opacity='0.16'/><circle cx='76' cy='91' r='1.0' fill-opacity='0.46'/><circle cx='484' cy='88' r='0.9' fill-opacity='0.39'/><circle cx='588' cy='394' r='0.5' fill-opacity='0.18'/><circle cx='329' cy='79' r='0.5' fill-opacity='0.16'/><circle cx='583' cy='390' r='0.6' fill-opacity='0.22'/><circle cx='560' cy='260' r='1.0' fill-opacity='0.42'/><circle cx='496' cy='127' r='0.5' fill-opacity='0.17'/><circle cx='176' cy='144' r='0.6' fill-opacity='0.24'/></g></svg>") 0 0 / 600px 600px,
+    linear-gradient(180deg, #0b0619 0%, #04030a 75%);
+}
+.story-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story[data-live="true"] .story-canvas {
+  opacity: 1;
+}
+
+/* Labels laid over the scene by the director, beside the things they name. */
+.story-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.story-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-family: var(--story-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--story-ink);
+  text-shadow: var(--story-shadow);
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 400ms ease;
+  will-change: transform, opacity;
+}
+.story-mark em {
+  font-family: var(--story-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  color: var(--story-muted);
+}
+.story-mark-num {
+  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+  color: #ffe3a6;
+  text-shadow: 0 0 24px rgb(255 190 90 / 0.7), var(--story-shadow);
+}
+
+/* The globe's handle: a circle laid over the globe. A sideways drag turns it; an up or down swipe still scrolls. */
+.story-globe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+.story-globe[data-dragging] {
+  cursor: grabbing;
+}
+.story-globe:focus-visible {
+  outline: 3px solid #b48cff;
+  outline-offset: 8px;
+  box-shadow: 0 0 40px rgb(155 109 255 / 0.6);
+}
+
+.story-opening,
+.story-chapter,
+.story-coda {
+  position: relative;
+  z-index: 1;
+}
+
+/* Type: posters, not paragraphs. */
+
+/* The page's one heading: a calm line above the opening quotation, quieter than the quote. */
+.story-h1 {
+  max-width: 34rem;
+  font-family: var(--story-display);
+  font-size: clamp(0.9375rem, 1.25vw, 1.125rem);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: #b3a6dc;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.story-title {
+  font-family: var(--story-display);
+  font-size: clamp(2.25rem, 4.4vw, 4.5rem);
+  line-height: 0.98;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  text-shadow: var(--story-shadow);
+}
+
+.story-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.story-stat-value {
+  font-family: var(--story-display);
+  font-size: clamp(6.5rem, 20vw, 19rem);
+  line-height: 0.82;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  color: var(--story-ink);
+  text-shadow:
+    0 0 24px color-mix(in srgb, var(--story-accent) 35%, transparent),
+    0 0 110px color-mix(in srgb, var(--story-accent) 22%, transparent);
+}
+.story-stat-value[data-long] {
+  font-size: clamp(5rem, 13vw, 13rem);
+}
+.story-stat-unit {
+  font-family: var(--story-display);
+  font-size: clamp(1.25rem, 2vw, 2rem);
+  font-weight: 600;
+  color: var(--story-accent);
+  text-shadow: var(--story-shadow);
+}
+
+.story-lede {
+  max-width: 30rem;
+  font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--story-ink);
+  text-wrap: pretty;
+  text-shadow: var(--story-shadow);
+}
+
+/* A soft pool of shade behind words that sit straight on the scene, so they keep their contrast over any glow. */
+.story-scrim {
+  position: relative;
+}
+.story-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -4rem -5rem;
+  z-index: -1;
+  border-radius: 4rem;
+  background: radial-gradient(closest-side, var(--story-scrim) 30%, transparent);
+  pointer-events: none;
+}
+
+/* The opening: a quotation alone in the dark, the globe's rim rising below it, and a thin line breathing beneath. */
+.story-opening {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  padding: calc(var(--story-top) + 1.5rem) clamp(1.25rem, 6vw, 6rem) 1.5rem;
+}
+.story-opening-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.75rem, 4vh, 3rem);
+}
+/*
+ * The heading comes first, then the quotation. The fill is backwards only: once the entrance ends, no filter is left on
+ * the text, which would otherwise be composited again under every frame of the scene.
+ */
+.story-opening .story-h1 {
+  animation: story-dawn 1.8s ease 0.2s backwards;
+}
+.story-opening .story-quote {
+  animation: story-dawn 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1s backwards;
+}
+@keyframes story-dawn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.story-cue-wrap {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 0.5rem;
+}
+.story-cue {
+  display: block;
+  width: 1px;
+  height: 3.5rem;
+  background: linear-gradient(rgb(220 210 255 / 0.8), transparent);
+  transform-origin: top;
+  /* Two breaths, done by about seven seconds: a running animation keeps the compositor busy every frame. */
+  animation: story-cue 2.8s ease-in-out 1.4s 2 both;
+}
+@keyframes story-cue {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 0.85;
+  }
+}
+
+/* Chapter openers: the number as a poster over the scene. */
+
+.story-opener {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-items: end;
+  padding: calc(var(--story-top) + 2rem) clamp(1.25rem, 5vw, 5rem) clamp(2.5rem, 9vh, 6rem);
+}
+.story-opener-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  max-width: 44rem;
+}
+@media (min-width: 1024px) {
+  .story-opener {
+    align-items: center;
+  }
+  .story-opener-text {
+    max-width: 48%;
+  }
+}
+
+/* Screens: one line, a chart, or a quote, each a full screen over the pinned picture. */
+
+.story-scrolly {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.story-steps,
+.story-figure {
+  grid-area: 1 / 1;
+}
+.story-steps {
+  position: relative;
+  z-index: 2;
+}
+.story-step {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 clamp(1.25rem, 5vw, 5rem) 1.5rem;
+}
+.story-say {
+  max-width: 30rem;
+  font-family: var(--story-display);
+  font-size: clamp(1.5rem, 5.4vw, 2rem);
+  line-height: 1.18;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  text-shadow: var(--story-shadow);
+}
+/* On narrow screens the line waits at the foot of the screen, under the picture, while its screen passes. */
+.story-step[data-kind="line"] .story-say,
+.story-step[data-kind="chart"] .story-say {
+  position: sticky;
+  bottom: 1.5rem;
+  transition: opacity 400ms ease;
+}
+.story-step[data-past="true"] .story-say {
+  opacity: 0;
+}
+/*
+ * A chapter's last chart screen is taller, so its picture stays pinned for most of another screen's scroll: it is seen
+ * whole, and still, before the story moves on. The chart shows only while pinned, so it never slides in or out.
+ */
+.story-step[data-kind="chart"]:last-child {
+  min-height: 250vh;
+  min-height: 250svh;
+}
+/*
+ * A chart that rides with the globe: the director sets its transform every frame. It is fixed to the screen, like the
+ * stage, so moving it never adds to the page's scroll height.
+ */
+.story-follow {
+  position: fixed;
+  inset: 0;
+  will-change: transform, opacity;
+}
+.story-step[data-kind="quote"] {
+  justify-content: center;
+  align-items: center;
+}
+
+.story-quote,
+.story-quote-screen .story-quote {
+  margin: 0;
+  max-width: min(46rem, 92vw);
+  text-align: center;
+}
+.story-quote blockquote p {
+  font-family: var(--story-serif);
+  font-style: italic;
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  line-height: 1.12;
+  color: var(--story-ink);
+  text-wrap: balance;
+  text-shadow: 0 0 46px rgb(120 90 220 / 0.25), var(--story-shadow);
+}
+.story-quote blockquote p::before {
+  content: "“";
+}
+.story-quote blockquote p::after {
+  content: "”";
+}
+.story-quote figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.75rem;
+  text-shadow: var(--story-shadow);
+}
+.story-quote-who {
+  font-family: var(--story-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--story-accent, #c9b8ff);
+}
+.story-quote-work {
+  font-size: 0.9375rem;
+  color: var(--story-muted);
+}
+
+/* The chart layer: pinned, full screen, shown only on a chart's screens. It rises out of the mist, tilted a little in
+   space, and follows the pointer a touch. */
+.story-figure {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: start;
+  height: 100vh;
+  height: 100svh;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  /* Leaving is quick and happens while the picture is still pinned; arriving is slow, out of the mist. */
+  transition: opacity 350ms ease, visibility 0s 350ms;
+}
+.story-figure[data-show="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1600ms ease;
+}
+.story-chart,
+.story-chart-inner {
+  position: absolute;
+  inset: 0;
+}
+/* A chart rises a little, out of the mist, as it fades in: never towards the reader. */
+.story-plot {
+  position: absolute;
+  transform: translateY(0);
+  transition: transform 2400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.story-figure[data-show="false"] .story-plot {
+  transform: translateY(24px);
+}
+.story-plot[data-orbit] {
+  transform: none;
+}
+/* The population line writes itself in from the left as the reader scrolls through its pinned stretch (--draw, 0 to 1). */
+.story-figure[data-draw] .story-plot {
+  clip-path: inset(0 calc((1 - var(--draw, 0)) * 100%) 0 0);
+}
+.story[data-motion="off"] .story-figure[data-draw] .story-plot {
+  clip-path: none;
+}
+.story .fc-canvas {
+  background-color: transparent;
+}
+/* The data glows like the rest of the scene: a still filter, drawn once. */
+.story-plot svg {
+  filter: drop-shadow(0 0 6px rgb(160 130 255 / 0.32)) drop-shadow(0 0 20px rgb(110 80 230 / 0.16));
+}
+.story-chart g[class$="-toolbar"] {
+  display: none;
+}
+/* Mist in front of the chart: thick as it arrives, then thinning to reveal the values. */
+.story-mist {
+  position: absolute;
+  inset: 8% 4%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 30% at 30% 40%, rgb(150 130 220 / 0.5), transparent 70%),
+    radial-gradient(45% 35% at 70% 60%, rgb(120 110 200 / 0.42), transparent 70%),
+    radial-gradient(60% 40% at 50% 80%, rgb(170 140 230 / 0.36), transparent 75%);
+  filter: blur(34px);
+  opacity: 1;
+  transition: opacity 3.2s ease 0.4s;
+}
+.story-figure[data-show="true"] .story-mist {
+  opacity: 0.1;
+}
+/* A plain note under a chart's title, such as how its scale works. */
+.story-fignote {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--story-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
+  letter-spacing: 0;
+  color: var(--story-muted);
+}
+/* The chart's title, just above the picture area that layout.ts gives charts. */
+.story-figtitle {
+  position: absolute;
+  top: max(calc(var(--story-top) + 0.75rem), calc(19% - 2.75rem));
+  left: 3%;
+  right: 3%;
+  font-family: var(--story-display);
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--story-ink);
+  text-shadow: var(--story-shadow);
+}
+.story-key {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem 1.25rem;
+  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  font-weight: 700;
+  color: var(--story-ink);
+  text-shadow: var(--story-shadow);
+}
+.story-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.story-key span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  box-shadow: 0 0 10px currentColor;
+}
+
+@media (min-width: 1024px) {
+  .story-step {
+    justify-content: center;
+  }
+  .story-step[data-kind="line"] .story-say,
+  .story-step[data-kind="chart"] .story-say {
+    /* Relative, not sticky: on wide screens the words sit beside the picture. The scrim is placed against them. */
+    position: relative;
+    bottom: auto;
+    max-width: min(30vw, 28rem);
+    font-size: clamp(2rem, 2.8vw, 3rem);
+  }
+  .story-step[data-past="true"] .story-say {
+    opacity: 1;
+  }
+  /* A chart screen's line stays beside its pinned chart for as long as the screen lasts. */
+  .story-step[data-kind="chart"] {
+    justify-content: flex-start;
+    padding-top: 42vh;
+    padding-top: 42svh;
+  }
+  .story-step[data-kind="chart"] .story-say {
+    position: sticky;
+    top: 42vh;
+    top: 42svh;
+  }
+  .story-figtitle {
+    left: 37%;
+    right: 3%;
+    top: max(calc(var(--story-top) + 0.75rem), calc(17% - 3rem));
+  }
+  .story-figure[data-kind="deeptime"] .story-figtitle {
+    top: max(calc(var(--story-top) + 1.75rem), calc(17% - 4.5rem));
+  }
+}
+
+/* The ending: Turing's last sentence alone on its screen. */
+
+.story-quote-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--story-top) 1.25rem 0;
+}
+
+/* Sources: one quiet line, folded away at the very end. */
+.story-sources {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  font-size: 0.8125rem;
+  color: var(--story-dim);
+}
+.story-sources > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  color: var(--story-muted);
+}
+.story-sources > summary::-webkit-details-marker {
+  display: none;
+}
+.story-sources > summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 200ms;
+}
+.story-sources[open] > summary::before {
+  transform: rotate(45deg);
+}
+.story-sources-body {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.story-sources h3 {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--story-muted);
+}
+.story-sources ul {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 0.25rem;
+}
+.story-sources p {
+  margin-top: 0.25rem;
+  line-height: 1.5;
+}
+.story-sources a {
+  color: var(--story-muted);
+  text-decoration: underline;
+  text-decoration-color: rgb(180 140 255 / 0.5);
+  text-underline-offset: 2px;
+}
+.story-sources a:hover {
+  color: var(--story-ink);
+}
+
+/* Pause motion: hidden until a keyboard user reaches it, like a skip link, then shown in the top left corner. */
+.story-pause {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border: 1px solid #b48cff;
+  border-radius: 999px;
+  background: #120f26;
+  color: #ffffff;
+  font: 600 0.875rem/1 system-ui, sans-serif;
+}
+.story-pause:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.story-pause[aria-pressed="true"] {
+  background: #6d4bff;
+}
+
+.story a:focus-visible,
+.story button:focus-visible,
+.story summary:focus-visible {
+  outline: 3px solid #b48cff;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Words rise into place as they reach the screen: a class set once, then a transition. Nothing runs at rest. */
+/* Slowly, out of the dark: opacity and a small rise only, which the compositor runs without repainting the text. */
+.story[data-reveal="on"] .story-reveal {
+  transition: opacity 1800ms ease, transform 1800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.story[data-reveal="on"] .story-reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-cue,
+  .story-opening .story-quote,
+  .story-opening .story-h1 {
+    animation: none;
+  }
+  .story-canvas,
+  .story-figure,
+  .story-plot,
+  .story-mist,
+  .story-say,
+  .story-mark {
+    transition: none;
+  }
+}
+.story[data-motion="off"] :is(.story-cue, .story-opening .story-quote, .story-opening .story-h1) {
+  animation: none;
+}
+.story[data-motion="off"] .story-plot {
+  transition: none;
+}
+
+/*
+ * The footer on the home page: dark and quiet like the story above it, whatever the site's theme, so nothing bright
+ * comes between the story's last line and the name below. Only the theme's colours change; its links stay as they are.
+ */
+html:has(.story) body footer {
+  --surface: #04030a;
+  --border: #17142a;
+  --border-strong: #2a2545;
+  --text: #ece8f8;
+  --text-muted: #a39dbf;
+  --text-dim: #8c86aa;
+  color-scheme: dark;
+}
+
+/*
+ * The name, the last thing on the page: the full width of the screen, dark with a faint violet light from above, and its
+ * lower third cut off by the page's bottom edge. Measured from the face: the word's ink is 7.37 em wide, so 13.3vw fills
+ * 98% of the screen; the capitals are 0.674 em tall and start 0.155 em below the top of a line box of height 1. The box
+ * shows two thirds of the capitals, 0.449 em, below a little air.
+ */
+.story-wordmark {
+  --wm: 13.3vw;
+  overflow: hidden;
+  height: calc(var(--wm) * 0.449 + 3vw);
+  padding-top: 3vw;
+  background: #04030a;
+  pointer-events: none;
+  user-select: none;
+}
+.story-wordmark > span {
+  display: block;
+  font-family: "Bricolage Grotesque Variable", "Bricolage Fallback", ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--wm);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  margin-top: calc(var(--wm) * -0.155);
+  color: transparent;
+  background: linear-gradient(180deg, #3b2e70 0%, #21194a 45%, #0d0a1d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

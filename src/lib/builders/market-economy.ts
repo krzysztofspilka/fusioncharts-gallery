@@ -1,6 +1,6 @@
 import { chart, table, type BuildContext, type Builder } from "@/lib/builders/shared";
 import { floorOf, levelIn, lineIn, stockSource } from "@/lib/builders/market-shared";
-import { cited, copyAttrs, sourceLine } from "@/lib/real-data";
+import { cited, copyAttrs } from "@/lib/real-data";
 import type { RealCopy } from "@/lib/real-data/types";
 import { MARKET_ECONOMY } from "@/lib/real-data/market-economy";
 
@@ -12,7 +12,7 @@ import { MARKET_ECONOMY } from "@/lib/real-data/market-economy";
 const TABLE_DATA = "new FusionCharts.DataStore().createDataTable(table, schema)";
 const MONTH = { name: "Month", type: "date", format: "%Y-%m" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const caption = (copy: RealCopy) => ({ caption: { text: copy.caption }, subcaption: { text: sourceLine(copy) } });
+const caption = (copy: RealCopy) => ({ caption: { text: copy.caption } });
 const longDate = (date: string) => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
 
 /* Yield Curve: the Treasury's par yields at each maturity on three days, a year apart. */

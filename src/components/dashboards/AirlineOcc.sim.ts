@@ -4,6 +4,10 @@
  * the aircraft from leg to leg, ground delay programmes when a hub loses arrival
  * rate, diversions, unserviceable aircraft, crew duty limits and missed connections.
  *
+ * Outside the scenario the hub figures are real: each minute adds that minute of BTS
+ * flights at the eight hubs on 22 June 2025, and the airline's own delays follow each
+ * hub's real share of late departures. The airline itself stays simulated.
+ *
  * The state is immutable from React's point of view: `advance` copies the arrays it
  * changes once and then works on the copy. Randomness comes from hashes of the day
  * and flight, so re-running from an earlier state gives the same history. Replay uses that.
@@ -25,14 +29,15 @@ import {
   OPS_START,
   TAIL_COUNT,
 } from "@/components/dashboards/AirlineOcc.net";
+import { lateShare, REAL_DAY, realAt, type RealMetric } from "@/components/dashboards/AirlineOcc.real";
 
 export const TICK_MS = 1000;
 export const SCENARIO_TICK_MS = 250;
 export const SCENARIO_SECONDS = 90;
 /** The hub the winter storm hits in the scenario: Chicago. */
 const STORM_HUB = 1;
-/** Live starts mid-morning on Thursday 17 December. */
-const LIVE_START = 9 * 60 + 40;
+/** Live starts in the late afternoon of the real day, as the evening peak builds. */
+const LIVE_START = 16 * 60 + 40;
 const SCENARIO_START = 10 * 60 + 30;
 
 /* Leg status */
@@ -59,6 +64,7 @@ const C_GROUND = 5;
 
 /* Bucket metrics: one row per hub plus a network row, ten minutes each. */
 export const M_DEP = 0;
+/** Departures that left less than 15 minutes late. */
 export const M_D0 = 1;
 export const M_ARR = 2;
 export const M_A14 = 3;
@@ -156,22 +162,25 @@ export interface Sim {
   scenario: Scenario | null;
   /** Bumped when flights move between aircraft, so views that depend on rows rebuild. */
   rev: number;
+  /** True when the hub figures come from the real day. The scenario is simulated throughout. */
+  real: boolean;
 }
 
 /* ---------- Time ---------- */
 
 export const dayOf = (t: number) => Math.floor((t - OPS_START) / DAY);
 export const dayStart = (d: number) => d * DAY + OPS_START;
-const WEEKDAYS = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function clock(t: number): string {
   const m = ((Math.round(t) % DAY) + DAY) % DAY;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
+/** The calendar date of a minute. Day 0 is the real day, Sunday 22 June 2025. */
 export function dateLabel(t: number): string {
   const d = Math.floor(t / DAY);
-  return `${WEEKDAYS[((d % 7) + 7) % 7]} ${17 + d} Dec`;
+  return `${WEEKDAYS[((d % 7) + 7) % 7]} ${REAL_DAY.day + d} ${REAL_DAY.month}`;
 }
 
 export function span(minutes: number): string {
@@ -235,7 +244,7 @@ function emptySeries(): Series {
   return { t: [], risk: [], crew: [], oos: [] };
 }
 
-function bare(t: number): Sim {
+function bare(t: number, real: boolean): Sim {
   return {
     t,
     origin: t,
@@ -254,12 +263,13 @@ function bare(t: number): Sim {
     actions: [],
     scenario: null,
     rev: 0,
+    real,
   };
 }
 
 /** A fresh run plus hourly checkpoints of the history it simulated, for replay. */
 export function boot(scenario: boolean): { sim: Sim; checkpoints: Sim[] } {
-  let s = bare(OPS_START);
+  let s = bare(OPS_START, !scenario);
   if (scenario) s.scenario = { hub: STORM_HUB, start: SCENARIO_START, stop: null, done: false, cancelled: false };
   const end = scenario ? SCENARIO_START : LIVE_START;
   const checkpoints: Sim[] = [s];
@@ -334,8 +344,25 @@ function bucketFor(w: Sim, t: number): Float32Array {
   return w.buckets[b - w.b0];
 }
 
+/** Hub figures the real day supplies. The model's own values for them are dropped outside the scenario. */
+const REAL_METRICS: [RealMetric, number][] = [
+  ["dep", M_DEP],
+  ["d15", M_D0],
+  ["delay", M_DELAY],
+  ["cnx", M_CNX],
+  ["arr", M_ARR],
+  ["a14", M_A14],
+  ["div", M_DIV],
+  ["weather", M_CAUSE],
+  ["nas", M_CAUSE + 1],
+  ["carrier", M_CAUSE + 2],
+  ["security", M_CAUSE + 3],
+  ["late", M_CAUSE + 5],
+];
+const FROM_REAL = new Set([...REAL_METRICS.map(([, m]) => m), M_CAUSE + 4]);
+
 function add(w: Sim, row: number, metric: number, v: number) {
-  if (row < 0) return;
+  if (row < 0 || (w.real && FROM_REAL.has(metric))) return;
   const b = bucketFor(w, w.t);
   b[row * METRICS + metric] += v;
   if (row !== NETWORK && metric !== M_DEP && metric !== M_D0 && metric !== M_ARR && metric !== M_A14 && metric !== M_DELAY) b[NETWORK * METRICS + metric] += v;
@@ -506,7 +533,9 @@ function assignOwn(w: Sim, day: Day, leg: number) {
   const oh = AIRPORTS[NET.org[leg]].hub;
   const dh = AIRPORTS[NET.dst[leg]].hub;
   const rough = (oh >= 0 && w.cap[oh] < 0.9) || (dh >= 0 && w.cap[dh] < 0.9);
-  const p = rough ? 0.3 : 0.16;
+  // Outside the scenario, a flight runs late about as often as real flights did at its hub that hour.
+  const real = w.real ? Math.min(0.45, Math.max(0.05, 0.8 * lateShare(HUB_CODES[oh >= 0 ? oh : dh], d * DAY + NET.dep[leg]))) : 0.16;
+  const p = rough ? 0.3 : real;
   if (h01(d, leg, 1) >= p) return;
   const r = h01(d, leg, 2);
   const cause = rough ? (r < 0.4 ? C_WX : r < 0.6 ? C_ATC : r < 0.8 ? C_GROUND : C_TECH) : r < 0.12 ? C_WX : r < 0.3 ? C_ATC : r < 0.56 ? C_GROUND : r < 0.84 ? C_TECH : C_CREW;
@@ -537,7 +566,7 @@ function depart(w: Sim, day: Day, leg: number) {
   const oh = AIRPORTS[NET.org[leg]].hub;
   for (const row of oh >= 0 ? [oh, NETWORK] : [NETWORK]) {
     add(w, row, M_DEP, 1);
-    if (dep <= 0) add(w, row, M_D0, 1);
+    if (dep < 15) add(w, row, M_D0, 1);
     add(w, row, M_DELAY, Math.max(0, dep));
   }
   if (dep > 0) {
@@ -860,6 +889,17 @@ function minute(w: Sim, actions: Action[]) {
   if (t % 5 === 0) weather(w);
   const bucket = bucketFor(w, t);
   for (let h = 0; h < HUB_COUNT; h++) bucket[h * METRICS + M_CAP] = w.cap[h];
+  if (w.real) {
+    // The real flights of the minute just gone.
+    for (let h = 0; h < HUB_COUNT; h++) {
+      for (const [name, metric] of REAL_METRICS) {
+        const v = realAt(HUB_CODES[h], name, t - 1);
+        if (!v) continue;
+        bucket[h * METRICS + metric] += v;
+        bucket[NETWORK * METRICS + metric] += v;
+      }
+    }
+  }
   if (t % 15 === 0) for (let h = 0; h < HUB_COUNT; h++) gdp(w, h);
   for (const day of w.days) {
     if (day.open === 0) continue;
@@ -1136,6 +1176,10 @@ export function replayFrom(cp: Sim, t: number, pending: Action[]): Sim {
   return advanceTo(s, t, pending.filter((a) => a.t > cp.t));
 }
 
+/** On-time departure shares, within 15 minutes, that raise a hub alert. */
+export const D15_CRITICAL = 55;
+export const D15_WATCH = 70;
+
 function hubAlerts(w: Sim) {
   const v = sums(w, w.t - 90, w.t + 1);
   for (let h = 0; h < HUB_COUNT; h++) {
@@ -1147,9 +1191,9 @@ function hubAlerts(w: Sim) {
     const d0 = (at(v, h, M_D0) / deps) * 100;
     const was = w.hubAlert[h];
     let next = was;
-    if (d0 < 50) next = 2;
-    else if (d0 < 70) next = was === 2 && d0 < 53 ? 2 : 1;
-    else if (d0 >= 73) next = 0;
+    if (d0 < D15_CRITICAL) next = 2;
+    else if (d0 < D15_WATCH) next = was === 2 && d0 < D15_CRITICAL + 3 ? 2 : 1;
+    else if (d0 >= D15_WATCH + 3) next = 0;
     else next = was === 0 ? 0 : 1;
     w.hubAlert[h] = next;
   }
@@ -1189,8 +1233,9 @@ export function hubNow(s: Sim): HubNow[] {
   }
   const v = sums(s, s.t - 60, s.t + 1);
   return HUBS.map((_, h) => {
-    const delay = n[h] ? sum[h] / n[h] : 0;
     const deps = at(v, h, M_DEP);
+    // Real hubs: the average delay of the departures in the last hour.
+    const delay = s.real ? (deps ? at(v, h, M_DELAY) / deps : 0) : n[h] ? sum[h] / n[h] : 0;
     const arrs = at(v, h, M_ARR);
     return {
       delay,
@@ -1285,7 +1330,7 @@ export function alerts(s: Sim, nowHubs: HubNow[], crew: CrewWatch): Alert[] {
     if (!lvl) continue;
     const deps = at(v, h, M_DEP);
     const d0 = deps ? Math.round((at(v, h, M_D0) / deps) * 100) : 0;
-    list.push({ id: `d0-${h}`, level: lvl === 2 ? "critical" : "watch", t: s.t, title: `${HUB_CODES[h]} on-time departures ${d0}%`, detail: `Below ${lvl === 2 ? 50 : 70}% over the last 90 min. Average delay ${Math.round(nowHubs[h].delay)} min`, hub: h });
+    list.push({ id: `d0-${h}`, level: lvl === 2 ? "critical" : "watch", t: s.t, title: `${HUB_CODES[h]} on-time departures ${d0}%`, detail: `Below ${lvl === 2 ? D15_CRITICAL : D15_WATCH}% over the last 90 min. Average delay ${Math.round(nowHubs[h].delay)} min`, hub: h });
   }
   crew.critical.forEach((n, h) => {
     if (!n) return;

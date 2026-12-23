@@ -185,10 +185,12 @@ export function schematicSource(frame: Frame, mode: ChartMode, picked: Picked, n
         allowDrag: "0",
         toolText: `<b>${st.name}</b>, ${line.name}{br}Platforms ${dOut.toFixed(1)} and ${dIn.toFixed(1)} people per m²${crowd !== "normal" ? `{br}${crowd === "critical" ? "Above the safe level" : "Busy"}` : ""}{br}Click for crowding, assets and CCTV`,
       });
+      // Long lines stagger their labels so neighbours don't touch.
+      const low = line.n > 30 && a % 2 === 1;
       labels.push({
         text: st.code,
         x: x.toFixed(2),
-        y: String(y0 - 7.4),
+        y: String(y0 - (low ? 10.6 : 7.4)),
         fontSize: narrow ? "9" : "9.5",
         color: sel ? ink(mode) : dim(mode),
         allowDrag: "0",
@@ -389,7 +391,7 @@ export function trainGraphSource(frames: Frame[], t0: Float64Array, line: Line, 
     planned.push({ seriesname: `${trainNumber(id)} planned`, color: SERIES.planned[mode], alpha: "70", dashed: "1", dashLen: "3", dashGap: "3", lineThickness: "1", data: plan.join("|") });
     if (act.some((v) => v !== "")) actual.push({ seriesname: trainNumber(id), color: status === "normal" ? LINE_COLORS[mode][line.id] : statusHex(status as Status, mode), lineThickness: "2", data: act.join("|") });
   }
-  const terminus = STATIONS[line.first].name;
+  const terminus = line.ends[0];
   const refs = [0, Math.round((line.n - 1) / 4), Math.round((line.n - 1) / 2), Math.round((3 * (line.n - 1)) / 4), line.n - 1];
   return {
     chart: {
@@ -577,11 +579,10 @@ const HEAT: Record<ChartMode, { code: string; max: number; label: string }[]> = 
 export const heatKey = (mode: ChartMode) => HEAT[mode].map((h) => ({ color: h.code, label: h.label }));
 
 export function heatSource(frame: Frame, line: Line, mode: ChartMode, narrow: boolean) {
-  const out = STATIONS[line.first + line.n - 1].name;
-  const back = STATIONS[line.first].name;
+  const [back, out] = line.ends;
   const kinds = [
-    { id: "o", label: narrow ? `To ${out.split(" ")[0]}` : `Platform to ${out}`, offset: 0 },
-    { id: "i", label: narrow ? `To ${back.split(" ")[0]}` : `Platform to ${back}`, offset: 1 },
+    { id: "o", label: narrow ? `To ${out}` : `Platform to ${out}`, offset: 0 },
+    { id: "i", label: narrow ? `To ${back}` : `Platform to ${back}`, offset: 1 },
     { id: "h", label: "Ticket hall", offset: 2 },
   ];
   const stations = Array.from({ length: line.n }, (_, a) => STATIONS[line.first + a]);
@@ -735,7 +736,7 @@ export function voltGaugeSource(value: number, mode: ChartMode, label: string) {
       ...chartSkin(mode),
       animation: "0",
       lowerLimit: "0",
-      upperLimit: "900",
+      upperLimit: "750",
       numberSuffix: " V",
       showValue: "1",
       valueFontSize: "15",
@@ -760,10 +761,10 @@ export function voltGaugeSource(value: number, mode: ChartMode, label: string) {
     },
     colorRange: {
       color: [
-        { minValue: "0", maxValue: "600", code: mode === "dark" ? "#4a5063" : "#c9ced9" },
-        { minValue: "600", maxValue: "690", code: toneHex("warn", mode) },
-        { minValue: "690", maxValue: "820", code: mode === "dark" ? "#2f6b55" : "#a6dcc3" },
-        { minValue: "820", maxValue: "900", code: toneHex("warn", mode) },
+        { minValue: "0", maxValue: "480", code: mode === "dark" ? "#4a5063" : "#c9ced9" },
+        { minValue: "480", maxValue: "560", code: toneHex("warn", mode) },
+        { minValue: "560", maxValue: "690", code: mode === "dark" ? "#2f6b55" : "#a6dcc3" },
+        { minValue: "690", maxValue: "750", code: toneHex("warn", mode) },
       ],
     },
     dials: { dial: [{ value: value.toFixed(0), bgColor: ink(mode), borderAlpha: "0", baseWidth: "5", radius: "55", toolText: label }] },

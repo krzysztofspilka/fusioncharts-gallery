@@ -1,4 +1,5 @@
 import { rng } from "@/lib/data";
+import { LIVES, YIELDS } from "@/components/dashboards/RetirementOdds.real";
 
 /**
  * A lifecycle Monte Carlo retirement model.
@@ -58,6 +59,9 @@ export const RANGES: Record<PlanKey, Range> = {
   inflation: { min: 0.5, max: 8, step: 0.1 },
 };
 
+/** Inflation the Treasury market prices in for the next ten years: the nominal ten-year yield less the TIPS yield. */
+export const BREAKEVEN = Math.round((YIELDS.nominal10 - YIELDS.real10) * 100) / 100;
+
 export const DEFAULT_PLAN: Plan = {
   age: 45,
   retireAge: 62,
@@ -70,21 +74,24 @@ export const DEFAULT_PLAN: Plan = {
   stocksNow: 80,
   stocksLater: 50,
   fee: 0.8,
-  inflation: 2.5,
+  inflation: Math.round(BREAKEVEN * 10) / 10,
   rule: "fixed",
 };
 
-/** Nominal capital market assumptions, before fees. */
+/**
+ * Nominal capital market assumptions, before fees. Bonds are expected to earn today's ten-year Treasury yield, a real
+ * input; the stock return and both swings are assumptions.
+ */
 export const ASSETS = {
   stocks: { mean: 0.08, vol: 0.17 },
-  bonds: { mean: 0.04, vol: 0.06 },
+  bonds: { mean: YIELDS.nominal10 / 100, vol: 0.06 },
   correlation: 0.1,
 };
 
 const INFLATION_VOL = 0.012;
 const INFLATION_PERSISTENCE = 0.6;
-/** Real rate the guardrails use to value future spending and pension income. */
-const DISCOUNT = 0.025;
+/** Real rate the guardrails use to value future spending and pension income: today's 20-year TIPS yield. */
+const DISCOUNT = YIELDS.real20 / 100;
 const GUARD_BAND = 0.15;
 const GUARD_STEP = 0.1;
 const GUARD_CAP = 1.2;
@@ -666,6 +673,16 @@ export async function runPipeline(req: Request, send: (reply: Reply) => void, st
   const spread = (row: TornadoRow) => Math.abs(row.high - base) + Math.abs(row.low - base);
   rows.sort((a, b) => spread(b) - spread(a));
   send({ key: req.key, kind: "tornado", base, rows });
+}
+
+/* ---------- Survival ---------- */
+
+/** Share of people alive at `age` who live to `to`, from the SSA's period life table. */
+export function survival(sex: "male" | "female", age: number, to: number): number {
+  const lives = LIVES[sex];
+  const at = (a: number) => lives[Math.max(0, Math.min(lives.length - 1, Math.round(a) - LIVES.from))];
+  const from = at(age);
+  return from > 0 ? at(to) / from : 0;
 }
 
 /* ---------- Formatting ---------- */

@@ -1,8 +1,9 @@
-/** FusionCharts data sources for the airline operations control dashboard. Pure functions of the simulation. */
+/** FusionCharts data sources for the airline operations control dashboard. Pure functions of the simulation and the real day. */
 import { statusHex, type Status } from "@/components/dashboards/kit";
 import { mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { AIRPORTS, baseRate, DAY, FLEETS, flightName, HUB_CODES, HUBS, MCT, NET, TAILS_AT } from "@/components/dashboards/AirlineOcc.net";
+import { REAL_DAY, realSum } from "@/components/dashboards/AirlineOcc.real";
 import {
   allowedRate,
   at,
@@ -11,6 +12,8 @@ import {
   clock,
   CNX,
   currentDay,
+  D15_CRITICAL,
+  D15_WATCH,
   DIV,
   F_AUTO,
   F_SWAP,
@@ -19,6 +22,7 @@ import {
   locationOf,
   M_CAP,
   M_CAUSE,
+  M_ARR,
   M_CNX,
   M_DIV,
   M_HOTEL,
@@ -115,11 +119,14 @@ function tailState(s: Sim, day: Day, tail: number): string {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Absolute sim minute to the Gantt date format. Day 0 is Thursday 17 December 2026. */
+/** Day 0 of the dashboard: the real day, 22 June 2025. */
+const dayDate = (d: number) => new Date(Date.parse(`${REAL_DAY.date}T00:00:00Z`) + d * 86400000);
+
+/** Absolute sim minute to the Gantt date format. */
 function ganttDate(t: number): string {
   const day = Math.floor(t / DAY);
   const m = Math.round(t - day * DAY);
-  const date = new Date(Date.UTC(2026, 11, 17 + day));
+  const date = dayDate(day);
   return `${pad(date.getUTCMonth() + 1)}/${pad(date.getUTCDate())}/${date.getUTCFullYear()} ${pad(Math.floor(m / 60))}:${pad(m % 60)}:00`;
 }
 
@@ -166,7 +173,7 @@ function dayCells(w: Window): { start: number; end: number; label: string }[] {
   while (d * DAY < w.to) {
     const start = Math.max(d * DAY, w.from);
     const end = Math.min((d + 1) * DAY, w.to);
-    const date = new Date(Date.UTC(2026, 11, 17 + d));
+    const date = dayDate(d);
     const label = date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
     if (end - start >= 60) out.push({ start, end, label });
     else if (end > start) out.push({ start, end, label: "" });
@@ -462,7 +469,7 @@ export function hubMarkers(now: HubNow[], mode: ChartMode, selected: number | nu
     fillcolor: statusHex(now[i].level, mode),
     bordercolor: selected === i ? ink(mode) : surface(mode),
     borderthickness: selected === i ? "3" : "2",
-    tooltext: `<b>${h.code}, ${h.city}</b>{br}Average departure delay ${Math.round(now[i].delay)} min{br}D0 ${Math.round(now[i].d0)}% in the last hour{br}Click to filter the dashboard`,
+    tooltext: `<b>${h.code}, ${h.city}</b>{br}Average departure delay ${Math.round(now[i].delay)} min{br}${Math.round(now[i].d0)}% left on time in the last hour{br}Click to filter the dashboard`,
   }));
 }
 
@@ -499,24 +506,32 @@ export function mapSource(now: HubNow[], mode: ChartMode, selected: number | nul
 
 /* ---------- Hub on-time bullets ---------- */
 
-export const D0_TARGET = 75;
-export const A14_TARGET = 85;
+/** Targets for departures within 15 minutes (D15) and arrivals within 14 minutes (A14), the BTS on-time rule. */
+export const D15_TARGET = 80;
+export const A14_TARGET = 80;
 
 export const BANDS: Record<ChartMode, Record<"normal" | "watch" | "critical", string>> = {
   dark: { critical: "#4a1f27", watch: "#43361a", normal: "#1c3a2c" },
   light: { critical: "#fadadd", watch: "#fbecd0", normal: "#dcf3e6" },
 };
 
-export function otpStatus(value: number, kind: "d0" | "a14"): Status {
-  const [lo, mid] = kind === "d0" ? [50, 70] : [65, 80];
+export function otpStatus(value: number, kind: "d15" | "a14"): Status {
+  const [lo, mid] = kind === "d15" ? [D15_CRITICAL, D15_WATCH] : [60, 75];
   return value < lo ? "critical" : value < mid ? "watch" : "normal";
 }
 
 /* ---------- Delay causes ---------- */
 
-export function causeSource(v: Float64Array, hub: number | null, mode: ChartMode, narrow: boolean) {
+/** BTS's delay causes, in the model's cause slots. The real day has no ground handling slot. */
+const REAL_CAUSES = ["Weather", "Air traffic", "Carrier", "Security", "", "Late aircraft"];
+
+export function causeSource(v: Float64Array, hub: number | null, mode: ChartMode, narrow: boolean, real: boolean) {
   const row = hub ?? NETWORK;
-  const short = ["Weather", "ATC", "Technical", "Crew", narrow ? "Ground" : "Ground handling", narrow ? "Late a/c" : "Late aircraft"];
+  const names = real ? REAL_CAUSES : CAUSES;
+  const short = real
+    ? ["Weather", narrow ? "Air traffic" : "Air traffic", "Carrier", "Security", "", narrow ? "Late a/c" : "Late aircraft"]
+    : ["Weather", "ATC", "Technical", "Crew", narrow ? "Ground" : "Ground handling", narrow ? "Late a/c" : "Late aircraft"];
+  const kinds = names.map((name, i) => ({ name, i })).filter((c) => c.name);
   return {
     chart: {
       ...chartSkin(mode),
@@ -541,11 +556,45 @@ export function causeSource(v: Float64Array, hub: number | null, mode: ChartMode
       plotToolText: "<b>$label</b>{br}$dataValue delay minutes",
       drawCrossLine: "0",
     },
-    data: CAUSES.map((c, i) => ({ label: short[i], value: String(Math.round(at(v, row, M_CAUSE + i))), toolText: `<b>${c}</b>{br}${fmt(at(v, row, M_CAUSE + i))} delay minutes` })),
+    data: kinds.map(({ name, i }) => ({ label: short[i], value: String(Math.round(at(v, row, M_CAUSE + i))), toolText: `<b>${name}</b>{br}${fmt(at(v, row, M_CAUSE + i))} delay minutes` })),
   };
 }
 
 /* ---------- Hub capacity ---------- */
+
+/** Real day: scheduled arrivals as columns against the flights that landed, per hub or per hour. */
+function realCapacitySource(s: Sim, hub: number | null, mode: ChartMode, narrow: boolean, base: Record<string, unknown>) {
+  const landed = { seriesName: "Landed", renderAs: "line", color: ink(mode), anchorBgColor: ink(mode), anchorBorderColor: surface(mode) };
+  if (hub === null) {
+    const from = s.t - 60;
+    const sched = HUB_CODES.map((c) => Math.round(realSum(c, "arrSched", from, s.t)));
+    const v = sums(s, from, s.t);
+    return {
+      chart: { ...base, plotToolText: "<b>$label</b>{br}$seriesName $dataValue in the last hour" },
+      categories: [{ category: HUB_CODES.map((c) => ({ label: c })) }],
+      dataset: [
+        { seriesName: "Scheduled arrivals", renderAs: "column", data: sched.map((v, h) => ({ value: String(v), color: SERIES.blue[mode], alpha: "100", toolText: `<b>${HUB_CODES[h]}</b>{br}${v} arrivals scheduled in the last hour` })) },
+        { ...landed, data: HUBS.map((_, h) => ({ value: String(Math.round(at(v, h, M_ARR))) })) },
+      ],
+    };
+  }
+  const now = s.t;
+  const first = Math.floor(now / 60) - (narrow ? 2 : 4);
+  const hours = Array.from({ length: narrow ? 8 : 12 }, (_, k) => first + k);
+  const code = HUB_CODES[hub];
+  return {
+    chart: { ...base, plotToolText: "<b>$label</b>{br}$seriesName $dataValue" },
+    categories: [{ category: hours.map((h) => ({ label: `${pad(((h % 24) + 24) % 24)}:00` })) }],
+    dataset: [
+      {
+        seriesName: "Scheduled arrivals",
+        renderAs: "column",
+        data: hours.map((h) => ({ value: String(Math.round(realSum(code, "arrSched", h * 60, h * 60 + 60))), color: SERIES.blue[mode], alpha: h * 60 + 60 <= now ? "55" : "100" })),
+      },
+      { ...landed, data: hours.map((h) => (h * 60 < now ? { value: String(Math.round(at(sums(s, h * 60, Math.min(now, h * 60 + 60)), hub, M_ARR))) } : { value: "" })) },
+    ],
+  };
+}
 
 export function capacitySource(s: Sim, hub: number | null, mode: ChartMode, narrow: boolean) {
   const over = (sched: number, allowed: number) => (sched > allowed * 1.25 ? "critical" : sched > allowed ? "watch" : null);
@@ -561,6 +610,7 @@ export function capacitySource(s: Sim, hub: number | null, mode: ChartMode, narr
     labelFontSize: narrow ? "10" : "11",
     yAxisMinValue: "0",
   };
+  if (s.real) return realCapacitySource(s, hub, mode, narrow, base);
   if (hub === null) {
     const hour = hourOf(s.t);
     const sched = HUBS.map((_, h) => NET.arrHour[h][Math.min(29, hour)]);

@@ -58,6 +58,7 @@ Each group has its own module in `src/lib/real-data/`, named after it. The clock
 - **Thermometer:** the 100 °C marker is left out, because the thermometer cannot draw trend points.
 - **Win/loss:** 2020 shows as a small mark on the line, for the year without a race.
 - **Clock:** it starts at 10:10:30 UTC, and the live feed and the Code tab read UTC.
+- **Radar:** it has its own builder and keeps its data in `RELATIONSHIP_SHAPES`, with each athlete's ten marks beside the points, for the tooltips and the data summary. The caption is "Decathlon world records, event by event", short enough for one line on a phone. Mayer's shot put, 16.00 m, is printed by Track & Field News and Wikipedia; World Athletics gives no shot put mark, but its total of 2,824 after three events leaves 851 points for it, which fits 16.00 m. Every other mark is in a World Athletics or IAAF page and one independent source. Re-read 2026-12-23.
 
 ## Before wiring this in
 

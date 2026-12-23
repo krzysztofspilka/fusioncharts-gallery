@@ -142,10 +142,9 @@ const DIR_COLOR = {
 /** Earth on the left, the ship on the right, and every message in flight at its share of the light time. */
 export function LightPath({ messages, tick, distance }: { messages: { n: number; msg: Message }[]; tick: number; distance: string }) {
   const at = (msg: Message) => Math.min(1, Math.max(0, (tick - msg.sent) / (msg.arrive - msg.sent)));
-  const left = (msg: Message) => {
-    const f = msg.dir === "up" ? at(msg) : 1 - at(msg);
-    return `calc(28px + ${f.toFixed(4)} * (100% - 56px))`;
-  };
+  // Each marker rides a full-width track moved by transform, so a tick moves it without relayout. No transition: a
+  // glide between ticks kept the page drawing every frame.
+  const shift = (msg: Message) => `translateX(${((msg.dir === "up" ? at(msg) : 1 - at(msg)) * 100).toFixed(2)}%)`;
   return (
     <div className="relative h-[136px] overflow-hidden rounded-xl border border-line bg-surface2/60" aria-hidden="true">
       <div className="absolute inset-y-0 left-0 flex w-14 flex-col items-center justify-center gap-1">
@@ -167,17 +166,41 @@ export function LightPath({ messages, tick, distance }: { messages: { n: number;
       {messages.map(({ n, msg }) => (
         <span
           key={msg.id}
-          className={cn(
-            "absolute grid size-[18px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[10px] font-semibold tabular-nums shadow-sm transition-[left] duration-500 ease-linear",
-            DIR_COLOR[msg.dir],
-            msg.kind === "order" && "ring-2 ring-[#e08e0b] ring-offset-1 ring-offset-surface2 dark:ring-[#f5a623]",
-          )}
-          style={{ left: left(msg), top: msg.dir === "up" ? 50 : 90 }}
+          className="absolute inset-x-[28px] h-0"
+          style={{ transform: shift(msg), top: msg.dir === "up" ? 50 : 90 }}
         >
-          {n}
+          <span
+            className={cn(
+              "absolute left-0 top-0 grid size-[18px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[10px] font-semibold tabular-nums shadow-sm",
+              DIR_COLOR[msg.dir],
+              msg.kind === "order" && "ring-2 ring-[#e08e0b] ring-offset-1 ring-offset-surface2 dark:ring-[#f5a623]",
+            )}
+          >
+            {n}
+          </span>
         </span>
       ))}
     </div>
+  );
+}
+
+/** The Jezero replay's sol slider. Moving it jumps the replay to the start of that sol. */
+export function SolScrubber({ sol, first, last, label, onSeek }: { sol: number; first: number; last: number; label: string; onSeek: (sol: number) => void }) {
+  return (
+    <label className="mt-3 flex min-w-0 items-center gap-3">
+      <span className={cn(LABEL, "shrink-0")}>Sol {first}</span>
+      <input
+        type="range"
+        min={0}
+        max={last - first}
+        value={sol}
+        onChange={(e) => onSeek(Number(e.target.value))}
+        aria-label="Replay sol"
+        aria-valuetext={label}
+        className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--brand)]"
+      />
+      <span className={cn(LABEL, "shrink-0")}>Sol {last}</span>
+    </label>
   );
 }
 

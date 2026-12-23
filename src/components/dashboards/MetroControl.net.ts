@@ -1,14 +1,16 @@
 /**
- * The fictional Lindmoor Metro: four lines, 113 stations, 40 traction substations and six
- * monitored tunnel sections. Pure data, built once at module load.
+ * Four New York City subway lines, the 1, 7, L and G, with their real stations in order and the real entries at each
+ * station in every hour of one day (MetroControl.data.ts). Trains, timetables, power, tunnels and staff are simulated.
+ * Pure data, built once at module load.
  *
  * Every train runs a loop: out from the first station to the last, a turnaround, back again
  * and a turnaround. A train's place on that loop is its progress in seconds, so a late train
  * is simply a train whose progress is behind the timetable.
  */
 import { rng } from "@/lib/data";
+import { REAL_DAY, REAL_LINES, SUBWAY_HOURLY } from "@/components/dashboards/MetroControl.data";
 
-export const NETWORK = "Lindmoor Metro";
+export { REAL_DAY };
 /** Seconds a train waits at each terminus before running back. */
 const TURN = 240;
 /** Passengers a train carries at 100% load. */
@@ -17,169 +19,17 @@ const SUBS_PER_LINE = 10;
 /** Substation rating in MW. */
 export const SUB_RATING = 8;
 /** Nominal rail voltage, DC. */
-export const NOMINAL_V = 750;
+export const NOMINAL_V = 625;
+/**
+ * Riders on the platforms for every rider counted at the gates. Gate entries miss riders who change from other lines,
+ * so the simulated platforms and trains carry more than the real entries. Simulated.
+ */
+export const THROUGH = 2.4;
 
-interface LineSpec {
-  code: string;
-  name: string;
-  letter: string;
-  /** Scheduled interval between trains, in seconds, before rounding to a whole number of trains. */
-  target: number;
-  stations: string[];
-  hubs: Record<string, number>;
-}
-
-const SPECS: LineSpec[] = [
-  {
-    code: "HBR",
-    name: "Harbour line",
-    letter: "H",
-    target: 150,
-    hubs: { "Harbour Exchange": 3.6, "Old Customs": 2.4, Saltmarket: 2.1 },
-    stations: [
-      "Westgate Sands",
-      "Alder Row",
-      "Quayside",
-      "Pellham Docks",
-      "Saltmarket",
-      "Brennan Wharf",
-      "Lantern Hill",
-      "Cobble Lane",
-      "Fisher's Yard",
-      "Harbour Exchange",
-      "Old Customs",
-      "Ropewalk",
-      "Gullhaven",
-      "Marten Square",
-      "Tidewater",
-      "Selcombe Road",
-      "Ferryhouse",
-      "Drydock",
-      "Hollin Bay",
-      "Anchor Street",
-      "Kestrel Point",
-      "Beacon Cross",
-      "Shellbrook",
-      "Marram Fields",
-      "Sandling",
-      "Oystergate",
-      "Pilot's Rest",
-      "Corran Strand",
-      "Wrackley",
-      "Seawall",
-      "Harbour East",
-    ],
-  },
-  {
-    code: "CRS",
-    name: "Crescent line",
-    letter: "C",
-    target: 165,
-    hubs: { "Lindmoor Central": 4.6, "Mercer Street": 3.4, "Tollgate Road": 2.8, "Crescent Gardens": 2.2, Bellfounders: 2.4 },
-    stations: [
-      "Larkspur",
-      "Upper Fennick",
-      "Fennick Green",
-      "Glasshouse",
-      "Halloran Park",
-      "Crescent Gardens",
-      "Tollgate Road",
-      "Mercer Street",
-      "Velling Park",
-      "Orchard Mews",
-      "Lindmoor Central",
-      "Bellfounders",
-      "Copperhall",
-      "Weaver's Cross",
-      "Saddlers Row",
-      "St Ivo's",
-      "Moat Lane",
-      "Dunmere",
-      "Calder Rise",
-      "Pennant Hill",
-      "Thornwick Gate",
-      "Hollowmere",
-      "Ashcombe Vale",
-      "Linnet Way",
-      "Brackenridge",
-      "Stourley",
-      "Redcap",
-      "Millrace End",
-      "Southfold",
-    ],
-  },
-  {
-    code: "MRD",
-    name: "Meridian line",
-    letter: "M",
-    target: 195,
-    hubs: { "Compass Square": 3.2, Observatory: 2.0, Clockhouse: 2.3 },
-    stations: [
-      "Eastmere",
-      "Ravensholt",
-      "Quillon Street",
-      "Observatory",
-      "Meridian Park",
-      "Starling Road",
-      "Compass Square",
-      "Lodestone",
-      "Clockhouse",
-      "Brightwater",
-      "Juniper Hill",
-      "Almonry",
-      "Sextant Row",
-      "Polaris Way",
-      "Cartwright Green",
-      "Hearthside",
-      "Ember Lane",
-      "Gilded Court",
-      "Wickmere Cross",
-      "Fallowdene",
-      "Orrery Gardens",
-      "Tilling Road",
-      "Westerly",
-      "Greywater Hill",
-      "Hayward Fields",
-      "Meridian West",
-      "Lowmoor",
-    ],
-  },
-  {
-    code: "FDY",
-    name: "Foundry line",
-    letter: "F",
-    target: 210,
-    hubs: { "Foundry Square": 3.1, Steelhouse: 2.2, Crucible: 1.9 },
-    stations: [
-      "Ironside",
-      "Forge Street",
-      "Smelter's Yard",
-      "Anvil Green",
-      "Bellows Lane",
-      "Crucible",
-      "Kilnworth",
-      "Furnace Hill",
-      "Foundry Square",
-      "Steelhouse",
-      "Rivet Row",
-      "Tinplate",
-      "Coalhaven",
-      "Slagmoor",
-      "Ingot Park",
-      "Puddler's Way",
-      "Brassmere",
-      "Copper Beech",
-      "Chain Walk",
-      "Wheelwright",
-      "Ostlers Lane",
-      "Cinderhill",
-      "Ashlar Lane",
-      "Pitwheel",
-      "Hammerton",
-      "Northforge",
-    ],
-  },
-];
+/** Simulated scheduled interval between trains, in seconds, before rounding to a whole number of trains. */
+const HEADWAY: Record<string, number> = { "1": 240, "7": 150, L: 180, G: 420 };
+/** Short names for each line's two ends, for direction labels. */
+const ENDS: Record<string, [string, string]> = { "1": ["Van Cortlandt", "South Ferry"], "7": ["Hudson Yards", "Flushing"], L: ["8 Av", "Canarsie"], G: ["Court Sq", "Church Av"] };
 
 interface Station {
   id: number;
@@ -189,7 +39,9 @@ interface Station {
   name: string;
   code: string;
   km: number;
-  /** Share of network demand relative to the average station (mean 1). */
+  /** Real entries in each hour of the day, this line's share of the station complex. */
+  hourly: number[];
+  /** Real entries on the day relative to the average station (mean 1). */
   weight: number;
   /** Platform area per direction, m². */
   area: number;
@@ -206,6 +58,8 @@ export interface Line {
   code: string;
   name: string;
   letter: string;
+  /** Short names of the first and last stations. */
+  ends: [string, string];
   /** Global id of the line's first station. */
   first: number;
   n: number;
@@ -238,28 +92,8 @@ export const depDir = (line: Line, k: number) => (k < line.n - 1 ? 0 : 1);
 /** Section index (between station a and a + 1) of the run after leaving stop k. */
 export const sectionAfter = (line: Line, k: number) => Math.min(stationOfStop(line, k), stationOfStop(line, (k + 1) % line.stops));
 
-function codeFor(name: string, used: Set<string>): string {
-  const words = name
-    .replace(/'s\b/g, "s")
-    .replace(/[^A-Za-z ]/g, "")
-    .toUpperCase()
-    .split(" ")
-    .filter(Boolean);
-  const a = words[0];
-  const b = words[1] ?? "";
-  const cons = (w: string) => w.slice(1).replace(/[AEIOU]/g, "");
-  const candidates = b
-    ? [a[0] + b[0] + (cons(b)[0] ?? b[1]), a[0] + cons(a)[0] + b[0], a.slice(0, 2) + b[0], a[0] + b.slice(0, 2)]
-    : [a[0] + cons(a).slice(0, 2), a.slice(0, 3), a[0] + cons(a)[0] + a[a.length - 1], a[0] + cons(a)[1] + cons(a)[2]];
-  for (const c of candidates) if (c && c.length === 3 && !used.has(c)) return c;
-  for (let i = 2; i < 10; i++) {
-    const c = `${a.slice(0, 2)}${i}`;
-    if (!used.has(c)) return c;
-  }
-  return a.slice(0, 3);
-}
-
-const runTime = (km: number) => 22 + km / (52 / 3600);
+/** Seconds to run a section: 22 s to start and stop, then 40 km/h. */
+const runTime = (km: number) => 22 + km / (40 / 3600);
 const dwellAt = (w: number) => 25 + 14 * Math.min(1, w / 2.5);
 
 interface Asset {
@@ -270,32 +104,24 @@ interface Asset {
 
 function build() {
   const r = rng(4711);
-  const used = new Set<string>();
   const stations: Station[] = [];
   const lines: Line[] = [];
   const assets: Asset[] = [];
   let trainFrom = 0;
-  SPECS.forEach((spec, li) => {
+  REAL_LINES.forEach((spec, li) => {
     const n = spec.stations.length;
-    const centre = (n - 1) / 2;
-    const km: number[] = [0];
-    for (let i = 1; i < n; i++) {
-      const central = Math.abs(i - 0.5 - centre) / centre;
-      km.push(km[i - 1] + 0.75 + 0.55 * central + r() * 0.45);
-    }
+    const km = spec.stations.map((st) => st.km);
     const first = stations.length;
-    spec.stations.forEach((name, i) => {
-      const code = codeFor(name, used);
-      used.add(code);
-      const bell = Math.exp(-(((i - centre) / (n * 0.2)) ** 2));
-      const weight = spec.hubs[name] ?? 0.4 + 1.5 * bell + r() * 0.35;
-      stations.push({ id: first + i, line: li, idx: i, name, code, km: km[i], weight, area: 0, hall: 0, assetFrom: 0, assetTo: 0, cameras: 0 });
+    spec.stations.forEach((st, i) => {
+      const weight = st.hourly.reduce((a, b) => a + b, 0);
+      stations.push({ id: first + i, line: li, idx: i, name: st.name, code: st.code, km: km[i], hourly: st.hourly, weight, area: 0, hall: 0, assetFrom: 0, assetTo: 0, cameras: 0 });
     });
     lines.push({
       id: li,
       code: spec.code,
       name: spec.name,
-      letter: spec.letter,
+      letter: spec.code,
+      ends: ENDS[spec.code] ?? [spec.stations[0].name, spec.stations[n - 1].name],
       first,
       n,
       km,
@@ -303,7 +129,7 @@ function build() {
       stops: 2 * n - 2,
       cycle: 0,
       trains: 0,
-      headway: spec.target,
+      headway: HEADWAY[spec.code] ?? 240,
       arr: [],
       dep: [],
       knotT: [],
@@ -314,7 +140,7 @@ function build() {
     });
   });
 
-  // Weights average 1 across the network, so a station's share of demand is weight / 113.
+  // Weights average 1 across the network.
   const mean = stations.reduce((a, s) => a + s.weight, 0) / stations.length;
   for (const s of stations) {
     s.weight /= mean;
@@ -374,8 +200,8 @@ export const STATIONS = NET.stations;
 export const LINES = NET.lines;
 export const ASSETS = NET.assets;
 export const TRAIN_COUNT = NET.trains;
-/** Spare trains in depots, so the fleet is 190. */
-export const FLEET = 190;
+/** Simulated fleet: the trains in service plus about one spare in eight. */
+export const FLEET = Math.ceil(TRAIN_COUNT * 1.12);
 
 /** Line of each train. */
 export const TRAIN_LINE: number[] = LINES.flatMap((l) => Array.from({ length: l.trains }, () => l.id));
@@ -408,10 +234,10 @@ const DRIVER_LAST = [
   "Yardley",
 ];
 
-/** A train's running number, like C214. */
+/** A train's simulated running number, like 7-14. */
 export const trainNumber = (id: number) => {
   const line = LINES[TRAIN_LINE[id]];
-  return `${line.letter}${(line.id + 1) * 100 + (id - line.trainFrom) + 1}`;
+  return `${line.letter}-${String(id - line.trainFrom + 1).padStart(2, "0")}`;
 };
 
 export const driverOf = (id: number) => `${DRIVER_FIRST[(id * 7) % DRIVER_FIRST.length]}. ${DRIVER_LAST[(id * 11 + 3) % DRIVER_LAST.length]}`;
@@ -444,13 +270,14 @@ export interface Tunnel {
   fans: number;
 }
 
+/** Simulated monitored sections, all underground: line and the station each starts from. */
 const TUNNEL_DEFS: [number, number][] = [
-  [0, 4],
-  [0, 9],
-  [1, 6],
-  [1, 10],
-  [2, 6],
-  [3, 8],
+  [0, 24],
+  [0, 29],
+  [1, 3],
+  [1, 1],
+  [3, 12],
+  [2, 4],
 ];
 
 export const TUNNELS: Tunnel[] = TUNNEL_DEFS.map(([li, a], i) => {
@@ -469,7 +296,7 @@ export const TUNNELS: Tunnel[] = TUNNEL_DEFS.map(([li, a], i) => {
   };
 });
 
-/** The scenario's tunnel: T3 on the Crescent line. */
+/** The drill's tunnel: T3, the 7 line under the East River. */
 export const SCENARIO_TUNNEL = 2;
 
 /** Loop position (km, 0 to 2 × length) at a time in the cycle. */
@@ -522,26 +349,37 @@ export function trackOf(line: Line, s: number): { km: number; dir: 0 | 1 } {
   return s < L ? { km: s, dir: 0 } : { km: 2 * L - s, dir: 1 };
 }
 
-/** Network entries per second at a time of day, for about 4 million journeys a day. */
-const RAW = (h: number) => {
-  if (h < 5.5 || h > 24.6) return 0;
-  const ramp = Math.min(1, (h - 5.5) / 0.6) * Math.min(1, (24.6 - h) / 0.8);
-  return ramp * (0.34 + 0.78 * Math.exp(-(((h - 8.3) / 0.95) ** 2)) + 0.66 * Math.exp(-(((h - 17.7) / 1.15) ** 2)) + 0.3 * Math.exp(-(((h - 13) / 2.4) ** 2)));
-};
-const NORM = (() => {
-  let sum = 0;
-  for (let m = 0; m < 1440 * 2; m++) sum += RAW(m / 120) * 30;
-  return 4_000_000 / sum;
-})();
-
 const tod = (t: number) => ((t % 86400) + 86400) % 86400;
-export const demandRate = (t: number) => {
-  const h = tod(t) / 3600;
-  return RAW(h < 1 ? h + 24 : h) * NORM;
-};
 
-/** Demand at time t relative to the morning peak. */
-export const demandFactor = (t: number) => demandRate(t) / demandRate(8.3 * 3600);
+/** Per-second rate at a time of day from 24 hourly counts, linear between the middles of the hours. */
+function hourlyRate(hours: ArrayLike<number>, t: number): number {
+  const u = tod(t) / 3600 - 0.5;
+  const f = u - Math.floor(u);
+  const i0 = (Math.floor(u) + 24) % 24;
+  return (hours[i0] * (1 - f) + hours[(i0 + 1) % 24] * f) / 3600;
+}
+
+/** Real entries an hour across the four lines. */
+const NET_HOURLY = Array.from({ length: 24 }, (_, h) => STATIONS.reduce((a, st) => a + st.hourly[h], 0));
+const PEAK = Math.max(...NET_HOURLY) / 3600;
+
+/** Gate entries per second across the four lines at a time of day, from the real day. */
+export const demandRate = (t: number) => hourlyRate(NET_HOURLY, t);
+
+/** Gate entries per second at one station, from the real day. */
+export const stationRate = (id: number, t: number) => hourlyRate(STATIONS[id].hourly, t);
+
+/** Demand at time t relative to the day's busiest hour. */
+export const demandFactor = (t: number) => demandRate(t) / PEAK;
+
+/** Real entries from midnight to a time of day, across the four lines or, with `all`, the whole subway. */
+export function entriesSinceMidnight(t: number, all = false): number {
+  const hours = all ? SUBWAY_HOURLY : NET_HOURLY;
+  const end = tod(t);
+  let sum = 0;
+  for (let x = 0; x < end; x += 60) sum += hourlyRate(hours, x + Math.min(30, (end - x) / 2)) * Math.min(60, end - x);
+  return sum;
+}
 
 export const DAY = 86400;
 const pad = (n: number) => String(n).padStart(2, "0");

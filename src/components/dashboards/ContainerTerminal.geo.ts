@@ -44,7 +44,7 @@ export const WIDE_WINDOW: MapWindow = { x0: 26, y0: 128, w: 272, h: 176 };
 /** The southern North Sea and the Channel, for phones. */
 export const NARROW_WINDOW: MapWindow = { x0: 70, y0: 160, w: 160, h: 132 };
 
-/** The terminal, at the seaward end of a fictional port on the Dutch coast. */
+/** The fictional terminal, at Maasvlakte, the seaward end of the port of Rotterdam. */
 export const PORT = { lat: 51.96, lon: 4.0 };
 /** Pilot boarding and the anchorage, a little offshore. */
 export const ANCHORAGE = { lat: 52.05, lon: 3.55 };

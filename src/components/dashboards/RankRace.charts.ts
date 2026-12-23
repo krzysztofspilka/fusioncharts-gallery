@@ -1,20 +1,27 @@
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { EVENTS, FIRST_YEAR, SHARE_HISTORY, SPAN, TOP, type Entry, type Snapshot } from "@/components/dashboards/RankRace.data";
+import { EVENTS, monthLabel, SHARE_HISTORY, SPAN, TOP, type Entry, type Snapshot } from "@/components/dashboards/RankRace.data";
 
-export type Metric = "units" | "share";
+export type Metric = "raised" | "share";
 
-export const units = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(2)}B` : `${m.toFixed(m < 10 ? 1 : 0)}M`);
+/** Millions of dollars as "$8.7M", "$463M" or "$1.14B". */
+export const money = (m: number) => (m >= 1000 ? `$${(m / 1000).toFixed(2)}B` : m >= 100 ? `$${m.toFixed(0)}M` : `$${m.toFixed(1)}M`);
 export const percent = (n: number, digits = 1) => `${n.toFixed(digits)}%`;
-export const growth = (g: number | null) => (g === null ? "New" : `${g >= 0 ? "+" : "−"}${Math.abs(g).toFixed(1)}%`);
 
 const ink = (mode: ChartMode) => (mode === "dark" ? "#e8ebf2" : "#14161d");
 const surface = (mode: ChartMode) => (mode === "dark" ? "#14161d" : "#ffffff");
-const live = (e: Entry) => e.units > 0.5;
+const live = (e: Entry) => e.value >= 0.05;
+
+/** A campaign colour deep enough to read as text on a white chart. */
+function textTone(hex: string, mode: ChartMode): string {
+  if (mode === "dark") return hex;
+  return `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.55).toString(16).padStart(2, "0")).join("")}`;
+}
+const tag = (e: Entry) => `${e.name} (${e.party})`;
 
 export function raceSource(snap: Snapshot, mode: ChartMode, metric: Metric, compact: boolean) {
-  const rows = snap.brands.filter(live).slice(0, TOP);
+  const rows = snap.entries.filter(live).slice(0, TOP);
   const leader = rows[0];
-  const value = (e: Entry) => (metric === "units" ? e.units : e.share);
+  const value = (e: Entry) => (metric === "raised" ? e.value : e.share);
   const color = ink(mode);
   return {
     chart: {
@@ -46,11 +53,11 @@ export function raceSource(snap: Snapshot, mode: ChartMode, metric: Metric, comp
       const e = rows[i];
       if (!e) return { label: " ", value: "0", displayValue: " ", alpha: "0" };
       return {
-        label: e.name,
-        value: value(e).toFixed(2),
+        label: tag(e),
+        value: value(e).toFixed(3),
         color: e.color,
         alpha: i === 0 ? "100" : "78",
-        displayValue: metric === "units" ? units(e.units) : percent(e.share),
+        displayValue: metric === "raised" ? money(e.value) : percent(e.share),
       };
     }),
     annotations: {
@@ -59,8 +66,8 @@ export function raceSource(snap: Snapshot, mode: ChartMode, metric: Metric, comp
         {
           id: "counter",
           items: [
-            { id: "year", type: "text", text: String(snap.year), x: "$canvasEndX - 8", y: compact ? "$canvasEndY - 46" : "$canvasEndY - 66", fontSize: compact ? "48" : "88", bold: "1", align: "right", color, alpha: mode === "dark" ? "26" : "18" },
-            { id: "leader", type: "text", text: `Leader  ${leader.name}  ${percent(leader.share)}`, x: "$canvasEndX - 12", y: "$canvasEndY - 14", fontSize: compact ? "12" : "14", bold: "1", align: "right", color: leader.color },
+            { id: "month", type: "text", text: snap.label, x: "$canvasEndX - 8", y: compact ? "$canvasEndY - 46" : "$canvasEndY - 62", fontSize: compact ? "36" : "64", bold: "1", align: "right", color, alpha: mode === "dark" ? "26" : "18" },
+            { id: "leader", type: "text", text: `Leader  ${leader.name}  ${percent(leader.share)}`, x: "$canvasEndX - 12", y: "$canvasEndY - 14", fontSize: compact ? "12" : "14", bold: "1", align: "right", color: textTone(leader.color, mode) },
           ],
         },
       ],
@@ -78,13 +85,13 @@ function luminance(hex: string): number {
 
 function tileLabel(e: Entry, compact: boolean): string {
   if (compact) return e.share >= 9 ? `${e.name}{br}${percent(e.share)}` : e.share >= 5 ? e.name : "";
-  if (e.share >= 9) return `${e.name}{br}${percent(e.share)}{br}${units(e.units)}  ${growth(e.growth)}`;
+  if (e.share >= 9) return `${e.name}{br}${percent(e.share)}{br}${money(e.value)}`;
   if (e.share >= 4.5) return `${e.name}{br}${percent(e.share)}`;
   return "";
 }
 
 export function treeSource(snap: Snapshot, mode: ChartMode, compact: boolean) {
-  const tiles = [...snap.brands.filter(live), snap.other];
+  const tiles = snap.entries.filter(live);
   return {
     chart: {
       ...chartSkin(mode),
@@ -108,13 +115,13 @@ export function treeSource(snap: Snapshot, mode: ChartMode, compact: boolean) {
     },
     data: [
       {
-        label: `Smartphones ${snap.year}`,
-        value: snap.total.toFixed(1),
+        label: `Campaign receipts ${snap.label}`,
+        value: snap.total.toFixed(2),
         fillcolor: surface(mode),
         data: tiles.map((e) => ({
           label: tileLabel(e, compact),
-          tooltext: `<b>${e.name}</b>{br}${percent(e.share)} share{br}${units(e.units)} units{br}${growth(e.growth)} year on year`,
-          value: e.units.toFixed(2),
+          tooltext: `<b>${tag(e)}</b>{br}${percent(e.share)} of receipts{br}${money(e.value)} so far${e.month === null ? "" : `{br}${money(Math.max(0, e.month))} in the past month`}`,
+          value: e.value.toFixed(3),
           fillcolor: e.color,
           fontcolor: luminance(e.color) > 0.3 ? "#0b0c10" : "#ffffff",
         })),
@@ -124,30 +131,31 @@ export function treeSource(snap: Snapshot, mode: ChartMode, compact: boolean) {
 }
 
 export function historySource(snap: Snapshot, mode: ChartMode) {
-  const upTo = snap.year - FIRST_YEAR;
-  const leader = snap.brands[0].name;
-  const years = Array.from({ length: SPAN + 1 }, (_, i) => FIRST_YEAR + i);
+  const upTo = Math.floor(snap.t + 1e-6);
+  const leader = snap.entries[0].id;
   const category: Record<string, string>[] = [];
-  years.forEach((y) => {
-    const event = EVENTS.find((e) => e.year === y);
-    if (event) {
+  for (let k = 0; k <= SPAN; k += 1) {
+    category.push({ label: monthLabel(k) });
+    // An event between two month ends draws its line between their categories.
+    EVENTS.forEach((event, i) => {
+      if (event.t <= k || event.t > k + 1) return;
       category.push({
         vline: "true",
-        linePosition: "1",
-        label: event.label,
-        labelPosition: EVENTS.indexOf(event) % 2 ? "0.12" : "0",
-        labelHAlign: "left",
+        linePosition: (event.t - k).toFixed(2),
+        label: event.short,
+        labelPosition: i % 2 ? "0.1" : "0",
+        // The last line sits near the right edge, so its label reads leftwards.
+        labelHAlign: i === EVENTS.length - 1 ? "right" : "left",
         labelVAlign: "top",
         showLabelBackground: "0",
         color: ink(mode),
-        alpha: y - FIRST_YEAR <= upTo ? "45" : "15",
+        alpha: event.t <= snap.t ? "45" : "15",
         dashed: "1",
         dashLen: "3",
         dashGap: "3",
       });
-    }
-    category.push({ label: String(y) });
-  });
+    });
+  }
   return {
     chart: {
       ...chartSkin(mode),
@@ -157,9 +165,9 @@ export function historySource(snap: Snapshot, mode: ChartMode) {
       lineThickness: "2",
       numberSuffix: "%",
       yAxisMinValue: "0",
-      yAxisMaxValue: "60",
-      numDivLines: "2",
-      labelStep: "3",
+      yAxisMaxValue: "100",
+      numDivLines: "3",
+      labelStep: "4",
       chartTopMargin: "24",
       chartRightMargin: "12",
       chartBottomMargin: "30",
@@ -173,9 +181,9 @@ export function historySource(snap: Snapshot, mode: ChartMode) {
     dataset: SHARE_HISTORY.map((s) => ({
       seriesname: s.name,
       color: s.color,
-      lineThickness: s.name === leader ? "3" : "1.5",
-      alpha: s.name === leader ? "100" : "70",
-      data: s.share.map((v, i) => (i <= upTo && v > 0.05 ? { value: v.toFixed(2) } : { value: "" })),
+      lineThickness: s.id === leader ? "3" : "1.5",
+      alpha: s.id === leader ? "100" : "70",
+      data: s.share.map((v, k) => (k <= upTo && v > 0.05 ? { value: v.toFixed(2) } : { value: "" })),
     })),
   };
 }

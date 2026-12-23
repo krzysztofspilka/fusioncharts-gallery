@@ -27,7 +27,8 @@ import {
   type Status,
   type TimeRange,
 } from "@/components/dashboards/kit";
-import { ASSETS, FLEET, LINES, NETWORK, SCENARIO_TUNNEL, STATIONS, SUB_RATING, SUBSTATIONS, TUNNELS, driverOf, trainNumber, TRAIN_LINE } from "@/components/dashboards/MetroControl.net";
+import { ASSETS, FLEET, LINES, NOMINAL_V, REAL_DAY, SCENARIO_TUNNEL, STATIONS, SUB_RATING, SUBSTATIONS, TUNNELS, driverOf, entriesSinceMidnight, stationRate, trainNumber, TRAIN_LINE } from "@/components/dashboards/MetroControl.net";
+import { REAL_SOURCES } from "@/components/dashboards/MetroControl.data";
 import {
   applyTool,
   arm,
@@ -153,12 +154,20 @@ function kpiSeries(m: Metro, range: TimeRange, t: number): Kpi[] {
   return out;
 }
 
+/** The status headline. While the drill runs, every headline says so, since the network is real. */
 function headline(m: Metro, frame: Frame): { title: string; detail: string } {
+  const h = stateHeadline(m, frame);
+  if (!m.script || h.title.startsWith("Drill")) return h;
+  return { ...h, title: `Drill: ${h.title.charAt(0).toLowerCase()}${h.title.slice(1)}` };
+}
+
+function stateHeadline(m: Metro, frame: Frame): { title: string; detail: string } {
   const inc = m.incident;
   if (frame.emergency && inc) {
     const tun = TUNNELS[inc.tunnel];
+    const lead = m.script ? "Drill" : "Emergency mode";
     return {
-      title: inc.kind === "smoke" ? `Emergency mode: smoke in tunnel ${tun.code}` : `Emergency mode: tunnel ${tun.code}`,
+      title: inc.kind === "smoke" ? `${lead}: smoke in tunnel ${tun.code}` : `${lead}: tunnel ${tun.code}`,
       detail: `${LINES[tun.line].name}, ${tun.name}, open ${Math.max(0, Math.round((frame.t - inc.openedAt) / 60))} min`,
     };
   }
@@ -175,7 +184,7 @@ function headline(m: Metro, frame: Frame): { title: string; detail: string } {
     const line = LINES[gaps[0].line];
     return { title: `Gap in service on the ${line.name}`, detail: `About ${Math.round(gaps[0].minutes)} min between trains, scheduled every ${(line.headway / 60).toFixed(1)} min` };
   }
-  return { title: "Good service on all four lines", detail: "Every line is running to its timetable" };
+  return { title: "Good service on all four lines", detail: "Real ridership, post-pandemic record day" };
 }
 
 export default function MetroControl() {
@@ -192,6 +201,9 @@ export default function MetroControl() {
   const replay = range === "replay";
   const [m, setM] = useSimulation(() => createMetro(SEED), step, TICK_MS, !replay);
   const charts = useRef<Record<string, FusionChartInstance | undefined>>({});
+  // Charts off screen skip their updates and catch up when they scroll back in.
+  const shown = useRef<{ io: IntersectionObserver | null; els: Map<string, Element>; on: Set<string> }>({ io: null, els: new Map(), on: new Set() });
+  const [, setWake] = useState(0);
   const replayRef = useRef(replay);
   useEffect(() => {
     replayRef.current = replay;
@@ -234,15 +246,48 @@ export default function MetroControl() {
     (name: string) => (chart: FusionChartInstance) => {
       charts.current[name] = chart;
       delete fed.current[name];
+      const v = shown.current;
+      const el = document.getElementById((chart as { id?: string }).id ?? "");
+      if (!el || typeof IntersectionObserver === "undefined") return;
+      v.io ??= new IntersectionObserver(
+        (entries) => {
+          let woke = false;
+          for (const e of entries) {
+            const n = (e.target as HTMLElement).dataset.metroChart;
+            if (!n) continue;
+            if (e.isIntersecting && !v.on.has(n)) woke = true;
+            if (e.isIntersecting) v.on.add(n);
+            else v.on.delete(n);
+          }
+          if (woke) setWake((w) => w + 1);
+        },
+        { rootMargin: "200px" },
+      );
+      const old = v.els.get(name);
+      if (old) v.io.unobserve(old);
+      el.dataset.metroChart = name;
+      v.els.set(name, el);
+      v.io.observe(el);
     },
     [],
   );
   const drop = useCallback(
     (name: string) => () => {
       charts.current[name] = undefined;
+      const v = shown.current;
+      const el = v.els.get(name);
+      if (el) v.io?.unobserve(el);
+      v.els.delete(name);
+      v.on.delete(name);
     },
     [],
   );
+  useEffect(() => {
+    const v = shown.current;
+    return () => v.io?.disconnect();
+  }, []);
+  /** True unless the chart is known to be off screen. */
+  const onScreen = (name: string) => !shown.current.els.has(name) || shown.current.on.has(name);
   /** Props for a LiveChart that registers its instance once drawn. */
   const reg = (name: string) => ({ onChart: drop(name), onReady: keep(name) });
 
@@ -281,7 +326,7 @@ export default function MetroControl() {
     const f = fed.current;
     const push = (name: string, key: string, run: (chart: FusionChartInstance) => void) => {
       const chart = c[name];
-      if (!usable(chart) || f[name] === key) return;
+      if (!usable(chart) || f[name] === key || !onScreen(name)) return;
       f[name] = key;
       run(chart);
     };
@@ -314,7 +359,7 @@ export default function MetroControl() {
 
     if (range === "live") {
       const gates = c.gates;
-      if (usable(gates)) {
+      if (usable(gates) && onScreen("gates")) {
         for (const b of m.buckets) {
           if (b.t <= (built.current.gates ?? Infinity)) continue;
           gates.feedData(gateFeed(b));
@@ -322,8 +367,8 @@ export default function MetroControl() {
         }
       }
       const tline = c.tline;
-      if (usable(tline)) {
-        for (let i = Math.max(0, m.frames.length - 6); i < m.frames.length; i++) {
+      if (usable(tline) && onScreen("tline")) {
+        for (let i = Math.max(0, m.frames.length - 90); i < m.frames.length; i++) {
           const fr = m.frames[i];
           if (fr.t <= (built.current.tline ?? Infinity)) continue;
           tline.feedData(lineLoadFeed(fr.t, fr.lineMw, Math.round(fr.t / (m.dt === SCENARIO_DT ? 30 : 10)) % 30 === 0));
@@ -445,8 +490,6 @@ export default function MetroControl() {
   const escUp = ASSETS.reduce((n, a, i) => n + (a.kind === "Escalator" && m.asset[i] === 0 ? 1 : 0), 0);
   const liftUp = ASSETS.reduce((n, a, i) => n + (a.kind === "Lift" && m.asset[i] === 0 ? 1 : 0), 0);
   const lastBucket = gateBuckets.at(-1);
-  const dayStart = Math.floor(viewT / 86400) * 86400;
-  const journeysToday = m.buckets.filter((b) => b.t > dayStart && b.t <= viewT).reduce((a, b) => a + b.entries, 0);
   const subsOff = SUBSTATIONS.filter((s) => frame.sub[s.id] === 0).length;
   const assetsTotal = frame.assets[0] + frame.assets[1] + frame.assets[2];
   /** A tile note that only shows when the KPI row is wide enough to keep it on the same line as the change. */
@@ -467,7 +510,7 @@ export default function MetroControl() {
         className={cn(emergency && "border-[#e5384c]! bg-[#e5384c]/10! dark:border-[#ff5d6c]! dark:bg-[#ff5d6c]/12!")}
       >
         <TimeControl value={range} onChange={chooseRange} />
-        <ScenarioButton playing={playing} progress={progress} duration={SCENARIO_TICKS} onPlay={play} onStop={() => setM(stopScenario)} label="Play tunnel smoke scenario" />
+        <ScenarioButton playing={playing} progress={progress} duration={SCENARIO_TICKS} onPlay={play} onStop={() => setM(stopScenario)} label="Play tunnel smoke drill" />
       </StatusBar>
       {replay && (
         <ReplayBar
@@ -516,10 +559,11 @@ export default function MetroControl() {
           note={incOpen && inc ? `Tunnel ${TUNNELS[inc.tunnel].code}` : "None open"}
         />
         <KpiTile
-          label="Passengers"
-          value={fmtCompact(kpi.pax)}
-          delta={delta((kpi.pax / Math.max(1, before.pax)) * 100 - 100, 0, "% in 15 min", null)}
-          spark={spark((k) => k.pax)}
+          label="Entries today"
+          value={fmtCompact(kpi.today)}
+          delta={{ text: `+${fmtCompact(Math.max(0, kpi.today - before.today))} in 15 min`, direction: kpi.today > before.today ? "up" : "flat" }}
+          spark={spark((k) => k.today)}
+          note={wide("Real")}
         />
       </KpiGrid>
 
@@ -527,7 +571,7 @@ export default function MetroControl() {
         <Panel
           className="xl:col-span-8"
           title="Line diagram"
-          subtitle="113 stations on 4 lines, every second"
+          subtitle={`Real ridership, New York, ${REAL_DAY.label}`}
           aside={<Segmented label="Focus line" options={LINE_OPTIONS} value={String(focus)} onChange={(v) => setFocus(Number(v))} />}
         >
           <div className={cn(narrow && "-mx-1 overflow-x-auto px-1 pb-1")} tabIndex={narrow ? 0 : undefined} aria-label={narrow ? "Line diagram, scroll sideways" : undefined} role={narrow ? "region" : undefined}>
@@ -536,7 +580,7 @@ export default function MetroControl() {
                 packs={POWER}
                 type="dragnode"
                 interactive
-                label="Line diagram of the four metro lines. Stations are circles joined by track sections. Trains above a line run outbound and trains below run back. Train shape and colour show lateness. Click any marker for its details"
+                label="Line diagram of four New York City subway lines. Stations are circles joined by track sections. Simulated trains above a line run outbound and trains below run back. Train shape and colour show lateness. Click any marker for its details"
                 className={cn(heroHeight, "w-full")}
                 version={`hero-${mode}-${narrow}`}
                 build={() => schematicSource(frame, mode, picked, narrow)}
@@ -569,12 +613,12 @@ export default function MetroControl() {
                 onClose={() => setSel(null)}
               />
             ) : (
-              <EmptyNote>Click any marker on the diagram for its details</EmptyNote>
+              <EmptyNote>Click any marker on the diagram for its details. Trains are simulated</EmptyNote>
             )}
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Alerts" subtitle="Newest first" bodyClassName="min-h-0">
+        <Panel className="xl:col-span-4" title="Alerts" subtitle="Simulated, newest first" bodyClassName="min-h-0">
           {/* On wide screens the list fills the height its row neighbour sets, and scrolls. */}
           <div className="relative flex-1 xl:min-h-[320px]">
             <div className="max-h-[440px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} aria-label="Alert list">
@@ -586,7 +630,7 @@ export default function MetroControl() {
         <Panel
           className={cn("xl:col-span-12", emergency && "border-[#e5384c]! dark:border-[#ff5d6c]!")}
           title="Emergency tools"
-          subtitle={armed !== null ? `Armed for ${TUNNELS[armed].code}, ${LINES[TUNNELS[armed].line].name}` : "Not armed"}
+          subtitle={armed !== null ? `Simulated, armed for ${TUNNELS[armed].code}, ${LINES[TUNNELS[armed].line].name}` : "Simulated, not armed"}
           aside={
             <label className="flex items-center gap-2 text-xs text-muted">
               <span>Section</span>
@@ -669,7 +713,7 @@ export default function MetroControl() {
           {armed !== null && <p className="mt-3 text-xs text-muted">Plan {planCode(armed)} covers this section</p>}
         </Panel>
 
-        <Panel className="xl:col-span-12" title="Tunnel environment" subtitle="Six monitored sections, every second">
+        <Panel className="xl:col-span-12" title="Tunnel environment" subtitle="Simulated, six sections, every second">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <ul className="flex flex-col gap-1.5 md:col-span-2 xl:col-span-1" aria-label="Tunnel sections">
             {TUNNELS.map((tun, i) => {
@@ -726,7 +770,7 @@ export default function MetroControl() {
           </Keys>
         </Panel>
 
-        <Panel className="xl:col-span-12" title="Incident timeline" subtitle={inc ? `Tunnel ${TUNNELS[inc.tunnel].code}, ${incOpen ? "every second" : "closed"}` : "Fills step by step in emergency mode"}>
+        <Panel className="xl:col-span-12" title="Incident timeline" subtitle={inc ? `Simulated, tunnel ${TUNNELS[inc.tunnel].code}, ${incOpen ? "every second" : "closed"}` : "Simulated, fills in emergency mode"}>
           {inc ? (
             <>
               <LayeredChart
@@ -785,14 +829,14 @@ export default function MetroControl() {
         <Panel
           className="xl:col-span-8"
           title="Train graph"
-          subtitle={range === "24h" ? `${focusLine.name}, trains running against the timetable` : `${focusLine.name}, ${range === "1h" ? "last hour" : "last 40 min"}, every 5 s`}
+          subtitle={range === "24h" ? `${focusLine.name}, simulated trains against the timetable` : `${focusLine.name}, simulated, ${range === "1h" ? "last hour" : "last 40 min"}`}
           aside={
             range === "24h" ? undefined : (
               <Segmented
                 label="Direction"
                 options={[
-                  { value: "0", label: `To ${STATIONS[focusLine.first + focusLine.n - 1].name}` },
-                  { value: "1", label: `To ${STATIONS[focusLine.first].name}` },
+                  { value: "0", label: `To ${focusLine.ends[1]}` },
+                  { value: "1", label: `To ${focusLine.ends[0]}` },
                 ]}
                 value={String(graphDir)}
                 onChange={(v) => setGraphDir(v === "1" ? 1 : 0)}
@@ -831,7 +875,7 @@ export default function MetroControl() {
           </Keys>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Headway regularity" subtitle={range === "24h" ? `${focusLine.name} by hour, last 24 h` : "Actual against scheduled, last hour"}>
+        <Panel className="xl:col-span-4" title="Headway regularity" subtitle={range === "24h" ? `${focusLine.name} by hour, simulated` : "Simulated, actual against scheduled"}>
           <LiveChart
             packs={POWER}
             type="boxandwhisker2d"
@@ -856,7 +900,7 @@ export default function MetroControl() {
           </dl>
         </Panel>
 
-        <Panel className="xl:col-span-8" title="Platform crowding" subtitle={`${focusLine.name}, people per m², every minute`}>
+        <Panel className="xl:col-span-8" title="Platform crowding" subtitle={`${focusLine.name}, people per m², simulated from real entries`}>
           <LiveChart
             packs={POWER}
             type="heatmap"
@@ -906,7 +950,7 @@ export default function MetroControl() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Station assets" subtitle="Escalators and lifts, every minute" value={`${kpi.assets.toFixed(1)}%`} unit="available">
+        <Panel className="xl:col-span-4" title="Station assets" subtitle="Simulated escalators and lifts" value={`${kpi.assets.toFixed(1)}%`} unit="available">
           <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[160px_1fr]">
             <LiveChart packs={CHARTS} type="doughnut2d" label="Doughnut of escalators and lifts by state" className="mx-auto h-[170px] w-full max-w-[200px]" version={`assets-${mode}-${narrow}`} build={() => assetSource(frame.assets, mode)} {...reg("assets")} />
             <div>
@@ -933,15 +977,15 @@ export default function MetroControl() {
             ))}
             {faultyList.length === 0 && <li className="py-1.5 text-muted">No faults</li>}
           </ul>
-          <p className="mt-1 text-[11px] text-dim">Out of {fmtInt(assetsTotal)} across 113 stations</p>
+          <p className="mt-1 text-[11px] text-dim">Out of {fmtInt(assetsTotal)} across {STATIONS.length} stations</p>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Traction power" subtitle={`${gt.code} feed, ${range === "24h" ? "load by line over 24 h" : range === "1h" ? "load by line, last hour" : "every second"}`}>
+        <Panel className="xl:col-span-7" title="Traction power" subtitle={`Simulated, ${gt.code} feed, ${range === "24h" ? "load by line over 24 h" : range === "1h" ? "load by line, last hour" : "every second"}`}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {[
               { name: "g0", title: SUBSTATIONS[gt.feed].name, note: `Feeds ${gt.code}`, build: () => loadGaugeSource(subPct(frame.sub[gt.feed]), mode, `${SUBSTATIONS[gt.feed].name}, % of rating`) },
               { name: "g1", title: SUBSTATIONS[gt.neighbour].name, note: "Neighbour", build: () => loadGaugeSource(subPct(frame.sub[gt.neighbour]), mode, `${SUBSTATIONS[gt.neighbour].name}, % of rating`) },
-              { name: "g2", title: `Rail voltage, ${gt.code}`, note: `${750} V nominal`, build: () => voltGaugeSource(frame.volt[gaugeTunnel], mode, `Rail voltage in ${gt.code}`) },
+              { name: "g2", title: `Rail voltage, ${gt.code}`, note: `${NOMINAL_V} V nominal`, build: () => voltGaugeSource(frame.volt[gaugeTunnel], mode, `Rail voltage in ${gt.code}`) },
             ].map((g) => (
               <div key={g.name} className="min-w-0 text-center">
                 <LiveChart packs={WIDGETS} type="angulargauge" label={`Dial: ${g.title}`} className="mx-auto h-[150px] w-full max-w-[240px]" version={`${g.name}-${mode}-${gaugeTunnel}`} build={g.build} {...reg(g.name)} />
@@ -998,7 +1042,7 @@ export default function MetroControl() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Gate flows" subtitle={range === "24h" ? "Network, half-hourly over 24 h" : "Network, per 5 min, new bar every 30 s"}>
+        <Panel className="xl:col-span-5" title="Gate flows" subtitle={range === "24h" ? "Real entries, half-hourly over 24 h" : "Real entries, per 5 min"}>
           <LiveChart
             packs={WIDGETS}
             type="realtimecolumn"
@@ -1013,12 +1057,12 @@ export default function MetroControl() {
           />
           <Keys label="Gate flows key" className="mt-2">
             <Key color={SERIES.entries[mode]} label="Entries" />
-            <Key color={SERIES.exits[mode]} label="Exits" />
+            <Key color={SERIES.exits[mode]} label="Exits, modelled" />
           </Keys>
           <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
             <Reading label="Entries" value={fmtCompact(lastBucket?.entries ?? 0)} note={range === "24h" ? "Per 5 min, last half hour" : "Last 5 min"} />
-            <Reading label="Exits" value={fmtCompact(lastBucket?.exits ?? 0)} note={range === "24h" ? "Per 5 min, last half hour" : "Last 5 min"} />
-            <Reading label="Journeys today" value={fmtCompact(journeysToday)} note="Since midnight" />
+            <Reading label="Exits" value={fmtCompact(lastBucket?.exits ?? 0)} note="Modelled" />
+            <Reading label="Whole subway" value={fmtCompact(entriesSinceMidnight(viewT, true))} note="Real, since midnight" />
           </dl>
           {closedEntries.length > 0 && (
             <p className="mt-2 text-xs text-muted">
@@ -1028,7 +1072,15 @@ export default function MetroControl() {
         </Panel>
       </div>
       <p className="text-xs text-dim">
-        {NETWORK} is simulated. Its clock runs {m.dt === SCENARIO_DT ? "30 seconds a second in the scenario" : "10 seconds a second"}.
+        Station entries are real, from {REAL_DAY.weekday} {REAL_DAY.label}, replayed {m.dt} times faster. Everything else is simulated, trains included. Sources:{" "}
+        <a href={REAL_SOURCES[0].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+          MTA ridership data
+        </a>{" "}
+        and{" "}
+        <a href={REAL_SOURCES[3].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+          Time Out New York
+        </a>
+        .
       </p>
     </div>
   );
@@ -1086,8 +1138,7 @@ function StationCard({
 }) {
   const st = STATIONS[id];
   const line = LINES[st.line];
-  const out = STATIONS[line.first + line.n - 1].name;
-  const back = STATIONS[line.first].name;
+  const [back, out] = line.ends;
   const dens = [frame.dens[id * 3], frame.dens[id * 3 + 1], frame.dens[id * 3 + 2]];
   const worst: Status = crowdStatus(Math.max(dens[0], dens[1]));
   const closed = !!m.entryClosed[id];
@@ -1099,10 +1150,11 @@ function StationCard({
         <div>
           <p className={LABEL}>Crowding, people per m²</p>
           <dl className="mt-1 grid grid-cols-3 gap-2">
-            <Reading label={`To ${out.split(" ")[0]}`} value={dens[0].toFixed(2)} status={crowdStatus(dens[0])} />
-            <Reading label={`To ${back.split(" ")[0]}`} value={dens[1].toFixed(2)} status={crowdStatus(dens[1])} />
+            <Reading label={`To ${out}`} value={dens[0].toFixed(2)} status={crowdStatus(dens[0])} />
+            <Reading label={`To ${back}`} value={dens[1].toFixed(2)} status={crowdStatus(dens[1])} />
             <Reading label="Ticket hall" value={dens[2].toFixed(2)} />
           </dl>
+          <p className="mt-1 text-[11px] text-dim">Real gate entries now {fmtInt(stationRate(id, frame.t) * 3600)} an hour</p>
           <div className="mt-2">
             {closed ? (
               <ConfirmButton size="sm" label="Reopen entry" confirm="Confirm reopen" detail={`Opens ${st.name} gates both ways`} disabled={replay} tone="plain" onConfirm={() => onEntry(false)} />

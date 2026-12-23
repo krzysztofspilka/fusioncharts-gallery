@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { Pack } from "@/lib/catalog";
 import { loadFusion, useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
+import { keepWheelForPage } from "@/lib/wheel";
 
 type Props = FusionRenderProps & {
   packs: Pack[];
@@ -30,7 +31,7 @@ export function FusionRender({ packs, map = null, fallback, ...chart }: Props) {
   if (!Chart || readyKey !== key) return <>{fallback ?? <div className="h-full w-full animate-pulse rounded-lg bg-surface2" />}</>;
 
   return (
-    <div className="fc-canvas h-full w-full">
+    <div ref={keepWheelForPage} className="fc-canvas h-full w-full">
       <ChartHost Chart={Chart} props={chart} />
     </div>
   );

@@ -1,13 +1,18 @@
 import { rng } from "@/lib/data";
 import type { Status } from "@/components/dashboards/kit";
+import { RECORD_DAY, REAL_FARM, STORM_DAY, type RealDay } from "@/components/dashboards/OffshoreWind.real";
 
 /*
- * Merrow Bank, a fictional offshore wind farm: 84 turbines of 14 MW in seven rows, one offshore
- * substation and a 38 km export cable to the Holloway Point onshore substation.
+ * Beatrice, a real offshore wind farm of 84 turbines of 7 MW in the outer Moray Firth, replayed from open data
+ * (OffshoreWind.real.ts): the farm's metered output from Elexon, ERA5 wind at the site and the waves.
  *
- * The weather, the maintenance plan and the grid operator's orders are pure functions of time,
- * so any moment in the past can be drawn again. The turbines carry state (their 10-minute wind,
- * gearbox temperature and stop timers), so the farm is stepped one model minute at a time.
+ * The turbines are simulated. Their states, faults and readings come from a model of the farm, then the model is
+ * held to the real output every minute: in a storm the windiest turbines stop until the farm makes what the meter
+ * says, and the wind at every rotor is scaled so the running turbines add up to it. Crews, vessels and faults are
+ * simulated too. Elexon shows no curtailment orders for the farm on either day, so the grid operator sends none.
+ *
+ * Grid time is seconds from local midnight on the first day of the replay. The storm replay runs from STORM_BASE,
+ * so any moment, real day included, can be drawn again from `t` alone.
  */
 
 export const MIN = 60;
@@ -17,31 +22,33 @@ export const DAY = 86_400;
 /** One model minute per tick, so live running is 60 times real time. */
 export const TICK_MS = 1000;
 export const SCENARIO_S = 90;
-/** The storm scenario covers nine model hours, so it runs six model minutes a second. */
-const SCENARIO_MIN = 540;
+/** The storm replay covers 15 hours, from 16:00 on 3 October 2025, so it runs ten model minutes a second. */
+const SCENARIO_MIN = 900;
 export const SPEED = SCENARIO_MIN / SCENARIO_S;
+/** Where the storm data starts in grid time, far from the record day's. */
+const STORM_BASE = 100 * DAY;
+/** The record day opens at noon on 25 March 2026, ninety model minutes before the national record. */
+const RECORD_START = DAY + 12 * HOUR;
+const STORM_START = STORM_BASE + DAY + 16 * HOUR;
 
-export const FARM = "Merrow Bank";
-export const SUBSTATION = "Holloway Point";
-export const CABLE_KM = 38;
+export const FARM = REAL_FARM.name;
 export const ROWS = 7;
 export const COLS = 12;
-export const COUNT = ROWS * COLS;
-export const RATED = 14;
-export const INSTALLED = COUNT * RATED;
-/** Grid connection at the onshore substation. The farm is slightly over-planted, so it can hit this in strong wind. */
-export const EXPORT_LIMIT = 1100;
+const COUNT = ROWS * COLS;
+export const RATED = REAL_FARM.ratedMw;
+const INSTALLED = REAL_FARM.installedMw;
+/** The farm's capacity, which its metered output never passes. */
+export const EXPORT_LIMIT = INSTALLED;
 const CUT_IN = 3;
 export const CUT_OUT = 25;
-const RESTART = 22;
 export const CTV_HS = 1.5;
 export const CABLE_MAX = 90;
 export const GBX_WARN = 75;
 const GBX_TRIP = 85;
-/** Daily energy budget at the export point, MWh. */
-export const BUDGET_MWH = 11_400;
+/** Daily energy budget at the export point, MWh: a 40% capacity factor. Simulated. */
+export const BUDGET_MWH = Math.round((INSTALLED * 24 * 0.4) / 100) * 100;
 export const ROW_NAMES = ["A", "B", "C", "D", "E", "F", "G"];
-export const VESSELS = ["Merrow Swift", "Merrow Tern"];
+export const VESSELS = ["Crew boat A", "Crew boat B"];
 const SEED = 20_261_217;
 const LOG_SIZE = 700;
 const MINS_SIZE = 1500;
@@ -96,10 +103,10 @@ export const indexOf = (id: string) => TURBINES.findIndex((t) => t.id === id);
 
 /* Power curve and wakes ---------------------------------------------------------------------- */
 
-/** Reference power curve of the 14 MW turbine, MW, without the cut-out. */
+/** Reference power curve of the 7 MW turbine, MW, without the cut-out: rated from about 13 m/s. */
 export function curve(v: number): number {
   if (v < CUT_IN) return 0;
-  return Math.min(RATED, 14.4 / (1 + Math.exp(-(v - 9) / 1.25)));
+  return Math.min(RATED, (RATED * 1.03) / (1 + Math.exp(-(v - 9) / 1.25)));
 }
 
 /** How strongly a rotor slows the wind behind it, relative to below rated speed. */
@@ -149,50 +156,80 @@ function wakeFor(dir: number): Float64Array {
 /* Weather ----------------------------------------------------------------------------------- */
 
 export interface Weather {
-  /** Free-stream wind at hub height, 10-minute mean, m/s. */
+  /** Free-stream wind at hub height, m/s. */
   wind: number;
   gust: number;
   /** Direction the wind comes from, degrees. */
   dir: number;
   /** Significant wave height, m. */
   hs: number;
-  /** Peak wave period, s. */
+  /** Mean wave period, s. */
   tp: number;
 }
 
+/** The storm replay while it plays: when it started and when it ends, so the scenario's story can follow it. */
 export interface Storm {
   t0: number;
-  /** When it ends: the natural end, or the moment the scenario was stopped. */
   t1: number;
-  w0: number;
-  d0: number;
-  h0: number;
 }
 
-const PH = (() => {
-  const r = rng(SEED);
-  return Array.from({ length: 8 }, () => r() * Math.PI * 2);
-})();
-const TAU = Math.PI * 2;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const ease = (x: number) => {
   const c = clamp(x, 0, 1);
   return c * c * (3 - 2 * c);
 };
 
-function smoothWind(t: number): number {
-  const h = t / HOUR;
-  return 9.7 + 2.6 * Math.sin((TAU * h) / 27 + PH[0]) + 1.6 * Math.sin((TAU * h) / 8.3 + PH[1]) + 0.7 * Math.sin((TAU * h) / 3.1 + PH[2]);
+/** The real day that holds `t`, and where it starts in grid time. */
+function dayAt(t: number): { d: RealDay; base: number } {
+  return t >= STORM_BASE ? { d: STORM_DAY, base: STORM_BASE } : { d: RECORD_DAY, base: 0 };
 }
 
-function smoothDir(t: number): number {
-  const h = t / HOUR;
-  return 226 + 18 * Math.sin((TAU * h) / 31 + PH[3]) + 8 * Math.sin((TAU * h) / 6.7 + PH[4]);
+/** The date and time on the replay clock, such as "25 Mar 12:03". */
+export function stamp(t: number): string {
+  const { d, base } = dayAt(t);
+  const k = clamp(Math.floor((t - base) / DAY), 0, d.dates.length - 1);
+  const [, m, day] = d.dates[k].split("-").map(Number);
+  return `${day} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${clock(t)}`;
 }
 
-function smoothHs(t: number): number {
-  const w = smoothWind(t - 3 * HOUR);
-  return 0.3 + 0.0085 * w * w + 0.12 * Math.sin((TAU * t) / (11 * HOUR) + PH[5]);
+/** The day the replay at `t` is about, for labels. */
+export const dayLabel = (t: number) => (t >= STORM_BASE ? "3 October 2025" : "25 March 2026");
+
+/** Britain's record half hour on the record day, 13:30 to 14:00: 23,880 MW of wind, NESO and Elexon. */
+export const isRecord = (t: number) => t >= DAY + 13.5 * HOUR && t < DAY + 14 * HOUR;
+
+/** The last moment the replay holds data for. */
+function dataEnd(t: number): number {
+  const { d, base } = dayAt(t);
+  return base + d.dates.length * DAY - 2 * MIN;
+}
+
+/** Linear interpolation through a series sampled every `step` seconds from `t0`. */
+function sample(list: readonly number[], t0: number, step: number, t: number): number {
+  const x = clamp((t - t0) / step, 0, list.length - 1);
+  const i = Math.floor(x);
+  const j = Math.min(list.length - 1, i + 1);
+  return list[i] + (list[j] - list[i]) * (x - i);
+}
+
+/** Interpolates a direction the short way round. */
+function angle(list: readonly number[], t0: number, step: number, t: number): number {
+  const x = clamp((t - t0) / step, 0, list.length - 1);
+  const i = Math.floor(x);
+  const j = Math.min(list.length - 1, i + 1);
+  const delta = ((((list[j] - list[i]) % 360) + 540) % 360) - 180;
+  return (list[i] + delta * (x - i) + 360) % 360;
+}
+
+const hourly = (key: "wind" | "gust" | "hs" | "tp" | "fcWind", t: number) => {
+  const { d, base } = dayAt(t);
+  return sample(d[key], base, HOUR, t);
+};
+
+/** Metered output, MW: half-hour averages drawn through the middle of each half hour. */
+function realOutput(t: number): number {
+  const { d, base } = dayAt(t);
+  return Math.max(0, sample(d.output, base + 15 * MIN, 30 * MIN, t));
 }
 
 /** Noise in -0.5..0.5, fixed for each model minute and channel. */
@@ -200,148 +237,39 @@ function noise(t: number, ch: number): number {
   return rng((Math.floor(t / MIN) * 7919 + ch * 104_729 + SEED) >>> 0)() - 0.5;
 }
 
-function keyframes(frames: [number, number][], m: number): number {
-  if (m <= frames[0][0]) return frames[0][1];
-  for (let i = 1; i < frames.length; i++) {
-    const [m1, v1] = frames[i];
-    if (m <= m1) {
-      const [m0, v0] = frames[i - 1];
-      return v0 + (v1 - v0) * ease((m - m0) / (m1 - m0));
-    }
-  }
-  return frames[frames.length - 1][1];
-}
-
-/** How much of the storm is in the weather at `t`: one while it blows, easing to zero at its end or after it was stopped. */
-function stormWeight(s: Storm, t: number): number {
-  const m = (t - s.t0) / MIN;
-  if (m < 0) return 0;
-  let w = m < 470 ? 1 : 1 - ease((m - 470) / 70);
-  if (t > s.t1) w *= 1 - ease((t - s.t1) / (6 * MIN));
-  return w;
-}
-
-const STORM_WIND = (w0: number): [number, number][] => [
-  [0, w0],
-  [25, w0 + 1],
-  [70, 23.0],
-  [95, 24.4],
-  [125, 25.9],
-  [150, 27.6],
-  [175, 28.2],
-  [195, 26.8],
-  [215, 24.0],
-  [235, 22.6],
-  [255, 20.8],
-  [285, 18.0],
-  [320, 15.0],
-  [380, 12.4],
-  [470, 11.2],
-];
-const STORM_DIR = (d0: number): [number, number][] => [
-  [0, d0],
-  [60, 232],
-  [150, 262],
-  [190, 288],
-  [260, 274],
-  [360, 248],
-  [470, 240],
-];
-const STORM_HS = (h0: number): [number, number][] => [
-  [0, h0],
-  [60, h0 + 0.4],
-  [130, 3.1],
-  [190, 4.3],
-  [230, 4.1],
-  [300, 3.0],
-  [360, 2.0],
-  [398, 1.48],
-  [450, 1.22],
-  [470, 1.2],
-];
-/** The forecast saw the front coming, but late and too weak to stop the turbines. */
-const FORECAST_WIND = (w0: number): [number, number][] => [
-  [0, w0],
-  [30, w0 + 2.5],
-  [80, 19.5],
-  [150, 23.8],
-  [210, 23.0],
-  [280, 17],
-  [380, 12.6],
-  [470, 11.4],
-];
-
-function activeStorms(storms: Storm[], t: number): Storm | null {
-  for (let i = storms.length - 1; i >= 0; i--) {
-    const s = storms[i];
-    if (t >= s.t0 && stormWeight(s, t) > 0) return s;
-  }
-  return null;
-}
-
 interface Mean {
   wind: number;
   dir: number;
   hs: number;
-  gustF: number;
   rough: number;
 }
 
-/** Weather without the minute-to-minute noise. */
-function meanAt(t: number, storms: Storm[]): Mean {
-  let wind = smoothWind(t);
-  let dir = smoothDir(t);
-  let hs = smoothHs(t);
-  let gustF = 1.22;
-  let rough = 0.5;
-  const s = activeStorms(storms, t);
-  if (s) {
-    const w = stormWeight(s, t);
-    const m = (t - s.t0) / MIN;
-    wind = wind * (1 - w) + keyframes(STORM_WIND(s.w0), m) * w;
-    dir = dir * (1 - w) + keyframes(STORM_DIR(s.d0), m) * w;
-    hs = hs * (1 - w) + keyframes(STORM_HS(s.h0), m) * w;
-    gustF += 0.07 * w;
-    rough += 1.0 * w;
-  }
-  return { wind, dir, hs, gustF, rough };
+/** The real weather at the site: hourly ERA5 and waves, drawn smoothly between the hours. */
+function meanAt(t: number): Mean {
+  const { d, base } = dayAt(t);
+  const wind = sample(d.wind, base, HOUR, t);
+  // Turbulence at each rotor grows with the wind. It is simulated, the farm-wide numbers are not.
+  return { wind, dir: angle(d.dir, base, HOUR, t), hs: hourly("hs", t), rough: 0.25 + 0.025 * wind };
 }
 
-export function weatherAt(t: number, storms: Storm[]): Weather {
-  const a = meanAt(t, storms);
-  const wind = Math.max(0.5, a.wind + noise(t, 1) * a.rough);
-  return {
-    wind,
-    gust: wind * (a.gustF + noise(t, 2) * 0.1),
-    dir: a.dir + noise(t, 3) * 6,
-    hs: Math.max(0.3, a.hs + noise(t, 4) * 0.08),
-    tp: 4.2 + 1.55 * a.hs + noise(t, 5) * 0.3,
-  };
+export function weatherAt(t: number): Weather {
+  const a = meanAt(t);
+  return { wind: a.wind, gust: Math.max(a.wind, hourly("gust", t)), dir: a.dir, hs: a.hs, tp: hourly("tp", t) };
 }
 
-/** The day-ahead forecast, revised when a storm warning comes in. */
-export function forecastAt(t: number, storms: Storm[]): { wind: number; hs: number; dir: number } {
-  let wind = smoothWind(t + 25 * MIN) * 0.97 + 0.35;
-  let hs = smoothHs(t) + 0.08;
-  let dir = smoothDir(t + 30 * MIN);
-  const s = activeStorms(storms, t);
-  if (s) {
-    const w = stormWeight(s, t);
-    const m = (t - s.t0) / MIN;
-    wind = wind * (1 - w) + keyframes(FORECAST_WIND(s.w0), m) * w;
-    hs = hs * (1 - w) + (keyframes(STORM_HS(s.h0), m) + 0.04) * w;
-    dir = dir * (1 - w) + keyframes(STORM_DIR(s.d0), m) * w;
-  }
-  return { wind, hs, dir };
+/** The previous day's forecast wind. No open wave forecast is archived, so waves ahead are the hindcast. */
+export function forecastAt(t: number): { wind: number; hs: number; dir: number } {
+  const { d, base } = dayAt(t);
+  return { wind: hourly("fcWind", t), hs: hourly("hs", t), dir: angle(d.fcDir, base, HOUR, t) };
 }
 
-/** Farm export the forecast expects for a hub-height wind, MW. */
+/** Farm export the forecast expects for a hub-height wind, MW. The farm rode out winds to about 27 m/s at the site. */
 function farmCurve(v: number): number {
-  const p = Math.min(EXPORT_LIMIT, INSTALLED * (curve(v * 0.94) / RATED) * 0.955);
-  return v > 24 ? p * Math.max(0, 1 - (v - 24) / 3) : p;
+  const p = Math.min(EXPORT_LIMIT, INSTALLED * (curve(v * 1.1) / RATED) * 0.97);
+  return v > 27 ? p * Math.max(0, 1 - (v - 27) / 3) : p;
 }
 
-export const forecastMw = (t: number, storms: Storm[]) => farmCurve(forecastAt(t, storms).wind);
+export const forecastMw = (t: number) => farmCurve(forecastAt(t).wind);
 
 /* Maintenance plan, faults and grid orders --------------------------------------------------- */
 
@@ -392,19 +320,29 @@ function jobsOfDay(d: number): Job[] {
   return jobs;
 }
 
-/** The repair the storm scenario needs: D07's gearbox, done by the first crew transfer the sea allows. */
-function repairJob(s: Storm): Job | null {
-  if (s.t1 < s.t0 + SCENARIO_MIN * MIN) return null;
-  return {
-    id: `r${s.t0}`,
-    vessel: 1,
-    turbine: D07,
-    task: "Gearbox oil pump repair",
-    found: s.t0 + 300 * MIN,
-    depart: s.t0 + 405 * MIN,
-    start: s.t0 + 445 * MIN,
-    end: s.t0 + 515 * MIN,
-  };
+/** Minutes into the storm replay when the farm restarts, 04:00 on 4 October, and D07 does not. Its fault is simulated. */
+const FAULT_M = 720;
+const windows = new Map<number, number>();
+
+/** The first time from `from` that the sea stays under the transfer limit for two hours, or Infinity if the data has none. */
+function firstWindow(from: number): number {
+  const hit = windows.get(from);
+  if (hit !== undefined) return hit;
+  let found = Infinity;
+  for (let x = from; x <= dataEnd(from) - 2 * HOUR && found === Infinity; x += 15 * MIN) {
+    let ok = true;
+    for (let y = x; y < x + 2 * HOUR && ok; y += 15 * MIN) ok = weatherAt(y).hs <= CTV_HS;
+    if (ok) found = x;
+  }
+  windows.set(from, found);
+  return found;
+}
+
+/** The repair the storm leaves behind: D07's gearbox, done by the first crew transfer the real sea allows. */
+function repairJob(s: Storm): Job {
+  const found = s.t0 + FAULT_M * MIN;
+  const depart = firstWindow(found);
+  return { id: `r${s.t0}`, vessel: 1, turbine: D07, task: "Gearbox oil pump repair", found, depart, start: depart + 40 * MIN, end: depart + 110 * MIN };
 }
 
 /** Jobs from the day before to the day after `t`, plus any storm repairs. */
@@ -413,30 +351,30 @@ export function jobsAround(t: number, storms: Storm[]): Job[] {
   const out = [...jobsOfDay(d - 1), ...jobsOfDay(d), ...jobsOfDay(d + 1)];
   for (const s of storms) {
     const j = repairJob(s);
-    if (j && j.end > t - 2 * DAY) out.push(j);
+    if (j.end > t - 2 * DAY) out.push(j);
   }
   return out;
 }
 
-export function jobPhase(job: Job, t: number, storms: Storm[]): JobPhase {
+export function jobPhase(job: Job, t: number): JobPhase {
   if (job.found !== undefined && job.depart !== undefined) {
     if (t < job.found) return "planned";
     if (t < job.depart) return "waiting";
     if (t < job.start) return "transit";
     return t < job.end ? "working" : "done";
   }
-  if (t < job.start) return forecastAt(job.start, storms).hs > CTV_HS ? "risk" : "planned";
-  if (weatherAt(job.start, storms).hs > CTV_HS) return "cancelled";
+  if (t < job.start) return forecastAt(job.start).hs > CTV_HS ? "risk" : "planned";
+  if (weatherAt(job.start).hs > CTV_HS) return "cancelled";
   for (let x = job.start + 15 * MIN; x <= Math.min(t, job.end); x += 15 * MIN) {
-    if (weatherAt(x, storms).hs > CTV_HS + 0.25) return "recalled";
+    if (weatherAt(x).hs > CTV_HS + 0.25) return "recalled";
   }
   return t < job.end ? "working" : "done";
 }
 
 /** When a recalled job's crew left the turbine. */
-export function recalledAt(job: Job, storms: Storm[]): number {
+export function recalledAt(job: Job): number {
   for (let x = job.start + 15 * MIN; x <= job.end; x += 15 * MIN) {
-    if (weatherAt(x, storms).hs > CTV_HS + 0.25) return x;
+    if (weatherAt(x).hs > CTV_HS + 0.25) return x;
   }
   return job.end;
 }
@@ -487,32 +425,14 @@ export interface Order {
   reason: string;
 }
 
-/** Grid operator orders: a night-time limit on some days, and the storm's orders after an onshore line trips. */
-function ordersAround(t: number, storms: Storm[]): Order[] {
-  const d = Math.floor(t / DAY);
-  const out: Order[] = [];
-  for (let k = d - 1; k <= d + 1; k++) {
-    const r = rng(SEED + 9000 + k * 13);
-    if (r() < 0.6) {
-      const from = k * DAY + (1.5 + r()) * HOUR;
-      out.push({ id: `n${k}`, issued: k * DAY - 10 * HOUR, from, to: from + (2 + r() * 1.5) * HOUR, mw: 750 + Math.round(r() * 2) * 50, reason: "Low demand overnight" });
-    }
-  }
-  for (const s of storms) {
-    const a = s.t0 + 258 * MIN;
-    const b = s.t0 + 375 * MIN;
-    const c = s.t0 + 420 * MIN;
-    if (s.t1 > a) out.push({ id: `s${s.t0}a`, issued: a - 10 * MIN, from: a, to: Math.min(b, s.t1), mw: 600, reason: "Onshore line tripped in the storm" });
-    if (s.t1 > b) out.push({ id: `s${s.t0}b`, issued: b - 10 * MIN, from: b, to: Math.min(c, s.t1), mw: 900, reason: "Line back, limit eased" });
-  }
-  return out.sort((x, y) => x.from - y.from);
-}
+/** Grid operator orders. Elexon shows no bid-offer acceptances on the farm's units on either day, so there are none. */
+const ORDERS: Order[] = [];
 
 /** Orders the farm had received by `t`. */
-export const knownOrders = (t: number, storms: Storm[]) => ordersAround(t, storms).filter((o) => o.issued <= t);
+export const knownOrders = (t: number): Order[] => ORDERS.filter((o) => o.issued <= t);
 
-function orderAt(t: number, storms: Storm[]): Order | null {
-  return ordersAround(t, storms).find((o) => o.from <= t && o.to > t) ?? null;
+function orderAt(t: number): Order | null {
+  return ORDERS.find((o) => o.from <= t && o.to > t) ?? null;
 }
 
 /* Turbines and the farm ---------------------------------------------------------------------- */
@@ -644,14 +564,20 @@ function genFor(exp: number): number {
 
 function stepFarm(prev: Farm, storms: Storm[], jobs: Job[]): Farm {
   const t = prev.t + MIN;
-  const wx = weatherAt(t, storms);
-  const storm = activeStorms(storms, t);
-  const m = storm && t < storm.t1 ? (t - storm.t0) / MIN : null;
+  const wx = weatherAt(t);
+  const storm = storms.find((x) => t >= x.t0 && t < x.t1) ?? null;
+  const m = storm ? (t - storm.t0) / MIN : null;
   const wake = wakeFor(wx.dir);
-  const rough = 0.35 + (storm ? stormWeight(storm, t) : 0) * 0.6;
+  const rough = meanAt(t).rough;
   const events = eventsAt(t);
   const maint = new Set<number>();
-  for (const j of jobs) if (j.start <= t && j.end > t && jobPhase(j, t, storms) === "working") maint.add(j.turbine);
+  for (const j of jobs) if (j.start <= t && j.end > t && jobPhase(j, t) === "working") maint.add(j.turbine);
+  // After the storm D07 does not restart until a crew has been out. Its oil runs hot for the last half hour before.
+  const d07Down = storms.some((x) => t >= x.t0 + FAULT_M * MIN && t < repairJob(x).end);
+  const d07Heat = storms.reduce((h, x) => {
+    const k = (t - x.t0) / MIN - (FAULT_M - 40);
+    return k >= 0 && k < 40 ? Math.max(h, 52 * ease(k / 30)) : h;
+  }, 0);
 
   const rowFree = new Array(ROWS).fill(0);
   const rowWaked = new Array(ROWS).fill(0);
@@ -664,11 +590,10 @@ function stepFarm(prev: Farm, storms: Storm[], jobs: Job[]): Farm {
   const pre = TURBINES.map((spec, i) => {
     const w = prev.turbines[i];
     const lag = (spec.x * ux + spec.y * uy - centre) / pace;
-    const free = Math.max(0, meanAt(t - lag * MIN, storms).wind * (1 + 0.025 * Math.sin(spec.x / 3.1 + t / 2400)) + noise(t, 100 + i) * rough);
+    const free = Math.max(0, meanAt(t - lag * MIN).wind * (1 + 0.025 * Math.sin(spec.x / 3.1 + t / 2400)) + noise(t, 100 + i) * rough);
     const v = Math.max(0, free * (1 - wake[i] * thrust(free)));
     rowFree[spec.row] += curve(free);
     rowWaked[spec.row] += curve(v);
-    const v10 = w.v10 + (v - w.v10) * 0.2;
     const ev = events.filter((e) => e.turbine === i);
     let derate = 1;
     let eff = spec.eff;
@@ -680,41 +605,75 @@ function stepFarm(prev: Farm, storms: Storm[], jobs: Job[]): Farm {
       heat = 34;
     }
     if (ev.some((e) => e.kind === "yaw")) eff *= 0.86;
-    if (i === D07 && m !== null) {
-      if (m >= 262 && m < 300) heat = 52 * ease((m - 262) / 38);
-      if (m >= 280 && m < 300) derate = Math.min(derate, 0.5);
-      if (m >= 300 && m < 518) fault = true;
+    if (i === D07) {
+      heat = Math.max(heat, d07Heat);
+      if (d07Heat > 40) derate = Math.min(derate, 0.5);
+      if (d07Down) fault = true;
     }
-    let st: TState;
-    const wasStorm = w.st === "storm";
-    const stormStop = wasStorm ? v10 > RESTART || t - w.since < 10 * MIN : v10 > spec.cut;
-    if (fault) st = "fault";
-    else if (maint.has(i)) st = "maint";
-    else if (stormStop) st = "storm";
-    else if (v < CUT_IN) st = "idle";
-    else if (derate < 1) st = "derate";
-    else st = "run";
-    const avail = st === "run" || st === "derate" ? curve(v) * eff * Math.min(derate, 1) : 0;
-    return { st, v, v10, avail, heat, prev: w, spec };
+    return { v, derate, eff, fault, heat, maint: maint.has(i), w };
   });
 
-  const order = orderAt(t, storms);
+  // Hold the model to the meter. In a gale the farm makes less than its turbines could: the windiest have stopped.
+  const need = genFor(realOutput(t));
+  const able = pre.map((x, i) => (x.fault || x.maint ? -1 : i)).filter((i) => i >= 0);
+  const cap = (i: number) => RATED * pre[i].eff * pre[i].derate;
+  const stopped = new Set<number>();
+  const capAll = able.reduce((a, i) => a + cap(i), 0);
+  if (wx.wind > 20 && need < 0.9 * capAll) {
+    const wasStopped = (i: number) => (prev.turbines[i].st === "storm" ? 1 : 0);
+    const order = [...able].sort((a, b) => wasStopped(b) - wasStopped(a) || pre[b].v - pre[a].v);
+    let left = capAll;
+    for (const i of order) {
+      if (left <= need * 1.03 + 0.5) break;
+      stopped.add(i);
+      left -= cap(i);
+    }
+  }
+  // Then the wind at every running rotor is scaled so the farm makes what the meter says.
+  const running = able.filter((i) => !stopped.has(i));
+  const make = (k: number) => running.reduce((a, i) => a + curve(pre[i].v * k) * pre[i].eff * pre[i].derate, 0);
+  // At full output any wind above rated fits, so take the lowest that gets the farm there.
+  const target = Math.min(need, 0.995 * running.reduce((a, i) => a + cap(i), 0));
+  let k = 1;
+  if (running.length) {
+    let lo = 0.2;
+    let hi = 2.2;
+    if (make(hi) <= target) k = hi;
+    else if (make(lo) >= target) k = lo;
+    else {
+      for (let it = 0; it < 18; it++) {
+        const mid = (lo + hi) / 2;
+        if (make(mid) < target) lo = mid;
+        else hi = mid;
+      }
+      k = (lo + hi) / 2;
+    }
+  }
+
+  const order = orderAt(t);
   const limit = Math.min(EXPORT_LIMIT, order?.mw ?? Infinity);
-  const sumAvail = pre.reduce((a, x) => a + x.avail, 0);
-  const cap = genFor(limit);
-  const f = sumAvail > cap ? cap / sumAvail : 1;
-
-  const turbines: Turbine[] = pre.map(({ st, v, v10, avail, heat, prev: w }) => {
-    let state: TState = st;
-    const p = avail * f;
-    if (state === "run" && f < 0.98) state = "curtail";
-    const spinning = state === "run" || state === "curtail" || state === "derate";
-    const rpm = spinning ? Math.min(7.9, 2 + 0.62 * v) : state === "idle" ? 0.8 : 0;
-    const pitch = spinning ? Math.max(0, (v - 12.5) * 1.7) + (1 - f) * 12 : 86;
-    const gbxTarget = 36 + 22 * (p / RATED) + heat;
+  const turbines: Turbine[] = pre.map((x, i) => {
+    const w = x.w;
+    const vRun = x.v * k;
+    const out = curve(vRun) * x.eff * x.derate;
+    let state: TState;
+    if (x.fault) state = "fault";
+    else if (x.maint) state = "maint";
+    else if (stopped.has(i)) state = "storm";
+    else if (out < 0.05) state = "idle";
+    else if (x.derate < 1) state = "derate";
+    else state = "run";
+    const spinning = state === "run" || state === "derate";
+    const v = spinning || state === "idle" ? vRun : x.v;
+    const p = spinning ? out : 0;
+    const v10 = w.v10 + (v - w.v10) * 0.2;
+    const rpm = spinning ? Math.min(11, 3 + 0.65 * v) : state === "idle" ? 0.8 : 0;
+    const pitch = spinning ? Math.max(0, (v - 13) * 1.7) : 86;
+    const gbxTarget = 36 + 22 * (p / RATED) + x.heat;
     const gbx = w.gbx + (gbxTarget - w.gbx) * 0.08;
-    return { st: state, p, avail, v, v10, rpm, pitch, gbx, since: state === w.st ? w.since : t };
+    return { st: state, p, avail: p, v, v10, rpm, pitch, gbx, since: state === w.st ? w.since : t };
   });
+  const sumAvail = turbines.reduce((a, x) => a + x.avail, 0);
 
   const gen = turbines.reduce((a, x) => a + x.p, 0);
   const exp = gen - losses(gen);
@@ -732,7 +691,7 @@ function stepFarm(prev: Farm, storms: Storm[], jobs: Job[]): Farm {
   const farm: Farm = {
     t,
     wx,
-    fc: forecastMw(t, storms),
+    fc: forecastMw(t),
     turbines,
     order,
     limit,
@@ -760,19 +719,20 @@ function alarmsOf(farm: Farm, prev: Farm, storms: Storm[], jobs: Job[], events: 
   const stopped = farm.turbines.filter((x) => x.st === "storm").length;
   if (stopped >= 3) add("wind", -1, "wind", stopped >= 20 ? "critical" : "watch");
   let peak = 0;
-  for (let x = t; x <= t + 3 * HOUR; x += 20 * MIN) peak = Math.max(peak, forecastAt(x, storms).wind * 1.3);
+  for (let x = t; x <= t + 3 * HOUR; x += 20 * MIN) peak = Math.max(peak, forecastAt(x).wind * 1.3);
   if (stopped < 3 && peak > (prev.alarms.some((a) => a.key === "storm") ? 27 : 30)) add("storm", -1, "storm", "watch");
   if (farm.order) add(`order-${farm.order.id}`, -1, "order", "watch");
   // Curtailment is ordered and paid for, so only a shortfall in what the farm could make counts against the forecast.
   const had = (key: string) => prev.alarms.some((a) => a.key === key);
   const could = farm.exp + farm.curt * 0.97;
-  if (farm.fc - could > 200 && could < farm.fc * (had("fcst") ? 0.8 : 0.7)) add("fcst", -1, "fcst", "watch");
-  const waiting = jobs.some((j) => j.found !== undefined && jobPhase(j, t, storms) === "waiting");
+  if (farm.fc - could > 100 && could < farm.fc * (had("fcst") ? 0.8 : 0.7)) add("fcst", -1, "fcst", "watch");
+  const waiting = jobs.some((j) => j.found !== undefined && jobPhase(j, t) === "waiting");
   if (waiting) add("access", -1, "access", "watch");
   if (farm.cable > (had("cable") ? 81 : 84)) add("cable", -1, "cable", farm.cable > CABLE_MAX - 2 ? "critical" : "watch");
 
   farm.turbines.forEach((x, i) => {
-    if (x.st === "fault") add(`${i}-${i === D07 && farm.m !== null ? "gbx" : "conv"}`, i, i === D07 && farm.m !== null ? "gbx" : "conv", "critical");
+    const gearbox = i === D07 && storms.length > 0;
+    if (x.st === "fault") add(`${i}-${gearbox ? "gbx" : "conv"}`, i, gearbox ? "gbx" : "conv", "critical");
     else if (x.gbx > (had(`${i}-gbxw`) ? GBX_WARN - 3 : GBX_WARN)) add(`${i}-gbxw`, i, "gbxw", "watch");
   });
   for (const e of events) {
@@ -799,10 +759,10 @@ export const clock = (t: number) => {
 };
 
 /** The first time from `t` that the forecast sea allows crew transfers for at least two hours. */
-function nextWindow(t: number, storms: Storm[]): number | null {
+function nextWindow(t: number): number | null {
   let run = 0;
   for (let x = t; x < t + 30 * HOUR; x += 15 * MIN) {
-    if (forecastAt(x, storms).hs <= CTV_HS) {
+    if (forecastAt(x).hs <= CTV_HS) {
       run += 15;
       if (run >= 120) return x - (run - 15) * MIN;
     } else run = 0;
@@ -810,18 +770,18 @@ function nextWindow(t: number, storms: Storm[]): number | null {
   return null;
 }
 
-export function describe(a: Active, farm: Farm, storms: Storm[]): { title: string; detail: string } {
+export function describe(a: Active, farm: Farm): { title: string; detail: string } {
   const id = idOf(a.turbine);
   const x = farm.turbines[a.turbine];
   switch (a.kind) {
     case "wind": {
-      if (a.turbine >= 0) return { title: `${id} high-wind stop`, detail: "Restarts below 22 m/s" };
+      if (a.turbine >= 0) return { title: `${id} high-wind stop`, detail: "Restarts as the wind eases" };
       const n = farm.turbines.filter((y) => y.st === "storm").length;
-      return { title: `High-wind cut-out, ${n} turbines stopped`, detail: `Wind ${farm.wx.wind.toFixed(0)} m/s with gusts of ${farm.wx.gust.toFixed(0)}. Each turbine restarts when its 10-minute wind drops below ${RESTART} m/s` };
+      return { title: `High-wind cut-out, ${n} turbines stopped`, detail: `Wind ${farm.wx.wind.toFixed(0)} m/s with gusts of ${farm.wx.gust.toFixed(0)}. They restart as the wind eases` };
     }
     case "storm": {
       let peak = 0;
-      for (let y = farm.t; y <= farm.t + 3 * HOUR; y += 20 * MIN) peak = Math.max(peak, forecastAt(y, storms).wind * 1.3);
+      for (let y = farm.t; y <= farm.t + 3 * HOUR; y += 20 * MIN) peak = Math.max(peak, forecastAt(y).wind * 1.3);
       return { title: "Storm warning", detail: `Gusts up to ${Math.round(peak)} m/s forecast in the next 3 hours. Crews stay in port` };
     }
     case "order":
@@ -834,7 +794,7 @@ export function describe(a: Active, farm: Farm, storms: Storm[]): { title: strin
       return { title: `Output ${short}% below forecast`, detail: `${Math.round(farm.fc - farm.exp)} MW short of the traded position` };
     }
     case "access": {
-      const w = nextWindow(farm.t, storms);
+      const w = nextWindow(farm.t);
       return { title: "D07 repair waiting for calmer seas", detail: `Waves ${farm.wx.hs.toFixed(1)} m against a ${CTV_HS} m limit for crew transfer. ${w ? `Window forecast from ${clock(w)}` : "No window in the forecast yet"}` };
     }
     case "cable":
@@ -887,11 +847,11 @@ function countAlarms(f: Farm): number {
 }
 
 /** The log keeps a title that stays true after the alarm clears, so counts that change while it is open are left out. */
-function titleOf(a: Active, farm: Farm, storms: Storm[]): string {
+function titleOf(a: Active, farm: Farm): string {
   if (a.kind === "wind" && a.turbine < 0) return "High-wind cut-out";
   if (a.kind === "fcst") return "Output below forecast";
   if (a.kind === "access") return "D07 repair waiting for calmer seas";
-  return describe(a, farm, storms).title;
+  return describe(a, farm).title;
 }
 
 function step(s: Sim): Sim {
@@ -903,7 +863,7 @@ function step(s: Sim): Sim {
   const after = new Set(farm.alarms.map((a) => a.key));
   for (const a of farm.alarms) {
     if (before.has(a.key)) continue;
-    log = [...log, { id: nextId, key: a.key, turbine: a.turbine, kind: a.kind, status: a.status, t: farm.t, cleared: null, title: titleOf(a, farm, s.storms) }];
+    log = [...log, { id: nextId, key: a.key, turbine: a.turbine, kind: a.kind, status: a.status, t: farm.t, cleared: null, title: titleOf(a, farm) }];
     nextId += 1;
   }
   for (const a of s.farm.alarms) {
@@ -941,16 +901,17 @@ function step(s: Sim): Sim {
   };
 }
 
-export function createSim(now: number): Sim {
-  const d = new Date(now);
-  const t = DAY + d.getHours() * HOUR + d.getMinutes() * MIN;
-  const t0 = t - DAY;
-  const wx = weatherAt(t0, []);
+/** A real day at `at`, with every minute since local midnight on the day before stepped through the model. */
+export function createSim(which: "record" | "storm" = "record"): Sim {
+  const at = which === "storm" ? STORM_START : RECORD_START;
+  const base = which === "storm" ? STORM_BASE : 0;
+  const t0 = base;
+  const wx = weatherAt(t0);
   const turbines: Turbine[] = TURBINES.map((spec) => ({ st: "run", p: 0, avail: 0, v: wx.wind, v10: wx.wind, rpm: 0, pitch: 0, gbx: spec.gbx + 20, since: t0 }));
   const farm: Farm = {
-    t: t0,
+    t: t0 - MIN,
     wx,
-    fc: forecastMw(t0, []),
+    fc: forecastMw(t0),
     turbines,
     order: null,
     limit: EXPORT_LIMIT,
@@ -965,35 +926,34 @@ export function createSim(now: number): Sim {
     alarms: [],
     m: null,
   };
-  let s: Sim = { farm, mins: [], frames: [], log: [], nextId: 1, storms: [], scenario: null };
-  // Warm the day up from the start of yesterday so today's totals start at midnight.
-  const warm = (t0 % DAY) / MIN;
-  s = { ...s, farm: { ...s.farm, t: t0 - warm * MIN } };
-  for (let k = 0; k < warm + DAY / MIN; k++) s = step(s);
-  return s;
+  // The storm replay's story, D07's fault included, starts with it.
+  const storms: Storm[] = which === "storm" ? [{ t0: at, t1: at + SCENARIO_MIN * MIN }] : [];
+  let s: Sim = { farm, mins: [], frames: [], log: [], nextId: 1, storms, scenario: null };
+  for (let k = 0; k <= (at - t0) / MIN; k++) s = step(s);
+  return which === "storm" ? { ...s, scenario: storms[0] } : s;
 }
 
-/** Advances the farm. While the scenario runs it catches up with the scenario clock, six model minutes a second. */
+/** True once the replay has run out of data: the dashboard starts the record day again. */
+const finished = (s: Sim) => s.farm.t >= dataEnd(s.farm.t);
+
+/** Advances the farm. While the storm replays it catches up with the scenario clock, ten model minutes a second. */
 export function advance(s: Sim, scenarioMin: number | null): Sim {
+  if (finished(s)) return createSim("record");
   let next = step(s);
   if (!next.scenario || scenarioMin === null) return next;
   const target = Math.min(SCENARIO_MIN, Math.round(scenarioMin));
-  for (let k = 0; k < 11 && next.scenario && (next.farm.t - next.scenario.t0) / MIN < target; k++) next = step(next);
+  for (let k = 0; k < 14 && next.scenario && (next.farm.t - next.scenario.t0) / MIN < target; k++) next = step(next);
   return next;
 }
 
-export function startScenario(s: Sim): Sim {
-  const base = s.scenario ? stopScenario(s) : s;
-  const t0 = base.farm.t;
-  const storm: Storm = { t0, t1: t0 + SCENARIO_MIN * MIN, w0: base.farm.wx.wind, d0: base.farm.wx.dir, h0: base.farm.wx.hs };
-  return { ...base, storms: [...base.storms, storm], scenario: storm };
+/** The storm replay: 3 October 2025 from 16:00, with the day before behind it. */
+export function startScenario(): Sim {
+  return createSim("storm");
 }
 
-export function stopScenario(s: Sim): Sim {
-  if (!s.scenario) return s;
-  const t1 = s.farm.t;
-  const storms = s.storms.map((x) => (x === s.scenario ? { ...x, t1 } : x));
-  return { ...s, storms, scenario: null };
+/** Back to the record day. */
+export function stopScenario(): Sim {
+  return createSim("record");
 }
 
 /* Reading the history ------------------------------------------------------------------------ */
@@ -1120,9 +1080,4 @@ export function frontRow(dir: number): number {
 export function compass(dir: number): string {
   const names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   return names[Math.round((((dir % 360) + 360) % 360) / 45) % 8];
-}
-
-export function compassWord(dir: number): string {
-  const words = ["northerly", "north-easterly", "easterly", "south-easterly", "southerly", "south-westerly", "westerly", "north-westerly"];
-  return words[Math.round((((dir % 360) + 360) % 360) / 45) % 8];
 }

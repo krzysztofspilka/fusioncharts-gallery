@@ -2,11 +2,12 @@
 import "@/styles/global.css";
 import { withBase, withoutBase } from "@/lib/base-path";
 import { sectionOf } from "@/lib/sections";
-import { pageTitle, SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS, THEME_COLOR } from "@/lib/site";
 import { indexingEnabled } from "@/lib/discovery/indexing";
 import { LLMS_PATH } from "@/lib/discovery/llms";
 import { jsonLdScript } from "@/lib/discovery/structured-data";
 import { ROUTES } from "@/lib/routes";
+import { CDN } from "@/lib/cdn";
 import { pageHead } from "@/components/site/page-head";
 import { themeInitScript } from "@/components/theme";
 import { sidebarInitScript, sidebarListScript } from "@/components/site/Sidebar";
@@ -26,15 +27,17 @@ interface Props {
 }
 
 const { title, description = SITE_DESCRIPTION } = Astro.props;
-const fullTitle = pageTitle(title);
 // A static build names the home page /index, where the dev server says /. Both mean the home page.
 const path = withoutBase(Astro.url.pathname).replace(/^\/index(\.html)?$/, "/");
 const section = sectionOf(path);
-const shareImage = new URL(withBase(SHARE_IMAGE.path), Astro.site).href;
-// Canonical address, Markdown twin and JSON-LD, worked out from the page's address and the catalogs.
-const head = await pageHead({ path, title, description, site: Astro.site!, base: import.meta.env.BASE_URL, image: shareImage });
-// SITE_INDEXING=on lets search engines in; otherwise every page asks to stay out, as robots.txt does.
-const robots = indexingEnabled() ? "index, follow, max-image-preview:large" : "noindex, nofollow";
+// Title and description for search results, canonical address, Markdown twin, share picture and JSON-LD, worked out
+// from the page's address and the catalogs.
+const head = await pageHead({ path, title, description, site: Astro.site!, base: import.meta.env.BASE_URL });
+// SITE_INDEXING=on lets search engines in; otherwise every page asks to stay out, as robots.txt does. A page without
+// a canonical address, such as the 404 page, always stays out.
+const robots = indexingEnabled() && head.canonical ? "index, follow, max-image-preview:large" : "noindex, nofollow";
+// Map pages may fetch map files from the FusionCharts CDN, so the browser looks up its address early.
+const mapCdn = path === ROUTES.allMaps || path.startsWith(`${ROUTES.mapExamples}/`);
 const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.href).pathname.slice(1)}`;
 ---
 
@@ -44,35 +47,46 @@ const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline set:html={themeInitScript + sidebarInitScript} />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <title>{head.title}</title>
+    <meta name="description" content={head.description} />
     <meta name="application-name" content={SITE_NAME} />
     <meta name="robots" content={robots} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <link rel="icon" href={withBase("/favicon.svg")} sizes="any" type="image/svg+xml" />
+    <meta name="theme-color" content={THEME_COLOR} />
+    <link rel="icon" href={withBase("/favicon.ico")} sizes="32x32" />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />
+    <link rel="manifest" href={withBase("/manifest.webmanifest")} />
+    {mapCdn && <link rel="dns-prefetch" href={new URL(CDN).origin} />}
     {head.canonical && <link rel="canonical" href={head.canonical} />}
     {head.markdown && <link rel="alternate" type="text/markdown" href={head.markdown} title="Markdown" />}
     {path === ROUTES.home && <link rel="alternate" type="text/plain" title="llms.txt" href={withBase(LLMS_PATH)} />}
     <meta property="og:type" content={head.ogType} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={head.title} />
+    <meta property="og:description" content={head.description} />
     {head.canonical && <meta property="og:url" content={head.canonical} />}
-    <meta property="og:image" content={shareImage} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content={String(SHARE_IMAGE.width)} />
-    <meta property="og:image:height" content={String(SHARE_IMAGE.height)} />
-    <meta property="og:image:alt" content={SHARE_IMAGE.alt} />
+    <meta property="og:image" content={head.image.url} />
+    <meta property="og:image:type" content={head.image.type} />
+    <meta property="og:image:width" content={String(head.image.width)} />
+    <meta property="og:image:height" content={String(head.image.height)} />
+    <meta property="og:image:alt" content={head.image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={twitterSite} />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={shareImage} />
-    <meta name="twitter:image:alt" content={SHARE_IMAGE.alt} />
+    <meta name="twitter:title" content={head.title} />
+    <meta name="twitter:description" content={head.description} />
+    <meta name="twitter:image" content={head.image.url} />
+    <meta name="twitter:image:alt" content={head.image.alt} />
     {head.jsonLd && <script type="application/ld+json" is:inline set:html={jsonLdScript(head.jsonLd)} />}
   </head>
   <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-[var(--shadow-raised)] focus:outline-2 focus:outline-offset-2 focus:outline-white"
+    >
+      Skip to content
+    </a>
     <div class="flex min-h-screen flex-col">
       <TopBar client:load path={path} showNav={section !== null} />
       <div class="flex flex-1">
@@ -80,13 +94,14 @@ const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.
         {section === "maps" && <MapSidebar client:load path={path} />}
         {section === "dashboards" && <DashboardSidebar client:load path={path} />}
         {section && <script is:inline set:html={sidebarListScript(section)} />}
-        <main class="min-w-0 flex-1">
+        <main id="main" tabindex="-1" class="min-w-0 flex-1 focus:outline-none">
           <slot />
         </main>
       </div>
       <Footer />
-      <CommandMenu client:load />
-      <Shortcuts client:load path={path} />
+      {/* Both only listen for keys until they open, so they can wait until the page is idle. */}
+      <CommandMenu client:idle />
+      <Shortcuts client:idle path={path} />
     </div>
   </body>
 </html>

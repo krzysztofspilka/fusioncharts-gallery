@@ -6,15 +6,15 @@ import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { EVENTS, FIRST_YEAR, LAST_YEAR, LEAD_CHANGES, snapshot, SPAN, type Snapshot } from "@/components/dashboards/RankRace.data";
-import { growth, historySource, percent, raceSource, treeSource, units, type Metric } from "@/components/dashboards/RankRace.charts";
+import { CAMPAIGN_COUNT, COVERAGE, EVENTS, labelAt, LEAD_CHANGES, monthLabel, snapshot, SPAN, type Snapshot } from "@/components/dashboards/RankRace.data";
+import { historySource, money, percent, raceSource, treeSource, type Metric } from "@/components/dashboards/RankRace.charts";
 
 const FRAME_MS = 80;
-const YEAR_MS = 1500;
-const TREE_EVERY = 3;
+const MONTH_MS = 900;
+const TREE_EVERY = 6;
 const SPEEDS = [0.5, 1, 2].map((s) => ({ value: String(s), label: `${s}×` }));
 const METRICS: { value: Metric; label: string }[] = [
-  { value: "units", label: "Units" },
+  { value: "raised", label: "Raised" },
   { value: "share", label: "Share" },
 ];
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
@@ -41,9 +41,9 @@ const PACKS: Record<Kind, Pack[]> = { race: ["charts"], tree: ["treemap"], histo
 const TYPES: Record<Kind, string> = { race: "bar2d", tree: "treemap", history: "msline" };
 
 const MOMENTS = [
-  ...LEAD_CHANGES.map((c) => ({ year: c.year, text: c.year === FIRST_YEAR ? `${c.name} leads` : `${c.name} takes the lead`, color: c.color as string | null })),
-  ...EVENTS.map((e) => ({ year: e.year, text: e.label, color: null as string | null })),
-].sort((a, b) => a.year - b.year);
+  ...LEAD_CHANGES.map((c, i) => ({ t: c.t, text: i === 0 ? `${c.name} leads` : `${c.name} takes the lead`, color: c.color as string | null })),
+  ...EVENTS.map((e) => ({ t: e.t, text: e.label, color: null as string | null })),
+].sort((a, b) => a.t - b.t);
 
 // Not the kit's LiveChart: it reports each chart by kind and theme, and disposes its own instance on unmount.
 const LiveChart = memo(
@@ -83,12 +83,12 @@ export default function RankRace() {
   const [playing, setPlaying] = useState(true);
   const [ready, setReady] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [metric, setMetric] = useState<Metric>("units");
+  const [metric, setMetric] = useState<Metric>("raised");
   const [cost, setCost] = useState<{ ms: number; fps: number } | null>(null);
   const tRef = useRef(0);
-  const metricRef = useRef<Metric>("units");
+  const metricRef = useRef<Metric>("raised");
   const targets = useRef<Record<Kind, Target | null>>({ race: null, tree: null, history: null });
-  const counters = useRef({ frame: 0, historyYear: -1 });
+  const counters = useRef({ frame: 0, historyMonth: -1 });
   const samples = useRef<{ ms: number; at: number }[]>([]);
 
   const paint = useCallback((kind: Kind, snap: Snapshot) => {
@@ -114,8 +114,9 @@ export default function RankRace() {
       c.frame += 1;
       paint("race", snap);
       if (force || c.frame % TREE_EVERY === 0) paint("tree", snap);
-      if (force || snap.year !== c.historyYear) {
-        c.historyYear = snap.year;
+      const month = Math.floor(value + 1e-6);
+      if (force || month !== c.historyMonth) {
+        c.historyMonth = month;
         paint("history", snap);
       }
     },
@@ -159,7 +160,7 @@ export default function RankRace() {
       acc += now - last;
       last = now;
       if (acc >= FRAME_MS) {
-        const next = Math.min(SPAN, tRef.current + (Math.min(acc, 250) / YEAR_MS) * speed);
+        const next = Math.min(SPAN, tRef.current + (Math.min(acc, 250) / MONTH_MS) * speed);
         acc = 0;
         tRef.current = next;
         draw(next, next >= SPAN);
@@ -187,31 +188,31 @@ export default function RankRace() {
   };
 
   const snap = snapshot(t);
-  const leader = snap.brands[0];
-  const top3 = snap.brands.slice(0, 3).reduce((a, b) => a + b.share, 0);
+  const leader = snap.entries[0];
+  const top2 = snap.entries.slice(0, 2).reduce((a, b) => a + b.share, 0);
   const ended = !playing && t >= SPAN;
-  const moment = MOMENTS.filter((m) => m.year <= snap.year).at(-1)?.year ?? FIRST_YEAR;
+  const moment = MOMENTS.filter((m) => m.t <= t + 1e-6).at(-1)?.t ?? 0;
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <section aria-label="Market summary" className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-3">
-        <Kpi label="Leader" value={leader.name} swatch={leader.color} note={`${percent(leader.share)} share`} wide />
+      <section aria-label="Race summary" className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-3">
+        <Kpi label="Leader" value={leader.name} swatch={leader.color} note={`${percent(leader.share)} of receipts`} wide />
         <Kpi
-          label="Market"
-          value={`${units(snap.total)} units`}
-          note={snap.growth === null ? "First year" : `${growth(snap.growth)} year on year`}
-          tone={snap.growth === null ? undefined : snap.growth >= 0 ? "up" : "down"}
+          label="All campaigns"
+          value={money(snap.total)}
+          note={snap.month === null ? "First month" : `${snap.month < 0 ? "−" : "+"}${money(Math.abs(snap.month))} this month`}
+          tone={snap.month === null ? undefined : snap.month < 0 ? "down" : "up"}
         />
-        <Kpi label="Top three" value={percent(top3)} note="Combined share" />
+        <Kpi label="Top two" value={percent(top2)} note="Combined share" />
       </section>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel
           title="Bar chart race"
-          subtitle={metric === "units" ? "Units shipped" : "Market share"}
+          subtitle={metric === "raised" ? "Net receipts, real FEC data" : "Share of receipts, real FEC data"}
           aside={<Segmented label="Measure" options={METRICS} value={metric} onChange={pickMetric} />}
         >
-          <div role="img" aria-label={`Bar chart race of fictional phone makers in ${snap.year}. ${leader.name} leads.`} className="h-[400px] sm:h-[440px]">
+          <div role="img" aria-label={`Bar chart race of 2024 presidential campaign receipts, ${snap.label}. ${leader.name} leads.`} className="h-[400px] sm:h-[440px]">
             <LiveChart key={`race-${mode}`} kind="race" mode={mode} t={t} metric={metric} onReady={onReady} />
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-4 sm:flex-nowrap">
@@ -220,22 +221,22 @@ export default function RankRace() {
               {playing ? "Pause" : ended ? "Replay" : "Play"}
             </button>
             <div className="order-last flex w-full min-w-0 items-center gap-3 sm:order-none sm:flex-1">
-              <span className="font-mono text-xs text-dim tabular-nums">{FIRST_YEAR}</span>
+              <span className="whitespace-nowrap font-mono text-xs text-dim tabular-nums">{monthLabel(0)}</span>
               <input
                 type="range"
                 min={0}
                 max={SPAN}
                 step={0.01}
                 value={t}
-                aria-label="Year"
-                aria-valuetext={String(snap.year)}
+                aria-label="Month"
+                aria-valuetext={snap.label}
                 onChange={(e) => {
                   setPlaying(false);
                   seek(Number(e.target.value));
                 }}
                 className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
               />
-              <span className="font-mono text-xs text-dim tabular-nums">{LAST_YEAR}</span>
+              <span className="whitespace-nowrap font-mono text-xs text-dim tabular-nums">{monthLabel(SPAN)}</span>
             </div>
             <div className="ml-auto shrink-0 sm:ml-0">
               <Segmented label="Speed" options={SPEEDS} value={String(speed)} onChange={(v) => setSpeed(Number(v))} />
@@ -243,9 +244,9 @@ export default function RankRace() {
           </div>
         </Panel>
 
-        <Panel title="Market share" subtitle={`${snap.year}, share and units by brand`}>
+        <Panel title="Share of receipts" subtitle={`${snap.label}, by campaign`}>
           <div className="relative h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1">
-            <div role="img" aria-label={`Treemap of ${snap.year} market share`} className="absolute inset-0">
+            <div role="img" aria-label={`Treemap of each campaign's share of receipts, ${snap.label}`} className="absolute inset-0">
               <LiveChart key={`tree-${mode}`} kind="tree" mode={mode} t={t} metric={metric} onReady={onReady} />
             </div>
           </div>
@@ -253,19 +254,20 @@ export default function RankRace() {
       </div>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Panel title="Share history" subtitle={`${FIRST_YEAR}–${snap.year}`}>
-          <div role="img" aria-label={`Market share by brand from ${FIRST_YEAR} to ${snap.year}`} className="h-[280px] sm:h-[360px]">
+        <Panel title="Share history" subtitle={`${monthLabel(0)} to ${snap.label}`}>
+          <div role="img" aria-label={`Each campaign's share of receipts from ${monthLabel(0)} to ${snap.label}`} className="h-[280px] sm:h-[360px]">
             <LiveChart key={`history-${mode}`} kind="history" mode={mode} t={t} metric={metric} onReady={onReady} />
           </div>
         </Panel>
 
-        <Panel title="Key moments" subtitle="Click one to jump to its year">
-          <MomentList current={moment} reached={snap.year} onSeek={seek} />
+        <Panel title="Key moments" subtitle="Click one to jump to its date">
+          <MomentList current={moment} reached={t} onSeek={seek} />
         </Panel>
       </div>
 
       <p className="text-xs text-dim">
-        A simulated market of fictional phone makers.{" "}
+        Net receipts of the {CAMPAIGN_COUNT} campaigns that took in over $3 million, {COVERAGE}% of the total, from their FEC filings. Between filings,
+        totals move in a straight line.{" "}
         {cost ? `Each frame redraws the race with setChartData() in ${cost.ms.toFixed(1)} ms, at ${Math.round(cost.fps)} frames a second.` : "Each frame redraws the race with setChartData()."}
       </p>
     </div>
@@ -276,24 +278,25 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
   return (
     <ol className="-mx-2 space-y-0.5">
       {MOMENTS.map((m) => {
-        const active = m.year === current;
-        const hidden = m.year > reached && m.color !== null;
+        const active = m.t === current;
+        const ahead = m.t > reached + 1e-6;
+        const hidden = ahead && m.color !== null;
         const text = hidden ? "Lead changes hands" : m.text;
         return (
-          <li key={`${m.year}-${m.text}`}>
+          <li key={`${m.t}-${m.text}`}>
             <button
               type="button"
-              onClick={() => onSeek(m.year - FIRST_YEAR)}
-              className={`flex min-h-8 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition ${active ? "bg-surface2 text-ink" : m.year > reached ? "text-dim hover:bg-surface2 hover:text-ink" : "text-muted hover:bg-surface2 hover:text-ink"}`}
+              onClick={() => onSeek(m.t)}
+              className={`flex min-h-8 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition ${active ? "bg-surface2 text-ink" : ahead ? "text-dim hover:bg-surface2 hover:text-ink" : "text-muted hover:bg-surface2 hover:text-ink"}`}
             >
-              <span className="font-mono text-xs text-dim tabular-nums">{m.year}</span>
+              <span className="w-16 shrink-0 font-mono text-xs text-dim tabular-nums">{labelAt(m.t)}</span>
               {m.color && !hidden ? (
                 <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: m.color }} aria-hidden="true" />
               ) : (
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-line-strong" aria-hidden="true" />
               )}
               <span className={active ? "font-medium" : ""}>{text}</span>
-              <span className="sr-only">, jump to this year</span>
+              <span className="sr-only">, jump to this date</span>
             </button>
           </li>
         );

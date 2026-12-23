@@ -27,20 +27,25 @@ import {
   type TimeRange,
 } from "@/components/dashboards/kit";
 import { compassWord, DANGER_WORD, EXPOSED, GUNS_INSTALLED, LIFT_INDEX, LIFTS, liftLabel, RESORT, SECTORS, SENSOR_COUNT, type LiftType } from "@/components/dashboards/SkiResort.data";
+import { DEPTH, SEASON_DAYS, STORM } from "@/components/dashboards/SkiResort.real";
 import {
   clock,
   createSki,
   DAY,
+  dayLabel,
   dayOf,
   headline,
   HOLD_WIND,
   inspectLimit,
   liftStatus,
+  monthLabel,
   nearestInspection,
+  newSnowOn,
   normalize,
   QUEUE_WATCH,
   SCENARIO_TICKS,
   setStage,
+  shortDate,
   startScenario,
   STATE_WORD,
   stepSki,
@@ -68,6 +73,8 @@ import {
   ROSE_BANDS,
   roseColor,
   roseSource,
+  SEASON_COLORS,
+  seasonSource,
   SECTOR_COLORS,
   sectorSource,
   DANGER_COLORS,
@@ -115,6 +122,15 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "tbar", label: "T-bars" },
 ];
 const TABS = FILTERS.slice(1) as { value: LiftType; label: string }[];
+
+/** Season days grouped by month, for the day picker. */
+const MONTH_GROUPS = Array.from({ length: SEASON_DAYS }, (_, d) => d).reduce<{ label: string; days: number[] }[]>((groups, d) => {
+  const label = monthLabel(d);
+  if (groups[groups.length - 1]?.label !== label) groups.push({ label, days: [] });
+  groups[groups.length - 1].days.push(d);
+  return groups;
+}, []);
+const STORM_LABEL = `Play ${shortDate(STORM.day)} storm`;
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 const signed = (n: number, digits = 0) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits })}`;
@@ -188,9 +204,10 @@ function energyPoints(rows: MinuteRow[], range: TimeRange): Point[] {
   return bucketPoints(rows, 1, range === "1h" ? 600 : 1800, (g) => g[0].mw.slice());
 }
 
-function snowBuckets(rows: MinuteRow[], range: TimeRange, narrow: boolean): Bucket[] {
+/** Snowmaking buckets. The panel is a third of a row or less at every width, so labels come every 20 min or 6 h. */
+function snowBuckets(rows: MinuteRow[], range: TimeRange): Bucket[] {
   const size = range === "24h" ? 30 : 2;
-  const every = (range === "24h" ? 10800 : 600) * (narrow ? 2 : 1);
+  const every = range === "24h" ? 21600 : 1200;
   return bucketPoints(rows, size, every, (g) => [mean(g.map((r) => r.guns)), mean(g.map((r) => r.water))]).map((p) => ({
     t: p.t,
     guns: p.v[0],
@@ -234,9 +251,12 @@ export default function SkiResort() {
   const last = frames.length - 1;
   const idx = replay ? Math.min(cursor, last) : last;
   const view = frames[idx];
-  const version = `${mode}-${narrow ? "n" : "w"}-${epoch}`;
+  // A new day rebuilds every chart, whether the visitor picked it or the replay rolled on to it.
+  const version = `${mode}-${narrow ? "n" : "w"}-${epoch}-${ski.day}`;
   const streamVersion = `${version}-${range}`;
   const rows = useMemo(() => (replay ? ski.minutes.filter((r) => r.t <= view.t) : ski.minutes), [replay, ski.minutes, view.t]);
+  /** The season day on screen, which is yesterday while the replay cursor is in yesterday's history. */
+  const today = Math.max(0, ski.day + dayOf(view.t));
   const minuteKey = rows.length ? rows[rows.length - 1].t : 0;
 
   useTick(
@@ -316,7 +336,9 @@ export default function SkiResort() {
     const drivePick = (fr: Frame) => [fr.lifts[selected].speed, fr.lifts[selected].power];
 
     // Keys carry the panel's own cadence, so a big chart is only redrawn when its data changes.
-    push("map", `${Math.floor(view.k / 2)}|${mode}|${narrow}|${filter}|${selected}|${mapSize.w}x${mapSize.h}|${epoch}`, set(mapSource(view, mapOpts)));
+    // The map redraws when a lift changes state or the summit wind visibly shifts, and every 10 s for its tooltips.
+    const mapLook = `${view.lifts.map((v) => v.state[0]).join("")}|${Math.round(view.U)}|${Math.round(view.dir / 10)}`;
+    push("map", `${Math.floor(view.k / 10)}|${mapLook}|${mode}|${narrow}|${filter}|${selected}|${mapSize.w}x${mapSize.h}|${epoch}`, set(mapSource(view, mapOpts)));
 
     if (range === "live") {
       stream("wind", windFeed, windPick);
@@ -352,7 +374,8 @@ export default function SkiResort() {
     push("heat", `${view.rev.minute}|${mode}|${narrow}|${selected}|${epoch}`, set(heatSource(view, mode, narrow, selected)));
     push("sectors", `${view.rev.sector}`, set(sectorSource(view.sectors, mode, narrow)));
     const snowRows = range === "24h" ? windowRows(rows, view.t, "24h") : rows.slice(-60);
-    push("snowmaking", `${range}|${minuteKey}`, set(snowmakingSource(snowBuckets(snowRows, range, narrow), mode, narrow)));
+    push("snowmaking", `${range}|${minuteKey}`, set(snowmakingSource(snowBuckets(snowRows, range), mode, narrow)));
+    push("season", `${today}|${mode}`, set(seasonSource(today, mode)));
   });
 
   // ---------------------------------------------------------------- interactions
@@ -401,6 +424,30 @@ export default function SkiResort() {
     }
   };
 
+  const changeDay = useCallback(
+    (day: number) => {
+      setSki(createSki(SEED, day));
+      setEpoch((e) => e + 1);
+      setRange("live");
+      setReplaying(false);
+    },
+    [setSki],
+  );
+
+  // A click anywhere over a day picks it, not only on its thin column, so the chart is read from its drawn canvas.
+  const seasonEvents = useMemo<FusionRenderProps["events"]>(
+    () => ({
+      chartClick: (event, args) => {
+        const x = (args as { chartX?: number } | undefined)?.chartX;
+        const canvas = (event.sender as { apiInstance?: { config?: { canvasLeft?: number; canvasWidth?: number } } }).apiInstance?.config;
+        if (typeof x !== "number" || canvas?.canvasLeft === undefined || !canvas.canvasWidth) return;
+        const day = Math.floor(((x - canvas.canvasLeft) / canvas.canvasWidth) * SEASON_DAYS);
+        if (day >= 0 && day < SEASON_DAYS) changeDay(day);
+      },
+    }),
+    [changeDay],
+  );
+
   const play = () => {
     setSki(startScenario(SEED));
     setEpoch((e) => e + 1);
@@ -432,6 +479,7 @@ export default function SkiResort() {
   const maxCross = windiest >= 0 ? view.lifts[windiest].cross : 0;
   const waitStatus: Status = view.avgWait > 10 ? "critical" : view.avgWait > 6 ? "watch" : "normal";
   const avalStatus: Status = view.aval >= 4 ? "critical" : view.aval >= 3 ? "watch" : "normal";
+  const fresh = newSnowOn(today);
   const sel = view.lifts[selected];
   const selDef = LIFTS[selected];
   const totalMw = rows.length ? rows[rows.length - 1].mw.reduce((a, v) => a + v, 0) : 0;
@@ -446,13 +494,19 @@ export default function SkiResort() {
     .slice(0, 30)
     .map((e) => ({ id: e.id, status: e.status, time: alertTime(e.t, view.t), title: e.title, detail: e.detail }));
 
-  const windSubtitle = range === "live" ? (ski.sc ? "Every second, last 3 h of scenario time" : "Every second, last 30 min") : range === "1h" ? "Last hour, every minute" : range === "24h" ? "Last 24 h, highest in each 10 min" : "Replay, 180 ticks to the cursor";
+  const windSubtitle = range === "live" ? (ski.sc ? "Last 3 h of storm" : "Every second, last 30 min") : range === "1h" ? "Last hour, every minute" : range === "24h" ? "Last 24 h, highest in each 10 min" : "Replay, 180 ticks to the cursor";
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <StatusBar label="Resort status" status={head.status} title={head.title} detail={head.detail} meta={replay ? `Replay ${clock(view.t)}` : clock(view.t)}>
+      <StatusBar
+        label="Resort status"
+        status={head.status}
+        title={head.title}
+        detail={head.detail}
+        meta={`${replay ? "Replay " : ""}${shortDate(today)}, ${clock(view.t)}`}
+      >
         <TimeControl value={range} onChange={changeRange} />
-        <ScenarioButton playing={!!ski.sc} progress={ski.sc ? ski.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label="Play föhn scenario" />
+        <ScenarioButton playing={!!ski.sc} progress={ski.sc ? ski.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label={STORM_LABEL} />
       </StatusBar>
       {replay && (
         <ReplayBar
@@ -503,14 +557,21 @@ export default function SkiResort() {
           note="vs 1 h ago"
           spark={recent.map((r) => r.skiers)}
         />
-        <KpiTile label="Avalanche level" value={String(view.aval)} unit="of 5" status={avalStatus} note={DANGER_WORD[view.aval]} spark={recent.map((r) => r.aval)} />
+        <KpiTile
+          label="Snow depth"
+          value={view.weather.snow.toFixed(0)}
+          unit="cm"
+          delta={fresh >= 1 ? { text: `${fresh.toFixed(0)} cm new`, direction: "up" } : undefined}
+          note="Real, Fremont Pass"
+          spark={DEPTH.slice(Math.max(0, today - 29), today + 1)}
+        />
       </KpiGrid>
 
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Resort lift map"
-          subtitle="Lift state, every 2 s"
+          subtitle="Simulated lifts, real wind"
           aside={<Segmented label="Lift type on the map" options={FILTERS} value={filter} onChange={changeFilter} />}
         >
           <div ref={mapBox} className="relative h-[440px] sm:h-[540px]">
@@ -572,7 +633,7 @@ export default function SkiResort() {
         <Panel
           className="md:col-span-2 xl:col-span-5"
           title="Wind per lift"
-          subtitle={`${windSubtitle}, critical towers`}
+          subtitle={`Simulated towers, ${windSubtitle.charAt(0).toLowerCase()}${windSubtitle.slice(1)}`}
           aside={<StatusBadge status={windStatus(Math.max(...EXPOSED.map((i) => view.lifts[i].cross)))} label={Math.max(...EXPOSED.map((i) => view.lifts[i].cross)) > WATCH_WIND ? undefined : `Under ${WATCH_WIND} m/s`} />}
         >
           <LiveChart
@@ -605,7 +666,7 @@ export default function SkiResort() {
         <Panel
           className="xl:col-span-4"
           title="Drive data"
-          subtitle={`${selDef.id} ${selDef.name}, ${range === "live" ? "every second" : range === "replay" ? "replay" : range === "1h" ? "last hour" : "last 24 h"}`}
+          subtitle={`Simulated ${selDef.id}, ${range === "live" ? "every second" : range === "replay" ? "replay" : range === "1h" ? "last hour" : "last 24 h"}`}
           aside={<StatusBadge status={liftStatus(sel)} label={STATE_WORD[sel.state]} />}
         >
           <LiveChart
@@ -646,7 +707,7 @@ export default function SkiResort() {
         <Panel
           className="md:col-span-2 xl:col-span-7"
           title="Queue waits"
-          subtitle="Longest wait at each bottom station by hour, every minute"
+          subtitle="Simulated, longest wait by hour, every minute"
           aside={
             <StatusBadge
               status={view.lifts.some((v) => v.qAlarm) ? "watch" : "normal"}
@@ -676,7 +737,7 @@ export default function SkiResort() {
         <Panel
           className="md:col-span-2 xl:col-span-5"
           title="Lift throughput"
-          subtitle="Skiers per hour against design capacity, every minute"
+          subtitle="Simulated skiers per hour against capacity"
           aside={<Segmented label="Lift type in the throughput list" options={TABS} value={tab} onChange={setTab} />}
         >
           <ol className="grid grid-cols-1 gap-x-4 gap-y-0.5" aria-label="Throughput of each lift">
@@ -722,54 +783,104 @@ export default function SkiResort() {
           </dl>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Snow and weather" subtitle={`Every 10 min, last at ${clock(Math.floor(view.t / 600) * 600)}`}>
-          <div className="grid grid-cols-3 items-end gap-2">
-            {[
-              { name: "Summit snow", text: `${view.weather.snow.toFixed(0)} cm`, bar: <VBar label={`Snow depth at the summit, ${view.weather.snow.toFixed(0)} centimetres`} value={view.weather.snow} min={0} max={400} color={SERIES.snow[mode]} ticks={[0, 200, 400]} unit="cm" /> },
-              ...[
-                { name: "Base air", t: view.weather.tBase },
-                { name: "Summit air", t: view.weather.tSummit },
-              ].map(({ name, t }) => ({
-                name,
-                text: `${t.toFixed(1)} °C`,
-                bar: (
-                  <VBar
-                    label={`${name} temperature, ${t.toFixed(1)} degrees`}
-                    value={t}
-                    min={-35}
-                    max={15}
-                    color={t <= -30 ? statusHex("critical", mode) : t > 0 ? toneHex("warn", mode) : SERIES.cold[mode]}
-                    ticks={[-30, -10, 10]}
-                    unit="°C"
-                    mark={-30}
-                    markColor={toneHex("bad", mode)}
-                  />
-                ),
-              })),
-            ].map((g) => (
-              <div key={g.name} className="min-w-0">
-                {g.bar}
-                <p className="mt-2 text-center text-xs text-muted">
-                  {g.name}
-                  <span className="block font-mono tabular-nums text-ink">{g.text}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 border-t border-line pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className={LABEL}>Avalanche danger</p>
-              <span className={cn("inline-flex items-center gap-1.5 text-sm font-medium", statusText(avalStatus))}>
-                <StatusIcon status={avalStatus} />
-                Level {view.weather.aval}, {DANGER_WORD[view.weather.aval].toLowerCase()}
-              </span>
+        <Panel
+          className="md:col-span-2 xl:col-span-8"
+          title="Snow and weather"
+          subtitle="Real data, Fremont Pass, 2025–26"
+          aside={
+            <label className="flex items-center gap-2 text-xs text-muted">
+              Replay day
+              <select aria-label="Day of the 2025–26 season" value={ski.day} onChange={(e) => changeDay(Number(e.target.value))} className={cn(CONTROL, "max-w-[10rem]")}>
+                {MONTH_GROUPS.map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.days.map((d) => (
+                      <option key={d} value={d}>
+                        {dayLabel(d).slice(0, -5)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          }
+        >
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_15rem]">
+            <div className="min-w-0">
+              <LiveChart
+                packs={CHARTS}
+                type="mscombi2d"
+                interactive
+                label="Area chart of daily snow depth at Fremont Pass through the 2025–26 season, with a line at the replayed day. The Climax depth is dashed and its new snow shows as columns. Click a day to replay it"
+                className="h-[240px] w-full"
+                version={version}
+                build={() => seasonSource(today, mode)}
+                onChart={drop("season")}
+                onReady={keep("season")}
+                events={seasonEvents}
+              />
+              <Keys label="Season chart key" className="mt-2">
+                <Key color={SEASON_COLORS.depth[mode]} label="Depth, Fremont Pass" />
+                <Key line dashed color={SEASON_COLORS.check[mode]} label="Depth, Climax" />
+                <Key color={SEASON_COLORS.fresh[mode]} label="New snow, Climax" />
+              </Keys>
+              <p className="mt-1.5 text-xs text-dim">Click a day on the chart to replay it</p>
             </div>
-            <DangerSteps level={view.weather.aval} colors={DANGER_COLORS[mode]} />
-            <p className="mt-2 text-xs text-dim">Lifts close at −30 °C at the top station, the dashed mark on each air bar.</p>
+            <div className="min-w-0">
+              <div className="grid grid-cols-3 items-end gap-2">
+                {[
+                  {
+                    name: "Snow depth",
+                    text: `${view.weather.snow.toFixed(0)} cm`,
+                    bar: <VBar label={`Snow depth at Fremont Pass, ${view.weather.snow.toFixed(0)} centimetres`} value={view.weather.snow} min={0} max={120} color={SEASON_COLORS.depth[mode]} ticks={[0, 60, 120]} unit="cm" />,
+                  },
+                  {
+                    name: "New snow",
+                    text: `${fresh.toFixed(0)} cm`,
+                    bar: <VBar label={`New snow at Climax in the 24 hours to 08:00, ${fresh.toFixed(0)} centimetres`} value={fresh} min={0} max={30} color={SEASON_COLORS.fresh[mode]} ticks={[0, 15, 30]} unit="cm" />,
+                  },
+                  {
+                    name: "Summit air",
+                    text: `${view.weather.tSummit.toFixed(1)} °C`,
+                    bar: (
+                      <VBar
+                        label={`Summit air temperature, ${view.weather.tSummit.toFixed(1)} degrees`}
+                        value={view.weather.tSummit}
+                        min={-35}
+                        max={15}
+                        color={view.weather.tSummit <= -30 ? statusHex("critical", mode) : view.weather.tSummit > 0 ? toneHex("warn", mode) : SERIES.cold[mode]}
+                        ticks={[-30, -10, 10]}
+                        unit="°C"
+                        mark={-30}
+                        markColor={toneHex("bad", mode)}
+                      />
+                    ),
+                  },
+                ].map((g) => (
+                  <div key={g.name} className="min-w-0">
+                    {g.bar}
+                    <p className="mt-2 text-center text-xs text-muted">
+                      {g.name}
+                      <span className="block font-mono tabular-nums text-ink">{g.text}</span>
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 border-t border-line pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className={LABEL}>Avalanche danger</p>
+                  <span className={cn("inline-flex items-center gap-1.5 text-sm font-medium", statusText(avalStatus))}>
+                    <StatusIcon status={avalStatus} />
+                    Level {view.weather.aval}, {DANGER_WORD[view.weather.aval].toLowerCase()}
+                  </span>
+                </div>
+                <DangerSteps level={view.weather.aval} colors={DANGER_COLORS[mode]} />
+                <p className="mt-2 text-xs text-dim">Simulated from the real new snow and wind</p>
+              </div>
+            </div>
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Wind rose" subtitle={range === "24h" ? "Summit station, last 24 h" : "Summit station, last hour, every minute"}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Wind rose" subtitle={range === "24h" ? "Real summit wind, last 24 h" : "Real summit wind, last hour"}>
           <LiveChart
             packs={POWER}
             type="radar"
@@ -792,7 +903,34 @@ export default function SkiResort() {
           )}
         </Panel>
 
-        <Panel className="xl:col-span-4" title="Skier distribution" subtitle="By sector, every 5 min" value={fmt(skierTotal)} unit="skiers">
+        <Panel
+          className="xl:col-span-4"
+          title="Snowmaking"
+          subtitle={range === "24h" ? "Simulated on real air, last 24 h" : "Simulated on real air, last hour"}
+          aside={<StatusBadge status={view.gunsPaused ? "watch" : "normal"} label={view.gunsPaused ? "Paused, too warm" : "Running to plan"} />}
+        >
+          <LiveChart
+            packs={CHARTS}
+            type="mscombidy2d"
+            label="Column chart of snow guns running with water flow in cubic metres per hour as a line on a second axis"
+            className="h-[230px] w-full"
+            version={version}
+            build={() => snowmakingSource(snowBuckets(range === "24h" ? windowRows(rows, view.t, "24h") : rows.slice(-60), range), mode, narrow)}
+            onChart={drop("snowmaking")}
+            onReady={keep("snowmaking")}
+          />
+          <Keys label="Snowmaking key" className="mt-2">
+            <Key color={SERIES.guns[mode]} label="Guns running" />
+            <Key line color={SERIES.water[mode]} label="Water flow" />
+          </Keys>
+          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
+            <Reading label="Guns running" value={fmt(view.guns)} note={`Of ${GUNS_INSTALLED} installed`} />
+            <Reading label="Water flow" value={fmt(view.water)} unit="m³/h" />
+            <Reading label="Mid-mountain" value={((view.tBase + view.tSummit) / 2).toFixed(1)} unit="°C" note="Needs −2 °C or colder" status={view.gunsPaused ? "watch" : undefined} />
+          </dl>
+        </Panel>
+
+        <Panel className="xl:col-span-4" title="Skier distribution" subtitle="Simulated, by sector, every 5 min" value={fmt(skierTotal)} unit="skiers">
           <LiveChart
             packs={CHARTS}
             type="doughnut2d"
@@ -816,34 +954,7 @@ export default function SkiResort() {
           </ul>
         </Panel>
 
-        <Panel
-          className="md:col-span-2 xl:col-span-6"
-          title="Snowmaking"
-          subtitle={range === "24h" ? "Last 24 h, every 30 min" : "Last hour, every 2 min"}
-          aside={<StatusBadge status={view.gunsPaused ? "watch" : "normal"} label={view.gunsPaused ? "Paused, too warm" : "Running to plan"} />}
-        >
-          <LiveChart
-            packs={CHARTS}
-            type="mscombidy2d"
-            label="Column chart of snow guns running with water flow in cubic metres per hour as a line on a second axis"
-            className="h-[230px] w-full"
-            version={version}
-            build={() => snowmakingSource(snowBuckets(range === "24h" ? windowRows(rows, view.t, "24h") : rows.slice(-60), range, narrow), mode, narrow)}
-            onChart={drop("snowmaking")}
-            onReady={keep("snowmaking")}
-          />
-          <Keys label="Snowmaking key" className="mt-2">
-            <Key color={SERIES.guns[mode]} label="Guns running" />
-            <Key line color={SERIES.water[mode]} label="Water flow" />
-          </Keys>
-          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-3">
-            <Reading label="Guns running" value={fmt(view.guns)} note={`Of ${GUNS_INSTALLED} installed`} />
-            <Reading label="Water flow" value={fmt(view.water)} unit="m³/h" />
-            <Reading label="Mid-mountain" value={((view.tBase + view.tSummit) / 2).toFixed(1)} unit="°C" note="Needs −2 °C or colder" status={view.gunsPaused ? "watch" : undefined} />
-          </dl>
-        </Panel>
-
-        <Panel className="md:col-span-2 xl:col-span-6" title="Energy" subtitle={range === "24h" ? "Last 24 h, every 10 min" : range === "1h" ? "Last hour, every minute" : "Every minute, last 2 h"} value={totalMw.toFixed(1)} unit="MW now">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Energy" subtitle={range === "24h" ? "Simulated, last 24 h" : range === "1h" ? "Simulated, last hour" : "Simulated, last 2 h"} value={totalMw.toFixed(1)} unit="MW now">
           <LiveChart
             packs={WIDGETS}
             type="realtimestackedarea"
@@ -873,7 +984,7 @@ export default function SkiResort() {
           </p>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-12" title="Maintenance" subtitle="Operating hours since the last inspection, and planned works for the week">
+        <Panel className="md:col-span-2 xl:col-span-12" title="Maintenance" subtitle="Simulated inspection hours and planned works">
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-5">
               <p className={LABEL}>Six lifts nearest their inspection limit</p>
@@ -911,8 +1022,8 @@ export default function SkiResort() {
                 <GanttChart
                   label="Gantt chart of planned lift and snowmaking works over the next seven days, with today's line checks after wind holds marked"
                   height={ganttHeight(view.marks, narrow)}
-                  version={`${mode}-${narrow}-${view.marks.length}-${Math.floor(view.t / 3600)}-${epoch}`}
-                  build={(width) => ganttSource(view.t, view.marks, mode, narrow, width)}
+                  version={`${mode}-${narrow}-${view.marks.length}-${Math.floor(view.t / 3600)}-${epoch}-${ski.day}`}
+                  build={(width) => ganttSource(view.t, view.marks, mode, narrow, width, ski.day)}
                 />
               </div>
               <Keys label="Planned works key" className="mt-2">
@@ -924,8 +1035,9 @@ export default function SkiResort() {
         </Panel>
       </div>
       <p className="text-xs text-dim">
-        {RESORT} and its lifts are fictional. The model runs {LIFTS.length} lifts with {SENSOR_COUNT} anemometers, for about 45,000 skiers on a busy day. Its clock
-        runs {ski.sc ? "a minute a second in the scenario" : "10 seconds a second"}.
+        {RESORT} and its {LIFTS.length} lifts are fictional and simulated, with {SENSOR_COUNT} modelled anemometers. Its weather is real: the 2025–26 winter at
+        Fremont Pass, Colorado, replayed at {ski.sc ? "a minute a second during the storm" : "10 seconds a second"}. Snow comes from NRCS SNOTEL and the NWS
+        observer at Climax, through NOAA NCEI. Wind and air come from NOAA HRRR through Open-Meteo, under CC BY 4.0.
       </p>
     </div>
   );

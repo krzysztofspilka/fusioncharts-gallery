@@ -1,5 +1,6 @@
 /**
- * Static network data for the grid control room. Every name is fictional.
+ * Static network data for the grid control room. The substations, circuits and transformers are fictional; the
+ * interconnectors are Great Britain's real ones, with real flows replayed from Elexon data.
  *
  * Positions are on a 0 to 100 canvas with y pointing up, the way the drag-node
  * chart reads them. Each voltage level is its own drawing: the 400 kV backbone
@@ -7,14 +8,14 @@
  * network is the wind and battery area behind Brackwater and Dunvale.
  */
 
+import { REAL_LINKS } from "@/components/dashboards/GridControl.real";
+
 export type Level = "400" | "275" | "132";
 export const LEVELS: Level[] = ["400", "275", "132"];
 
 /** 0 north, 1 midlands, 2 south. Drives ambient temperature and wind on the circuits. */
 export type Region = 0 | 1 | 2;
 export const REGION_NAMES = ["North", "Midlands", "South"] as const;
-
-export const OPERATOR = "Velmora Grid";
 
 export interface Sub {
   id: string;
@@ -45,6 +46,7 @@ export interface Bus {
   gas?: number;
   nuclear?: number;
   hydro?: number;
+  biomass?: number;
   /** Frequency response held here, MW, by service: fast dynamic, primary, secondary, static. */
   response: [number, number, number, number];
 }
@@ -96,9 +98,9 @@ export const BUSES: Record<string, Bus> = {
   CM: { demand: 0.03, wind: 3000, hydro: 1, response: [150, 0, 560, 420] },
   BW: { demand: 0.08, wind: 2000, response: [300, 0, 0, 0] },
   DV: { demand: 0.1, gas: 2000, solar: 1500, response: [150, 70, 0, 20] },
-  EG: { demand: 0.09, gas: 3500, response: [0, 140, 100, 20] },
+  EG: { demand: 0.09, gas: 3500, biomass: 2600, response: [0, 140, 100, 20] },
   GR: { demand: 0.04, gas: 1500, nuclear: 1200, response: [0, 35, 0, 0] },
-  HC: { demand: 0.12, gas: 4000, solar: 1500, response: [0, 175, 120, 40] },
+  HC: { demand: 0.12, gas: 4000, solar: 1500, biomass: 600, response: [0, 175, 120, 40] },
   FM: { demand: 0.05, gas: 2000, wind: 4000, response: [0, 70, 0, 0] },
   MB: { demand: 0.09, gas: 2500, solar: 2500, response: [0, 105, 80, 0] },
   TE: { demand: 0.24, gas: 2500, solar: 2000, response: [250, 105, 0, 80] },
@@ -195,28 +197,37 @@ export function circuitName(def: CircuitDef): string {
 export interface Link {
   id: string;
   name: string;
+  /** The country at the far end. */
+  short: string;
   bus: string;
   /** Capacity, MW. */
   cap: number;
-  /** Scheduled flow, MW. Import positive. */
-  sched: number;
   x: number;
   y: number;
 }
 
-export const LINKS: Link[] = [
-  { id: "SKR", name: "Skerry Link", bus: "KP", cap: 1400, sched: 1100, x: 88, y: 97 },
-  { id: "CRV", name: "Corvid Link", bus: "CM", cap: 500, sched: -250, x: 7, y: 96 },
-  { id: "GAN", name: "Gannet Link", bus: "FM", cap: 1400, sched: 900, x: 93, y: 60 },
-  { id: "TRN", name: "Tern Link", bus: "SM", cap: 1400, sched: 1400, x: 93, y: 34 },
-  { id: "HAL", name: "Halcyon Link", bus: "SM", cap: 1000, sched: 900, x: 93, y: 19 },
-  { id: "WRN", name: "Wren Link", bus: "IV", cap: 1000, sched: 700, x: 79, y: 5 },
-  { id: "BRT", name: "Brightwater", bus: "MB", cap: 1000, sched: 800, x: 7, y: 8 },
-  { id: "WST", name: "Westway", bus: "GR", cap: 1000, sched: -400, x: 7, y: 27 },
-];
+/** Where each of Britain's interconnectors lands on this fictional network, and where its box sits. Schematic. */
+const LANDING: Record<string, { bus: string; x: number; y: number }> = {
+  NSL: { bus: "KP", x: 88, y: 97 },
+  MOY: { bus: "CM", x: 7, y: 96 },
+  VKL: { bus: "FM", x: 93, y: 60 },
+  IFA: { bus: "SM", x: 93, y: 34 },
+  ELC: { bus: "SM", x: 93, y: 19 },
+  IF2: { bus: "IV", x: 79, y: 5 },
+  GRN: { bus: "MB", x: 7, y: 8 },
+  EWC: { bus: "GR", x: 7, y: 27 },
+  BRN: { bus: "TE", x: 30, y: 5 },
+  NEM: { bus: "EG", x: 93, y: 76 },
+};
 
-/** The interconnector that trips in the demo incident. */
-export const TRIP_LINK = "TRN";
+/** Great Britain's interconnectors, in the order of the real flows in `LINK_MW`. */
+export const LINKS: Link[] = REAL_LINKS.map((l) => {
+  const [name, short] = l.name.split(", ");
+  return { id: l.id, name, short, cap: l.cap, ...LANDING[l.id] };
+});
+
+/** The interconnector that trips in the simulated incident: the biggest import at 14:05 on the replay day. */
+export const TRIP_LINK = "BRN";
 
 export interface Unit {
   name: string;
@@ -245,8 +256,8 @@ export interface Sgt {
 export const SGTS: Sgt[] = [
   { id: "BW-1", name: "Brackwater SGT1", sub: "BW", rating: 520, cooling: 1 },
   { id: "BW-2", name: "Brackwater SGT2", sub: "BW", rating: 520, cooling: 1 },
-  { id: "CM-1", name: "Corrin Moor SGT1", sub: "CM", rating: 600, cooling: 1 },
-  { id: "CM-2", name: "Corrin Moor SGT2", sub: "CM", rating: 600, cooling: 1 },
+  { id: "CM-1", name: "Corrin Moor SGT1", sub: "CM", rating: 1000, cooling: 1 },
+  { id: "CM-2", name: "Corrin Moor SGT2", sub: "CM", rating: 1000, cooling: 1 },
   { id: "DV-1", name: "Dunvale SGT1", sub: "DV", rating: 420, cooling: 1 },
   { id: "DV-2", name: "Dunvale SGT2", sub: "DV", rating: 420, cooling: 1.05 },
   { id: "EG-1", name: "Elmsgate SGT1", sub: "EG", rating: 240, cooling: 1 },
@@ -275,7 +286,6 @@ export const SERVICE_SPLIT: [number, number, number][] = [
 ];
 /** Requirement per service as a share of the largest single infeed. */
 export const REQUIREMENT = [0.66, 0.38, 0.52, 0.36];
-/** Holding price, £ per MW per hour. */
-export const HOLD_PRICE = [9, 5, 4, 3];
 
-export const MIX = ["Wind", "Solar", "Gas", "Nuclear", "Hydro", "Batteries", "Imports"] as const;
+/** Generation by source. Wind and solar include the estimate for the distribution networks; Other includes batteries. */
+export const MIX = ["Wind", "Solar", "Gas", "Nuclear", "Hydro", "Biomass", "Imports", "Other"] as const;

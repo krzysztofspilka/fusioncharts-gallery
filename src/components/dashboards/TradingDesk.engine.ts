@@ -1,38 +1,39 @@
 import { rng } from "@/lib/data";
 import type { Status } from "@/components/dashboards/kit";
-import { bestAsk, bestBid, clockLabel, openBook, stepBook, type Book } from "@/components/dashboards/TradingDesk.book";
-import { gaussian, GROUPS, market, SECURITIES, securityIndex, SYMBOLS, type Group } from "@/components/dashboards/TradingDesk.data";
+import { bestAsk, bestBid, openBook, stepBook, type Book } from "@/components/dashboards/TradingDesk.book";
 import {
-  CALENDAR,
-  CALM,
-  CLOSE_S,
-  COMPANY_NEWS,
-  CURRENCIES,
-  CURVE_CLOSE,
-  CURVE_SHOCK,
-  DECISION_S,
-  FX_CLOSE,
-  FX_SHOCK,
-  INDICES,
-  MACRO_NEWS,
-  OPEN_S,
-  PHASES,
-  POLICY,
-  SCENARIO_DECISION,
-  SCENARIO_LEAD,
-  SCENARIO_S,
-  SCRIPT,
-  shockAt,
-  SLOPE,
-  TEN_YEAR,
-  TWO_YEAR,
-  type Sentiment,
-  type Shock,
-} from "@/components/dashboards/TradingDesk.world";
+  changeOf,
+  closeAt,
+  correlations,
+  DATES,
+  dailySigma,
+  decisionOn,
+  FIRST_DAY,
+  gaussian,
+  LAST_DAY,
+  meetings,
+  MONTH_DAYS,
+  rangeBefore,
+  rangeText,
+  realised,
+  SECURITIES,
+  securityIndex,
+  SYMBOLS,
+  TENOR_SYMBOL,
+  tenorAt,
+  TENORS,
+  TIMES,
+  type FedMove,
+  type Security,
+} from "@/components/dashboards/TradingDesk.data";
+import { CLOSE_S, CURRENCIES, DECISION_FADE, DECISION_JUMP, DECISION_S, FX_SOURCE, OPEN_S, SCENARIO_LEAD, SCENARIO_S, type Sentiment } from "@/components/dashboards/TradingDesk.world";
 
 /**
- * The desk's market model. One driver steps it on the shared clock; every panel reads what it needs
- * at its own pace, so a tick never re-renders the whole dashboard.
+ * The desk's market model. Each session replays one real day: every instrument starts at the day before's real
+ * close and ends exactly on the day's real close. The path in between is a seeded model, a Brownian bridge sized
+ * by the instrument's usual daily move, with a jump after a Fed decision. The order book, the desk's positions
+ * and its P&L are simulated on top. One driver steps the model on the shared clock; every panel reads what it
+ * needs at its own pace, so a tick never re-renders the whole dashboard.
  */
 
 /** Real milliseconds per step, and simulated seconds per step: the session runs ten times faster than real time. */
@@ -43,26 +44,20 @@ const SAMPLE_S = 15;
 /** Simulated seconds between KPI sparkline points. */
 const KPI_S = 30;
 const KPI_POINTS = 60;
-const STEPS_PER_DAY = (CLOSE_S - OPEN_S) / STEP_S;
+const DAY_S = CLOSE_S - OPEN_S;
 const START_S = 13 * 3600 + 20 * 60;
 const SEED = 114;
-const SCENARIO_SEED = 71;
-
-const VBASE = 14.2;
-const SIG_M = 0.00016;
-const SIG_SECTOR = 0.00012;
-const SIG_FX = 0.00009;
-const SIG_INDEX = 0.0001;
-const MARKET_DAILY = 0.011;
-export const VAR_LIMIT = 650_000;
-/** Held names raise an alert when they move this much in a day. */
-const MOVE_ALERT = 0.06;
-const LOSS_WATCH = -300_000;
-const LOSS_CRITICAL = -600_000;
 /** Warm-up runs in bigger steps: three normal steps at a time. */
 const WARM_K = SAMPLE_S / STEP_S;
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+/** Value at risk limit for the simulated book. */
+export const VAR_LIMIT = 900_000;
+const LOSS_WATCH = -300_000;
+const LOSS_CRITICAL = -600_000;
+/** Held instruments raise an alert when they move this many usual days. */
+const MOVE_ALERT = 2;
+
+const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
 
 export interface NewsItem {
   id: number;
@@ -102,47 +97,48 @@ export interface Order {
   limit: number;
 }
 
+/** A position, with its average cost and P&L kept twice: since it was opened, and since yesterday's close. */
 interface Position {
   qty: number;
   avg: number;
-  openQty: number;
-  cash: number;
   realised: number;
+  dayAvg: number;
+  dayRealised: number;
 }
 
 export interface Quote {
   symbol: string;
   last: number;
   prevClose: number;
+  /** Change since the day before's close: percent, or basis points for a yield. */
   change: number;
-  changePct: number;
+  /** The change in usual days: 1 is a typical day's move. */
+  move: number;
   open: number;
   high: number;
   low: number;
-  volume: number;
-  /** Day volume against a normal day at this time. */
-  relVolume: number;
-  vwap: number;
+  /** Average of today's path so far. */
+  avg: number;
   bid: number;
   ask: number;
 }
 
 export interface PositionRow {
   symbol: string;
-  name: string;
+  label: string;
   qty: number;
   avg: number;
   last: number;
   value: number;
   dayPnl: number;
   totalPnl: number;
-  changePct: number;
+  change: number;
 }
 
 export interface Risk {
   gross: number;
-  net: number;
-  betaNet: number;
+  usd: number;
+  energy: number;
   var95: number;
   dayPnl: number;
   totalPnl: number;
@@ -166,39 +162,88 @@ export interface Marker {
   label: string;
 }
 
-/** Where the desk starts each session: dollar value at yesterday's close, and cost against that close. */
-const BOOK: { symbol: string; value: number; cost: number }[] = [
-  { symbol: "QBYT", value: 4_500_000, cost: 0.88 },
-  { symbol: "NOVA", value: 4_000_000, cost: 0.94 },
-  { symbol: "MRDX", value: 3_800_000, cost: 0.97 },
-  { symbol: "VYNT", value: 3_200_000, cost: 1.03 },
-  { symbol: "ZENT", value: 2_600_000, cost: 0.91 },
-  { symbol: "LUXA", value: 2_000_000, cost: 0.95 },
-  { symbol: "FJRD", value: 1_800_000, cost: 1.01 },
-  { symbol: "VRDA", value: -3_800_000, cost: 1.02 },
-  { symbol: "CLRA", value: -2_600_000, cost: 1.06 },
+/** Where the desk starts each day: size in the instrument's unit, and cost against the day before's close. */
+const BOOK: { symbol: string; qty: number; cost: number }[] = [
+  { symbol: "EURUSD", qty: 20_000_000, cost: 0.995 },
+  { symbol: "USDJPY", qty: -15_000_000, cost: 1.004 },
+  { symbol: "GBPUSD", qty: 8_000_000, cost: 1.002 },
+  { symbol: "AUDUSD", qty: -10_000_000, cost: 0.998 },
+  { symbol: "USDCAD", qty: 12_000_000, cost: 0.997 },
+  { symbol: "USDMXN", qty: 5_000_000, cost: 0.99 },
+  { symbol: "BRENT", qty: -60_000, cost: 1.03 },
+  { symbol: "WTI", qty: 40_000, cost: 0.98 },
+  { symbol: "NATGAS", qty: 1_000_000, cost: 0.95 },
 ];
 
-/** The morning's notes, already in the alert rail when the session opens. */
-const MORNING: DeskAlert[] = [
-  { id: "retail", t: 8.5 * 3600, status: "normal", title: "Retail sales beat forecasts", detail: "Up 0.4% in the month against 0.3% expected", panel: "calendar" },
-  { id: "sentiment", t: 10 * 3600, status: "normal", title: "Consumer sentiment above forecast", detail: "71.2 against 70.5 expected", panel: "calendar" },
-  { id: "auction", t: 13 * 3600, status: "normal", title: "10-year auction sold at 4.19%", detail: "Up from 4.11% at the last sale", panel: "curve" },
-];
+/**
+ * The model's lines: every instrument, then the curve's other tenors. A line moves in log terms for prices and in
+ * points for yields. `group` and `lean` tie lines that move together.
+ */
+interface Line {
+  symbol: string;
+  log: boolean;
+  group: "usd" | "rates" | "oil" | "gas";
+  lean: number;
+  close: (day: number) => number;
+}
 
-const GROUP_INDEX = new Map<Group, number>(GROUPS.map((g, i) => [g, i]));
+const TAIL_TENORS = TENORS.filter((t) => !TENOR_SYMBOL[t]);
+const LINES: Line[] = [
+  ...SECURITIES.map((s) => ({
+    symbol: s.symbol,
+    log: s.kind !== "yield",
+    group: s.group === "Currencies" ? ("usd" as const) : s.group === "Rates" ? ("rates" as const) : s.symbol === "NATGAS" ? ("gas" as const) : ("oil" as const),
+    lean: s.group === "Currencies" ? s.lean : 1,
+    close: (day: number) => closeAt(s.symbol, day),
+  })),
+  ...TAIL_TENORS.map((t) => ({ symbol: `T${t}`, log: false, group: "rates" as const, lean: 1, close: (day: number) => tenorAt(t, day) })),
+];
 const N = SECURITIES.length;
+const TENOR_LINE = TENORS.map((t) => (TENOR_SYMBOL[t] ? SYMBOLS.indexOf(TENOR_SYMBOL[t] as string) : LINES.findIndex((l) => l.symbol === `T${t}`)));
+const RHO: Record<Line["group"], number> = { usd: 0.6, rates: 0.92, oil: 0.9, gas: 0 };
+const GROUP_KEYS: Line["group"][] = ["usd", "rates", "oil", "gas"];
+const TRADABLE = SECURITIES.map((s, i) => (s.tradable ? i : -1)).filter((i) => i >= 0);
+const KEY = { y2: SYMBOLS.indexOf("UST2Y"), y10: SYMBOLS.indexOf("UST10Y"), eur: SYMBOLS.indexOf("EURUSD"), brent: SYMBOLS.indexOf("BRENT") };
+
+/** Dollar P&L of `qty` units when the price moves from `from` to `to`. */
+function pnlOf(s: Security, qty: number, from: number, to: number): number {
+  return s.perUsd ? (qty * (to - from)) / to : qty * (to - from);
+}
+
+/** Dollar value of `qty` units, the exposure value at risk scales. */
+function exposure(s: Security, qty: number, price: number): number {
+  return s.perUsd ? qty : qty * price;
+}
+
+/** A fill against a running average cost: returns the new size, average and realised P&L. */
+function apply(s: Security, qty: number, avg: number, realised: number, signed: number, price: number): [number, number, number] {
+  if (qty === 0 || Math.sign(qty) === Math.sign(signed)) return [qty + signed, (avg * Math.abs(qty) + price * Math.abs(signed)) / (Math.abs(qty) + Math.abs(signed)), realised];
+  const closing = Math.min(Math.abs(signed), Math.abs(qty));
+  const next = qty + signed;
+  const gain = pnlOf(s, closing * Math.sign(qty), avg, price);
+  return [next, next !== 0 && Math.sign(next) !== Math.sign(qty) ? price : avg, realised + gain];
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** A kept day as "Dec 9". */
+export const shortDate = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;
 
 export class Desk {
   epoch = 0;
   version = 0;
   clock = START_S;
-  /** Seconds into the scenario, or null when it is not running. */
+  /** The replayed day, as an index into `DATES`. */
+  day = FIRST_DAY;
+  /** Seconds into the decision replay, or null when it is not running. */
   scenario: number | null = null;
-  decision: "pending" | "hold" | "hike" = "pending";
+  /** The day's Fed decision, if it is a meeting day, and whether it is out yet. */
+  decision: FedMove | null = null;
+  decided = false;
   newsVersion = 0;
   alertVersion = 0;
   tradeVersion = 0;
+  /** The instrument the book and the ticket follow. Always tradable. */
   active = 0;
   book: Book | null = null;
   news: NewsItem[] = [];
@@ -206,99 +251,93 @@ export class Desk {
   markers: Marker[] = [];
   fills: Fill[] = [];
   orders: Order[] = [];
-  /** Intraday prices and VWAP for every security, one sample every `SAMPLE_S` from the open. */
+  /** Intraday values and the day's running average for every instrument, one sample every `SAMPLE_S` from the open. */
   pathP: number[][] = [];
   pathV: number[][] = [];
-  kpiPath: { eq: number[]; vix: number[]; y2: number[]; y10: number[]; eur: number[]; pnl: number[] } = { eq: [], vix: [], y2: [], y10: [], eur: [], pnl: [] };
-  vix = VBASE;
-  /** Vol index at the open, for the day's change. */
-  vixOpen = VBASE;
+  kpiPath: { y2: number[]; y10: number[]; eur: number[]; brent: number[]; pnl: number[] } = { y2: [], y10: [], eur: [], brent: [], pnl: [] };
+  /** 1 is a normal market. It rises after a decision and falls in the quiet before one. */
+  stress = 1;
 
   private rand: () => number = Math.random;
   private z: () => number = Math.random;
   private bookRand: () => number = Math.random;
   private bookZ: () => number = Math.random;
-  private shock: Shock = CALM;
-  private m = 0;
-  private vb = VBASE;
-  private rLevel = 0;
-  private rSlope = 0;
-  private fx: number[] = [];
-  private sector: number[] = [];
-  private logP: number[] = [];
+  private x: number[] = [];
+  private target: number[] = [];
+  private sigma: number[] = [];
   private last: number[] = [];
   private prevClose: number[] = [];
   private open: number[] = [];
   private high: number[] = [];
   private low: number[] = [];
-  private dayVol: number[] = [];
-  private vwapN: number[] = [];
-  private vwapD: number[] = [];
-  private idx: number[] = [];
+  private sumP: number[] = [];
+  private sumN = 0;
+  private corr: number[][] = [];
   private positions = new Map<number, Position>();
   private fired = new Map<string, number>();
+  private moved: number[] = [];
   private ids = 0;
   private warm = false;
 
   constructor(seed = SEED) {
-    this.reset(seed, START_S);
+    this.reset(FIRST_DAY, seed, START_S);
+  }
+
+  get date(): string {
+    return DATES[this.day];
   }
 
   /* Session ----------------------------------------------------------------------------- */
 
-  private reset(seed: number, start: number): void {
+  private reset(day: number, seed: number, start: number): void {
     this.epoch += 1;
-    this.rand = rng(seed);
+    this.day = day;
+    this.rand = rng(seed + day * 13);
     this.z = gaussian(this.rand);
     this.clock = OPEN_S;
     this.scenario = null;
-    this.decision = "pending";
-    this.shock = CALM;
-    this.m = this.z() * 0.002;
-    this.vb = VBASE + this.z() * 0.4;
-    this.vix = this.vb;
-    this.vixOpen = this.vb;
-    this.rLevel = this.z() * 1.5;
-    this.rSlope = this.z() * 0.8;
-    this.fx = CURRENCIES.map((c, i) => Math.log(FX_CLOSE[c]) + (i === 0 ? 0 : this.z() * 0.001));
-    this.sector = GROUPS.map(() => this.z() * 0.002);
-    this.prevClose = SYMBOLS.map((s) => market(s).bars[market(s).bars.length - 1].c);
-    this.logP = SECURITIES.map((s, i) => Math.log(this.prevClose[i]) + s.beta * this.m + this.sector[GROUP_INDEX.get(s.group) ?? 0] + this.z() * s.vol * 0.4);
-    this.last = this.logP.map((l) => round2(Math.exp(l)));
+    this.decision = decisionOn(DATES[day]);
+    this.decided = false;
+    this.stress = 1;
+    const toModel = (l: Line, v: number) => (l.log ? Math.log(v) : v);
+    this.prevClose = LINES.map((l) => l.close(day - 1));
+    this.x = LINES.map((l, i) => toModel(l, this.prevClose[i]));
+    this.target = LINES.map((l) => toModel(l, l.close(day)));
+    this.sigma = LINES.map((_, i) => (i < N ? dailySigma(SECURITIES[i], day) : 0.05));
+    this.last = LINES.map((_, i) => this.valueOf(i));
     this.open = this.last.slice();
     this.high = this.last.slice();
     this.low = this.last.slice();
-    this.dayVol = SECURITIES.map((s) => s.volume * 0.012);
-    this.vwapN = this.last.map((p, i) => p * this.dayVol[i]);
-    this.vwapD = this.dayVol.slice();
-    this.idx = INDICES.map((x, i) => Math.log(x.close) + (i === 0 ? this.m : x.beta * this.m + this.z() * 0.002));
-    this.pathP = this.last.map((p) => [p]);
-    this.pathV = this.last.map((p) => [p]);
-    this.kpiPath = { eq: [], vix: [], y2: [], y10: [], eur: [], pnl: [] };
+    this.sumP = this.last.slice();
+    this.sumN = 1;
+    this.corr = correlations(
+      TRADABLE.map((i) => SECURITIES[i]),
+      day,
+    );
+    this.pathP = this.last.slice(0, N).map((p) => [p]);
+    this.pathV = this.last.slice(0, N).map((p) => [p]);
+    this.kpiPath = { y2: [], y10: [], eur: [], brent: [], pnl: [] };
     this.news = [];
     this.alerts = [];
     this.markers = [];
     this.fills = [];
     this.orders = [];
     this.fired = new Map();
+    this.moved = new Array<number>(N).fill(0);
     this.positions = new Map(
       BOOK.map((b) => {
         const i = securityIndex(b.symbol);
         const pc = this.prevClose[i];
-        const qty = Math.round(b.value / pc / 100) * 100;
-        return [i, { qty, avg: round2(pc * b.cost), openQty: qty, cash: 0, realised: 0 }];
+        return [i, { qty: b.qty, avg: round(pc * b.cost, SECURITIES[i].digits), realised: 0, dayAvg: pc, dayRealised: 0 }];
       }),
     );
     this.warm = true;
+    this.morning();
     while (this.clock + SAMPLE_S <= start) this.advance(WARM_K);
     while (this.clock < start) this.advance(1);
     // Anything already true at the start is part of the morning, not news: mark it without raising alerts.
     this.checkAlerts();
     this.warm = false;
-    for (const m of MORNING) {
-      this.ids += 1;
-      this.alerts.unshift({ ...m, id: `${m.id}-${this.ids}` });
-    }
     this.openActive(this.active);
     this.newsVersion += 1;
     this.alertVersion += 1;
@@ -312,16 +351,24 @@ export class Desk {
       this.scenario = Math.min(SCENARIO_S, this.scenario + STEP_MS / 1000);
       if (this.scenario >= SCENARIO_S) this.stopScenario();
     }
-    if (this.clock >= CLOSE_S - STEP_S) {
-      // The simulated session has run to the close. Start the afternoon again.
-      this.reset(SEED + this.epoch, START_S);
+    if (this.clock >= CLOSE_S) {
+      // The day has closed on its real values. Replay the next one, or start the replay again.
+      const next = this.day >= LAST_DAY ? FIRST_DAY : this.day + 1;
+      this.reset(next, SEED + this.epoch, START_S);
       return;
     }
     this.advance(1);
   }
 
-  startScenario(seed = SCENARIO_SEED): void {
-    this.reset(seed, DECISION_S - SCENARIO_LEAD);
+  /** Replays the replay's Fed decision from just before 14:00. */
+  startScenario(): void {
+    let day = FIRST_DAY;
+    for (let d = FIRST_DAY; d <= LAST_DAY; d += 1)
+      if (decisionOn(DATES[d])) {
+        day = d;
+        break;
+      }
+    this.reset(day, SEED, DECISION_S - SCENARIO_LEAD);
     this.scenario = 0;
     this.version += 1;
   }
@@ -329,14 +376,12 @@ export class Desk {
   stopScenario(): void {
     if (this.scenario === null) return;
     this.scenario = null;
-    // Levels stay where the shock left them; only the extra turbulence fades.
-    this.shock = { ...this.shock, thin: 1, act: 1 };
     this.version += 1;
   }
 
   setActive(symbol: string): void {
     const i = securityIndex(symbol);
-    if (i < 0 || i === this.active) return;
+    if (i < 0 || i === this.active || !SECURITIES[i].tradable) return;
     this.active = i;
     this.openActive(i);
     this.version += 1;
@@ -344,104 +389,91 @@ export class Desk {
 
   private openActive(i: number): void {
     const s = SECURITIES[i];
-    this.bookRand = rng(s.seed * 31 + this.epoch * 7);
+    this.bookRand = rng(i * 131 + this.epoch * 7 + 3);
     this.bookZ = gaussian(this.bookRand);
-    let book = openBook(s.symbol, this.last[i], s.volume, this.clock - 60, this.bookZ);
+    let book = openBook(s.symbol, this.last[i], s, this.clock - 60, this.bookZ);
     for (let k = 0; k < 12; k += 1) book = stepBook(book, { anchor: this.last[i], clock: this.clock - 60 + (k + 1) * 5, thin: 1, activity: 1 }, this.bookRand, this.bookZ);
     this.book = book;
   }
 
   /* Model -------------------------------------------------------------------------------- */
 
+  private valueOf(i: number): number {
+    const v = LINES[i].log ? Math.exp(this.x[i]) : this.x[i];
+    return round(v, i < N ? SECURITIES[i].digits + (SECURITIES[i].kind === "yield" ? 1 : 0) : 3);
+  }
+
+  /** How stirred the market is: busy after a decision, quiet in the twenty minutes before one. */
+  private stressAt(clock: number): number {
+    if (!this.decision) return 1;
+    if (clock >= DECISION_S) return 1 + 1.8 * Math.exp(-(clock - DECISION_S) / DECISION_FADE);
+    return clock >= DECISION_S - 1200 ? 0.7 : 1;
+  }
+
   /** Moves the model on by `k` steps. The warm-up uses bigger steps with noise scaled to match. */
   private advance(k: number): void {
     const z = this.z;
-    const r = Math.sqrt(k);
-    const before = this.shock;
-    const now = this.scenario !== null ? shockAt(this.scenario) : this.shock;
-    this.shock = now;
-    const dEq = now.eq - before.eq;
-    const dRate = now.rate - before.rate;
-    const dUsd = now.usd - before.usd;
-    let bump = 0;
+    const dt = STEP_S * k;
+    const left = CLOSE_S - this.clock;
+    const before = this.clock;
 
-    if (this.decision === "pending") {
-      if (this.scenario !== null && this.scenario >= SCENARIO_DECISION) this.decide("hike");
-      else if (this.scenario === null && this.clock + STEP_S * k >= DECISION_S) {
-        this.decide("hold");
-        bump = 0.0015;
-        this.rLevel -= 1.5;
+    if (this.decision && !this.decided && before + dt >= DECISION_S) this.decide();
+    this.clock += dt;
+    this.stress = this.stressAt(this.clock);
+
+    // A decision moves most of what is left of the day's move within a few minutes.
+    const since = this.clock - DECISION_S;
+    const jump = this.decision && since >= 0 && since < 180 ? 1 - (1 - DECISION_JUMP) ** (dt / 180) : 0;
+    const common = Object.fromEntries(GROUP_KEYS.map((g) => [g, z()])) as Record<Line["group"], number>;
+    for (let i = 0; i < LINES.length; i += 1) {
+      const l = LINES[i];
+      if (left <= dt) {
+        this.x[i] = this.target[i];
+      } else {
+        const gap = this.target[i] - this.x[i];
+        const rho = RHO[l.group];
+        const noise = rho * l.lean * common[l.group] + Math.sqrt(1 - rho * rho) * z();
+        const spread = this.sigma[i] * Math.sqrt((dt * (left - dt)) / left / DAY_S) * this.stress;
+        this.x[i] += (gap * dt) / left + gap * jump + spread * noise;
       }
+      if (i !== this.active || !this.book) this.last[i] = this.valueOf(i);
     }
-
-    this.clock += STEP_S * k;
-    const vm = this.vix / VBASE;
-    const dmNoise = SIG_M * z() * vm * r;
-    const dm = dmNoise + dEq + bump;
-    this.m += dm;
-    this.vb += 0.003 * k * (VBASE - this.vb) - 60 * dmNoise + 0.025 * z() * r;
-    this.vix = Math.max(9, this.vb + now.vol);
-
-    const dLevel = 0.08 * z() * Math.sqrt(vm) * r;
-    const dSlope = 0.04 * z() * r;
-    this.rLevel += dLevel;
-    this.rSlope += dSlope;
-    const dy2 = dLevel + dSlope * SLOPE[TWO_YEAR] + dRate * CURVE_SHOCK[TWO_YEAR];
-
-    for (let c = 1; c < CURRENCIES.length; c += 1) this.fx[c] += SIG_FX * z() * vm * r + dUsd * FX_SHOCK[CURRENCIES[c]];
-    const dSector = GROUPS.map(() => SIG_SECTOR * z() * vm * r);
-    for (let g = 0; g < GROUPS.length; g += 1) this.sector[g] += dSector[g];
-
-    for (let i = 0; i < N; i += 1) {
-      const s = SECURITIES[i];
-      const sig = s.vol * 0.0105 * r;
-      const d = s.beta * dm + s.rate * 1e-4 * dy2 + dSector[GROUP_INDEX.get(s.group) ?? 0] + sig * z() * vm;
-      this.logP[i] += d;
-      if (i !== this.active || !this.book) this.last[i] = round2(Math.exp(this.logP[i]));
-      const dv = ((s.volume * k) / STEPS_PER_DAY) * now.act * (0.5 + this.rand()) * (1 + Math.min(3, Math.abs(d) / sig) * 0.25);
-      this.dayVol[i] += dv;
-      this.vwapN[i] += this.last[i] * dv;
-      this.vwapD[i] += dv;
-    }
-    this.idx[0] = Math.log(INDICES[0].close) + this.m;
-    for (let j = 1; j < INDICES.length; j += 1) this.idx[j] += INDICES[j].beta * dm + SIG_INDEX * z() * vm * r;
 
     if (!this.warm && this.book) {
       const a = this.active;
-      this.book = stepBook(this.book, { anchor: Math.exp(this.logP[a]), clock: this.clock, thin: now.thin, activity: now.act }, this.bookRand, this.bookZ);
-      this.last[a] = round2(this.book.last);
+      const thin = 1 + (this.stress > 1 ? (this.stress - 1) * 0.9 : 0);
+      const activity = this.stress > 1 ? 1 + (this.stress - 1) * 1.8 : this.stress;
+      this.book = stepBook(this.book, { anchor: this.valueOf(a), clock: this.clock, thin, activity }, this.bookRand, this.bookZ);
+      this.last[a] = this.book.last;
     }
-    for (let i = 0; i < N; i += 1) {
+    for (let i = 0; i < LINES.length; i += 1) {
       if (this.last[i] > this.high[i]) this.high[i] = this.last[i];
       if (this.last[i] < this.low[i]) this.low[i] = this.last[i];
+      this.sumP[i] += this.last[i] * k;
     }
+    this.sumN += k;
 
-    const since = this.clock - OPEN_S;
-    if (since % SAMPLE_S === 0) {
+    const sinceOpen = this.clock - OPEN_S;
+    if (sinceOpen % SAMPLE_S === 0) {
       for (let i = 0; i < N; i += 1) {
         this.pathP[i].push(this.last[i]);
-        this.pathV[i].push(round2(this.vwapN[i] / this.vwapD[i]));
+        this.pathV[i].push(round(this.sumP[i] / this.sumN, SECURITIES[i].digits + 1));
       }
     }
-    if (since % KPI_S === 0) {
+    if (sinceOpen % KPI_S === 0) {
       // New arrays rather than pushes, so a reader can tell by reference whether a sparkline changed.
-      const k = this.kpiPath;
+      const p = this.kpiPath;
       const add = (arr: number[], v: number) => [...arr.slice(-(KPI_POINTS - 1)), v];
       this.kpiPath = {
-        eq: add(k.eq, this.indexLevel(0)),
-        vix: add(k.vix, this.vix),
-        y2: add(k.y2, this.yieldAt(TWO_YEAR)),
-        y10: add(k.y10, this.yieldAt(TEN_YEAR)),
-        eur: add(k.eur, Math.exp(this.fx[1])),
-        pnl: add(k.pnl, this.risk().dayPnl),
+        y2: add(p.y2, this.last[KEY.y2]),
+        y10: add(p.y10, this.last[KEY.y10]),
+        eur: add(p.eur, this.last[KEY.eur]),
+        brent: add(p.brent, this.last[KEY.brent]),
+        pnl: add(p.pnl, this.risk().dayPnl),
       };
     }
 
-    if (this.rand() < k / 90) this.randomNews();
-    if (this.scenario !== null) {
-      const prev = this.scenario - STEP_MS / 1000;
-      for (const line of SCRIPT) if (line.at > prev && line.at <= this.scenario) this.pushNews(line);
-    }
+    this.moveNews();
     if (!this.warm) {
       this.workOrders();
       this.checkAlerts();
@@ -449,35 +481,65 @@ export class Desk {
     this.version += 1;
   }
 
-  private decide(kind: "hold" | "hike"): void {
-    this.decision = kind;
-    const t = this.scenario !== null ? DECISION_S : this.clock;
-    this.markers.push({ t, label: kind === "hike" ? "Rate hike" : "Rates on hold" });
-    if (kind === "hike") {
-      this.alert({ id: "decision", status: "critical", title: "Surprise rate hike", detail: `Rates up 0.50 points to ${(POLICY + 0.5).toFixed(2)}%. A hold was expected`, panel: "calendar" });
-    } else {
-      this.alert({ id: "decision", status: "normal", title: "Rates on hold", detail: `Held at ${POLICY.toFixed(2)}%, as expected`, panel: "calendar" });
-      this.pushNews({ text: "Central bank holds rates, as expected", source: "Wire", tags: ["RATES"], sentiment: 0, breaking: true });
-    }
+  private decide(): void {
+    const d = this.decision;
+    if (!d) return;
+    this.decided = true;
+    const before = rangeBefore(d.date);
+    const label = d.change > 0 ? "Fed hike" : d.change < 0 ? "Fed cut" : "Fed holds";
+    this.markers.push({ t: DECISION_S, label });
+    const size = Math.abs(d.change) === 25 ? "a quarter point" : `${Math.abs(d.change)} bp`;
+    const text = d.change > 0 ? `Fed raises rates by ${size} to ${rangeText(d.low, d.high)}` : d.change < 0 ? `Fed cuts rates by ${size} to ${rangeText(d.low, d.high)}` : `Fed holds rates at ${rangeText(d.low, d.high)}`;
+    this.alert({ id: "decision", status: d.change === 0 ? "normal" : "watch", title: text, detail: d.change === 0 ? "No change" : `Was ${rangeText(before.low, before.high)}`, panel: "calendar" });
+    this.pushNews({ text, source: "Federal Reserve", tags: ["FED", "UST2Y"], sentiment: 0, breaking: true }, DECISION_S);
   }
 
-  private randomNews(): void {
-    if (this.rand() < 0.22) {
-      this.pushNews(MACRO_NEWS[Math.floor(this.rand() * MACRO_NEWS.length)]);
-      return;
+  /** The morning's notes: the day before's real closes, and the decision if one is due. */
+  private morning(): void {
+    const prev = DATES[this.day - 1];
+    const on = `on ${WEEKDAYS[new Date(TIMES[this.day - 1]).getDay()]}`;
+    const say = (i: number) => {
+      const s = SECURITIES[i];
+      const c = closeAt(s.symbol, this.day - 1);
+      const chg = changeOf(s, c, closeAt(s.symbol, this.day - 2));
+      const value = s.kind === "yield" ? `${c.toFixed(2)}%` : s.kind === "price" ? `$${c.toFixed(2)}` : c.toFixed(s.digits);
+      this.pushNews({ text: `${s.name} closed at ${value} ${on}`, source: s.source, tags: [s.symbol], sentiment: chg > 0 ? 1 : chg < 0 ? -1 : 0 }, OPEN_S);
+    };
+    say(KEY.brent);
+    say(KEY.eur);
+    say(KEY.y10);
+    const r = rangeBefore(DATES[this.day]);
+    if (this.decision) {
+      this.pushNews({ text: "Fed decision due at 14:00", source: "Federal Reserve", tags: ["FED"], sentiment: 0 }, OPEN_S);
+      this.morningAlert("fed", "Fed decision at 14:00", `Target range ${rangeText(r.low, r.high)}`, "calendar");
     }
-    const i = Math.floor(this.rand() * N);
-    const s = SECURITIES[i];
-    const chg = this.last[i] / this.prevClose[i] - 1;
-    // Lean the story towards the way the stock is moving.
-    const pool = COMPANY_NEWS.filter((n) => (chg > 0.01 ? n.sentiment >= 0 : chg < -0.01 ? n.sentiment <= 0 : true));
-    const pick = pool[Math.floor(this.rand() * pool.length)];
-    this.pushNews({ text: pick.text.replace("{name}", s.name), source: pick.source, tags: [s.symbol], sentiment: pick.sentiment });
+    const y10 = closeAt("UST10Y", this.day - 1);
+    this.morningAlert("close", `Closes for ${shortDate(prev)} are in`, `Ten-year ${y10.toFixed(2)}%, Brent $${closeAt("BRENT", this.day - 1).toFixed(2)}`, "world");
   }
 
-  private pushNews(h: { text: string; source: string; tags: string[]; sentiment: Sentiment; breaking?: boolean }): void {
+  private morningAlert(id: string, title: string, detail: string, panel: string): void {
     this.ids += 1;
-    this.news.unshift({ id: this.ids, t: this.clock, text: h.text, source: h.source, tags: h.tags, sentiment: h.sentiment, breaking: !!h.breaking });
+    this.alerts.unshift({ id: `${id}-${this.ids}`, t: 8.5 * 3600, status: "normal", title, detail, panel });
+  }
+
+  /** A headline the first time an instrument has moved one, two or three usual days. */
+  private moveNews(): void {
+    for (let i = 0; i < N; i += 1) {
+      const s = SECURITIES[i];
+      const chg = changeOf(s, this.last[i], this.prevClose[i]);
+      const size = Math.abs(this.moveOf(i));
+      const level = size >= 3 ? 3 : size >= 2 ? 2 : size >= 1.2 ? 1 : 0;
+      if (level <= this.moved[i]) continue;
+      this.moved[i] = level;
+      const what = s.kind === "yield" ? `${s.label} yield` : s.name;
+      const amount = s.kind === "yield" ? `${Math.abs(Math.round(chg))} bp` : `${Math.abs(chg).toFixed(1)}%`;
+      this.pushNews({ text: `${what} ${chg >= 0 ? "up" : "down"} ${amount} on the day`, source: "Desk note", tags: [s.symbol], sentiment: chg > 0 ? 1 : -1, breaking: level === 3 });
+    }
+  }
+
+  private pushNews(h: { text: string; source: string; tags: string[]; sentiment: Sentiment; breaking?: boolean }, t = this.clock): void {
+    this.ids += 1;
+    this.news.unshift({ id: this.ids, t, text: h.text, source: h.source, tags: h.tags, sentiment: h.sentiment, breaking: !!h.breaking });
     if (this.news.length > 40) this.news.pop();
     this.newsVersion += 1;
   }
@@ -500,26 +562,29 @@ export class Desk {
   }
 
   private checkAlerts(): void {
-    const v = this.vix;
-    this.rule("vix", v >= 25 ? 2 : v >= 20 ? 1 : 0, v < 18, (l) => ({
+    const y2 = (this.last[KEY.y2] - this.prevClose[KEY.y2]) * 100;
+    const a2 = Math.abs(y2);
+    this.rule("y2", a2 >= 15 ? 2 : a2 >= 8 ? 1 : 0, a2 < 5, (l) => ({
       status: l === 2 ? "critical" : "watch",
-      title: `Vol index above ${l === 2 ? 25 : 20}`,
-      detail: `Now ${v.toFixed(1)}, up ${(v - this.vixOpen).toFixed(1)} today`,
-      panel: "vol",
+      title: `Two-year yield ${y2 >= 0 ? "up" : "down"} ${Math.round(a2)} bp today`,
+      detail: `Now ${this.last[KEY.y2].toFixed(3)}%`,
+      symbol: "UST2Y",
     }));
-    const y2 = (this.yieldAt(TWO_YEAR) - CURVE_CLOSE[TWO_YEAR]) * 100;
-    this.rule("y2", y2 >= 30 ? 2 : y2 >= 15 ? 1 : 0, y2 < 10, (l) => ({
+    const eur = (this.last[KEY.eur] / this.prevClose[KEY.eur] - 1) * 100;
+    const ae = Math.abs(eur);
+    this.rule("eur", ae >= 1.2 ? 2 : ae >= 0.6 ? 1 : 0, ae < 0.4, (l) => ({
       status: l === 2 ? "critical" : "watch",
-      title: `Two-year yield up ${Math.round(y2)} bp today`,
-      detail: `Now ${this.yieldAt(TWO_YEAR).toFixed(2)}%`,
-      panel: "curve",
+      title: `Euro ${eur >= 0 ? "up" : "down"} ${ae.toFixed(1)}% against the dollar`,
+      detail: `EUR/USD at ${this.last[KEY.eur].toFixed(4)}`,
+      symbol: "EURUSD",
     }));
-    const eq = this.indexLevel(0) / INDICES[0].close - 1;
-    this.rule("eq", eq <= -0.025 ? 2 : eq <= -0.015 ? 1 : 0, eq > -0.01, (l) => ({
+    const oil = (this.last[KEY.brent] / this.prevClose[KEY.brent] - 1) * 100;
+    const ao = Math.abs(oil);
+    this.rule("oil", ao >= 6 ? 2 : ao >= 3 ? 1 : 0, ao < 2, (l) => ({
       status: l === 2 ? "critical" : "watch",
-      title: `US large cap down ${Math.abs(eq * 100).toFixed(1)}% today`,
-      detail: `Now ${this.indexLevel(0).toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`,
-      panel: "world",
+      title: `Brent ${oil >= 0 ? "up" : "down"} ${ao.toFixed(1)}% today`,
+      detail: `At $${this.last[KEY.brent].toFixed(2)} a barrel`,
+      symbol: "BRENT",
     }));
     const r = this.risk();
     this.rule("pnl", r.dayPnl <= LOSS_CRITICAL ? 2 : r.dayPnl <= LOSS_WATCH ? 1 : 0, r.dayPnl > LOSS_WATCH / 2, (l) => ({
@@ -535,8 +600,7 @@ export class Desk {
       panel: "blotter",
     }));
     const term = this.atmTerm(this.active);
-    const inverted = term[0] > term[2] + 0.5 ? 1 : 0;
-    this.rule("term", inverted, term[0] < term[2], () => ({
+    this.rule("term", term[0] > term[2] + 0.5 ? 1 : 0, term[0] < term[2], () => ({
       status: "watch",
       title: "Volatility curve inverted",
       detail: `One-month ${term[0].toFixed(1)}% above six-month ${term[2].toFixed(1)}%`,
@@ -544,32 +608,42 @@ export class Desk {
     }));
     for (const [i, p] of this.positions) {
       if (p.qty === 0) continue;
-      const chg = this.last[i] / this.prevClose[i] - 1;
       const s = SECURITIES[i];
-      this.rule(`move-${s.symbol}`, Math.abs(chg) >= MOVE_ALERT ? 1 : 0, false, () => ({
+      const m = this.moveOf(i);
+      this.rule(`move-${s.symbol}`, Math.abs(m) >= MOVE_ALERT ? 1 : 0, false, () => ({
         status: "watch",
-        title: `${s.symbol} ${chg >= 0 ? "up" : "down"} ${Math.abs(chg * 100).toFixed(1)}% today`,
-        detail: `${s.name} at $${this.last[i].toFixed(2)}`,
+        title: `${s.label} ${m >= 0 ? "up" : "down"} ${Math.abs(m).toFixed(1)} usual days`,
+        detail: `${s.name} at ${this.last[i].toFixed(s.digits)}`,
         symbol: s.symbol,
       }));
     }
+  }
+
+  /** Today's move in usual days. */
+  private moveOf(i: number): number {
+    const s = SECURITIES[i];
+    const d = s.kind === "yield" ? this.last[i] - this.prevClose[i] : Math.log(this.last[i] / this.prevClose[i]);
+    return d / this.sigma[i];
   }
 
   /* Orders -------------------------------------------------------------------------------- */
 
   private quoteSides(i: number): { bid: number; ask: number } {
     if (i === this.active && this.book) return { bid: bestBid(this.book), ask: bestAsk(this.book) };
+    const s = SECURITIES[i];
     const p = this.last[i];
-    const half = Math.max(0.01, round2(p * 0.0002 * this.shock.thin));
-    return { bid: round2(p - half), ask: round2(p + half) };
+    const half = Math.max(s.tick, round(p * 0.00004 * Math.max(1, this.stress), s.digits));
+    return { bid: round(p - half, s.digits), ask: round(p + half, s.digits) };
   }
 
   place(o: OrderTicket): OrderResult {
     const i = securityIndex(o.symbol);
-    if (i < 0) return { ok: false, text: "Unknown security" };
+    if (i < 0) return { ok: false, text: "Unknown instrument" };
+    const s = SECURITIES[i];
+    if (!s.tradable) return { ok: false, text: `${s.label} is for watching. Trade currencies or energy` };
     const qty = Math.floor(o.qty);
     if (!(qty > 0)) return { ok: false, text: "Enter a quantity above zero" };
-    if (qty > 1_000_000) return { ok: false, text: "Quantity is over the 1,000,000 share limit" };
+    if (qty > s.max) return { ok: false, text: `Quantity is over the ${s.max.toLocaleString("en-US")} limit` };
     const { bid, ask } = this.quoteSides(i);
     if (o.type === "limit") {
       const limit = o.limit ?? NaN;
@@ -577,17 +651,17 @@ export class Desk {
       const marketable = o.side === "buy" ? ask <= limit : bid >= limit;
       if (!marketable) {
         this.ids += 1;
-        this.orders.unshift({ id: this.ids, t: this.clock, symbol: o.symbol, side: o.side, qty, limit: round2(limit) });
+        this.orders.unshift({ id: this.ids, t: this.clock, symbol: o.symbol, side: o.side, qty, limit: round(limit, s.digits) });
         this.tradeVersion += 1;
-        return { ok: true, text: `Limit order working: ${o.side} ${qty.toLocaleString("en-US")} ${o.symbol} at $${limit.toFixed(2)}` };
+        return { ok: true, text: `Limit order working: ${o.side} ${qty.toLocaleString("en-US")} ${s.label} at ${limit.toFixed(s.digits)}` };
       }
     }
     // Big orders walk the book a little.
-    const spread = Math.max(0.01, ask - bid);
-    const slip = round2(spread * Math.floor(qty / 20_000));
-    const price = o.side === "buy" ? round2(ask + slip) : round2(bid - slip);
+    const spread = Math.max(s.tick, ask - bid);
+    const slip = spread * Math.floor(qty / (s.lot * 4));
+    const price = round(o.side === "buy" ? ask + slip : bid - slip, s.digits);
     this.fill(i, o.side, qty, price);
-    return { ok: true, text: `${o.side === "buy" ? "Bought" : "Sold"} ${qty.toLocaleString("en-US")} ${o.symbol} at $${price.toFixed(2)}` };
+    return { ok: true, text: `${o.side === "buy" ? "Bought" : "Sold"} ${qty.toLocaleString("en-US")} ${s.label} at ${price.toFixed(s.digits)}` };
   }
 
   cancel(id: number): void {
@@ -612,48 +686,37 @@ export class Desk {
   }
 
   private fill(i: number, side: "buy" | "sell", qty: number, price: number): void {
+    const s = SECURITIES[i];
     const signed = side === "buy" ? qty : -qty;
-    const p = this.positions.get(i) ?? { qty: 0, avg: 0, openQty: 0, cash: 0, realised: 0 };
-    p.cash += signed * price;
-    if (p.qty === 0 || Math.sign(p.qty) === Math.sign(signed)) {
-      p.avg = (p.avg * Math.abs(p.qty) + price * qty) / (Math.abs(p.qty) + qty);
-      p.qty += signed;
-    } else {
-      const closing = Math.min(qty, Math.abs(p.qty));
-      p.realised += closing * (price - p.avg) * Math.sign(p.qty);
-      const before = p.qty;
-      p.qty += signed;
-      if (p.qty !== 0 && Math.sign(p.qty) !== Math.sign(before)) p.avg = price;
-    }
-    this.positions.set(i, p);
+    const p = this.positions.get(i) ?? { qty: 0, avg: price, realised: 0, dayAvg: price, dayRealised: 0 };
+    const [nq, avg, realised] = apply(s, p.qty, p.avg, p.realised, signed, price);
+    const [, dayAvg, dayRealised] = apply(s, p.qty, p.dayAvg, p.dayRealised, signed, price);
+    this.positions.set(i, { qty: nq, avg, realised, dayAvg, dayRealised });
     this.ids += 1;
-    const symbol = SYMBOLS[i];
-    this.fills.unshift({ id: this.ids, t: this.clock, symbol, side, qty, price });
+    this.fills.unshift({ id: this.ids, t: this.clock, symbol: s.symbol, side, qty, price });
     if (this.fills.length > 20) this.fills.pop();
     this.tradeVersion += 1;
-    this.alert({ id: "fill", status: "normal", title: `${side === "buy" ? "Bought" : "Sold"} ${qty.toLocaleString("en-US")} ${symbol}`, detail: `Filled at $${price.toFixed(2)}`, symbol, panel: "blotter" });
+    this.alert({ id: "fill", status: "normal", title: `${side === "buy" ? "Bought" : "Sold"} ${qty.toLocaleString("en-US")} ${s.label}`, detail: `Filled at ${price.toFixed(s.digits)}`, symbol: s.symbol, panel: "blotter" });
   }
 
   /* Reads ---------------------------------------------------------------------------------- */
 
   quote(symbol: string): Quote {
     const i = Math.max(0, securityIndex(symbol));
+    const s = SECURITIES[i];
     const last = this.last[i];
     const pc = this.prevClose[i];
     const { bid, ask } = this.quoteSides(i);
-    const elapsed = Math.max(0.05, (this.clock - OPEN_S) / (CLOSE_S - OPEN_S));
     return {
-      symbol: SYMBOLS[i],
+      symbol: s.symbol,
       last,
       prevClose: pc,
-      change: last - pc,
-      changePct: last / pc - 1,
+      change: changeOf(s, last, pc),
+      move: this.moveOf(i),
       open: this.open[i],
       high: this.high[i],
       low: this.low[i],
-      volume: this.dayVol[i],
-      relVolume: this.dayVol[i] / (SECURITIES[i].volume * elapsed),
-      vwap: this.vwapN[i] / this.vwapD[i],
+      avg: this.sumP[i] / this.sumN,
       bid,
       ask,
     };
@@ -663,41 +726,53 @@ export class Desk {
     return SYMBOLS.map((s) => this.quote(s));
   }
 
-  indexLevel(j: number): number {
-    return Math.exp(this.idx[j]);
-  }
-
   yieldAt(k: number): number {
-    return CURVE_CLOSE[k] + (this.rLevel + this.rSlope * SLOPE[k] + this.shock.rate * CURVE_SHOCK[k]) / 100;
+    return this.last[TENOR_LINE[k]];
   }
 
   curve(): number[] {
-    return CURVE_CLOSE.map((_, k) => Math.round(this.yieldAt(k) * 1000) / 1000);
+    return TENORS.map((_, k) => round(this.yieldAt(k), 3));
   }
 
-  /** Dollars per unit of each currency. */
-  fxRates(): number[] {
-    return this.fx.map((l) => Math.exp(l));
+  /** The real curve a month of business days before the replayed day. */
+  curveMonth(): number[] {
+    return TENORS.map((t) => tenorAt(t, this.day - MONTH_DAYS));
   }
 
-  /** At-the-money implied volatility, in percent, for one, three and six months. */
+  /** The real curve at the day before's close. */
+  curvePrev(): number[] {
+    return TENORS.map((t) => tenorAt(t, this.day - 1));
+  }
+
+  /** Dollars per unit of each currency, now and at the day before's close. */
+  fxRates(prev = false): number[] {
+    return CURRENCIES.map((c) => {
+      if (c === "USD") return 1;
+      const { symbol, invert } = FX_SOURCE[c];
+      const i = securityIndex(symbol);
+      const v = prev ? this.prevClose[i] : this.last[i];
+      return invert ? 1 / v : v;
+    });
+  }
+
+  /** At-the-money volatility in percent for one, three and six months: real realised volatility, stirred by the day. */
   atmTerm(i: number): number[] {
-    const base = SECURITIES[i].vol * Math.sqrt(252) * 100;
-    const stress = this.vix / VBASE;
-    return [base * 0.95 * stress ** 1.1, base * stress ** 0.7, base * 1.05 * stress ** 0.4];
+    const r = realised(SECURITIES[i], this.day);
+    const stir = 1 + 0.35 * (this.stress - 1);
+    return [r[0] * stir ** 1.1, r[1] * stir ** 0.7, r[2] * stir ** 0.4];
   }
 
-  /** Implied volatility across strikes from 80% to 120% of spot, for each expiry. */
+  /** A model smile across strikes from 80% to 120% of spot, for each expiry. */
   smile(symbol: string): number[][] {
     const i = Math.max(0, securityIndex(symbol));
-    const stress = Math.sqrt(this.vix / VBASE);
+    const stir = Math.sqrt(1 + 0.35 * (this.stress - 1));
     const atm = this.atmTerm(i);
-    const skew = [0.62, 0.42, 0.3];
+    const skew = [0.35, 0.25, 0.18];
     const curve = [1.6, 1.1, 0.75];
     return atm.map((a, e) =>
       [0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15, 1.2].map((m) => {
         const k = 1 - m;
-        return Math.round(a * (1 + skew[e] * stress * k + curve[e] * k * k) * 10) / 10;
+        return Math.round(a * (1 + skew[e] * stir * k + curve[e] * k * k) * 10) / 10;
       }),
     );
   }
@@ -705,18 +780,19 @@ export class Desk {
   positionRows(): PositionRow[] {
     const rows: PositionRow[] = [];
     for (const [i, p] of this.positions) {
-      if (p.qty === 0 && p.realised === 0 && p.cash === 0) continue;
+      if (p.qty === 0 && p.realised === 0) continue;
+      const s = SECURITIES[i];
       const last = this.last[i];
       rows.push({
-        symbol: SYMBOLS[i],
-        name: SECURITIES[i].name,
+        symbol: s.symbol,
+        label: s.label,
         qty: p.qty,
         avg: p.avg,
         last,
-        value: p.qty * last,
-        dayPnl: p.qty * last - p.openQty * this.prevClose[i] - p.cash,
-        totalPnl: p.qty * (last - p.avg) + p.realised,
-        changePct: last / this.prevClose[i] - 1,
+        value: exposure(s, p.qty, last),
+        dayPnl: pnlOf(s, p.qty, p.dayAvg, last) + p.dayRealised,
+        totalPnl: pnlOf(s, p.qty, p.avg, last) + p.realised,
+        change: changeOf(s, last, this.prevClose[i]),
       });
     }
     return rows.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
@@ -724,60 +800,73 @@ export class Desk {
 
   risk(): Risk {
     let gross = 0;
-    let net = 0;
-    let betaNet = 0;
-    let idio = 0;
+    let usd = 0;
+    let energy = 0;
     let dayPnl = 0;
     let totalPnl = 0;
+    const e = TRADABLE.map(() => 0);
     for (const [i, p] of this.positions) {
       const s = SECURITIES[i];
-      const value = p.qty * this.last[i];
-      gross += Math.abs(value);
-      net += value;
-      betaNet += value * s.beta;
-      idio += (value * s.vol * 0.8) ** 2;
-      dayPnl += value - p.openQty * this.prevClose[i] - p.cash;
-      totalPnl += p.qty * (this.last[i] - p.avg) + p.realised;
+      const last = this.last[i];
+      const v = exposure(s, p.qty, last);
+      gross += Math.abs(v);
+      if (s.group === "Currencies") usd += s.perUsd ? p.qty : -p.qty * last;
+      else energy += v;
+      dayPnl += pnlOf(s, p.qty, p.dayAvg, last) + p.dayRealised;
+      totalPnl += pnlOf(s, p.qty, p.avg, last) + p.realised;
+      e[TRADABLE.indexOf(i)] = v * this.sigma[i];
     }
-    const var95 = 1.65 * Math.sqrt((betaNet * MARKET_DAILY) ** 2 + idio) * (this.vix / VBASE);
-    return { gross, net, betaNet, var95, dayPnl, totalPnl };
+    let variance = 0;
+    for (let a = 0; a < e.length; a += 1) for (let b = 0; b < e.length; b += 1) variance += e[a] * e[b] * (this.corr[a]?.[b] ?? (a === b ? 1 : 0));
+    const var95 = 1.65 * Math.sqrt(Math.max(0, variance)) * (1 + 0.3 * Math.max(0, this.stress - 1));
+    return { gross, usd, energy, var95, dayPnl, totalPnl };
   }
 
   /** Header line: what is happening right now. */
   headline(): { status: Status; title: string; detail: string } {
-    if (this.scenario !== null) {
-      let phase = PHASES[0];
-      for (const p of PHASES) if (this.scenario >= p.from) phase = p;
-      const status: Status = this.scenario < SCENARIO_DECISION ? "watch" : this.vix >= 25 ? "critical" : "watch";
-      return { status, ...phase };
+    const y2 = this.last[KEY.y2];
+    const y2chg = (y2 - this.prevClose[KEY.y2]) * 100;
+    const d = this.decision;
+    if (d && !this.decided) {
+      const r = rangeBefore(d.date);
+      const mins = Math.max(0, Math.ceil((DECISION_S - this.clock) / 60));
+      return { status: "normal", title: "Fed decision due at 14:00", detail: `Target ${rangeText(r.low, r.high)}, out in ${mins} min` };
     }
-    if (this.decision === "hike") return { status: this.vix >= 20 ? "watch" : "normal", title: "Markets digest the surprise hike", detail: "Yields hold most of the jump" };
-    if (this.decision === "hold") return { status: "normal", title: "Rates on hold, markets steady", detail: "The decision matched forecasts" };
-    const mins = Math.max(0, Math.ceil((DECISION_S - this.clock) / 60));
-    return { status: "normal", title: "Calm ahead of the rate decision", detail: `Decision due at 14:00, in ${mins} min` };
+    const bp = `${y2chg >= 0 ? "+" : "−"}${Math.abs(Math.round(y2chg))} bp`;
+    if (d) {
+      const title = d.change > 0 ? `Fed raises rates to ${rangeText(d.low, d.high)}` : d.change < 0 ? `Fed cuts rates to ${rangeText(d.low, d.high)}` : `Fed holds at ${rangeText(d.low, d.high)}`;
+      return { status: this.stress > 1.6 ? "watch" : "normal", title, detail: `Two-year at ${y2.toFixed(2)}%, ${bp} on the day` };
+    }
+    let top = 0;
+    for (let i = 1; i < N; i += 1) if (Math.abs(this.moveOf(i)) > Math.abs(this.moveOf(top))) top = i;
+    const s = SECURITIES[top];
+    const chg = changeOf(s, this.last[top], this.prevClose[top]);
+    const amount = s.kind === "yield" ? `${chg >= 0 ? "+" : "−"}${Math.abs(Math.round(chg))} bp` : `${chg >= 0 ? "+" : "−"}${Math.abs(chg).toFixed(1)}%`;
+    return { status: Math.abs(this.moveOf(top)) >= 3 ? "watch" : "normal", title: `Replaying ${WEEKDAYS[new Date(TIMES[this.day]).getDay()]}, ${shortDate(this.date)}`, detail: `Biggest move ${s.label}, ${amount} on the day` };
   }
 
-  calendar(): { id: string; time: string; region: string; name: string; actual: string; forecast: string; impact: 1 | 2 | 3; state: "done" | "next" | "later" | "surprise" }[] {
+  /** The year's Fed decisions, with the replayed day's marked. */
+  calendar(): { id: string; time: string; name: string; range: string; actual: string; change: string; state: "done" | "next" | "later" | "now" }[] {
     let nextFound = false;
-    return CALENDAR.map((e) => {
-      let actual = e.actual ?? "";
-      let state: "done" | "next" | "later" | "surprise" = this.clock >= e.t ? "done" : "later";
-      if (e.id === "decision") {
-        if (this.decision === "pending") state = "later";
-        else {
-          state = this.decision === "hike" ? "surprise" : "done";
-          actual = `${(this.decision === "hike" ? POLICY + 0.5 : POLICY).toFixed(2)}%`;
-        }
-      }
+    return meetings().map((m) => {
+      const today = m.date === this.date;
+      let state: "done" | "next" | "later" | "now" = m.date < this.date || (today && this.decided) ? "done" : "later";
+      if (today && this.decided) state = "now";
       if (state === "later" && !nextFound) {
         nextFound = true;
         state = "next";
       }
-      if (state === "next" || state === "later") {
-        const mins = Math.ceil((e.t - this.clock) / 60);
-        actual = mins <= 90 ? `${Math.max(1, mins)} min` : "";
-      }
-      return { id: e.id, time: clockLabel(e.t).slice(0, 5), region: e.region, name: e.name, actual, forecast: e.forecast ?? "", impact: e.impact, state };
+      const out = state === "later" || state === "next";
+      const mins = Math.ceil((DECISION_S - this.clock) / 60);
+      return {
+        id: m.date,
+        time: shortDate(m.date),
+        name: m.change > 0 ? `Raised ${m.change} bp` : m.change < 0 ? `Cut ${-m.change} bp` : "Held",
+        range: rangeText(m.low, m.high),
+        actual: out && today && mins <= 90 ? `${Math.max(1, mins)} min` : "",
+        change: out ? "" : m.change === 0 ? "Hold" : `${m.change > 0 ? "+" : "−"}${Math.abs(m.change)} bp`,
+        state,
+      };
     });
   }
 

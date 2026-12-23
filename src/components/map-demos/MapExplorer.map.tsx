@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { loadFusion } from "@/lib/fusion";
+import { loadFusion, type FusionChartInstance } from "@/lib/fusion";
 import { drillAreas } from "@/lib/map-drill";
 import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
@@ -9,11 +9,12 @@ import styles from "./MapExplorer.module.css";
 
 /**
  * The fills that tell an area with a map inside from one without, in each site theme. Shaded areas are cut apart by the
- * card's own colour; plain ones by a line that still shows between two plain areas.
+ * card's own colour; plain ones by a line that still shows between two plain areas. The plain area whose profile is
+ * open takes a stronger grey and a clear outline.
  */
-export const TONES: Record<ChartMode, { open: string; plain: string; edge: string; cut: string; label: string }> = {
-  dark: { open: "#5543c9", plain: "#262b38", edge: "#4a5265", cut: "#14161d", label: "#ffffff" },
-  light: { open: "#a596ff", plain: "#e4e8ef", edge: "#aab3c4", cut: "#ffffff", label: "#14161d" },
+export const TONES: Record<ChartMode, { open: string; plain: string; edge: string; cut: string; label: string; picked: string; ring: string }> = {
+  dark: { open: "#5543c9", plain: "#262b38", edge: "#4a5265", cut: "#14161d", label: "#ffffff", picked: "#4a5265", ring: "#f4f6fb" },
+  light: { open: "#a596ff", plain: "#e4e8ef", edge: "#aab3c4", cut: "#ffffff", label: "#14161d", picked: "#c3cad7", ring: "#14161d" },
 };
 
 /**
@@ -27,9 +28,9 @@ const MAX_LABELS = 20;
 
 /**
  * The map's data: every area with a map inside takes the open fill, and under the pointer a lighter or deeper shade of
- * it with an outline, as every map on the site does. The rest stay plain and don't react.
+ * it with an outline, as every map on the site does. The rest stay plain and don't react, but for the `picked` one.
  */
-export function mapSource(alias: string, mode: ChartMode, { forCode = false } = {}) {
+export function mapSource(alias: string, mode: ChartMode, { forCode = false, picked }: { forCode?: boolean; picked?: string } = {}) {
   const tone = TONES[mode];
   const areas = drillAreas(alias);
   return {
@@ -43,19 +44,24 @@ export function mapSource(alias: string, mode: ChartMode, { forCode = false } = 
       showEntityBorder: "1",
       entityBorderColor: tone.edge,
       entityBorderThickness: "0.8",
-      entityToolText: "<b>$lName</b><br/>No deeper map",
+      entityToolText: "<b>$lName</b>",
     },
-    data: areas.map((a) => ({
-      id: a.id,
-      color: tone.open,
-      borderColor: tone.cut,
-      showHoverEffect: "1",
-      ...hoverFill(tone.open, mode),
-      showLabel: areas.length <= MAX_LABELS ? "1" : "0",
-      fontColor: tone.label,
-      toolText: "<b>$lName</b><br/>Click to open its map",
-      ...(forCode ? {} : { link: `j-${POINTER}-${a.alias}` }),
-    })),
+    data: [
+      ...areas.map((a) => ({
+        id: a.id,
+        color: tone.open,
+        borderColor: tone.cut,
+        showHoverEffect: "1",
+        ...hoverFill(tone.open, mode),
+        showLabel: areas.length <= MAX_LABELS ? "1" : "0",
+        fontColor: tone.label,
+        toolText: "<b>$lName</b><br/>Click to open its map",
+        ...(forCode ? {} : { link: `j-${POINTER}-${a.alias}` }),
+      })),
+      ...(picked && !forCode && !areas.some((a) => a.id === picked)
+        ? [{ id: picked, color: tone.picked, borderColor: tone.ring, borderThickness: "1.6", showHoverEffect: "0", toolText: "<b>$lName</b>" }]
+        : []),
+    ],
   };
 }
 
@@ -102,13 +108,16 @@ export function MapStage({
   mode,
   onArea,
   onShown,
+  picked,
 }: {
   alias: string;
   name: string;
   mode: ChartMode;
   onArea: (click: AreaClick) => void;
-  /** Called with the map once it is drawn and on screen. */
-  onShown?: (alias: string) => void;
+  /** The id of the plain area whose profile is open, which the map marks. */
+  picked?: string;
+  /** Called with the map and how many areas it has, once it is drawn and on screen. */
+  onShown?: (alias: string, areas: number) => void;
 }) {
   const [layers, setLayers] = useState<Layer[]>([]);
   const [failed, setFailed] = useState<string | null>(null);
@@ -141,11 +150,11 @@ export function MapStage({
     return () => clearTimeout(timer);
   }, [layers]);
 
-  function drawn(key: number) {
+  function drawn(key: number, areas: number) {
     const now = performance.now();
     if (layers.some((l) => l.drawn && l.left === undefined && l.key !== key)) releaseTouch();
     const layer = layers.find((l) => l.key === key);
-    if (layer) onShown?.(layer.alias);
+    if (layer) onShown?.(layer.alias, areas);
     setLayers((prev) =>
       prev.some((l) => l.key === key)
         ? prev.map((l) => (l.key === key ? { ...l, drawn: true } : l.drawn && l.left === undefined ? { ...l, left: now } : l))
@@ -170,7 +179,7 @@ export function MapStage({
               !l.drawn ? "opacity-0" : l === shown && !loading ? "opacity-100" : "opacity-40",
             )}
           >
-            <MapLayer layer={l.key} alias={l.alias} mode={mode} active={l === shown && l.alias === alias} onArea={onArea} onDrawn={drawn} />
+            <MapLayer layer={l.key} alias={l.alias} mode={mode} active={l === shown && l.alias === alias} picked={l === shown ? picked : undefined} onArea={onArea} onDrawn={drawn} />
           </div>
         ))}
       </div>
@@ -208,6 +217,7 @@ function MapLayer({
   alias,
   mode,
   active,
+  picked,
   onArea,
   onDrawn,
 }: {
@@ -215,10 +225,11 @@ function MapLayer({
   alias: string;
   mode: ChartMode;
   active: boolean;
+  picked?: string;
   onArea: (click: AreaClick) => void;
-  onDrawn: (layer: number) => void;
+  onDrawn: (layer: number, areas: number) => void;
 }) {
-  const dataSource = useMemo(() => mapSource(alias, mode), [alias, mode]);
+  const dataSource = useMemo(() => mapSource(alias, mode, { picked }), [alias, mode, picked]);
   // The chart keeps one set of listeners; they read the latest props from here.
   const latest = useRef({ active, onArea, onDrawn });
   useLayoutEffect(() => {
@@ -226,7 +237,7 @@ function MapLayer({
   });
   const events = useMemo(
     () => ({
-      rendered: () => latest.current.onDrawn(layer),
+      rendered: (event: { sender: FusionChartInstance }) => latest.current.onDrawn(layer, event.sender.getEntityList?.().length ?? 0),
       entityClick: (_event: unknown, data?: unknown) => {
         const area = data as { originalId?: string; id?: string; label?: string } | undefined;
         const id = area?.originalId ?? area?.id;

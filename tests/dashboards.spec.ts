@@ -31,7 +31,7 @@ const PRIMARY_PANEL: Record<string, string | null> = {
   "grid-control": "Network single-line diagram",
   "hospital-capacity": "Bed census by",
   "ecommerce-ops": "Sales per minute by brand",
-  "taxi-fleet": "Calderport supply and demand",
+  "taxi-fleet": "New York supply and demand",
   "offshore-wind": "Farm layout",
   "engineering-productivity": "DORA trends",
   "ski-resort": "Resort lift map",
@@ -103,12 +103,12 @@ test("dashboards have their own page with every dashboard in one grid, and are n
   await visit(page, ROUTES.dashboards);
   await expect(page.getByRole("heading", { name: "Dashboards", exact: true, level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("main h2")).toHaveCount(0);
-  await expect(page.locator("main a.dash-tile")).toHaveCount(DASHBOARDS.length);
+  await expect(page.locator("main h2")).toHaveText(["Dashboards"]);
+  await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(DASHBOARDS.length);
   for (const d of DASHBOARDS) await expect(page.locator(`main ${linkTo(dashboardHref(d.slug))}`)).toBeVisible();
 
   await page.getByRole("button", { name: "Industry", exact: true }).click();
-  await expect(page.locator("main a.dash-tile")).toHaveCount(DASHBOARDS.filter((d) => d.category === "Industry").length);
+  await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(DASHBOARDS.filter((d) => d.category === "Industry").length);
   await page.getByRole("button", { name: "Industry", exact: true }).click();
   await page.getByLabel("Search dashboards").fill("flight director");
   await expect(page.locator(`main ${linkTo(dashboardHref("mars-mission"))}`)).toBeVisible();
@@ -184,11 +184,11 @@ test("a dashboard's category crumb opens the gallery filtered to that category",
   await hydrated(page);
   await expect(page).toHaveURL(/\/demos\/dashboards\?category=science-health$/);
   await expect(page.getByRole("button", { name: category, exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("main a.dash-tile")).toHaveCount(inCategory);
+  await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(inCategory);
 
   await page.getByRole("button", { name: category, exact: true }).click();
   await expect(page).toHaveURL(/\/demos\/dashboards$/);
-  await expect(page.locator("main a.dash-tile")).toHaveCount(DASHBOARDS.length);
+  await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(DASHBOARDS.length);
 });
 
 test("moving between dashboards in one tab leaves no errors behind", async ({ page, viewport }) => {

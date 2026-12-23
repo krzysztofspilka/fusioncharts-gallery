@@ -6,7 +6,7 @@ import type { MapScale } from "@/components/dashboards/kit";
 import { hoverFill, mapHover, rangeColor } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { COUNTIES_BY_STATE, countyName, isDetail, STATES, stateProj, stateWindPoints, toMap, US_PROJ, US_WIND_POINTS, type LatLon, type Proj } from "./WildfireSmoke.geo";
-import { completedArcs, DIP_SITES, divisionsAt, evacAt, FACILITIES, perimeterAt, retardantAt, ZONES, zoneRing } from "./WildfireSmoke.incident";
+import { completedArcs, divisionsAt, evacAt, FACILITIES, perimeterAt, retardantAt, ZONES, zoneRing } from "./WildfireSmoke.incident";
 import {
   AQI_CATS,
   airAt,
@@ -790,10 +790,7 @@ function incidentItems(f: MapFrame, proj: Proj, scale: MapScale, detail: boolean
       radius: "3",
     });
   });
-  DIP_SITES.forEach((d, i) => {
-    const q = px(proj, scale, d.at[0], d.at[1]);
-    items.push({ id: `dip${i}`, type: "text", text: detail && !narrow ? "Dip site" : " ", x: (q.x + 8).toFixed(1), y: (q.y - 8).toFixed(1), align: "left", fontSize: "10", italic: "1", color: mode === "dark" ? "#7fb0ff" : "#2f5fd0" });
-  });
+  // Dip sites are named on the base map, under their reservoirs.
   FACILITIES.forEach((fc, i) => {
     const q = px(proj, scale, fc.at[0], fc.at[1]);
     items.push({ id: `fac${i}`, type: "text", text: detail && !narrow ? fc.short : " ", x: q.x.toFixed(1), y: (q.y + 19).toFixed(1), fontSize: "11", bold: "1", color: INK[mode], bgColor: SURFACE[mode], bgAlpha: detail ? "80" : "0", padding: "2", radius: "3" });
@@ -823,12 +820,13 @@ export function incidentSource(f: MapFrame, guess: number) {
   const air = airAt(m, h);
   const data = COUNTIES_BY_STATE.CA.map((c) => {
     const k = air.cat[c.i];
-    // Counties open their hourly PM2.5, so they react to the pointer, keeping the land colour under the outline.
+    // The base map shows through: counties are clear, and take the pointer for their hourly PM2.5 with a faint tint.
     return {
       id: c.id,
       color: LAND[mode],
+      alpha: "0",
       showHoverEffect: "1",
-      ...hoverFill(LAND[mode], mode),
+      fillHoverColor: INK[mode],
       showLabel: "0",
       toolText: card(countyName(c.name), [["Air quality", `AQI ${air.aqi[c.i]}, ${AQI_CATS[k].name}`]], "Click for its hourly PM2.5", AQI_COLOR[mode][k]),
     };
@@ -889,8 +887,13 @@ export function incidentSource(f: MapFrame, guess: number) {
   return {
     chart: {
       ...mapChart(mode, narrow),
-      entityBorderThickness: "1.2",
-      entityBorderColor: mode === "dark" ? "#3a3f4d" : "#c4c9d4",
+      // Clear background, land and borders: the base map under the chart draws them, with real county lines.
+      // The map's own county outlines are generalised and stray up to 2 km from the real lines, so hover only tints.
+      bgAlpha: "0",
+      canvasBgAlpha: "0",
+      entityBorderAlpha: "0",
+      entityBorderHoverAlpha: "0",
+      entityFillHoverAlpha: "7",
     },
     data,
     markers: { shapes: [...shapes, ...windScaled], items: [...wind.markers, ...fire.markers, ...tags, ...facilities] },

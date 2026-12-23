@@ -329,7 +329,7 @@ export function MapLabels({ scale, marks, selected }: { scale: number; marks: Ve
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
       <span className="absolute whitespace-nowrap rounded bg-surface/80 px-1 font-mono text-[10px] leading-4 text-ink" style={{ left: port.x * scale + 10, top: port.y * scale - 8 }}>
-        Westmaas
+        Rotterdam
       </span>
       {sel && sp && (
         <span className="absolute whitespace-nowrap rounded bg-surface/85 px-1 text-[11px] font-medium leading-4 text-ink" style={{ left: sp.x * scale + 9, top: sp.y * scale - 20 }}>

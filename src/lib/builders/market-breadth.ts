@@ -1,6 +1,6 @@
 import { table, type BuildContext, type Builder, type ChartConfig, type DataTable } from "@/lib/builders/shared";
 import { DATE, columnIn, floorOf, levelIn, lineIn, pin, round, stockSource } from "@/lib/builders/market-shared";
-import { cited, sourceLine, type Real } from "@/lib/real-data";
+import { cited, type Real } from "@/lib/real-data";
 import type { RealCopy } from "@/lib/real-data/types";
 import { MARKET_BREADTH } from "@/lib/real-data/market-breadth";
 
@@ -21,7 +21,7 @@ const BUSINESS_DAYS = {
   clip: [{ from: "2025-01-04", to: "2025-01-05", format: "%Y-%m-%d", repeat: { unit: "day", multiplier: 7 } }],
 };
 
-const caption = (copy: RealCopy) => ({ caption: { text: copy.caption }, subcaption: { text: sourceLine(copy) } });
+const caption = (copy: RealCopy) => ({ caption: { text: copy.caption } });
 
 /** A FusionTime config whose Code tab prints `printed` and the code that turns it into `table`. */
 function series(ctx: BuildContext, dataSource: Record<string, unknown>, names: string[], rows: (string | number | null)[][], printed: (string | number)[][], after: string, fields: Record<string, string> = {}): ChartConfig {

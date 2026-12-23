@@ -464,6 +464,57 @@ export function ReplayBar({
   );
 }
 
+/** Play, pause and scrub the real season, a week at a time. */
+export function SeasonBar({
+  week,
+  count,
+  playing,
+  label,
+  disabled,
+  onToggle,
+  onSeek,
+}: {
+  week: number;
+  count: number;
+  playing: boolean;
+  label: string;
+  disabled: boolean;
+  onToggle: () => void;
+  onSeek: (week: number) => void;
+}) {
+  return (
+    <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
+      <button type="button" onClick={onToggle} aria-pressed={playing} disabled={disabled} className={cn(CONTROL, "shrink-0 disabled:opacity-60")}>
+        <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
+          {playing ? (
+            <>
+              <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
+              <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
+            </>
+          ) : (
+            <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z" />
+          )}
+        </svg>
+        {playing ? "Pause season" : "Play season"}
+      </button>
+      <label className="flex min-w-0 flex-1 items-center gap-3">
+        <span className={cn(LABEL, "shrink-0")}>Season week</span>
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0, count - 1)}
+          value={week}
+          disabled={disabled}
+          onChange={(e) => onSeek(Number(e.target.value))}
+          className="h-2 min-w-0 flex-1 cursor-pointer accent-brand disabled:cursor-default"
+          aria-valuetext={label}
+        />
+      </label>
+      <span className="shrink-0 font-mono text-sm tabular-nums text-ink sm:w-[11.5rem] sm:text-right">{label}</span>
+    </div>
+  );
+}
+
 export function HeatLegend({ stops }: { stops: { code: string; label: string }[] }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Colour key, share of staffed beds full">

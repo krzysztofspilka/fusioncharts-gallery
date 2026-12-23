@@ -13,8 +13,8 @@ for (const chart of CHARTS) {
     const messages = await page.locator(`${CHART_SVG} text`).allTextContents();
     expect(messages.join(" ")).not.toMatch(/no data to display|invalid data|chart type not supported/i);
 
-    await page.getByText("Data summary").click();
-    await expect(page.locator("details table tbody tr").first()).toBeVisible();
+    await page.getByRole("button", { name: "Data summary" }).click();
+    await expect(page.locator("[data-chart-frame] table tbody tr, section table tbody tr").first()).toBeVisible();
 
     expect(errors).toEqual([]);
   });

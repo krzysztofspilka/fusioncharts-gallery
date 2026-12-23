@@ -114,7 +114,7 @@ export function llmsTxt(url: UrlOf): string {
     "",
     `- [All key pages in one file](${url(LLMS_FULL_PATH)}): The Markdown of the overviews, tools and every demo's summary, in one file`,
     item(url, "Solutions", ROUTES.solutions, "How teams in twelve industries use FusionCharts, with dashboards to try"),
-    item(url, "Home", ROUTES.home, "The site's front page"),
+    item(url, "Home", ROUTES.home, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
     `- [FusionCharts documentation](${DOCS_URL}): Guides, chart attributes and API reference`,
     "",
   ].join("\n");

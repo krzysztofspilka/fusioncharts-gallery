@@ -1,233 +1,50 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "@/components/theme";
-import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { CONTROL, fmtInt, Kpi, KpiStrip, LiveChart, Panel, PlayPause, scaleOf, Segmented, StatusBar, useNarrow, useSimulation, type MapScale, type Status, type Tone } from "@/components/dashboards/kit";
-import { MAP_ALIAS, MAP_TYPE, SCENARIO_ORDER, SCENARIOS, type ScenarioId } from "@/components/dashboards/EarthquakeWatch.geo";
+import { CONTROL, fmtCompact, fmtInt, Kpi, KpiStrip, LiveChart, Panel, PlayPause, Segmented, StatusBar, useNarrow, useReducedMotion, useSimulation, type MapScale, type Status } from "@/components/dashboards/kit";
+import { distanceKm, type Fault } from "@/components/dashboards/EarthquakeWatch.geo";
+import { mmiAt, V_S } from "@/components/dashboards/EarthquakeWatch.model";
 import {
   ago,
   autoFocus,
   clock,
-  createQuakes,
-  dispatch,
-  dispatchAll,
-  forecast,
-  grCurve,
+  createReplay,
+  faultCounts,
+  feltReports,
+  hourly,
   largest,
   lastHour,
-  level,
-  mmiAt,
-  ringKm,
-  S_WAVE_KMS,
+  latestNotable,
+  QUAKES,
+  REPLAY_DATE,
   SAMPLES,
-  simulate,
+  shownQuakes,
   step,
   TICK_MS,
   TRACE_LEN,
   TRACE_SECONDS,
+  ZONE,
   type Quake,
-  type QuakeState,
+  type ReplayState,
 } from "@/components/dashboards/EarthquakeWatch.sim";
-import {
-  countyLevels,
-  FORECAST_COLORS,
-  forecastKey,
-  forecastSource,
-  GR_COLORS,
-  grKey,
-  grSource,
-  hasSequence,
-  mapSource,
-  quakeMarker,
-  siteMarker,
-  stationMarkers,
-  traceFeed,
-  traceSource,
-  type ColourBy,
-  type MarkerItem,
-} from "@/components/dashboards/EarthquakeWatch.charts";
-import {
-  ChartKey,
-  DutyLog,
-  EventList,
-  Glyph,
-  magTone,
-  MapLegend,
-  MapOverlay,
-  percent,
-  SiteBoard,
-  Stat,
-  StationLegend,
-  type Filter,
-} from "@/components/dashboards/EarthquakeWatch.parts";
+import { countyShades, GR_COLOR, GR_FIT_COLOR, grSource, HOUR_CLASSES, hourlySource, traceFeed, traceSource, type ColourBy } from "@/components/dashboards/EarthquakeWatch.charts";
+import { QuakeMap } from "@/components/dashboards/EarthquakeWatch.map";
+import { Callout, ChartKey, EventList, Glyph, LiveLayer, magTone, MapLegend, QuakeTip, StationLegend, type Filter } from "@/components/dashboards/EarthquakeWatch.parts";
+import { ScenarioView } from "@/components/dashboards/EarthquakeWatch.scenario";
 
-const SEED = 20261217;
-const MAP_PACKS: Pack[] = ["maps"];
+const SEED = 20250414;
 const TRACE_PACKS: Pack[] = ["widgets"];
-const COMBI_PACKS: Pack[] = ["charts"];
+const CHART_PACKS: Pack[] = ["charts"];
 const LOG_PACKS: Pack[] = ["charts", "powercharts"];
 
-/** What the map hands back from `getJSONData`: the levels key it was drawn with and its markers. */
-type MapJson = { chart?: { eqLevels?: string }; markers?: { items?: MarkerItem[] } } | undefined;
-
-type MapChart = FusionChartInstance & {
-  addMarker?: (item: MarkerItem) => void;
-  updateMarker?: (id: string, item: Partial<MarkerItem>) => void;
-  removeMarker?: (id: string) => void;
-  apiInstance?: { config?: { scalingParams?: { sFactor: number; translateX: number; translateY: number } } };
-};
-
-const markerKey = (m: MarkerItem) => `${m.fillcolor}|${m.fillalpha}|${m.bordercolor}|${m.borderthickness}|${m.borderalpha}|${m.tooltext}`;
-
-const levelsKeyOf = (levels: Record<string, number>) =>
-  Object.keys(levels)
-    .sort()
-    .map((id) => `${id}${levels[id]}`)
-    .join(",");
-
-/** How far the shaking from a quake has travelled, in km. Unlimited once the wave is past the outermost ring. */
-function reachKm(focus: Quake | null, t: number): number {
-  if (!focus) return 0;
-  const front = Math.max(0, t - focus.t) * S_WAVE_KMS;
-  return front > ringKm(focus.mag, focus.depth, 3) ? Infinity : front;
-}
-
-function desiredMarkers(s: QuakeState, focus: Quake | null, selected: number | null, by: ColourBy, mode: ChartMode, narrow: boolean): MarkerItem[] {
-  return [
-    ...s.quakes.map((q) => quakeMarker(q, s.t, by, mode, narrow, q.id === selected)),
-    ...stationMarkers(mode, narrow),
-    ...s.sites.map((site) => siteMarker(site, focus ? mmiAt(focus, site) : null, mode, narrow)),
-  ];
-}
-
-function mapData(levels: Record<string, number>, key: string, items: MarkerItem[], mode: ChartMode) {
-  const source = mapSource(levels, items, mode);
-  return { ...source, chart: { ...source.chart, eqLevels: key } };
-}
-
-/* The epicentre map: FusionMaps counties and markers, with shaking rings drawn on an overlay in the map's own units. */
-
-function QuakeMap({
-  state,
-  focus,
-  selected,
-  by,
-  mode,
-  narrow,
-  generation,
-  onSelect,
-}: {
-  state: QuakeState;
-  focus: Quake | null;
-  selected: number | null;
-  by: ColourBy;
-  mode: ChartMode;
-  narrow: boolean;
-  generation: number;
-  onSelect: (id: number) => void;
-}) {
-  const chartRef = useRef<MapChart | null>(null);
-  const drawn = useRef(new Map<string, string>());
-  const levelsKey = useRef("");
-  const lastFull = useRef(-99);
-  const busySince = useRef<number | null>(null);
-  const select = useRef(onSelect);
-  const [scale, setScale] = useState<MapScale | null>(null);
-  const version = `${mode}-${narrow}-${generation}`;
-
-  useEffect(() => {
-    select.current = onSelect;
-  });
-
-  const levels = countyLevels(focus, reachKm(focus, state.t));
-  const key = levelsKeyOf(levels);
-
-  const events = useMemo(() => {
-    const read = (chart: MapChart) => {
-      const next = scaleOf(chart);
-      setScale((prev) => (next && (!prev || prev.s !== next.s || prev.tx !== next.tx || prev.ty !== next.ty) ? next : prev));
-    };
-    return {
-      renderComplete: (e: { sender: FusionChartInstance }) => {
-        const chart = e.sender as MapChart;
-        if (chart !== chartRef.current) {
-          const json = chart.getJSONData?.() as MapJson;
-          drawn.current = new Map((json?.markers?.items ?? []).map((m) => [m.id, markerKey(m)]));
-          levelsKey.current = json?.chart?.eqLevels ?? "";
-          chartRef.current = chart;
-        }
-        busySince.current = null;
-        read(chart);
-      },
-      drawComplete: (e: { sender: FusionChartInstance }) => read(e.sender as MapChart),
-      resized: (e: { sender: FusionChartInstance }) => read(e.sender as MapChart),
-      markerClick: (_e: unknown, args?: unknown) => {
-        const id = String((args as { id?: string } | undefined)?.id ?? "").toLowerCase();
-        if (id.startsWith("q")) select.current(Number(id.slice(1)));
-      },
-    };
-  }, []);
-
-  useEffect(() => {
-    chartRef.current = null;
-  }, [version]);
-
-  useEffect(() => {
-    const chart = chartRef.current;
-    if (!chart || chart.disposed || !chart.addMarker || !chart.updateMarker || !chart.removeMarker) return;
-    if (busySince.current !== null && state.tick - busySince.current < 6) return;
-    const items = desiredMarkers(state, focus, selected, by, mode, narrow);
-    if (key !== levelsKey.current && state.tick - lastFull.current >= 4) {
-      levelsKey.current = key;
-      lastFull.current = state.tick;
-      busySince.current = state.tick;
-      drawn.current = new Map(items.map((m) => [m.id, markerKey(m)]));
-      chart.setChartData(mapData(levels, key, items, mode), "json");
-      return;
-    }
-    const want = new Set(items.map((m) => m.id));
-    for (const id of [...drawn.current.keys()]) {
-      if (want.has(id)) continue;
-      chart.removeMarker(id);
-      drawn.current.delete(id);
-    }
-    for (const m of items) {
-      const k = markerKey(m);
-      const had = drawn.current.get(m.id);
-      if (had === k) continue;
-      if (had === undefined) chart.addMarker(m);
-      else chart.updateMarker(m.id, { fillcolor: m.fillcolor, fillalpha: m.fillalpha, bordercolor: m.bordercolor, borderthickness: m.borderthickness, borderalpha: m.borderalpha, tooltext: m.tooltext });
-      drawn.current.set(m.id, k);
-    }
-  });
-
-  const label = focus
-    ? `Map of California counties with ${state.quakes.length} recent earthquakes as bubbles sized by magnitude. Rings and county colours show estimated shaking from the selected M${focus.mag.toFixed(1)} quake in ${focus.county} County.`
-    : "Map of California counties with recent earthquakes as bubbles sized by magnitude";
-
-  return (
-    <div className="relative h-[360px] w-full sm:h-[440px]">
-      <LiveChart
-        packs={MAP_PACKS}
-        map={MAP_ALIAS}
-        type={MAP_TYPE}
-        label={label}
-        className="h-full w-full"
-        version={version}
-        events={events}
-        build={() => mapData(levels, key, desiredMarkers(state, focus, selected, by, mode, narrow), mode)}
-      />
-      <MapOverlay scale={scale} focus={focus} t={state.t} sequence={state.sequence} mode={mode} narrow={narrow} />
-    </div>
-  );
-}
-
+type View = "whatif" | "live";
+type Speed = "1" | "60" | "600";
 
 /**
- * Keeps a chart instance for pushing data on the shared clock. The instance arrives
- * through `onReady`, after its first draw, and a disposed instance is never returned.
+ * Keeps a chart instance for pushing data on the shared clock. The instance arrives through `onReady`, after its
+ * first draw, and a disposed instance is never returned.
  */
 function useChart(version: string) {
   const ref = useRef<FusionChartInstance | null>(null);
@@ -241,64 +58,33 @@ function useChart(version: string) {
   return [get, ready] as const;
 }
 
-function headline(s: QuakeState, focus: Quake | null, latest: Quake | null): { title: string; detail: string; tone: Tone } {
-  const seq = s.sequence;
-  if (seq && s.t - seq.t0 < 3600) {
-    const after = seq.count === 1 ? "1 aftershock so far" : `${fmtInt(seq.count)} aftershocks so far`;
-    const big = seq.largest ? `, largest M${seq.largest.toFixed(1)}` : "";
-    return { title: `M${seq.mag.toFixed(1)} earthquake on the ${seq.fault}`, detail: `Main shock ${ago(s.t - seq.t0)}. ${after}${big}`, tone: "bad" };
-  }
-  if (focus && focus.mag >= 4 && s.t - focus.t < 900) {
-    return { title: `Felt earthquake, M${focus.mag.toFixed(1)}`, detail: `${focus.zone}, ${ago(s.t - focus.t)}`, tone: "warn" };
-  }
-  return {
-    title: "Network quiet",
-    detail: latest ? `Latest event M${latest.mag.toFixed(1)}, ${ago(s.t - latest.t)}` : "No events yet",
-    tone: "ok",
-  };
-}
-
-/** The alert level from the strongest shaking at a critical site. */
-function alertLevel(focus: Quake | null, s: QuakeState): { text: string; tone: Tone } {
-  if (!focus || s.t - focus.t > 3600) return { text: "Green", tone: "ok" };
-  const peak = Math.max(...s.sites.map((site) => level(mmiAt(focus, site))));
-  if (peak >= 8) return { text: "Red", tone: "bad" };
-  if (peak >= 7) return { text: "Orange", tone: "bad" };
-  if (peak >= 5) return { text: "Yellow", tone: "warn" };
-  return { text: "Green", tone: "ok" };
-}
-
-const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
-
-export default function EarthquakeWatch() {
-  const { mode } = useTheme();
-  const narrow = useNarrow();
+function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean; switcher: ReactNode }) {
+  const still = useReducedMotion();
   const [running, setRunning] = useState(true);
+  const [speed, setSpeed] = useState<Speed>("60");
   const [generation, setGeneration] = useState(0);
-  const [s, setS] = useSimulation(() => createQuakes(SEED), step, TICK_MS, running);
-  const [scenario, setScenario] = useState<ScenarioId>("hayward");
+  const [s, setS] = useSimulation<ReplayState>(() => createReplay(SEED), (cur) => step(cur, Number(speed)), TICK_MS, running);
   const [by, setBy] = useState<ColourBy>("age");
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<number | null>(null);
+  const [tip, setTip] = useState<Quake | null>(null);
 
   const chartVersion = `${mode}-${narrow}-${generation}`;
   const [traceChart, traceReady] = useChart(chartVersion);
-  const [fcChart, fcReady] = useChart(chartVersion);
+  const [hourChart, hourReady] = useChart(chartVersion);
   const [grChart, grReady] = useChart(chartVersion);
   const fed = useRef(0);
-  const fcKey = useRef("");
+  const hourDrawn = useRef("");
   const grDrawn = useRef("");
 
-  const picked = selected === null ? null : (s.quakes.find((q) => q.id === selected) ?? null);
+  const quakes = shownQuakes(s);
+  const picked = selected === null ? null : (quakes.find((q) => q.id === selected) ?? null);
   const focus = picked ?? autoFocus(s);
-  const latest = s.quakes[s.quakes.length - 1] ?? null;
+  const notable = latestNotable(s);
   const top = largest(s);
-  const fc = forecast(s);
-  const seqOn = hasSequence(s.grSeq);
-  const gr = seqOn ? grCurve(s.grSeq, true) : grCurve(s.gr);
-  const b = gr.b;
-  const head = headline(s, focus, latest);
-  const alert = alertLevel(focus, s);
+  const hours = hourly(s);
+  const hour = Math.min(23, Math.floor(s.t / 3600));
+  const recent = lastHour(s);
 
   useEffect(() => {
     const chart = traceChart();
@@ -313,88 +99,112 @@ export default function EarthquakeWatch() {
   }, [s.tick, s.trace, traceChart]);
 
   useEffect(() => {
-    const chart = fcChart();
+    const chart = hourChart();
     if (!chart) return;
-    const key = `${forecastKey(s)}|${Math.floor(s.tick / 4)}|${chartVersion}`;
-    if (key === fcKey.current) return;
-    fcKey.current = key;
-    chart.setChartData(forecastSource(s, mode, narrow), "json");
-  }, [s, mode, narrow, chartVersion, fcChart]);
+    const key = `${hour}|${hours[hour].count}|${chartVersion}`;
+    if (key === hourDrawn.current) return;
+    hourDrawn.current = key;
+    chart.setChartData(hourlySource(hours, hour, mode, narrow), "json");
+  }, [hour, hours, mode, narrow, chartVersion, hourChart]);
 
   useEffect(() => {
     const chart = grChart();
     if (!chart) return;
-    const key = `${grKey(s)}|${chartVersion}`;
+    const key = `${s.n}|${chartVersion}`;
     if (key === grDrawn.current || s.tick % 4 !== 0) return;
     grDrawn.current = key;
-    chart.setChartData(grSource(s.gr, s.grSeq, mode, narrow), "json");
-  }, [s, mode, narrow, chartVersion, grChart]);
+    chart.setChartData(grSource(quakes.map((q) => q.mag), mode, narrow), "json");
+  }, [s.n, s.tick, quakes, mode, narrow, chartVersion, grChart]);
 
   const pick = useCallback((id: number) => setSelected((cur) => (cur === id ? null : id)), []);
 
-  const start = () => {
-    setSelected(null);
-    setS((cur) => simulate(cur, scenario));
-    setRunning(true);
-  };
+  // Counties fill in as the S wave from the focus quake passes their centre.
+  const front = focus ? Math.max(0, s.t - focus.t) * V_S : 0;
+  const shadeQuake = focus && focus.mag >= 3.5 ? focus : null;
+  const shadeReach = shadeQuake ? Math.floor(front / 25) : -1;
+  const shades = useMemo(
+    () => (shadeQuake ? countyShades((p) => (distanceKm(shadeQuake, p) > (shadeReach + 1) * 25 ? null : mmiAt(shadeQuake.mag, distanceKm(shadeQuake, p), shadeQuake.depth)), true) : null),
+    [shadeQuake, shadeReach],
+  );
 
-  const reset = () => {
+  const counts = faultCounts(s);
+  const faultNote = useCallback(
+    (f: Fault) => {
+      const n = counts.counts.get(f.index) ?? 0;
+      if (!counts.total) return null;
+      return n ? `${Math.round((n / counts.total) * 100)}% of today's quakes so far, ${fmtInt(n)} of ${fmtInt(counts.total)}` : "No quakes on it today so far";
+    },
+    [counts],
+  );
+
+  const overlay = useCallback(
+    (sc: MapScale) => (
+        <LiveLayer
+          scale={sc}
+          quakes={quakes}
+          t={s.t}
+          wall={s.wall}
+          fresh={s.ringing}
+          focus={focus}
+          selected={selected}
+          by={by}
+          mode={mode}
+          narrow={narrow}
+          still={still}
+          onPick={pick}
+          onHover={setTip}
+        />
+    ),
+    [quakes, s.t, s.wall, s.ringing, focus, selected, by, mode, narrow, still, pick],
+  );
+
+  const restart = () => {
     setSelected(null);
-    setS(createQuakes(SEED + generation + 1));
+    setS(createReplay(SEED + generation + 1));
     setGeneration((g) => g + 1);
     setRunning(true);
   };
 
-  const toInspect = s.sites.filter((x) => x.status === "inspect").length;
-  const crews = s.sites.filter((x) => x.status === "enroute" || x.status === "inspecting").length;
-  const damaged = s.sites.filter((x) => x.status === "damage").length;
-  const recentRate = s.minutes.slice(-6, -1).reduce((a, n) => a + n, 0) / 5;
-  const sc = SCENARIOS[scenario];
+  const headQuake = notable ?? top;
+  // The headline follows the strongest quake of the last hour, not the latest small one.
+  const lead = autoFocus(s);
+  const status: Status = lead && lead.mag >= 4.5 ? "critical" : lead && lead.mag >= 3.5 ? "watch" : "normal";
+  const title = lead ? `M${lead.mag.toFixed(1)}, ${lead.place}` : "Network quiet";
+  const detail = lead ? `${ago(s.t - lead.t)}. Real data replay, ${REPLAY_DATE}` : `Real data replay, ${REPLAY_DATE}`;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      <StatusBar status={STATUS_OF[head.tone]} title={head.title} detail={head.detail} meta={clock(s.t)} label="Network status">
-        <select
-          aria-label="Fault for the simulated major quake"
-          title="Fault for the simulated major quake"
-          value={scenario}
-          onChange={(e) => setScenario(e.target.value as ScenarioId)}
-          className={CONTROL}
-        >
-          {SCENARIO_ORDER.map((id) => (
-            <option key={id} value={id}>
-              {SCENARIOS[id].label}
-            </option>
-          ))}
-        </select>
-        <button type="button" onClick={start} className={cn(CONTROL, "border-brand bg-brand text-white")}>
-          <Glyph name="quake" />
-          Simulate M{sc.mag.toFixed(1)}
-        </button>
-        <button type="button" onClick={reset} className={CONTROL}>
-          <Glyph name="reset" />
-          Reset
-        </button>
+    <>
+      <StatusBar status={status} title={title} detail={detail} meta={`${clock(s.t)} ${ZONE}`} label="Replay status">
+        {switcher}
+        <Segmented
+          label="Replay speed"
+          value={speed}
+          onChange={setSpeed}
+          options={[
+            { value: "1", label: "1×" },
+            { value: "60", label: "60×" },
+            { value: "600", label: "600×" },
+          ]}
+        />
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
+        <button type="button" onClick={restart} className={CONTROL}>
+          <Glyph name="reset" />
+          Restart
+        </button>
       </StatusBar>
 
       <KpiStrip count={4}>
-        <Kpi label="Alert level" value={alert.text} note="From shaking at critical sites" tone={alert.tone === "ok" ? null : alert.tone} />
-        <Kpi label="Largest, 24 h" value={top ? `M${top.mag.toFixed(1)}` : "None"} note={top ? `${ago(s.t - top.t)}, ${top.zone}` : undefined} tone={top ? magTone(top.mag) : null} />
-        <Kpi label="Events, last hour" value={fmtInt(lastHour(s))} note={`${recentRate.toFixed(1)} per minute lately`} tone={recentRate > 10 ? "warn" : null} />
-        <Kpi
-          label="Sites to inspect"
-          value={String(toInspect)}
-          note={[damaged ? `${damaged} with damage` : "", crews ? `${crews} ${crews === 1 ? "crew" : "crews"} out` : ""].filter(Boolean).join(", ") || "No crews out"}
-          tone={damaged ? "bad" : toInspect ? "warn" : null}
-        />
+        <Kpi label="Largest so far" value={top ? `M${top.mag.toFixed(1)}` : "None"} note={top ? `${clock(top.t).slice(0, 5)}, ${top.place}` : undefined} tone={top ? magTone(top.mag) : null} />
+        <Kpi label="Quakes so far" value={fmtInt(s.n)} note={`Of ${fmtInt(QUAKES.length)} that day, M0.5 or more`} />
+        <Kpi label="Last hour" value={fmtInt(recent)} note={lead && lead.mag >= 4 ? `Includes M${lead.mag.toFixed(1)} aftershocks` : "Background rate"} tone={lead && lead.mag >= 4 ? "warn" : null} />
+        <Kpi label="Felt reports" value={fmtCompact(feltReports(s))} note="Sent to USGS Did You Feel It?" />
       </KpiStrip>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Epicentre map"
-          subtitle="Last 24 hours, California"
+          subtitle={`Real quakes, ${REPLAY_DATE}`}
           aside={
             <Segmented
               label="Colour quakes by"
@@ -406,19 +216,33 @@ export default function EarthquakeWatch() {
               ]}
             />
           }
-          bodyClassName="gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_150px]"
         >
-          <QuakeMap state={s} focus={focus} selected={selected} by={by} mode={mode} narrow={narrow} generation={generation} onSelect={pick} />
-          <MapLegend by={by} mode={mode} narrow={narrow} />
+          <QuakeMap
+            mode={mode}
+            narrow={narrow}
+            version={chartVersion}
+            shades={shades}
+            label={`Map of California with ${s.n} real earthquakes from ${REPLAY_DATE} as bubbles sized by magnitude, over the major faults.${focus ? ` Rings show estimated shaking from the M${focus.mag.toFixed(1)} ${focus.place}.` : ""}`}
+            overlay={overlay}
+            faultNote={faultNote}
+          >
+            {(scale) => (
+              <>
+                {headQuake && <Callout q={headQuake} t={s.t} label={notable ? "Latest notable quake" : "Largest so far today"} />}
+                {tip && scale && <QuakeTip q={tip} scale={scale} />}
+              </>
+            )}
+          </QuakeMap>
+          <MapLegend view="live" by={by} mode={mode} narrow={narrow} />
         </Panel>
 
         <Panel
           className="xl:col-span-4"
-          title="Events"
-          subtitle={focus ? `Selected M${focus.mag.toFixed(1)}, ${selected === null ? "picked automatically" : "picked by you"}` : "Newest first"}
+          title="Quakes"
+          subtitle={focus ? `Selected M${focus.mag.toFixed(1)}, ${selected === null ? "the strongest lately" : "picked by you"}` : "Newest first"}
           aside={
             <Segmented
-              label="Show events"
+              label="Show quakes"
               value={filter}
               onChange={setFilter}
               options={[
@@ -431,41 +255,17 @@ export default function EarthquakeWatch() {
         >
           <div className="relative flex max-h-[440px] min-h-[320px] flex-1 flex-col xl:max-h-none">
             <div className="flex min-h-0 flex-1 flex-col xl:absolute xl:inset-0">
-              <EventList quakes={s.quakes} t={s.t} selected={selected} focusId={focus?.id ?? null} filter={filter} onSelect={pick} />
+              <EventList quakes={quakes} t={s.t} selected={selected} focusId={focus?.id ?? null} filter={filter} onSelect={pick} />
             </div>
           </div>
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel
-          className="xl:col-span-8"
-          title="Critical sites"
-          subtitle={focus ? `Shaking from the M${focus.mag.toFixed(1)}, ${focus.zone}` : "Estimated shaking"}
-          aside={
-            <button type="button" onClick={() => setS((cur) => dispatchAll(cur))} disabled={toInspect === 0} className={CONTROL}>
-              <Glyph name="send" />
-              Send all crews
-            </button>
-          }
-        >
-          <SiteBoard sites={s.sites} t={s.t} focus={focus} onDispatch={(id) => setS((cur) => dispatch(cur, id))} />
-        </Panel>
-
-        <Panel className="xl:col-span-4" title="Duty log" subtitle="Newest first">
-          <div className="relative flex max-h-[360px] min-h-[280px] flex-1 flex-col xl:max-h-none">
-            <div className="flex min-h-0 flex-1 flex-col xl:absolute xl:inset-0">
-              <DutyLog log={s.log} />
-            </div>
-          </div>
-        </Panel>
-      </div>
-
-      <Panel title="Live seismograph" subtitle={`Four stations, last ${TRACE_SECONDS} seconds`}>
+      <Panel title="Live seismograph" subtitle={`Modelled traces, last ${TRACE_SECONDS} seconds`}>
         <LiveChart
           packs={TRACE_PACKS}
           type="realtimeline"
-          label="Live seismograph traces for four stations. Bursts show earthquake waves arriving, first the P wave and then the stronger S wave."
+          label="Modelled seismograph traces at four stations. Bursts show the waves of each replayed quake arriving, first the P wave and then the stronger S wave."
           className="h-[240px] w-full"
           version={chartVersion}
           build={() => traceSource(s.trace, mode)}
@@ -475,49 +275,59 @@ export default function EarthquakeWatch() {
       </Panel>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel className="xl:col-span-7" title="Aftershock forecast" subtitle={fc.active ? "Omori decay after the main shock" : "No active sequence, background rate"}>
-          <div className="mb-3 grid grid-cols-3 gap-2">
-            <Stat label="M3+ next hour" value={fmtInt(fc.m3Hour)} note="Expected count" tone={fc.active && fc.m3Hour >= 10 ? "warn" : null} />
-            <Stat label="M5+ next 24 h" value={percent(fc.m5Day)} note="Chance of one or more" tone={fc.m5Day >= 0.5 ? "bad" : fc.m5Day >= 0.1 ? "warn" : null} />
-            <Stat label="M6+ next 7 days" value={percent(fc.m6Week)} note="Chance of one or more" tone={fc.m6Week >= 0.25 ? "bad" : fc.m6Week >= 0.05 ? "warn" : null} />
-          </div>
+        <Panel className="xl:col-span-7" title="Quakes per hour" subtitle={`${REPLAY_DATE}, Pacific time`} value={fmtInt(hours[hour].count)} unit="this hour">
           <LiveChart
-            packs={COMBI_PACKS}
-            type="mscombi2d"
-            label="Columns of events recorded per minute over the last 15 minutes, with a line for the expected rate that continues 10 minutes ahead"
+            packs={CHART_PACKS}
+            type="column2d"
+            label="Column chart of real earthquakes per hour of the day so far, coloured by the largest quake in each hour"
             className="h-[240px] w-full"
             version={chartVersion}
-            build={() => forecastSource(s, mode, narrow)}
-            onReady={fcReady}
+            build={() => hourlySource(hours, hour, mode, narrow)}
+            onReady={hourReady}
           />
-          <ChartKey
-            items={[
-              { label: "Recorded per minute", color: FORECAST_COLORS.bar[mode], kind: "bar" },
-              { label: fc.active ? "Expected from the aftershock model" : "Expected background rate", color: FORECAST_COLORS.line[mode], kind: "line" },
-              { label: "Forecast ahead", color: FORECAST_COLORS.line[mode], kind: "dash" },
-            ]}
-          />
+          <ChartKey items={HOUR_CLASSES.map((c) => ({ label: c.label, color: c.color[mode], kind: "bar" as const }))} />
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Magnitude and frequency" subtitle="Events at or above each magnitude" value={b.toFixed(2)} unit={seqOn ? "b-value, aftershocks" : "b-value"}>
+        <Panel className="xl:col-span-5" title="Magnitude and frequency" subtitle="Quakes at or above each magnitude">
           <LiveChart
             packs={LOG_PACKS}
             type="logmsline"
-            label={`Log scale chart of how many earthquakes today reached each magnitude or more, with fitted lines. The ${seqOn ? "aftershock" : "background"} b-value is ${b.toFixed(2)}.`}
-            className="h-[280px] w-full"
+            label="Log scale chart of how many of today's real earthquakes reached each magnitude or more, with a fitted Gutenberg and Richter line"
+            className="h-[240px] w-full"
             version={chartVersion}
-            build={() => grSource(s.gr, s.grSeq, mode, narrow)}
+            build={() => grSource(quakes.map((q) => q.mag), mode, narrow)}
             onReady={grReady}
           />
           <ChartKey
             items={[
-              { label: "Background", color: GR_COLORS.background[mode], kind: "dot" },
-              ...(seqOn ? [{ label: "Main shock and aftershocks", color: GR_COLORS.sequence[mode], kind: "dot" as const }] : []),
-              { label: `Fits start where the record is complete, M${gr.mc.toFixed(1)}`, color: (seqOn ? GR_COLORS.sequence : GR_COLORS.background)[mode], kind: "dash" },
+              { label: "Recorded today", color: GR_COLOR[mode], kind: "dot" },
+              { label: "Gutenberg-Richter fit", color: GR_FIT_COLOR[mode], kind: "dash" },
             ]}
           />
         </Panel>
       </div>
-    </div>
+
+      <p className="text-xs text-dim">
+        Quakes from the USGS ComCat catalog, replayed in order. Seismograph traces and shaking rings are modelled.
+      </p>
+    </>
   );
+}
+
+export default function EarthquakeWatch() {
+  const { mode } = useTheme();
+  const narrow = useNarrow();
+  const [view, setView] = useState<View>("whatif");
+  const switcher = (
+    <Segmented
+      label="View"
+      value={view}
+      onChange={setView}
+      options={[
+        { value: "whatif", label: "What if?" },
+        { value: "live", label: "Live" },
+      ]}
+    />
+  );
+  return <div className="flex flex-col gap-4 sm:gap-5">{view === "whatif" ? <ScenarioView mode={mode} narrow={narrow} switcher={switcher} /> : <LiveView mode={mode} narrow={narrow} switcher={switcher} />}</div>;
 }

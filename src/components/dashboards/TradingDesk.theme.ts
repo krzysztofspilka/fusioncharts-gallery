@@ -1,4 +1,5 @@
 import type { ChartMode } from "@/lib/skins";
+import type { Security } from "@/components/dashboards/TradingDesk.data";
 
 export const FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
 
@@ -22,8 +23,7 @@ export const COLORS: Record<ChartMode, Record<string, string>> = {
     sma50: "#8a6cff",
     band: "#28d9c5",
     volume: "#5b8def",
-    earnings: "#8a6cff",
-    dividend: "#28d9c5",
+    fed: "#ff5c7a",
     today: "#b9a8ff",
     month: "#6a7186",
     change: "#5b8def",
@@ -55,8 +55,7 @@ export const COLORS: Record<ChartMode, Record<string, string>> = {
     sma50: "#6d4bff",
     band: "#0fb5a4",
     volume: "#5b8def",
-    earnings: "#6d4bff",
-    dividend: "#0fb5a4",
+    fed: "#e0335a",
     today: "#6d4bff",
     month: "#8b93a7",
     change: "#5b8def",
@@ -92,14 +91,9 @@ function fixed(n: number, digits: number): string {
 }
 
 export const money = (n: number, digits = 2) => `${n < 0 ? MINUS : ""}$${fixed(Math.abs(n), digits)}`;
-export const num = (n: number, digits = 2) => `${n < 0 ? MINUS : ""}${fixed(Math.abs(n), digits)}`;
 export const pct = (n: number, sign = true, digits = 1) => {
   const r = Number((n * 100).toFixed(digits));
   return `${r < 0 ? MINUS : sign && r > 0 ? "+" : ""}${Math.abs(r).toFixed(digits)}%`;
-};
-export const signed = (n: number, digits = 2) => {
-  const r = Number(n.toFixed(digits));
-  return `${r < 0 ? MINUS : r > 0 ? "+" : ""}${Math.abs(r).toFixed(digits)}`;
 };
 export const bp = (n: number) => {
   const r = Math.round(n);
@@ -107,8 +101,15 @@ export const bp = (n: number) => {
 };
 const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 export const day = (t: number) => DAY.format(t);
-export const shares = (n: number) => {
+/** A size in an instrument's unit, short: 2.5M, 40K. */
+export const units = (n: number) => {
   const a = Math.abs(n);
   const s = n < 0 ? MINUS : "";
-  return a >= 1_000_000 ? `${s}${(a / 1_000_000).toFixed(2)}M` : a >= 10_000 ? `${s}${(a / 1000).toFixed(1)}K` : `${s}${fixed(a, 0)}`;
+  return a >= 1_000_000 ? `${s}${Number((a / 1_000_000).toFixed(2))}M` : a >= 10_000 ? `${s}${Number((a / 1000).toFixed(1))}K` : `${s}${fixed(a, 0)}`;
 };
+
+/** An instrument's price: dollars for energy, percent for a yield, a plain rate for a currency. */
+export const px = (s: Security, v: number, digits = s.digits) => (s.kind === "price" ? money(v, digits) : s.kind === "yield" ? `${fixed(v, digits)}%` : fixed(v, digits));
+
+/** A change on the day: basis points for a yield, percent for the rest. `change` is already in those units. */
+export const move = (s: Security, change: number) => (s.kind === "yield" ? bp(change) : pct(change / 100, true, 2));

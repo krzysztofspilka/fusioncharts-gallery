@@ -37,7 +37,6 @@ export interface Preset {
   id: string;
   name: string;
   theme: Theme;
-  note?: string;
   vision?: Vision;
   checks?: Vision[];
 }
@@ -210,7 +209,6 @@ export function paletteFor(theme: Theme, mode: Mode): string[] {
 interface AccessibleDefinition {
   id: string;
   name: string;
-  note: string;
   vision: Vision;
   checks?: Vision[];
   light: string[];
@@ -219,22 +217,21 @@ interface AccessibleDefinition {
 }
 
 const ACCESSIBLE_DEFINITIONS: AccessibleDefinition[] = [
-  { id: "a11y-universal", name: "Universal", note: "Safe for every common type", vision: "deuteranopia", checks: ["protanopia", "deuteranopia", "tritanopia"], light: ["#3b85ce", "#db6e00", "#007a5a", "#b0407f", "#8a6100", "#6a7eaf"], dark: ["#66c2ff", "#e69f00", "#2bbf8f", "#cc79a7", "#f0e442", "#f08a4b"] },
-  { id: "a11y-protanopia", name: "Protanopia", note: "No red cones", vision: "protanopia", light: ["#004488", "#b8860b", "#11659c", "#7a5c00", "#5a86c8", "#222255"], dark: ["#66aaee", "#ddaa33", "#aaccff", "#ffdd88", "#4477aa", "#bbbbbb"] },
-  { id: "a11y-protanomaly", name: "Protanomaly", note: "Weak red cones", vision: "protanomaly", light: ["#136daa", "#bd7100", "#33448a", "#805900", "#5b8fd6", "#4b4b4b"], dark: ["#19a5e1", "#e6a817", "#99bbee", "#ffd166", "#5b8def", "#cccccc"] },
-  { id: "a11y-deuteranopia", name: "Deuteranopia", note: "No green cones", vision: "deuteranopia", light: ["#005a9c", "#c25a00", "#4f7cc4", "#704300", "#2a2a6e", "#9a6a2a"], dark: ["#6cb4f0", "#ff9933", "#a8c9fa", "#ffcc66", "#5577cc", "#e0e0e0"] },
-  { id: "a11y-deuteranomaly", name: "Deuteranomaly", note: "Weak green cones, the most common type", vision: "deuteranomaly", light: ["#0957a5", "#d36317", "#6a5acd", "#8f6b00", "#2f8fbf", "#555555"], dark: ["#64a8ff", "#ff8c42", "#b39ddb", "#ffd54f", "#47c8ff", "#d0d0d0"] },
-  { id: "a11y-tritanopia", name: "Tritanopia", note: "No blue cones", vision: "tritanopia", light: ["#ba3021", "#0a5748", "#8e2a57", "#2e7d32", "#b03b46", "#37474f"], dark: ["#ff6b6b", "#4dd0b4", "#f98bac", "#7fd47f", "#ffab91", "#cfd8dc"] },
-  { id: "a11y-tritanomaly", name: "Tritanomaly", note: "Weak blue cones", vision: "tritanomaly", light: ["#c62828", "#00796b", "#6a1b9a", "#2e7d32", "#ad1457", "#424242"], dark: ["#ef5350", "#4db6ac", "#ce93d8", "#81c784", "#f48fb1", "#e0e0e0"] },
-  { id: "a11y-achromatopsia", name: "Achromatopsia", note: "No colour vision, contrast by lightness", vision: "achromatopsia", light: ["#0b0e14", "#3b291c", "#38515e", "#876d48", "#9a8eb4"], dark: ["#516997", "#b38360", "#9bb6c3", "#e1d7c8", "#fefefe"] },
-  { id: "a11y-low-vision", name: "Low vision", note: "High contrast with large text", vision: "normal", checks: ["normal", "deuteranopia"], light: ["#003d99", "#b30000", "#006600", "#5c2d91", "#a46337", "#000000"], dark: ["#66b3ff", "#ff6666", "#66ff66", "#d9b3ff", "#ffcc33", "#ffffff"], overrides: { fontSize: 15, lineWidth: 4, anchorRadius: 6, values: true, gridAlpha: 22 } },
-  { id: "a11y-calm", name: "Calm focus", note: "Fewer colours and no motion for easier reading", vision: "normal", checks: ["normal", "deuteranopia"], light: ["#1f5fa8", "#b3541e", "#4d7a2a", "#7d57a2", "#2f7d7d"], dark: ["#56a9e1", "#d48754", "#9cc97a", "#b9a3e0", "#7ac7c7"], overrides: { animation: false, values: true, density: "comfortable", fillAlpha: 85 } },
+  { id: "a11y-universal", name: "Universal", vision: "deuteranopia", checks: ["protanopia", "deuteranopia", "tritanopia"], light: ["#3b85ce", "#db6e00", "#007a5a", "#b0407f", "#8a6100", "#6a7eaf"], dark: ["#66c2ff", "#e69f00", "#2bbf8f", "#cc79a7", "#f0e442", "#f08a4b"] },
+  { id: "a11y-protanopia", name: "Protanopia", vision: "protanopia", light: ["#004488", "#b8860b", "#11659c", "#7a5c00", "#5a86c8", "#222255"], dark: ["#66aaee", "#ddaa33", "#aaccff", "#ffdd88", "#4477aa", "#bbbbbb"] },
+  { id: "a11y-protanomaly", name: "Protanomaly", vision: "protanomaly", light: ["#136daa", "#bd7100", "#33448a", "#805900", "#5b8fd6", "#4b4b4b"], dark: ["#19a5e1", "#e6a817", "#99bbee", "#ffd166", "#5b8def", "#cccccc"] },
+  { id: "a11y-deuteranopia", name: "Deuteranopia", vision: "deuteranopia", light: ["#005a9c", "#c25a00", "#4f7cc4", "#704300", "#2a2a6e", "#9a6a2a"], dark: ["#6cb4f0", "#ff9933", "#a8c9fa", "#ffcc66", "#5577cc", "#e0e0e0"] },
+  { id: "a11y-deuteranomaly", name: "Deuteranomaly", vision: "deuteranomaly", light: ["#0957a5", "#d36317", "#6a5acd", "#8f6b00", "#2f8fbf", "#555555"], dark: ["#64a8ff", "#ff8c42", "#b39ddb", "#ffd54f", "#47c8ff", "#d0d0d0"] },
+  { id: "a11y-tritanopia", name: "Tritanopia", vision: "tritanopia", light: ["#ba3021", "#0a5748", "#8e2a57", "#2e7d32", "#b03b46", "#37474f"], dark: ["#ff6b6b", "#4dd0b4", "#f98bac", "#7fd47f", "#ffab91", "#cfd8dc"] },
+  { id: "a11y-tritanomaly", name: "Tritanomaly", vision: "tritanomaly", light: ["#c62828", "#00796b", "#6a1b9a", "#2e7d32", "#ad1457", "#424242"], dark: ["#ef5350", "#4db6ac", "#ce93d8", "#81c784", "#f48fb1", "#e0e0e0"] },
+  { id: "a11y-achromatopsia", name: "Achromatopsia", vision: "achromatopsia", light: ["#0b0e14", "#3b291c", "#38515e", "#876d48", "#9a8eb4"], dark: ["#516997", "#b38360", "#9bb6c3", "#e1d7c8", "#fefefe"] },
+  { id: "a11y-low-vision", name: "Low vision", vision: "normal", checks: ["normal", "deuteranopia"], light: ["#003d99", "#b30000", "#006600", "#5c2d91", "#a46337", "#000000"], dark: ["#66b3ff", "#ff6666", "#66ff66", "#d9b3ff", "#ffcc33", "#ffffff"], overrides: { fontSize: 15, lineWidth: 4, anchorRadius: 6, values: true, gridAlpha: 22 } },
+  { id: "a11y-calm", name: "Calm focus", vision: "normal", checks: ["normal", "deuteranopia"], light: ["#1f5fa8", "#b3541e", "#4d7a2a", "#7d57a2", "#2f7d7d"], dark: ["#56a9e1", "#d48754", "#9cc97a", "#b9a3e0", "#7ac7c7"], overrides: { animation: false, values: true, density: "comfortable", fillAlpha: 85 } },
 ];
 
-const accessible = ({ id, name, note, vision, checks, light, dark, overrides = {} }: AccessibleDefinition): Preset => ({
+const accessible = ({ id, name, vision, checks, light, dark, overrides = {} }: AccessibleDefinition): Preset => ({
   id,
   name,
-  note,
   vision,
   checks: checks ?? [vision],
   theme: { ...base, palette: light, darkPalette: dark, border: true, anchors: true, anchorRadius: 5, lineWidth: 3, ...overrides },

@@ -1,4 +1,4 @@
-/** The live order book for the security on screen. Pure functions: each step returns a new book. */
+/** The simulated order book for the instrument being traded. Pure functions: each step returns a new book. */
 
 interface Print {
   id: number;
@@ -10,8 +10,10 @@ interface Print {
 
 export interface Book {
   symbol: string;
-  /** Tick size in cents. */
-  cents: number;
+  /** Price step. */
+  tick: number;
+  /** Decimals a price shows. */
+  digits: number;
   /** Best bid and best ask, in ticks. */
   bid: number;
   ask: number;
@@ -40,20 +42,14 @@ export interface BookDrive {
 export const DEPTH = 20;
 const TAPE = 24;
 
-function tickCents(price: number): number {
-  if (price < 25) return 1;
-  if (price < 60) return 2;
-  if (price < 150) return 5;
-  return 10;
-}
-
 export function clockLabel(seconds: number): string {
   const s = Math.floor(seconds);
   return [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
-export const bidAt = (b: Book, i: number) => ((b.bid - i) * b.cents) / 100;
-export const askAt = (b: Book, i: number) => ((b.ask + i) * b.cents) / 100;
+const at = (b: Book, ticks: number) => Number((ticks * b.tick).toFixed(b.digits));
+export const bidAt = (b: Book, i: number) => at(b, b.bid - i);
+export const askAt = (b: Book, i: number) => at(b, b.ask + i);
 export const bestBid = (b: Book) => bidAt(b, 0);
 export const bestAsk = (b: Book) => askAt(b, 0);
 
@@ -61,13 +57,13 @@ function level(base: number, i: number, thin: number, z: () => number): number {
   return Math.max(100, Math.round((base * (0.55 + 0.09 * i) * Math.exp(z() * 0.35)) / thin / 100) * 100);
 }
 
-export function openBook(symbol: string, price: number, volume: number, clock: number, z: () => number): Book {
-  const cents = tickCents(price);
-  const bid = Math.floor((price * 100) / cents);
-  const base = Math.max(200, Math.round(volume / 4000 / 100) * 100);
+export function openBook(symbol: string, price: number, spec: { tick: number; digits: number; lot: number }, clock: number, z: () => number): Book {
+  const bid = Math.floor(price / spec.tick + 1e-9);
+  const base = spec.lot;
   return {
     symbol,
-    cents,
+    tick: spec.tick,
+    digits: spec.digits,
     bid,
     ask: bid + 1,
     bids: Array.from({ length: DEPTH }, (_, i) => level(base, i, 1, z)),
@@ -82,7 +78,7 @@ export function openBook(symbol: string, price: number, volume: number, clock: n
 }
 
 export function stepBook(prev: Book, drive: BookDrive, rand: () => number, z: () => number): Book {
-  const { cents, base } = prev;
+  const { tick, base } = prev;
   let bids = prev.bids.slice();
   let asks = prev.asks.slice();
   let bid = prev.bid;
@@ -90,7 +86,7 @@ export function stepBook(prev: Book, drive: BookDrive, rand: () => number, z: ()
   let last = prev.last;
   let lastSide = prev.lastSide;
   let printId = prev.printId;
-  const anchor = (drive.anchor * 100) / cents;
+  const anchor = drive.anchor / tick;
 
   // In a fast market the model can run several ticks away from the book. Re-centre the book on it.
   const away = Math.round(anchor - (bid + ask) / 2);
@@ -120,8 +116,8 @@ export function stepBook(prev: Book, drive: BookDrive, rand: () => number, z: ()
   for (let k = 0; k < count; k += 1) {
     const lean = Math.max(-0.4, Math.min(0.4, (anchor - (bid + ask) / 2) * 0.3));
     const side: "buy" | "sell" = rand() < 0.5 + lean ? "buy" : "sell";
-    const size = Math.max(10, Math.round((base * 0.45 * Math.sqrt(drive.activity) * Math.exp(z() * 0.8)) / 10) * 10);
-    const at = side === "buy" ? (ask * cents) / 100 : (bid * cents) / 100;
+    const size = Math.max(100, Math.round((base * 0.45 * Math.sqrt(drive.activity) * Math.exp(z() * 0.8)) / 100) * 100);
+    const price = Number(((side === "buy" ? ask : bid) * tick).toFixed(prev.digits));
     if (side === "buy") {
       asks[0] -= size;
       if (asks[0] <= 0) {
@@ -148,10 +144,10 @@ export function stepBook(prev: Book, drive: BookDrive, rand: () => number, z: ()
       }
     }
     printId += 1;
-    last = at;
+    last = price;
     lastSide = side;
     const time = prev.clock + ((drive.clock - prev.clock) * (k + 1)) / count;
-    prints.push({ id: printId, time: clockLabel(time), price: at, size, side });
+    prints.push({ id: printId, time: clockLabel(time), price, size, side });
   }
 
   const settle = (sizes: number[]) =>
@@ -162,7 +158,8 @@ export function stepBook(prev: Book, drive: BookDrive, rand: () => number, z: ()
 
   return {
     symbol: prev.symbol,
-    cents,
+    tick,
+    digits: prev.digits,
     bid,
     ask,
     bids: settle(bids),

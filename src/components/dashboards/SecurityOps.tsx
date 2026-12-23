@@ -13,6 +13,7 @@ import {
   LiveChart,
   mmss,
   Panel,
+  PlayPause,
   ScenarioButton,
   Segmented,
   StatusBadge,
@@ -27,7 +28,8 @@ import {
   type TimeRange,
 } from "@/components/dashboards/kit";
 import { CELLS } from "@/components/dashboards/SecurityOps.attack";
-import { COMPANY, COUNTRIES, COVERAGE_TARGET, SEVERITIES, SEVERITY_LABEL, SLA, TIER_LABEL, VULNS, VULN_SLA_DAYS, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
+import { COMPANY, COUNTRIES, COVERAGE_TARGET, SEVERITIES, SEVERITY_LABEL, SLA, TIER_LABEL, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
+import { KEV_GROUPS, KEV_START, kevAdded, kevDate, kevDueSoon, kevGroups, kevLatest, kevMedian, kevRansomware, kevUpTo, kevWeekOf, kevWeeks, nextKevDay } from "@/components/dashboards/SecurityOps.kev";
 import {
   alertsHourBefore,
   alertsLastHour,
@@ -66,6 +68,8 @@ import {
   heatSource,
   incidentHex,
   ingestionFeed,
+  kevGroupSource,
+  kevWeeklySource,
   ingestionSeries,
   ingestionSource,
   LOAD_BANDS,
@@ -85,10 +89,9 @@ import {
   SOURCE_COLORS,
   TIER_COLORS,
   treemapSource,
-  vulnSource,
   type Range,
 } from "@/components/dashboards/SecurityOps.charts";
-import { Containment, GanttChart, IncidentList, incidentState, Key, KeyList, LABEL, MapChart, Reading, ReplayBar, SourceRows, TechniqueDetail } from "@/components/dashboards/SecurityOps.parts";
+import { Containment, GanttChart, IncidentList, incidentState, KevList, KevScrub, Key, KeyList, LABEL, MapChart, Reading, ReplayBar, SourceRows, TechniqueDetail } from "@/components/dashboards/SecurityOps.parts";
 
 const SEED = 7;
 const FRAMES_N = 600;
@@ -101,22 +104,25 @@ const TIMESERIES: Pack[] = ["timeseries"];
 interface World {
   soc: Soc;
   frames: Soc[];
+  /** The replayed day of CISA's real catalog, one day a tick while `kevOn`. */
+  kev: number;
+  kevOn: boolean;
 }
 
 const initWorld = (): World => {
   const soc = createSoc(SEED);
-  return { soc, frames: [soc] };
+  return { soc, frames: [soc], kev: KEV_START, kevOn: true };
 };
 
 const stepWorld = (w: World): World => {
   const soc = stepSoc(w.soc);
-  return { soc, frames: [...w.frames, soc].slice(-FRAMES_N) };
+  return { ...w, soc, frames: [...w.frames, soc].slice(-FRAMES_N), kev: w.kevOn ? nextKevDay(w.kev) : w.kev };
 };
 
 /** Applies an action to the live state and records it as the latest frame. */
 const applyTo = (w: World, fn: (s: Soc) => Soc): World => {
   const soc = fn(w.soc);
-  return { soc, frames: [...w.frames.slice(0, -1), soc] };
+  return { ...w, soc, frames: [...w.frames.slice(0, -1), soc] };
 };
 
 const SEVERITY_OPTIONS: { value: SlaSeverity; label: string }[] = [
@@ -174,6 +180,18 @@ export default function SecurityOps() {
     250,
     replaying && replayOn,
   );
+  // The simulation's clock stops while its frames replay, so the catalog keeps its own day a second.
+  useTick(() => setWorld((w) => ({ ...w, kev: nextKevDay(w.kev) })), TICK_MS, replaying && world.kevOn);
+  const kevDay = world.kev;
+  const kevNow = kevUpTo(kevDay);
+  const kevMonth = kevAdded(kevDay - 30, kevDay);
+  const kevMonthBefore = kevAdded(kevDay - 60, kevDay - 30);
+  const kevDue = kevDueSoon(kevDay, 7);
+  const kevMid = kevMedian(kevDay, 90);
+  const kevRansom = kevRansomware(kevDay, 90);
+  const kevSpark = useMemo(() => kevWeeks(kevDay, 12).map((w) => (w.counts ?? []).reduce((a, b) => a + b, 0)), [kevDay]);
+  const seekKev = (day: number) => setWorld((w) => ({ ...w, kev: day, kevOn: false }));
+  const toggleKev = () => setWorld((w) => ({ ...w, kevOn: !w.kevOn }));
 
   const chooseRange = (next: TimeRange) => {
     if (next === "replay" && !replaying) {
@@ -202,7 +220,6 @@ export default function SecurityOps() {
   const alertsBefore = alertsHourBefore(view);
   const week = thisWeek(view);
   const lastWeek = view.weeks[view.weeks.length - 2];
-  const mttd = weekMean(week, "mttd");
   const mttr = weekMean(week, "mttr");
   const queue = Math.round(view.queue);
   const queueBefore = view.minutes.length ? Math.round(view.minutes[0].queue) : queue;
@@ -263,6 +280,9 @@ export default function SecurityOps() {
     { name: "tree", key: `${mode}|${narrow}|${Math.floor(view.t / 300)}|${view.scenario ? Math.floor(view.t / 120) : ""}`, build: () => treemapSource(groupCounts, mode, narrow) },
     { name: "graph", key: graphKey, build: () => graphSource(incident, view.contained, mode, narrow, pickedNode) },
     { name: "load", key: `${mode}|${narrow}|${Math.floor(view.t / 300)}|${view.load.hour}`, build: () => loadSource(view, mode, narrow) },
+    // The catalog charts redraw only when an addition lands or the week turns over.
+    { name: "kev", key: `${mode}|${narrow}|${kevNow}|${kevWeekOf(kevDay)}`, build: () => kevWeeklySource(kevWeeks(kevDay), mode, narrow) },
+    { name: "cwe", key: `${mode}|${narrow}|${kevNow}|${kevUpTo(kevDay - 90)}`, build: () => kevGroupSource(kevGroups(kevDay, 90), mode, narrow) },
   ];
   // Push changes into the charts that are drawn. React never diffs chart data.
   useEffect(() => {
@@ -433,7 +453,7 @@ export default function SecurityOps() {
             key="hero"
             className="md:col-span-2 xl:col-span-8"
             title="ATT&CK techniques"
-            subtitle="Alerts today by technique"
+            subtitle="Simulated alerts today by technique"
             aside={
               <div className="flex flex-wrap gap-x-5 gap-y-2">
                 <Reading label="Priority coverage" value={`${COVERAGE.overall.toFixed(0)}%`} />
@@ -476,6 +496,52 @@ export default function SecurityOps() {
                   alerts={view.rail.slice(0, 24).map((a) => ({ id: a.id, status: a.status, time: clock(a.t), title: a.title, detail: a.detail }))}
                   onSelect={selectAlert}
                 />
+              </div>
+            </div>
+          </Panel>,
+          <Panel
+            key="kev"
+            className="md:col-span-2 xl:col-span-12"
+            title="Known exploited vulnerabilities"
+            subtitle="Real data, CISA KEV, 2025–26"
+            aside={
+              <div className="flex items-center gap-4">
+                <p className="text-2xl font-light tabular-nums leading-none tracking-tight text-ink">
+                  <span className="sr-only">Replay date </span>
+                  {kevDate(kevDay)}
+                </p>
+                <PlayPause running={world.kevOn} onToggle={toggleKev} />
+              </div>
+            }
+          >
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+              <div className="min-w-0 xl:col-span-7">
+                <p className={cn(LABEL, "mb-2")}>Added per week, by CVSS score</p>
+                <LiveChart
+                  packs={CHARTS}
+                  type="stackedcolumn2d"
+                  label="Stacked column chart of CVEs added to CISA's Known Exploited Vulnerabilities catalog each week, by CVSS severity, over the last 26 weeks of the replay"
+                  className="h-[240px] w-full"
+                  version={version}
+                  build={builder("kev")}
+                  onChart={drop("kev")}
+                  onReady={keep("kev")}
+                />
+                <KeyList label="CVSS key">
+                  {SEVERITIES.map((s, i) => (
+                    <Key key={s} color={SEVERITY_COLORS[mode][i]} label={SEVERITY_LABEL[s]} />
+                  ))}
+                </KeyList>
+                <KevScrub day={kevDay} onSeek={seekKev} />
+              </div>
+              <div className="min-w-0 xl:col-span-5">
+                <p className={LABEL}>Latest additions</p>
+                <KevList rows={kevLatest(kevDay, 5)} day={kevDay} colors={SEVERITY_COLORS[mode]} />
+                <div className="mt-3 grid grid-cols-3 gap-3">
+                  <Reading label="Due soon" value={String(kevDue)} unit="7 d" status={kevDue >= 8 ? "watch" : null} />
+                  <Reading label="Median CVSS" value={kevMid === null ? "None" : kevMid.toFixed(1)} unit="90 d" />
+                  <Reading label="Ransomware" value={String(kevRansom)} unit="90 d" />
+                </div>
               </div>
             </div>
           </Panel>,
@@ -618,23 +684,20 @@ export default function SecurityOps() {
               ))}
             </KeyList>
           </Panel>,
-          <Panel key="vuln" className="xl:col-span-3" title="Vulnerability exposure" subtitle="Open findings by age" value={fmtInt(VULN_TOTAL)}>
+          <Panel key="cwe" className="xl:col-span-3" title="Exploited weaknesses" subtitle="Real data, KEV adds by CWE, 90 days">
             <LiveChart
               packs={CHARTS}
-              type="stackedcolumn2d"
-              label="Stacked column chart of open vulnerabilities by severity in four age bands"
-              className="h-[250px] w-full"
+              type="bar2d"
+              label="Bar chart of the CVEs added to CISA's catalog in the last 90 days of the replay, by weakness type"
+              className="h-[300px] w-full"
               version={version}
-              build={() => vulnSource(mode, narrow)}
+              build={builder("cwe")}
+              onChart={drop("cwe")}
+              onReady={keep("cwe")}
             />
-            <KeyList label="Severity key">
-              {SEVERITIES.map((s, i) => (
-                <Key key={s} color={SEVERITY_COLORS[mode][i]} label={SEVERITY_LABEL[s]} />
-              ))}
-            </KeyList>
             <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-1">
-              <Reading label={`Critical over ${VULN_SLA_DAYS.critical} days`} value={String(CRIT_LATE)} status="critical" />
-              <Reading label={`High over ${VULN_SLA_DAYS.high} days`} value={fmtInt(HIGH_LATE)} status="watch" />
+              <Reading label="In 90 days" value={String(kevAdded(kevDay - 90, kevDay))} unit="CVEs" />
+              <Reading label="Most common" value={KEV_GROUPS[topGroup(kevGroups(kevDay, 90))]} />
             </div>
           </Panel>,
   ];
@@ -650,7 +713,14 @@ export default function SecurityOps() {
         status={critConfirmed ? "critical" : critOpen ? "watch" : undefined}
       />
       <KpiTile label="Alerts last hour" value={fmtInt(alertsHour)} delta={delta(pct(alertsHour, alertsBefore), 0, "%", false)} spark={sparks.alerts} note={narrow ? undefined : "vs hour before"} />
-      <KpiTile label="Time to detect" value={mttd.toFixed(1)} unit="min" delta={delta(mttd - weekMean(lastWeek, "mttd"), 1, " min", false)} spark={view.weeks.slice(-12).map((w) => weekMean(w, "mttd"))} />
+      <KpiTile
+        label="Added to KEV"
+        value={String(kevMonth)}
+        unit="in 30 d"
+        delta={{ text: `${kevMonth - kevMonthBefore >= 0 ? "+" : "−"}${Math.abs(kevMonth - kevMonthBefore)}`, direction: kevMonth === kevMonthBefore ? "flat" : kevMonth > kevMonthBefore ? "up" : "down" }}
+        note={narrow ? undefined : "vs 30 d before"}
+        spark={kevSpark}
+      />
       <KpiTile
         label="Time to respond"
         value={fmtInt(mttr)}
@@ -704,7 +774,7 @@ export default function SecurityOps() {
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">{pinned ? [...incidentPanels, ...main, ...rest] : [...main, ...incidentPanels, ...rest]}</div>
 
       <p className="text-xs text-dim">
-        {COMPANY} {view.scenario ? "scenario" : "feed"}, simulated at {view.scenario ? "40×" : "5×"} speed
+        Sources: CISA KEV catalog and NIST NVD, a day a second. {COMPANY} alerts and incidents are simulated at {view.scenario ? "40×" : "5×"} speed.
       </p>
     </div>
   );
@@ -712,9 +782,12 @@ export default function SecurityOps() {
 
 /* ---------------------------------------------------------------- helpers */
 
-const VULN_TOTAL = VULNS.reduce((a, b) => a + b.counts.reduce((x, y) => x + y, 0), 0);
-const CRIT_LATE = VULNS.slice(1).reduce((a, b) => a + b.counts[0], 0);
-const HIGH_LATE = VULNS.slice(2).reduce((a, b) => a + b.counts[1], 0);
+/** The busiest named CWE group, leaving out other and none given. */
+function topGroup(counts: number[]): number {
+  let best = 0;
+  for (let i = 1; i < 6; i++) if (counts[i] > counts[best]) best = i;
+  return best;
+}
 
 function fmtCompactPlain(n: number): string {
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)} million`;

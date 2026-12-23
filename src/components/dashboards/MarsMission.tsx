@@ -3,7 +3,7 @@ import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
-import { CONTROL, fmtInt, LiveChart, Panel, PlayPause, StatusBar, toneHex, useNarrow, useSimulation, type Status, type Tone } from "@/components/dashboards/kit";
+import { CONTROL, fmtInt, LiveChart, Panel, PlayPause, Segmented, StatusBar, toneHex, useNarrow, useSimulation, type Status, type Tone } from "@/components/dashboards/kit";
 import {
   ARRIVAL_DAY,
   CANISTER_STOCK,
@@ -42,6 +42,9 @@ import {
   co2Feed,
   co2Source,
   doseSource,
+  drivesSource,
+  jezeroFeed,
+  jezeroSource,
   lightSource,
   powerFeed,
   powerSource,
@@ -52,7 +55,21 @@ import {
   supplySource,
   type Supply,
 } from "@/components/dashboards/MarsMission.charts";
-import { Chip, CrewCard, Decision, FanIcon, FlightLog, Key, KeyList, LABEL, LightPath, MessageTable, PhaseStrip, Reading, ResetIcon, SunIcon } from "@/components/dashboards/MarsMission.parts";
+import { Chip, CrewCard, Decision, FanIcon, FlightLog, Key, KeyList, LABEL, LightPath, MessageTable, PhaseStrip, Reading, ResetIcon, SolScrubber, SunIcon } from "@/components/dashboards/MarsMission.parts";
+import {
+  baseFor,
+  earthDate,
+  FIRST_SOL,
+  hourLabel,
+  LAST_SOL,
+  MARATHON_SOL,
+  OPEN_STEP,
+  positionOf,
+  season,
+  solNumber,
+  solView,
+  type Metric,
+} from "@/components/dashboards/MarsMission.jezero";
 
 const PACKS: Pack[] = ["charts", "widgets"];
 const STREAMS = { co2: co2Feed, rad: radFeed, power: powerFeed } as const;
@@ -65,10 +82,19 @@ interface Slot {
   chart: FusionChartInstance;
   /** False until FusionCharts finishes the first render. Updating before that throws. */
   ready: boolean;
+  /** False while the chart is scrolled out of view. It then skips updates and catches up when it is back. */
+  seen: boolean;
   fed: number;
   key: string;
   version: string;
 }
+
+const METRICS: { value: Metric; label: string }[] = [
+  { value: "air", label: "Air" },
+  { value: "pa", label: "Pressure" },
+];
+/** A temperature with a true minus sign. */
+const degrees = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
 
 const avg = (values: number[]) => values.reduce((a, v) => a + v, 0) / values.length;
 const signed = (n: number, digits = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
@@ -195,7 +221,11 @@ export default function MarsMission() {
   const [running, setRunning] = useState(true);
   const [epoch, setEpoch] = useState(0);
   const [m, setM] = useSimulation(createMission, step, TICK_MS, running);
+  // The Jezero replay runs on the mission tick. `base` places it, so the sol slider only has to move `base`.
+  const [base, setBase] = useState(OPEN_STEP);
+  const [metric, setMetric] = useState<Metric>("air");
   const slots = useRef<Record<string, Slot>>({});
+  const watcher = useRef<IntersectionObserver | null>(null);
   const version = `${mode}-${narrow ? "n" : "w"}-${epoch}`;
 
   const tele = telemetry(m);
@@ -213,11 +243,14 @@ export default function MarsMission() {
   const doseKey = tele.crew.map((v) => `${v.mission.toFixed(1)}:${v.event.toFixed(2)}`).join(",");
   const supplyKey = `${supplies.map((s) => `${s.days.toFixed(0)}${s.tone}`).join(",")}|${daysLeft.toFixed(1)}`;
   const lightKey = String(Math.floor(day * 4));
+  const pos = positionOf(base, m.tick);
+  const jz = solView(pos);
+  const jezeroKey = `${metric}|${base}`;
 
   useEffect(() => {
     const live = (name: string) => {
       const s = slots.current[name];
-      return s && s.ready && s.version === version ? s : null;
+      return s && s.ready && s.seen && s.version === version ? s : null;
     };
     const redraw = (name: string, key: string, build: () => object) => {
       const s = live(name);
@@ -231,32 +264,57 @@ export default function MarsMission() {
       rad.key = radHigh;
       rad.fed = lastTick;
     }
+    const rebuild = { co2: () => co2Source(m.history, mode, narrow), rad: () => radSource(m.history, mode, narrow, radHigh === "hi"), power: () => powerSource(m.history, mode, narrow) };
     for (const name of ["co2", "rad", "power"] as const) {
       const s = live(name);
       if (!s) continue;
-      for (const sample of m.history) if (sample.tick > s.fed) s.chart.feedData(STREAMS[name](sample, narrow));
+      // Back in view after a long while: one redraw beats feeding every missed sample.
+      if (lastTick - s.fed > 8) s.chart.setJSONData(rebuild[name]());
+      else for (const sample of m.history) if (sample.tick > s.fed) s.chart.feedData(STREAMS[name](sample, narrow));
       s.fed = lastTick;
     }
-    if (m.tick % 2 === 0) tele.crew.forEach((v, i) => redraw(`hr-${i}`, String(m.tick), () => sparkSource(v.hrHist, mode)));
+    const jezero = live("jezero");
+    if (jezero && (jezero.key !== jezeroKey || pos - jezero.fed > 8)) {
+      jezero.chart.setJSONData(jezeroSource(pos, metric, mode));
+      jezero.key = jezeroKey;
+    } else if (jezero) for (let k = jezero.fed + 1; k <= pos; k++) jezero.chart.feedData(jezeroFeed(k, metric));
+    if (jezero) jezero.fed = pos;
+    redraw("drives", String(jz.sol), () => drivesSource(jz.sol, mode, narrow));
+    // Heart rates redraw every two seconds: eight sparklines a second kept the page busy for little gain.
+    if (m.tick % 4 === 0) tele.crew.forEach((v, i) => redraw(`hr-${i}`, String(m.tick), () => sparkSource(v.hrHist, mode)));
     redraw("dose", doseKey, () => doseSource(tele, mode, narrow));
     redraw("supply", supplyKey, () => supplySource(supplies, daysLeft, mode));
     redraw("light", lightKey, () => lightSource(day, mode, narrow));
   });
 
+  useEffect(() => () => watcher.current?.disconnect(), []);
+
   const register = useCallback((name: string, chart: FusionChartInstance, meta: Pick<Slot, "fed" | "key" | "version">) => {
-    const slot: Slot = { chart, ready: false, ...meta };
+    const slot: Slot = { chart, ready: false, seen: true, ...meta };
+    const boxOf = (c: FusionChartInstance) => (c as { options?: { containerElement?: Element } }).options?.containerElement;
+    const old = slots.current[name] && boxOf(slots.current[name].chart);
+    if (old) watcher.current?.unobserve(old);
     slots.current[name] = slot;
     chart.addEventListener?.("renderComplete", () => {
       slot.ready = true;
     });
+    const box = boxOf(chart);
+    if (!box || typeof IntersectionObserver === "undefined") return;
+    watcher.current ??= new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) for (const s of Object.values(slots.current)) if (boxOf(s.chart) === e.target) s.seen = e.isIntersecting;
+      },
+      { rootMargin: "120px 0px" },
+    );
+    watcher.current.observe(box);
   }, []);
 
   /** Props for a LiveChart that registers its instance so ticks can update it. */
-  const chart = (name: string, build: () => object, key = "") => ({
+  const chart = (name: string, build: () => object, key = "", fed = lastTick) => ({
     packs: PACKS,
     version,
     build,
-    onChart: (instance: FusionChartInstance) => register(name, instance, { fed: lastTick, key, version }),
+    onChart: (instance: FusionChartInstance) => register(name, instance, { fed, key, version }),
   });
 
   const start = (fn: (x: Mission) => Mission) => {
@@ -266,6 +324,7 @@ export default function MarsMission() {
   const choose = (choice: Choice) => setM((x) => decide(x, choice));
   const reset = () => {
     setM(createMission());
+    setBase(OPEN_STEP);
     setEpoch((e) => e + 1);
     setRunning(true);
   };
@@ -337,7 +396,7 @@ export default function MarsMission() {
         <Panel
           className="xl:col-span-12"
           title="Crew vitals"
-          subtitle={`Telemetry ${clock(tele.tick)}, heart rate over 20 min`}
+          subtitle={`Simulated, telemetry ${clock(tele.tick)}`}
           aside={
             <KeyList label="Crew status">
               <li className="inline-flex items-center gap-1.5">
@@ -375,7 +434,7 @@ export default function MarsMission() {
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Comms with Earth" subtitle="Messages in flight" value={(lt / 60).toFixed(2)} unit="min one way">
+        <Panel className="xl:col-span-7" title="Comms with Earth" subtitle="Simulated messages in flight" value={(lt / 60).toFixed(2)} unit="min one way">
           <LightPath messages={inFlight} tick={m.tick} distance={`${distanceAu(earthDay).toFixed(3)} AU, ${fmtInt(distanceAu(earthDay) * 149.6)} million km`} />
           <MessageTable rows={inFlight} tick={m.tick} />
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line pt-2 text-xs text-muted">
@@ -401,7 +460,7 @@ export default function MarsMission() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Light time to Earth" subtitle="Whole mission, minutes">
+        <Panel className="xl:col-span-5" title="Light time to Earth" subtitle="Simulated trip, minutes">
           <LiveChart
             type="msline"
             label="Line chart of one-way and round-trip light time between Earth and the ship across the mission, with today and Mars orbit insertion marked"
@@ -420,7 +479,66 @@ export default function MarsMission() {
           </dl>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Life support" subtitle="Cabin CO2, last hour" value={fmtInt(tele.co2)} unit="ppm" tone={co2Tone}>
+        <Panel
+          className="xl:col-span-12"
+          title="Jezero crater, the landing site"
+          subtitle={`Real data, Perseverance, sols ${FIRST_SOL}–${LAST_SOL}`}
+          value={jz.air === null ? "No reading" : degrees(jz.air)}
+          unit={jz.air === null ? undefined : "°C air now"}
+        >
+          <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+            <div className="min-w-0 xl:col-span-7">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className={LABEL}>By Mars hour, last three sols</p>
+                <Segmented label="Jezero reading" options={METRICS} value={metric} onChange={setMetric} />
+              </div>
+              <LiveChart
+                type="realtimeline"
+                label="Live line chart of Perseverance's air temperature or surface pressure at Jezero crater for each Mars hour over the last three sols"
+                className="h-[240px] w-full"
+                {...chart("jezero", () => jezeroSource(pos, metric, mode), jezeroKey, pos)}
+              />
+            </div>
+            <div className="min-w-0 xl:col-span-5">
+              <p className={`mb-2 flex h-8 items-center pointer-coarse:h-10 ${LABEL}`}>Drive per sol and odometer</p>
+              <LiveChart
+                type="mscombidy2d"
+                label="Column chart of metres Perseverance drove on each sol, with its odometer in kilometres as a line and a marker where it passed marathon distance"
+                className="h-[240px] w-full"
+                {...chart("drives", () => drivesSource(jz.sol, mode, narrow), String(jz.sol))}
+              />
+            </div>
+          </div>
+          <KeyList label="Jezero key" className="mt-2">
+            <Key line color={metric === "air" ? SERIES.pink[mode] : SERIES.blue[mode]} label={metric === "air" ? "Air at 1.45 m" : "Surface pressure"} />
+            <Key color={SERIES.teal[mode]} label="Drive" />
+            <Key color={SERIES.purple[mode]} label="This sol" />
+            <Key color={SERIES.quiet[mode]} label="Still to come" />
+            <Key line color={SERIES.blue[mode]} label="Odometer" />
+            <Key dashed color={toneHex("warn", mode)} label="Marathon" />
+          </KeyList>
+          <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 sm:grid-cols-3 xl:grid-cols-5">
+            <Reading label="Sol" value={String(solNumber(jz.sol))} note={`${earthDate(jz.sol)}, ${hourLabel(jz.hour)} local`} />
+            <Reading
+              label="Low and high"
+              value={jz.low === null && jz.high === null ? "None" : `${jz.low === null ? "–" : degrees(jz.low)} / ${jz.high === null ? "–" : degrees(jz.high)}`}
+              unit={jz.low === null && jz.high === null ? undefined : "°C"}
+              note={jz.low === null && jz.high === null ? "MEDA off this sol" : jz.low === null || jz.high === null ? "Part of the sol missing" : "Air, this sol"}
+            />
+            <Reading label="Pressure" value={jz.meanPa === null ? "None" : jz.meanPa.toFixed(0)} unit={jz.meanPa === null ? undefined : "Pa"} note={`${season(jz.ls)}, Ls ${jz.ls.toFixed(0)}°`} />
+            <Reading label="Drive" value={jz.drive.toFixed(0)} unit="m" note={jz.drive > 0 ? "This sol" : "Parked this sol"} />
+            <Reading
+              label="Odometer"
+              value={(jz.odometer / 1000).toFixed(2)}
+              unit="km"
+              tone={solNumber(jz.sol) === MARATHON_SOL ? "info" : null}
+              note={solNumber(jz.sol) === MARATHON_SOL ? "Marathon distance passed" : jz.marathon ? "Past a marathon" : `${fmtInt(42_195 - jz.odometer)} m to a marathon`}
+            />
+          </dl>
+          <SolScrubber sol={jz.sol} first={FIRST_SOL} last={LAST_SOL} label={`Sol ${solNumber(jz.sol)}, ${earthDate(jz.sol)}`} onSeek={(sol) => setBase(baseFor(sol, m.tick))} />
+        </Panel>
+
+        <Panel className="xl:col-span-7" title="Life support" subtitle="Simulated cabin CO2, last hour" value={fmtInt(tele.co2)} unit="ppm" tone={co2Tone}>
           <LiveChart
             type="realtimearea"
             label="Live area chart of cabin CO2 in parts per million over the last hour, with caution and alarm lines"
@@ -448,7 +566,7 @@ export default function MarsMission() {
           </dl>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Power" subtitle="Solar arrays against load" value={signed(margin)} unit="kW margin" tone={margin < 0 ? "warn" : null}>
+        <Panel className="xl:col-span-5" title="Power" subtitle="Simulated arrays against load" value={signed(margin)} unit="kW margin" tone={margin < 0 ? "warn" : null}>
           <LiveChart
             type="realtimeline"
             label="Live line chart of solar array generation and ship load in kilowatts over the last hour"
@@ -466,7 +584,7 @@ export default function MarsMission() {
           </dl>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Radiation" subtitle="Dose rate, last hour" value={fmtInt(habitat)} unit="µSv/h" tone={radTone}>
+        <Panel className="xl:col-span-7" title="Radiation" subtitle="Simulated dose rate, last hour" value={fmtInt(habitat)} unit="µSv/h" tone={radTone}>
           <LiveChart
             type="realtimeline"
             label="Live line chart of radiation dose rate in the habitat and the average the crew receives, in microsieverts per hour"
@@ -489,7 +607,7 @@ export default function MarsMission() {
         <Panel
           className="xl:col-span-5"
           title="Crew dose against limits"
-          subtitle={`Career dose, limit ${CAREER_LIMIT} mSv`}
+          subtitle={`Simulated career dose, limit ${CAREER_LIMIT} mSv`}
           aside={
             <dl>
               <Reading label="Closest" value={`${Math.round(closest.pct)}%`} note={closest.name} />
@@ -510,7 +628,7 @@ export default function MarsMission() {
           </KeyList>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Consumables" subtitle="Days of supply at current use">
+        <Panel className="xl:col-span-5" title="Consumables" subtitle="Simulated days of supply">
           <LiveChart
             type="bar2d"
             label="Bar chart of days of supply left for each consumable at the current rate of use, against days to Mars and the reserve"
@@ -544,14 +662,17 @@ export default function MarsMission() {
           </table>
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Mission timeline" subtitle="Progress to Mars and the flight log">
+        <Panel className="xl:col-span-7" title="Mission timeline" subtitle="Simulated progress and flight log">
           <PhaseStrip day={Math.round(day * 10) / 10} />
           <p className={`mt-4 ${LABEL}`}>Flight log, Earth time</p>
           <FlightLog entries={flightLog(m)} />
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">Meridian is a fictional ship. One second on screen is one minute of mission time.</p>
+      <p className="text-xs text-dim">
+        Sources: NASA PDS Atmospheres Node for MEDA weather and NASA JPL for the drive log, both public domain. Jezero replays a Mars hour a second. Meridian
+        and its crew are simulated, where one second is one minute of mission time.
+      </p>
     </div>
   );
 }

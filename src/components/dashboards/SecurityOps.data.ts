@@ -287,18 +287,3 @@ export const PROFILE: Record<string, TechniqueProfile> = (() => {
   }
   return out;
 })();
-
-export interface VulnBand {
-  label: string;
-  /** Open findings by severity: critical, high, medium, low. */
-  counts: [number, number, number, number];
-}
-
-/** Open vulnerabilities by age. Critical findings must be fixed within 7 days, high within 30. */
-export const VULNS: VulnBand[] = [
-  { label: "0 to 7 days", counts: [11, 146, 612, 404] },
-  { label: "8 to 30 days", counts: [7, 203, 884, 690] },
-  { label: "31 to 90 days", counts: [4, 171, 1_096, 931] },
-  { label: "Over 90 days", counts: [2, 88, 1_402, 2_086] },
-];
-export const VULN_SLA_DAYS = { critical: 7, high: 30 };

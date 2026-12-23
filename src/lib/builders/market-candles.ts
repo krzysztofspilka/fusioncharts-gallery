@@ -3,8 +3,8 @@ import { chart, mix, str, surface, table, type Attrs, type BuildContext, type Bu
 import { ANNOTATIONS_CODE, drawingSource } from "@/lib/builders/drawing";
 import { PATTERN_DAYS } from "@/lib/builders/market-data";
 import { firstRows, round, rowsCode } from "@/lib/builders/market-shared";
-import { WEEKS, fxDays, mondayOf, simCaption, weekly } from "@/lib/builders/stock-data";
-import { cited, copyAttrs, sourceLine, unitText } from "@/lib/real-data";
+import { SIMULATED, WEEKS, fxDays, mondayOf, simCaption, weekly } from "@/lib/builders/stock-data";
+import { cited, copyAttrs, unitText } from "@/lib/real-data";
 import { CUSTOM_MARKET } from "@/lib/real-data/custom-market";
 import { STOCK } from "@/lib/real-data/stock";
 
@@ -63,7 +63,7 @@ const candlestickPatterns: Builder = (ctx) => {
       type: ctx.meta.type,
       dataSource: {
         chart: chart(ctx, {
-          ...simCaption("Five candle patterns in hand-made prices", "patterns"),
+          ...simCaption("Five candle patterns in hand-made prices"),
           ...candleLook(ctx),
           pYAxisName: "Price",
           numberPrefix: "$",
@@ -113,6 +113,7 @@ const candlestickPatterns: Builder = (ctx) => {
       ["Day", "Open", "High", "Low", "Close", "Pattern"],
       days.map((d, i) => [str(i + 1), ...d.map((v) => v.toFixed(2)), PATTERNS.find((p) => i + 1 >= p.from && i + 1 <= p.to)?.name ?? ""]),
     ),
+    source: SIMULATED.patterns,
   };
 };
 
@@ -199,7 +200,7 @@ const miniChartGrid: Builder = (ctx) => {
   const candles = WATCHED.map(([name, code]) => [name, weekly(fxDays(code).filter(([date]) => date >= set.data.first))] as const);
   const weeks = candles[0][1].map((w) => w[0]);
   const prices: Record<string, Day[]> = Object.fromEntries(candles.map(([name, list]) => [name, list.map((w) => [w[1], w[2], w[3], w[4]] as Day)]));
-  const shared = { ...miniLook(ctx), subCaption: sourceLine(set.copy), subCaptionFontSize: "10", subCaptionFontBold: "0" };
+  const shared = { ...miniLook(ctx) };
   const charts = Object.entries(prices).map(([name, days]) => {
     const change = Number(((days[days.length - 1][3] / days[0][0] - 1) * 100).toFixed(1));
     const lows = days.map((d) => d[2]);
@@ -513,7 +514,6 @@ const multiTimeframe: Builder = (ctx) => {
     captionFontSize: "13",
     captionFontBold: "1",
     captionAlignment: "left",
-    subCaption: sourceLine(set.copy),
     subCaptionFontSize: "11",
     subCaptionFontBold: "0",
     showLabels: "0",

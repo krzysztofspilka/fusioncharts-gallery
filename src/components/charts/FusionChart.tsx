@@ -6,6 +6,7 @@ import { clearCaption, isDrawing, isNarrow } from "@/lib/builders/drawing";
 import { loadFusion, makeDataTable, useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { startFeed } from "@/lib/realtime";
 import { useHydrated } from "@/lib/use-hydrated";
+import { keepWheelForPage } from "@/lib/wheel";
 import { LiveControls, startValue } from "@/components/charts/LiveControls";
 import type { ChartGrid as Grid, LiveHandle } from "@/lib/builders/shared";
 import type { ChartMode } from "@/lib/skins";
@@ -167,6 +168,7 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
       ref={(el) => {
         box.current = el;
         measure(el);
+        keepWheelForPage(el);
         const slot = el?.closest("section")?.querySelector<HTMLElement>("[data-live-controls]") ?? null;
         if (slot !== controlSlot) setControlSlot(slot);
       }}

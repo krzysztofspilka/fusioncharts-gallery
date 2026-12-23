@@ -3,10 +3,11 @@
  * fleets, 900 aircraft, a daily schedule of about 4,000 flights, crew duties and
  * passenger connections. Generated once from a seed, the same every day.
  * Airport codes are real; the airline, its flight numbers and ship numbers are not.
+ * Each hub's size follows its real share of departures on 22 June 2025.
  */
 import { rng } from "@/lib/data";
+import { departureShare } from "@/components/dashboards/AirlineOcc.real";
 
-export const AIRLINE = "Velora Air";
 const CODE = "VE";
 export const DAY = 1440;
 /** The operating day starts at 04:00 OCC time. */
@@ -54,8 +55,8 @@ const HUB_ROWS: Row[] = [
   ["MIA", "Miami", 25.8, -80.29],
 ];
 
-/** Share of the schedule each hub carries, and whether it is a long-haul gateway. */
-const HUB_WEIGHT = [0.22, 0.13, 0.11, 0.1, 0.13, 0.11, 0.09, 0.11];
+/** Share of the schedule each hub carries, from the real day, and whether it is a long-haul gateway. */
+const HUB_WEIGHT = HUB_ROWS.map(([code]) => departureShare(code));
 const GATEWAY = [true, false, false, false, true, true, true, true];
 
 const US: Row[] = [

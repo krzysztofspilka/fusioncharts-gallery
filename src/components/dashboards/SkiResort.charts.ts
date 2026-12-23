@@ -1,9 +1,11 @@
 import { statusHex, toneHex } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { compass, EXPOSED, LIFTS, liftLabel, ROSE, SECTORS, WORKS, type LiftType } from "@/components/dashboards/SkiResort.data";
+import { DEPTH, DEPTH_CLIMAX, NEW_SNOW, SEASON_START } from "@/components/dashboards/SkiResort.real";
 import {
   clock,
   DAY,
+  dayLabel,
   HEAT_HOURS,
   HOLD_WIND,
   QUEUE_WATCH,
@@ -530,6 +532,57 @@ export const DANGER_COLORS: Record<ChartMode, string[]> = {
   light: ["#1fae6a", "#d4a90a", "#e08e0b", "#e5384c", "#a3162a"],
 };
 
+/** The season chart's three series: SNOTEL depth, the Climax depth that checks it, and new snow at Climax. */
+export const SEASON_COLORS = {
+  depth: SERIES.snow,
+  check: { dark: "#d38cff", light: "#9b3fd0" },
+  fresh: { dark: "#28d9c5", light: "#0f9f8f" },
+} as const;
+
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** The real 2025–26 season, day by day, with a line at the day being replayed. Click a day to replay it. */
+export function seasonSource(day: number, mode: ChartMode) {
+  const start = Date.parse(`${SEASON_START}T12:00:00Z`);
+  const category: object[] = [];
+  DEPTH.forEach((_, i) => {
+    const d = new Date(start + i * DAY * 1000);
+    const first = d.getUTCDate() === 1;
+    category.push({ label: first ? MONTH_SHORT[d.getUTCMonth()] : " ", showLabel: first ? "1" : "0" });
+    if (i === day) category.push({ vline: "true", lineposition: "0", color: ink(mode), thickness: "2", alpha: "85" });
+  });
+  const tip = (i: number) => `<b>${dayLabel(i)}</b>{br}${DEPTH[i]} cm at Fremont Pass{br}${DEPTH_CLIMAX[i]} cm at Climax{br}${NEW_SNOW[i]} cm new snow`;
+  return {
+    chart: {
+      ...quiet(mode),
+      chartBottomMargin: "30",
+      chartRightMargin: "8",
+      yAxisMinValue: "0",
+      yAxisMaxValue: "100",
+      setAdaptiveYMin: "0",
+      numDivLines: "3",
+      decimals: "0",
+      numberSuffix: " cm",
+      labelDisplay: "none",
+      labelStep: "1",
+      plotSpacePercent: "10",
+      drawAnchors: "1",
+      anchorAlpha: "0",
+      anchorBgAlpha: "0",
+      anchorRadius: "4",
+      lineThickness: "1.6",
+      plotFillAlpha: "55",
+      showPlotBorder: "0",
+    },
+    categories: [{ category }],
+    dataset: [
+      { seriesname: "Snow depth, Fremont Pass", renderAs: "area", color: SEASON_COLORS.depth[mode], data: DEPTH.map((v, i) => ({ value: String(v), toolText: tip(i) })) },
+      { seriesname: "New snow, Climax", renderAs: "column", color: SEASON_COLORS.fresh[mode], data: NEW_SNOW.map((v, i) => ({ value: String(v), toolText: tip(i) })) },
+      { seriesname: "Snow depth, Climax", renderAs: "line", dashed: "1", dashLen: "4", dashGap: "3", color: SEASON_COLORS.check[mode], data: DEPTH_CLIMAX.map((v, i) => ({ value: String(v), toolText: tip(i) })) },
+    ],
+  };
+}
+
 // ---------------------------------------------------------------- snowmaking
 
 export interface Bucket {
@@ -575,19 +628,20 @@ export function snowmakingSource(buckets: Bucket[], mode: ChartMode, narrow: boo
 
 // ---------------------------------------------------------------- planned works
 
-const YEAR = 2026;
-const ZERO = Date.UTC(YEAR, 11, 17);
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+/** Midnight on the replayed season day, as a UTC timestamp the Gantt dates count from. */
+const zeroOf = (seasonDay: number) => Date.parse(`${SEASON_START}T00:00:00Z`) + seasonDay * DAY * 1000;
+
 /** FusionCharts Gantt date for a resort time in seconds from midnight today. */
-function stamp(t: number): string {
-  const d = new Date(ZERO + Math.round(t) * 1000);
+function stamp(zero: number, t: number): string {
+  const d = new Date(zero + Math.round(t) * 1000);
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:00`;
 }
 
-function dayName(day: number): string {
-  const d = new Date(ZERO + day * DAY * 1000);
+function dayName(zero: number, day: number): string {
+  const d = new Date(zero + day * DAY * 1000);
   return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}`;
 }
 
@@ -600,7 +654,9 @@ export const ganttHeight = (marks: Mark[], narrow: boolean) => 64 + (extraRows(m
 /** Width of the Gantt's label column in pixels, so labels fit at every panel width. */
 const ganttLabelPx = (width: number, narrow: boolean) => (narrow ? 96 : Math.round(Math.min(300, Math.max(230, width * 0.36))));
 
-export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow: boolean, width: number) {
+export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow: boolean, width: number, seasonDay: number) {
+  const zero = zeroOf(seasonDay);
+  const at = (t: number) => stamp(zero, t);
   const header = tile(mode);
   const purple = mode === "dark" ? "#8a6cff" : "#6d4bff";
   const rowLabel = (row: string, detail: string) => (narrow ? row.split(" ")[0] : `${row}, ${detail.charAt(0).toLowerCase()}${detail.slice(1)}`);
@@ -617,20 +673,20 @@ export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow:
     return {
       id: `w${i}`,
       processid: `p${extra.length + i}`,
-      start: stamp(from),
-      end: stamp(to),
+      start: at(from),
+      end: at(to),
       label: !narrow && wide ? w.label : "",
       color: purple,
       alpha: to < now ? "45" : "100",
       height: "54%",
-      toolText: `<b>${w.row}</b>{br}${w.label}{br}${dayName(w.from[0])} ${clock(from)} to ${dayName(w.to[0])} ${clock(to)}`,
+      toolText: `<b>${w.row}</b>{br}${w.label}{br}${dayName(zero, w.from[0])} ${clock(from)} to ${dayName(zero, w.to[0])} ${clock(to)}`,
     };
   });
   const markTasks = marks.map((m, i) => ({
     id: `m${i}`,
     processid: `p${rowOf(m.lift)}`,
-    start: stamp(m.t),
-    end: stamp(m.t + 900),
+    start: at(m.t),
+    end: at(m.t + 900),
     label: "",
     color: toneHex("warn", mode),
     alpha: "0",
@@ -676,7 +732,7 @@ export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow:
       chartBottomMargin: "30",
       chartLeftMargin: "0",
       chartRightMargin: "4",
-      scrollToDate: stamp(0),
+      scrollToDate: at(0),
     },
     categories: [
       {
@@ -684,7 +740,7 @@ export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow:
         fontColor: textColor(mode),
         fontSize: "10",
         align: "center",
-        category: Array.from({ length: 7 }, (_, d) => ({ start: stamp(d * DAY), end: stamp((d + 1) * DAY - 1), label: narrow ? String(new Date(ZERO + d * DAY * 1000).getUTCDate()) : d === 0 ? "Today" : dayName(d), bgColor: header, fontColor: textColor(mode) })),
+        category: Array.from({ length: 7 }, (_, d) => ({ start: at(d * DAY), end: at((d + 1) * DAY - 1), label: narrow ? String(new Date(zero + d * DAY * 1000).getUTCDate()) : d === 0 ? "Today" : dayName(zero, d), bgColor: header, fontColor: textColor(mode) })),
       },
     ],
     processes: {
@@ -703,7 +759,7 @@ export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow:
     tasks: { task: [...tasks, ...markTasks] },
     milestones: {
       milestone: marks.map((m, i) => ({
-        date: stamp(m.t),
+        date: at(m.t),
         taskid: `m${i}`,
         shape: "polygon",
         numSides: "4",
@@ -714,6 +770,6 @@ export function ganttSource(now: number, marks: Mark[], mode: ChartMode, narrow:
         toolText: `<b>${m.label}</b>{br}Today ${clock(m.t)}`,
       })),
     },
-    trendlines: [{ line: [{ start: stamp(now), displayValue: "Now", color: ink(mode), thickness: "1", dashed: "0", alpha: "45" }] }],
+    trendlines: [{ line: [{ start: at(now), displayValue: "Now", color: ink(mode), thickness: "1", dashed: "0", alpha: "45" }] }],
   };
 }

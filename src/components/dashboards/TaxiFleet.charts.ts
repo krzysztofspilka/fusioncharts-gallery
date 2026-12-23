@@ -173,7 +173,7 @@ export function mapSource(view: MapView, selected: number | null, size: MapSize,
     for (let k = 0; k < c.length; k += 4) {
       const st = c[k + 2];
       const d = DRIVERS[c[k + 3]];
-      cars[st].push({ x: c[k].toFixed(2), y: c[k + 1].toFixed(2), toolText: `<b>${d.car}</b>{br}${CAR_LABELS[st]}` });
+      cars[st].push({ x: c[k].toFixed(2), y: c[k + 1].toFixed(2), toolText: `<b>${d.car}, simulated</b>{br}${CAR_LABELS[st]}` });
     }
   }
   const carSet = (st: number) => {
@@ -444,11 +444,11 @@ export function etaSource(lists: number[][], mode: ChartMode, narrow: boolean, c
 
 export const DEMAND_SCHEMA = [
   { name: "Time", type: "date", format: "%Y-%m-%d %H:%M" },
-  { name: "Requests", type: "number" },
-  { name: "Forecast", type: "number" },
+  { name: "Trips", type: "number" },
+  { name: "Usual Saturday", type: "number" },
 ];
 
-/** Rows for FusionTime: actual requests per 15 minutes so far, forecast to the end of the next two hours. */
+/** Rows for FusionTime: real trips per 15 minutes so far, and a usual Saturday to the end of the next two hours. */
 export function demandRows(quarters: Quarter[], current: { t: number; requests: number }, forecastAhead: { t: number; forecast: number }[], from: number): (string | number | null)[][] {
   const rows: (string | number | null)[][] = [];
   for (const q of quarters) if (q.t >= from) rows.push([stamp(q.t), q.requests, Math.round(q.forecast)]);
@@ -485,10 +485,10 @@ export function demandSource(table: unknown, window: { from: number; to: number 
     yAxis: [
       {
         plot: [
-          { value: "Requests", type: "column", style: { column: { opacity: 0.9 } } },
-          { value: "Forecast", type: "line", connectnulldata: true, style: { line: { "stroke-width": 1.8, "stroke-dasharray": "5 4" }, anchor: { "stroke-width": 0, r: 0, opacity: 0 } } },
+          { value: "Trips", type: "column", style: { column: { opacity: 0.9 } } },
+          { value: "Usual Saturday", type: "line", connectnulldata: true, style: { line: { "stroke-width": 1.8, "stroke-dasharray": "5 4" }, anchor: { "stroke-width": 0, r: 0, opacity: 0 } } },
         ],
-        title: narrow ? "" : "Requests per 15 min",
+        title: narrow ? "" : "Trips per 15 min",
         min: 0,
         style: { title: text, "tick-text": text },
       },
@@ -703,17 +703,15 @@ export function airportSource(quarters: Quarter[], current: { t: number; waiting
         dataset: [{ seriesname: "Taxis waiting", lineThickness: "2", color: C.waiting[mode], data: pts.map((p) => ({ value: String(p.waiting), toolText: `<b>${label(p.t)}</b>{br}${p.waiting} taxis waiting` })) }],
       },
       {
-        title: narrow ? "" : "Arriving passengers",
+        title: narrow ? "" : "JFK pickups",
         axisOnLeft: "0",
         color: C.pax[mode],
         titleFontColor: C.pax[mode],
         axisLineThickness: "1",
         numDivLines: "4",
         tickWidth: "4",
-        formatNumberScale: "1",
-        numberScaleValue: "1000",
-        numberScaleUnit: "k",
-        dataset: [{ seriesname: "Arriving passengers per 15 min", lineThickness: "2", color: C.pax[mode], data: pts.map((p) => ({ value: String(Math.round(p.pax)), toolText: `<b>${label(p.t)}</b>{br}${Math.round(p.pax).toLocaleString("en-US")} passengers in 15 min` })) }],
+        formatNumberScale: "0",
+        dataset: [{ seriesname: "JFK pickups per 15 min", lineThickness: "2", color: C.pax[mode], data: pts.map((p) => ({ value: String(Math.round(p.pax)), toolText: `<b>${label(p.t)}</b>{br}${Math.round(p.pax).toLocaleString("en-US")} real pickups in 15 min` })) }],
       },
     ],
   };

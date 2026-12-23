@@ -79,7 +79,7 @@ export function mapExampleTwin(slug: string, site: MarkdownSite): string {
         ),
       ];
   return twin(
-    { title: item.title, description: item.tagline, path, type: "map-example" },
+    { title: item.title, description: item.summary, path, type: "map-example" },
     site,
     [item.summary, "", ...facts],
     [...notes, elements, sources, ...code, moreExamples(slug, site)],

@@ -12,6 +12,7 @@ import { FrameToolbar, useFullscreen, type FrameTab } from "@/components/charts/
 import { MapStage, type AreaClick } from "./MapExplorer.map";
 import { AboutMap, AreaList, MapKey, MapSource, RelatedMaps, Trail } from "./MapExplorer.parts";
 import { retirePin, WorldPin } from "./MapExplorer.pin";
+import { PlaceProfile } from "./MapExplorer.profile";
 
 /**
  * The Map explorer: the world map first, and a click on any shaded area opens that area's map, from continents down to
@@ -35,16 +36,17 @@ export function MapExplorer() {
   useFullscreen(full, exit);
 
   const [picked, setPicked] = useState<AreaClick | null>(null);
-  // A note about an area belongs to the visit that clicked it: a new map, by any route, starts without one.
+  // An area picked on a map belongs to that visit: a new map, by any route, starts with its own profile.
   const [visit, setVisit] = useState(alias);
   if (visit !== alias) {
     setVisit(alias);
     setPicked(null);
   }
-  const [shown, setShown] = useState<string | null>(null);
+  const [shown, setShown] = useState<{ alias: string; areas: number } | null>(null);
+  const onShown = useCallback((map: string, count: number) => setShown({ alias: map, areas: count }), []);
   const [wiki, setWiki] = useState<{ alias: string; data: MapWiki | null } | null>(null);
 
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLSpanElement>(null);
   const card = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const focusOnOpen = useRef(false);
@@ -82,11 +84,6 @@ export function MapExplorer() {
     [byId, open],
   );
 
-  const status = picked && (
-    <>
-      <span className="font-medium text-ink">{picked.label}</span> has no deeper map, its id is <code className="font-mono text-ink">{picked.id}</code>
-    </>
-  );
   const about = wiki?.alias === alias ? wiki.data : null;
   // The United States sit in North America on the world map, so the pin opens that.
   const pinOpens = areas.find((a) => a.alias === "northamerica")?.alias;
@@ -95,7 +92,7 @@ export function MapExplorer() {
     <div className="min-w-0 space-y-6">
       <section
         ref={card}
-        aria-labelledby="map-title"
+        aria-label="Map explorer"
         className={cn(full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "scroll-mt-20 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]")}
       >
         <FrameToolbar label="Map view" tab={tab} onTab={setTab} title={name} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
@@ -109,13 +106,8 @@ export function MapExplorer() {
             className={cn("bg-surface text-ink", full && "flex min-h-0 flex-1 flex-col", tab !== "preview" && "invisible")}
           >
             <ThemeScope mode={mode}>
-              <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-                <div className="flex min-w-0 items-center gap-0.5">
-                  <Trail above={trail.slice(0, -1)} onOpen={open} />
-                  <h2 id="map-title" ref={heading} tabIndex={-1} title={name} className="min-w-0 shrink-[0.25] truncate px-1 text-lg font-semibold tracking-tight text-ink outline-none sm:text-xl">
-                    {name}
-                  </h2>
-                </div>
+              <header className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
+                <Trail trail={trail} onOpen={open} current={heading} />
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event(OPEN_SIDEBAR))}
@@ -129,14 +121,15 @@ export function MapExplorer() {
               <div className={cn("grid lg:grid-cols-[minmax(0,1fr)_16rem]", full && "min-h-0 flex-1")}>
                 <div className={cn("min-w-0", full && "flex min-h-0 flex-col")}>
                   <div ref={stage} className={cn("relative", full ? "min-h-[320px] flex-1" : "h-[320px] sm:h-[440px] lg:h-[500px]")}>
-                    <MapStage alias={alias} name={name} mode={mode} onArea={onArea} onShown={setShown} />
-                    <WorldPin stage={stage} mode={mode} active={alias === "world" && shown === "world" && !!pinOpens} onOpen={() => pinOpens && open(pinOpens)} />
+                    <MapStage alias={alias} name={name} mode={mode} onArea={onArea} onShown={onShown} picked={picked?.id} />
+                    <WorldPin stage={stage} mode={mode} active={alias === "world" && shown?.alias === "world" && !!pinOpens} onOpen={() => pinOpens && open(pinOpens)} />
                   </div>
-                  <MapKey mode={mode} status={status} />
+                  {areas.length > 0 && <MapKey mode={mode} />}
                 </div>
                 <div className="relative border-t border-line lg:border-l lg:border-t-0">
-                  <div className="lg:absolute lg:inset-0">
-                    <AreaList name={name} areas={areas} mode={mode} up={trail.at(-2)} onOpen={open} />
+                  <div className="flex flex-col lg:absolute lg:inset-0">
+                    <PlaceProfile trail={trail} areas={shown?.alias === alias ? shown.areas : null} picked={picked} onClear={() => setPicked(null)} />
+                    <AreaList name={name} areas={areas} mode={mode} onOpen={open} />
                   </div>
                 </div>
               </div>

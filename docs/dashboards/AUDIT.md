@@ -124,7 +124,7 @@ rest as the responsive rules in DESIGN.md say.
   1. Plan status, 92 px:
      - the headline and a detail line;
      - a "Show money in" `Segmented`;
-     - New markets and Cycle markets.
+     - Rerun markets and Auto rerun.
   2. KPI row of 6, in a local grid.
   3. Plan inputs / Portfolio over time.
   4. Plan success / Stress tests.
@@ -407,12 +407,12 @@ rest as the responsive rules in DESIGN.md say.
      - a mono line with the clock and the city;
      - `TimeControl` and Play concert surge.
   2. `KpiGrid` of 8, two rows.
-  3. Calderport supply and demand / Alerts above Utilization.
+  3. New York supply and demand / Alerts above Utilization.
   4. Driver state mix / EV fleet.
   5. Demand against forecast / Pickup ETA by district.
   6. Driver quality / Corporate accounts.
   7. Safety telematics / Airport rank.
-- **Primary:** Calderport supply and demand.
+- **Primary:** New York supply and demand.
 - **Move up:** Nothing.
 - **Remove:** these KPI tiles, which their panels show. Five tiles stay.
   - Fleet utilization.

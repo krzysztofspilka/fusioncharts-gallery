@@ -101,7 +101,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "radar": {
     description:
-      "A radar chart, or spider chart, plots several measures on axes that radiate from a centre, so each series forms a shape you can compare at a glance. Here each axis is one decathlon event, scored in points. The two shapes are the last two world records: one athlete won the sprints, the other the throws.",
+      "A radar chart, or spider chart, plots several measures on axes that radiate from a centre, so each series forms a shape you can compare at a glance. Here each axis is one decathlon event, and each ring adds 100 points, from 600 at the centre. The two shapes are the last two world records. Each event's name takes the colour of the athlete who scored more there: Eaton won the four races and the long jump, Mayer the three throws and both vertical jumps.",
     bestFor: {
       intro: "Best for comparing the overall profile of items across several attributes that share a scale.",
       points: [

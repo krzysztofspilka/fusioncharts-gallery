@@ -49,7 +49,7 @@ export const sample = <D extends RealData>(copy: Copy, data: D): Dataset<D> => (
 
 const isReal = (set: Dataset<unknown>): set is Real => "sources" in set;
 
-/** The subtitle under every real chart's title. */
+/** The line naming a real chart's sources. The chart's card prints it under the chart, not under the title. */
 export const sourceLine = (copy: RealCopy): string => `Source: ${copy.source.join(" and ")}`;
 
 /**
@@ -63,7 +63,6 @@ export function copyAttrs(copy: Copy | RealCopy, units = true): Record<string, s
     ...("caption" in copy
       ? {
           caption: copy.caption,
-          subCaption: sourceLine(copy),
           captionFontSize: "15",
           subCaptionFontSize: "12",
           captionFontBold: "1",
@@ -122,7 +121,7 @@ export function categoricalTable(set: Real<Categorical>, fmt = unitText(set.copy
 }
 
 /** The sources and note of a real dataset, for the demo page; nothing for generated data. */
-export function cited(set: Dataset<unknown>): { sources?: readonly Source[]; note?: string } {
+export function cited(set: Dataset<unknown>): { sources?: readonly Source[]; note?: string; source?: string } {
   if (!isReal(set)) return {};
-  return { sources: set.sources, ...(set.note ? { note: set.note } : {}) };
+  return { sources: set.sources, source: sourceLine(set.copy), ...(set.note ? { note: set.note } : {}) };
 }

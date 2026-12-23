@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import type { ChartMode } from "@/lib/skins";
 import { STRATEGIES, type StrategyId } from "@/components/dashboards/HedgeFund.book";
 import { C, strategyColor } from "@/components/dashboards/HedgeFund.charts";
@@ -73,7 +73,8 @@ function Bar({ v, scale, color }: { v: number; scale: number; color: string }) {
   );
 }
 
-export function Blotter({
+/** The positions table. Memoised: the screen hands it a snapshot that changes once a second, and only on screen. */
+export const Blotter = memo(function Blotter({
   book,
   nav,
   shocks,
@@ -267,4 +268,4 @@ export function Blotter({
       </div>
     </div>
   );
-}
+});

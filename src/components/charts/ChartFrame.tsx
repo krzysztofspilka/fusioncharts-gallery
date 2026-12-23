@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { apiUrl, categoryOf, chartHref, docsUrl, getChart, mapAlias } from "@/lib/catalog";
 import { withBase } from "@/lib/base-path";
 import { twinPath } from "@/lib/markdown/twin-path";
-import { buildChart, buildersReady, dataSummary, ensureBuilders, type DataTable } from "@/lib/builders";
+import { buildChart, buildDemo, buildersReady, dataSummary, ensureBuilders, type DataTable } from "@/lib/builders";
 import type { ChartConfig } from "@/lib/builders/shared";
 import { chartSource, codeFiles, installSteps, openInCodePen, openInStackBlitz, type Framework, type PkgManager } from "@/lib/chart-export";
 import { cn } from "@/lib/cn";
@@ -114,6 +114,8 @@ export function ChartFrame({ slug }: { slug: string }) {
   const meta = getChart(slug);
   const [tab, setTab] = useState<FrameTab>("preview");
   const [full, setFull] = useState(false);
+  const [dataOpen, setDataOpen] = useState(false);
+  const dataId = useId();
   // Every example shows seed 0. Charts demos draw real data, which no seed changes. Stock demos generate theirs, and
   // tests build them with other seeds to check that it is generated rather than fixed.
   const seed = 0;
@@ -137,6 +139,8 @@ export function ChartFrame({ slug }: { slug: string }) {
   const table = useMemo(() => (ready ? dataSummary(slug, seed) : null), [ready, slug, seed]);
   // The light build is the one the data summary reads, so this costs nothing more.
   const built = useMemo(() => (ready ? buildChart(slug, "light", seed) : null), [ready, slug, seed]);
+  // Where the data comes from, printed under the chart rather than under its title.
+  const source = useMemo(() => (ready ? buildDemo(slug, "light", seed)?.source : undefined), [ready, slug, seed]);
 
   // The width the chart has in the frame, which decides whether a chart that needs more is zoomed out or scrolls.
   const [room, setRoom] = useState<number | null>(null);
@@ -170,7 +174,7 @@ export function ChartFrame({ slug }: { slug: string }) {
   const caption = built?.dataSource.chart as { caption?: string; subCaption?: string } | undefined;
   const title =
     caption?.caption && room !== null && (scroll || (zoom && !meta.ratio) || (SPARKS.has(meta.type) && room < SPARK_TITLE_WIDTH))
-      ? { caption: caption.caption.replace(/\{br\}/g, " "), source: caption.subCaption }
+      ? { caption: caption.caption.replace(/\{br\}/g, " "), subtitle: caption.subCaption }
       : null;
   // A chart with fixed proportions keeps them on a phone, unless it names a phone shape of its own; a drawing, which
   // moves itself below its caption, gets a taller frame.
@@ -260,7 +264,7 @@ export function ChartFrame({ slug }: { slug: string }) {
             className={cn("absolute inset-0 p-5 sm:p-8", drawn || needs ? "max-sm:px-2 max-sm:py-4" : null, tab === "preview" ? "flex flex-col" : null)}
           >
             {/* The chart keeps its place in the tree when a title comes or goes, so FusionCharts does not draw it twice. */}
-            {tab === "preview" && title && <ChartTitle caption={title.caption} source={title.source} />}
+            {tab === "preview" && title && <ChartTitle caption={title.caption} subtitle={title.subtitle} />}
             {tab === "preview" && (
               <div className={cn("relative min-h-0 flex-1", scroll ? "overflow-x-auto" : null)} style={full && meta.ratio ? { containerType: "size" } : undefined}>
                 {full && meta.ratio && !title ? (
@@ -278,6 +282,7 @@ export function ChartFrame({ slug }: { slug: string }) {
             )}
           </div>
         </div>
+        {source && <p className="px-4 pb-3 text-center text-xs text-muted">{source}</p>}
         {/* Code and Install cover the whole card width at the preview's height, even when a chart with fixed proportions
             draws narrower than the card. */}
         <div hidden={tab !== "code"} className="absolute inset-0 bg-surface2">
@@ -289,8 +294,9 @@ export function ChartFrame({ slug }: { slug: string }) {
       </div>
 
       {!full && (
-        <div className="flex flex-col gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-          {table ? <DataSummary table={table} /> : <span />}
+        <div className="border-t border-line px-4 py-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          {table ? <DataToggle open={dataOpen} controls={dataId} onToggle={() => setDataOpen((o) => !o)} /> : <span />}
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {!(tab === "code" && framework === "prompt") && (
               <>
@@ -312,6 +318,8 @@ export function ChartFrame({ slug }: { slug: string }) {
               Markdown
             </FooterLink>
           </div>
+        </div>
+        {table && <DataSummary id={dataId} table={table} open={dataOpen} />}
         </div>
       )}
     </section>
@@ -340,12 +348,12 @@ function ChartBody(props: { slug: string; mode: ChartMode; seed: number; frame?:
   );
 }
 
-/** A chart's title and source line, above a chart whose own would scroll out of view or squeeze its plot. */
-function ChartTitle({ caption, source }: { caption: string; source?: string }) {
+/** A chart's title and subtitle, above a chart whose own would scroll out of view or squeeze its plot. */
+function ChartTitle({ caption, subtitle }: { caption: string; subtitle?: string }) {
   return (
     <div className="mb-2 shrink-0 text-center">
       <p className="text-[15px] font-bold leading-5 text-ink">{caption}</p>
-      {source && <p className="mt-0.5 text-xs leading-4 text-muted">{source}</p>}
+      {subtitle && <p className="mt-0.5 text-xs leading-4 text-muted">{subtitle}</p>}
     </div>
   );
 }
@@ -360,39 +368,51 @@ function ChartInstall({ slug, mode }: { slug: string; mode: ChartMode }) {
   return <InstallPanel steps={steps} />;
 }
 
-function DataSummary({ table }: { table: DataTable }) {
+/** Opens and closes the data table, which spans the card's full width under the footer row. */
+function DataToggle({ open, controls, onToggle }: { open: boolean; controls: string; onToggle: () => void }) {
   return (
-    <details className="group min-w-0 text-sm">
-      <summary className="inline-flex h-8 cursor-pointer select-none items-center gap-1.5 text-muted transition hover:text-ink">
-        <span className="text-dim transition group-open:rotate-90">›</span>
-        Data summary
-      </summary>
-      <div className="mt-3 max-h-64 overflow-auto">
-        <table className="w-full border-collapse text-left text-xs">
-          <caption className="sr-only">{table.caption}</caption>
-          <thead>
-            <tr className="text-dim">
-              {table.head.map((h, i) => (
-                <th key={`${h}-${i}`} className="border-b border-line px-2.5 py-1.5 font-medium">
-                  {h}
-                </th>
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onToggle}
+      className="inline-flex h-8 shrink-0 cursor-pointer select-none items-center gap-1.5 text-sm text-muted transition hover:text-ink"
+    >
+      <span className={cn("text-dim transition", open && "rotate-90")} aria-hidden="true">
+        ›
+      </span>
+      Data summary
+    </button>
+  );
+}
+
+function DataSummary({ id, table, open }: { id: string; table: DataTable; open: boolean }) {
+  return (
+    <div id={id} hidden={!open} className="mt-3 max-h-80 overflow-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        <caption className="sr-only">{table.caption}</caption>
+        <thead className="sticky top-0 bg-surface">
+          <tr className="text-dim">
+            {table.head.map((h, i) => (
+              <th key={`${h}-${i}`} className={cn("border-b border-line px-3 py-2 font-medium", i > 0 && "text-right")}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="text-muted">
+          {table.rows.map((row, i) => (
+            <tr key={i} className="hover:bg-surface2/60">
+              {row.map((cell, j) => (
+                <td key={j} className={cn("border-b border-line/60 px-3 py-2 tabular-nums", j === 0 ? "text-ink" : "text-right")}>
+                  {cell}
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody className="text-muted">
-            {table.rows.map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (
-                  <td key={j} className="border-b border-line/60 px-2.5 py-1.5 tabular-nums">
-                    {cell}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

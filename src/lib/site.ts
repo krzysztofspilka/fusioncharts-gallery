@@ -4,11 +4,14 @@ const FC = "https://www.fusioncharts.com";
 export const SITE_NAME = "FusionCharts Demo Catalog";
 export const SITE_DESCRIPTION = "Live FusionCharts demos, with the code to use them in your own app.";
 
-/** A page's browser tab title: its own title, then the site. */
-export const pageTitle = (title?: string) => (title ? `${title} | FusionCharts Demo` : SITE_NAME);
+/**
+ * A page's browser tab title, for a page without a fuller one: its own title, then the brand. Most pages get a
+ * longer title for search results from `components/site/page-head`.
+ */
+export const pageTitle = (title?: string) => (title ? `${title} | FusionCharts` : SITE_NAME);
 
-/** The picture shown when a page is shared, from `public/`. */
-export const SHARE_IMAGE = { path: "/og-image.png", width: 1200, height: 630, alt: "FusionCharts charts" };
+/** The colour of the header bar, the same in both themes, for the browser's own toolbar on phones. */
+export const THEME_COLOR = "#0c0817";
 
 export interface NavLink {
   label: string;

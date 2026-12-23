@@ -15,7 +15,10 @@ import {
   minuteOfDay,
   ROOM_LABEL,
   ROOMS,
+  SEASON_LEN,
+  seasonWeek,
   SERVICE_LABEL,
+  shortDate,
   SITES,
   siteKpis,
   SOURCE_LABEL,
@@ -63,6 +66,11 @@ export const C: Record<string, Pair> = {
   grid: { dark: "#262a35", light: "#e7eaf1" },
   land: { dark: "#232734", light: "#e9ecf3" },
   landHover: { dark: "#2d3242", light: "#dde2ec" },
+  flu: { dark: "#f5a623", light: "#c27c00" },
+  covid: { dark: "#8a6cff", light: "#6d4bff" },
+  rsv: { dark: "#28d9c5", light: "#0e9f90" },
+  stateOcc: { dark: "#5b8def", light: "#3b6fd9" },
+  stateIcu: { dark: "#ff6b9d", light: "#d93f75" },
 };
 
 /** Occupancy colour scale for the heat map: spare beds cool, full beds hot. */
@@ -202,13 +210,13 @@ export function forecastRows(s: Hospital): (string | number | null)[][] {
   // One row every 30 minutes, from the nearest earlier sample: FusionTime breaks the line at a missing bin.
   for (let m = Math.ceil((s.t - DAY) / 30) * 30; m < s.t; m += 30) {
     const x = nearest(s.five, m);
-    if (x && m - x.t <= 15) rows.push([stamp(m), Math.round(x.census), null, null, null, x.staffed]);
+    if (x && m - x.t <= 15) rows.push([stamp(m, s.load.base), Math.round(x.census), null, null, null, x.staffed]);
   }
   const f = s.forecast;
   f.pts.forEach((p, i) => {
     const t = s.t + (p.t - f.t);
-    if (i === 0) rows.push([stamp(t), Math.round(p.mean), Math.round(p.mean), Math.round(p.mean), Math.round(p.mean), p.staffed]);
-    else rows.push([stamp(t), null, Math.round(p.mean), Math.round(p.lo), Math.round(p.hi), p.staffed]);
+    if (i === 0) rows.push([stamp(t, s.load.base), Math.round(p.mean), Math.round(p.mean), Math.round(p.mean), Math.round(p.mean), p.staffed]);
+    else rows.push([stamp(t, s.load.base), null, Math.round(p.mean), Math.round(p.lo), Math.round(p.hi), p.staffed]);
   });
   return rows;
 }
@@ -259,7 +267,7 @@ export function forecastSource(table: unknown, s: Hospital, mode: ChartMode, nar
     ],
     xAxis: {
       plot: "Time",
-      timemarker: [{ start: stamp(s.t), label: "Now", timeFormat: "%Y-%m-%d %H:%M", style: { marker: { fill: C.ink[mode], stroke: C.ink[mode], opacity: 0.15 } } }],
+      timemarker: [{ start: stamp(s.t, s.load.base), label: "Now", timeFormat: "%Y-%m-%d %H:%M", style: { marker: { fill: C.ink[mode], stroke: C.ink[mode], opacity: 0.15 } } }],
       style: { "tick-text": text },
     },
   };
@@ -489,7 +497,7 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, wi
   const to = from + 150;
   const head = C.surface2[mode];
   const ticks: { start: string; end: string; label: string }[] = [];
-  for (let m = from; m < to; m += 30) ticks.push({ start: ganttStamp(m), end: ganttStamp(Math.min(to, m + 30)), label: m + 30 > to || (narrow && m % 60 !== 0) ? "" : clockOf(m) });
+  for (let m = from; m < to; m += 30) ticks.push({ start: ganttStamp(m, s.load.base), end: ganttStamp(Math.min(to, m + 30), s.load.base), label: m + 30 > to || (narrow && m % 60 !== 0) ? "" : clockOf(m) });
   const labels = list.length ? list.map((x) => (x.kind === "amb" ? `${x.label}, ESI ${x.esi}` : x.label.replace("Transfer from ", "From "))) : ["No arrivals due"];
   const share = ganttWidth(width, ["Arriving", ...labels], narrow ? 10 : 11);
   return {
@@ -532,8 +540,8 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, wi
     tasks: {
       task: list.map((x) => ({
         processId: `p${x.kind}${x.id}`,
-        start: ganttStamp(Math.max(from, x.from)),
-        end: ganttStamp(Math.min(to, Math.max(x.eta, t + 1))),
+        start: ganttStamp(Math.max(from, x.from), s.load.base),
+        end: ganttStamp(Math.min(to, Math.max(x.eta, t + 1)), s.load.base),
         color: x.kind === "amb" ? (x.esi <= 2 ? C.hold[mode] : C.amb[mode]) : C.xfer[mode],
         alpha: "90",
         height: "46%",
@@ -541,7 +549,7 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, wi
         label: `${x.detail}, due ${clockOf(x.eta)}`,
       })),
     },
-    trendlines: [{ line: [{ start: ganttStamp(t), displayValue: "Now", color: hex(C.ink[mode]), thickness: "1", alpha: "60", dashed: "1" }] }],
+    trendlines: [{ line: [{ start: ganttStamp(t, s.load.base), displayValue: "Now", color: hex(C.ink[mode]), thickness: "1", alpha: "60", dashed: "1" }] }],
   };
 }
 
@@ -651,9 +659,9 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
   const to = day0 + 19 * 60;
   const head = C.surface2[mode];
   const hours: { start: string; end: string; label: string }[] = [];
-  for (let m = from; m < to; m += 60) hours.push({ start: ganttStamp(m), end: ganttStamp(m + 60), label: narrow ? (Math.floor((m - day0) / 60) % 2 ? "" : clockOf(m).slice(0, 2)) : compact ? clockOf(m).slice(0, 2) : clockOf(m) });
+  for (let m = from; m < to; m += 60) hours.push({ start: ganttStamp(m, s.load.base), end: ganttStamp(m + 60, s.load.base), label: narrow ? (Math.floor((m - day0) / 60) % 2 ? "" : clockOf(m).slice(0, 2)) : compact ? clockOf(m).slice(0, 2) : clockOf(m) });
   const tasks: object[] = [];
-  const clip = (m: number) => ganttStamp(Math.min(to, Math.max(from, m)));
+  const clip = (m: number) => ganttStamp(Math.min(to, Math.max(from, m)), s.load.base);
   for (const c of s.cases) {
     if (c.ss >= to) continue;
     const pid = `r${c.room}`;
@@ -722,7 +730,7 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
       process: Array.from({ length: ROOMS }, (_, r) => ({ id: `r${r}`, label: ROOM_LABEL(r) })),
     },
     tasks: { task: tasks },
-    trendlines: minuteOfDay(t) >= 7 * 60 && minuteOfDay(t) < 19 * 60 ? [{ line: [{ start: ganttStamp(t), displayValue: "Now", color: hex(C.ink[mode]), thickness: "1", alpha: "60", dashed: "1" }] }] : [],
+    trendlines: minuteOfDay(t) >= 7 * 60 && minuteOfDay(t) < 19 * 60 ? [{ line: [{ start: ganttStamp(t, s.load.base), displayValue: "Now", color: hex(C.ink[mode]), thickness: "1", alpha: "60", dashed: "1" }] }] : [],
   };
 }
 
@@ -864,4 +872,77 @@ export function transferSource(s: Hospital, mode: ChartMode, narrow: boolean) {
   };
 }
 
-;
+/* The real season: Massachusetts, week by week */
+
+const SEASON_COLUMNS = [
+  { key: "flu", name: "Flu" },
+  { key: "covid", name: "COVID-19" },
+  { key: "rsv", name: "RSV" },
+] as const;
+
+/** The month's name on its first week ending, so the axis reads by month. */
+function weekLabel(iso: string): { label: string; month: boolean } {
+  const label = shortDate(iso).split(" ")[0];
+  return { label, month: Number(iso.slice(8, 10)) <= 7 };
+}
+
+/**
+ * Weekly respiratory admissions as stacked columns, with inpatient and ICU occupancy as lines on the right axis.
+ * Weeks up to `week` are drawn in full and the rest of the season is faint, so the replay shows what is still to come.
+ */
+export function seasonSource(week: number, mode: ChartMode, narrow: boolean) {
+  const weeks = Array.from({ length: SEASON_LEN }, (_, i) => seasonWeek(i));
+  const alpha = (i: number) => (i < week ? "80" : i === week ? "100" : "16");
+  const tip = (i: number, text: string) => `<b>Week to ${shortDate(weeks[i].end)}</b>{br}${text}`;
+  const category: object[] = [];
+  weeks.forEach((w, i) => {
+    const { label, month } = weekLabel(w.end);
+    category.push({ label, showLabel: month ? "1" : "0" });
+    if (i === week) category.push({ vline: "true", linePosition: "0", color: C.ink[mode], alpha: "45", dashed: "1", thickness: "1" });
+  });
+  return {
+    chart: {
+      ...chartSkin(mode),
+      animation: "0",
+      showLegend: "0",
+      showValues: "0",
+      formatNumberScale: "0",
+      pYAxisName: narrow ? "" : "Admissions a week",
+      sYAxisName: narrow ? "" : "Beds occupied",
+      sNumberSuffix: "%",
+      pYAxisMaxValue: "2000",
+      sYAxisMinValue: "60",
+      sYAxisMaxValue: "100",
+      numDivLines: "3",
+      adjustDiv: "0",
+      plotSpacePercent: "25",
+      labelDisplay: "none",
+      labelFontSize: "10",
+      lineThickness: "2",
+      anchorRadius: "2.5",
+      drawAnchors: "1",
+      chartBottomMargin: LOGO_ROOM,
+    },
+    categories: [{ category }],
+    dataset: [
+      ...SEASON_COLUMNS.map((series) => ({
+        seriesname: series.name,
+        color: C[series.key][mode],
+        data: weeks.map((w, i) => ({ value: String(w[series.key]), alpha: alpha(i), toolText: tip(i, `${series.name}: ${w[series.key].toLocaleString("en-US")} admissions`) })),
+      })),
+      ...(["occ", "icu"] as const).map((key) => {
+        const name = key === "occ" ? "Inpatient beds occupied" : "ICU beds occupied";
+        const color = C[key === "occ" ? "stateOcc" : "stateIcu"][mode];
+        return {
+          seriesname: name,
+          parentYAxis: "S",
+          renderAs: "line",
+          color,
+          anchorBgColor: color,
+          anchorBorderColor: color,
+          data: weeks.map((w, i) => (i <= week ? { value: num(w[key]), toolText: tip(i, `${name}: ${num(w[key])}%`) } : { value: "" })),
+        };
+      }),
+    ],
+  };
+}

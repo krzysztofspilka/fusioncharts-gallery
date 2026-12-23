@@ -241,3 +241,23 @@ export function EnergyBar({ mwh, target, budget, color, ink, track, over, label 
     </div>
   );
 }
+
+const LINK_CLASS = "underline decoration-dotted underline-offset-2 hover:text-ink";
+
+/** The footnote: what is real, where it comes from and what is simulated. */
+export function Sources({ speed, word }: { speed: number; word: string }) {
+  return (
+    <p className="text-xs text-dim">
+      Real replay of Beatrice, 84 turbines of 7 MW in the Moray Firth, on the day Britain set a wind record and through a storm night. The farm&apos;s
+      output and weather are real. What happens on each turbine is simulated. The clock runs at {speed} times real time, and tile changes cover the last {word}. Sources:{" "}
+      <a href="https://bmrs.elexon.co.uk" target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        Elexon BMRS
+      </a>
+      , BSC open data licence, and{" "}
+      <a href="https://open-meteo.com" target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        Open-Meteo
+      </a>{" "}
+      with ERA5 from Copernicus, CC BY 4.0.
+    </p>
+  );
+}

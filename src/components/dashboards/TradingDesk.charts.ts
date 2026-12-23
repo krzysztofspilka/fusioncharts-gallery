@@ -1,17 +1,17 @@
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { askAt, bidAt, clockLabel, DEPTH, type Book } from "@/components/dashboards/TradingDesk.book";
-import type { Market } from "@/components/dashboards/TradingDesk.data";
+import { TENORS, type Market, type Security } from "@/components/dashboards/TradingDesk.data";
 import type { Marker } from "@/components/dashboards/TradingDesk.engine";
-import { COLORS, FONT, money, pct } from "@/components/dashboards/TradingDesk.theme";
-import { OPEN_S, TENORS } from "@/components/dashboards/TradingDesk.world";
+import { COLORS, FONT, move, px } from "@/components/dashboards/TradingDesk.theme";
+import { OPEN_S } from "@/components/dashboards/TradingDesk.world";
 
 /** Pure chart configs. Every chart keeps at least 30 px below its plot so the trial watermark never covers data. */
 
 const BOTTOM = "34";
 
-/* Daily candles (FusionTime) ------------------------------------------------------------------ */
+/* Daily closes (FusionTime) ------------------------------------------------------------------ */
 
-export function dailySource(market: Market, table: unknown, mode: ChartMode, narrow: boolean) {
+export function dailySource(s: Security, market: Market, table: unknown, mode: ChartMode, narrow: boolean) {
   const c = COLORS[mode];
   const text = { "font-family": FONT, fill: c.text };
   const marker = (color: string) => ({
@@ -30,7 +30,7 @@ export function dailySource(market: Market, table: unknown, mode: ChartMode, nar
     data: table,
     chart: {
       theme: mode === "dark" ? "candy" : "fusion",
-      paletteColors: [c.sma20, c.sma50, c.band, c.band, c.volume].join(","),
+      paletteColors: [c.today, c.sma20, c.sma50, c.band, c.band, c.volume].join(","),
       canvasHeightProportion: "3:1",
       multiCanvasTooltip: 1,
       style: {
@@ -43,23 +43,20 @@ export function dailySource(market: Market, table: unknown, mode: ChartMode, nar
     yAxis: [
       {
         plot: [
-          {
-            value: { open: "Open", high: "High", low: "Low", close: "Close" },
-            type: "candlestick",
-            style: { bull: { fill: c.bull, stroke: c.bull }, bear: { fill: c.bear, stroke: c.bear } },
-          },
+          { value: "Close", type: "line", style: { line: { "stroke-width": 2 } } },
           { value: "SMA 20", type: "line", style: { line: { "stroke-width": 1.5 } } },
           { value: "SMA 50", type: "line", style: { line: { "stroke-width": 1.5 } } },
           { value: "Upper band", type: "line", style: { line: { "stroke-width": 1, "stroke-dasharray": "4 3" } } },
           { value: "Lower band", type: "line", style: { line: { "stroke-width": 1, "stroke-dasharray": "4 3" } } },
         ],
-        title: narrow ? "" : "Price",
-        format: { prefix: "$" },
+        title: narrow ? "" : s.kind === "yield" ? "Yield" : "Close",
+        format: s.kind === "price" ? { prefix: "$" } : s.kind === "yield" ? { suffix: "%" } : {},
         style: { title: text, "tick-text": text },
       },
       {
-        plot: [{ value: "Volume", type: "column", style: { column: { opacity: 0.7 } } }],
-        title: narrow ? "" : "Volume",
+        plot: [{ value: s.kind === "yield" ? "Change, bp" : "Change, %", type: "column", style: { column: { opacity: 0.7 } } }],
+        title: narrow ? "" : "Daily change",
+        format: s.kind === "yield" ? { suffix: " bp" } : { suffix: "%" },
         style: { title: text, "tick-text": text },
       },
     ],
@@ -70,7 +67,7 @@ export function dailySource(market: Market, table: unknown, mode: ChartMode, nar
         start: e.date,
         timeFormat: "%Y-%m-%d",
         label: `${e.title}{br}${e.detail}`,
-        style: marker(e.kind === "earnings" ? c.earnings : c.dividend),
+        style: marker(c.fed),
       })),
     },
     navigator: {
@@ -135,7 +132,8 @@ export interface IntradayData {
   markers: Marker[];
 }
 
-export function intradaySource(d: IntradayData, mode: ChartMode, narrow: boolean) {
+export function intradaySource(s: Security, d: IntradayData, mode: ChartMode, narrow: boolean) {
+  const digits = s.digits + (s.kind === "yield" ? 1 : 0);
   const c = COLORS[mode];
   const from = Math.max(0, d.price.length - INTRADAY_WINDOW);
   const category: object[] = [];
@@ -155,9 +153,10 @@ export function intradaySource(d: IntradayData, mode: ChartMode, narrow: boolean
       showLegend: "0",
       drawAnchors: "0",
       lineThickness: "1.6",
-      numberPrefix: "$",
-      decimals: "2",
-      yAxisValueDecimals: "2",
+      numberPrefix: s.kind === "price" ? "$" : "",
+      numberSuffix: s.kind === "yield" ? "%" : "",
+      decimals: String(digits),
+      yAxisValueDecimals: String(s.digits),
       forceYAxisValueDecimals: "1",
       setAdaptiveYMin: "1",
       numDivLines: narrow ? "2" : "3",
@@ -172,10 +171,10 @@ export function intradaySource(d: IntradayData, mode: ChartMode, narrow: boolean
     },
     categories: [{ category }],
     dataset: [
-      { seriesname: "Price", color: c.today, data: d.price.slice(from).map((v) => ({ value: v.toFixed(2) })) },
-      { seriesname: "VWAP", color: c.vwap, dashed: "1", lineThickness: "1.2", data: d.vwap.slice(from).map((v) => ({ value: v.toFixed(2) })) },
+      { seriesname: s.kind === "yield" ? "Yield" : "Price", color: c.today, data: d.price.slice(from).map((v) => ({ value: v.toFixed(digits) })) },
+      { seriesname: "Day average", color: c.vwap, dashed: "1", lineThickness: "1.2", data: d.vwap.slice(from).map((v) => ({ value: v.toFixed(digits) })) },
     ],
-    trendlines: [{ line: [{ startValue: d.prevClose.toFixed(2), color: c.text, alpha: "60", thickness: "1", dashed: "1", dashLen: "3", dashGap: "3", displayValue: " " }] }],
+    trendlines: [{ line: [{ startValue: d.prevClose.toFixed(digits), color: c.text, alpha: "60", thickness: "1", dashed: "1", dashLen: "3", dashGap: "3", displayValue: " " }] }],
   };
 }
 
@@ -185,13 +184,14 @@ function vline(label: string, mode: ChartMode) {
 }
 
 /** One feed message per new sample since `from`, with a marker line when one falls just before a sample. */
-export function intradayFeeds(d: IntradayData, from: number, mode: ChartMode): string[] {
+export function intradayFeeds(s: Security, d: IntradayData, from: number, mode: ChartMode): string[] {
+  const digits = s.digits + (s.kind === "yield" ? 1 : 0);
   const out: string[] = [];
   for (let i = from; i < d.price.length; i += 1) {
     const l = intradayLabel(i);
     const hit = d.markers.find((m) => m.t > sampleTime(i - 1) && m.t <= sampleTime(i));
     const line = hit ? `&vline=1&vLineLabel=${hit.label}&vLineColor=${COLORS[mode].bear.slice(1)}&vLineDashed=1&vLineThickness=1` : "";
-    out.push(`${line}&label=${l.label}&showLabel=${l.showLabel}&value=${d.price[i].toFixed(2)}|${d.vwap[i].toFixed(2)}`);
+    out.push(`${line}&label=${l.label}&showLabel=${l.showLabel}&value=${d.price[i].toFixed(digits)}|${d.vwap[i].toFixed(digits)}`);
   }
   return out;
 }
@@ -203,8 +203,9 @@ function cumulative(sizes: number[]): number[] {
   return sizes.map((s) => (sum += s));
 }
 
-export function depthSource(book: Book, mode: ChartMode) {
+export function depthSource(s: Security, book: Book, mode: ChartMode) {
   const c = COLORS[mode];
+  const money = (v: number) => px(s, v);
   const cumBids = cumulative(book.bids);
   const cumAsks = cumulative(book.asks);
   const shown = (level: number) => (level === 4 || level === 14 ? "1" : "0");
@@ -228,7 +229,7 @@ export function depthSource(book: Book, mode: ChartMode) {
       chartBottomMargin: BOTTOM,
       chartLeftMargin: "4",
       chartRightMargin: "12",
-      plotToolText: "<b>$seriesName</b>{br}$label{br}$value shares",
+      plotToolText: `<b>$seriesName</b>{br}$label{br}$value ${s.unit}`,
       labelDisplay: "none",
       drawCrossLine: "0",
       showVLineLabelBorder: "0",
@@ -251,32 +252,22 @@ export function depthSource(book: Book, mode: ChartMode) {
   };
 }
 
-/* Sector map (treemap) -------------------------------------------------------------------------- */
+/* Market map (treemap) -------------------------------------------------------------------------- */
 
 export interface MapTile {
-  symbol: string;
-  name: string;
-  group: string;
-  cap: number;
+  security: Security;
   last: number;
-  changePct: number;
+  change: number;
+  /** Today's move in usual days. */
+  move: number;
 }
 
-/** Colour range of the map, in percent. A value past the last range draws white, so values are clamped. */
+/** Colour range of the map, in usual days. A value past the last range draws white, so values are clamped. */
 export const MAP_RANGE = 3;
-
-/** Tile size grows with market value, damped so the smallest companies stay readable. */
-const area = (cap: number) => Math.round(cap ** 0.6 * 10);
 
 export function mapSource(tiles: MapTile[], groups: string[], selected: string, mode: ChartMode, narrow: boolean) {
   const c = COLORS[mode];
   const clamp = (v: number) => Math.max(-MAP_RANGE, Math.min(MAP_RANGE, v));
-  const total = tiles.reduce((a, t) => a + area(t.cap), 0);
-  // Small tiles cannot fit two lines of text. Show the ticker alone, or nothing; the tooltip has the rest.
-  const label = (t: MapTile) => {
-    const share = area(t.cap) / total;
-    return share >= (narrow ? 0.075 : 0.035) ? `${t.symbol}{br}${pct(t.changePct)}` : share >= (narrow ? 0.05 : 0.022) ? t.symbol : " ";
-  };
   return {
     chart: {
       ...chartSkin(mode),
@@ -314,23 +305,21 @@ export function mapSource(tiles: MapTile[], groups: string[], selected: string, 
       {
         label: " ",
         fillcolor: c.surface,
-        value: String(total),
+        value: String(tiles.length * 10),
         data: groups.map((g) => {
-          const members = tiles.filter((t) => t.group === g);
-          const cap = members.reduce((a, t) => a + t.cap, 0);
-          const avg = members.reduce((a, t) => a + t.changePct * t.cap, 0) / Math.max(1, cap);
+          const members = tiles.filter((t) => t.security.group === g);
           return {
-            label: `${g} ${pct(avg)}`,
+            label: g,
             fillcolor: c.surface2,
             fontcolor: c.text,
-            value: String(members.reduce((a, t) => a + area(t.cap), 0)),
-            tooltext: `<b>${g}</b>{br}${pct(avg, true, 2)} today, weighted by market value`,
+            value: String(members.length * 10),
+            tooltext: `<b>${g}</b>{br}${members.length} instruments`,
             data: members.map((t) => ({
-              label: label(t),
-              value: String(area(t.cap)),
-              svalue: clamp(t.changePct * 100).toFixed(2),
-              tooltext: `<b>${t.symbol}</b> ${t.name}{br}${money(t.last)}, ${pct(t.changePct, true, 2)} today{br}Market value $${t.cap}B`,
-              ...(t.symbol === selected ? { borderColor: c.strong, borderThickness: "2" } : {}),
+              label: `${t.security.label}{br}${move(t.security, t.change)}`,
+              value: "10",
+              svalue: clamp(t.move).toFixed(2),
+              tooltext: `<b>${t.security.label}</b> ${t.security.name}{br}${px(t.security, t.last)}, ${move(t.security, t.change)} today{br}${Math.abs(t.move).toFixed(1)} times a usual day`,
+              ...(t.security.symbol === selected ? { borderColor: c.strong, borderThickness: "2" } : {}),
             })),
           };
         }),

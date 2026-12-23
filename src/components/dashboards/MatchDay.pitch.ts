@@ -1,5 +1,5 @@
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { FULL_TIME, type Match, type Side } from "@/components/dashboards/MatchDay.engine";
+import { FULL_TIME, minuteLabel, type Match, type Side } from "@/components/dashboards/MatchDay.engine";
 import { COLS, RADAR_AXES, ROWS, type Defence, type Network } from "@/components/dashboards/MatchDay.stats";
 
 export const SIDE_COLOR = ["#6d4bff", "#ff7a59"] as const;
@@ -126,24 +126,26 @@ export interface ShotLookup {
   lookup: string[][];
 }
 
+/** Real attempts, sized by outcome. Positions are approximate, placed from where the commentary says each shot was taken. */
 export function shotMapSource(mode: ChartMode, match: Match, minute: number, width: number, height: number, selected: string | null): ShotLookup {
   const g = geo(width, height);
   const p = PITCH[mode];
   const shots = match.shots.filter((s) => s.minute <= minute);
   const at = (side: Side, x: number, y: number) => (side === 0 ? { x, y } : { x: 100 - x, y: 100 - y });
   const lookup: string[][] = [[]];
-  const radius = (xg: number) => Math.sqrt(xg) * (Math.min(g.w, g.h) / 8) * 0.9;
+  const size = (outcome: string) => (outcome === "Goal" ? 0.5 : outcome === "Saved" ? 0.24 : 0.12);
+  const radius = (outcome: string) => Math.sqrt(size(outcome)) * (Math.min(g.w, g.h) / 8) * 0.9;
   const series = ([0, 1] as Side[]).flatMap((side) =>
-    [false, true].map((goals) => {
-      const list = shots.filter((s) => s.side === side && (s.outcome === "Goal") === goals);
+    [false, true].map((onTarget) => {
+      const list = shots.filter((s) => s.side === side && (s.outcome === "Goal" || s.outcome === "Saved") === onTarget);
       lookup.push(list.map((s) => s.player));
       return {
-        seriesname: `${match.teams[side].name} ${goals ? "goals" : "shots"}`,
+        seriesname: `${match.teams[side].name} ${onTarget ? "on target" : "off target or blocked"}`,
         color: SIDE_COLOR[side],
-        alpha: goals ? "100" : "42",
-        plotBorderColor: goals ? p.ink : SIDE_COLOR[side],
+        alpha: onTarget ? "100" : "42",
+        plotBorderColor: onTarget ? p.ink : SIDE_COLOR[side],
         plotBorderAlpha: "100",
-        plotBorderThickness: goals ? "2" : "1",
+        plotBorderThickness: onTarget ? "2" : "1",
         data: list.map((s) => {
           const pt = at(side, s.x, s.y);
           const who = match.players[s.player];
@@ -151,9 +153,9 @@ export function shotMapSource(mode: ChartMode, match: Match, minute: number, wid
           return {
             x: f(pt.x),
             y: f(pt.y),
-            z: s.xg.toFixed(3),
-            alpha: dim ? "14" : goals ? "100" : "45",
-            toolText: `<b>${who.name}</b> #${who.number}{br}${s.minute}', ${s.body}{br}${s.outcome}, ${s.xg.toFixed(2)} xG`,
+            z: size(s.outcome).toFixed(2),
+            alpha: dim ? "14" : onTarget ? "100" : "45",
+            toolText: `<b>${who.name}</b> #${who.number}{br}${s.label}, ${s.body}{br}${s.outcome}`,
           };
         }),
       };
@@ -163,7 +165,7 @@ export function shotMapSource(mode: ChartMode, match: Match, minute: number, wid
     .filter((s) => s.outcome === "Goal")
     .map((s) => {
       const pt = at(s.side, s.x, s.y);
-      return { type: "text", text: `${s.minute}'`, x: g.px(pt.x), y: `${g.py(pt.y)}-${f(radius(s.xg) + 9)}`, fontSize: "10", font: FONT, bold: "1", fillColor: p.ink };
+      return { type: "text", text: s.label, x: g.px(pt.x), y: `${g.py(pt.y)}-${f(radius(s.outcome) + 9)}`, fontSize: "10", font: FONT, bold: "1", fillColor: p.ink };
     });
   return {
     lookup,
@@ -221,7 +223,7 @@ export function networkSource(mode: ChartMode, match: Match, side: Side, net: Ne
             radius: f(r),
             width: f(r * 1.8),
             height: f(r * 1.8),
-            toolText: `<b>${who.name}</b> #${who.number}{br}${who.pos}, ${n.count} touches in passes`,
+            toolText: `<b>${who.name}</b> #${who.number}{br}${who.group}, ${n.count} touches in passes`,
           };
         }),
       },
@@ -291,6 +293,9 @@ export function touchSource(mode: ChartMode, zones: number[][], side: Side, widt
   return zoneSource(mode, zones, SIDE_COLOR[side], width, height, [], "touches in this zone");
 }
 
+/** Ticks whose clock reads a round quarter hour, for axis labels: 15', 30' and so on, added time skipped. */
+const QUARTERS = new Set(Array.from({ length: FULL_TIME + 1 }, (_, i) => i).filter((i) => /^(15|30|45|60|75|90|105|120)'$/.test(minuteLabel(i))));
+
 export function momentumSource(mode: ChartMode, match: Match, minute: number) {
   const values = match.momentum.slice(1, minute + 1);
   const sorted = match.momentum.map((v) => Math.abs(v)).sort((a, b) => a - b);
@@ -299,15 +304,17 @@ export function momentumSource(mode: ChartMode, match: Match, minute: number) {
   const ink = mode === "dark" ? "#e8ebf2" : "#14161d";
   const data = Array.from({ length: FULL_TIME }, (_, i) => {
     const v = values[i];
+    const label = minuteLabel(i + 1);
+    const showLabel = QUARTERS.has(i + 1) ? "1" : "0";
     const bar: Record<string, string> =
       v === undefined
-        ? { label: `${i + 1}'`, showLabel: (i + 1) % 15 === 0 ? "1" : "0" }
+        ? { label, showLabel }
         : {
-            label: `${i + 1}'`,
-            showLabel: (i + 1) % 15 === 0 ? "1" : "0",
+            label,
+            showLabel,
             value: Math.max(-top, Math.min(top, v)).toFixed(1),
             color: v >= 0 ? SIDE_COLOR[0] : SIDE_COLOR[1],
-            toolText: `${i + 1}', ${v >= 0 ? match.teams[0].name : match.teams[1].name} on top`,
+            toolText: `${label}, ${v >= 0 ? match.teams[0].name : match.teams[1].name} on top`,
           };
     const lines = goals
       .filter((s) => s.minute === i + 1)
@@ -322,7 +329,8 @@ export function momentumSource(mode: ChartMode, match: Match, minute: number) {
       chartTopMargin: "14",
       chartLeftMargin: "4",
       chartRightMargin: "8",
-      chartBottomMargin: "22",
+      // Room in the bottom 30 px for the trial watermark, clear of axis labels and data.
+      chartBottomMargin: "30",
       yAxisMinValue: String(-Math.ceil(top)),
       yAxisMaxValue: String(Math.ceil(top)),
       numDivLines: "1",
@@ -360,13 +368,13 @@ export function ratingSource(mode: ChartMode, series: number[], minute: number, 
       adjustDiv: "0",
       decimals: "1",
       forceDecimals: "1",
-      labelStep: "15",
+      labelDisplay: "none",
       drawAnchors: "0",
       lineThickness: "2.5",
       drawCrossLine: "1",
       plotToolText: "$label, rating $dataValue",
     },
-    categories: [{ category: Array.from({ length: FULL_TIME + 1 }, (_, i) => ({ label: `${i}'` })) }],
+    categories: [{ category: Array.from({ length: FULL_TIME + 1 }, (_, i) => ({ label: minuteLabel(i), showLabel: QUARTERS.has(i) ? "1" : "0" })) }],
     dataset: [
       {
         seriesname: "Rating",

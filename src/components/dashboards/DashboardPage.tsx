@@ -32,7 +32,7 @@ export function DashboardPage({ slug, children }: { slug: string; children: Reac
       wide
       title={item.title}
       summary={item.summary}
-      tagline={item.tagline}
+      compact
       about={item.about}
       audience={item.audience}
       elements={item.elements}

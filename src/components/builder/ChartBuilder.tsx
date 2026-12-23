@@ -1,7 +1,6 @@
 import { copyText } from "@/lib/clipboard";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ACCESSIBLE_PRESETS, FONTS, paletteFor, PRESETS, presetById, type Density, type LegendPosition, type Mode, type Preset, type Theme } from "@/lib/builder/presets";
-import { assess } from "@/lib/builder/a11y";
 import { decodeState, defaultState, encodeState, loadSavedState, saveState, type EditorState } from "@/lib/builder/share";
 import { generatePalette, HARMONIES, isHex, type Harmony } from "@/lib/builder/palette";
 import { aliasFor, CHART_TYPES, dataSourceFor, themeAttrs, themeName, type BuilderType, type ExportInput, unusedSettings } from "@/lib/builder/theme";
@@ -140,7 +139,7 @@ export default function ChartBuilder() {
           </div>
 
           <div className="border-b border-line p-4">
-            <Label>Or generate from a colour</Label>
+            <Label>Generate from a color</Label>
             <div className="mt-2.5 flex items-center gap-2">
               <input type="color" aria-label="Brand colour" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
               <input
@@ -338,7 +337,13 @@ export default function ChartBuilder() {
           </button>
         </div>
 
-        <div role="radiogroup" aria-label="Chart type" className="flex gap-1.5 overflow-x-auto pb-1">
+        {/* Every type fits without scrolling: a few rows on narrow screens, one full row on wide ones. */}
+        <div
+          role="radiogroup"
+          aria-label="Chart type"
+          className="grid grid-cols-4 gap-1 sm:grid-cols-6 xl:grid-cols-[repeat(var(--types),minmax(0,1fr))]"
+          style={{ "--types": CHART_TYPES.length } as CSSProperties}
+        >
           {CHART_TYPES.map((t) => (
             <button
               key={t.id}
@@ -347,11 +352,11 @@ export default function ChartBuilder() {
               aria-checked={type === t.id}
               onClick={() => setState((s) => ({ ...s, type: t.id }))}
               className={cn(
-                "flex shrink-0 flex-col items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium transition",
+                "flex min-w-0 flex-col items-center justify-start gap-1 rounded-lg border px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition",
                 type === t.id ? "border-brand bg-brand/10 text-ink" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink",
               )}
             >
-              <MiniGlyph type={t.glyph} className="h-5 w-8" />
+              <MiniGlyph type={t.glyph} className="h-4 w-7 shrink-0" />
               {t.label}
             </button>
           ))}
@@ -412,10 +417,6 @@ export default function ChartBuilder() {
 function PresetButton({ preset, mode, active, onPick, wide = false }: { preset: Preset; mode: Mode; active: boolean; onPick: () => void; wide?: boolean }) {
   const colors = paletteFor(preset.theme, mode);
   const bg = preset.theme.surfaces[mode].background;
-  const verified = (preset.checks ?? []).length > 0 && (preset.checks ?? []).every((v) => {
-    const r = assess(colors, bg, v);
-    return r.passesContrast && r.passesDistinct;
-  });
   return (
     <button
       type="button"
@@ -428,11 +429,7 @@ function PresetButton({ preset, mode, active, onPick, wide = false }: { preset: 
           <span key={`${c}-${i}`} className="flex-1" style={{ background: c }} />
         ))}
       </span>
-      <span className="mt-1.5 flex items-center justify-between gap-2">
-        <span className="truncate text-xs font-medium text-ink">{preset.name}</span>
-        {verified && <span className="shrink-0 font-mono text-[10px] text-ok">WCAG ✓</span>}
-      </span>
-      {preset.note && <span className="mt-0.5 block truncate text-[11px] text-dim">{preset.note}</span>}
+      <span className="mt-1.5 block truncate text-xs font-medium text-ink">{preset.name}</span>
     </button>
   );
 }

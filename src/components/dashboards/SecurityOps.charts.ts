@@ -2,7 +2,7 @@ import { statusHex, type Status } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { mapHover } from "@/lib/map-hover";
 import { CELLS, ROWS, TACTICS } from "@/components/dashboards/SecurityOps.attack";
-import { ANALYSTS, COUNTRIES, COVERAGE_TARGET, DATE, GROUPS, HQ, NL, PROFILE, SEVERITY_LABEL, SEVERITIES, SLA, SOURCES, TIER_LABEL, VULNS, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
+import { ANALYSTS, COUNTRIES, COVERAGE_TARGET, DATE, GROUPS, HQ, NL, PROFILE, SEVERITY_LABEL, SEVERITIES, SLA, SOURCES, TIER_LABEL, type SlaSeverity, type Tier } from "@/components/dashboards/SecurityOps.data";
 import {
   clock,
   clockS,
@@ -19,6 +19,7 @@ import {
   type Point,
   type Soc,
 } from "@/components/dashboards/SecurityOps.sim";
+import { KEV_GROUPS, type KevWeek } from "@/components/dashboards/SecurityOps.kev";
 
 export type Range = "live" | "1h" | "24h" | "replay";
 
@@ -831,26 +832,72 @@ export function responseSource(table: unknown, sev: SlaSeverity, mode: ChartMode
   };
 }
 
-/* ---------------------------------------------------------------- vulnerabilities */
+/* ---------------------------------------------------------------- known exploited vulnerabilities */
 
-export function vulnSource(mode: ChartMode, narrow: boolean) {
+/** One colour per CWE group, with the last two, other and none given, kept neutral. */
+const CWE_COLORS: Record<ChartMode, string[]> = {
+  dark: ["#ff6b9d", "#8a6cff", "#5b8def", "#28d9c5", "#f2c94c", "#ff9452", "#a3adc2", "#6a7186"],
+  light: ["#d9467c", "#6d4bff", "#3b78e7", "#0fa596", "#c99a06", "#ea6a1f", "#7c8aa8", "#a3adc2"],
+};
+
+/** Weekly additions to CISA's catalog, stacked by CVSS band. Weeks still to come stay empty. */
+export function kevWeeklySource(weeks: KevWeek[], mode: ChartMode, narrow: boolean) {
+  const step = narrow ? 6 : 4;
+  const busiest = Math.max(0, ...weeks.map((w) => (w.counts ?? []).reduce((a, b) => a + b, 0)));
   return {
     chart: {
       ...chartSkin(mode),
-      chartBottomMargin: "30",
       animation: "0",
       showLegend: "0",
       numDivLines: "3",
-      plotSpacePercent: "38",
-      yAxisName: narrow ? "" : "Open findings",
+      plotSpacePercent: "30",
+      yAxisMinValue: "0",
+      yAxisMaxValue: String(Math.max(10, Math.ceil((busiest + 1) / 5) * 5)),
+      yAxisName: narrow ? "" : "CVEs added",
       yAxisNameFontSize: "11",
-      formatNumberScale: "1",
       labelFontSize: narrow ? "10" : "11",
+      labelDisplay: "none",
       chartTopMargin: "10",
-      plotToolText: "$seriesName, $label{br}<b>$dataValue</b> open",
+      chartBottomMargin: "30",
+      chartLeftMargin: "2",
+      chartRightMargin: "6",
+      showPlotBorder: "0",
+      plotToolText: "$seriesName, week of $label{br}<b>$dataValue</b> added",
     },
-    categories: [{ category: VULNS.map((b) => ({ label: b.label })) }],
-    dataset: SEVERITIES.map((sev, k) => ({ seriesname: SEVERITY_LABEL[sev], color: SEVERITY_COLORS[mode][k], data: VULNS.map((b) => ({ value: String(b.counts[k]) })) })),
+    categories: [{ category: weeks.map((w, i) => ({ label: w.label, showLabel: i % step === 0 ? "1" : "0" })) }],
+    dataset: SEVERITIES.map((sev, k) => ({
+      seriesname: SEVERITY_LABEL[sev],
+      color: SEVERITY_COLORS[mode][k],
+      // Zero stays blank, so an empty band draws no sliver.
+      data: weeks.map((w) => ({ value: w.counts?.[k] ? String(w.counts[k]) : "" })),
+    })),
+  };
+}
+
+/** Additions by CWE group, largest first, with other and none given last. */
+export function kevGroupSource(counts: number[], mode: ChartMode, narrow: boolean) {
+  const order = KEV_GROUPS.map((name, i) => ({ name, i, n: counts[i] })).sort((a, b) => (a.i >= 6 || b.i >= 6 ? a.i - b.i : b.n - a.n || a.i - b.i));
+  return {
+    chart: {
+      ...chartSkin(mode),
+      animation: "0",
+      showValues: "1",
+      valueFontColor: ink(mode),
+      valueFontSize: "11",
+      numDivLines: "2",
+      showYAxisValues: "0",
+      divLineAlpha: "0",
+      plotSpacePercent: "32",
+      labelFontSize: narrow ? "10" : "11",
+      maxLabelWidthPercent: "60",
+      chartTopMargin: "0",
+      chartBottomMargin: "30",
+      chartLeftMargin: "0",
+      chartRightMargin: "10",
+      showPlotBorder: "0",
+      plotToolText: "$label{br}<b>$dataValue</b> added in 90 days",
+    },
+    data: order.map((o) => ({ label: o.name, value: String(o.n), color: CWE_COLORS[mode][o.i] })),
   };
 }
 

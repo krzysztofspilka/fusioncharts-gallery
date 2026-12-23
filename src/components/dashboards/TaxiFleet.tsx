@@ -31,22 +31,27 @@ import {
   ACCOUNTS,
   ARENA,
   BAYS,
+  CAR_STEP,
   carsOf,
   CITY,
-  COMPANY,
   clock,
   clockS,
   createSim,
   currentQuarter,
+  DAY_LABEL,
   dayName,
+  dayStartOf,
   DISTRICTS,
   DRIVERS,
   etaByDistrict,
   EV_COUNT,
   evOf,
+  FLEET,
+  FOCUS,
   forecastAhead,
   HOUR,
   kpisOf,
+  LIVE_SPEED,
   LIVE_START,
   MIN,
   mixOf,
@@ -64,7 +69,6 @@ import {
   shiftOf,
   SHOWN_ACCOUNTS,
   SLA,
-  STATION,
   step,
   TICK_MS,
   UTIL_TARGET,
@@ -72,6 +76,7 @@ import {
   weekdayOf,
   withSpeed,
   ZONES,
+  zoneDay,
   zoneName,
   type Kpis,
   type SafetyKind,
@@ -110,7 +115,24 @@ const TIME: Pack[] = ["timeseries"];
 const REPLAY_MS = 800;
 const MIX_WINDOW = 60;
 
+/** The chart in each panel, by panel title. Charts off screen skip their updates and catch up on return. */
+const PANEL_CHARTS: Record<string, string> = {
+  Utilization: "gauge",
+  "Driver state mix": "mix",
+  "EV fleet": "ev",
+  "Trips against a usual Saturday": "demand",
+  "Pickup ETA by district": "eta",
+  "Driver quality": "quality",
+  "Safety telematics": "heat",
+  "JFK taxi rank": "airport",
+};
+
 type Charts = Record<string, FusionChartInstance | undefined>;
+
+const SOURCES = [
+  { name: "NYC TLC trip records", url: "https://data.cityofnewyork.us/Transportation/2025-Yellow-Taxi-Trip-Data/irx2-vgm4" },
+  { name: "TLC monthly reports", url: "https://www.nyc.gov/site/tlc/about/aggregated-reports.page" },
+];
 
 /* KPI tiles --------------------------------------------------------------------------------- */
 
@@ -136,12 +158,12 @@ const money = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${fmtIn
 const KPIS: KpiDef[] = [
   { key: "eta", label: "Pickup ETA", unit: "min", value: (v) => v.toFixed(1), delta: (d) => `${signed(d, 1)} min`, upGood: false, status: (v) => (v > 10 ? "critical" : v > 7 ? "watch" : "normal") },
   { key: "unfulfilled", label: "Unfulfilled", unit: "%", value: (v) => v.toFixed(1), delta: (d) => `${signed(d, 1)} pts`, upGood: false, status: (v) => (v > 15 ? "critical" : v > 5 ? "watch" : "normal") },
-  { key: "reqMin", label: "Requests / min", value: (v) => fmtInt(v), delta: (d) => signed(d), upGood: null, status: () => "normal" },
+  { key: "reqMin", label: "Trips / min", value: (v) => fmtInt(v), delta: (d) => signed(d), upGood: null, status: () => "normal" },
   { key: "online", label: "Drivers online", value: (v) => fmtInt(v), delta: (d) => signed(d), upGood: true, status: () => "normal" },
-  { key: "revenue", label: "Revenue today", value: (v) => money(v), delta: (d) => `${d >= 0 ? "+" : "−"}${money(Math.abs(d))}`, upGood: true, status: () => "normal" },
+  { key: "revenue", label: "Fares today", value: (v) => money(v), delta: (d) => `${d >= 0 ? "+" : "−"}${money(Math.abs(d))}`, upGood: true, status: () => "normal" },
 ];
 
-const RANGE_WORD: Record<TimeRange, string> = { live: "vs 15 min ago", "1h": "vs 1 h ago", "24h": "vs 24 h ago", replay: "vs 15 min before" };
+const RANGE_WORD: Record<TimeRange, string> = { live: "vs 15 min ago", "1h": "vs 1 h ago", "24h": "vs midnight", replay: "vs 15 min before" };
 
 function deltaOf(def: KpiDef, now: number, then: number | undefined): Delta | undefined {
   if (then === undefined) return undefined;
@@ -210,7 +232,7 @@ const DemandChart = memo(function DemandChart({
     <LiveChart
       packs={TIME}
       type="timeseries"
-      label="Column chart of trip requests every 15 minutes, with the forecast as a dashed line"
+      label="Column chart of real trips every 15 minutes, with a usual Saturday as a dashed line"
       className={className}
       version={built.version}
       build={() => latest.current.build(built.table)}
@@ -219,6 +241,17 @@ const DemandChart = memo(function DemandChart({
     />
   );
 });
+
+/** The zone picker's options never change, so they are built once. */
+const ZONE_OPTIONS = DISTRICTS.map((d, di) => (
+  <optgroup key={d.code} label={d.name}>
+    {ZONES.filter((z) => z.district === di).map((z) => (
+      <option key={z.i} value={z.i}>
+        {zoneName(z.i)}
+      </option>
+    ))}
+  </optgroup>
+));
 
 /* The component ------------------------------------------------------------------------------ */
 
@@ -236,7 +269,7 @@ export default function TaxiFleet() {
     TICK_MS,
     range !== "replay",
   );
-  const [zone, setZone] = useState(STATION);
+  const [zone, setZone] = useState(FOCUS);
   const [driver, setDriver] = useState<number | null>(null);
   const [kind, setKind] = useState<SafetyKind>(0);
   const [moveN, setMoveN] = useState(60);
@@ -248,9 +281,26 @@ export default function TaxiFleet() {
   const fed = useRef<{ mix: number; mixVersion: string }>({ mix: -Infinity, mixVersion: "" });
   const view = useRef({ sim, range, mode, narrow, zone, driver, kind, size, rows, replay });
   const mapBox = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const onScreen = useRef<Record<string, boolean>>({});
+
+  // Track which panels are on screen.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const name = PANEL_CHARTS[e.target.getAttribute("aria-label") ?? ""];
+        if (name) onScreen.current[name] = e.isIntersecting;
+      }
+    });
+    el.querySelectorAll("section[aria-label]").forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
 
   const version = `${mode}-${narrow}`;
-  const timeVersion = `${version}-${range}-${epoch}`;
+  // A new day of the replay starts the time charts afresh.
+  const timeVersion = `${version}-${range}-${epoch}-${sim.loop}`;
 
   const drop = useCallback((name: string) => {
     charts.current[name] = undefined;
@@ -292,7 +342,7 @@ export default function TaxiFleet() {
   // When the story ends, the model carries on at normal speed.
   useTick(
     () => {
-      setSim((s) => withSpeed(s, 1));
+      setSim((s) => withSpeed(s, LIVE_SPEED));
       scenario.stop();
     },
     250,
@@ -321,18 +371,22 @@ export default function TaxiFleet() {
 
   /* What every panel reads */
   const k = replaySnap ? replaySnap.k : kpisOf(sim);
+  const dayStart = dayStartOf(sim.t);
   const kSeries = useMemo(() => {
-    if (range === "24h") return [...sim.quarters.slice(-96).map((q) => ({ t: q.t + 15 * MIN, k: q.k }))];
+    if (range === "24h") {
+      const quarters = sim.quarters.filter((q) => q.t >= dayStart);
+      return (quarters.length ? quarters : sim.quarters.slice(-1)).map((q) => ({ t: q.t + 15 * MIN, k: q.k }));
+    }
     const minutes = range === "replay" ? sim.minutes.filter((m) => m.t <= replay.cursor) : sim.minutes;
     return minutes.slice(range === "1h" ? -60 : -30).map((m) => ({ t: m.t, k: m.k }));
-  }, [range, sim.minutes, sim.quarters, replay.cursor]);
-  const refT = range === "24h" ? sim.t - 24 * HOUR : range === "1h" ? sim.t - HOUR : (replaySnap ? replaySnap.t : sim.t) - 15 * MIN;
+  }, [range, sim.minutes, sim.quarters, replay.cursor, dayStart]);
+  const refT = range === "24h" ? dayStart : range === "1h" ? sim.t - HOUR : (replaySnap ? replaySnap.t : sim.t) - 15 * MIN;
   const ref = (range === "24h" ? sim.quarters.map((q) => ({ t: q.t + 15 * MIN, k: q.k })) : sim.minutes).find((m) => m.t >= refT - 30);
 
   const mapView: MapView = useMemo(() => {
     if (replaySnap) return { ratio: replaySnap.ratio, queue: null, free: null, cars: replaySnap.cars, pin: null, note: `At ${clock(replaySnap.t)}` };
     if (range === "1h") return { ratio: average(sim.minutes.slice(-60)), queue: null, free: null, cars: null, pin: null, note: "Hour average" };
-    if (range === "24h") return { ratio: average(sim.quarters.slice(-96)), queue: null, free: null, cars: null, pin: null, note: "24-hour average" };
+    if (range === "24h") return { ratio: average(today(sim)), queue: null, free: null, cars: null, pin: null, note: "Average since midnight" };
     return liveView(sim);
   }, [replaySnap, range, sim]);
 
@@ -379,6 +433,7 @@ export default function TaxiFleet() {
     const c = charts.current;
     const now = performance.now();
     const due = (name: string, key: string, minMs: number, force = false) => {
+      if (onScreen.current[name] === false) return false;
       const m = marks.current[name];
       if (m && m.key === key) return false;
       if (!force && m && now - m.at < minMs) return false;
@@ -390,7 +445,7 @@ export default function TaxiFleet() {
     // Hero map: every 2 s of sim time, at most every 1.9 s, straight away on any view change.
     const map = c.map;
     if (map && size) {
-      const viewKey = `${range}|${zone}|${mode}|${narrow}|${size.w}x${size.h}|${epoch}`;
+      const viewKey = `${range}|${zone}|${mode}|${narrow}|${size.w}x${size.h}|${epoch}|${sim.loop}`;
       const timeKey = range === "live" ? String(Math.floor(sim.t / 2)) : range === "replay" ? String(replaySnap?.t ?? "") : String(Math.floor(sim.t / MIN));
       const prev = marks.current.mapView?.key;
       const viewChanged = prev !== viewKey;
@@ -401,21 +456,22 @@ export default function TaxiFleet() {
 
     if (!liveRun) return;
 
-    // Driver state mix: a stream of 5-second samples live, minutes for 1 h, quarters for 24 h.
+    // Driver state mix: a stream of 30-second samples live, minutes for 1 h, quarters for 24 h.
     const mixChart = c.mix;
-    if (mixChart && fed.current.mixVersion === timeVersion) {
+    if (mixChart && fed.current.mixVersion === timeVersion && onScreen.current.mix !== false) {
       const points = mixPointsAfter(sim, range, fed.current.mix);
       for (const p of points) mixChart.feedData(mixFeed(p.point));
       if (points.length) fed.current.mix = points[points.length - 1].t;
     }
 
-    if (c.gauge && due("gauge", String(Math.floor(sim.t / 10)), 900)) c.gauge.feedData(`&value=${sim.util.toFixed(1)}`);
+    // The clock runs 30 times faster than real time, so each chart has a floor in real seconds.
+    if (c.gauge && due("gauge", String(Math.floor(sim.t / 10)), 1900)) c.gauge.feedData(`&value=${sim.util.toFixed(1)}`);
 
     const minute = String(Math.floor(sim.t / MIN));
-    if (c.eta && due("eta", `${minute}|${version}`, 2500)) c.eta.setJSONData(etaSource(etaLists, mode, narrow, true));
-    if (c.ev && due("ev", `${minute}|${version}`, 2500)) c.ev.setJSONData(evSource(ev.bins, mode, narrow));
-    if (c.airport && due("airport", `${minute}|${version}`, 2500)) c.airport.setJSONData(airportSource(sim.quarters.slice(-24), currentQuarter(sim), mode, narrow));
-    if (c.demand && due("demand", `${minute}|${timeVersion}`, 4000)) {
+    if (c.eta && due("eta", `${minute}|${version}`, 6000)) c.eta.setJSONData(etaSource(etaLists, mode, narrow, true));
+    if (c.ev && due("ev", `${minute}|${version}`, 6000)) c.ev.setJSONData(evSource(ev.bins, mode, narrow));
+    if (c.airport && due("airport", `${minute}|${version}`, 6000)) c.airport.setJSONData(airportSource(today(sim).slice(-24), currentQuarter(sim), mode, narrow));
+    if (c.demand && due("demand", `${minute}|${timeVersion}`, 10000)) {
       const chart = c.demand;
       const s = sim;
       makeDataTable(demandRowsOf(s), DEMAND_SCHEMA).then((table) => {
@@ -425,12 +481,12 @@ export default function TaxiFleet() {
     }
     // Driver quality every five sim minutes, or when the selection changes.
     const five = String(Math.floor(sim.t / 300));
-    if (c.quality && due("quality", `${five}|${epoch}|${driver}|${version}|${rows.length ? rows[0].car : ""}`, 5000, marks.current.qualitySel?.key !== String(driver))) {
+    if (c.quality && due("quality", `${five}|${epoch}|${driver}|${version}|${rows.length ? rows[0].car : ""}`, 15000, marks.current.qualitySel?.key !== String(driver))) {
       marks.current.qualitySel = { key: String(driver), at: now };
       c.quality.setJSONData(qualitySource(rows, driver, mode, narrow));
     }
     // Safety heat map every 15 sim minutes, restyled in place on a theme or metric change.
-    if (c.heat && due("heat", `${Math.floor(sim.t / 900)}|${kind}|${version}`, 10000, marks.current.heatStyle?.key !== `${kind}|${version}`)) {
+    if (c.heat && due("heat", `${Math.floor(sim.t / 900)}|${kind}|${version}`, 30000, marks.current.heatStyle?.key !== `${kind}|${version}`)) {
       marks.current.heatStyle = { key: `${kind}|${version}`, at: now };
       c.heat.setJSONData(heatSource(safetyGrid(sim, kind), kind, nowCell, mode, narrow));
     }
@@ -515,7 +571,7 @@ export default function TaxiFleet() {
   const shownCounts = mapView.cars ? countCars(mapView.cars) : null;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div ref={root} className="flex flex-col gap-4 sm:gap-5">
       <StatusBar label="Fleet status" status={status.status} title={status.title} detail={status.detail} meta={status.meta}>
         <TimeControl value={range} onChange={changeRange} />
         <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stop} label="Play concert surge" />
@@ -554,7 +610,7 @@ export default function TaxiFleet() {
         <Panel
           className="xl:col-span-8"
           title={`${CITY} supply and demand`}
-          subtitle={range === "live" ? "120 zones, every 2 s" : range === "replay" ? "Recorded minutes, live feed paused" : `Average over the ${range === "1h" ? "last hour" : "last 24 hours"}`}
+          subtitle={range === "live" ? `Real trips, ${DAY_LABEL}` : range === "replay" ? "Recorded minutes, live feed paused" : range === "1h" ? "Average over the last hour" : "Average since midnight"}
           aside={
             <div className="flex flex-wrap gap-5">
               <Reading label="Critical zones" value={String(zoneCounts.critical)} status={zoneCounts.critical ? "critical" : undefined} />
@@ -564,40 +620,37 @@ export default function TaxiFleet() {
           }
         >
           <div className="flex min-w-0 flex-col gap-4">
-            <div className="min-w-0 flex-1">
-              <div ref={mapBox} className="h-[280px] w-full sm:h-[400px] xl:h-[440px]">
-                {size && (
-                  <LiveChart
-                    packs={CHARTS}
-                    type="scatter"
-                    interactive
-                    label={`Hexagon map of ${CITY}'s 120 zones coloured by demand against free cars, with car marks by state. Click a zone for its queue and nearest cars`}
-                    className="h-full w-full"
-                    build={() => {
-                      const v = view.current;
-                      return mapSource(mapView, v.zone, size, v.mode, v.narrow);
-                    }}
-                    onChart={() => drop("map")}
-                    onReady={(chart) => keep("map", chart)}
-                    events={mapEvents}
-                  />
-                )}
+            {/* The cartogram is about as tall as it is wide, so on a wide panel the key sits beside it. */}
+            <div className="@container min-w-0">
+              <div className="flex min-w-0 flex-col gap-3 @[36rem]:flex-row @[36rem]:items-end @[36rem]:gap-5">
+                <div ref={mapBox} className="h-[340px] w-full min-w-0 sm:h-[400px] xl:h-[440px] @[36rem]:flex-1">
+                  {size && (
+                    <LiveChart
+                      packs={CHARTS}
+                      type="scatter"
+                      interactive
+                      label={`Hexagon map of ${CITY}'s ${ZONES.length} busiest taxi zones coloured by real demand against free cars, with simulated car marks by state. Click a zone for its queue and nearest cars`}
+                      className="h-full w-full"
+                      build={() => {
+                        const v = view.current;
+                        return mapSource(mapView, v.zone, size, v.mode, v.narrow);
+                      }}
+                      onChart={() => drop("map")}
+                      onReady={(chart) => keep("map", chart)}
+                      events={mapEvents}
+                    />
+                  )}
+                </div>
+                <div className="flex min-w-0 shrink-0 flex-col gap-3 @[36rem]:w-52 @[36rem]:pb-2">
+                  <MapLegend mode={mode} showCars={!!mapView.cars} counts={shownCounts} />
+                  <label className="flex flex-col gap-1.5 text-xs text-muted">
+                    <span>Zone</span>
+                    <select value={zone} onChange={(e) => setZone(Number(e.target.value))} className={cn(CONTROL, "w-full min-w-0 max-w-[16rem]")}>
+                      {ZONE_OPTIONS}
+                    </select>
+                  </label>
+                </div>
               </div>
-              <MapLegend mode={mode} showCars={!!mapView.cars} counts={shownCounts} />
-              <label className="mt-3 flex items-center gap-2 text-xs text-muted">
-                <span className="shrink-0">Zone</span>
-                <select value={zone} onChange={(e) => setZone(Number(e.target.value))} className={cn(CONTROL, "w-full min-w-0 max-w-[16rem]")}>
-                  {DISTRICTS.map((d, di) => (
-                    <optgroup key={d.code} label={d.name}>
-                      {ZONES.filter((z) => z.district === di).map((z) => (
-                        <option key={z.i} value={z.i}>
-                          {zoneName(z.i)}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
             </div>
             <div className="w-full shrink-0 border-t border-line pt-4">
               <ZoneCard
@@ -617,6 +670,7 @@ export default function TaxiFleet() {
                 sendable={range !== "replay"}
                 moved={movedNote}
                 liveNote={range === "live" ? null : "Live now, whatever the time range"}
+                real={zoneDay(zone, sim.t)}
               />
             </div>
           </div>
@@ -629,7 +683,7 @@ export default function TaxiFleet() {
             <AlertRail alerts={alerts} onSelect={onAlert} empty="All zones balanced" />
           </div>
           <div className="mt-4 border-t border-line pt-3 xl:mt-auto">
-            <h4 className={LABEL}>{range === "live" || range === "replay" ? "Busiest zones" : `Busiest zones, ${range === "1h" ? "hour" : "24-hour"} average`}</h4>
+            <h4 className={LABEL}>{range === "live" || range === "replay" ? "Busiest zones" : range === "1h" ? "Busiest zones, hour average" : "Busiest zones since midnight"}</h4>
             <ol className="mt-2 flex flex-col gap-1">
               {busiest.map((b) => (
                 <li key={b.zone}>
@@ -650,7 +704,7 @@ export default function TaxiFleet() {
             </ol>
           </div>
         </Panel>
-        <Panel title="Utilization" subtitle="Time on trip ÷ time online, every 10 s">
+        <Panel title="Utilization" subtitle="Simulated, time on trip ÷ online">
           <LiveChart
             packs={WIDGETS}
             type="angulargauge"
@@ -670,7 +724,7 @@ export default function TaxiFleet() {
         <Panel
           className="xl:col-span-7"
           title="Driver state mix"
-          subtitle={range === "live" ? "Cars by state, every 5 s" : range === "1h" ? "Cars by state, each minute" : range === "24h" ? "Cars by state, each 15 min" : "Paused during replay"}
+          subtitle={range === "live" ? "Simulated cars by state" : range === "1h" ? "Simulated, each minute" : range === "24h" ? "Simulated, each 15 min" : "Paused during replay"}
         >
           <LiveChart
             packs={WIDGETS}
@@ -698,7 +752,7 @@ export default function TaxiFleet() {
           </ul>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="EV fleet" subtitle={`${fmtInt(ev.online)} of ${fmtInt(EV_COUNT)} EVs online, every minute`}>
+        <Panel className="xl:col-span-5" title="EV fleet" subtitle={`Simulated, ${fmtInt(ev.online)} of ${fmtInt(EV_COUNT)} EVs online`}>
           <div className="flex min-w-0 gap-3">
             <LiveChart
               packs={CHARTS}
@@ -725,12 +779,12 @@ export default function TaxiFleet() {
 
         <Panel
           className="xl:col-span-7"
-          title="Demand against forecast"
-          subtitle={range === "24h" ? "Requests every 15 min, last 24 hours" : range === "1h" ? "Requests every 15 min, last hour and next" : "Requests every 15 min, updated each minute"}
+          title="Trips against a usual Saturday"
+          subtitle={range === "1h" ? "Real trips every 15 min, last hour and next" : "Real trips every 15 min since midnight"}
           aside={
             <div className="flex gap-5">
               <Reading color={C.demand[mode]} shape="square" label="This 15 min so far" value={fmtInt(currentQuarter(sim).requests)} />
-              <Reading color={C.forecast[mode]} shape="dash" label="Forecast" value={fmtInt(forecastAhead(sim, 1)[0].forecast)} />
+              <Reading color={C.forecast[mode]} shape="dash" label="Usual Saturday" value={fmtInt(forecastAhead(sim, 1)[0].forecast)} />
             </div>
           }
         >
@@ -744,7 +798,7 @@ export default function TaxiFleet() {
           />
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Pickup ETA by district" subtitle="Quoted at dispatch over the last 10 min">
+        <Panel className="xl:col-span-5" title="Pickup ETA by district" subtitle="Simulated dispatch, last 10 min">
           <LiveChart
             packs={POWER}
             type="boxandwhisker2d"
@@ -757,7 +811,7 @@ export default function TaxiFleet() {
           />
         </Panel>
 
-        <Panel className="xl:col-span-7" title="Driver quality" subtitle="40 busiest drivers online, every 5 min">
+        <Panel className="xl:col-span-7" title="Driver quality" subtitle="Simulated, 40 busiest drivers online">
           <div className="@container">
             <div className="flex min-w-0 flex-col gap-4 @[40rem]:flex-row">
               <div className="min-w-0 flex-1">
@@ -799,7 +853,7 @@ export default function TaxiFleet() {
           </div>
         </Panel>
 
-        <Panel className="xl:col-span-5" title="Corporate accounts" subtitle={`On-time pickups today against the ${SLA}% contract`} aside={<p className="text-xs text-muted">{fmtInt(accountsMeeting)} of {ACCOUNT_COUNT} at or above</p>}>
+        <Panel className="xl:col-span-5" title="Corporate accounts" subtitle={`Simulated, on time against a ${SLA}% contract`} aside={<p className="text-xs text-muted">{fmtInt(accountsMeeting)} of {ACCOUNT_COUNT} at or above</p>}>
           <ul className="flex flex-col gap-1">
             {Array.from({ length: SHOWN_ACCOUNTS }, (_, a) => {
               const pct = onTimeOf(sim, a);
@@ -830,7 +884,7 @@ export default function TaxiFleet() {
         <Panel
           className="xl:col-span-7"
           title="Safety telematics"
-          subtitle="Events per 100 km by weekday and hour, every 15 min"
+          subtitle="Simulated, per 100 km by weekday and hour"
           aside={<Segmented label="Safety event" options={SAFETY_KINDS.map((label, i) => ({ value: String(i), label }))} value={String(kind)} onChange={(v) => setKind(Number(v) as SafetyKind)} />}
         >
           <div className="-mx-1 overflow-x-auto px-1" tabIndex={0} role="region" aria-label="Safety heat map, scrolls sideways on small screens">
@@ -848,29 +902,38 @@ export default function TaxiFleet() {
 
         <Panel
           className="xl:col-span-5"
-          title="Airport rank"
-          subtitle="Last 6 hours, updated each minute"
+          title="JFK taxi rank"
+          subtitle="Real pickups, simulated rank, last 6 hours"
           aside={
             <div className="flex gap-5">
               <Reading color={C.waiting[mode]} label="Taxis waiting" value={fmtInt(currentQuarter(sim).waiting)} />
-              <Reading color={C.pax[mode]} label="Passengers this 15 min" value={fmtInt(currentQuarter(sim).pax)} />
+              <Reading color={C.pax[mode]} label="Pickups this 15 min" value={fmtInt(currentQuarter(sim).pax)} />
             </div>
           }
         >
           <LiveChart
             packs={POWER}
             type="multiaxisline"
-            label="Line chart on two axes of taxis waiting at the airport rank and arriving passengers every 15 minutes"
+            label="Line chart on two axes of taxis waiting at the JFK rank and real JFK pickups every 15 minutes"
             className="h-[260px] w-full"
             version={version}
-            build={() => airportSource(view.current.sim.quarters.slice(-24), currentQuarter(view.current.sim), mode, narrow)}
+            build={() => airportSource(today(view.current.sim).slice(-24), currentQuarter(view.current.sim), mode, narrow)}
             onChart={() => drop("airport")}
             onReady={(chart) => keep("airport", chart)}
           />
         </Panel>
       </div>
       <p className="text-xs text-dim">
-        {COMPANY} in {CITY} is a simulated fleet of 2,500 cars. Live data moves every 2 seconds.
+        Real yellow-taxi trips from Saturday {DAY_LABEL}, the busiest day of 2025, replayed {LIVE_SPEED} times faster. The {fmtInt(FLEET)} cabs and
+        their drivers are simulated. Sources:{" "}
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
+        </a>{" "}
+        and{" "}
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
+        </a>
+        .
       </p>
     </div>
   );
@@ -880,18 +943,25 @@ export default function TaxiFleet() {
 
 function currentRatio(v: { sim: Sim; range: TimeRange }): ArrayLike<number> {
   if (v.range === "1h") return average(v.sim.minutes.slice(-60));
-  if (v.range === "24h") return average(v.sim.quarters.slice(-96));
+  if (v.range === "24h") return average(today(v.sim));
   return v.sim.ratio;
+}
+
+/** Quarter hours of the replayed day so far: the data holds one day, so the 24 h view starts at midnight. */
+function today(sim: Sim) {
+  const start = dayStartOf(sim.t);
+  const out = sim.quarters.filter((q) => q.t >= start);
+  return out.length ? out : sim.quarters.slice(-1);
 }
 
 function countCars(cars: Float32Array): number[] {
   const out = [0, 0, 0, 0];
-  for (let i = 2; i < cars.length; i += 4) out[cars[i]] += 8;
+  for (let i = 2; i < cars.length; i += 4) out[cars[i]] += CAR_STEP;
   return out;
 }
 
 function mixPointsFor(sim: Sim, range: TimeRange): { t: number; point: MixPoint }[] {
-  if (range === "24h") return sim.quarters.slice(-96).map((q) => ({ t: q.t, point: { label: clock(q.t + 15 * MIN), mix: q.mix } }));
+  if (range === "24h") return today(sim).map((q) => ({ t: q.t, point: { label: clock(q.t + 15 * MIN), mix: q.mix } }));
   if (range === "1h") return sim.minutes.slice(-60).map((m) => ({ t: m.t, point: { label: clock(m.t), mix: m.mix } }));
   return sim.stream.slice(-MIX_WINDOW).map((s) => ({ t: s.t, point: { label: clockS(s.t), mix: s.mix } }));
 }
@@ -900,14 +970,17 @@ function mixPointsAfter(sim: Sim, range: TimeRange, after: number) {
   return mixPointsFor(sim, range).filter((p) => p.t > after);
 }
 
+/** The demand chart holds the replayed day only, from midnight to two hours ahead. */
 function demandRowsOf(sim: Sim) {
-  return demandRows(sim.quarters, currentQuarter(sim), forecastAhead(sim, 9), sim.t - 25 * HOUR);
+  const end = dayStartOf(sim.t) + 24 * HOUR;
+  return demandRows(sim.quarters, currentQuarter(sim), forecastAhead(sim, 9).filter((f) => f.t < end), dayStartOf(sim.t));
 }
 
 function demandWindow(sim: Sim, range: TimeRange) {
-  if (range === "24h") return { from: sim.t - 24 * HOUR, to: sim.t + 2 * HOUR };
-  if (range === "1h") return { from: sim.t - HOUR, to: sim.t + HOUR };
-  return { from: sim.t - 6 * HOUR, to: sim.t + 2 * HOUR };
+  const start = dayStartOf(sim.t);
+  const to = Math.min(start + 24 * HOUR, sim.t + 2 * HOUR);
+  if (range === "1h") return { from: Math.max(start, sim.t - HOUR), to: Math.min(start + 24 * HOUR, sim.t + HOUR) };
+  return { from: start, to };
 }
 
 function headerStatus(
@@ -917,15 +990,16 @@ function headerStatus(
   snap: Snap | null,
   top: { zone: number; ratio: number } | undefined,
 ): { status: Status; title: string; detail: string; meta: string } {
-  const meta = snap ? `Replay ${clock(snap.t)}` : `${dayName(sim.t)} ${clockS(sim.t)}`;
+  // Minutes only: at replay speed the seconds blur.
+  const meta = snap ? `Replay ${clock(snap.t)}` : `${dayName(sim.t)} ${clock(sim.t)}`;
   const detail = snap ? "Recorded minutes, the live feed is paused" : top ? `Busiest: ${zoneName(top.zone)}, ${top.ratio >= 9.95 ? "over 10" : top.ratio.toFixed(1)} demand ÷ free cars` : "";
   if (!snap && range === "live" && sim.pin && !sim.pin.safe) {
     const d = DRIVERS[sim.pin.car];
     return { status: "critical", title: `${sim.pin.kind === "crash" ? "Crash detected" : "Panic button"}, ${d.car}`, detail: `Calling ${d.name} now`, meta };
   }
-  const scope = range === "1h" ? ", last hour" : range === "24h" ? ", last 24 h" : "";
+  const scope = range === "1h" ? ", last hour" : range === "24h" ? ", since midnight" : "";
   if (counts.critical > 0) return { status: "critical", title: `${counts.critical} ${counts.critical === 1 ? "zone" : "zones"} short of cars${scope}`, detail, meta };
   if (counts.watch > 0) return { status: "watch", title: `${counts.watch} ${counts.watch === 1 ? "zone" : "zones"} running tight${scope}`, detail, meta };
-  return { status: "normal", title: `All 120 zones balanced${scope}`, detail, meta };
+  return { status: "normal", title: `All ${ZONES.length} zones balanced${scope}`, detail, meta };
 }
 

@@ -31,12 +31,10 @@ import {
   advance,
   alarmsByTurbine,
   BUDGET_MWH,
-  CABLE_KM,
   CABLE_MAX,
   CATEGORIES,
   clock,
   compass,
-  COUNT,
   createSim,
   CTV_HS,
   curve,
@@ -48,19 +46,18 @@ import {
   GBX_WARN,
   HOUR,
   indexOf,
-  INSTALLED,
   MIN,
   knownOrders,
   RATED,
   ROW_NAMES,
   SCENARIO_S,
   SPEED,
+  stamp,
   startScenario,
   STATE_LABEL,
   STATE_ORDER,
   STATE_STATUS,
   stopScenario,
-  SUBSTATION,
   TICK_MS,
   TURBINES,
   VESSELS,
@@ -85,7 +82,7 @@ import {
   wakeSource,
   type GanttRow,
 } from "@/components/dashboards/OffshoreWind.charts";
-import { Compass, EnergyBar, FixedChart, Key, LABEL, Reading, ReplayBar } from "@/components/dashboards/OffshoreWind.parts";
+import { Compass, EnergyBar, FixedChart, Key, LABEL, Reading, ReplayBar, Sources } from "@/components/dashboards/OffshoreWind.parts";
 import {
   accessNote,
   accessWindows,
@@ -117,17 +114,17 @@ interface Slot {
 type Source = { dataset?: { data?: { id?: string }[] }[] };
 
 const OUTPUT_WORDS: Record<TimeRange, string> = {
-  live: "Every minute, last 3 hours",
-  "1h": "Every minute, last hour",
-  "24h": "10-minute averages, last 24 hours and the next 6",
-  replay: "Every minute, the 3 hours up to the replay time",
+  live: "Real, metered, last 3 hours",
+  "1h": "Real, metered, last hour",
+  "24h": "Real, last 24 hours and 6 ahead",
+  replay: "Real, 3 hours to the replay time",
 };
 
 const MET_WORDS: Record<TimeRange, string> = {
-  live: "Measured for 12 hours, forecast for 12",
-  "1h": "Measured for 12 hours, forecast for 12",
-  "24h": "Measured for 24 hours, forecast for 12",
-  replay: "Measured to the replay time, forecast after it",
+  live: "Real, 12 hours back and 12 ahead",
+  "1h": "Real, 12 hours back and 12 ahead",
+  "24h": "Real, 24 hours back and 12 ahead",
+  replay: "Real, to the replay time and after",
 };
 
 function sign(v: number, digits: number): string {
@@ -151,7 +148,7 @@ export default function OffshoreWind() {
   const scenario = useScenario(SCENARIO_S);
   const target = useRef<number | null>(null);
   const [sim, setSim] = useSimulation(
-    () => createSim(Date.now()),
+    () => createSim(),
     (s) => advance(s, target.current),
     TICK_MS,
   );
@@ -217,12 +214,13 @@ export default function OffshoreWind() {
   const front = frontRow(view.wx.dir);
   const wakeLabel = range === "1h" ? "Last hour" : range === "24h" ? "Last 24 h" : "Last 3 h";
 
+  // The map follows every model minute. The rest redraw less often: the meter's data is half-hourly.
   const keys = {
     map: `${tv}|${focus}`,
-    curve: `${tv}|${focus}`,
-    output: `${range}|${tv}`,
+    curve: `${Math.floor(tv / (2 * MIN))}|${focus}`,
+    output: `${range}|${Math.floor(tv / (2 * MIN))}`,
     energy: String(Math.round(view.day.mwh)),
-    wake: `${range}|${tv}`,
+    wake: `${range}|${Math.floor(tv / (5 * MIN))}`,
     met: `${range}|${Math.floor(tv / (5 * MIN))}`,
     alarms: `${range}|${Math.floor(tv / (5 * MIN))}|${logSize}|${narrow}`,
   };
@@ -329,12 +327,12 @@ export default function OffshoreWind() {
   const play = () => {
     setRange("live");
     setPicked(null);
-    setSim((s) => startScenario(s));
+    setSim(startScenario());
     scenario.play();
   };
   const stop = () => {
     scenario.stop();
-    setSim((s) => stopScenario(s));
+    setSim(stopScenario());
   };
   const toggleReplay = () =>
     setReplay((p) => {
@@ -345,9 +343,9 @@ export default function OffshoreWind() {
 
   /* Words and numbers on screen ---------------------------------------------------------------- */
 
-  const head = headlineOf(view, storms);
+  const head = headlineOf(view);
   const stage = stageOf(view.m);
-  const rail = useMemo(() => railOf(view, sim, storms, 10), [view, sim, storms]);
+  const rail = useMemo(() => railOf(view, sim, 10), [view, sim]);
   const selectAlert = (id: string) => {
     const hit = rail.find((r) => r.id === id);
     if (hit && hit.turbine >= 0) setPicked(hit.turbine);
@@ -367,16 +365,16 @@ export default function OffshoreWind() {
   const gw = ganttWindow(tv);
   const rows = useMemo(() => ganttRows(tv, storms, gw.from, gw.to), [tv, storms, gw.from, gw.to]);
   const windows = useMemo(() => accessWindows(tv, storms, gw.from, gw.to), [tv, storms, gw.from, gw.to]);
-  const access = accessNote(tv, view.wx.hs, storms);
+  const access = accessNote(tv, view.wx.hs);
   const ganttFrame = `${version}|${Math.floor(tv / (15 * MIN))}|${rows.map((r) => `${r.job.id}${r.phase}`).join(",")}|${windows.length}`;
-  const orders = knownOrders(tv, storms).filter((o) => o.to > tv - 12 * HOUR && o.from < tv + 12 * HOUR).slice(-4);
+  const orders = knownOrders(tv).filter((o) => o.to > tv - 12 * HOUR && o.from < tv + 12 * HOUR).slice(-4);
   const sl = (pick: (x: (typeof spark)[number]) => number) => spark.map(pick);
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <StatusBar label="Farm status" status={head.status} title={head.title} detail={stage && !replaying ? `Storm scenario: ${stage}` : head.detail} meta={replaying ? `Replay ${clock(tv)}` : clock(tv)}>
+      <StatusBar label="Farm status" status={head.status} title={head.title} detail={stage && !replaying ? `Storm replay: ${stage}` : head.detail} meta={replaying ? `Replay ${stamp(tv)}` : stamp(tv)}>
         <TimeControl value={range} onChange={changeRange} />
-        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={stop} label="Play storm scenario" />
+        <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={stop} label="Replay the storm" />
       </StatusBar>
       {replaying && <ReplayBar cursor={tv} from={sim.frames[0]?.t ?? sim.farm.t - DAY} to={sim.farm.t} playing={replay.playing} onToggle={toggleReplay} onSeek={(at) => setReplay({ at, playing: false })} />}
 
@@ -431,7 +429,7 @@ export default function OffshoreWind() {
         <Panel
           className="md:col-span-2 xl:col-span-12"
           title="Farm layout"
-          subtitle={`${COUNT} turbines by state and output, every minute`}
+          subtitle="Simulated turbines, held to the real output"
           aside={
             <p className="text-right text-sm tabular-nums text-muted">
               <span className="text-ink">{running}</span> generating, <span className="text-ink">{fmtInt(view.gen)}</span> MW
@@ -460,8 +458,8 @@ export default function OffshoreWind() {
                   <Key key={st} color={stateColor(st, mode)} shape={STATE_SHAPE[st]} hollow={STATE_SHAPE[st].hollow} label={STATE_LABEL[st]} value={String(n)} />
                 ))}
                 <Key color={SERIES.ink[mode]} shape={{ sides: 6, angle: 90 }} label="Offshore substation" />
-                <Key color={SERIES.cable[mode]} line dashed label={`Export cable, ${CABLE_KM} km to ${SUBSTATION}`} />
-                <li>Bigger markers make more power</li>
+                <Key color={SERIES.cable[mode]} line dashed label="Export cable to shore" />
+                <li>Bigger markers make more power. The layout is schematic</li>
               </ul>
               <p className="mt-1.5 text-xs text-dim">Select a turbine on the map for its detail</p>
             </div>
@@ -469,7 +467,7 @@ export default function OffshoreWind() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Active first, then cleared" bodyClassName="relative xl:min-h-[420px]">
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" subtitle="Simulated, active first" bodyClassName="relative xl:min-h-[420px]">
           <div className="max-h-[440px] overflow-y-auto pr-1 xl:absolute xl:inset-0 xl:max-h-none" tabIndex={0} role="region" aria-label="Alert list">
             <AlertRail alerts={rail} onSelect={selectAlert} />
           </div>
@@ -490,7 +488,7 @@ export default function OffshoreWind() {
           <LiveChart
             packs={CHARTS}
             type="mscombi2d"
-            label="Line chart of farm export against the forecast, what the farm could make without limits, and the export limit"
+            label="Line chart of the farm's real metered output against a forecast from the day-ahead weather forecast and the farm's capacity"
             className="h-[260px] w-full sm:h-[290px]"
             version={`${version}-${range}`}
             build={() => build("output", keys.output, makeOutput)}
@@ -498,11 +496,10 @@ export default function OffshoreWind() {
             onReady={ready("output")}
           />
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Chart key">
-            <Key color={SERIES.output[mode]} label="Output at the onshore substation" />
+            <Key color={SERIES.output[mode]} label="Metered output" />
             <Key color={SERIES.could[mode]} line label="Could make without limits" />
-            <Key color={SERIES.forecast[mode]} line dashed label="Forecast" />
-            <Key color={SERIES.limit[mode]} line dashed label={`Connection ${EXPORT_LIMIT} MW`} />
-            <Key color={toneHex("warn", mode)} line dashed label="Grid operator limit" />
+            <Key color={SERIES.forecast[mode]} line dashed label="From the day-ahead wind forecast" />
+            <Key color={SERIES.limit[mode]} line dashed label={`Capacity ${EXPORT_LIMIT} MW`} />
           </ul>
           <div className="mt-4 grid items-center gap-3 border-t border-line pt-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
             <Reading label="Energy today" value={fmtInt(view.day.mwh)} unit="MWh" />
@@ -518,13 +515,13 @@ export default function OffshoreWind() {
                 over={SERIES.planned[mode]}
               />
               <p className="mt-1.5 text-xs text-dim">
-                The marker is the budget by now, {fmtInt(budgetNow)} MWh. The day budget is {fmtInt(BUDGET_MWH)} MWh
+                The marker is a simulated budget by now, {fmtInt(budgetNow)} MWh, of {fmtInt(BUDGET_MWH)} MWh a day
               </p>
             </div>
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Power curve" subtitle="Each turbine's output against its wind" value={String(below)} unit="below curve" tone={below > 2 ? "warn" : null}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Power curve" subtitle="Simulated, each turbine against its wind" value={String(below)} unit="below curve" tone={below > 2 ? "warn" : null}>
           <LiveChart
             packs={CHARTS}
             type="scatter"
@@ -542,12 +539,12 @@ export default function OffshoreWind() {
             <Key color={toneHex("bad", mode)} line dashed label="Cut-out 25 m/s" />
             <Key color={stateColor("run", mode)} shape={STATE_SHAPE.run} label="Generating" />
           </ul>
-          <p className="mt-2 text-xs text-dim">Curtailed turbines sit flat below the curve on purpose</p>
+          <p className="mt-2 text-xs text-dim">Rotor winds are scaled so the farm matches its meter</p>
         </Panel>
 
         <GridPanel view={view} tv={tv} orders={orders} mode={mode} version={version} build={build} drop={drop} ready={ready} />
 
-        <Panel className="xl:col-span-4" title="Wake losses by row" subtitle="Power lost to turbines upwind" value={view.wake.toFixed(1)} unit="% now">
+        <Panel className="xl:col-span-4" title="Wake losses by row" subtitle="Simulated, power lost to turbines upwind" value={view.wake.toFixed(1)} unit="% now">
           <LiveChart
             packs={CHARTS}
             type="mscolumn2d"
@@ -579,7 +576,7 @@ export default function OffshoreWind() {
           <LiveChart
             packs={CHARTS}
             type="mscombidy2d"
-            label="Chart of wind speed and gusts against wave height, measured behind the now line and forecast after it, with the cut-out wind and the crew transfer wave limit marked"
+            label="Chart of the real wind speed and gusts at the farm against wave height, with the previous day's wind forecast after the now line, the cut-out wind and the crew transfer wave limit marked"
             className="h-[230px] w-full"
             version={`${version}-${range}`}
             build={() => build("met", keys.met, makeMet)}
@@ -590,7 +587,7 @@ export default function OffshoreWind() {
             <Key color={SERIES.wind[mode]} line label="Wind" />
             <Key color={SERIES.gust[mode]} line label="Gusts" />
             <Key color={SERIES.hs[mode]} label="Waves" />
-            <Key color={SERIES.wind[mode]} line dashed label="Forecast" />
+            <Key color={SERIES.wind[mode]} line dashed label="Wind forecast" />
             <Key color={toneHex("bad", mode)} line dashed label="Cut-out wind" />
             <Key color={toneHex("warn", mode)} line dashed label={`Transfer limit ${CTV_HS} m`} />
           </ul>
@@ -600,7 +597,7 @@ export default function OffshoreWind() {
           </div>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-8" title="Maintenance and vessels" subtitle="Crew transfer jobs, 6 hours back and 18 ahead">
+        <Panel className="md:col-span-2 xl:col-span-8" title="Maintenance and vessels" subtitle="Simulated jobs, real sea state">
           <FixedChart
             packs={GANTT}
             type="gantt"
@@ -617,7 +614,7 @@ export default function OffshoreWind() {
           </ul>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-4" title="Alarms by turbine" subtitle={`Raised in the last ${range === "1h" ? "hour" : "24 hours"}, worst first`}>
+        <Panel className="md:col-span-2 xl:col-span-4" title="Alarms by turbine" subtitle={`Simulated, last ${range === "1h" ? "hour" : "24 hours"}, worst first`}>
           {/* Always mounted: a chart swapped out while the pointer is over it throws from its hover timers. */}
           <div className="relative">
             <LiveChart
@@ -641,10 +638,7 @@ export default function OffshoreWind() {
           </ul>
         </Panel>
       </div>
-      <p className="text-xs text-dim">
-        All names and figures are fictional. {fmtInt(INSTALLED)} MW of 14 MW turbines, with magnitudes taken from large North Sea farms. The clock runs at{" "}
-        {speed} times real time, and tile changes cover the last {word}.
-      </p>
+      <Sources speed={speed} word={word} />
     </div>
   );
 }
@@ -714,7 +708,7 @@ function TurbineCard({ sim, view, index, picked, rows, onPick }: { sim: Sim; vie
           <ul className="space-y-1">
             {alarms.map((a) => (
               <li key={a.key} className="flex items-start gap-1.5">
-                <StatusBadge status={a.status} label={describe(a, view, sim.storms).title.replace(`${spec.id} `, "")} className="whitespace-normal" />
+                <StatusBadge status={a.status} label={describe(a, view).title.replace(`${spec.id} `, "")} className="whitespace-normal" />
               </li>
             ))}
           </ul>
@@ -760,7 +754,7 @@ function GridPanel({
   const headroom = view.limit - view.exp;
   const cableStatus: Status = view.cable > CABLE_MAX - 2 ? "critical" : view.cable > 84 ? "watch" : "normal";
   return (
-    <Panel className="xl:col-span-4" title="Grid export" subtitle={`At ${SUBSTATION} substation, every minute`} value={fmtInt(view.exp)} unit="MW" tone={view.order ? "warn" : null}>
+    <Panel className="xl:col-span-4" title="Grid export" subtitle="Real, metered at the grid" value={fmtInt(view.exp)} unit="MW" tone={view.order ? "warn" : null}>
       <LiveChart
         packs={WIDGETS}
         type="angulargauge"
@@ -796,7 +790,7 @@ function GridPanel({
           })}
         </ul>
       ) : (
-        <p className="mt-1.5 text-xs text-muted">No orders today. The farm may export up to {EXPORT_LIMIT} MW</p>
+        <p className="mt-1.5 text-xs text-muted">None in Elexon&apos;s data for this day</p>
       )}
     </Panel>
   );

@@ -1,20 +1,22 @@
 import { hoverFill, mapHover } from "@/lib/map-hover";
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { clock, MAJORITY, TOTAL_EV, type Election, type Party, type Pick, type StateRace, type Tally, type Tier } from "@/components/dashboards/ElectionNight.sim";
+import { fmtInt } from "@/components/dashboards/kit";
+import { CANDIDATES, clock, CONTESTS, MAJORITY, STATES, TOTAL_EV, type Contest, type Party, type Pick, type Tally, type Tier } from "@/components/dashboards/ElectionNight.model";
 
+/** The parties' customary colours, at the same strength for both. */
 export const PARTIES = [
-  { name: "Harbor Party", short: "Harbor", color: { dark: "#4c8dff", light: "#1d5fd1" } },
-  { name: "Summit Party", short: "Summit", color: { dark: "#ff5a5f", light: "#d7263d" } },
+  { ...CANDIDATES[0], color: { dark: "#4c8dff", light: "#1d5fd1" } },
+  { ...CANDIDATES[1], color: { dark: "#ff5a5f", light: "#d7263d" } },
 ] as const;
 
 const BASE: Record<ChartMode, string> = { dark: "#14161d", light: "#ffffff" };
 const INK: Record<ChartMode, string> = { dark: "#e8ebf2", light: "#14161d" };
 const OUTSIDE_LABELS = new Set(["DE", "MD", "DC", "RI"]);
-const STRENGTH: Record<Tier, number> = { Safe: 1, Likely: 0.68, Lean: 0.42 };
+const STRENGTH: Record<Tier, number> = { Wide: 1, Clear: 0.68, Narrow: 0.42 };
+export const TIER_LABEL: Record<Tier, string> = { Wide: "10+ pts", Clear: "4 to 10", Narrow: "Under 4" };
 
 export const NEUTRAL = {
   open: { dark: "#232733", light: "#eceff5" },
-  counting: { dark: "#3a4050", light: "#cfd5e0" },
   bar: { dark: "#2a2f3d", light: "#e3e7ef" },
 };
 
@@ -33,22 +35,33 @@ export const partyColor = (party: Party, mode: ChartMode) => PARTIES[party].colo
 
 export const shade = (party: Party, tier: Tier, mode: ChartMode) => mix(partyColor(party, mode), BASE[mode], STRENGTH[tier]);
 
-function fillOf(s: StateRace, pick: Pick, flipped: boolean, minute: number, mode: ChartMode): string {
-  if (pick === null) return minute >= s.close ? NEUTRAL.counting[mode] : NEUTRAL.open[mode];
-  if (flipped) return shade(pick, pick === s.winner ? s.tier : "Likely", mode);
-  return shade(pick, s.tier, mode);
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(1)}%`;
+
+function fillOf(c: Contest, pick: Pick, flipped: boolean, mode: ChartMode): string {
+  if (pick === null) return NEUTRAL.open[mode];
+  if (flipped) return shade(pick, pick === c.winner ? c.tier : "Clear", mode);
+  return shade(pick, c.tier, mode);
 }
 
-function tip(s: StateRace, pick: Pick, flipped: boolean, minute: number): string {
-  const head = `<b>${s.name}</b>{br}${s.ev} electoral votes{br}`;
-  const result = `${PARTIES[s.winner].short} +${s.margin.toFixed(1)}`;
-  if (flipped) return `${head}Your pick: ${pick === null ? "uncalled" : PARTIES[pick].short}`;
-  if (pick !== null) return `${head}${result}, called ${clock(s.at)}`;
-  if (minute >= s.close) return `${head}Counting, too early to call`;
-  return `${head}Polls close ${clock(s.close)}`;
+/** Each candidate's certified votes, with their share of the two-candidate vote. */
+function resultLines(c: Contest): string {
+  const sum = c.votes[0] + c.votes[1];
+  return ([0, 1] as const).map((p) => `${PARTIES[p].short} ${fmtInt(c.votes[p])} (${pct(c.votes[p], sum)})`).join("{br}");
 }
 
-export function mapSource(election: Election, picks: Record<string, Pick>, flips: Set<string>, minute: number, mode: ChartMode, labels: boolean) {
+const SPLIT = Object.fromEntries(CONTESTS.filter((c) => c.district).map((c) => [c.state, c]));
+
+function tip(c: Contest, pick: Pick, flipped: boolean): string {
+  const district = SPLIT[c.id];
+  const evs = district ? `${c.ev + district.ev} electoral votes, ${district.ev} of them in the ${district.short}` : `${c.ev} electoral votes`;
+  const head = `<b>${c.name}</b>{br}${evs}{br}`;
+  if (flipped) return `${head}Your pick: ${pick === null ? "no result" : PARTIES[pick].short}`;
+  if (pick === null) return `${head}Polls close ${clock(c.close)} ET`;
+  const split = district ? `{br}${district.short}: ${PARTIES[district.winner].short} +${district.margin.toFixed(1)}` : "";
+  return `${head}${resultLines(c)}${split}`;
+}
+
+export function mapSource(picks: Record<string, Pick>, flips: Set<string>, mode: ChartMode, labels: boolean) {
   return {
     chart: {
       ...chartSkin(mode),
@@ -68,28 +81,27 @@ export function mapSource(election: Election, picks: Record<string, Pick>, flips
       chartLeftMargin: "0",
       chartRightMargin: "0",
     },
-    data: election.states.map((s) => {
-      const pick = picks[s.id];
-      const flipped = flips.has(s.id);
-      const color = fillOf(s, pick, flipped, minute, mode);
+    data: STATES.map((c) => {
+      const pick = picks[c.id];
+      const flipped = flips.has(c.id);
+      const color = fillOf(c, pick, flipped, mode);
       const contrast = readableOn(color);
       return {
-        id: s.id,
-        value: String(s.ev),
+        id: c.id,
+        value: String(c.ev),
         color,
-        // Uncalled states are grey: a lifted grey reads as another state, so they keep their fill and show the outline only.
+        // States with no result are grey: a lifted grey reads as another state, so they keep their fill and show the outline only.
         ...(pick === null ? { fillHoverColor: color } : hoverFill(color, mode)),
-        fontColor: OUTSIDE_LABELS.has(s.id) ? INK[mode] : contrast,
+        fontColor: OUTSIDE_LABELS.has(c.id) ? INK[mode] : contrast,
         fontSize: "10",
         ...(flipped ? { borderColor: INK[mode], borderThickness: "2" } : {}),
-        toolText: tip(s, pick, flipped, minute),
+        toolText: tip(c, pick, flipped),
       };
     }),
   };
 }
 
 export function raceSource(tally: Tally, mode: ChartMode) {
-  const ink = mode === "dark" ? "#e8ebf2" : "#14161d";
   return {
     chart: {
       ...chartSkin(mode),
@@ -118,32 +130,33 @@ export function raceSource(tally: Tally, mode: ChartMode) {
     categories: [{ category: [{ label: "Electoral votes" }] }],
     dataset: [
       { seriesname: PARTIES[0].name, color: partyColor(0, mode), data: [{ value: String(tally.ev[0]) }] },
-      { seriesname: "Uncalled", color: NEUTRAL.bar[mode], data: [{ value: String(tally.ev[2]) }] },
+      { seriesname: "No result yet", color: NEUTRAL.bar[mode], data: [{ value: String(tally.ev[2]) }] },
       { seriesname: PARTIES[1].name, color: partyColor(1, mode), data: [{ value: String(tally.ev[1]) }] },
     ],
     trendlines: [
       {
-        line: [{ startValue: String(MAJORITY), color: ink, thickness: "2", alpha: "90", displayValue: " ", showOnTop: "1" }],
+        line: [{ startValue: String(MAJORITY), color: INK[mode], thickness: "2", alpha: "90", displayValue: " ", showOnTop: "1" }],
       },
     ],
   };
 }
 
-export function needleSource(summitChance: number, mode: ChartMode) {
-  const ink = mode === "dark" ? "#e8ebf2" : "#14161d";
+/** The needle shows Trump's share of the two-candidate vote from 40% to 60%, so Harris's side is on the left. */
+export function needleSource(share: number, mode: ChartMode) {
+  const ink = INK[mode];
   const bands: [number, number, Party, Tier][] = [
-    [0, 10, 0, "Safe"],
-    [10, 30, 0, "Likely"],
-    [30, 50, 0, "Lean"],
-    [50, 70, 1, "Lean"],
-    [70, 90, 1, "Likely"],
-    [90, 100, 1, "Safe"],
+    [40, 44, 0, "Wide"],
+    [44, 47, 0, "Clear"],
+    [47, 50, 0, "Narrow"],
+    [50, 53, 1, "Narrow"],
+    [53, 56, 1, "Clear"],
+    [56, 60, 1, "Wide"],
   ];
   return {
     chart: {
       ...chartSkin(mode),
-      lowerLimit: "0",
-      upperLimit: "100",
+      lowerLimit: "40",
+      upperLimit: "60",
       showValue: "0",
       showTickValues: "0",
       showTickMarks: "1",
@@ -164,13 +177,11 @@ export function needleSource(summitChance: number, mode: ChartMode) {
       chartBottomMargin: "4",
       animation: "1",
       animationDuration: "0.8",
-      refreshInterval: "0.5",
-      updateInterval: "0.25",
-      plotToolText: "Summit chance <b>$value%</b>",
+      plotToolText: `${PARTIES[1].short} <b>$value%</b> of the two-candidate vote`,
     },
     colorRange: {
       color: bands.map(([min, max, party, tier]) => ({ minValue: String(min), maxValue: String(max), code: shade(party, tier, mode) })),
     },
-    dials: { dial: [{ value: summitChance.toFixed(1), bgColor: ink, borderAlpha: "0", baseWidth: "8", topWidth: "1", rearExtension: "10" }] },
+    dials: { dial: [{ value: share.toFixed(2), bgColor: ink, borderAlpha: "0", baseWidth: "8", topWidth: "1", rearExtension: "10" }] },
   };
 }

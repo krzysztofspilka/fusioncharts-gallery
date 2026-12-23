@@ -6,10 +6,10 @@ import { makeDataTable } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import { alive, LiveChart, Panel, StatusBadge, TimeSeriesChart } from "@/components/dashboards/kit";
 import { dailySource, EXPIRIES, INTRADAY_WINDOW, intradayFeeds, intradaySource, smileSource, type IntradayData } from "@/components/dashboards/TradingDesk.charts";
-import { computeStats, market, rows, SCHEMA, SECURITIES, securityIndex } from "@/components/dashboards/TradingDesk.data";
+import { computeStats, market, realised, rows, schema, security, securityIndex } from "@/components/dashboards/TradingDesk.data";
 import type { Desk } from "@/components/dashboards/TradingDesk.engine";
 import { Flash, Key, useDesk, useDeskRead, useHover, usePhasedTick } from "@/components/dashboards/TradingDesk.hooks";
-import { COLORS, day, dirClass, LABEL, money, pct, shares, signed } from "@/components/dashboards/TradingDesk.theme";
+import { bp, COLORS, day, dirClass, LABEL, move, pct, px } from "@/components/dashboards/TradingDesk.theme";
 
 const CHARTS: Pack[] = ["charts"];
 const WIDGETS: Pack[] = ["widgets"];
@@ -49,17 +49,16 @@ export const Watchlist = memo(function Watchlist({ symbol, onPick }: { symbol: s
     (d) =>
       d.quotes().map((q, i) => ({
         symbol: q.symbol,
-        name: SECURITIES[i].name,
         last: q.last,
-        changePct: q.changePct,
+        change: q.change,
         spark: sparkPoints(d.pathP[i]),
       })),
     1000,
   );
   return (
-    <Panel title="Watchlist" subtitle="Today" className="h-full" bodyClassName="min-h-0">
-      <div className="grid grid-cols-[2.9rem_minmax(0,1fr)_3.6rem_3.1rem] gap-1.5 px-2 pb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-dim">
-        <span>Ticker</span>
+    <Panel title="Watchlist" subtitle="Real closes, model path" className="h-full" bodyClassName="min-h-0">
+      <div className="grid grid-cols-[3.6rem_minmax(0,1fr)_4rem_3.6rem] gap-1.5 px-2 pb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-dim">
+        <span>Code</span>
         <span aria-hidden="true" />
         <span className="text-right">Last</span>
         <span className="text-right">Chg</span>
@@ -75,28 +74,29 @@ export const Watchlist = memo(function Watchlist({ symbol, onPick }: { symbol: s
   );
 });
 
-const WatchRow = memo(function WatchRow({ symbol, name, last, changePct, spark, on, onPick }: { symbol: string; name: string; last: number; changePct: number; spark: string; on: boolean; onPick: (s: string) => void }) {
+const WatchRow = memo(function WatchRow({ symbol, last, change, spark, on, onPick }: { symbol: string; last: number; change: number; spark: string; on: boolean; onPick: (s: string) => void }) {
+  const s = security(symbol);
   return (
     <li>
       <button
         type="button"
         aria-pressed={on}
-        title={name}
+        title={s.name}
         onClick={() => onPick(symbol)}
         className={cn(
-          "grid h-8 w-full grid-cols-[2.9rem_minmax(0,1fr)_3.6rem_3.1rem] items-center gap-1.5 rounded-md border px-2 text-left font-mono text-xs tabular-nums transition-colors",
+          "grid h-8 w-full grid-cols-[3.6rem_minmax(0,1fr)_4rem_3.6rem] items-center gap-1.5 rounded-md border px-2 text-left font-mono text-xs tabular-nums transition-colors",
           on ? "border-brand/60 bg-brand/10" : "border-transparent hover:bg-surface2",
         )}
       >
-        <span className="font-semibold text-ink">
-          {symbol}
-          <span className="sr-only">, {name},</span>
+        <span className="truncate font-semibold text-ink">
+          {s.label}
+          <span className="sr-only">, {s.name},</span>
         </span>
-        <Spark points={spark} up={changePct >= 0} />
+        <Spark points={spark} up={change >= 0} />
         <Flash value={last} className="text-right text-ink">
-          {last.toFixed(2)}
+          {last.toFixed(s.digits)}
         </Flash>
-        <span className={cn("text-right", dirClass(changePct))}>{pct(changePct)}</span>
+        <span className={cn("text-right", dirClass(change))}>{s.kind === "yield" ? bp(change) : pct(change / 100, true, s.kind === "fx" ? 2 : 1)}</span>
       </button>
     </li>
   );
@@ -105,22 +105,22 @@ const WatchRow = memo(function WatchRow({ symbol, name, last, changePct, spark, 
 /* Daily chart with a live quote ---------------------------------------------------------- */
 
 const Quote = memo(function Quote({ symbol }: { symbol: string }) {
+  const s = security(symbol);
   const q = useDeskRead((d) => d.quote(symbol), 1000, (d) => d.version, symbol);
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <Flash value={q.last} className="text-2xl font-light tracking-tight text-ink tabular-nums">
-        {money(q.last)}
+        {px(s, q.last, s.digits + (s.kind === "yield" ? 1 : 0))}
       </Flash>
-      <span className={cn("font-mono text-sm tabular-nums", dirClass(q.change))}>
-        {signed(q.change)} ({pct(q.changePct, true, 2)})
-      </span>
+      <span className={cn("font-mono text-sm tabular-nums", dirClass(q.change))}>{move(s, q.change)} today</span>
     </div>
   );
 });
 
 export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow, onRange }: { symbol: string; mode: ChartMode; narrow: boolean; onRange: (r: Range) => void }) {
-  const s = SECURITIES[Math.max(0, securityIndex(symbol))];
-  const m = market(symbol);
+  const s = security(symbol);
+  const today = useDeskRead((d) => d.day, 1000, (d) => d.day);
+  const m = market(symbol, today);
   const c = COLORS[mode];
   const events = useMemo<FusionRenderProps["events"]>(
     () => ({
@@ -131,36 +131,34 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow, onRan
     }),
     [onRange],
   );
-  const build = useCallback(async () => dailySource(m, await makeDataTable(rows(m.bars), SCHEMA), mode, narrow), [m, mode, narrow]);
+  const build = useCallback(async () => dailySource(s, m, await makeDataTable(rows(m.bars), schema(s)), mode, narrow), [s, m, mode, narrow]);
   return (
     <section aria-label="Daily chart" className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-ink">
-            <span className="font-mono">{s.symbol}</span> {s.name}
+            <span className="font-mono">{s.label}</span> {s.name}
           </h3>
-          <p className={cn(LABEL, "mt-0.5")}>
-            {s.sector}, {s.profile.toLowerCase()}
-          </p>
+          <p className={cn(LABEL, "mt-0.5")}>Real daily closes, {s.source}</p>
         </div>
         <Quote symbol={symbol} />
       </header>
       <TimeSeriesChart
-        label={`${symbol} simulated daily candles with volume, moving averages and Bollinger Bands, to ${day(m.bars[m.bars.length - 1].t)}`}
+        label={`${s.label} real daily closes with daily changes, moving averages and Bollinger Bands, to ${day(m.bars[m.bars.length - 1].t)}`}
         className="h-[400px] sm:h-[440px]"
         mountKey={`${mode}-${narrow ? "n" : "w"}`}
-        dataKey={symbol}
+        dataKey={`${symbol}-${today}`}
         build={build}
         throttle={1000}
         events={events}
         interactive
       />
       <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-xs text-muted sm:px-5" aria-label="Chart key">
+        {narrow && <Key color={c.today} label="Close" />}
         {narrow && <Key color={c.sma20} label="SMA 20" />}
         {narrow && <Key color={c.sma50} label="SMA 50" />}
         {narrow && <Key color={c.band} label="Bands" dashed />}
-        <Key color={c.earnings} label="Earnings" square />
-        <Key color={c.dividend} label="Dividend" square />
+        <Key color={c.fed} label="Fed rate move" square />
       </ul>
     </section>
   );
@@ -169,44 +167,47 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow, onRan
 /* Selected range and today's figures --------------------------------------------------- */
 
 export const RangePanel = memo(function RangePanel({ symbol, range }: { symbol: string; range: Range }) {
-  const m = market(symbol);
-  const s = SECURITIES[Math.max(0, securityIndex(symbol))];
-  const stats = useMemo(() => computeStats(m.bars, range?.start ?? null, range?.end ?? null), [m, range]);
+  const today = useDeskRead((d) => d.day, 2000, (d) => d.day);
+  const m = market(symbol, today);
+  const s = security(symbol);
+  const stats = useMemo(() => computeStats(s, m.bars, range?.start ?? null, range?.end ?? null), [s, m, range]);
+  const vol = useMemo(() => realised(s, today), [s, today]);
   const q = useDeskRead((d) => d.quote(symbol), 2000, (d) => d.version, symbol, 500);
-  const at = Math.min(100, Math.max(0, ((q.last - stats.low52) / Math.max(0.01, stats.high52 - stats.low52)) * 100));
+  const at = Math.min(100, Math.max(0, ((q.last - stats.low52) / Math.max(1e-6, stats.high52 - stats.low52)) * 100));
+  const yieldy = s.kind === "yield";
+  const amount = (v: number) => (yieldy ? bp(v) : pct(v / 100));
+  const fromHigh = yieldy ? bp((q.last - stats.high52) * 100) : pct(q.last / stats.high52 - 1);
   return (
     <Panel title="Selected range" subtitle={`${stats.days} trading days`} className="h-full">
       <p className="-mt-1 text-xs text-muted tabular-nums">
         {day(stats.from)} to {day(stats.to)}
       </p>
       <dl className="mt-3 grid grid-cols-3 gap-x-2">
-        <Stat label="Return" value={pct(stats.periodReturn)} className={dirClass(stats.periodReturn)} />
-        <Stat label="Vol" value={pct(stats.volatility, false)} />
-        <Stat label="Drawdown" value={pct(stats.drawdown)} className={dirClass(stats.drawdown)} />
+        <Stat label="Change" value={amount(stats.change)} className={dirClass(stats.change)} />
+        <Stat label="Vol" value={yieldy ? `${Math.round(stats.volatility)} bp` : pct(stats.volatility / 100, false)} />
+        <Stat label="Drawdown" value={amount(stats.drawdown)} className={dirClass(stats.drawdown)} />
       </dl>
       <div className="mt-4 border-t border-line pt-3">
         <div className="flex items-baseline justify-between gap-3">
           <p className={LABEL}>52 weeks</p>
-          <p className="font-mono text-[11px] text-dim tabular-nums">{pct(q.last / stats.high52 - 1)} from high</p>
+          <p className="font-mono text-[11px] text-dim tabular-nums">{fromHigh} from high</p>
         </div>
         <div className="relative mt-3 h-1.5 rounded-full bg-surface2" aria-hidden="true">
           <div className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-brand/40 transition-transform duration-500" style={{ transform: `scaleX(${at / 100})` }} />
           <div className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-brand" style={{ left: `${at}%` }} />
         </div>
         <div className="mt-1.5 flex justify-between font-mono text-[11px] text-muted tabular-nums">
-          <span>{money(stats.low52)}</span>
-          <span>{money(stats.high52)}</span>
+          <span>{px(s, stats.low52)}</span>
+          <span>{px(s, stats.high52)}</span>
         </div>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-line pt-3 font-mono text-xs tabular-nums">
-        <Row label="Open" value={money(q.open)} />
-        <Row label="VWAP" value={money(q.vwap)} />
-        <Row label="Low" value={money(q.low)} />
-        <Row label="High" value={money(q.high)} />
-        <Row label="Volume" value={shares(q.volume)} />
-        <Row label="Vs usual" value={`${q.relVolume.toFixed(1)}×`} />
-        <Row label="Beta" value={s.beta.toFixed(2)} />
-        <Row label="Value" value={`$${s.cap}B`} />
+        <Row label="Prior" value={px(s, q.prevClose)} />
+        <Row label="Average" value={px(s, q.avg)} />
+        <Row label="Low" value={px(s, q.low)} />
+        <Row label="High" value={px(s, q.high)} />
+        <Row label="Move" value={`${Math.abs(q.move).toFixed(1)}×`} />
+        <Row label="1M vol" value={yieldy ? `${Math.round(vol[0] * 100)} bp` : `${vol[0].toFixed(1)}%`} />
       </dl>
     </Panel>
   );
@@ -252,7 +253,7 @@ export const IntradayPanel = memo(function IntradayPanel({ symbol, mode, narrow 
     const data = intradayOf(desk, symbol);
     fed.current = data.price.length;
     chart.current = null;
-    return intradaySource(data, mode, narrow);
+    return intradaySource(security(symbol), data, mode, narrow);
   };
   const onReady = useCallback((ch: FusionChartInstance) => {
     chart.current = ch;
@@ -266,19 +267,19 @@ export const IntradayPanel = memo(function IntradayPanel({ symbol, mode, narrow 
       setRebuild((n) => n + 1);
       return;
     }
-    for (const msg of intradayFeeds(data, fed.current, mode)) ch.feedData(msg);
+    for (const msg of intradayFeeds(security(symbol), data, fed.current, mode)) ch.feedData(msg);
     fed.current = data.price.length;
   }, 1000, 0);
 
-  const s = SECURITIES[Math.max(0, securityIndex(symbol))];
+  const s = security(symbol);
   return (
     <Panel
       title="Intraday"
-      subtitle={`${s.symbol}, last hour`}
+      subtitle={`${s.label}, last hour, model path`}
       className="h-full"
       aside={
         <p className={cn("shrink-0 font-mono text-sm tabular-nums", dirClass(q.change))}>
-          {money(q.last)} <span className="text-xs">{pct(q.changePct, true, 2)}</span>
+          {px(s, q.last)} <span className="text-xs">{move(s, q.change)}</span>
         </p>
       }
     >
@@ -286,7 +287,7 @@ export const IntradayPanel = memo(function IntradayPanel({ symbol, mode, narrow 
         <LiveChart
           packs={WIDGETS}
           type="realtimeline"
-          label={`${symbol} live price and volume-weighted average price over the last hour, with yesterday's close dashed`}
+          label={`${s.label} over the last hour on a model path between real closes, with the day's average and the prior close dashed`}
           className="h-[250px]"
           version={version}
           build={build}
@@ -295,12 +296,12 @@ export const IntradayPanel = memo(function IntradayPanel({ symbol, mode, narrow 
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Intraday key">
-          <Key color={c.today} label="Price" />
-          <Key color={c.vwap} label="VWAP" dashed />
+          <Key color={c.today} label={s.kind === "yield" ? "Yield" : "Price"} />
+          <Key color={c.vwap} label="Day average" dashed />
           <Key color={c.text} label="Prior close" dashed />
         </ul>
         <p className="font-mono text-[11px] text-dim tabular-nums">
-          Range {q.low.toFixed(2)} to {q.high.toFixed(2)}
+          Range {q.low.toFixed(s.digits)} to {q.high.toFixed(s.digits)}
         </p>
       </div>
     </Panel>
@@ -315,7 +316,7 @@ export const VolPanel = memo(function VolPanel({ symbol, mode, narrow }: { symbo
   const chart = useRef<FusionChartInstance | null>(null);
   const shown = useRef("");
   const [hover, hovering] = useHover();
-  const keyOf = (d: Desk) => `${symbol}|${Math.round(d.vix * 4)}`;
+  const keyOf = (d: Desk) => `${symbol}|${d.day}|${Math.round(d.stress * 10)}`;
   const term = useDeskRead((d) => d.atmTerm(Math.max(0, securityIndex(symbol))), 4000, keyOf, symbol, 500);
   const inverted = term[0] > term[2];
 
@@ -338,12 +339,12 @@ export const VolPanel = memo(function VolPanel({ symbol, mode, narrow }: { symbo
 
   const colors = [c.e1, c.e2, c.e3];
   return (
-    <Panel title="Option volatility" subtitle={`${symbol}, implied, by strike`} className="h-full">
+    <Panel title="Option volatility" subtitle={`${security(symbol).label}, model smile on real realised vol`} className="h-full">
       <div {...hover}>
         <LiveChart
           packs={CHARTS}
           type="msspline"
-          label={`Implied volatility smile for ${symbol} options at one, three and six months, by strike as a share of the spot price`}
+          label={`Model volatility smile for ${security(symbol).label} at one, three and six months, by strike as a share of spot, set from real realised volatility`}
           className="h-[220px]"
           version={`${mode}-${narrow ? "n" : "w"}-${symbol}`}
           build={build}

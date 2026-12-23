@@ -1,33 +1,52 @@
 /**
- * Corvane Cabs, a fictional taxi company in the fictional city of Calderport.
+ * New York's yellow taxis on Saturday 1 November 2025, the busiest yellow-taxi day of 2025.
  *
- * A seeded agent model: 2,500 cars with drivers, every trip request, 120 hexagon zones,
- * 180 corporate accounts, an EV charging depot and an airport rank. Pure functions only:
- * `step` copies what it changes, so React may call it twice in development.
+ * Real: every pickup that day, by zone and quarter hour, with its fares, tips and trip lengths, and
+ * where trips went (`TaxiFleet.data.ts`). The clock replays the day 30 times faster.
+ * Simulated: the fleet. A seeded agent model of 9,178 cabs, the November 2025 daily average, serves
+ * the real requests. Car positions, drivers, EVs and corporate accounts are illustrative.
+ * Pure functions only: `step` copies what it changes, so React may call it twice in development.
  */
 import { rng } from "@/lib/data";
 import type { Status } from "@/components/dashboards/kit";
+import {
+  TAXI_DAY,
+  TAXI_DISTRICTS,
+  TAXI_DROPOFFS,
+  TAXI_FLOWS,
+  TAXI_JFK_QUARTERS,
+  TAXI_QUARTER_FARES,
+  TAXI_QUARTERS,
+  TAXI_USUAL,
+  TAXI_ZONE_HOURS,
+  TAXI_ZONE_STATS,
+  TAXI_ZONES,
+} from "@/components/dashboards/TaxiFleet.data";
 
-export const CITY = "Calderport";
-export const COMPANY = "Corvane Cabs";
-const FLEET = 2500;
-const ZONE_COUNT = 120;
+export const CITY = "New York";
+export const DAY_LABEL = TAXI_DAY.label;
+/** Yellow cabs on the road on an average November 2025 day, from the TLC's monthly report. */
+export const FLEET = TAXI_DAY.vehiclesPerDay;
+/** The model's constants were tuned for 2,500 cars. This scales them to the real fleet. */
+const SCALE = FLEET / 2500;
+const ZONE_COUNT = TAXI_ZONES.length;
 export const ACCOUNT_COUNT = 180;
-const TRIPS_PER_DAY = 60000;
 export const TICK_MS = 1000;
+/** Sim seconds per tick: the real day replays 30 times faster. */
+export const LIVE_SPEED = 30;
 export const MIN = 60;
 export const HOUR = 3600;
 const DAY = 86400;
 export const UTIL_TARGET = 55;
 export const SLA = 95;
-export const BAYS = 80;
+export const BAYS = Math.round((80 * SCALE) / 10) * 10;
 export const WATCH_RATIO = 2;
 export const CRITICAL_RATIO = 3;
-/** Every eighth car is drawn on the map. */
-const CAR_STEP = 8;
+/** One car in this many is drawn on the map. */
+export const CAR_STEP = 24;
 
-/** The sim clock counts seconds from Thursday 17 December 2026, 00:00, local time. */
-export const LIVE_START = 22 * HOUR + 12 * MIN;
+/** The sim clock counts seconds from Saturday 1 November 2025, 00:00, New York time. */
+export const LIVE_START = 17 * HOUR + 45 * MIN;
 export const SCENARIO = {
   start: 22 * HOUR + 26 * MIN,
   concertEnd: 22 * HOUR + 30 * MIN,
@@ -38,13 +57,15 @@ export const SCENARIO = {
   crashClear: 22 * HOUR + 44 * MIN,
   end: 22 * HOUR + 58 * MIN,
   requests: 3000,
-  cars: 150,
+  cars: 400,
 };
 export const SCENARIO_SECONDS = 90;
 export const SCENARIO_SPEED = (SCENARIO.end - SCENARIO.start) / SCENARIO_SECONDS;
 
 const SUB_DT = 6;
 const WARMUP = 20 * MIN;
+/** The state mix stream takes a sample every 30 sim seconds: once a tick at replay speed. */
+const STREAM_S = 30;
 
 /* Random helpers ------------------------------------------------------------------------ */
 
@@ -110,41 +131,71 @@ export function clockS(t: number): string {
 }
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-/** Thursday is weekday 3, counting from Monday. */
-export const weekdayOf = (t: number) => (((3 + dayOf(t)) % 7) + 7) % 7;
+/** Saturday is weekday 5, counting from Monday. */
+export const weekdayOf = (t: number) => (((5 + dayOf(t)) % 7) + 7) % 7;
 export const dayName = (t: number) => WEEKDAYS[weekdayOf(t)];
+/** Midnight at the start of the replayed day that holds t. */
+export const dayStartOf = (t: number) => dayOf(t) * DAY;
 
-/** "2026-12-17 22:30" for FusionTime. */
+/** "2025-11-01 22:30" for FusionTime. */
 export function stamp(t: number): string {
-  const d = new Date(Date.UTC(2026, 11, 17) + Math.floor(t) * 1000);
+  const d = new Date(Date.UTC(2025, 10, 1) + Math.floor(t) * 1000);
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
 
-/* Daily profiles ------------------------------------------------------------------------ */
+/* The real day -------------------------------------------------------------------------- */
 
-// Requests a minute across the city, hour by hour, before scaling to 60,000 trips a day.
-const DEMAND_H = [34, 24, 16, 11, 9, 13, 26, 50, 70, 62, 48, 46, 52, 50, 48, 52, 60, 76, 78, 64, 54, 50, 52, 44];
-const DEMAND_SCALE = TRIPS_PER_DAY / (DEMAND_H.reduce((a, b) => a + b, 0) * 60);
-// Drivers online, hour by hour.
-const SUPPLY_H = [1250, 900, 680, 580, 580, 800, 1300, 1900, 2050, 1900, 1700, 1650, 1700, 1700, 1650, 1700, 1850, 2050, 2050, 1960, 1900, 1880, 1860, 1640];
-// Passengers arriving at the airport every 15 minutes.
-const PAX_H = [300, 120, 0, 0, 0, 80, 600, 1400, 1600, 1200, 900, 1000, 1300, 1100, 900, 1000, 1300, 1600, 1500, 1200, 1100, 1300, 1400, 900];
-const TAXI_SHARE = 0.07;
+const N = ZONE_COUNT;
+const QUARTER = 15 * MIN;
+const quarterIndex = (t: number) => Math.floor(secOfDay(t) / QUARTER) % 96;
+/** Citywide pickups a minute in each quarter hour. */
+const QPM = TAXI_QUARTERS.map((n) => n / 15);
+const HOUR_TOTAL = Array.from({ length: 24 }, (_, h) => TAXI_QUARTERS.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0));
+/** Pickups a minute by quarter hour and zone: the zone's hour, shaped like the city's quarter hours. */
+const RATE = new Float32Array(96 * N);
+for (let q = 0; q < 96; q++) {
+  const h = q >> 2;
+  for (let z = 0; z < N; z++) RATE[q * N + z] = HOUR_TOTAL[h] ? (TAXI_ZONE_HOURS[z][h] * QPM[q]) / HOUR_TOTAL[h] : 0;
+}
+const rateOf = (z: number, t: number) => RATE[quarterIndex(t) * N + z];
+/** Citywide pickups a minute at time t. */
+const demandAt = (t: number) => QPM[quarterIndex(t)];
+/** JFK pickups a minute at time t, as recorded. */
+const jfkAt = (t: number) => TAXI_JFK_QUARTERS[quarterIndex(t)] / 15;
+const AVG_DEMAND = TAXI_DAY.trips / (DAY / MIN);
 
-function profile(table: number[], t: number): number {
-  const h = secOfDay(t) / HOUR - 0.5;
-  const i = Math.floor(h);
-  const f = h - i;
-  const a = table[(i + 24) % 24];
-  const b = table[(i + 25) % 24];
+// Cars online follow demand, smoothed over an hour and a quarter, with about 60% of them on a trip.
+const SUPPLY_Q = QPM.map((_, q) => {
+  let sum = 0;
+  for (let k = -2; k <= 2; k++) sum += QPM[(q + k + 96) % 96];
+  return (sum / 5) * 24 + 300;
+});
+function supplyAt(t: number): number {
+  const u = secOfDay(t) / QUARTER - 0.5;
+  const i = Math.floor(u);
+  const f = u - i;
+  const a = SUPPLY_Q[(i + 96) % 96];
+  const b = SUPPLY_Q[(i + 97) % 96];
   return a + (b - a) * f;
 }
 
-/** City-wide requests a minute expected at time t, airport rank excluded. */
-const demandAt = (t: number) => profile(DEMAND_H, t) * DEMAND_SCALE;
-const supplyAt = (t: number) => profile(SUPPLY_H, t);
-/** Arriving passengers a minute, with a bank of flights landing every hour. */
-const paxAt = (t: number) => Math.max(0, (profile(PAX_H, t) / 15) * (1 + 0.3 * Math.sin((2 * Math.PI * t) / 3600)));
+/** Real fares between midnight and t, in dollars. */
+function faresUntil(t: number): number {
+  const s = secOfDay(t);
+  const q = Math.floor(s / QUARTER);
+  let sum = 0;
+  for (let k = 0; k < q; k++) sum += TAXI_QUARTER_FARES[k];
+  return sum + (TAXI_QUARTER_FARES[q % 96] * (s - q * QUARTER)) / QUARTER;
+}
+
+/** Real pickups between midnight and t. */
+function tripsUntil(t: number): number {
+  const s = secOfDay(t);
+  const q = Math.floor(s / QUARTER);
+  let sum = 0;
+  for (let k = 0; k < q; k++) sum += TAXI_QUARTERS[k];
+  return sum + (TAXI_QUARTERS[q % 96] * (s - q * QUARTER)) / QUARTER;
+}
 
 /* The city ------------------------------------------------------------------------------ */
 
@@ -153,26 +204,15 @@ export interface District {
   code: string;
 }
 
-export const DISTRICTS: District[] = [
-  { name: "Midtown", code: "MT" },
-  { name: "Eastfield", code: "EF" },
-  { name: "Northgate", code: "NG" },
-  { name: "Kingsmere", code: "KM" },
-  { name: "Westhill", code: "WH" },
-  { name: "Southbank", code: "SB" },
-  { name: "Harbour", code: "HB" },
-  { name: "Airport", code: "AP" },
-];
-const D_MID = 0;
-const D_EAST = 1;
-const D_AIR = 7;
-const DISTRICT_DEMAND = [2.4, 1.0, 1.0, 1.2, 0.8, 0.9, 1.1, 0.25];
+export const DISTRICTS: District[] = TAXI_DISTRICTS;
+const D_MID = 1;
+const D_AIR = DISTRICTS.length - 1;
 
 interface Zone {
   i: number;
-  code: string;
-  /** A landmark for a few zones, else empty. */
-  place: string;
+  /** TLC taxi zone id. */
+  id: number;
+  name: string;
   district: number;
   q: number;
   r: number;
@@ -183,67 +223,29 @@ interface Zone {
 const SQ3 = Math.sqrt(3);
 const SR = rng(4217);
 
-function buildCity() {
-  const cells: { row: number; col: number; x: number; y: number }[] = [];
-  for (let row = 0; row < 13; row++) for (let col = 0; col < 20; col++) cells.push({ row, col, x: SQ3 * (col + 0.5 * (row & 1)), y: -1.5 * row });
-  const cx = (SQ3 * 19.5) / 2;
-  const cy = -9;
-  const A = 13.4;
-  const B = 7.3;
-  const scored = cells.map((c) => {
-    const dx = (c.x - cx) / A;
-    const dy = (c.y - cy) / B;
-    const th = Math.atan2(dy, dx);
-    const wobble = 1 + 0.09 * Math.sin(3 * th + 0.6) + 0.07 * Math.cos(5 * th + 1.9) + 0.04 * Math.sin(7 * th + 0.3);
-    return { ...c, rho: Math.hypot(dx, dy) / wobble, dx, dy, th };
-  });
-  scored.sort((a, b) => a.rho - b.rho);
-  const chosen = scored.slice(0, ZONE_COUNT);
-  // Centre the city on the origin.
-  const xs = chosen.map((c) => c.x);
-  const ys = chosen.map((c) => c.y);
+function buildCity(): Zone[] {
+  const cells = TAXI_ZONES.map(([, , , row, col]) => ({ row, col, x: SQ3 * (col + 0.5 * (row & 1)), y: -1.5 * row }));
+  const xs = cells.map((c) => c.x);
+  const ys = cells.map((c) => c.y);
   const mx = (Math.min(...xs) + Math.max(...xs)) / 2;
   const my = (Math.min(...ys) + Math.max(...ys)) / 2;
-
-  const byX = chosen.map((c, i) => ({ i, x: c.x })).sort((a, b) => b.x - a.x);
-  const airport = new Set(byX.slice(0, 6).map((e) => e.i));
-  const terminalIndex = byX[0].i;
-
-  const district = chosen.map((c, i) => {
-    if (airport.has(i)) return D_AIR;
-    if (c.rho < 0.42) return D_MID;
-    const deg = ((c.th * 180) / Math.PI + 360 + 30) % 360;
-    return 1 + Math.floor(deg / 60);
-  });
-
-  const zones: Zone[] = chosen.map((c, i) => ({
+  return TAXI_ZONES.map(([id, name, district], i) => ({
     i,
-    code: "",
-    place: "",
-    district: district[i],
-    q: c.col - (c.row - (c.row & 1)) / 2,
-    r: c.row,
-    x: c.x - mx,
-    y: c.y - my,
+    id,
+    name,
+    district,
+    q: cells[i].col - (cells[i].row - (cells[i].row & 1)) / 2,
+    r: cells[i].row,
+    x: cells[i].x - mx,
+    y: cells[i].y - my,
   }));
-  // Number zones inside each district from north-west to south-east.
-  for (let d = 0; d < DISTRICTS.length; d++) {
-    zones
-      .filter((z) => z.district === d)
-      .sort((a, b) => b.y - a.y || a.x - b.x)
-      .forEach((z, n) => (z.code = `${DISTRICTS[d].code}-${pad(n + 1)}`));
-  }
-  const rho = chosen.map((c) => c.rho);
-  const dxn = chosen.map((c) => c.dx);
-  const dyn = chosen.map((c) => c.dy);
-  return { zones, rho, dxn, dyn, terminalIndex };
 }
 
-const CITY_DATA = buildCity();
-export const ZONES = CITY_DATA.zones;
-const TERMINAL = CITY_DATA.terminalIndex;
+export const ZONES = buildCity();
+const zoneById = (id: number) => ZONES.findIndex((z) => z.id === id);
+/** JFK, where the airport rank is. */
+const TERMINAL = zoneById(132);
 
-const N = ZONE_COUNT;
 const DIST = new Uint8Array(N * N);
 for (let a = 0; a < N; a++)
   for (let b = 0; b < N; b++) {
@@ -258,53 +260,60 @@ const NEAR: number[][] = ZONES.map((_, a) =>
 );
 const RING1: number[][] = NEAR.map((list, a) => list.filter((b) => hexDist(a, b) === 1));
 
-function nearest(d: number, score: (z: Zone) => number): number {
-  let best = -1;
-  let bestScore = Infinity;
-  for (const z of ZONES) {
-    if (z.district !== d) continue;
-    const s = score(z);
-    if (s < bestScore) {
-      bestScore = s;
-      best = z.i;
-    }
-  }
-  return best;
-}
-
-export const ARENA = nearest(D_EAST, (z) => Math.abs(CITY_DATA.dxn[z.i] - 0.6) + 1.5 * Math.abs(CITY_DATA.dyn[z.i] - 0.05));
-/** The arena and the two neighbours towards the centre: where the concert crowd asks for cars. */
+/** Pickups over the whole day, by zone. */
+const DAY_PICKUPS = TAXI_ZONE_HOURS.map((row) => row.reduce((a, b) => a + b, 0));
+/** The zone with the most pickups: the zone card opens on it. */
+export const FOCUS = DAY_PICKUPS.indexOf(Math.max(...DAY_PICKUPS));
+/** Penn Station and Madison Square: where the simulated concert crowd asks for cars. */
+export const ARENA = zoneById(186);
 const SURGE_ZONES = [
   ARENA,
   ...RING1[ARENA]
     .filter((z) => ZONES[z].district !== D_AIR)
-    .sort((a, b) => CITY_DATA.rho[a] - CITY_DATA.rho[b])
+    // Neighbours in the arena's own district first: the cartogram bends some borders.
+    .sort((a, b) => Number(ZONES[b].district === ZONES[ARENA].district) - Number(ZONES[a].district === ZONES[ARENA].district) || DAY_PICKUPS[b] - DAY_PICKUPS[a])
     .slice(0, 2),
 ];
 const SURGE_SPLIT = [0.5, 0.26, 0.24];
 
-export const STATION = nearest(D_MID, (z) => Math.hypot(z.x, z.y));
-ZONES[STATION].place = "Central Station";
-ZONES[ARENA].place = "Calderport Arena";
-ZONES[TERMINAL].place = "Airport terminal";
-ZONES[nearest(2, (z) => -CITY_DATA.dyn[z.i] + 0.5 * Math.abs(CITY_DATA.dxn[z.i] - 0.25))].place = "University";
-ZONES[nearest(6, (z) => CITY_DATA.dyn[z.i] - 0.3 * CITY_DATA.dxn[z.i])].place = "Ferry port";
-ZONES[nearest(3, (z) => Math.abs(CITY_DATA.rho[z.i] - 0.55))].place = "Old market";
-ZONES[nearest(5, (z) => CITY_DATA.dyn[z.i] + 0.2 * Math.abs(CITY_DATA.dxn[z.i] + 0.3))].place = "Riverside mall";
-
-export const zoneName = (z: number) => (ZONES[z].place ? `${ZONES[z].code} ${ZONES[z].place}` : ZONES[z].code);
+export const zoneName = (z: number) => ZONES[z].name;
 const districtOf = (z: number) => DISTRICTS[ZONES[z].district].name;
 
-// Where requests start, where trips end and where drivers start their shift.
-const ORIGIN_W = ZONES.map((z) => (z.i === TERMINAL ? 0 : DISTRICT_DEMAND[z.district] * (1.45 - 0.6 * CITY_DATA.rho[z.i]) * Math.exp(0.32 * gauss(SR))));
-const ORIGIN_CUM = cumulative(ORIGIN_W);
-const DEST_W = ZONES.map((z) => (z.i === TERMINAL ? 6 : 0.5 + CITY_DATA.rho[z.i] + 0.5 * DISTRICT_DEMAND[z.district]));
-const DEST_CUM = cumulative(DEST_W);
+// Where requests start, hour by hour, and where drivers start their shift.
+const ORIGIN_CUM: Float64Array[] = Array.from({ length: 24 }, (_, h) => cumulative(TAXI_ZONE_HOURS.map((row, z) => (z === TERMINAL ? 0 : row[h] + 0.01))));
+const originAt = (t: number) => ORIGIN_CUM[Math.floor(secOfDay(t) / HOUR) % 24];
 const MIDTOWN_CUM = cumulative(ZONES.map((z) => (z.district === D_MID ? 1 : 0)));
-const HOME_CUM = cumulative(ZONES.map((z) => 0.4 + CITY_DATA.rho[z.i]));
-const ORIGIN_SUM = ORIGIN_W.reduce((a, b) => a + b, 0);
-/** Share of city requests that start in each zone. */
-const ORIGIN_SHARE = ORIGIN_W.map((w) => w / ORIGIN_SUM);
+const HOME_CUM = cumulative(ZONES.map((z) => (z.district === D_AIR ? 0 : z.district >= 3 ? 1 : 0.3)));
+const DROP_CUM = cumulative(TAXI_DROPOFFS);
+
+/** Where a trip from zone a goes: one of its real top destinations, else anywhere people were dropped off. */
+function destOf(a: number, rand: Rand): number {
+  let u = rand() * DAY_PICKUPS[a];
+  for (const [b, n] of TAXI_FLOWS[a]) {
+    if (u < n) return b;
+    u -= n;
+  }
+  return pick(DROP_CUM, rand);
+}
+
+/** Trip miles between zones: the real average for a top flow, else hexagon steps at the fitted rate. */
+const MILES = new Float32Array(N * N);
+for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) MILES[a * N + b] = Math.max(0.7, hexDist(a, b) * TAXI_DAY.milesPerHex);
+TAXI_FLOWS.forEach((list, a) => list.forEach(([b, , tenths]) => (MILES[a * N + b] = tenths / 10)));
+
+/** Real pickups in a zone since midnight, with its average fare, card tip and trip length over the day. */
+export function zoneDay(z: number, t: number): { pickups: number; fare: number; tip: number; miles: number } {
+  const s = secOfDay(t);
+  const h = Math.floor(s / HOUR);
+  let pickups = 0;
+  for (let k = 0; k < h; k++) pickups += TAXI_ZONE_HOURS[z][k];
+  const q0 = h * 4;
+  const qNow = Math.floor(s / QUARTER);
+  for (let q = q0; q < qNow; q++) pickups += RATE[q * N + z] * 15;
+  pickups += (RATE[qNow * N + z] * (s - qNow * QUARTER)) / MIN;
+  const [fare, tip, miles] = TAXI_ZONE_STATS[z];
+  return { pickups: Math.floor(pickups), fare, tip, miles };
+}
 
 /* Accounts and drivers ------------------------------------------------------------------ */
 
@@ -516,8 +525,10 @@ export interface Sim {
   reqRate: number;
   pickups: Pickup[];
   win: Bucket[];
-  revenueToday: number;
-  tripsToday: number;
+  /** Fractions of a request carried over per zone, so each zone gets its real count. */
+  acc: Float32Array;
+  /** How many times the replay has wrapped back to midnight. */
+  loop: number;
   accRides: Float32Array;
   accOnTime: Float32Array;
   accWatch: Uint8Array;
@@ -595,23 +606,16 @@ function cloneFleet(f: Fleet): Fleet {
   };
 }
 
-const AVG_FARE = 24;
-const tripSeconds = (d: number, rand: Rand) => (6 + 2.3 * d) * MIN * (0.8 + 0.45 * rand());
+// Trip minutes grow with the real miles between zones: 2 + 4.3 a mile matches the TLC's 17.4 minutes a trip.
+const tripSeconds = (a: number, b: number, rand: Rand) => (2 + 4.3 * MILES[a * N + b]) * MIN * (0.85 + 0.35 * rand());
 const driveSeconds = (d: number, rand: Rand) => (3.8 + 1.5 * d) * MIN * (0.85 + 0.35 * rand());
-const fareOf = (seconds: number) => 4.2 + 1.18 * (seconds / MIN);
-
-/** Revenue between midnight and t, from the demand profile. */
-function revenueUntil(t: number): number {
-  let sum = 0;
-  const start = dayOf(t) * DAY;
-  for (let s = start; s < t; s += 5 * MIN) sum += demandAt(s) * 5 * 0.975 * AVG_FARE;
-  return sum;
-}
+/** A driver's fare for a trip of this length, scaled from the day's real average fare and miles. */
+const fareOf = (seconds: number) => TAXI_DAY.fare * Math.pow(Math.max(0.3, (seconds / MIN - 2) / 4.4) / TAXI_DAY.miles, 0.8);
 
 /** Analytic numbers for minutes before the screen opened. Calibrated against the agent model. */
 function modelKpis(t: number, rand: Rand, revenue: number): Kpis {
   const online = supplyAt(t) * (1 + 0.006 * gauss(rand));
-  const dem = demandAt(t) + paxAt(t) * TAXI_SHARE;
+  const dem = demandAt(t);
   const util = clamp(((dem * 18.5) / online) * 100, 15, 90);
   return {
     online,
@@ -627,15 +631,16 @@ function modelKpis(t: number, rand: Rand, revenue: number): Kpis {
 
 function baseRatios(rand: Rand, t: number): Float32Array {
   const r = new Float32Array(N);
-  const load = clamp(demandAt(t) / 48, 0.3, 1.7);
-  for (let z = 0; z < N; z++) r[z] = clamp(ORIGIN_SHARE[z] * N * 0.62 * load * Math.exp(0.25 * gauss(rand)), 0.05, 1.9);
+  const load = clamp(demandAt(t) / (AVG_DEMAND * 1.15), 0.3, 1.7);
+  const total = Math.max(1, demandAt(t));
+  for (let z = 0; z < N; z++) r[z] = clamp((rateOf(z, t) / total) * N * 0.62 * load * Math.exp(0.25 * gauss(rand)), 0.05, 1.9);
   r[TERMINAL] = 0.4 + 0.2 * rand();
   return r;
 }
 
+/** The forecast for a quarter hour: a usual Saturday, the mean of eight others that autumn. */
 function forecastOf(qStart: number, scripted: boolean): number {
-  let sum = 0;
-  for (let s = qStart; s < qStart + 15 * MIN; s += MIN) sum += demandAt(s) + paxAt(s) * TAXI_SHARE;
+  let sum = TAXI_USUAL[quarterIndex(qStart)];
   // The events team flagged the concert, but expected a smaller crowd.
   if (scripted && qStart === SCENARIO.concertEnd) sum += 520;
   if (scripted && qStart === SCENARIO.concertEnd + 15 * MIN) sum += 240;
@@ -653,7 +658,7 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
   const online = Math.round(supplyAt(t0));
   const order = Array.from({ length: FLEET }, (_, i) => i).sort(() => rand() - 0.5);
   const dem = demandAt(t0);
-  const onTrip = Math.round(dem * 16.5);
+  const onTrip = Math.round(dem * TAXI_DAY.minutesPerTrip * 0.95);
   const toPickup = Math.round(dem * 4.2);
   const onBreak = Math.round(online * 0.05);
   let charging = 0;
@@ -665,21 +670,21 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
       f.zone[i] = pick(HOME_CUM, rand);
       continue;
     }
-    const zone = pick(ORIGIN_CUM, rand);
+    const zone = pick(originAt(t0), rand);
     f.zone[i] = zone;
     const hours = 0.5 + 8 * rand();
     f.onSec[i] = hours * HOUR;
     const trips = Math.max(0, Math.round(hours * 1.9 + gauss(rand)));
     f.trips[i] = trips;
-    f.earn[i] = trips * AVG_FARE * 0.75 * (0.9 + 0.2 * rand());
+    f.earn[i] = trips * TAXI_DAY.fare * 0.75 * (0.9 + 0.2 * rand());
     f.rN[i] = Math.round(trips * 0.7);
     f.rSum[i] = f.rN[i] * clamp(DRIVERS[i].rating + 0.08 * gauss(rand), 4, 5);
     f.offered[i] = Math.round(trips / DRIVERS[i].accept);
     f.accepted[i] = trips;
     f.safety[i] = poisson(hours * 0.18 * DRIVERS[i].risk, rand);
     if (k < onTrip) {
-      const dest = pick(DEST_CUM, rand);
-      const dur = tripSeconds(hexDist(zone, dest), rand);
+      const dest = destOf(zone, rand);
+      const dur = tripSeconds(zone, dest, rand);
       f.state[i] = ST.trip;
       f.from[i] = zone;
       f.to[i] = dest;
@@ -688,20 +693,20 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
       f.until[i] = f.start[i] + dur;
       f.reqT[i] = f.start[i] - 5 * MIN;
     } else if (k < onTrip + toPickup) {
-      const target = pick(ORIGIN_CUM, rand);
+      const target = pick(originAt(t0), rand);
       const d = hexDist(zone, target);
       const dur = driveSeconds(d, rand);
       f.state[i] = ST.pickup;
       f.from[i] = zone;
       f.to[i] = target;
-      f.dest[i] = pick(DEST_CUM, rand);
+      f.dest[i] = destOf(target, rand);
       f.start[i] = t0 - rand() * dur;
       f.until[i] = f.start[i] + dur;
       f.reqT[i] = f.start[i] - 30;
     } else if (k < onTrip + toPickup + onBreak) {
       f.state[i] = ST.brk;
       f.until[i] = t0 + rand() * 25 * MIN;
-    } else if (DRIVERS[i].ev && f.battery[i] < 30 && charging < 62) {
+    } else if (DRIVERS[i].ev && f.battery[i] < 30 && charging < 62 * SCALE) {
       charging += 1;
       f.state[i] = ST.brk;
       f.charging[i] = 1;
@@ -727,24 +732,23 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
 
   const accRides = new Float32Array(ACCOUNT_COUNT);
   const accOnTime = new Float32Array(ACCOUNT_COUNT);
-  const dayFrac = revenueUntil(t0) / (TRIPS_PER_DAY * 0.975 * AVG_FARE);
+  const dayFrac = tripsUntil(t0) / TAXI_DAY.trips;
   for (let a = 0; a < ACCOUNT_COUNT; a++) {
-    accRides[a] = Math.round(TRIPS_PER_DAY * CORP_SHARE * ACCOUNT_SHARE[a] * dayFrac * (0.9 + 0.2 * rand()));
+    accRides[a] = Math.round(TAXI_DAY.trips * CORP_SHARE * ACCOUNT_SHARE[a] * dayFrac * (0.9 + 0.2 * rand()));
     accOnTime[a] = Math.round(accRides[a] * ACCOUNT_BASE[a]);
   }
 
-  const revenueToday = revenueUntil(t0);
   const sim: Sim = {
     seed,
     tick: 0,
     t: t0,
-    speed: 1,
+    speed: LIVE_SPEED,
     scripted,
     flags: 0,
     f,
     open: [],
     nextId: 1,
-    demand: new Float32Array(N).map((_, z) => (z === TERMINAL ? paxAt(t0) * TAXI_SHARE : dem * ORIGIN_SHARE[z])),
+    demand: new Float32Array(N).map((_, z) => rateOf(z, t0)),
     ratio: baseRatios(rand, t0),
     zoneStatus: new Uint8Array(N),
     zoneSince: new Float64Array(N),
@@ -756,9 +760,9 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
     util: (onTrip / Math.max(1, online)) * 100,
     reqRate: dem,
     pickups: [],
+    acc: new Float32Array(N).map(() => rand()),
+    loop: 0,
     win: [],
-    revenueToday,
-    tripsToday: Math.round(revenueToday / AVG_FARE),
     accRides,
     accOnTime,
     accWatch: new Uint8Array(ACCOUNT_COUNT),
@@ -772,7 +776,7 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
     notes: [],
     noteN: 0,
     pin: null,
-    nextPanic: startAt + (scripted ? DAY : 7 * MIN + rand() * 20 * MIN),
+    nextPanic: startAt + (scripted ? DAY : 40 * MIN + rand() * 80 * MIN),
     moved: null,
     warmUntil: startAt,
     top: [],
@@ -782,15 +786,14 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
   const histRand = rng(seed * 97 + 5);
   const firstMinute = Math.floor(t0 / MIN) * MIN;
   for (let m = firstMinute - (MINUTES_KEPT - 20) * MIN; m < firstMinute; m += MIN) {
-    const k = modelKpis(m, histRand, revenueUntil(m));
+    const k = modelKpis(m, histRand, faresUntil(m));
     sim.minutes.push({ t: m, k, ratio: baseRatios(histRand, m), mix: modelMix(k), cars: null, pinned: -1 });
   }
   for (let q = quarterOf(t0) - QUARTERS_KEPT * 15 * MIN; q < quarterOf(t0); q += 15 * MIN) {
-    const k = modelKpis(q + 15 * MIN, histRand, revenueUntil(q + 15 * MIN));
-    let requests = 0;
-    for (let s = q; s < q + 15 * MIN; s += MIN) requests += (demandAt(s) + paxAt(s) * TAXI_SHARE) * (1 + 0.05 * gauss(histRand));
-    let pax = 0;
-    for (let s = q; s < q + 15 * MIN; s += MIN) pax += paxAt(s);
+    const k = modelKpis(q + 15 * MIN, histRand, faresUntil(q + 15 * MIN));
+    // Quarters before the screen opened are the recorded counts.
+    const requests = TAXI_QUARTERS[quarterIndex(q)];
+    const pax = TAXI_JFK_QUARTERS[quarterIndex(q)];
     sim.quarters.push({
       t: q,
       k,
@@ -799,13 +802,13 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
       requests: Math.round(requests),
       forecast: forecastOf(q, scripted),
       waiting: Math.round(clamp(rankTarget(q + 7.5 * MIN) * 0.8 + 3 * gauss(histRand), 5, 140)),
-      pax: Math.round(pax * (1 + 0.06 * gauss(histRand))),
+      pax,
     });
   }
   // The current quarter so far.
   for (let s = quarterOf(t0); s < t0; s += MIN) {
-    sim.quarterAcc.requests += demandAt(s) + paxAt(s) * TAXI_SHARE;
-    sim.quarterAcc.pax += paxAt(s);
+    sim.quarterAcc.requests += demandAt(s);
+    sim.quarterAcc.pax += jfkAt(s);
   }
 
   // Warm up the agent model so queues, ETAs and positions are realistic when the screen opens.
@@ -813,10 +816,10 @@ export function createSim(seed: number, startAt: number, scripted = false): Sim 
   let w = sim;
   while (w.t < startAt - 1e-6) {
     const before = w.t;
-    // Ten-second steps, then five-second ones for the last five minutes so the state mix stream starts full.
-    const dt = Math.min(w.t < startAt - 5 * MIN ? 10 : 5, startAt - w.t);
+    // Fifteen-second steps, sampling the state mix as the live stream does.
+    const dt = Math.min(15, startAt - w.t);
     w = advance(w, dt, warm, true);
-    if (w.t > startAt - 5 * MIN && Math.floor(w.t / 5) !== Math.floor(before / 5)) {
+    if (Math.floor(w.t / STREAM_S) !== Math.floor(before / STREAM_S)) {
       w.stream.push({ t: w.t, mix: mixOf(w) });
       w.streamN += 1;
     }
@@ -854,6 +857,7 @@ function copyForStep(s: Sim): Sim {
     incoming: s.incoming.slice(),
     counts: s.counts.slice(),
     pickups: s.pickups.slice(),
+    acc: s.acc.slice(),
     win,
     accRides: s.accRides.slice(),
     accOnTime: s.accOnTime.slice(),
@@ -870,6 +874,8 @@ function copyForStep(s: Sim): Sim {
 
 /** One tick of the shared clock: `speed` sim seconds in steps of at most six. */
 export function step(s: Sim): Sim {
+  // At midnight the replay starts the real day again.
+  if (dayOf(s.t + s.speed) > dayOf(s.t)) return { ...createSim(s.seed, secOfDay(s.t + s.speed)), speed: s.speed, loop: s.loop + 1 };
   const rand = rng(s.seed * 7919 + (s.tick + 1) * 104729 + Math.floor(s.t));
   let x = copyForStep(s);
   let left = s.speed;
@@ -879,7 +885,7 @@ export function step(s: Sim): Sim {
     left -= dt;
   }
   x.tick = s.tick + 1;
-  if (Math.floor(x.t / 5) !== Math.floor(s.t / 5)) {
+  if (Math.floor(x.t / STREAM_S) !== Math.floor(s.t / STREAM_S)) {
     x.stream.push({ t: x.t, mix: mixOf(x) });
     if (x.stream.length > STREAM_KEPT) x.stream.shift();
     x.streamN = s.streamN + 1;
@@ -939,13 +945,13 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
   if (x.scripted) {
     if (!(x.flags & FLAG.concert) && t >= SCENARIO.concertEnd) {
       x.flags |= FLAG.concert;
-      note(x, { t: SCENARIO.concertEnd, status: "watch", title: `Concert ends at ${ZONES[ARENA].place}`, detail: "About 18,000 people leaving. Expect a surge in the three zones around the arena", zone: ARENA });
+      note(x, { t: SCENARIO.concertEnd, status: "watch", title: "Simulated concert ends", detail: `About 18,000 people leave ${zoneName(ARENA)}. Expect a surge in three zones`, zone: ARENA });
     }
     if (!(x.flags & FLAG.moved) && t >= SCENARIO.reposition) {
       x.flags |= FLAG.moved;
       const n = repositionInPlace(x, SURGE_ZONES, SCENARIO.cars, rand);
       x.moved = { t, zone: ARENA, n };
-      note(x, { t, status: "normal", title: `Dispatcher moves ${n} cars to the arena`, detail: "Free cars from quiet zones head to the three surge zones", zone: ARENA });
+      note(x, { t, status: "normal", title: `Dispatcher moves ${n} cars to the arena`, detail: "Free cars from quiet zones head for the surge", zone: ARENA });
     }
     if (!(x.flags & FLAG.crash) && t >= SCENARIO.crash) {
       x.flags |= FLAG.crash;
@@ -968,7 +974,7 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
   } else if (!warm && t >= x.nextPanic && !x.pin) {
     const car = findCar(x, null, rand);
     if (car >= 0) raisePin(x, car, rand() < 0.5 ? "panic" : "crash", t, t + 4 * MIN);
-    x.nextPanic = t + 18 * MIN + rand() * 25 * MIN;
+    x.nextPanic = t + 60 * MIN + rand() * 120 * MIN;
   }
   if (x.pin) {
     const p = x.pin;
@@ -983,21 +989,27 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
   const corpReq = (r: Req) => {
     if (r.corp >= 0) x.accRides[r.corp] += 1;
   };
-  const push = (zone: number, corp: number, patience: number, dest = pick(DEST_CUM, rand)) => {
-    const r: Req = { id: x.nextId++, t: t0 + rand() * dt, zone, dest: dest === zone ? pick(DEST_CUM, rand) : dest, corp, patience };
+  const push = (zone: number, corp: number, patience: number, dest = destOf(zone, rand)) => {
+    const r: Req = { id: x.nextId++, t: t0 + rand() * dt, zone, dest, corp, patience };
     x.open.push(r);
     corpReq(r);
     newReq[zone] += 1;
     b.req += 1;
     x.quarterAcc.requests += 1;
   };
-  const city = poisson((demandAt(t) / MIN) * dt, rand);
-  for (let k = 0; k < city; k++) push(pick(ORIGIN_CUM, rand), rand() < CORP_SHARE ? pick(ACCOUNT_CUM, rand) : -1, (5 + 5 * rand()) * MIN);
-  const pax = paxAt(t) * dt / MIN;
-  b.pax += pax;
-  x.quarterAcc.pax += pax;
-  const air = poisson(pax * TAXI_SHARE, rand);
-  for (let k = 0; k < air; k++) push(TERMINAL, rand() < 0.3 ? pick(ACCOUNT_CUM, rand) : -1, (6 + 6 * rand()) * MIN);
+  // Every real pickup arrives as a request: each zone gets its recorded count for the quarter hour.
+  const q = quarterIndex(t0) * N;
+  for (let z = 0; z < N; z++) {
+    x.acc[z] += (RATE[q + z] * dt) / MIN;
+    const k = Math.floor(x.acc[z]);
+    if (k <= 0) continue;
+    x.acc[z] -= k;
+    const air = z === TERMINAL;
+    for (let j = 0; j < k; j++) push(z, rand() < (air ? 0.3 : CORP_SHARE) ? pick(ACCOUNT_CUM, rand) : -1, (air ? 6 + 6 * rand() : 5 + 5 * rand()) * MIN);
+  }
+  const jfk = (jfkAt(t0) * dt) / MIN;
+  b.pax += jfk;
+  x.quarterAcc.pax += jfk;
   if (x.scripted) {
     const surge = poisson(surgeRate(t) * dt, rand);
     for (let k = 0; k < surge; k++) {
@@ -1005,7 +1017,7 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
       const zone = u < SURGE_SPLIT[0] ? SURGE_ZONES[0] : u < SURGE_SPLIT[0] + SURGE_SPLIT[1] ? SURGE_ZONES[1] : SURGE_ZONES[2];
       const v = rand();
       // Half the crowd heads for Midtown and the station, the rest go home.
-      const dest = rand() < 0.5 ? pick(MIDTOWN_CUM, rand) : pick(DEST_CUM, rand);
+      const dest = rand() < 0.5 ? pick(MIDTOWN_CUM, rand) : pick(DROP_CUM, rand);
       push(zone, v < 0.024 ? VIP : v < 0.05 ? SHOWN_ACCOUNTS + Math.floor(rand() * (ACCOUNT_COUNT - SHOWN_ACCOUNTS)) : -1, (4 + 6 * rand()) * MIN, dest);
     }
   }
@@ -1058,7 +1070,7 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
         // Picked up: record the wait, then drive the trip.
         b.served += 1;
         if (corp >= 0 && eta <= (corp === VIP ? 8 : 10) * MIN) x.accOnTime[corp] += 1;
-        const dur = tripSeconds(hexDist(zone, f.dest[i]), rand);
+        const dur = tripSeconds(zone, f.dest[i], rand);
         f.state[i] = st = ST.trip;
         f.from[i] = zone;
         f.to[i] = f.dest[i];
@@ -1067,8 +1079,6 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
       }
     } else if (st === ST.trip && f.until[i] <= t) {
       const fare = fareOf(f.until[i] - f.start[i]);
-      x.revenueToday += fare;
-      x.tripsToday += 1;
       b.revenue += fare;
       f.trips[i] += 1;
       f.earn[i] += fare * 0.75;
@@ -1113,7 +1123,7 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
       } else if (rand() < dt / (5 * MIN)) {
         // Drivers drift towards busier zones nearby, towards surging ones from further away, or join the airport rank.
         let target = -1;
-        if (z !== TERMINAL && x.free[TERMINAL] + 0.5 * x.incoming[TERMINAL] < rankTarget(t) + 6 * expectedAt(TERMINAL, t) && hexDist(z, TERMINAL) <= 6 && x.ratio[z] < 1.2 && rand() < 0.3) target = TERMINAL;
+        if (z !== TERMINAL && x.free[TERMINAL] + 0.5 * x.incoming[TERMINAL] < rankTarget(t) + 6 * expectedAt(TERMINAL, t) && hexDist(z, TERMINAL) <= 10 && x.ratio[z] < 1.2 && rand() < 0.3) target = TERMINAL;
         let best = x.ratio[z] + 0.6;
         for (const n of NEAR[z]) {
           if (target >= 0) break;
@@ -1136,8 +1146,8 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
   /* Shifts start and end to follow the daily supply curve */
   // Long queues and few free cars pull extra drivers online: the surge price is on their phones.
   const online = FLEET - counts[ST.off];
-  const short = Math.max(0, 320 - counts[ST.free]) * 0.6;
-  const want = supplyAt(t) + Math.min(360, x.open.length * 0.3 + short) - online;
+  const short = Math.max(0, 320 * SCALE - counts[ST.free]) * 0.6;
+  const want = supplyAt(t) + Math.min(360 * SCALE, x.open.length * 0.3 + short) - online;
   let change = want * (dt / ((want > 0 ? 3 : 12) * MIN));
   change = Math.trunc(change) + (rand() < Math.abs(change % 1) ? Math.sign(change) : 0);
   if (change !== 0) {
@@ -1271,9 +1281,9 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
       note(x, { t, status: "watch", title: `All ${BAYS} charger bays busy`, detail: "EVs under 25% keep driving until a bay frees up" });
     } else if (x.flags & FLAG.bays && bays < BAYS - 6) x.flags &= ~FLAG.bays;
     const rank = x.free[TERMINAL];
-    if (!(x.flags & FLAG.rank) && rank < 8 && paxAt(t) > 40) {
+    if (!(x.flags & FLAG.rank) && rank < 8 && jfkAt(t) > 3) {
       x.flags |= FLAG.rank;
-      note(x, { t, status: "watch", title: "Airport rank nearly empty", detail: `${rank} taxis waiting for about ${Math.round(paxAt(t) * 15)} passengers every 15 min`, zone: TERMINAL });
+      note(x, { t, status: "watch", title: "JFK rank nearly empty", detail: `${rank} taxis waiting for about ${Math.round(jfkAt(t) * 15)} pickups every 15 min`, zone: TERMINAL });
     } else if (x.flags & FLAG.rank && rank > 25) x.flags &= ~FLAG.rank;
   }
 
@@ -1331,10 +1341,10 @@ function advance(x: Sim, dt: number, rand: Rand, warming: boolean): Sim {
 }
 
 /** Drivers join the airport rank until it holds about this many cars. */
-const rankTarget = (t: number) => 20 + paxAt(t) * 0.4;
+const rankTarget = (t: number) => 20 + jfkAt(t) * 6;
 
-/** Requests a minute a zone normally sees at time t. */
-const expectedAt = (z: number, t: number) => (z === TERMINAL ? paxAt(t) * TAXI_SHARE : demandAt(t) * ORIGIN_SHARE[z]);
+/** Requests a minute a zone sees at time t: its real pickups. */
+const expectedAt = (z: number, t: number) => rateOf(z, t);
 
 /**
  * Demand against supply in a zone: requests expected in the next 15 minutes plus the open queue,
@@ -1374,9 +1384,6 @@ function raisePin(x: Sim, car: number, kind: Pin["kind"], t: number, until: numb
   // The car stops where it is.
   const p = posOf(x, car);
   const zone = nearestZone(p.x, p.y);
-  if (f.state[car] === ST.trip) {
-    x.revenueToday += fareOf(t - f.start[car]);
-  }
   f.state[car] = ST.brk;
   f.zone[car] = zone;
   f.until[car] = until;
@@ -1507,7 +1514,7 @@ export function kpisOf(x: Sim): Kpis {
     eta: median(recent),
     rating: rn > 0 ? rs / rn : 4.82,
     safety,
-    revenue: x.revenueToday,
+    revenue: faresUntil(x.t),
   };
 }
 

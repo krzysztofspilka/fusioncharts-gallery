@@ -1,4 +1,4 @@
-import type { Real, RealData } from "@/lib/real-data/types";
+import type { Categorical, Real, RealData } from "@/lib/real-data/types";
 
 /*
  * Real data for the Relationship & Hierarchy demos, keyed by slug. Every number and source comes from
@@ -6,37 +6,8 @@ import type { Real, RealData } from "@/lib/real-data/types";
  * has its own module, `relationship-heatmaps.ts`, which loads with its builder family.
  */
 
-/** Series over shared categories, for the radar and the marimekko, which the shared series builder draws. */
+/** Series over shared categories, for the marimekko, which the shared series builder draws. */
 export const RELATIONSHIP = {
-  radar: {
-    copy: {
-      caption: "Two decathlon world records, event by event",
-      source: ["World Athletics", "Track & Field News"],
-      category: "Event",
-      suffix: " pts",
-      range: { min: 600, max: 1100, steps: 5 },
-    },
-    data: {
-      kind: "categorical",
-      categories: ["100 m", "Long jump", "Shot put", "High jump", "400 m", "110 m hurdles", "Discus", "Pole vault", "Javelin", "1500 m"],
-      series: [
-        { name: "Kevin Mayer, 2018", values: [963, 1010, 851, 850, 889, 1007, 882, 1051, 918, 705] },
-        { name: "Ashton Eaton, 2015", values: [1040, 1030, 760, 813, 1060, 1015, 733, 972, 793, 829] },
-      ],
-    },
-    note: "Points come from each mark through the World Athletics scoring tables. They add up to 9,126 for Mayer and 9,045 for Eaton.",
-    sources: [
-      { name: "World Athletics: day one in Talence, 2018", url: "https://worldathletics.org/news/report/mayer-schafer-day-1-leaders-talence" },
-      { name: "World Athletics: Mayer's world record", url: "https://worldathletics.org/news/report/decastar-talence-2018-mayer-world-record" },
-      { name: "Track & Field News: 2018 decathlon world rankings", url: "https://trackandfieldnews.com/2018-mens-decathlon-world-rankings/" },
-      { name: "IAAF: Beijing 2015 decathlon result sheet", url: "https://media.aws.iaaf.org/competitiondocuments/pdf/4875/AT-1500-M-u--0--.RS2.pdf" },
-      {
-        name: "Sports Illustrated: Eaton's world record in Beijing",
-        url: "https://www.si.com/more-sports/2015/08/29/ashton-eaton-decathlon-world-record-track-and-field-world-championships-beijing-results",
-      },
-      { name: "Wikipedia: Decathlon scoring", url: "https://en.wikipedia.org/wiki/Decathlon" },
-    ],
-  },
   marimekko: {
     copy: {
       caption: "Italy leads on World Heritage sites, China on natural ones",
@@ -138,8 +109,55 @@ interface Categories {
   cells: readonly { row: string; column: string; category: string; level: string; rule: string; example?: string }[];
 }
 
+/**
+ * Points per event for each athlete, with the mark that scored them, such as 10.55 s, and the surname the tooltips
+ * compare by.
+ */
+interface Scorecard extends Categorical {
+  series: readonly { name: string; surname: string; values: readonly number[]; marks: readonly string[] }[];
+}
+
 /** Datasets with shapes of their own, one demo each, read by their builders by slug. */
 export const RELATIONSHIP_SHAPES = {
+  radar: {
+    copy: {
+      caption: "Decathlon world records, event by event",
+      source: ["World Athletics", "Track & Field News"],
+      category: "Event",
+      suffix: " pts",
+      range: { min: 600, max: 1100, steps: 5 },
+    },
+    data: {
+      kind: "categorical",
+      categories: ["100 m", "Long jump", "Shot put", "High jump", "400 m", "110 m hurdles", "Discus", "Pole vault", "Javelin", "1500 m"],
+      series: [
+        {
+          name: "Kevin Mayer, 2018",
+          surname: "Mayer",
+          values: [963, 1010, 851, 850, 889, 1007, 882, 1051, 918, 705],
+          marks: ["10.55 s", "7.80 m", "16.00 m", "2.05 m", "48.42 s", "13.75 s", "50.54 m", "5.45 m", "71.90 m", "4:36.11"],
+        },
+        {
+          name: "Ashton Eaton, 2015",
+          surname: "Eaton",
+          values: [1040, 1030, 760, 813, 1060, 1015, 733, 972, 793, 829],
+          marks: ["10.23 s", "7.88 m", "14.52 m", "2.01 m", "45.00 s", "13.69 s", "43.34 m", "5.20 m", "63.63 m", "4:17.52"],
+        },
+      ],
+    },
+    note: "Points come from each mark through the World Athletics scoring tables. They add up to 9,126 for Mayer and 9,045 for Eaton.",
+    sources: [
+      { name: "World Athletics: day one in Talence, 2018", url: "https://worldathletics.org/news/report/mayer-schafer-day-1-leaders-talence" },
+      { name: "World Athletics: Mayer's world record", url: "https://worldathletics.org/news/report/decastar-talence-2018-mayer-world-record" },
+      { name: "Track & Field News: 2018 decathlon world rankings", url: "https://trackandfieldnews.com/2018-mens-decathlon-world-rankings/" },
+      { name: "IAAF: Beijing 2015 decathlon result sheet", url: "https://media.aws.iaaf.org/competitiondocuments/pdf/4875/AT-1500-M-u--0--.RS2.pdf" },
+      {
+        name: "Sports Illustrated: Eaton's world record in Beijing",
+        url: "https://www.si.com/more-sports/2015/08/29/ashton-eaton-decathlon-world-record-track-and-field-world-championships-beijing-results",
+      },
+      { name: "Wikipedia: Decathlon scoring and all-time marks", url: "https://en.wikipedia.org/wiki/Decathlon" },
+    ],
+  } satisfies Real<Scorecard>,
   "heat-map": {
     copy: {
       caption: "The 1800s found more elements than any other era",

@@ -1,6 +1,6 @@
 import { NOVA_THEME, type ChartMode } from "@/lib/skins";
 import { categories, chart, mix, num, str, surface, table, values, type Attrs, type BuildContext, type Builder, type Live } from "@/lib/builders/shared";
-import { cited, copyAttrs, sourceLine, unitText } from "@/lib/real-data";
+import { cited, copyAttrs, unitText } from "@/lib/real-data";
 import type { RealCopy } from "@/lib/real-data/types";
 import { PROJECT, type WbsRow } from "@/lib/real-data/project";
 import { TIME_FINANCE } from "@/lib/real-data/time-finance";
@@ -178,7 +178,6 @@ const stockVolume: Builder = (ctx) => ({
     type: ctx.meta.type,
     dataSource: timeSource(ctx, { multiCanvas: true }, {
       caption: { text: "Simulated daily prices and volume" },
-      subcaption: { text: "Simulated data: no open source publishes trading volume" },
       yaxis: [
         { plot: { type: "candlestick", value: PRICE_VALUE }, title: "Price", format: { prefix: "$" } },
         { plot: [{ type: "column", value: "Volume" }], title: "Volume" },
@@ -190,10 +189,11 @@ const stockVolume: Builder = (ctx) => ({
     },
   },
   table: priceTable(ctx, `Simulated daily prices and volume (first 8 of ${ctx.d.stock.length} trading days).`, true),
+  source: "Simulated data: no open source publishes trading volume",
 });
 
-/** A FusionTime chart's title and source line. */
-const timeCaption = (copy: RealCopy) => ({ caption: { text: copy.caption }, subcaption: { text: sourceLine(copy) } });
+/** A FusionTime chart's title. Its source line sits under the chart. */
+const timeCaption = (copy: RealCopy) => ({ caption: { text: copy.caption } });
 
 /** Dates at an even step of days from a first date. */
 const everyDays = (start: string, days: number, count: number) => Array.from({ length: count }, (_, i) => isoDate(dayOf(start) + i * days * DAY));
@@ -351,7 +351,6 @@ const liveCandles: Builder = (ctx) => {
       type: ctx.meta.type,
       dataSource: timeSource(ctx, {}, {
         caption: { text: "Simulated one-minute candles, arriving live" },
-        subcaption: { text: "Simulated data: no open source publishes intraday prices" },
         xaxis: { outputtimeformat: { minute: "%H:%M" } },
         yaxis: [{ plot: { type: "candlestick", value: PRICE_VALUE }, title: "Price", format: { prefix: "$" } }],
       }),
@@ -366,6 +365,7 @@ const liveCandles: Builder = (ctx) => {
       ["Time", ...PRICE_COLUMNS],
       candles.slice(0, 8).map((c) => [c.time.slice(11), usd(c.open), usd(c.high), usd(c.low), usd(c.close)]),
     ),
+    source: "Simulated data: no open source publishes intraday prices",
   };
 };
 
@@ -699,7 +699,7 @@ const ganttDrag: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: planChart(ctx, { ...copyAttrs(set.copy), subCaption: `${sourceLine(set.copy)}. Drag a bar to reschedule it`, allowDrag: "1" }),
+        chart: planChart(ctx, { ...copyAttrs(set.copy), subCaption: "Drag a bar to reschedule it", allowDrag: "1" }),
         categories: calendar(ctx, from, to, "day"),
         processes: planProcesses(ctx, tasks.map((t) => t.task), set.copy.category),
         tasks: { task: tasks.map((t, i) => ({ processid: str(i + 1), id: t.id, label: t.task, start: t.start, end: t.end, color: ctx.palette[i % 4] })) },
@@ -1079,7 +1079,7 @@ const ganttScroll: Builder = (ctx) => {
       dataSource: {
         chart: planChart(ctx, {
           ...copyAttrs(set.copy),
-          subCaption: `${sourceLine(set.copy)}. Scroll to see more, or drag a bar`,
+          subCaption: "Scroll to see more, or drag a bar",
           outputDateFormat: "ddds mnl",
           // Twelve days in view, scroll bars for the rest of the Games and for the rows below.
           ganttPaneDuration: "12",

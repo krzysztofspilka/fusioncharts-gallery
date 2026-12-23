@@ -1,6 +1,6 @@
 import { rng } from "@/lib/data";
 import { categories, chart, str, table, values, type BuildContext, type Builder } from "@/lib/builders/shared";
-import { cited, copyAttrs, sourceLine } from "@/lib/real-data";
+import { cited, copyAttrs } from "@/lib/real-data";
 import type { RealCopy } from "@/lib/real-data/types";
 import { REALTIME, type Band, type Walk } from "@/lib/real-data/realtime";
 import { sineValue, type FeedSpec, type ReplayFeedSpec, type SineFeedSpec } from "@/lib/realtime";
@@ -17,7 +17,7 @@ const STREAM_MS = 800;
 const WINDOW = 30;
 
 /** The title, the source line with what moves and how, and the axis names and units. */
-const liveAttrs = (copy: RealCopy, live: string) => ({ ...copyAttrs(copy), subCaption: `${sourceLine(copy)}. ${live}` });
+const liveAttrs = (copy: RealCopy, live: string) => ({ ...copyAttrs(copy), subCaption: live });
 
 /** The data summary of a live demo: the real values behind it, as label and value. */
 const factTable = (caption: string, head: [string, string], facts: readonly (readonly string[])[]) =>

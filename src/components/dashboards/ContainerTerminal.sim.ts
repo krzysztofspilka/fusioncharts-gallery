@@ -1,5 +1,6 @@
 /**
- * Westmaas Gateway Terminal: a seeded simulation of an automated deep-sea container terminal.
+ * Westmaas Gateway Terminal: a seeded simulation of a fictional automated deep-sea container terminal in the
+ * port of Rotterdam. The port's real volume for the replayed quarter sets how busy it is.
  *
  * One step is one minute. The model keeps a berth plan for a 1,000 m quay split into ten
  * 100 m sections, eight ship-to-shore cranes, 60 yard blocks, 1,500 reefer plugs, the truck
@@ -10,6 +11,7 @@
  * own minute, so running the same step twice writes the same values.
  */
 import { rng } from "@/lib/data";
+import { PORT_QUARTERS, REPLAY_QUARTER, type PortQuarter } from "@/components/dashboards/ContainerTerminal.data";
 
 export type Level = "normal" | "watch" | "critical" | "offline";
 
@@ -17,7 +19,7 @@ export type Level = "normal" | "watch" | "critical" | "offline";
 
 export const HOUR = 60;
 export const DAY = 1440;
-/** Live start: Thursday 17 December 2026, 08:00. Minute 0 is midnight that day. */
+/** Live start: 08:00 on the replayed quarter's middle Thursday. Minute 0 is midnight that day. */
 export const T_LIVE = 8 * HOUR;
 /** Live pace: one tick a second, one simulated minute a tick. */
 export const TICK_MS = 1000;
@@ -25,6 +27,20 @@ export const SCENARIO_SECONDS = 90;
 export const SCENARIO_TICK_MS = 250;
 /** Minutes of history built before the live start, so 24 h and Replay have something to show. */
 const HISTORY = DAY;
+
+/* ---------- Real port volume ---------- */
+
+export const quarterOf = (id: string): PortQuarter => PORT_QUARTERS.find((q) => q.id === id) ?? (PORT_QUARTERS.find((q) => q.id === REPLAY_QUARTER) as PortQuarter);
+const perDay = (q: PortQuarter) => q.port / q.days;
+
+/** The terminal's volume against the quarter it is tuned to, Q3 2025: from about 0.9 to 1.0. */
+const volumeOf = (id: string) => perDay(quarterOf(id)) / perDay(quarterOf(REPLAY_QUARTER));
+
+/** Day 0 of the clock, the replayed quarter's middle Thursday. `bootWithHistory` sets it. */
+let day0 = quarterOf(REPLAY_QUARTER).day;
+
+/** The calendar date of day `d` of the clock. */
+export const dayDate = (d: number) => new Date(Date.UTC(day0[0], day0[1] - 1, day0[2] + d));
 
 /* ---------- Terminal ---------- */
 
@@ -277,6 +293,9 @@ export interface Sim {
   scenario: Scenario | null;
   /** Bumped whenever the plan changes shape, so the berth plan knows to redraw. */
   rev: number;
+  /** The real quarter replayed, such as "2025-Q3", and its volume against Q3 2025. */
+  quarter: string;
+  volume: number;
 }
 
 /* ---------- Small helpers ---------- */
@@ -292,7 +311,7 @@ function dayOf(t: number): number {
   return Math.floor(t / DAY);
 }
 
-const dateOf = (t: number) => new Date(Date.UTC(2026, 11, 17 + dayOf(t)));
+const dateOf = (t: number) => dayDate(dayOf(t));
 
 export function dateLabel(t: number): string {
   return dateOf(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -363,10 +382,10 @@ function workMinutes(moves: number, cranes: number): number {
   return Math.round((moves / (cranes * PLAN_RATE)) * 60);
 }
 
-function movesFor(r: () => number, lane: number, tpl: Template): number {
-  if (lane === 0) return Math.round(between(r, 3600, 4800) / 10) * 10;
-  if (lane === 1) return Math.round(between(r, 1300, 2000) / 10) * 10;
-  return tpl.loa <= 180 ? Math.round(between(r, 500, 800) / 10) * 10 : Math.round(between(r, 1000, 1500) / 10) * 10;
+/** Moves for a call, scaled by the replayed quarter's real volume. */
+function movesFor(r: () => number, lane: number, tpl: Template, volume: number): number {
+  const [lo, hi] = lane === 0 ? [3600, 4800] : lane === 1 ? [1300, 2000] : tpl.loa <= 180 ? [500, 800] : [1000, 1500];
+  return Math.round((between(r, lo, hi) * volume) / 10) * 10;
 }
 
 function makeCall(n: number, lane: number, tpl: Template, planBerth: number, moves: number, route: number): Call {
@@ -422,7 +441,7 @@ function nextTemplate(lane: number, pick: number[], recent: Set<string>): Templa
  * follow are fixed, so the scenario always starts from the same picture. Earlier and later
  * calls come from the seed.
  */
-function makePlan(anchor: number, r: () => number): { calls: Call[]; nextN: number; pick: number[] } {
+function makePlan(anchor: number, r: () => number, volume: number): { calls: Call[]; nextN: number; pick: number[] } {
   let n = 0;
   const calls: Call[] = [];
   const pick = [3, 2, 2];
@@ -449,7 +468,7 @@ function makePlan(anchor: number, r: () => number): { calls: Call[]; nextN: numb
     while (first.planBerth > anchor - 3 * DAY) {
       const tpl = nextTemplate(lane, pick, recent);
       recent.add(tpl.name);
-      const moves = movesFor(r, lane, tpl);
+      const moves = movesFor(r, lane, tpl, volume);
       const L = LANES[lane];
       const end = first.planBerth - Math.round(between(r, L.gap[0], L.gap[1]));
       const c = makeCall(0, lane, tpl, end - 60 - workMinutes(moves, L.cranes), moves, route());
@@ -464,7 +483,7 @@ function makePlan(anchor: number, r: () => number): { calls: Call[]; nextN: numb
       const tpl = nextTemplate(lane, pick, fwd);
       fwd.add(tpl.name);
       if (fwd.size > 4) fwd.delete([...fwd][0]);
-      const moves = movesFor(r, lane, tpl);
+      const moves = movesFor(r, lane, tpl, volume);
       const L = LANES[lane];
       const c = makeCall(0, lane, tpl, last.planDep + Math.round(between(r, L.gap[0], L.gap[1])), moves, route());
       list.push(c);
@@ -537,9 +556,10 @@ export function sampled(sim: Sim, key: SeriesKey, from: number, to: number, ever
 
 /* ---------- Boot ---------- */
 
-function initialState(t0: number, anchor: number, scenario: boolean): Sim {
+function initialState(t0: number, anchor: number, scenario: boolean, quarter: string): Sim {
   const r = rng(scenario ? 2207 : 1712);
-  const plan = makePlan(anchor, r);
+  const volume = volumeOf(quarter);
+  const plan = makePlan(anchor, r, volume);
   for (const c of plan.calls) {
     if (c.planDep <= t0) {
       c.state = "departed";
@@ -591,13 +611,16 @@ function initialState(t0: number, anchor: number, scenario: boolean): Sim {
     events: [],
     scenario: null,
     rev: 0,
+    quarter,
+    volume,
   };
 }
 
 /** Like `boot`, and also returns a state every 5 minutes of the history, for Replay. */
-export function bootWithHistory(now: number, scenario: boolean): { sim: Sim; snaps: Sim[] } {
+export function bootWithHistory(now: number, scenario: boolean, quarter = REPLAY_QUARTER): { sim: Sim; snaps: Sim[] } {
+  day0 = quarterOf(quarter).day;
   const anchor = scenario ? now : now - 150;
-  let s = initialState(now - HISTORY, anchor, scenario);
+  let s = initialState(now - HISTORY, anchor, scenario, quarter);
   const snaps: Sim[] = [];
   while (s.t < now) {
     s = step(s);
@@ -865,7 +888,7 @@ export function step(s: Sim): Sim {
       while (last && last.planBerth < t + 8 * DAY) {
         const tpl = nextTemplate(lane, pick, recent);
         recent.add(tpl.name);
-        const moves = movesFor(r, lane, tpl);
+        const moves = movesFor(r, lane, tpl, s.volume);
         const c = makeCall(nextN, lane, tpl, last.planDep + Math.round(between(r, L.gap[0], L.gap[1])), moves, Math.floor(r() * 5));
         c.eta = c.planEta + Math.round(gauss(r) * 20);
         nextN += 1;
@@ -878,13 +901,13 @@ export function step(s: Sim): Sim {
 
   /* Yard. */
   const craneShare = movesNow / (CRANE_COUNT * (CRANE_RATE / 60));
-  const truckLambda = 4.17 * truckProfile(hourOfDay) * (windStop ? 0.75 : 1);
+  const truckLambda = 4.17 * s.volume * truckProfile(hourOfDay) * (windStop ? 0.75 : 1);
   const lateExports = m !== null && calls.some((c) => c.vessel === "Aurelis Vega" && (c.state === "inbound" || c.state === "anchor") && c.eta - c.planEta > 300) ? 1 : 0;
   const rows = s.rows.map((u, i) => {
     const kind = YARD_ROWS[i].kind;
     let flow = 0;
-    if (kind === "Import") flow = 0.0006 * (craneShare * 1.15 - (windStop ? 0.15 : 0.85) * (truckLambda / 4.17)) + 0.0005 * Math.max(0, s.gate.q - 0.5);
-    else if (kind === "Export") flow = 0.0007 * ((truckLambda / 4.17) * 0.95 + lateExports * 0.45 - craneShare * 1.1);
+    if (kind === "Import") flow = 0.0006 * (craneShare * 1.15 - (windStop ? 0.15 : 0.85) * (truckLambda / (4.17 * s.volume))) + 0.0005 * Math.max(0, s.gate.q - 0.5);
+    else if (kind === "Export") flow = 0.0007 * ((truckLambda / (4.17 * s.volume)) * 0.95 + lateExports * 0.45 - craneShare * 1.1);
     else if (kind === "Reefer") flow = 0.0002 * (s.reefer.plugged / REEFER_PLUGS - 0.9) * 10;
     else flow = 0.0002 * gauss(r) + 0.0003 * lateExports;
     const target = ROW_BASE[i] + lateExports * (kind === "Export" ? 0.11 : kind === "Empty" ? 0.1 : kind === "Import" ? 0.06 : 0);
@@ -950,15 +973,15 @@ export function step(s: Sim): Sim {
   const asc = Math.round(clamp(s.fleet.asc + (r() < 0.02 ? (r() < 0.5 ? 1 : -1) : 0), 1, 4));
 
   /* Gate, rail and barge. */
-  const qTarget = 0.3 + Math.max(0, util / 100 - 0.8) * 4 + (windStop ? 1.8 : 0) + 0.12 * (truckLambda / 4.17 - 1);
+  const qTarget = 0.3 + Math.max(0, util / 100 - 0.8) * 4 + (windStop ? 1.8 : 0) + 0.12 * (truckLambda / (4.17 * s.volume) - 1);
   const q = clamp(s.gate.q + 0.06 * (qTarget - s.gate.q) + gauss(r) * 0.01, 0.1, 2.2);
   const gN = poisson(r, truckLambda);
   const gM = 24 + 20 * q + gauss(r) * 0.8;
   const gS = 0.2 + 0.18 * q;
   const gA = clamp(0.885 - 0.1 * q + gauss(r) * 0.03, 0.4, 0.99);
   const mod = t % 180;
-  const mR = mod >= 30 && mod < 80 ? poisson(r, 2.2 * (windStop ? 0.5 : 1)) : 0;
-  const mB = poisson(r, 1.9 * (windStop ? 0.3 : 1));
+  const mR = mod >= 30 && mod < 80 ? poisson(r, 2.2 * s.volume * (windStop ? 0.5 : 1)) : 0;
+  const mB = poisson(r, 1.9 * s.volume * (windStop ? 0.3 : 1));
 
   /* Dwell, once an hour. */
   let dwell = s.dwell;
@@ -1038,6 +1061,8 @@ export function step(s: Sim): Sim {
     events,
     scenario: s.scenario,
     rev,
+    quarter: s.quarter,
+    volume: s.volume,
   };
 }
 
@@ -1393,7 +1418,7 @@ export function gateHours(s: Sim, hours: number): GateHour[] {
 export const MODES = ["Truck", "Rail", "Barge"] as const;
 const MODE_KEYS: SeriesKey[] = ["mT", "mR", "mB"];
 
-/** Expected boxes a minute for each mode at a minute of the day. */
+/** Expected boxes a minute for each mode at a minute of the day, at the quarter it is tuned to. */
 function modeRate(mode: number, minute: number): number {
   if (mode === 0) return 4.17 * truckProfile(minute / 60);
   if (mode === 1) return minute % 180 >= 30 && minute % 180 < 80 ? 2.2 : 0;
@@ -1414,7 +1439,7 @@ export function modalLastWeek(s: Sim): number[] {
   return MODE_KEYS.map((_, i) => {
     let total = 0;
     for (let t = 0; t <= minute; t += 1) total += modeRate(i, t);
-    return Math.round(total * tilt[i]);
+    return Math.round(total * tilt[i] * s.volume);
   });
 }
 

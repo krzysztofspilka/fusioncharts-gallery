@@ -4,8 +4,7 @@ import { readableOn } from "@/lib/builder/palette";
 import { cn } from "@/lib/cn";
 import { ROUTES } from "@/lib/routes";
 import { SearchIcon } from "@/components/Icon";
-import { ShowcaseTile } from "@/components/showcase/ShowcaseTile";
-import { DashboardArt } from "./DashboardArt";
+import { DashboardTile } from "./DashboardTile";
 import { prefetchDashboard } from "./registry";
 
 const ALL = "all";
@@ -100,19 +99,23 @@ export function DashboardGallery() {
       {items.length === 0 ? (
         <p className="py-16 text-center text-muted">No dashboards match “{query}”. Try another keyword.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((item, i) => (
-            <ShowcaseTile
-              key={item.slug}
-              href={dashboardHref(item.slug)}
-              title={item.title}
-              tagline={item.tagline}
-              order={i}
-              onWarm={() => prefetchDashboard(item.slug)}
-              art={<DashboardArt slug={item.slug} className="h-full w-full" />}
-            />
-          ))}
-        </div>
+        <>
+          {/* The tiles' titles are h3s; this names their group for screen readers and keeps the outline in order. */}
+          <h2 className="sr-only">Dashboards</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((item) => (
+              <DashboardTile
+                key={item.slug}
+                slug={item.slug}
+                href={dashboardHref(item.slug)}
+                title={item.title}
+                tagline={item.tagline}
+                tint={DASHBOARD_TINT[item.category]}
+                onWarm={() => prefetchDashboard(item.slug)}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

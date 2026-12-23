@@ -651,7 +651,9 @@ function draw(p: Plan): string {
   // wider than `maxColWidth` (50 px by default) unless columns touch.
   const groupW = p.tight ? band - 0.5 : band * (1 - (p.space ?? 20) / 100);
   const slotW = groupW / slots;
-  const colW = p.tight ? slotW : Math.min(slotW, p.maxCol ?? 50 * K);
+  // Overlapped series share the cap, `maxColWidth` for each of them, and a set `plotSpacePercent` lifts it.
+  const capW = (p.maxCol ?? 50 * K) * (p.overlapped ? columns.length : 1);
+  const colW = p.tight || (p.overlapped && p.space !== undefined) ? slotW : Math.min(slotW, capW);
   const gap = p.d3 && slots > 1 && colW === slotW ? Math.min(0.7, colW * 0.14) : 0;
   /** Outer edge of each stack (per category and slot), for the total above it. */
   const stackEdge = new Map<string, { i: number; slot: number; edge: number }>();
@@ -677,8 +679,10 @@ function draw(p: Plan): string {
       if (s.hidden || alpha <= 0) continue;
       const a = sc(p.log && from === 0 ? pt.lo : from);
       const b = sc(to);
-      const offset = p.overlapped ? -colW / 2 : -groupW / 2 + s.group * slotW + (slotW - colW) / 2 + gap / 2;
-      const width = colW - gap;
+      // FusionCharts draws each later overlapped series narrower, by one share of the width for each series before it.
+      const own = p.overlapped ? colW * (1 - columns.indexOf(s) / columns.length) : colW;
+      const offset = p.overlapped ? -own / 2 : -groupW / 2 + s.group * slotW + (slotW - colW) / 2 + gap / 2;
+      const width = own - gap;
       const lo = Math.min(a, b);
       const len = Math.abs(a - b);
       const [x, y, w, h] = p.horizontal ? [lo, at(i) + offset, len, width] : [at(i) + offset, lo, width, len];

@@ -1,11 +1,15 @@
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useChartsReady, type MapInstance } from "@/components/dashboards/kit";
+import { withBase } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
 import type { Pack } from "@/lib/catalog";
 import type { FusionRenderProps } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
+import { BASE_BOX, BASE_LABELS, BASE_LINES, BASE_WATER, decodeLine, RELIEF, type BaseKind, type BaseLabel } from "./WildfireSmoke.basemap";
 import { AGE_COLOR, AGE_LABEL, AQI_COLOR, FRP_STEPS, RAMP, SMOKE, WIND, type AgeFilter } from "./WildfireSmoke.charts";
+import { stateProj, toMap } from "./WildfireSmoke.geo";
+import { DIP_SITES } from "./WildfireSmoke.incident";
 import { AQI_CATS } from "./WildfireSmoke.sim";
 
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
@@ -129,6 +133,220 @@ function MountedMap({ alias, label, height, width, build, onReady, events }: Map
     </div>
   );
 }
+
+/* Base map under the incident view: real land, water, roads and county lines ------------------------ */
+
+const CA = stateProj("CA")!;
+
+interface Ink {
+  land: string;
+  relief: number;
+  water: string;
+  shore: string;
+  stream: string;
+  road: string;
+  county: string;
+  label: string;
+  waterLabel: string;
+  shield: string;
+}
+
+/** Quiet on purpose: the fire, its zones and the units stay the brightest things on the map. */
+const BASE_INK: Record<ChartMode, Ink> = {
+  dark: { land: "#1c2028", relief: 0.7, water: "#1e3854", shore: "#36608e", stream: "#4573a8", road: "#aab2c4", county: "#8e97aa", label: "#8b93a5", waterLabel: "#7ba5d8", shield: "#262b36" },
+  light: { land: "#edece6", relief: 1, water: "#c5daf0", shore: "#8eb1da", stream: "#6f9bd3", road: "#5d6478", county: "#757c8f", label: "#6b7285", waterLabel: "#3b6cb0", shield: "#ffffff" },
+};
+
+/** Stroke width and opacity per line, on a desktop and on a phone. */
+const LINE_STYLE: Record<BaseKind, { w: number; nw: number; a: number; dash?: string }> = {
+  county: { w: 1, nw: 0.8, a: 0.55, dash: "7 3 1.5 3" },
+  canal: { w: 0.8, nw: 0.6, a: 0.5 },
+  stream: { w: 1, nw: 0.7, a: 0.75 },
+  road: { w: 0.9, nw: 0.6, a: 0.32 },
+  highway: { w: 1.6, nw: 1.1, a: 0.5 },
+  interstate: { w: 2.4, nw: 1.6, a: 0.62 },
+};
+const KINDS: BaseKind[] = ["county", "canal", "stream", "road", "highway", "interstate"];
+
+/** Every line and lake in the California map's own units, worked out once. */
+let baseUnits: { lines: Record<BaseKind, Float64Array[]>; water: Float64Array[] } | null = null;
+function units() {
+  if (baseUnits) return baseUnits;
+  const xy = (pts: [number, number][]) => {
+    const a = new Float64Array(pts.length * 2);
+    pts.forEach(([lat, lon], i) => {
+      const u = toMap(CA, lat, lon);
+      a[i * 2] = u.x;
+      a[i * 2 + 1] = u.y;
+    });
+    return a;
+  };
+  const lines = Object.fromEntries(KINDS.map((k) => [k, [] as Float64Array[]])) as Record<BaseKind, Float64Array[]>;
+  for (const [kind, s] of BASE_LINES) lines[kind].push(xy(decodeLine(s)));
+  baseUnits = { lines, water: BASE_WATER.map((s) => xy(decodeLine(s))) };
+  return baseUnits;
+}
+
+function pathIn(list: Float64Array[], ox: number, oy: number, s: number, close: boolean): string {
+  let d = "";
+  for (const a of list) {
+    for (let i = 0; i < a.length; i += 2) d += `${i ? "L" : "M"}${(ox + s * a[i]).toFixed(1)} ${(oy + s * a[i + 1]).toFixed(1)}`;
+    if (close) d += "Z";
+  }
+  return d;
+}
+
+const DIPS = new Set(DIP_SITES.map((d) => d.name));
+
+/**
+ * The incident view's base map, like a quiet topographic sheet: relief, water, county lines, roads and a few names.
+ * It is static: drawn once for a size and theme, under the FusionCharts map, which leaves its own land transparent.
+ * `ox`, `oy` and `s` place the California map's units in the box: x = ox + s * units.
+ */
+export const BaseMap = memo(function BaseMap({ mode, narrow, width, height, ox, oy, s, hidden }: { mode: ChartMode; narrow: boolean; width: number; height: number; ox: number; oy: number; s: number; hidden: boolean }) {
+  const ink = BASE_INK[mode];
+  const paths = useMemo(() => {
+    const u = units();
+    return { lines: KINDS.map((k) => ({ kind: k, d: pathIn(u.lines[k], ox, oy, s, false) })), water: pathIn(u.water, ox, oy, s, true) };
+  }, [ox, oy, s]);
+  // The relief covers BASE_BOX: its corners in the box.
+  const [south, west, north, east] = BASE_BOX;
+  const nw = toMap(CA, north, west);
+  const se = toMap(CA, south, east);
+  const at = (lat: number, lon: number) => {
+    const u = toMap(CA, lat, lon);
+    return { x: ox + s * u.x, y: oy + s * u.y };
+  };
+  const labels = BASE_LABELS.filter((l) => !narrow || l.narrow).map((l) => ({ l, ...at(l.at[0], l.at[1]) }));
+  const halo = { paintOrder: "stroke", stroke: ink.land, strokeWidth: 3, strokeLinejoin: "round" } as const;
+  return (
+    // Its own compositor layer: rastered once, so the redraws and aircraft above it never repaint it.
+    <svg className={cn("pointer-events-none absolute inset-0", hidden && "invisible")} width={width} height={height} aria-hidden="true" style={{ isolation: "isolate", willChange: "transform", fontFamily: "var(--font-sans)" }}>
+      <rect width={width} height={height} fill={ink.land} />
+      <image
+        href={withBase(RELIEF.file)}
+        x={ox + s * nw.x}
+        y={oy + s * nw.y}
+        width={s * (se.x - nw.x)}
+        height={s * (se.y - nw.y)}
+        preserveAspectRatio="none"
+        opacity={narrow ? ink.relief * 0.8 : ink.relief}
+        style={{ mixBlendMode: "soft-light" }}
+      />
+      <path d={paths.water} fill={ink.water} stroke={ink.shore} strokeWidth={0.8} strokeOpacity={0.8} strokeLinejoin="round" />
+      {paths.lines.map(({ kind, d }) => {
+        const st = LINE_STYLE[kind];
+        const color = kind === "stream" || kind === "canal" ? ink.stream : kind === "county" ? ink.county : ink.road;
+        return <path key={kind} d={d} fill="none" stroke={color} strokeOpacity={st.a} strokeWidth={narrow ? st.nw : st.w} strokeDasharray={st.dash} strokeLinejoin="round" strokeLinecap={st.dash ? "butt" : "round"} />;
+      })}
+      {labels.map(({ l, x, y }, i) => (
+        <BaseText key={i} l={l} x={x} y={y} ink={ink} narrow={narrow} halo={halo} />
+      ))}
+    </svg>
+  );
+});
+
+function BaseText({ l, x, y, ink, narrow, halo }: { l: BaseLabel; x: number; y: number; ink: Ink; narrow: boolean; halo: object }) {
+  if (l.kind === "county") {
+    return (
+      <text x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize={narrow ? 8.5 : 10} fontWeight={600} letterSpacing="0.18em" fill={ink.county} style={halo}>
+        {l.text.toUpperCase()}
+      </text>
+    );
+  }
+  if (l.kind === "water") {
+    const anchor = l.side === "e" ? "start" : l.side === "w" ? "end" : "middle";
+    const dx = l.side === "e" ? 6 : l.side === "w" ? -6 : 0;
+    return (
+      <text x={x + dx} y={y} textAnchor={anchor} dominantBaseline="middle" fontSize={10.5} fontStyle="italic" fill={ink.waterLabel} style={halo} transform={l.rotate ? `rotate(${l.rotate} ${x} ${y})` : undefined}>
+        {l.text}
+        {DIPS.has(l.text) && (
+          <tspan x={x + dx} dy="1.25em" fontSize={9.5} opacity={0.85}>
+            Dip site
+          </tspan>
+        )}
+      </text>
+    );
+  }
+  if (l.kind === "peak") {
+    return (
+      <g>
+        <path d={`M${x} ${y - 3.6}L${x + 3.6} ${y + 2.6}H${x - 3.6}Z`} fill={ink.label} opacity={0.75} />
+        <text x={x + 6} y={y} dominantBaseline="middle" fontSize={10} fill={ink.label} style={halo}>
+          {l.text}
+        </text>
+      </g>
+    );
+  }
+  if (l.kind === "town") {
+    const dx = l.dx ?? 6;
+    return (
+      <g>
+        {Math.abs(dx) < 10 && <circle cx={x} cy={y} r={2.2} fill={ink.label} />}
+        <text x={x + dx} y={y} textAnchor={dx < 0 ? "end" : "start"} dominantBaseline="middle" fontSize={10.5} fill={ink.label} style={halo}>
+          {l.text}
+        </text>
+      </g>
+    );
+  }
+  // Road shields: the interstate's badge shape, and a plain tag for state routes.
+  const w = l.text.length > 2 ? 22 : 17;
+  const h = 14;
+  const shape =
+    l.kind === "interstate"
+      ? `M${x - w / 2} ${y - h / 2 + 1}Q${x} ${y - h / 2 - 2} ${x + w / 2} ${y - h / 2 + 1}V${y + 1}Q${x + w / 2} ${y + h / 2} ${x} ${y + h / 2 + 1.5}Q${x - w / 2} ${y + h / 2} ${x - w / 2} ${y + 1}Z`
+      : `M${x - w / 2 + 3} ${y - h / 2}H${x + w / 2 - 3}Q${x + w / 2} ${y - h / 2} ${x + w / 2} ${y - h / 2 + 3}V${y + h / 2 - 3}Q${x + w / 2} ${y + h / 2} ${x + w / 2 - 3} ${y + h / 2}H${x - w / 2 + 3}Q${x - w / 2} ${y + h / 2} ${x - w / 2} ${y + h / 2 - 3}V${y - h / 2 + 3}Q${x - w / 2} ${y - h / 2} ${x - w / 2 + 3} ${y - h / 2}Z`;
+  return (
+    <g opacity={l.kind === "interstate" ? 0.95 : 0.85}>
+      <path d={shape} fill={ink.shield} stroke={ink.road} strokeOpacity={0.7} strokeWidth={1} />
+      <text x={x} y={y + 0.5} textAnchor="middle" dominantBaseline="middle" fontSize={9} fontWeight={700} fill={ink.road}>
+        {l.text}
+      </text>
+    </g>
+  );
+}
+
+/** Lengths a scale bar can show: the longest that fits. */
+const NICE = [1, 2, 5, 10, 20, 25, 50];
+const fit = (pxPer: number, max: number) => NICE.reduce((best, n) => (n * pxPer <= max ? n : best), NICE[0]);
+
+/** A north arrow and a scale bar in kilometres and miles, for the incident view. `pxPerKm` is at the map's centre. */
+export const ScaleBar = memo(function ScaleBar({ mode, narrow, pxPerKm }: { mode: ChartMode; narrow: boolean; pxPerKm: number }) {
+  const max = narrow ? 48 : 110;
+  const k = fit(pxPerKm, max);
+  const mi = fit(pxPerKm * 1.609344, max);
+  const kw = k * pxPerKm;
+  const mw = mi * 1.609344 * pxPerKm;
+  const ink = mode === "dark" ? "#c2c8d6" : "#3d4455";
+  const plate = mode === "dark" ? "#14161d" : "#ffffff";
+  const x0 = narrow ? 22 : 26;
+  const w = x0 + Math.max(kw, mw) + (narrow ? 34 : 40);
+  const h = narrow ? 32 : 38;
+  const mid = h / 2;
+  return (
+    <svg className="pointer-events-none absolute bottom-2 left-2" width={w} height={h} aria-hidden="true" style={{ fontFamily: "var(--font-sans)" }}>
+      <rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={6} fill={plate} fillOpacity={0.78} />
+      <g transform={`translate(${narrow ? 11 : 13} ${mid}) scale(${narrow ? 0.85 : 1})`} fill={ink}>
+        <path d="M0 -9L4.5 5L0 2.4L-4.5 5Z" />
+        <text y={14} textAnchor="middle" fontSize={8} fontWeight={700}>
+          N
+        </text>
+      </g>
+      <g stroke={ink} strokeWidth={1.2} fill="none" strokeLinecap="square">
+        <path d={`M${x0} ${mid - 6}V${mid - 1}H${x0 + kw}V${mid - 6}`} />
+        <path d={`M${x0} ${mid + 5}V${mid}H${x0 + mw}V${mid + 5}`} />
+      </g>
+      <g fill={ink} fontSize={narrow ? 8 : 9} fontWeight={500}>
+        <text x={x0 + kw + 5} y={mid - 3}>
+          {k} km
+        </text>
+        <text x={x0 + mw + 5} y={mid + 9}>
+          {mi} mi
+        </text>
+      </g>
+    </svg>
+  );
+});
 
 /* Legend ------------------------------------------------------------------------------------------- */
 
@@ -308,6 +526,15 @@ export function IncidentLegend({ mode, narrow }: { mode: ChartMode; narrow: bool
     { key: "warn", icon: area(dark ? "#f5a623" : "#c77a00", dark ? "#f5a623" : "#c77a00", true), text: "Evacuation warning" },
     { key: "ret", icon: line(dark ? "#ff6b9d" : "#c2255c", false, 5), text: "Retardant drop" },
     {
+      key: "county",
+      icon: (
+        <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true" className="shrink-0">
+          <line x1="1" y1="4" x2="21" y2="4" stroke={BASE_INK[mode].county} strokeWidth="1.2" strokeDasharray={LINE_STYLE.county.dash} />
+        </svg>
+      ),
+      text: "County line",
+    },
+    {
       key: "heli",
       icon: (
         <svg width="16" height="16" viewBox="-9 -9 18 18" aria-hidden="true" className="shrink-0">
@@ -341,6 +568,7 @@ export function IncidentLegend({ mode, narrow }: { mode: ChartMode; narrow: bool
           Division tags are lettered clockwise from the heel, with the units working each one. Green is lined. Amber is partly lined. Red is open. Aircraft fly in daylight only.
         </p>
       )}
+      <p className="text-[11px] text-dim">Base map: US Census TIGER/Line, USGS</p>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { CELLS, TACTICS } from "@/components/dashboards/SecurityOps.attack";
 import { PROFILE, SEVERITY_LABEL, SOURCES } from "@/components/dashboards/SecurityOps.data";
 import { clock, clockS, span, type GNode, type Incident } from "@/components/dashboards/SecurityOps.sim";
 import { nodeState } from "@/components/dashboards/SecurityOps.charts";
+import { KEV_LAST, kevDate, type KevRow } from "@/components/dashboards/SecurityOps.kev";
 
 export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
 
@@ -163,6 +164,68 @@ export function Reading({ label, value, unit, status, className }: { label: stri
         {unit && <span className="text-xs text-dim">{unit}</span>}
       </p>
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------- known exploited vulnerabilities */
+
+const BAND_LABEL = ["Critical", "High", "Medium", "Low"];
+
+/** The latest additions to CISA's catalog, newest first, each with its score and federal due date. */
+export function KevList({ rows, day, colors }: { rows: KevRow[]; day: number; colors: string[] }) {
+  if (!rows.length) return <p className="py-6 text-center text-sm text-muted">No additions yet</p>;
+  return (
+    <ol className="divide-y divide-line" aria-label="Latest additions, newest first">
+      {rows.map((r) => {
+        const left = r.due - day;
+        const due = left > 1 ? `due in ${left} days` : left === 1 ? "due tomorrow" : left === 0 ? "due today" : `due ${kevDate(r.due, false)}`;
+        const soon = left >= 0 && left <= 3;
+        return (
+          <li key={r.id} className="flex items-start justify-between gap-3 py-2">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 font-mono text-xs text-ink">
+                {r.id}
+                {r.added === day && <span className="rounded border border-brand/60 px-1 text-[10px] uppercase tracking-wider text-ink">New</span>}
+              </p>
+              <p className="truncate text-xs text-muted" title={r.product}>
+                {r.product}
+              </p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="flex items-center justify-end gap-1.5 text-xs text-ink">
+                <span className="size-2 rounded-sm" style={{ backgroundColor: colors[r.band] }} aria-hidden="true" />
+                <span className="font-mono tabular-nums">{r.score.toFixed(1)}</span>
+                {BAND_LABEL[r.band]}
+              </p>
+              <p className={cn("flex items-center justify-end gap-1 text-xs", soon ? statusText("watch") : "text-dim")}>
+                {soon && <StatusIcon status="watch" />}
+                Added {kevDate(r.added, false)}, {due}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** A slider over every day of the replay. */
+export function KevScrub({ day, onSeek }: { day: number; onSeek: (day: number) => void }) {
+  return (
+    <label className="mt-3 flex min-w-0 items-center gap-3">
+      <span className={cn(LABEL, "shrink-0")}>{kevDate(0).slice(-8)}</span>
+      <input
+        type="range"
+        min={0}
+        max={KEV_LAST}
+        value={day}
+        onChange={(e) => onSeek(Number(e.target.value))}
+        aria-label="Replay date"
+        aria-valuetext={kevDate(day)}
+        className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--brand)]"
+      />
+      <span className={cn(LABEL, "shrink-0")}>{kevDate(KEV_LAST).slice(-8)}</span>
+    </label>
   );
 }
 

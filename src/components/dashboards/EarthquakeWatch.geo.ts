@@ -1,11 +1,13 @@
 /**
- * Geography for Earthquake Watch: the FusionMaps California map, its counties,
- * the fault zones the simulation draws events from, critical sites and stations.
+ * Geography for the Earthquake Simulator: the FusionMaps California map, its counties, real fault traces, cities,
+ * the plate boundary and the historic quakes the simulator can replay.
  *
- * The California map is a Mercator projection in a 605 by 700 base space.
- * `project` turns latitude and longitude into that space; it was fitted to the
- * county outlines of the map definition and is accurate to about one base unit.
+ * The California map is a Mercator projection in a 605 by 700 base space. `project` turns latitude and longitude
+ * into that space; it was fitted to the county outlines of the map definition and is accurate to about one base unit.
+ * The fault, land and population data in EarthquakeWatch.data.ts are stored in the same units.
  */
+
+import { FAULT_DATA, LAND_RINGS } from "@/components/dashboards/EarthquakeWatch.data";
 
 export const MAP_ALIAS = "california";
 export const MAP_TYPE = "maps/california";
@@ -27,13 +29,13 @@ export function project(lat: number, lon: number): Point {
   return { x: AX + KX * lon, y: BY - KY * merc(lat) };
 }
 
-function latOf(y: number): number {
-  return unmerc((BY - y) / KY);
+export function unproject(p: Point): { lat: number; lon: number } {
+  return { lat: unmerc((BY - p.y) / KY), lon: (p.x - AX) / KX };
 }
 
 /** Kilometres per base unit at a given map height. Mercator is conformal, so it holds in every direction. */
 export function kmPerUnit(y: number): number {
-  return (111.32 * Math.cos(latOf(y) * RAD)) / KX;
+  return (111.32 * Math.cos(unmerc((BY - y) / KY) * RAD)) / KX;
 }
 
 export function distanceKm(a: Point, b: Point): number {
@@ -115,68 +117,171 @@ export function countyAt(p: Point): string {
   return best[1];
 }
 
-export interface Zone {
-  name: string;
-  /** Relative share of background events. */
-  weight: number;
-  depth: [number, number];
-  /** Spread around the trace, km. */
-  spread: number;
-  /** People who might report shaking, relative. */
-  people: number;
-  path: [lat: number, lon: number][];
+/** Decodes a Google encoded polyline stored at 0.1 base unit. */
+function decodeLine(s: string): Point[] {
+  const out: Point[] = [];
+  let i = 0;
+  let x = 0;
+  let y = 0;
+  const next = () => {
+    let shift = 0;
+    let result = 0;
+    let b: number;
+    do {
+      b = s.charCodeAt(i++) - 63;
+      result |= (b & 31) << shift;
+      shift += 5;
+    } while (b >= 32);
+    return result & 1 ? ~(result >> 1) : result >> 1;
+  };
+  while (i < s.length) {
+    x += next();
+    y += next();
+    out.push({ x: x / 10, y: y / 10 });
+  }
+  return out;
 }
 
-/** Where background earthquakes happen. Real fault traces, simplified. */
-export const ZONES: Zone[] = [
-  { name: "San Andreas fault", weight: 1.6, depth: [3, 14], spread: 4, people: 1.4, path: [[40.25, -124.3], [39.0, -123.7], [38.3, -123.05], [37.75, -122.55], [37.25, -122.1], [36.85, -121.55]] },
-  { name: "San Andreas creeping section", weight: 2.6, depth: [2, 12], spread: 3, people: 0.4, path: [[36.85, -121.55], [36.4, -121.0], [35.95, -120.5], [35.7, -120.28]] },
-  { name: "San Andreas fault", weight: 1.4, depth: [4, 15], spread: 4, people: 1.2, path: [[35.7, -120.28], [35.1, -119.6], [34.82, -118.9], [34.55, -118.1], [34.3, -117.45], [34.0, -116.85], [33.7, -116.2], [33.35, -115.75]] },
-  { name: "Hayward fault", weight: 1.6, depth: [3, 12], spread: 2.5, people: 3, path: [[38.05, -122.35], [37.87, -122.25], [37.6, -122.0], [37.45, -121.85]] },
-  { name: "Calaveras fault", weight: 2, depth: [3, 12], spread: 2.5, people: 2.2, path: [[37.8, -121.95], [37.45, -121.75], [37.1, -121.5], [36.85, -121.4]] },
-  { name: "San Jacinto fault", weight: 2.6, depth: [4, 16], spread: 4, people: 1, path: [[34.2, -117.45], [33.75, -116.95], [33.5, -116.55], [33.2, -116.15], [32.9, -115.8]] },
-  { name: "Salton Trough", weight: 1.8, depth: [2, 10], spread: 6, people: 0.6, path: [[33.25, -115.62], [32.95, -115.5], [32.72, -115.38]] },
-  { name: "Eastern shear zone", weight: 2, depth: [2, 10], spread: 6, people: 0.3, path: [[36.05, -117.85], [35.75, -117.6], [35.45, -117.4], [34.8, -116.7], [34.35, -116.45]] },
-  { name: "Garlock fault", weight: 0.6, depth: [3, 12], spread: 3, people: 0.4, path: [[34.85, -118.85], [35.15, -118.2], [35.45, -117.4]] },
-  { name: "Newport and Inglewood fault", weight: 0.8, depth: [4, 14], spread: 3, people: 3, path: [[34.02, -118.4], [33.8, -118.2], [33.6, -117.9]] },
-  { name: "The Geysers", weight: 2.4, depth: [1, 4], spread: 5, people: 0.5, path: [[38.79, -122.78], [38.8, -122.74]] },
-  { name: "Long Valley caldera", weight: 1.2, depth: [3, 9], spread: 8, people: 0.3, path: [[37.66, -118.95], [37.6, -118.8]] },
-  { name: "Offshore Cape Mendocino", weight: 1.2, depth: [5, 25], spread: 6, people: 0.2, path: [[40.35, -124.42], [40.42, -124.1]] },
+export interface Fault {
+  index: number;
+  /** USGS Quaternary fault number. */
+  id: number;
+  name: string;
+  label: string;
+  lines: Point[][];
+  /** Where the label sits: the middle of the fault's longest line, with the line's angle in degrees. */
+  anchor: Point & { angle: number };
+}
+
+const lineLength = (l: Point[]) => l.slice(1).reduce((a, p, i) => a + Math.hypot(p.x - l[i].x, p.y - l[i].y), 0);
+
+function anchorOf(lines: Point[][]): Point & { angle: number } {
+  const line = lines.reduce((a, b) => (lineLength(b) > lineLength(a) ? b : a));
+  let left = lineLength(line) / 2;
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1];
+    const b = line[i];
+    const seg = Math.hypot(b.x - a.x, b.y - a.y);
+    if (left <= seg || i === line.length - 1) {
+      const f = seg ? left / seg : 0;
+      let angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      if (angle > 90) angle -= 180;
+      if (angle < -90) angle += 180;
+      return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, angle };
+    }
+    left -= seg;
+  }
+  return { ...line[0], angle: 0 };
+}
+
+export const FAULTS: Fault[] = FAULT_DATA.map((f, index) => {
+  const lines = f.lines.map(decodeLine);
+  return { index, id: f.id, name: f.name, label: f.label, lines, anchor: anchorOf(lines) };
+});
+
+export const LAND: Point[][] = LAND_RINGS.map(decodeLine);
+
+/** Nearest point on a polyline, with the segment it lies on. */
+function nearestOnLine(p: Point, line: Point[]): { point: Point; d: number; seg: number } {
+  let best = { point: line[0], d: Math.hypot(p.x - line[0].x, p.y - line[0].y), seg: 0 };
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1];
+    const b = line[i];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    const q = { x: a.x + t * dx, y: a.y + t * dy };
+    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    if (d < best.d) best = { point: q, d, seg: i - 1 };
+  }
+  return best;
+}
+
+export interface FaultHit {
+  fault: Fault;
+  line: Point[];
+  point: Point;
+  /** Index of the segment of `line` that `point` lies on. */
+  seg: number;
+  km: number;
+}
+
+/** The mapped fault nearest to `p`, within `maxKm`, or null. */
+export function nearestFault(p: Point, maxKm: number): FaultHit | null {
+  let best: FaultHit | null = null;
+  const k = kmPerUnit(p.y);
+  for (const fault of FAULTS) {
+    for (const line of fault.lines) {
+      const hit = nearestOnLine(p, line);
+      const km = hit.d * k;
+      if (km <= maxKm && (!best || km < best.km)) best = { fault, line, point: hit.point, seg: hit.seg, km };
+    }
+  }
+  return best;
+}
+
+/** Shortest distance from `p` to a polyline, in base units. */
+export function toPolyline(p: Point, line: Point[]): number {
+  return nearestOnLine(p, line).d;
+}
+
+/* Cities. */
+
+export interface City extends Point {
+  name: string;
+  /** 2020 Census population. */
+  pop: number;
+  /** 1 shows at every size, 2 from tablet width, 3 on wide maps only. */
+  rank: 1 | 2 | 3;
+  /** Which side of the dot the label goes. */
+  side: "left" | "right";
+}
+
+/**
+ * Major cities with their 2020 Census population, US Census Bureau (decennial count, public domain), matched with the
+ * California Department of Finance tabulation of the same count. Positions are the Census Gazetteer points, except
+ * the four largest cities, which sit at their city halls: the Gazetteer points there fall in the ocean or the suburbs.
+ */
+const CITY_DEFS: [name: string, pop: number, lat: number, lon: number, rank: 1 | 2 | 3, side: "left" | "right"][] = [
+  ["Los Angeles", 3898747, 34.0537, -118.2427, 1, "left"],
+  ["San Diego", 1386932, 32.7157, -117.1611, 1, "left"],
+  ["San Jose", 1013240, 37.3377, -121.8863, 1, "right"],
+  ["San Francisco", 873965, 37.7793, -122.4193, 1, "left"],
+  ["Fresno", 542107, 36.782684, -119.793359, 1, "right"],
+  ["Sacramento", 524943, 38.567694, -121.468161, 1, "right"],
+  ["Long Beach", 466742, 33.780791, -118.16818, 3, "right"],
+  ["Oakland", 440646, 37.769846, -122.22569, 3, "right"],
+  ["Bakersfield", 403455, 35.353593, -119.036921, 2, "right"],
+  ["Riverside", 314998, 33.938143, -117.393168, 2, "right"],
+  ["Santa Rosa", 178127, 38.445824, -122.706181, 3, "left"],
+  ["Salinas", 163542, 36.690217, -121.633793, 3, "right"],
+  ["Redding", 93611, 40.567432, -122.364827, 2, "right"],
+  ["Santa Barbara", 88665, 34.400601, -119.712955, 2, "left"],
+  ["Napa", 79246, 38.297872, -122.300741, 3, "right"],
+  ["Palm Springs", 44575, 33.803361, -116.53828, 2, "right"],
+  ["El Centro", 44322, 32.786351, -115.560206, 3, "right"],
+  ["Ridgecrest", 27959, 35.628542, -117.663992, 3, "right"],
+  ["Eureka", 26512, 40.793401, -124.155246, 2, "right"],
 ];
 
-export type SiteType = "hospital" | "power" | "dam" | "bridge" | "rail";
+export const CITIES: City[] = CITY_DEFS.map(([name, pop, lat, lon, rank, side]) => ({ name, pop, rank, side, ...project(lat, lon) }));
 
-export const SITE_TYPES: Record<SiteType, { label: string; trigger: number; median: number }> = {
-  hospital: { label: "Hospital", trigger: 6, median: 8.2 },
-  power: { label: "Power plant", trigger: 6, median: 8 },
-  dam: { label: "Dam", trigger: 5, median: 8.6 },
-  bridge: { label: "Bridge", trigger: 6, median: 7.8 },
-  rail: { label: "Rail", trigger: 5, median: 7.4 },
+/* The plate boundary. */
+
+/**
+ * The Pacific plate moves north-west past the North American plate at about 5 cm a year: 46 mm a year in the USGS
+ * summary, 49.4 ± 0.3 mm a year towards N38°W from GPS in DeMets, Gordon and Argus (2010), Geophys. J. Int. 181.
+ * Arrow positions are in base units, either side of the San Andreas fault.
+ */
+export const PLATE = {
+  /** Direction of the Pacific plate's motion, degrees clockwise from north. */
+  azimuth: -38,
+  pacific: project(35.0, -122.9),
+  northAmerica: project(36.75, -118.0),
+  triple: project(40.37, -124.6),
 };
 
-export interface SiteDef {
-  id: string;
-  name: string;
-  type: SiteType;
-  lat: number;
-  lon: number;
-}
-
-/** Fictional critical sites, placed where such sites would plausibly be. */
-export const SITES: SiteDef[] = [
-  { id: "harbor", name: "Harbor General Hospital", type: "hospital", lat: 37.805, lon: -122.27 },
-  { id: "strait", name: "Strait Crossing Bridge", type: "bridge", lat: 38.06, lon: -122.23 },
-  { id: "kettle", name: "Kettle Point Power Station", type: "power", lat: 38.03, lon: -121.87 },
-  { id: "bayshore", name: "Bayshore Rail Hub", type: "rail", lat: 37.66, lon: -122.4 },
-  { id: "mission", name: "Mission Ridge Hospital", type: "hospital", lat: 37.34, lon: -121.89 },
-  { id: "alder", name: "Alder Creek Dam", type: "dam", lat: 37.42, lon: -121.7 },
-  { id: "juniper", name: "Juniper Flats Dam", type: "dam", lat: 34.61, lon: -118.33 },
-  { id: "canyon", name: "Canyon Pass Viaduct", type: "bridge", lat: 34.36, lon: -118.5 },
-  { id: "crest", name: "Pacific Crest Medical Center", type: "hospital", lat: 34.06, lon: -118.29 },
-  { id: "gateway", name: "Harbor Gateway Bridge", type: "bridge", lat: 33.76, lon: -118.23 },
-  { id: "junction", name: "Junction Nine Rail Yard", type: "rail", lat: 34.07, lon: -117.32 },
-  { id: "sunmesa", name: "Sun Mesa Hospital", type: "hospital", lat: 33.83, lon: -116.53 },
-];
+/* Seismograph stations, for the Live view. */
 
 export interface StationDef {
   code: string;
@@ -185,62 +290,43 @@ export interface StationDef {
   lon: number;
 }
 
-/** Fictional seismic stations shown on the seismograph. */
+/** Fictional seismic stations shown on the seismograph, near the replay day's activity. */
 export const STATIONS: StationDef[] = [
-  { code: "BH1", name: "Bay hills", lat: 37.88, lon: -122.17 },
-  { code: "CR4", name: "Coast ranges", lat: 36.45, lon: -121.05 },
-  { code: "MJ2", name: "Mojave", lat: 34.75, lon: -117.6 },
-  { code: "ST3", name: "Salton", lat: 33.3, lon: -115.95 },
+  { code: "JL1", name: "Julian hills", lat: 33.12, lon: -116.66 },
+  { code: "PS2", name: "Palm Springs", lat: 33.83, lon: -116.55 },
+  { code: "LA3", name: "Los Angeles", lat: 34.05, lon: -118.25 },
+  { code: "BA4", name: "Bay Area", lat: 37.87, lon: -122.26 },
 ];
 
-export type ScenarioId = "hayward" | "andreas" | "inglewood";
+/* Historic quakes for the simulator. */
 
-export interface ScenarioDef {
-  id: ScenarioId;
+export type PresetId = "sf1906" | "tejon1857" | "loma1989" | "northridge1994" | "ridgecrest2019" | "napa2014";
+
+export interface Preset {
+  id: PresetId;
   label: string;
-  fault: string;
+  year: number;
   mag: number;
-  depth: number;
   lat: number;
   lon: number;
-  rupture: [lat: number, lon: number][];
-  people: number;
+  depth: number;
+  /** The fault as USGS names it. */
+  fault: string;
+  /** Which way the rupture ran from the epicentre: both ways, or mostly to the south-east. */
+  direction: "both" | "southeast";
 }
 
-export const SCENARIOS: Record<ScenarioId, ScenarioDef> = {
-  hayward: {
-    id: "hayward",
-    label: "Hayward",
-    fault: "Hayward fault",
-    mag: 7.0,
-    depth: 9,
-    lat: 37.71,
-    lon: -122.1,
-    rupture: [[37.98, -122.33], [37.87, -122.25], [37.6, -122.0], [37.48, -121.87]],
-    people: 3,
-  },
-  andreas: {
-    id: "andreas",
-    label: "San Andreas",
-    fault: "San Andreas fault",
-    mag: 7.4,
-    depth: 11,
-    lat: 34.5,
-    lon: -118.0,
-    rupture: [[34.8, -118.82], [34.55, -118.1], [34.3, -117.45]],
-    people: 2,
-  },
-  inglewood: {
-    id: "inglewood",
-    label: "Inglewood",
-    fault: "Newport and Inglewood fault",
-    mag: 6.6,
-    depth: 10,
-    lat: 33.86,
-    lon: -118.25,
-    rupture: [[34.0, -118.38], [33.8, -118.2], [33.68, -118.02]],
-    people: 3.4,
-  },
-};
-
-export const SCENARIO_ORDER: ScenarioId[] = ["hayward", "andreas", "inglewood"];
+/**
+ * Moment magnitude, epicentre and depth from the USGS ComCat event pages, each checked against a second source:
+ * the Berkeley Seismological Laboratory for 1906 and 1989, Hauksson, Jones and Hutton (1995) for 1994, SCEDC for
+ * 2019 and 1857, and Brocher and others (2015) for 2014. The 1857 epicentre is uncertain: USGS places it near
+ * Parkfield, where the foreshocks were felt, and its depth is unknown, so 10 km is assumed.
+ */
+export const PRESETS: Preset[] = [
+  { id: "sf1906", label: "San Francisco", year: 1906, mag: 7.9, lat: 37.75, lon: -122.55, depth: 11.7, fault: "San Andreas fault", direction: "both" },
+  { id: "tejon1857", label: "Fort Tejon", year: 1857, mag: 7.9, lat: 35.72, lon: -120.32, depth: 10, fault: "San Andreas fault", direction: "southeast" },
+  { id: "loma1989", label: "Loma Prieta", year: 1989, mag: 6.9, lat: 37.036, lon: -121.88, depth: 17.2, fault: "San Andreas fault zone", direction: "both" },
+  { id: "northridge1994", label: "Northridge", year: 1994, mag: 6.7, lat: 34.213, lon: -118.537, depth: 18.2, fault: "Northridge blind thrust", direction: "both" },
+  { id: "ridgecrest2019", label: "Ridgecrest", year: 2019, mag: 7.1, lat: 35.77, lon: -117.599, depth: 8, fault: "Ridgecrest fault zone", direction: "both" },
+  { id: "napa2014", label: "South Napa", year: 2014, mag: 6.0, lat: 38.215, lon: -122.312, depth: 11.1, fault: "West Napa fault", direction: "both" },
+];

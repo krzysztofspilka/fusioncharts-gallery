@@ -14,10 +14,12 @@ import {
   SECTORS,
   SENSORS,
 } from "@/components/dashboards/SkiResort.data";
+import { AIR, DEPTH, DIR, NEW_SNOW, SEASON_DAYS, SEASON_START, STORM, T_MAX, WIND } from "@/components/dashboards/SkiResort.real";
 
 /**
- * A seeded model of a day on the mountain. One tick is one second on screen: ten seconds of resort time
- * in normal running and one minute while the scenario plays. Pure functions only, so React state holds it.
+ * A seeded model of a day on the mountain, under the real weather of one day of the 2025–26 season at Fremont Pass.
+ * One tick is one second on screen: ten seconds of resort time in normal running and one minute while the storm
+ * replay plays. Pure functions only, so React state holds it.
  */
 
 export const TICK_MS = 1000;
@@ -28,7 +30,11 @@ export const DAY = 86400;
 const OPEN_AT = 8.5 * 3600;
 const CLOSE_AT = 16.5 * 3600;
 const START = 11 * 3600 + 40 * 60;
-const SCENARIO_START = 12 * 3600 + 50 * 60;
+/** The storm replay starts 80 minutes before the windiest hour, so its 90 minutes end just after it. */
+const SCENARIO_START = STORM.peakHour * 3600 - 80 * 60;
+/** After this, the replay moves on to the next morning, which picks up before the lifts open. */
+const NEXT_DAY_AT = 17 * 3600;
+const MORNING = 8 * 3600;
 export const WATCH_WIND = 12;
 export const HOLD_WIND = 15;
 const COLD_CLOSE = -30;
@@ -36,8 +42,9 @@ export const QUEUE_WATCH = 15;
 export const EVAC_DECISION = 45 * 60;
 /** Hours of the day on the queue heat map. */
 export const HEAT_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16];
-const FOEHN_PEAK = 20;
 export const REDUCED = 0.65;
+/** The base station is this much warmer than the summit, a typical winter lapse over the resort's height. */
+const BASE_WARMER = 4;
 
 const UP_TO_REDUCED = 13.5;
 const UP_TO_FULL = 10.5;
@@ -101,10 +108,8 @@ export interface Frame {
   un: number;
   dir: number;
   dn: number;
-  foehn: number;
   tBase: number;
   tSummit: number;
-  tn: number;
   snow: number;
   aval: number;
   skiers: number;
@@ -158,6 +163,8 @@ interface LogEntry {
 
 export interface SkiState {
   seed: number;
+  /** The season day that is "today", counted from SEASON_START. */
+  day: number;
   frames: Frame[];
   minutes: MinuteRow[];
   log: LogEntry[];
@@ -171,10 +178,6 @@ const mod = (v: number, n: number) => ((v % n) + n) % n;
 const tod = (t: number) => mod(t, DAY);
 export const dayOf = (t: number) => Math.floor(t / DAY);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const smooth = (x: number) => {
-  const c = clamp(x, 0, 1);
-  return c * c * (3 - 2 * c);
-};
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export function clock(t: number): string {
@@ -217,6 +220,78 @@ function ou(x: number, dt: number, tau: number, sd: number, rand: () => number):
   return x * a + sd * Math.sqrt(1 - a * a) * gauss(rand);
 }
 
+// ---------------------------------------------------------------- the real season
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const seasonDate = (day: number) => new Date(Date.parse(`${SEASON_START}T12:00:00Z`) + day * DAY * 1000);
+const seasonDay = (day: number) => clamp(day, 0, SEASON_DAYS - 1);
+
+/** "14 Mar" for a season day. */
+export function shortDate(day: number): string {
+  const d = seasonDate(day);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+/** "Sat 14 Mar 2026" for a season day. */
+export function dayLabel(day: number): string {
+  const d = seasonDate(day);
+  return `${WEEKDAYS[d.getUTCDay()]} ${shortDate(day)} ${d.getUTCFullYear()}`;
+}
+
+/** Month of a season day, such as "March 2026", for grouping the day picker. */
+export function monthLabel(day: number): string {
+  const d = seasonDate(day);
+  return `${d.toLocaleString("en-US", { month: "long", timeZone: "UTC" })} ${d.getUTCFullYear()}`;
+}
+
+interface Weather {
+  /** Summit wind, m/s, and where it blows from. */
+  U: number;
+  dir: number;
+  air: number;
+  /** Snow depth, cm. */
+  depth: number;
+}
+
+/** The real weather at `t` seconds after midnight on a season day, between the hourly values. */
+function weatherAt(day: number, t: number): Weather {
+  const x = clamp((day + 1) * 24 + t / 3600, 0, WIND.length - 1.001);
+  const i = Math.floor(x);
+  const f = x - i;
+  const lin = (a: number[]) => a[i] + (a[i + 1] - a[i]) * f;
+  const y = clamp(day + t / DAY, 0, SEASON_DAYS - 1.001);
+  const j = Math.floor(y);
+  return { U: lin(WIND) / 10, dir: lerpAngle(DIR[i], DIR[i + 1], f), air: lin(AIR) / 10, depth: DEPTH[j] + (DEPTH[j + 1] - DEPTH[j]) * (y - j) };
+}
+
+/** New snow at Climax in the 24 hours to 08:00 on a season day, cm. */
+export const newSnowOn = (day: number) => NEW_SNOW[seasonDay(day)];
+
+/**
+ * A simple avalanche danger model from the real new snow of the last three days and the strongest wind of the night
+ * before. The level is simulated; no forecast centre's rating is used.
+ */
+function dangerOn(day: number): number {
+  const d = seasonDay(day);
+  const fresh = NEW_SNOW[d] + (NEW_SNOW[d - 1] ?? 0) + (NEW_SNOW[d - 2] ?? 0);
+  const wind = Math.max(...WIND.slice(d * 24 + 8, d * 24 + 33)) / 10;
+  if (fresh >= 40 || (fresh >= 25 && wind >= 14)) return 4;
+  if (fresh >= 20 || (fresh >= 10 && wind >= 12)) return 3;
+  if (fresh < 1 && wind < 10) return 1;
+  return 2;
+}
+
+/** How busy the day is against a busy Saturday: weekends and holidays, fresh snow and bitter cold all count. */
+function crowdOn(day: number): number {
+  const d = seasonDay(day);
+  const date = seasonDate(d);
+  const md = date.toISOString().slice(5, 10);
+  const holiday = md >= "12-20" || md <= "01-04" || md === "01-19" || md === "02-16";
+  const busy = date.getUTCDay() === 0 || date.getUTCDay() === 6 || holiday ? 1 : 0.62;
+  return busy * (1 + Math.min(0.25, NEW_SNOW[d] / 40)) * (T_MAX[d] < -12 ? 0.8 : 1);
+}
+
 // ---------------------------------------------------------------- the day
 
 const SKIERS: [number, number][] = [
@@ -243,16 +318,6 @@ const UPPER_TF: [number, number][] = [
   [10.5, 0.95],
   [11.5, 1],
 ];
-
-/** Föhn strength by scenario minute: arrives at 13:00, peaks by 13:22, eases from 13:42. */
-function foehnAt(m: number): number {
-  if (m < 10) return 0;
-  if (m < 32) return smooth((m - 10) / 22);
-  if (m < 52) return 1;
-  if (m < 68) return 1 - 0.8 * smooth((m - 52) / 16);
-  if (m < 72) return 0.2 - (0.1 * (m - 68)) / 4;
-  return Math.max(0.04, 0.1 - (0.06 * (m - 72)) / 18);
-}
 
 export const liftStatus = (v: LiftView): Status =>
   v.state === "closed" ? "offline" : v.state === "stopped" || v.state === "hold" ? "critical" : v.state === "reduced" ? "watch" : "normal";
@@ -342,22 +407,22 @@ function emptyHeat(): (number | null)[][] {
   return LIFTS.map(() => HEAT_HOURS.map(() => null));
 }
 
-function initialFrame(t: number): Frame {
+function initialFrame(day: number, t: number): Frame {
+  const wx = weatherAt(day, t);
+  const aval = dangerOn(day + dayOf(t));
   return {
     t,
     k: 0,
     dt: 60,
     lifts: initialLifts(t),
-    U: 8,
+    U: wx.U,
     un: 0,
-    dir: 300,
+    dir: wx.dir,
     dn: 0,
-    foehn: 0,
-    tBase: -6,
-    tSummit: -15,
-    tn: 0,
-    snow: 214.6,
-    aval: 2,
+    tBase: wx.air + BASE_WARMER,
+    tSummit: wx.air,
+    snow: wx.depth,
+    aval,
     skiers: 0,
     sn: 0,
     scans: 0,
@@ -368,14 +433,14 @@ function initialFrame(t: number): Frame {
     sectors: SECTORS.map(() => 0),
     sectorMix: SECTORS.map(() => 1 / SECTORS.length),
     heat: emptyHeat(),
-    weather: { snow: 214.6, tBase: -6, tSummit: -15, aval: 2 },
+    weather: { snow: wx.depth, tBase: wx.air + BASE_WARMER, tSummit: wx.air, aval },
     rev: { sector: 0, weather: 0, minute: 0 },
     scMin: null,
     marks: [],
   };
 }
 
-function advance(prev: Frame, dt: number, rand: () => number, scMin: number | null, quiet: boolean): StepOut {
+function advance(prev: Frame, day: number, dt: number, rand: () => number, scMin: number | null, quiet: boolean): StepOut {
   const t = prev.t + dt;
   const h = tod(t) / 3600;
   const events: Omit<LogEntry, "id">[] = [];
@@ -383,23 +448,21 @@ function advance(prev: Frame, dt: number, rand: () => number, scMin: number | nu
     if (!quiet) events.push({ t, status, title, detail, lift });
   };
 
-  // Weather.
-  const target = scMin === null ? 0 : foehnAt(scMin);
-  const foehn = scMin === null ? prev.foehn + (target - prev.foehn) * Math.min(1, dt / 120) : target;
-  const un = ou(prev.un, dt, 1200, 0.7, rand);
-  const dn = ou(prev.dn, dt, 900, 17, rand);
-  const tn = ou(prev.tn, dt, 3600, 0.5, rand);
+  // Weather: the real hourly wind, air and snow, with modelled gusts and veer inside the hour.
+  const wx = weatherAt(day, t);
+  const un = ou(prev.un, dt, 1200, 0.6, rand);
+  const dn = ou(prev.dn, dt, 900, 8, rand);
   const sn = ou(prev.sn, dt, 1800, 0.012, rand);
-  const uNorm = Math.max(2, 8 + 0.6 * Math.sin((2 * Math.PI * (h - 9)) / 24) + un);
-  const U = uNorm * (1 - foehn) + FOEHN_PEAK * foehn;
-  const dir = lerpAngle(mod(300 + dn, 360), 255, Math.min(1, foehn * 1.4));
-  const tBase = -5 + 2.5 * Math.sin((2 * Math.PI * (h - 9)) / 24) + tn + 6.5 * foehn;
-  const tSummit = tBase - 9 + 0.3 * Math.sin(t / 2400);
-  const snow = prev.snow - (dt / 3600) * (0.03 + 2.2 * foehn);
-  const aval = scMin !== null && scMin >= 35 ? 3 : scMin !== null ? prev.aval : 2;
-  if (aval > prev.aval) log("watch", `Avalanche danger raised to ${aval}`, `${DANGER_WORD[aval]}. Föhn wind slabs above 2,600 m`);
-  if (aval < prev.aval) log("normal", `Avalanche danger back to ${aval}`, DANGER_WORD[aval]);
-  if (scMin === 10) log("watch", "Föhn front reaching the summit", `Warm wind from the southwest, ${U.toFixed(0)} m/s and rising`);
+  const U = Math.max(0.3, wx.U + un);
+  const dir = mod(wx.dir + dn, 360);
+  const tSummit = wx.air;
+  const tBase = tSummit + BASE_WARMER;
+  const snow = wx.depth;
+  const aval = dangerOn(day + dayOf(t));
+  if (aval > prev.aval) log("watch", `Avalanche danger raised to ${aval}`, `${DANGER_WORD[aval]}, ${newSnowOn(day + dayOf(t)).toFixed(0)} cm of new snow`);
+  if (aval < prev.aval) log("normal", `Avalanche danger down to ${aval}`, DANGER_WORD[aval]);
+  // Logged off the real hourly wind, so gusts around the threshold do not repeat it.
+  if (wx.U > WATCH_WIND && weatherAt(day, prev.t).U <= WATCH_WIND) log("watch", "Strong wind at the summit", `${wx.U.toFixed(0)} m/s from the ${compassWord(wx.dir)}`);
 
   const dayOpen = tod(t) >= OPEN_AT && tod(t) < CLOSE_AT;
   const wasOpen = tod(prev.t) >= OPEN_AT && tod(prev.t) < CLOSE_AT;
@@ -407,8 +470,9 @@ function advance(prev: Frame, dt: number, rand: () => number, scMin: number | nu
   if (!dayOpen && wasOpen) log("normal", "Lifts closed for the day", "Sweep teams clearing the pistes");
 
   // Skiers on the mountain, and new arrivals who ride a valley lift first.
-  const skiers = Math.max(0, curve(SKIERS, h) * (1 - 0.05 * foehn) * (1 + sn));
-  const arrivals = Math.max(0, (curve(SKIERS, h + 0.25) - curve(SKIERS, h - 0.25)) * 2);
+  const crowd = crowdOn(day + dayOf(t));
+  const skiers = Math.max(0, curve(SKIERS, h) * crowd * (1 + sn));
+  const arrivals = Math.max(0, (curve(SKIERS, h + 0.25) - curve(SKIERS, h - 0.25)) * 2 * crowd);
   const rides = skiers * RIDES_PER_HOUR;
 
   // Pass 1: wind, policy, state, speed.
@@ -604,10 +668,8 @@ function advance(prev: Frame, dt: number, rand: () => number, scMin: number | nu
     un,
     dir,
     dn,
-    foehn,
     tBase,
     tSummit,
-    tn,
     snow,
     aval,
     skiers,
@@ -680,47 +742,56 @@ function push(s: SkiState, fr: Frame, events: Omit<LogEntry, "id">[], keepFrame:
   return { ...s, frames, minutes, log, seq };
 }
 
-/** A day of history up to `startTod` today, then live ticks. */
-export function createSki(seed: number, startTod = START, scenario = false): SkiState {
+/** The day the dashboard opens on: the storm day, in the late morning. */
+const FIRST_DAY = STORM.day;
+
+/** A day of history up to `startTod` on season day `day`, then live ticks. */
+export function createSki(seed: number, day = FIRST_DAY, startTod = START, scenario = false): SkiState {
   const t0 = startTod - DAY;
-  let s: SkiState = { seed, frames: [initialFrame(t0)], minutes: [], log: [], sc: null, seq: 0 };
+  let s: SkiState = { seed, day, frames: [initialFrame(day, t0)], minutes: [], log: [], sc: null, seq: 0 };
   const coarse = Math.floor((DAY - 1800) / 60);
   for (let k = 0; k < coarse; k++) {
     const prev = s.frames[s.frames.length - 1];
-    const { fr, events } = advance(prev, 60, rng(seed * 7919 + k * 104729 + 17), null, prev.t < -3600);
+    const { fr, events } = advance(prev, day, 60, rng(seed * 7919 + k * 104729 + 17), null, prev.t < -3600);
     s = push(s, fr, events, false);
   }
   for (let k = 0; k < 180; k++) {
     const prev = s.frames[s.frames.length - 1];
-    const { fr, events } = advance(prev, LIVE_DT, rng(seed * 7919 + (coarse + k) * 104729 + 17), null, false);
+    const { fr, events } = advance(prev, day, LIVE_DT, rng(seed * 7919 + (coarse + k) * 104729 + 17), null, false);
     s = push(s, fr, events, true);
   }
-  return scenario ? { ...s, sc: { k: 0 } } : s;
+  if (!scenario) return s;
+  const wx = weatherAt(day, startTod);
+  const start: Omit<LogEntry, "id"> = { t: startTod, status: "watch", title: `Storm replay, ${shortDate(day)}`, detail: `Real wind, ${wx.U.toFixed(0)} m/s from the ${compassWord(wx.dir)} and rising` };
+  return { ...s, sc: { k: 0 }, log: [{ ...start, id: `e${s.seq + 1}` }, ...s.log].slice(0, LOG_CAP), seq: s.seq + 1 };
 }
 
+/** Jumps to the storm's afternoon and plays it at a minute a second. */
 export function startScenario(seed: number): SkiState {
-  return createSki(seed, SCENARIO_START, true);
+  return createSki(seed, STORM.day, SCENARIO_START, true);
 }
 
 export function stepSki(s: SkiState): SkiState {
   const prev = s.frames[s.frames.length - 1];
+  // Once the lifts have closed, the replay moves on to the next morning, and back to the first day after the last.
+  if (!s.sc && prev.t >= NEXT_DAY_AT) return createSki(s.seed, (s.day + 1) % SEASON_DAYS, MORNING);
   const rand = rng(s.seed * 7919 + (prev.k + 5000) * 104729);
   if (s.sc) {
     const k = s.sc.k + 1;
-    const { fr, events } = advance(prev, SCEN_DT, rand, k, false);
+    const { fr, events } = advance(prev, s.day, SCEN_DT, rand, k, false);
     const next = push(s, fr, events, true);
     return k >= SCENARIO_TICKS ? normalize(next) : { ...next, sc: { k } };
   }
-  const { fr, events } = advance(prev, LIVE_DT, rand, null, false);
+  const { fr, events } = advance(prev, s.day, LIVE_DT, rand, null, false);
   return push(s, fr, events, true);
 }
 
-/** Ends the scenario: the front clears, operator settings reset and the lifts step back up on the next tick. */
+/** Ends the storm replay: operator settings reset and the day runs on at the normal pace, in the same real wind. */
 export function normalize(s: SkiState): SkiState {
   const last = s.frames[s.frames.length - 1];
-  const lifts = last.lifts.map((v): LiftView => ({ ...v, manual: "full", wl: 0, calm: 0 }));
-  const fr: Frame = { ...last, lifts, foehn: Math.min(last.foehn, 0.05), scMin: null, aval: 2, weather: { ...last.weather, aval: 2 } };
-  const ended: Omit<LogEntry, "id"> = { t: last.t, status: "normal", title: "Scenario ended, normal running", detail: "Föhn front cleared the summit" };
+  const lifts = last.lifts.map((v): LiftView => ({ ...v, manual: "full" }));
+  const fr: Frame = { ...last, lifts, scMin: null };
+  const ended: Omit<LogEntry, "id"> = { t: last.t, status: "normal", title: "Storm replay ended", detail: "Back to ten seconds a second" };
   const frames = s.frames.slice(0, -1).concat(fr);
   return { ...s, frames, sc: null, log: [{ ...ended, id: `e${s.seq + 1}` }, ...s.log].slice(0, LOG_CAP), seq: s.seq + 1 };
 }
@@ -790,6 +861,6 @@ export function headline(fr: Frame): Headline {
     return { status: "critical", title: `${liftLabel(i)} emergency stop`, detail: `Stopped ${v.stopAt !== null ? span(fr.t - v.stopAt) : "0:00"} with ${v.onLine} carriers on the line` };
   }
   if (reduced) return { status: "watch", title: `${reduced} ${reduced === 1 ? "lift" : "lifts"} at reduced speed`, detail: wind };
-  if (fr.foehn > 0.2) return { status: "watch", title: "Föhn wind building at the summit", detail: wind };
+  if (fr.U > WATCH_WIND) return { status: "watch", title: "Strong wind at the summit", detail: wind };
   return { status: "normal", title: "All open lifts at full speed", detail: wind };
 }

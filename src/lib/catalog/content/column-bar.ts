@@ -115,7 +115,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "overlapped-column": {
     description:
-      "An overlapped column chart draws each series in the same slot instead of side by side, so the bars sit on top of one another. It works well for pairs such as target and actual, where the gap between the two is the point. Keep to two or three series and put the smaller values in front, or they will be hidden. For unrelated series, grouped columns are clearer.",
+      "An overlapped column chart draws each series in the same slot instead of side by side. FusionCharts makes each later series narrower, so the first becomes a wide frame and the next a solid column inside it. It works well for target and actual, where the gap between the two is the point. List the target first and keep to two series. For unrelated series, grouped columns are clearer.",
     bestFor: {
       intro: "Use it to compare two measures that belong in the same slot, such as a target and the result, without placing bars side by side.",
       points: [
@@ -129,7 +129,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "overlapped-bar": {
     description:
-      "An overlapped bar chart draws each series in the same row instead of side by side, so horizontal bars sit on top of one another. It is a compact way to show target against actual, where the gap between the two is what matters. Keep to two or three series and put the smaller values in front, or they will be hidden. Use grouped bars for unrelated series.",
+      "An overlapped bar chart draws each series in the same row instead of side by side. FusionCharts makes each later series thinner, so the first becomes a wide band and the next a solid bar inside it. It is a compact way to show target against actual, where the gap between the two is what matters. List the target first and keep to two series. Use grouped bars for unrelated series.",
     bestFor: {
       intro: "Use it to show a target and an actual in the same row of horizontal bars, especially when category names are long.",
       points: [

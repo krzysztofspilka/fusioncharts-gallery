@@ -3,16 +3,18 @@ import type { GanttRow, MetPoint, OutPoint } from "@/components/dashboards/Offsh
 import {
   bucketize,
   clock,
-  compassWord,
+  compass,
   CTV_HS,
   D07,
   DAY,
+  dayLabel,
   describe,
   EXPORT_LIMIT,
   FARM,
   forecastAt,
   forecastMw,
   HOUR,
+  isRecord,
   jobPhase,
   jobsAround,
   MIN,
@@ -65,7 +67,7 @@ export function samplesIn(sim: Sim, from: number, to: number): Sample[] {
 
 /** The export limit at `t` as it was known at `known`, so the day view never shows an order before it was sent. */
 const limitAt = (t: number, storms: Storm[], known: number) => {
-  const o = knownOrders(known, storms).find((x) => x.from <= t && x.to > t) ?? null;
+  const o = knownOrders(known).find((x) => x.from <= t && x.to > t) ?? null;
   return { limit: Math.min(EXPORT_LIMIT, o?.mw ?? Infinity), order: o !== null };
 };
 
@@ -78,12 +80,12 @@ export function outputPoints(sim: Sim, tv: number, range: TimeRange, storms: Sto
       t: b.t,
       exp: b.n ? b.exp : null,
       could: b.n ? b.could : null,
-      fc: b.n ? b.fc : forecastMw(b.t, storms),
+      fc: b.n ? b.fc : forecastMw(b.t),
       limit: b.n ? b.limit : limitAt(b.t, storms, tv).limit,
       order: b.order,
     }));
     const future: OutPoint[] = [];
-    for (let x = Math.ceil(tv / size) * size + size; x <= tv + 6 * HOUR; x += size) future.push({ t: x, exp: null, could: null, fc: forecastMw(x, storms), ...limitAt(x, storms, tv) });
+    for (let x = Math.ceil(tv / size) * size + size; x <= tv + 6 * HOUR; x += size) future.push({ t: x, exp: null, could: null, fc: forecastMw(x), ...limitAt(x, storms, tv) });
     return { points: [...past, ...future], labelEvery: narrow ? 24 : 12 };
   }
   const list = samplesIn(sim, tv - SPAN[range], tv);
@@ -101,13 +103,13 @@ export function metPoints(sim: Sim, tv: number, range: TimeRange, storms: Storm[
   const past = bucketize(samplesIn(sim, from, tv), from, tv, size).map<MetPoint>((b) => ({ t: b.t, wind: b.n ? b.wind : null, gust: b.n ? b.gust : null, hs: b.n ? b.hs : null, fcWind: null, fcHs: null }));
   const last = past[past.length - 1];
   if (last) {
-    const f = forecastAt(last.t, storms);
+    const f = forecastAt(last.t);
     last.fcWind = f.wind;
     last.fcHs = f.hs;
   }
   const future: MetPoint[] = [];
   for (let x = Math.ceil(tv / size) * size + size; x <= tv + 12 * HOUR; x += size) {
-    const f = forecastAt(x, storms);
+    const f = forecastAt(x);
     future.push({ t: x, wind: null, gust: null, hs: null, fcWind: f.wind, fcHs: f.hs });
   }
   const perLabel = (range === "24h" ? 6 : 3) * HOUR;
@@ -120,7 +122,7 @@ export function accessWindows(tv: number, storms: Storm[], from: number, to: num
   let open: number | null = null;
   const step = 15 * MIN;
   for (let x = Math.floor(from / step) * step; x <= to; x += step) {
-    const hs = x <= tv ? weatherAt(x, storms).hs : forecastAt(x, storms).hs;
+    const hs = x <= tv ? weatherAt(x).hs : forecastAt(x).hs;
     const ok = hs <= CTV_HS;
     if (ok && open === null) open = x;
     if (!ok && open !== null) {
@@ -133,10 +135,10 @@ export function accessWindows(tv: number, storms: Storm[], from: number, to: num
 }
 
 /** When the current crew transfer window closes, or the next one opens. */
-export function accessNote(tv: number, hs: number, storms: Storm[]): { open: boolean; text: string } {
+export function accessNote(tv: number, hs: number): { open: boolean; text: string } {
   const open = hs <= CTV_HS;
   for (let x = tv + 15 * MIN; x <= tv + 30 * HOUR; x += 15 * MIN) {
-    const ok = forecastAt(x, storms).hs <= CTV_HS;
+    const ok = forecastAt(x).hs <= CTV_HS;
     if (ok !== open) return { open, text: open ? `Open until ${clock(x)}` : `Closed until ${clock(x)}` };
   }
   return { open, text: open ? "Open all day" : "Closed for the next day" };
@@ -152,8 +154,8 @@ export function ganttRows(tv: number, storms: Storm[], from: number, to: number)
     .filter((j) => (j.found === undefined || j.found <= tv) && (j.found ?? j.start) < to && j.end > from)
     .sort((a, b) => (a.found ?? a.start) - (b.found ?? b.start) || a.vessel - b.vessel)
     .map((job) => {
-      const phase = jobPhase(job, tv, storms);
-      return { job, phase, recalled: phase === "recalled" ? recalledAt(job, storms) : null };
+      const phase = jobPhase(job, tv);
+      return { job, phase, recalled: phase === "recalled" ? recalledAt(job) : null };
     });
 }
 
@@ -169,9 +171,9 @@ export interface RailItem extends Alert {
   turbine: number;
 }
 
-export function railOf(f: Farm, sim: Sim, storms: Storm[], max: number): RailItem[] {
+export function railOf(f: Farm, sim: Sim, max: number): RailItem[] {
   const active = sortedAlarms(f).map<RailItem>((a) => {
-    const d = describe(a, f, storms);
+    const d = describe(a, f);
     return { id: `a-${a.key}`, status: a.status, time: clock(a.since), title: d.title, detail: d.detail, turbine: a.kind === "access" ? D07 : a.turbine };
   });
   const cleared: (RailItem & { at: number })[] = [];
@@ -192,23 +194,20 @@ export function focusTurbine(f: Farm): number {
   return hit ? hit.turbine : D07;
 }
 
-export function headlineOf(f: Farm, storms: Storm[]): { status: Status; title: string; detail: string } {
+export function headlineOf(f: Farm): { status: Status; title: string; detail: string } {
   const farmAlarms = sortedAlarms(f).filter((a) => a.turbine < 0 || a.status === "critical");
-  const detail = `A ${f.wx.wind.toFixed(0)} m/s ${compassWord(f.wx.dir)} at hub height`;
-  if (!farmAlarms.length) return { status: "normal", title: `${FARM} generating normally`, detail };
+  const detail = `Real replay, ${dayLabel(f.t)}, ${f.wx.wind.toFixed(0)} m/s from ${compass(f.wx.dir)}`;
+  if (!farmAlarms.length) return { status: "normal", title: isRecord(f.t) ? "Britain's wind record, 23,880 MW" : `${FARM} generating normally`, detail };
   const top = farmAlarms[0];
-  return { status: worstOf(farmAlarms.map((a) => a.status)), title: describe(top, f, storms).title, detail };
+  return { status: worstOf(farmAlarms.map((a) => a.status)), title: describe(top, f).title, detail };
 }
 
+/** The storm replay's story, from 16:00 on 3 October 2025, as the metered output tells it. */
 export function stageOf(m: number | null): string | null {
   if (m === null) return null;
-  if (m < 95) return "Storm front arriving";
-  if (m < 140) return "High-wind cut-out";
-  if (m < 225) return "Turbines stopped in the storm";
-  if (m < 258) return "Wind easing, turbines restarting";
-  if (m < 300) return "Grid operator limits export";
-  if (m < 405) return "D07 waiting for calmer seas";
-  if (m < 445) return "Crew on the way to D07";
-  if (m < 518) return "Technicians repairing D07";
-  return "Back to normal running";
+  if (m < 240) return "Gale rising, the farm rides it out";
+  if (m < 330) return "Turbines stopping in high wind";
+  if (m < 720) return "Farm stopped, winds up to 35 m/s";
+  if (m < 870) return "Turbines restarting, D07 stays down";
+  return "Back at full power, D07 waits for calm seas";
 }

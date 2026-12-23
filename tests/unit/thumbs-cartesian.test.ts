@@ -78,3 +78,27 @@ describe("number formats", () => {
     expect(fmt(2700, unitOf({}))).toBe("2.7K");
   });
 });
+
+describe("overlapped columns", () => {
+  /** The widths of the columns drawn in one colour, from the tile's first path in it; the legend's key comes later. */
+  const widths = (svg: string, color: string) => {
+    const path = new RegExp(`<path d='([^']*)' fill='${color}'`).exec(svg)?.[1] ?? "";
+    return [...path.matchAll(/h(-?[\d.]+)v/g)].map((w) => Number(w[1]));
+  };
+
+  it("draw each later series narrower, as FusionCharts does, so the one behind shows round it", () => {
+    const svg = cartesian(meta("overlappedcolumn2d"), {
+      chart: { plotSpacePercent: "30" },
+      categories: [{ category: [{ label: "A" }, { label: "B" }] }],
+      dataset: [
+        { seriesname: "Target", color: "#8A6EFF", alpha: "30", data: [{ value: "40" }, { value: "30" }] },
+        { seriesname: "Achieved", color: "#1A9D70", data: [{ value: "50" }, { value: "25" }] },
+      ],
+    });
+    const back = widths(svg, "#8A6EFF");
+    const front = widths(svg, "#1A9D70");
+    expect(back.length).toBe(2);
+    expect(front.length).toBe(2);
+    for (const [i, w] of front.entries()) expect(w).toBeCloseTo(back[i] / 2, 0);
+  });
+});

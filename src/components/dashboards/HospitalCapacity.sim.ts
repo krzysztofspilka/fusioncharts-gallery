@@ -4,11 +4,13 @@
  *
  * Pure and seeded: `step` returns a new state and never mutates the old one, so past
  * states can be kept for replay. Every array is copied once per step and changed items
- * are replaced, never edited in place. Time is in simulated minutes from Thursday
- * 17 December 2026, 00:00.
+ * are replaced, never edited in place. Time is in simulated minutes from 00:00 on the
+ * Thursday of a real week of Massachusetts' 2025–26 respiratory season. That week's real
+ * hospital data sets the load: see `seasonLoad`.
  */
 
 import { rng } from "@/lib/data";
+import { SEASON_ED, SEASON_NHSN, SEASON_WEEKS } from "@/components/dashboards/HospitalCapacity.real";
 
 export const DAY = 1440;
 /** Live: one tick a second is one simulated minute. */
@@ -18,9 +20,9 @@ const LIVE_DT = 1;
 export const SCEN_MS = 500;
 const SCEN_DT = 4;
 export const SCEN_LEN = 720;
-/** Monday 21 December, 06:30. */
+/** The Monday after the week's Thursday, 06:30. */
 const SCEN_START = 4 * DAY + 390;
-/** Thursday 17 December, 09:00. */
+/** Thursday, 09:00. */
 export const LIVE_START = 540;
 const WARM = 26 * 60;
 
@@ -391,6 +393,8 @@ interface Flags {
 export interface Hospital {
   t: number;
   seed: number;
+  /** The real week this hospital runs in. */
+  load: Load;
   /** ED arrivals so far, for the forecast's trend. */
   arrivals: number;
   nextId: number;
@@ -498,15 +502,78 @@ const ESI_WALK = [0.004, 0.13, 0.45, 0.31, 0.106];
 const ADMIT_P = [0.8, 0.6, 0.35, 0.05, 0.01];
 const TREAT_MIN = [150, 230, 230, 140, 95];
 
+/* The real season: each week of Massachusetts' NHSN and NSSP data sets how hard the house runs. */
+
+/** What one real week asks of the hospital. */
+export interface Load {
+  /** Index into `SEASON_WEEKS`. */
+  week: number;
+  /** UTC milliseconds of day 0, the week's Thursday. */
+  base: number;
+  /** ED arrivals multiplier: the state's share of ED visits for COVID-19, flu and RSV above the season's low. */
+  ed: number;
+  /** Added to the chance that a treated ED patient is admitted, from the state's respiratory admissions. */
+  admit: number;
+  /** Added to the seeded occupancy of wards and of ICUs: the state's occupancy against its season average. */
+  ward: number;
+  icu: number;
+}
+
+export const SEASON_LEN = SEASON_WEEKS.length;
+
+const sum = (list: number[]) => list.reduce((a, v) => a + v, 0);
+const share = (a: number[], b: number[]) => a.map((v, i) => (v / b[i]) * 100);
+const STATE_OCC = share(SEASON_NHSN.occupied, SEASON_NHSN.beds);
+const STATE_ICU = share(SEASON_NHSN.icuOccupied, SEASON_NHSN.icuBeds);
+const STATE_OCC_MEAN = sum(STATE_OCC) / SEASON_LEN;
+const STATE_ICU_MEAN = sum(STATE_ICU) / SEASON_LEN;
+const ED_RESP = SEASON_WEEKS.map((_, i) => SEASON_ED.covid[i] + SEASON_ED.flu[i] + SEASON_ED.rsv[i]);
+const RESP_ADM = SEASON_WEEKS.map((_, i) => SEASON_NHSN.covid[i] + SEASON_NHSN.flu[i] + SEASON_NHSN.rsv[i]);
+/** Kestrel Bay's share of the state's inpatient beds. */
+const BED_SHARE = () => TOTAL_BEDS / (sum(SEASON_NHSN.beds) / SEASON_LEN);
+
+/** The state's numbers for one week, as shown on the season panel. */
+export function seasonWeek(w: number) {
+  return {
+    end: SEASON_WEEKS[w],
+    occ: STATE_OCC[w],
+    icu: STATE_ICU[w],
+    covid: SEASON_NHSN.covid[w],
+    flu: SEASON_NHSN.flu[w],
+    rsv: SEASON_NHSN.rsv[w],
+    resp: RESP_ADM[w],
+    ed: ED_RESP[w],
+  };
+}
+
+/**
+ * Kestrel Bay's load in week `w`. Its occupancy moves point for point with the state's, ICUs with the state's ICUs.
+ * ED arrivals grow with the state's share of respiratory ED visits. Its share of the state's respiratory admissions,
+ * above the season's quietest week, comes in as extra ED admissions.
+ */
+export function seasonLoad(w: number): Load {
+  const week = clamp(Math.round(w), 0, SEASON_LEN - 1);
+  const extraPerDay = ((RESP_ADM[week] - Math.min(...RESP_ADM)) * BED_SHARE()) / 7;
+  return {
+    week,
+    base: Date.parse(`${SEASON_WEEKS[week]}T00:00:00Z`) - 2 * 86_400_000,
+    ed: 1 + (ED_RESP[week] - Math.min(...ED_RESP)) / 100,
+    admit: extraPerDay / ED_PER_DAY,
+    ward: (STATE_OCC[week] - STATE_OCC_MEAN) / 100,
+    icu: (STATE_ICU[week] - STATE_ICU_MEAN) / 100,
+  };
+}
+
 /* Scenario script: Monday morning surge. All drivers are functions of minutes since 06:30. */
 
 function scenarioDrivers(s: Hospital) {
-  if (!s.scenario) return { ed: 1, amb: 1, xfer: 1, admit: 0, direct: 1 };
+  const { ed, admit } = s.load;
+  if (!s.scenario) return { ed, amb: ed, xfer: 1, admit, direct: 1 };
   const e = s.t - s.scenario.start;
   const surge = ramp(e, 0, 150) - 0.7 * ramp(e, 360, 600);
   // After the surge plan opens beds, referrals and direct admissions keep coming until the house settles near 96%.
   const refill = s.surge.active ? clamp(1 + (96.5 - occupancy(s)) * 0.8, 0.5, 5) : 1;
-  return { ed: 1 + 0.5 * surge, amb: 1 + 0.8 * surge, xfer: (1 + 0.9 * surge) * refill, admit: 0.16 * surge, direct: refill };
+  return { ed: ed * (1 + 0.5 * surge), amb: ed * (1 + 0.8 * surge), xfer: (1 + 0.9 * surge) * refill, admit: admit + 0.16 * surge, direct: refill };
 }
 
 /** Recovery bays with a nurse. On the scenario Monday two recovery nurses are off sick. */
@@ -579,10 +646,11 @@ function emptyForecast(t: number): Forecast {
   return { t, pts: [], peak: 0, peakAt: t };
 }
 
-function blankState(seed: number, t: number): Hospital {
+function blankState(seed: number, t: number, load: Load): Hospital {
   return {
     t,
     seed,
+    load,
     arrivals: 0,
     nextId: 1,
     beds: [],
@@ -600,7 +668,7 @@ function blankState(seed: number, t: number): Hospital {
     turn: GROUPS.map(() => []),
     edLos: ED_LOS_GROUPS.map(() => []),
     flow: [],
-    sites: SITES.map((site) => ({ occ: site.base, wobble: 0 })),
+    sites: SITES.map((site) => ({ occ: site.base + load.ward, wobble: 0 })),
     surge: { active: false, since: t, by: null },
     scenario: null,
     forecast: emptyForecast(t),
@@ -617,17 +685,25 @@ function seedBeds(s: Hospital, rand: Rand, extra: number) {
     const def = UNITS[u];
     const closed = CLOSED[def.short] ?? [0, 0, 0];
     const blocks: Block[] = [...Array(closed[0]).fill("staffing"), ...Array(closed[1]).fill("repair"), ...Array(closed[2]).fill("isolation")];
+    const blockOf = (n: number): Block | null => (n > def.beds - def.surge ? "surge" : n - 1 < blocks.length ? blocks[n - 1] : null);
+    // The season moves the adult wards and the ICUs, where respiratory patients go.
+    const season = def.lvl === "icu" ? s.load.icu : ADULT.has(def.svc) ? s.load.ward : 0;
+    const target = Math.min(0.99, occupancyTarget(def) + extra + season);
+    // Exactly the target's share of open beds is filled, so a week's load shows rather than the draw.
+    let left = 0;
+    for (let n = 1; n <= def.beds; n++) if (!blockOf(n)) left += 1;
+    let need = Math.round(target * left);
     for (let n = 1; n <= def.beds; n++) {
       const surge = n > def.beds - def.surge;
-      const bi = n - 1;
-      const block: Block | null = surge ? "surge" : bi < blocks.length ? blocks[bi] : null;
+      const block = blockOf(n);
       if (block) {
         s.beds.push({ u, n, s: "blocked", since: t - Math.round(rand() * DAY * 3), p: null, block, surge, dirtyAt: t, cleanEnd: null });
         continue;
       }
-      const r = rand();
-      const target = Math.min(0.99, occupancyTarget(def) + extra);
-      if (r < target) {
+      const fill = rand() * left < need;
+      left -= 1;
+      if (fill) {
+        need -= 1;
         const src = (["ed", "or", "transfer", "direct"] as Source[])[pickIndex(rand, [0.32, 0.3, 0.2, 0.18])];
         const p = newPatient(s, rand, src, def.svc, def.lvl);
         const age = rand() * patientLos(rand, def.svc, def.lvl);
@@ -640,7 +716,7 @@ function seedBeds(s: Hospital, rand: Rand, extra: number) {
           stepAt: p.stepAt !== null ? t + rest * 0.6 : null,
         };
         s.beds.push({ u, n, s: "occ", since: adm, p: fixed, block: null, surge, dirtyAt: t, cleanEnd: null });
-      } else if (r < target + (1 - target) * 0.15) {
+      } else if (rand() < 0.15) {
         s.beds.push({ u, n, s: "dirty", since: t - rand() * 60, p: null, block: null, surge, dirtyAt: t - rand() * 60, cleanEnd: null });
       } else {
         s.beds.push({ u, n, s: "clean", since: t - rand() * 300, p: null, block: null, surge, dirtyAt: t, cleanEnd: null });
@@ -649,10 +725,10 @@ function seedBeds(s: Hospital, rand: Rand, extra: number) {
   }
 }
 
-/** A fresh hospital at `start`, warmed up over the previous 26 hours so every history panel has data. */
-export function createHospital(seed: number, start = LIVE_START, onFrame?: (s: Hospital) => void, extra = 0): Hospital {
+/** A fresh hospital at `start` in a real week, warmed up over the previous 26 hours so every history panel has data. */
+export function createHospital(seed: number, load: Load, start = LIVE_START, onFrame?: (s: Hospital) => void, extra = 0): Hospital {
   const rand = rng(seed);
-  const s = blankState(seed, start - WARM);
+  const s = blankState(seed, start - WARM, load);
   seedBeds(s, rand, extra);
   s.seed = Math.floor(rand() * 2 ** 32);
   let st = newDay(s, rand);
@@ -673,8 +749,8 @@ function warm(s: Hospital, until: number, onFrame?: (s: Hospital) => void): Hosp
 }
 
 /** Starts the Monday morning surge from a fresh Monday 06:30, after a warm-up through Sunday. */
-export function startScenario(seed: number, onFrame?: (s: Hospital) => void): Hospital {
-  const warmed = createHospital(seed, SCEN_START, onFrame, 0.005);
+export function startScenario(seed: number, load: Load, onFrame?: (s: Hospital) => void): Hospital {
+  const warmed = createHospital(seed, load, SCEN_START, onFrame, 0.005);
   const scenario = { start: SCEN_START, surgeAt: null };
   const s: Hospital = { ...warmed, scenario };
   // Re-plan today's discharges with the scenario's slow Monday start.
@@ -1337,7 +1413,7 @@ function sitesStep(s: Hospital, rand: Rand, dt: number): SiteState[] {
   const e = s.scenario ? s.t - s.scenario.start : -1;
   const boost = e >= 0 ? 0.07 * ramp(e, 0, 240) - 0.04 * ramp(e, 420, 720) : 0;
   return s.sites.map((st, i) => {
-    const target = SITES[i].base + diurnal + boost + st.wobble;
+    const target = SITES[i].base + s.load.ward + diurnal + boost + st.wobble;
     const occ = clamp(st.occ + (target - st.occ) * 0.012 * dt + 0.0018 * Math.sqrt(dt) * normal(rand), 0.6, 1.02);
     const wobble = clamp(st.wobble * 0.999 + 0.0006 * normal(rand) * Math.sqrt(dt), -0.04, 0.04);
     return { occ, wobble };
@@ -1633,9 +1709,10 @@ export function journeys(s: Hospital): Journey[] {
 /* Forecast */
 
 /** Admissions a minute from patients not yet in the hospital's systems: new ED arrivals, referrals and direct admits. */
-function newDemandPerMinute(at: number, trend: number, today: boolean, accept: number): number {
+function newDemandPerMinute(at: number, trend: number, today: boolean, accept: number, load: Load): number {
   const hour = Math.floor(minuteOfDay(at) / 60);
-  const ed = (ED_PER_DAY / DAY) * ED_HOURS[hour] * ED_DOW[weekday(at)] * 0.3 * trend;
+  // The forecast knows the season: more ED visits, and more of them admitted.
+  const ed = (ED_PER_DAY / DAY) * ED_HOURS[hour] * ED_DOW[weekday(at)] * load.ed * (0.3 + load.admit) * trend;
   const direct = (DIRECT_PER_DAY / DAY) * DIRECT_HOURS[hour];
   const xfer = (XFER_PER_DAY / DAY) * XFER_HOURS[hour] * accept * trend;
   // Tomorrow's operating list is not built yet, so later days use a typical list.
@@ -1676,7 +1753,7 @@ function edTrend(s: Hospital): number {
   const then = s.recent.find((x) => x.t >= s.t - 120);
   if (!now || !then || now.t - then.t < 60) return 1;
   let expected = 0;
-  for (let m = then.t; m < now.t; m += 5) expected += (ED_PER_DAY / DAY) * ED_HOURS[Math.floor(minuteOfDay(m) / 60)] * ED_DOW[weekday(m)] * 5;
+  for (let m = then.t; m < now.t; m += 5) expected += (ED_PER_DAY / DAY) * ED_HOURS[Math.floor(minuteOfDay(m) / 60)] * ED_DOW[weekday(m)] * s.load.ed * 5;
   return clamp((now.arr - then.arr + 4) / (expected + 4), 0.8, 1.6);
 }
 
@@ -1744,7 +1821,7 @@ function forecastOf(s: Hospital): Forecast {
     const when = t + k * 30;
     if (k > 0) {
       const today = when < endOfDay;
-      const add = adds[k] + newDemandPerMinute(when, 1 + (trend - 1) * clamp(1 - k / 16, 0, 1), today, accept) * 30;
+      const add = adds[k] + newDemandPerMinute(when, 1 + (trend - 1) * clamp(1 - k / 16, 0, 1), today, accept, s.load) * 30;
       let leave = leaves[k];
       if (!today) {
         const h = Math.floor((minuteOfDay(when) - early + DAY) / 60) % 24;
@@ -1884,18 +1961,30 @@ export function dayClock(t: number): string {
   return `${DAY_NAMES[weekday(t)]} ${clockOf(t)}`;
 }
 
-const BASE_UTC = Date.UTC(2026, 11, 17);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Thu, Jan 1, 2026", the hospital's calendar date at `t`. */
+export function dateOf(t: number, base: number): string {
+  const d = new Date(base + Math.round(t) * 60000);
+  return `${DAY_NAMES[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
+
+/** "Jan 3, 2026", from a YYYY-MM-DD date. */
+export function shortDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
 
 /** "2026-12-21 14:30", for FusionTime. */
-export function stamp(t: number): string {
-  const d = new Date(BASE_UTC + Math.round(t) * 60000);
+export function stamp(t: number, base: number): string {
+  const d = new Date(base + Math.round(t) * 60000);
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
 /** "12/21/2026 14:30:00", for the Gantt charts. */
-export function ganttStamp(t: number): string {
-  const d = new Date(BASE_UTC + Math.round(t) * 60000);
+export function ganttStamp(t: number, base: number): string {
+  const d = new Date(base + Math.round(t) * 60000);
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())}/${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:00`;
 }

@@ -1,4 +1,4 @@
-import { CONTROL, KpiStrip, Panel, PlayPause, Segmented, StatusBar, useChartsReady, useTick, type Status } from "@/components/dashboards/kit";
+import { CONTROL, KpiStrip, Panel, PlayPause, Segmented, StatusBar, useChartsReady, useNarrow, useTick, type Status } from "@/components/dashboards/kit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -8,6 +8,7 @@ import {
   clockOf,
   createPlant,
   DT,
+  FRAME_MS,
   LIMITS,
   rodLimit,
   safetyFunctions,
@@ -15,11 +16,11 @@ import {
   startScenario,
   step,
   stopScenario,
-  TICK_MS,
   type Plant,
   type Scenario,
 } from "@/components/dashboards/NuclearPlant.sim";
 import {
+  historySource,
   indicatorSource,
   PAL,
   polygonSource,
@@ -34,6 +35,14 @@ import {
 } from "@/components/dashboards/NuclearPlant.charts";
 import { AckIcon, AlarmRow, Badge, CsfTile, Kpi, LABEL, Legend, PACKS, Reading, Stage, type Built } from "@/components/dashboards/NuclearPlant.parts";
 import { Crossline } from "@/components/dashboards/NuclearPlant.trend";
+import { OUTAGES, REAL_UNIT } from "@/components/dashboards/NuclearPlant.real";
+
+const LAST_OUTAGE = OUTAGES[OUTAGES.length - 1];
+/** "8 Oct 2026" from "2026-10-08". */
+const shortDate = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return `${d.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
 
 interface Entry {
   chart: FusionChartInstance;
@@ -231,19 +240,21 @@ function push(registry: Record<string, Entry>, p: Plant, mode: ChartMode, specs:
     rods.key = rodsKey(p);
   }
   const poly = charts.polygon;
-  if (poly && p.tick % 2 === 0) poly.chart.setChartData(polygonSource(p, topTone(p), mode), "json");
+  // The polygon is redrawn in full, so once a second is enough.
+  if (poly && p.tick % 4 === 0) poly.chart.setChartData(polygonSource(p, topTone(p), mode), "json");
 }
 
 export default function NuclearPlant() {
   const ready = useChartsReady(PACKS);
   const { mode } = useTheme();
+  const narrow = useNarrow();
   const [plant, setPlant] = useState(createPlant);
   const [running, setRunning] = useState(true);
   const charts = useRef<Record<string, Entry>>({});
   const fed = useRef(0);
   const specs = useMemo(() => trendSpecs(mode), [mode]);
 
-  useTick(() => setPlant((p) => step(p)), TICK_MS, running);
+  useTick(() => setPlant((p) => step(step(p))), FRAME_MS, running);
 
   useEffect(() => {
     if (plant.tick === fed.current) return;
@@ -491,7 +502,53 @@ export default function NuclearPlant() {
         </section>
       </div>
 
-      <p className="text-xs text-dim">Unit 1 is a simulated 4-loop pressurised water reactor of 3,411 MWt. The plant clock runs {SPEED} times faster than real time.</p>
+      <Panel
+        title="Unit history"
+        subtitle={`Real, ${REAL_UNIT} daily power, NRC reports`}
+        aside={
+          <div className="flex gap-5">
+            <Reading label="Last refuelling" value={String(LAST_OUTAGE.days)} unit="days" mode={mode} />
+            <Reading label="Back at 100%" value={shortDate(LAST_OUTAGE.full)} unit="" mode={mode} />
+          </div>
+        }
+      >
+        <Stage
+          key={narrow ? "narrow" : "wide"}
+          ready={ready}
+          mode={mode}
+          type="msarea"
+          label={`Area chart of ${REAL_UNIT}'s real percent power every day of 2025 and 2026, with its two refuelling outages shaded`}
+          className="h-60"
+          name={`history-${narrow ? "n" : "w"}`}
+          build={() => ({ source: historySource(mode, narrow), tick: 0, key: "history" })}
+          onChart={keep}
+          onDrop={drop}
+        />
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Unit history key">
+          <li className="flex items-center gap-1.5">
+            <span className="h-0.5 w-4 rounded" style={{ background: PAL[mode].ink }} aria-hidden="true" />
+            Daily power
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="size-3 rounded-sm" style={{ background: PAL[mode].blue, opacity: 0.5 }} aria-hidden="true" />
+            Refuelling outage
+          </li>
+        </ul>
+      </Panel>
+
+      <p className="text-xs text-dim">
+        Unit 1 is a simulated 4-loop pressurised water reactor of 3,411 MWt, the design rating of {REAL_UNIT} in North Carolina. Today&apos;s shift is
+        simulated, and the plant clock runs {SPEED} times faster than real time. The unit history is {REAL_UNIT}&apos;s real record from the{" "}
+        <a
+          href="https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports"
+          target="_blank"
+          rel="noreferrer"
+          className="underline decoration-dotted underline-offset-2 hover:text-ink"
+        >
+          NRC power reactor status reports
+        </a>
+        , public domain.
+      </p>
     </div>
   );
 }

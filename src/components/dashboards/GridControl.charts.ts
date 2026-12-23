@@ -37,9 +37,10 @@ const muted = (mode: ChartMode) => (mode === "dark" ? "#6a7186" : "#8990a2");
 const rule = (mode: ChartMode) => (mode === "dark" ? "#353b4a" : "#d5dae4");
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
+/** One colour per source in MIX order: wind, solar, gas, nuclear, hydro, biomass, imports, other. */
 export const MIX_COLORS: Record<ChartMode, string[]> = {
-  dark: ["#28d9c5", "#f7d046", "#8b93a7", "#8a6cff", "#5b8def", "#ff6b9d", "#b9a8ff"],
-  light: ["#0fb5a4", "#c99a06", "#7a8194", "#6d4bff", "#3f6fd8", "#e0457f", "#9b85f0"],
+  dark: ["#28d9c5", "#f7d046", "#8b93a7", "#8a6cff", "#5b8def", "#ff9f5a", "#b9a8ff", "#ff6b9d"],
+  light: ["#0fb5a4", "#c99a06", "#7a8194", "#6d4bff", "#3f6fd8", "#d9671c", "#9b85f0", "#e0457f"],
 };
 
 export const SERIES = {
@@ -459,6 +460,7 @@ export const mixFeed = (r: MixRow, show: boolean, prev: number, trips: number[],
 // ---------------------------------------------------------------- interconnectors
 
 export function linksSource(fr: Frame, mode: ChartMode, narrow: boolean) {
+  const span = Math.max(1500, Math.ceil(Math.max(...fr.links.map(Math.abs)) / 500) * 500);
   return {
     chart: {
       ...chartSkin(mode),
@@ -466,8 +468,8 @@ export function linksSource(fr: Frame, mode: ChartMode, narrow: boolean) {
       animation: "0",
       showValues: "1",
       showLegend: "0",
-      yAxisMinValue: "-1500",
-      yAxisMaxValue: "1500",
+      yAxisMinValue: String(-span),
+      yAxisMaxValue: String(span),
       setAdaptiveYMin: "0",
       numDivLines: "5",
       formatNumberScale: "0",
@@ -491,7 +493,8 @@ export function linksSource(fr: Frame, mode: ChartMode, narrow: boolean) {
       const up = fr.up[i];
       const mw = fr.links[i];
       return {
-        label: l.name,
+        label: narrow ? l.id : l.name,
+        tooltext: `${l.name}, ${l.short}{br}<b>${up ? `${mw >= 0 ? "Import" : "Export"} ${fmt(Math.abs(mw))} MW` : "Tripped"}</b>{br}Capacity ${fmt(l.cap)} MW`,
         value: up ? mw.toFixed(0) : "0",
         color: up ? (mw >= 0 ? SERIES.importFlow[mode] : SERIES.exportFlow[mode]) : statusHex("offline", mode),
         displayValue: up ? `${mw >= 0 ? "+" : "−"}${fmt(Math.abs(mw))}` : "Tripped",
@@ -698,12 +701,24 @@ export function responseSource(held: number[][], req: number[], mode: ChartMode,
 
 // ---------------------------------------------------------------- balancing cost
 
-export const money = (pounds: number) => (pounds >= 1e6 ? `£${(pounds / 1e6).toFixed(2)}m` : `£${Math.round(pounds / 1000)}k`);
+export const money = (pounds: number) => {
+  const sign = pounds < 0 ? "−" : "";
+  const a = Math.abs(pounds);
+  return a >= 1e6 ? `${sign}£${(a / 1e6).toFixed(2)}m` : `${sign}£${Math.round(a / 1000)}k`;
+};
 
 export function costSource(cost: number[], mode: ChartMode, narrow: boolean) {
-  const steps = ["Energy actions", "Constraint actions", "Response holding"];
-  const step = mode === "dark" ? "#8a6cff" : "#6d4bff";
+  const steps = narrow ? ["Energy", "Constraints", "Reserve"] : ["Energy imbalance", "Constraints", "Reserve and response"];
+  // Each step its own colour; a step that saved money shows in the "good" tone.
+  const colors = mode === "dark" ? ["#b9a8ff", "#ff9f5a", "#5b8def"] : ["#6d4bff", "#d9671c", "#3f6fd8"];
   const total = cost[0] + cost[1] + cost[2];
+  const partials = [cost[0], cost[0] + cost[1], total];
+  const top = Math.max(0, ...partials);
+  const bottom = Math.min(0, ...partials);
+  // Round axis steps of £500k, or £1m on a big day, with room above the tallest bar.
+  const stepK = top - bottom > 4e6 ? 1000 : 500;
+  const highK = Math.max(stepK, Math.ceil((top * 1.15) / 1000 / stepK) * stepK);
+  const lowK = Math.floor((bottom * 1.15) / 1000 / stepK) * stepK;
   return {
     chart: {
       ...chartSkin(mode),
@@ -714,15 +729,16 @@ export function costSource(cost: number[], mode: ChartMode, narrow: boolean) {
       showSumAtEnd: "0",
       // A waterfall scrolls by itself once a bar gets narrower than about 40 px. The three steps and the total stay in view.
       numVisiblePlot: "4",
-      yAxisMinValue: "0",
-      numDivLines: "4",
+      yAxisMinValue: String(lowK),
+      numDivLines: String(Math.max(1, Math.round((highK - lowK) / stepK) - 1)),
+      adjustDiv: "0",
       numberPrefix: "£",
       numberSuffix: "k",
       formatNumberScale: "0",
       decimals: "0",
       valueFontColor: ink(mode),
       placeValuesInside: "0",
-      yAxisMaxValue: String(Math.ceil((total * 1.18) / 500000) * 500),
+      yAxisMaxValue: String(highK),
       plotSpacePercent: "40",
       connectorDashed: "1",
       connectorColor: muted(mode),
@@ -731,7 +747,7 @@ export function costSource(cost: number[], mode: ChartMode, narrow: boolean) {
       plotToolText: "$label{br}<b>$displayValue</b>",
     },
     data: [
-      ...steps.map((label, i) => ({ label, value: (cost[i] / 1000).toFixed(0), color: step, displayValue: money(cost[i]) })),
+      ...steps.map((label, i) => ({ label, value: (cost[i] / 1000).toFixed(0), color: cost[i] < 0 ? toneHex("ok", mode) : colors[i], displayValue: money(cost[i]) })),
       { label: "Total today", isSum: "1", color: mode === "dark" ? "#5fdcc0" : "#0f9f8f", displayValue: money(total) },
     ],
   };

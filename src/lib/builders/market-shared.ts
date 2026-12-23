@@ -2,7 +2,7 @@ import { rng } from "@/lib/data";
 import { type BuildContext, type Builder, type ChartConfig, type DataTable } from "@/lib/builders/shared";
 import { timeChart } from "@/lib/builders/time";
 import { crosshair } from "@/lib/live/crosshair";
-import { cited, sourceLine } from "@/lib/real-data";
+import { cited } from "@/lib/real-data";
 import { STOCK, type StockSlug } from "@/lib/real-data/stock";
 import { DAILY, FIRST_DAY, SIMULATED, WEEKS, type Bar } from "@/lib/builders/stock-data";
 
@@ -89,7 +89,7 @@ export const floorOf = (...lists: Series[]) => Math.floor(Math.min(...lists.flat
 /** A real demo's title and source line, for a FusionTime chart. */
 export const realHeading = (ctx: BuildContext) => {
   const set = STOCK[ctx.meta.slug as StockSlug];
-  return { caption: { text: set.copy.caption }, subcaption: { text: sourceLine(set.copy) }, tooltip: { outputtimeformat: { week: "Week of %d %b %Y" } } };
+  return { caption: { text: set.copy.caption }, tooltip: { outputtimeformat: { week: "Week of %d %b %Y" } } };
 };
 
 interface DailyDemo {
@@ -135,7 +135,7 @@ export const daily =
     const shownCols = Object.fromEntries(Object.entries(cols).map(([k, list]) => [k, list.slice(start)]));
     const dataSource = {
       ...demo.dataSource(ctx, shown, shownCols),
-      ...(sim ? { caption: { text: sim.caption }, subcaption: { text: SIMULATED[sim.why] } } : realHeading(ctx)),
+      ...(sim ? { caption: { text: sim.caption } } : realHeading(ctx)),
     };
     const config: ChartConfig = {
       type: ctx.meta.type,
@@ -158,7 +158,7 @@ export const daily =
         fields: { data: "new FusionCharts.DataStore().createDataTable(table, schema)", ...demo.fields?.(dataSource) },
       },
     };
-    return { config, table: demo.summary(shown, shownCols), ...(set ? cited(set) : {}) };
+    return { config, table: demo.summary(shown, shownCols), ...(set ? cited(set) : {}), ...(sim ? { source: SIMULATED[sim.why] } : {}) };
   };
 
 export const fixed = (v: number | null) => (v === null ? "" : Number(v).toFixed(2));

@@ -41,8 +41,9 @@ test("map explorer searches and renders a map from the CDN", async ({ page, view
   await expect.poll(() => page.locator("main .fc-canvas svg path").count(), { timeout: 30_000 }).toBeGreaterThan(6);
   await expect(page.getByRole("heading", { name: "Related maps" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Map trail" }).getByRole("link", { name: "Germany" })).toBeVisible();
-  // A map picked from the search goes on drilling from there: Bavaria is the most detailed map of its area.
-  await expect(page.getByRole("region", { name: "Inside Bavaria" })).toContainText("most detailed map");
+  // A map picked from the search shows its profile beside it, sourced.
+  await expect(page.getByRole("region", { name: "Bavaria", exact: true })).toContainText("Population");
+  await expect(page.getByRole("region", { name: "Bavaria", exact: true })).toContainText("Source: Wikidata");
   // The card is a chart card: the Code tab holds the map's code in every framework.
   await page.getByRole("tab", { name: "Code", exact: true }).click();
   for (const tab of ["React", "TypeScript", "Angular", "Svelte", "JavaScript", "HTML", "AI prompt"]) {
@@ -128,9 +129,9 @@ test("map explorer drills from the world to a region with clicks on the map, and
   await visit(page, ROUTES.allMaps);
   await shows(page, "World");
   const trail = page.getByRole("navigation", { name: "Map trail" });
-  // At the top the map's name stands alone: no trail, and "World" once.
-  await expect(trail).toHaveCount(0);
-  await expect(page.locator("[data-chart-area]").getByText("World", { exact: true })).toHaveCount(1);
+  // At the top the trail is the world alone, named once in the card's header.
+  await expect(trail.getByRole("listitem")).toHaveText(["World"]);
+  await expect(page.locator("[data-chart-area] header").getByText("World", { exact: true })).toHaveCount(1);
 
   // An area with a map inside shows a pointer, and a click opens its map.
   const europe = await areaPoint(page, "Europe");
@@ -152,12 +153,16 @@ test("map explorer drills from the world to a region with clicks on the map, and
   await expect(trail.getByRole("link").first()).toHaveText("World");
   await expect(trail.getByRole("link").last()).toHaveText("Germany");
   await expect(page.locator("#map-title")).toHaveText("Bavaria");
+  // Every level of the trail is the same size: the levels above are links, the current one ends it.
+  const size = (el: Element) => getComputedStyle(el).fontSize;
+  expect(await trail.getByRole("link").last().evaluate(size)).toBe(await page.locator("#map-title").evaluate(size));
 
-  // An area without a deeper map answers with its name and id, and the map stays.
+  // A plain area shows its own profile in the panel, and the map stays.
   const district = await areaPoint(page, "Oberbayern");
   await page.mouse.click(district.x, district.y);
-  await expect(page.getByRole("status").filter({ hasText: "Oberbayern" })).toContainText("has no deeper map");
+  await expect(page.getByRole("region", { name: "Oberbayern", exact: true })).toContainText("DE.BY.OB");
   await shows(page, "Bavaria");
+  await expect(page.getByText(/deeper map|most detailed/i)).toHaveCount(0);
 
   // Back up by the trail, then with the browser's Back and Forward buttons.
   await trail.getByRole("link", { name: "Germany" }).click();
@@ -198,6 +203,30 @@ test("map explorer's first-visit pin over the United States opens North America"
   await page.reload();
   await shows(page, "World");
   await expect(pin).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("map explorer profiles the map on screen and any area clicked on it, with population, area and source", async ({ page }) => {
+  const errors = collectErrors(page);
+  await visit(page, `${ROUTES.allMaps}?map=tanzania`);
+  await shows(page, "Tanzania");
+  const country = page.getByRole("region", { name: "Tanzania", exact: true });
+  await expect(country).toContainText("Country, in Africa");
+  await expect(country).toContainText("Population");
+  await expect(country).toContainText("km²");
+  await expect(country).toContainText("Source: World Bank");
+
+  const dodoma = await areaPoint(page, "Dodoma");
+  await page.mouse.click(dodoma.x, dodoma.y);
+  const region = page.getByRole("region", { name: "Dodoma", exact: true });
+  await expect(region).toContainText("Population");
+  await expect(region).toContainText("km²");
+  await expect(region).toContainText("Source: Wikidata");
+  await expect(page.locator("#map-title")).toHaveText("Tanzania");
+
+  await region.getByRole("button", { name: "Show Tanzania" }).click();
+  await expect(page.getByRole("region", { name: "Tanzania", exact: true })).toContainText("Source: World Bank");
+  await expect(page.getByText(/deeper map|most detailed/i)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -248,7 +277,7 @@ test("chart builder applies a preset and exports code for every framework", asyn
   expect(errors).toEqual([]);
 });
 
-test("chart builder offers verified accessible styles", async ({ page, viewport }) => {
+test("chart builder offers accessible styles without badges or condition notes", async ({ page, viewport }) => {
   const errors = collectErrors(page);
   await visit(page, ROUTES.themeEditor);
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
@@ -256,7 +285,7 @@ test("chart builder offers verified accessible styles", async ({ page, viewport 
   await page.getByRole("radio", { name: "Accessible" }).click();
   const presets = page.locator('button[aria-pressed]').filter({ hasText: /Protanopia|Deuteranopia|Tritanopia|Achromatopsia|Universal|Low vision|Calm focus|anomaly/ });
   expect(await presets.count()).toBe(10);
-  await expect(page.getByText("WCAG ✓")).toHaveCount(10);
+  await expect(page.getByText(/WCAG|cones/)).toHaveCount(0);
   await page.getByRole("button", { name: /^Deuteranopia/ }).click();
   await expect(page.getByRole("button", { name: /^Deuteranopia/ })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);

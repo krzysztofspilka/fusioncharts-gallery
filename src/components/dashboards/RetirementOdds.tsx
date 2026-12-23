@@ -17,8 +17,10 @@ import {
 } from "@/components/dashboards/RetirementOdds.charts";
 import { usePlanner, type Results } from "@/components/dashboards/RetirementOdds.planner";
 import { Chart, Group, Key, LABEL, Legend, Placeholder, pushGauge, Slider, Stat, Stats, Updating, useThrottled } from "@/components/dashboards/RetirementOdds.parts";
+import { AS_OF, COLA, CPI, YIELDS } from "@/components/dashboards/RetirementOdds.real";
 import {
   ASSETS,
+  BREAKEVEN,
   DEFAULT_PLAN,
   dollars,
   FLOOR,
@@ -32,6 +34,7 @@ import {
   RULES,
   SCENARIOS,
   scenarioOf,
+  survival,
   type Outcome,
   type Plan,
   type PlanKey,
@@ -104,6 +107,24 @@ const SCENARIO_SHORT: Record<ScenarioId, string> = { base: "Base", decade: "Bad 
 
 const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
 
+const SOURCES = [
+  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve" },
+  { name: "BLS consumer prices", url: "https://www.bls.gov/cpi/" },
+  { name: "SSA COLAs", url: "https://www.ssa.gov/oact/cola/colaseries.html" },
+  { name: "SSA life table", url: "https://www.ssa.gov/oact/STATS/table4c6.html" },
+];
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** The latest CPI reading, and December 2025's, as a change on a year earlier. */
+const CPI_LATEST = (() => {
+  let i = CPI.values.length - 1;
+  while (i > 0 && CPI.values[i] === null) i -= 1;
+  const [y, m] = CPI.first.split("-").map(Number);
+  const month = m - 1 + i;
+  return { label: `${MONTH_NAMES[month % 12]} ${y + Math.floor(month / 12)}`, value: CPI.values[i] ?? 0, dec2025: CPI.values[11] ?? 0 };
+})();
+const AS_OF_LABEL = `${Number(AS_OF.slice(8, 10))} ${MONTH_NAMES[Number(AS_OF.slice(5, 7)) - 1]} ${AS_OF.slice(0, 4)}`;
+
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const at = (o: Outcome, view: View, value: number, t: number) => (view === "nominal" ? value * o.deflator[Math.min(t, o.deflator.length - 1)] : value);
 const topDecile = (o: Outcome) => o.finals[Math.floor(0.9 * (o.finals.length - 1))];
@@ -151,12 +172,18 @@ export default function RetirementOdds() {
         label="Plan status"
       >
         <Segmented label="Show money in" options={VIEW_OPTIONS} value={view} onChange={setView} />
-        <button type="button" onClick={() => setSeed(nextSeed())} className={CONTROL}>
-          New markets
+        <button type="button" onClick={() => setSeed(nextSeed())} title="Draw 1,000 new random markets and recalculate the odds" className={CONTROL}>
+          Rerun markets
         </button>
-        <button type="button" aria-pressed={cycling} onClick={() => setCycling((c) => !c)} className={cn(CONTROL, cycling && "border-brand2 bg-control-selected")}>
+        <button
+          type="button"
+          aria-pressed={cycling}
+          onClick={() => setCycling((c) => !c)}
+          title="Rerun the markets every few seconds, to see how much the odds move by chance"
+          className={cn(CONTROL, cycling && "border-brand2 bg-control-selected")}
+        >
           <StatusDot tone="info" pulse={cycling} />
-          Cycle
+          Auto rerun
         </button>
       </StatusBar>
 
@@ -200,7 +227,18 @@ export default function RetirementOdds() {
         <OutcomesPanel mode={mode} narrow={narrow} main={main} view={view} />
       </div>
 
-      <p className="text-xs text-dim">Illustrative figures from assumed returns. Not financial advice.</p>
+      <p className="text-xs text-dim">
+        Model estimate. Stock returns are assumed; bond returns, inflation and the discount rate start from Treasury yields on {AS_OF_LABEL}. Not financial
+        advice.
+        <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+          <span>Sources</span>
+          {SOURCES.map((s) => (
+            <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-ink">
+              {s.name}
+            </a>
+          ))}
+        </span>
+      </p>
     </div>
   );
 }
@@ -240,6 +278,7 @@ const Inputs = memo(function Inputs({
               onChange={(value) => update(c.key, value)}
             />
           ))}
+          {g.title === "Client" && <Survival age={plan.age} to={plan.endAge} />}
           {g.title === "Retirement income" && (
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] text-muted">
@@ -253,14 +292,32 @@ const Inputs = memo(function Inputs({
       ))}
 
       <div className="rounded-xl border border-line bg-surface2 px-3.5 py-3 text-xs">
-      <dl className="grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-1.5">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
+        <dt className={LABEL}>Market today</dt>
+        <dd className={cn(LABEL, "text-right")}>{AS_OF_LABEL}</dd>
+        <dt className="text-muted">10-year Treasury</dt>
+        <dd className="text-right tabular-nums text-ink">{YIELDS.nominal10.toFixed(2)}%</dd>
+        <dt className="text-muted">10-year TIPS, real</dt>
+        <dd className="text-right tabular-nums text-ink">{YIELDS.real10.toFixed(2)}%</dd>
+        <dt className="text-muted">Inflation priced in</dt>
+        <dd className="text-right tabular-nums text-ink">{BREAKEVEN.toFixed(2)}%</dd>
+        <dt className="text-muted">CPI, year to {CPI_LATEST.label.slice(0, 3)}</dt>
+        <dd className="text-right tabular-nums text-ink">{CPI_LATEST.value.toFixed(1)}%</dd>
+        <dt className="text-muted">CPI in 2025</dt>
+        <dd className="text-right tabular-nums text-ink">{CPI_LATEST.dec2025.toFixed(1)}%</dd>
+        <dt className="text-muted">COLA in 2026</dt>
+        <dd className="text-right tabular-nums text-ink">{COLA[2026].toFixed(1)}%</dd>
+        <dt className="text-muted">COLA in 2027</dt>
+        <dd className="text-right tabular-nums text-ink">{COLA[2027].toFixed(1)}%</dd>
+      </dl>
+      <dl className="mt-2.5 grid grid-cols-[1fr_auto_auto] gap-x-4 gap-y-1.5 border-t border-line pt-2.5">
         <dt className={LABEL}>Assumed</dt>
         <dd className={cn(LABEL, "text-right")}>Return</dd>
         <dd className={cn(LABEL, "text-right")}>Swing</dd>
         <dt className="text-muted">Stocks</dt>
         <dd className="text-right tabular-nums text-ink">{(ASSETS.stocks.mean * 100).toFixed(1)}%</dd>
         <dd className="text-right tabular-nums text-ink">{(ASSETS.stocks.vol * 100).toFixed(1)}%</dd>
-        <dt className="text-muted">Bonds</dt>
+        <dt className="text-muted">Bonds at 10-year</dt>
         <dd className="text-right tabular-nums text-ink">{(ASSETS.bonds.mean * 100).toFixed(1)}%</dd>
         <dd className="text-right tabular-nums text-ink">{(ASSETS.bonds.vol * 100).toFixed(1)}%</dd>
         <dt className="text-muted">Mix today</dt>
@@ -281,6 +338,17 @@ const Inputs = memo(function Inputs({
   );
 });
 
+/** How many people of the client's age live to the end of the plan, from the SSA's life table. */
+function Survival({ age, to }: { age: number; to: number }) {
+  const men = survival("male", age, to);
+  const women = survival("female", age, to);
+  return (
+    <p className="text-xs leading-relaxed text-dim">
+      Of people aged {age}, {pct(men)} of men and {pct(women)} of women live to {to}
+    </p>
+  );
+}
+
 /* ---------- Portfolio fan ---------- */
 
 const FanPanel = memo(function FanPanel({ mode, narrow, main, view }: { mode: ChartMode; narrow: boolean; main: Results["main"]; view: View }) {
@@ -294,7 +362,7 @@ const FanPanel = memo(function FanPanel({ mode, narrow, main, view }: { mode: Ch
     <Panel
       className="xl:flex-1"
       title="Portfolio over time"
-      subtitle={`Percentiles of ${PATHS.toLocaleString("en-US")} markets, ${view === "real" ? "today's money" : "future dollars"}`}
+      subtitle={`Model estimate, ${PATHS.toLocaleString("en-US")} markets, ${view === "real" ? "today's money" : "future dollars"}`}
       aside={
         <Legend>
           <Key color={c.brand} alpha={mode === "dark" ? 0.62 : 0.44} label="Middle 50%" />

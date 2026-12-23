@@ -2,7 +2,7 @@ import { rng } from "@/lib/data";
 import { chart, mix, num, str, surface, table, type BuildContext, type Builder, type ChartConfig, type DataTable } from "@/lib/builders/shared";
 import { timeChart } from "@/lib/builders/time";
 import { crosshair } from "@/lib/live/crosshair";
-import { cited, copyAttrs, sourceLine } from "@/lib/real-data";
+import { cited, copyAttrs } from "@/lib/real-data";
 import { BRENT_MONTHLY, DOLLAR_WEIGHTS, JPY_MONTH_ENDS } from "@/lib/real-data/markets-shared";
 import { STOCK, type StockSlug } from "@/lib/real-data/stock";
 import { BOOK, DAILY, DEPTH, FIRST_DAY, INTRADAY, SIMULATED, WEEKS, fxDays, simCaption, weekly as weeklyCandles, type Bar } from "@/lib/builders/stock-data";
@@ -21,11 +21,11 @@ type Columns = Record<string, Series>;
 /** A demo's real data: its title, source line, note and sources. */
 const realSet = (ctx: BuildContext) => STOCK[ctx.meta.slug as StockSlug];
 
-/** A FusionTime chart's title and source line. */
-const heading = (caption: string, subcaption: string) => ({ caption: { text: caption }, subcaption: { text: subcaption } });
+/** A FusionTime chart's title. Its source line, or why its data is simulated, sits under the chart. */
+const heading = (caption: string) => ({ caption: { text: caption } });
 /** Tooltips and the crossline name a weekly candle by its week. */
 const WEEK_TIP = { tooltip: { outputtimeformat: { week: "Week of %d %b %Y" } } };
-const realHeading = (ctx: BuildContext) => ({ ...heading(realSet(ctx).copy.caption, sourceLine(realSet(ctx).copy)), ...WEEK_TIP });
+const realHeading = (ctx: BuildContext) => ({ ...heading(realSet(ctx).copy.caption), ...WEEK_TIP });
 
 const round = (v: number) => Number(v.toFixed(2));
 const sum = (list: number[]) => list.reduce((a, v) => a + v, 0);
@@ -273,7 +273,7 @@ const daily =
     const markers = demo.markers?.find(all, cols, start);
     const dataSource = {
       ...demo.dataSource(ctx, shown, shownCols),
-      ...(sim ? heading(sim.caption, SIMULATED[sim.why]) : realHeading(ctx)),
+      ...(sim ? heading(sim.caption) : realHeading(ctx)),
       ...(markers ? { datamarker: markers } : {}),
     };
     const config: ChartConfig = {
@@ -298,7 +298,7 @@ const daily =
         fields: { data: "new FusionCharts.DataStore().createDataTable(table, schema)", ...(markers ? { datamarker: "markers" } : {}), ...demo.fields?.(dataSource) },
       },
     };
-    return { config, table: demo.summary(shown, shownCols), ...(set ? cited(set) : {}) };
+    return { config, table: demo.summary(shown, shownCols), ...(set ? cited(set) : {}), ...(sim ? { source: SIMULATED[sim.why] } : {}) };
   };
 
 const priceCells = (row: Bar) => [String(row[0]), ...row.slice(1, 5).map((v) => Number(v).toFixed(2))];
@@ -783,7 +783,7 @@ const intraday: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: stockSource(ctx, [ctx.palette[4], ctx.palette[1], ctx.tone.gain, ctx.tone.loss], { multiCanvas: true, canvasHeightProportion: "3:1" }, {
-        ...heading("Simulated intraday prices with VWAP", SIMULATED.intraday),
+        ...heading("Simulated intraday prices with VWAP"),
         xAxis: { showclippingcue: "1", clip: NIGHTS },
         yAxis: [
           { title: "Price", format: { prefix: "$" }, min: floorOf(rows.map((r) => r[3])), plot: [CANDLES, bandIn("VWAP band", "Upper", "Lower"), lineIn("VWAP")] },
@@ -830,6 +830,7 @@ const intraday: Builder = (ctx) => {
       ["Time", ...OHLC, "Volume", "VWAP"],
       firstRows(rows).map((row, i) => [...priceCells(row), num(Number(row[5])), withVwap[i][5] === null ? "starts" : Number(withVwap[i][5]).toFixed(2)]),
     ),
+    source: SIMULATED.intraday,
   };
 };
 
@@ -924,7 +925,7 @@ const depthChart: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: chart(ctx, { ...simCaption("A simulated order book, added up from the mid price", "book"), xAxisName: "Price", yAxisName: "Orders waiting", labelStep: "8", drawAnchors: "0", plotFillAlpha: "45", plotToolText: "<b>$seriesName</b> at $label<br/>$dataValue in total" }),
+        chart: chart(ctx, { ...simCaption("A simulated order book, added up from the mid price"), xAxisName: "Price", yAxisName: "Orders waiting", labelStep: "8", drawAnchors: "0", plotFillAlpha: "45", plotToolText: "<b>$seriesName</b> at $label<br/>$dataValue in total" }),
         categories: [{ category: [...DEPTH.prices.slice(0, mid + 1).map(label), { vline: "true", linePosition: "0", dashed: "1", label: "Mid $100.00" }, ...DEPTH.prices.slice(mid + 1).map(label)] }],
         dataset: [
           { seriesname: "Bids", color: ctx.tone.gain, data: [...bidDepth.map((v) => ({ value: str(v) })), ...empty(gap + askDepth.length)] },
@@ -960,6 +961,7 @@ const depthChart: Builder = (ctx) => {
       ["Level", "Bid price", "Bid size", "Ask price", "Ask size"],
       bids.map((b, i) => [`${i + 1}`, `$${(99.75 - 0.25 * i).toFixed(2)}`, num(b), `$${(100.25 + 0.25 * i).toFixed(2)}`, num(asks[i])]),
     ),
+    source: SIMULATED.book,
   };
 };
 
@@ -1044,7 +1046,7 @@ const profile: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: chart(ctx, { ...simCaption("Simulated volume traded at each price", "volume"), xAxisName: "Price", yAxisName: "Volume (millions)", plotSpacePercent: "12", plotToolText: "<b>$seriesName</b> near $label<br/>$dataValue million" }),
+        chart: chart(ctx, { ...simCaption("Simulated volume traded at each price"), xAxisName: "Price", yAxisName: "Volume (millions)", plotSpacePercent: "12", plotToolText: "<b>$seriesName</b> near $label<br/>$dataValue million" }),
         categories: [{ category: p.labels.map((label) => ({ label })) }],
         dataset: [
           { seriesname: "Up days", color: ctx.tone.gain, data: cells(p.up) },
@@ -1069,6 +1071,7 @@ const profile: Builder = (ctx) => {
       ["Price range", "Up days (M)", "Down days (M)", "Value area"],
       p.labels.map((l, i) => [l, p.up[i].toFixed(2), p.down[i].toFixed(2), p.inValue[i] ? "Yes" : "No"]),
     ),
+    source: SIMULATED.volume,
   };
 };
 
@@ -1693,7 +1696,7 @@ const orderBook: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: chart(ctx, { ...simCaption("A simulated order book at its best eight prices", "book"), showValues: "1", plotSpacePercent: "20", xAxisName: "Price", yAxisName: "Size", showLegend: "1" }),
+        chart: chart(ctx, { ...simCaption("A simulated order book at its best eight prices"), showValues: "1", plotSpacePercent: "20", xAxisName: "Price", yAxisName: "Size", showLegend: "1" }),
         categories: [{ category: [...askPrices.map((p) => ({ label: `$${p}` })), { label: "Spread $0.50" }, ...bidPrices.map((p) => ({ label: `$${p}` }))] }],
         dataset: [
           { seriesname: "Asks", color: ctx.tone.loss, data: [...[...asks].reverse().map((v, i) => ({ value: String(v), tooltext: `Asks at $${askPrices[i]}: ${v}` })), ...blank] },
@@ -1724,6 +1727,7 @@ const orderBook: Builder = (ctx) => {
       ["Level", "Bid price", "Bids", "Ask price", "Asks"],
       bids.map((b, i) => [`${i + 1}`, `$${bidPrices[i]}`, num(b), `$${(100.25 + 0.25 * i).toFixed(2)}`, num(asks[i])]),
     ),
+    source: SIMULATED.book,
   };
 };
 

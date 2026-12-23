@@ -63,10 +63,11 @@ test.describe("Markdown twins", () => {
       expect(text).toContain(`\n# ${field("title")}\n`);
       if (table) expect(text).toMatch(/^\| --- \|/m);
 
-      // The twin says what the page's own description says.
+      // The twin opens as the page's own description does. The page may trim or add a sentence to suit search length.
       const html = await (await request.get(withBase(path))).text();
       const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "");
-      expect(field("description")).toBe(description);
+      const opening = (text: string) => text.split(/(?<=\.)\s/)[0].replace(/\.$/, "");
+      expect(opening(description), path).toBe(opening(field("description")));
     });
   }
 

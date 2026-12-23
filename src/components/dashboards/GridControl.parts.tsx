@@ -8,6 +8,7 @@ import type { ChartMode } from "@/lib/skins";
 import { CIRCUITS, circuitName, SGT_LIMIT, SGTS, SUB_BY_ID, type Sub } from "@/components/dashboards/GridControl.net";
 import { ampsOf, BAND_SHARE, clock, DAY, forecastAt, loadStatus, pctText, RATING_A, SUB_INDEX, type Frame, type MinuteRow } from "@/components/dashboards/GridControl.sim";
 import { ink, SERIES, surface } from "@/components/dashboards/GridControl.charts";
+import { REAL_DATE } from "@/components/dashboards/GridControl.real";
 
 const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -79,9 +80,10 @@ const SCHEMA = [
 ];
 
 const pad = (n: number) => String(n).padStart(2, "0");
+/** A wall-clock stamp for grid time `t`. `day0` is the day's midnight as if the clock were UTC, so no time zone shifts it. */
 function stamp(day0: number, t: number): string {
   const d = new Date(day0 + t * 1000);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
 
 const gw = (mw: number) => Math.round(mw / 10) / 100;
@@ -446,5 +448,25 @@ export function ReplayBar({
       </label>
       <p className="text-xs text-dim">Live is paused while you replay</p>
     </div>
+  );
+}
+
+const LINK_CLASS = "underline decoration-dotted underline-offset-2 hover:text-ink";
+
+/** The footnote: what is real, where it comes from and what is simulated. */
+export function Sources({ sim }: { sim: boolean }) {
+  return (
+    <p className="text-xs text-dim">
+      Real grid replay of Great Britain on {REAL_DATE}, the day NESO reported a zero-carbon record.{" "}
+      {sim ? "The trip now playing is simulated." : "Each second plays 15 s of the day."} The network below the national totals is simulated. Sources:{" "}
+      <a href="https://bmrs.elexon.co.uk" target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        Elexon BMRS
+      </a>
+      , BSC open data licence, and{" "}
+      <a href="https://www.neso.energy/data-portal" target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        NESO Data Portal
+      </a>
+      , NESO Open Data Licence.
+    </p>
   );
 }

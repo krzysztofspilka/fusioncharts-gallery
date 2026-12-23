@@ -9,16 +9,25 @@ import { structuredData, type DemoSchema, type PageSchema, type SchemaCrumb } fr
 import { getMapDemo, isMapChartDemo } from "@/lib/map-demos";
 import { markdownPathFor } from "@/lib/markdown/paths";
 import { ROUTES } from "@/lib/routes";
-import { LOGO_URL, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
+import { LOGO_URL, pageTitle, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
+import { SOLUTIONS } from "@/lib/solutions";
+import { demoShareImage, SHARE_IMAGES, type ShareImage } from "@/lib/discovery/share-images";
+import { endsWithChart, fitDescription, fitTitle, numberWord } from "@/components/site/seo";
 
-/** What the layout puts in a page's `<head>` besides its title: the links and the structured data that describe it. */
+/** What the layout puts in a page's `<head>`: its words for search results, its links and its structured data. */
 export interface PageHead {
+  /** The browser tab's title, also the title of link previews: 50 to 60 characters where the page's name allows. */
+  title: string;
+  /** The search result's snippet, also the description of link previews: 120 to 160 characters. */
+  description: string;
   /** The page's one address, absolute. Null for the 404 page, which has none. */
   canonical: string | null;
   /** The page's Markdown twin, absolute, where it has one. */
   markdown: string | null;
   /** Open Graph's kind: the home page, galleries and tools are a website; a single demo or dashboard is an article. */
   ogType: "website" | "article";
+  /** The picture link previews show, with its address made absolute. */
+  image: ShareImage & { url: string };
   /** JSON-LD for the page, or null where none fits. */
   jsonLd: object | null;
 }
@@ -31,9 +40,54 @@ interface PageInput {
   description: string;
   site: URL;
   base: string;
-  /** The share image, absolute. */
-  image: string;
 }
+
+/** The Code tab's frameworks, as a word: "six". */
+const FRAMEWORK_COUNT = numberWord(FRAMEWORKS.filter((f) => f.id !== "prompt").length);
+const CODE_LINE = `Copy its code in ${FRAMEWORK_COUNT} frameworks, or as a prompt for an AI assistant.`;
+
+/**
+ * Titles and descriptions for the pages that have one each. The galleries' own lines are short taglines, so search
+ * results get a fuller title here, and a second sentence after the page's own line.
+ */
+const FIXED: Record<string, { title: string; extras: string[] }> = {
+  [ROUTES.home]: {
+    title: "FusionCharts: the human story told in live JavaScript charts",
+    extras: ["Every chart in it is a live FusionCharts demo, with code for your own app.", "Every chart in it is a live FusionCharts demo."],
+  },
+  [ROUTES.charts]: {
+    title: fitTitle("Interactive JavaScript chart demos with code", []),
+    extras: ["Every chart type, drawn live with real data where it exists.", `Open any demo for its data table and its code in ${FRAMEWORK_COUNT} frameworks.`],
+  },
+  [ROUTES.stock]: {
+    title: fitTitle("Stock and trading chart demos in JavaScript", []),
+    extras: ["Each one draws live in your browser, with its data and code.", "Each demo comes with its data and code."],
+  },
+  [ROUTES.maps]: {
+    title: fitTitle("JavaScript map demos: 2,000+ interactive maps", []),
+    extras: ["Browse every map from the world down to regions, each with the code to draw it.", "Every example runs live in your browser."],
+  },
+  [ROUTES.allMaps]: {
+    title: fitTitle("Map explorer: browse 2,000+ JavaScript maps", []),
+    extras: ["Each map shows its name in FusionCharts and the code to draw it.", "Search any country or region by name."],
+  },
+  [ROUTES.dashboards]: {
+    title: fitTitle("Live JavaScript dashboard demos with charts", []),
+    extras: ["Pick a field, such as finance or transport, and open a full screen of charts.", "Each one shows the charts it is made of."],
+  },
+  [ROUTES.themeEditor]: {
+    title: fitTitle("Theme Editor: style and export a chart theme", []),
+    extras: ["It runs in your browser, with nothing to install.", "The theme works with every FusionCharts chart."],
+  },
+  [ROUTES.lens]: {
+    title: fitTitle("FusionLens: chart analysis toolbar and chat", []),
+    extras: ["Try it on live charts below."],
+  },
+  [ROUTES.solutions]: {
+    title: fitTitle(`Solutions: dashboards for ${numberWord(SOLUTIONS.length)} industries`, []),
+    extras: ["Each industry links to the dashboards that show its work best.", "Every dashboard runs live in your browser."],
+  },
+};
 
 const COLLECTIONS = new Set<string>([ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions]);
 const TOOLS = new Set<string>([ROUTES.themeEditor, ROUTES.lens]);
@@ -90,19 +144,102 @@ async function demoSchema(slug: string, title: string, markdownUrl: string | und
   };
 }
 
-/**
- * Works out a page's head from its address: canonical, Markdown twin, Open Graph kind and JSON-LD. The breadcrumbs it
- * describes are the ones each page shows, from the same catalogs and helpers.
- */
-export async function pageHead({ path, title, description, site, base, image }: PageInput): Promise<PageHead> {
-  if (!isSitePage(path)) return { canonical: null, markdown: null, ogType: "website", jsonLd: null };
+/** A demo's or dashboard's title and description for search results, built from its catalog entry. */
+async function itemSeo(path: string, title: string | undefined, description: string): Promise<{ title: string; description: string; image: ShareImage } | null> {
+  const chartSlug = slugAfter(path, ROUTES.charts) ?? slugAfter(path, ROUTES.stock);
+  if (chartSlug) {
+    const meta = getChart(chartSlug);
+    if (!meta) return null;
+    const stock = categoryOf(chartSlug) === "stock";
+    const name = title ?? meta.title;
+    const kind = stock ? "stock" : "chart";
+    const qualifiers = endsWithChart(name)
+      ? [": interactive JavaScript demo with code", ": JavaScript demo with code", ": JavaScript demo", " demo", ""]
+      : [
+          `: interactive JavaScript ${stock ? "stock chart" : "chart"} demo`,
+          `: JavaScript ${stock ? "stock chart" : "chart"} demo with code`,
+          `: JavaScript ${stock ? "stock chart" : "chart"} demo`,
+          `: JavaScript ${kind} demo`,
+          `: ${stock ? "stock chart" : "chart"} demo`,
+          `: ${kind} demo`,
+          " demo",
+          "",
+        ];
+    await loadAllBuilders();
+    const real = (buildDemo(chartSlug, "light")?.sources?.length ?? 0) > 0;
+    return {
+      title: fitTitle(name, qualifiers),
+      description: fitDescription(description, [
+        real ? "A live FusionCharts demo drawn from real, sourced data." : "A live, interactive FusionCharts demo.",
+        CODE_LINE,
+        "Its numbers sit in a table under the chart.",
+      ]),
+      image: demoShareImage(chartSlug, meta.title),
+    };
+  }
+  const exampleSlug = slugAfter(path, ROUTES.mapExamples);
+  if (exampleSlug) {
+    const item = getMapDemo(exampleSlug);
+    if (!item) return null;
+    // A title that already ends in "Map" isn't followed by "map example".
+    const qualifiers = /\bmap$/i.test(item.title)
+      ? [": interactive JavaScript example", ": live JavaScript example", ": JavaScript example", " example", ""]
+      : [": interactive JavaScript map example", ": JavaScript map example", ": map example", " map example", ""];
+    return {
+      title: fitTitle(item.title, qualifiers),
+      description: fitDescription(item.summary, [
+        item.sources?.length ? "Built with FusionCharts maps on real data." : "Built with FusionCharts maps.",
+        "Open the code to build your own.",
+        "It runs live in your browser, with nothing to install.",
+      ]),
+      image: SHARE_IMAGES.maps,
+    };
+  }
+  const dashboardSlug = slugAfter(path, ROUTES.dashboards);
+  if (dashboardSlug) {
+    const item = getDashboard(dashboardSlug);
+    if (!item) return null;
+    return {
+      title: fitTitle(item.title, [": live JavaScript dashboard demo", ": JavaScript dashboard demo", ": dashboard demo", " dashboard", ""]),
+      description: fitDescription(item.summary, ["A live FusionCharts dashboard, running in your browser.", "Built with FusionCharts."]),
+      image: SHARE_IMAGES.dashboards,
+    };
+  }
+  return null;
+}
 
+/** The section picture for a page without its own. */
+function sectionImage(path: string): ShareImage {
+  if (path.startsWith(ROUTES.stock)) return SHARE_IMAGES.stock;
+  if (path.startsWith(ROUTES.charts)) return SHARE_IMAGES.charts;
+  if (path.startsWith(ROUTES.maps)) return SHARE_IMAGES.maps;
+  if (path.startsWith(ROUTES.dashboards) || path === ROUTES.solutions) return SHARE_IMAGES.dashboards;
+  return SHARE_IMAGES.home;
+}
+
+/**
+ * Works out a page's head from its address: its title and description for search results, canonical, Markdown twin,
+ * Open Graph kind, share picture and JSON-LD. The breadcrumbs it describes are the ones each page shows, from the
+ * same catalogs and helpers.
+ */
+export async function pageHead({ path, title, description, site, base }: PageInput): Promise<PageHead> {
   const url = (p: string) => absoluteUrl(p, site, base);
+  const fixed = FIXED[path];
+  const item = fixed ? null : await itemSeo(path, title, description);
+  const picture = item?.image ?? sectionImage(path);
+  const image = { ...picture, url: url(picture.path) };
+  const seo = {
+    title: fixed?.title ?? item?.title ?? pageTitle(title),
+    description: item?.description ?? fitDescription(description, fixed?.extras ?? []),
+    image,
+  };
+  if (!isSitePage(path)) return { ...seo, canonical: null, markdown: null, ogType: "website", jsonLd: null };
+
   const canonical = url(path);
   const twin = markdownPathFor(path);
   const markdown = twin ? url(twin) : null;
   const siteInfo = { name: SITE_NAME, description: SITE_DESCRIPTION, url: url(ROUTES.home) };
-  const common = { site: siteInfo, url: canonical, name: title ?? SITE_NAME, description, image };
+  const common = { site: siteInfo, url: canonical, name: title ?? SITE_NAME, description: seo.description, image: image.url };
   const crumbs = (trail: { label: string; href: string }[], current: string): SchemaCrumb[] => [
     ...trail.map((c) => ({ name: c.label, url: url(c.href) })),
     { name: current, url: canonical },
@@ -161,5 +298,5 @@ export async function pageHead({ path, title, description, site, base, image }: 
 
   // A single demo, map example or dashboard is an article; the map explorer, like the galleries, is a website.
   const single = path !== ROUTES.allMaps && (schema?.kind === "demo" || schema?.kind === "page");
-  return { canonical, markdown, ogType: single ? "article" : "website", jsonLd: schema && structuredData(schema) };
+  return { ...seo, canonical, markdown, ogType: single ? "article" : "website", jsonLd: schema && structuredData(schema) };
 }

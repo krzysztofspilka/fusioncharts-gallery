@@ -38,6 +38,10 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | Sitemap | Done, 329 addresses | Every page a crawler should read, and nothing else. Redirect pages and tile pictures stay out | `src/pages/sitemap.xml.ts` |
 | Canonical links | Done | One address per page. Each redirect page from an old address points to its new page and carries `noindex` | `page-head.ts`, `src/pages/[...legacy].astro` |
 | Structured data | Done | JSON-LD on every page, with breadcrumbs. A demo also describes its code, and a dataset that cites its sources | `src/lib/discovery/structured-data.ts` |
+| Titles and descriptions | Done | Every page has its own title of 50 to 60 characters and description of 120 to 160, so search results show them whole | `src/components/site/page-head.ts`, `seo.ts` |
+| Share pictures | Done | Link previews show a 1200 × 630 picture: one per section, and one per Charts and Stock demo drawn at build time from its tile | `src/lib/discovery/share-images.ts`, `src/pages/og/demos/[slug].png.ts`, `public/og/` |
+| Icons and web manifest | Done | An SVG favicon with an ICO fallback, an Apple touch icon, and a manifest with 192 and 512 px icons | `public/`, `SiteLayout.astro` |
+| Search checks | Done | `tests/seo.spec.ts` checks each kind of page's head and headings, and that every page in the sitemap answers 200 and names itself as canonical | `tests/seo.spec.ts` |
 | Content without JavaScript | Done for chart pages | The build writes each chart's data table into the HTML. Interactive pages lean on their twins | `src/components/charts/ChartFrame.tsx` |
 | Accessible charts | Done | Each chart is an image with a name for screen readers, with its numbers in a table beside it. What helps a screen reader helps an agent too | `ChartFrame.tsx`, `tests/accessibility.spec.ts` |
 | AI prompt tab | Done | A short brief, shaped like an agent skill, that a coding assistant can rebuild the example from. It comes from the same model as the code, so it can't drift | `src/lib/ai-prompt.ts` |

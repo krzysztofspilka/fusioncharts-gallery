@@ -5,6 +5,9 @@ import type { Desk } from "@/components/dashboards/TradingDesk.engine";
 
 export const DeskContext = createContext<Desk | null>(null);
 
+/** Whether the panel's slot is on screen. Panels off screen skip their ticks, so only what is seen re-renders. */
+const SlotVisible = createContext(true);
+
 export function useDesk(): Desk {
   const desk = useContext(DeskContext);
   if (!desk) throw new Error("useDesk needs a DeskContext provider");
@@ -19,37 +22,42 @@ export function useDesk(): Desk {
 export function useDeskRead<T>(read: (desk: Desk) => T, ms: number, key: (desk: Desk) => string | number = (d) => d.version, deps = "", phase = 0): T {
   const desk = useDesk();
   const [state, setState] = useState(() => ({ k: `${key(desk)}|${deps}`, deps, v: read(desk) }));
-  const [started, setStarted] = useState(phase === 0);
   const latest = useRef({ read, key, deps });
   useEffect(() => {
     latest.current = { read, key, deps };
   });
-  useEffect(() => {
-    if (started) return;
-    const id = setTimeout(() => setStarted(true), phase);
-    return () => clearTimeout(id);
-  }, [started, phase]);
-  useTick(
+  usePhasedTick(
     () => {
       const { read: r, key: kf, deps: d } = latest.current;
       const k = `${kf(desk)}|${d}`;
       setState((s) => (s.k === k ? s : { k, deps: d, v: r(desk) }));
     },
     ms,
-    started,
+    phase,
   );
   return state.deps === deps ? state.v : read(desk);
 }
 
-/** `useTick` that starts `phase` ms late, to spread chart updates across the second. */
+/**
+ * `useTick` that starts `phase` ms late, to spread chart updates across the second. It stops while its slot is off
+ * screen and runs once as soon as the slot scrolls back in.
+ */
 export function usePhasedTick(callback: () => void, ms: number, phase: number): void {
+  const visible = useContext(SlotVisible);
   const [started, setStarted] = useState(phase === 0);
+  const latest = useRef(callback);
+  useEffect(() => {
+    latest.current = callback;
+  });
   useEffect(() => {
     if (started) return;
     const id = setTimeout(() => setStarted(true), phase);
     return () => clearTimeout(id);
   }, [started, phase]);
-  useTick(callback, ms, started);
+  useEffect(() => {
+    if (visible && started) latest.current();
+  }, [visible, started]);
+  useTick(callback, ms, started && visible);
 }
 
 /*
@@ -93,12 +101,21 @@ export function Flash({ value, children, className }: { value: number; children:
   );
 }
 
-/** A grid cell that the command bar can jump to. */
+/** A grid cell that the command bar can jump to. Its panels pause while it is off screen. */
 export function Slot({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
+  const cell = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const el = cell.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
     // Paint containment keeps a changed number from repainting the whole page.
-    <div id={`td-${id}`} tabIndex={-1} className={cn("flex min-w-0 scroll-mt-20 flex-col rounded-2xl outline-none [contain:layout_paint] [&>section]:flex-1", className)}>
-      {children}
+    <div ref={cell} id={`td-${id}`} tabIndex={-1} className={cn("flex min-w-0 scroll-mt-20 flex-col rounded-2xl outline-none [contain:layout_paint] [&>section]:flex-1", className)}>
+      <SlotVisible.Provider value={visible}>{children}</SlotVisible.Provider>
     </div>
   );
 }

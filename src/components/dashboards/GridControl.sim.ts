@@ -1,14 +1,15 @@
 /**
- * Grid control room simulation. Pure functions, no React.
+ * Grid control room. Pure functions, no React.
  *
- * One tick is one second of wall time. In normal running it is also one second of
- * grid time; the demo incident runs the clock six times faster once the first
- * half minute has played out. Frequency comes from an aggregated swing equation
- * integrated in 50 ms steps: supply against demand, system inertia, load relief
- * and four response services. Circuit flows come from a DC power flow on each
- * voltage level, so an open breaker or a battery kicking in moves power the way
- * the network would. The control room re-dispatches on its own when a loss or
- * an overload lasts.
+ * National totals are real: Great Britain on 22 April 2026, replayed from Elexon and NESO open data
+ * (GridControl.real.ts). Each tick moves the replay 15 seconds, one frequency sample. Demand, generation by source,
+ * interconnector flows, inertia and balancing costs follow the recorded day.
+ *
+ * The network below the totals is simulated. Circuit flows come from a DC power flow on each voltage level of a
+ * fictional network, fed with the real totals, so an open breaker or a battery kicking in moves power the way the
+ * network would. The scenario is simulated too: an interconnector trips at 14:05 and frequency comes from an
+ * aggregated swing equation integrated in 50 ms steps, with the day's real inertia and four response services.
+ * The control room re-dispatches on its own when a loss or an overload lasts.
  */
 
 import { rng } from "@/lib/data";
@@ -17,7 +18,6 @@ import {
   BUSES,
   CIRCUITS,
   circuitName,
-  HOLD_PRICE,
   LEVELS,
   LINKS,
   MIX,
@@ -32,30 +32,117 @@ import {
   type Level,
   type Region,
 } from "@/components/dashboards/GridControl.net";
+import { FREQ_MHZ, FREQ_STEP, HH, HH_STEP, LINK_MW, MIX_MW, MIX_STEP, REAL_T0, REAL_T1 } from "@/components/dashboards/GridControl.real";
 
 export const TICK_MS = 1000;
 export const DAY = 86400;
 const H = 0.05;
 const F0 = 50;
+/** Midnight on 22 April 2026, the replay day, as if the BST clock were UTC, for the time axis. */
+const REAL_DAY0 = Date.UTC(2026, 3, 22);
+/** Seconds of grid time per tick while the real day replays: one frequency sample. */
+export const REPLAY_SPEED = FREQ_STEP;
 
-/** Grid time when the page opens, and when the demo incident starts. */
-const START = 14 * 3600 + 2 * 60;
+/** Grid time when the page opens, in the hour of the day's lowest gas, and when the simulated incident starts. */
+const START = 15 * 3600;
 const SCENARIO_START = 14 * 3600 + 4 * 60 + 50;
+/** The replay loops back to the start once it reaches the end of the recorded day. */
+export const REPLAY_END = REAL_T1 - 60;
 export const SCENARIO_TICKS = 90;
 const TRIP_AT = 9;
 const WARP_AT = 40;
 const WARP = 6;
+/** Ticks of replay stepped before the page opens, so the live charts start full. */
+const WARM_TICKS = 360;
 
 const FRAME_CAP = 3600;
 const MINUTE_CAP = 1500;
 const MIX_CAP = 2900;
 const LOG_CAP = 40;
 
-/** Seconds of grid time between updates, per panel. */
+/** Seconds of grid time between updates, per panel, while the simulated incident plays. */
 const CADENCE = { node: 2, bullets: 5, mix: 30, links: 30, minute: 60, resp: 300, respEvent: 30, fault: 900, cost: 900 } as const;
+/** The same while the real day replays at 15 s a tick. Its flows move slowly, so the diagram redraws every 4 s, not every second. */
+const REPLAY_CADENCE: Record<keyof typeof CADENCE, number> = { ...CADENCE, node: 60, bullets: 120, links: 60 };
 
 export const BAND = { op: [49.8, 50.2], stat: [49.5, 50.5] } as const;
 const RESPONSE_TAU = [0.4, 4, 18, 5];
+
+// ---------------------------------------------------------------- real data
+
+/** Linear interpolation through a series sampled every `step` seconds from `t0`. */
+function sample(list: readonly number[], t0: number, step: number, t: number): number {
+  const x = Math.max(0, Math.min(list.length - 1, (t - t0) / step));
+  const i = Math.floor(x);
+  const j = Math.min(list.length - 1, i + 1);
+  return list[i] + (list[j] - list[i]) * (x - i);
+}
+
+/** Half-hourly averages, drawn through the middle of each half hour. */
+const hhAt = (list: readonly number[], t: number) => sample(list, REAL_T0 + HH_STEP / 2, HH_STEP, t);
+/** The value of the half hour that contains `t`. */
+const hhOf = (list: readonly number[], t: number) => list[Math.max(0, Math.min(list.length - 1, Math.floor((t - REAL_T0) / HH_STEP)))];
+const mixAt = (key: keyof typeof MIX_MW, t: number) => sample(MIX_MW[key], REAL_T0, MIX_STEP, t);
+
+/** Recorded system frequency, Hz. */
+const realFreq = (t: number) => F0 + sample(FREQ_MHZ, REAL_T0, FREQ_STEP, t) / 1000;
+/** Day-ahead national demand forecast, MW. */
+export const forecastAt = (t: number) => hhAt(HH.forecast, t);
+/** Half-width of the band drawn round the day-ahead forecast, as a share of it. */
+export const BAND_SHARE = 0.025;
+/** National demand outturn, MW. */
+const nationalAt = (t: number) => hhAt(HH.demand, t);
+/** System sell price, £/MWh, for the half hour that contains `t`. */
+const priceAt = (t: number) => hhOf(HH.price, t);
+
+interface RealSupply {
+  wind: number;
+  solar: number;
+  gas: number;
+  nuclear: number;
+  hydro: number;
+  biomass: number;
+  other: number;
+  links: number[];
+}
+
+let memo: { t: number; v: RealSupply } | null = null;
+
+/** What every source produced at `t`, MW. Wind and solar add the estimate for the distribution networks. */
+function realSupply(t: number): RealSupply {
+  if (memo?.t === t) return memo.v;
+  const v: RealSupply = {
+    wind: mixAt("wind", t) + hhAt(HH.embWind, t),
+    solar: hhAt(HH.embSolar, t),
+    gas: mixAt("gas", t),
+    nuclear: mixAt("nuclear", t),
+    hydro: mixAt("hydro", t) + mixAt("pumped", t),
+    biomass: mixAt("biomass", t),
+    other: mixAt("other", t),
+    links: LINK_MW.map((list) => sample(list, REAL_T0, MIX_STEP, t)),
+  };
+  memo = { t, v };
+  return v;
+}
+
+/** Everything the network serves at `t`: what was generated plus net imports, MW. */
+function demandAt(t: number): number {
+  const s = realSupply(t);
+  return s.wind + s.solar + s.gas + s.nuclear + s.hydro + s.biomass + s.other + s.links.reduce((a, v) => a + v, 0);
+}
+
+const COSTS = [HH.costEnergy, HH.costConstraints, HH.costReserve, HH.costOther] as const;
+
+/** Balancing costs since midnight, £: energy imbalance, constraints, and reserve and response with the rest. */
+function realCost(t: number): number[] {
+  const from = Math.max(REAL_T0, Math.floor(t / DAY) * DAY);
+  const out = [0, 0, 0, 0];
+  for (let s = from; s < t; s += HH_STEP) {
+    const share = Math.min(1, (t - s) / HH_STEP);
+    COSTS.forEach((list, k) => (out[k] += hhOf(list, s) * share));
+  }
+  return [out[0], out[1], out[2] + out[3]];
+}
 
 // ---------------------------------------------------------------- topology
 
@@ -91,7 +178,17 @@ for (const cd of CIRCUITS) {
 }
 
 const BUS_IDS = LEVEL_SUBS["400"];
-const GAS_CAP = BUS_IDS.reduce((a, id) => a + (BUSES[id].gas ?? 0), 0);
+const capOf = (key: "gas" | "wind" | "solar" | "nuclear" | "biomass") => BUS_IDS.reduce((a, id) => a + (BUSES[id][key] ?? 0), 0);
+const GAS_CAP = capOf("gas");
+const SOLAR_CAP = capOf("solar");
+const NUCLEAR_CAP = capOf("nuclear");
+const BIOMASS_CAP = capOf("biomass");
+/** The north catches more of the wind than the south. */
+const WIND_WEIGHT = [1.15, 1, 0.85];
+const WIND_SHARE = BUS_IDS.reduce((a, id) => a + (BUSES[id].wind ?? 0) * WIND_WEIGHT[SUB_BY_ID[id].region], 0);
+const DEMAND_SHARE = BUS_IDS.reduce((a, id) => a + BUSES[id].demand, 0);
+/** Great Britain's wind fleet, transmission and distribution, MW. Sets the wind's share of what it could make. */
+const WIND_FLEET = 30000;
 const RESPONSE_TOTAL = [0, 1, 2, 3].map((s) => BUS_IDS.reduce((a, id) => a + BUSES[id].response[s], 0));
 /** MW held per service when nothing is being delivered. */
 export const SERVICE_CAP = RESPONSE_TOTAL;
@@ -100,50 +197,14 @@ export const SERVICE_CAP = RESPONSE_TOTAL;
 
 const tod = (t: number) => (((t % DAY) + DAY) % DAY) / 3600;
 
-function curve(knots: [number, number][], h: number): number {
-  for (let i = 1; i < knots.length; i++) {
-    const [h1, v1] = knots[i];
-    const [h0, v0] = knots[i - 1];
-    if (h <= h1) {
-      const u = (h - h0) / (h1 - h0);
-      return v0 + (v1 - v0) * (1 - Math.cos(Math.PI * u)) * 0.5;
-    }
-  }
-  return knots[knots.length - 1][1];
-}
-
-const DEMAND: [number, number][] = [
-  [0, 25.5], [1, 24.2], [2, 23.3], [3, 22.8], [4, 22.6], [5, 23.2], [6, 25.4], [7, 28.8], [8, 31.2], [9, 32], [10, 32.2], [11, 32.3],
-  [12, 32.4], [13, 32.6], [14, 33], [15, 34.2], [16, 36.6], [17, 38.4], [17.5, 38.6], [18, 38.1], [19, 36.4], [20, 34], [21, 31.4],
-  [22, 28.9], [23, 26.9], [24, 25.5],
-];
-
-const HYDRO: [number, number][] = [
-  [0, -600], [1, -800], [5, -800], [6, 0], [7, 500], [9, 450], [12, 400], [14, 600], [16, 650], [17, 700], [19, 700], [20, 500],
-  [22, 0], [23, -400], [24, -600],
-];
-
-/** Day-ahead demand forecast, MW. */
-export const forecastAt = (t: number) => curve(DEMAND, tod(t)) * 1000;
-const err = (t: number) => 0.0095 * Math.sin((2 * Math.PI * t) / 19080 + 1.1) + 0.006 * Math.sin((2 * Math.PI * t) / 6120 + 0.4) + 0.0025 * Math.sin((2 * Math.PI * t) / 2220 + 2);
-/** Actual national demand, MW. */
-const demandAt = (t: number) => forecastAt(t) * (1 + err(t));
-export const BAND_SHARE = 0.025;
-
+/** Wind as a share of the fleet in one region, from the real national total. */
 function windAt(t: number, region: Region): number {
-  const base = [0.66, 0.58, 0.52][region];
-  const v = base + 0.1 * Math.sin((2 * Math.PI * t) / 32760 + region * 0.9) + 0.04 * Math.sin((2 * Math.PI * t) / 7920 + region * 2.1);
-  return Math.min(0.95, Math.max(0.05, v));
+  return Math.min(0.95, Math.max(0.03, (realSupply(t).wind / WIND_FLEET) * WIND_WEIGHT[region]));
 }
 
-function solarAt(t: number): number {
-  const h = tod(t);
-  if (h < 8.2 || h > 15.9) return 0;
-  return 0.27 * Math.sin((Math.PI * (h - 8.2)) / 7.7) ** 1.3;
-}
-
+/** Simulated, about right for a spring day in Britain. */
 function ambientAt(t: number, region: Region): number {
-  return [3, 5, 7][region] + 2.6 * Math.sin((2 * Math.PI * (tod(t) - 8)) / 24);
+  return [8, 10, 12][region] + 4.5 * Math.sin((2 * Math.PI * (tod(t) - 9)) / 24);
 }
 
 /** Dynamic line rating as a multiple of the static rating: cold air and wind cool the conductor. */
@@ -151,8 +212,6 @@ function dlrAt(t: number, region: Region): number {
   const ws = 3 + 9 * windAt(t, region);
   return Math.min(1.2, Math.max(0.94, 1 + 0.008 * (10 - ambientAt(t, region)) + 0.012 * (ws - 4)));
 }
-
-const linkSched = (i: number, t: number) => Math.max(-LINKS[i].cap, Math.min(LINKS[i].cap, LINKS[i].sched + 30 * Math.sin((2 * Math.PI * t) / 10800 + i)));
 
 // ---------------------------------------------------------------- state
 
@@ -206,8 +265,11 @@ export interface Frame {
   t: number;
   f: number;
   rocof: number;
+  /** National demand outturn, MW. */
   demand: number;
   forecast: number;
+  /** System sell price, £/MWh. */
+  price: number;
   mix: number[];
   links: number[];
   up: boolean[];
@@ -253,6 +315,7 @@ export interface MinuteRow {
   fHi: number;
   demand: number;
   forecast: number;
+  price: number;
   renew: number;
   inertia: number;
   largest: number;
@@ -272,12 +335,16 @@ export interface MixRow {
 
 export interface GridState {
   seed: number;
+  /** How many times the replay has looped back to its start. */
+  run: number;
   tick: number;
   t: number;
-  /** Epoch ms of midnight on the day the simulation shows as today. */
+  /** Midnight on the replay day, as if its clock were UTC. */
   day0: number;
   phys: Phys;
+  /** Balancing cost since midnight, £: the real day's, plus the simulated re-dispatch in `extra`. */
   cost: number[];
+  extra: number[];
   costPanel: number[];
   held: number[][];
   req: number[];
@@ -378,7 +445,7 @@ const BRIDGE_AT: Record<string, number> = { TE: 0.6, SM: 0.4 };
 const BRIDGE_MAX = 600;
 
 interface Supply {
-  /** Wind, solar and nuclear as scheduled, before any constraint action. */
+  /** Wind, solar, nuclear, biomass and the rest as recorded, before any constraint action. */
   fixed: number;
   hydro: number;
   imports: number;
@@ -386,44 +453,39 @@ interface Supply {
 }
 
 function supplyAt(t: number, up: boolean[]): Supply {
-  const solar = solarAt(t);
-  let fixed = 0;
-  for (const id of BUS_IDS) {
-    const b = BUSES[id];
-    fixed += (b.wind ?? 0) * windAt(t, BUS_REGION[id]) + (b.solar ?? 0) * solar + (b.nuclear ?? 0) * 0.97;
-  }
+  const r = realSupply(t);
   let imports = 0;
   let schedImports = 0;
-  for (let i = 0; i < LINKS.length; i++) {
-    const v = linkSched(i, t);
+  r.links.forEach((v, i) => {
     schedImports += v;
     if (up[i]) imports += v;
-  }
-  return { fixed, hydro: curve(HYDRO, tod(t)), imports, schedImports };
+  });
+  return { fixed: r.wind + r.solar + r.nuclear + r.biomass + r.other, hydro: r.hydro, imports, schedImports };
 }
 
 /** Generation and flows for one moment, given the physical state and effective demand. */
 function network(t: number, p: Phys, dEff: number): Net {
-  const solar = solarAt(t);
+  const real = realSupply(t);
   const sup = supplyAt(t, p.up);
   const hydroSched = sup.hydro;
-  const linkFlow = LINKS.map((_, i) => (p.up[i] ? linkSched(i, t) : 0));
+  const linkFlow = real.links.map((v, i) => (p.up[i] ? v : 0));
   const fixed = sup.fixed;
-  const gasTotal = Math.max(1500, p.ds + p.e - fixed - hydroSched - sup.schedImports);
+  const gasTotal = Math.max(0, p.ds + p.e - fixed - hydroSched - sup.schedImports);
 
   const [fd, pr, se, st] = p.resp;
   const ctrl = p.ctrl;
   const inj400: number[] = [];
   const sync: Record<string, number> = {};
-  const mix = [0, 0, 0, 0, 0, 0, 0];
-  let inertia = dEff * 0.6;
+  const mix = MIX.map(() => 0);
   for (const id of BUS_IDS) {
     const b = BUSES[id];
     const r = b.response;
     const moved = ctrl.shift + ctrl.hold;
-    const wind = (b.wind ?? 0) * windAt(t, BUS_REGION[id]) - (b.hydro ? moved * 0.3 : 0);
-    const sol = (b.solar ?? 0) * solar;
-    const nuc = (b.nuclear ?? 0) * 0.97;
+    const wind = (real.wind * (b.wind ?? 0) * WIND_WEIGHT[BUS_REGION[id]]) / WIND_SHARE - (b.hydro ? moved * 0.3 : 0);
+    const sol = (real.solar * (b.solar ?? 0)) / SOLAR_CAP;
+    const nuc = (real.nuclear * (b.nuclear ?? 0)) / NUCLEAR_CAP;
+    const bio = (real.biomass * (b.biomass ?? 0)) / BIOMASS_CAP;
+    const other = (real.other * b.demand) / DEMAND_SHARE;
     // Corrin Moor's pumped storage carries secondary response and starts on low-frequency relays.
     const hydro = b.hydro ? hydroSched - moved * 0.7 + (se * r[2]) / RESPONSE_TOTAL[2] + (st * r[3]) / RESPONSE_TOTAL[3] : 0;
     let gas = 0;
@@ -434,17 +496,18 @@ function network(t: number, p: Phys, dEff: number): Net {
     const relief = b.hydro ? 0 : (st * r[3]) / RESPONSE_TOTAL[3];
     let links = 0;
     for (const i of BUS_LINKS[id]) links += linkFlow[i];
-    inj400.push(wind + sol + nuc + hydro + gas + battery + links + relief - b.demand * dEff);
-    sync[id] = (gas + nuc + Math.abs(hydro)) / 1000;
-    inertia += (gas / 0.8) * 5 + (nuc / 0.95) * 5.5 + (Math.abs(hydro) / 0.75) * 3.5;
+    inj400.push(wind + sol + nuc + bio + other + hydro + gas + battery + links + relief - b.demand * dEff);
+    sync[id] = (gas + nuc + bio + Math.abs(hydro)) / 1000;
     mix[0] += wind;
     mix[1] += sol;
     mix[2] += gas;
     mix[3] += nuc;
     mix[4] += hydro;
-    mix[5] += battery;
+    mix[5] += bio;
+    mix[7] += other + battery;
   }
   mix[6] = sup.imports;
+  const inertia = hhAt(HH.inertia, t);
 
   // The mismatch is what the spinning machines give up or absorb: share it by inertia.
   const mismatch = inj400.reduce((a, v) => a + v, 0);
@@ -508,7 +571,7 @@ function network(t: number, p: Phys, dEff: number): Net {
     }
   }
 
-  return { flow, mix, links: linkFlow, sgtMW, sync, inertia: inertia / 1000, largest, largestName, fixed };
+  return { flow, mix, links: linkFlow, sgtMW, sync, inertia, largest, largestName, fixed };
 }
 
 // ---------------------------------------------------------------- ratings
@@ -548,15 +611,15 @@ const PEAK: number[] = (() => {
 export const RATING_A: number[] = CIRCUITS.map((cd, i) => {
   const pair = cd.outage ? CIRCUITS.findIndex((o) => !o.outage && o.from === cd.from && o.to === cd.to) : i;
   const src = CIRCUITS[pair];
-  const flow = src.fromRef ? Math.abs(REF.flow[pair]) : PEAK[pair];
-  const mw = Math.max(flow / src.design, FLOOR[cd.level]);
+  // The boundary is rated from the 14:05 case, so the trip stresses it, but never below what the real day needs.
+  const mw = Math.max(src.fromRef ? Math.max(Math.abs(REF.flow[pair]) / src.design, PEAK[pair] / 0.93) : PEAK[pair] / src.design, FLOOR[cd.level]);
   return Math.round((mw * AMPS_PER_MW(cd.level)) / 10) * 10;
 });
 /** The constrained boundary: the circuit left in service while its pair is out for maintenance. */
 const BOUNDARY = CIRCUITS.findIndex((cd) => cd.fromRef && !cd.outage);
 const HOLD_AT = 87;
-/** £ per MWh paid to move generation off the boundary. */
-const HOLD_COST = 95;
+/** The most generation the control room moves off Corrin Moor to hold the boundary, MW. */
+const HOLD_MAX = 600;
 
 const RATING_MW: number[] = CIRCUITS.map((cd, i) => RATING_A[i] / AMPS_PER_MW(cd.level));
 export const ampsOf = (ci: number, mw: number) => Math.abs(mw) * AMPS_PER_MW(CIRCUITS[ci].level);
@@ -572,7 +635,7 @@ const SENS = (() => {
 
 /** The standing constraint that keeps the boundary under HOLD_AT in normal running. */
 function holdFor(load: number, hold: number): number {
-  if (load > HOLD_AT) return hold + (load - HOLD_AT + 1) / SENS;
+  if (load > HOLD_AT) return Math.min(HOLD_MAX, hold + (load - HOLD_AT + 1) / SENS);
   if (load < HOLD_AT - 6) return Math.max(0, hold - (HOLD_AT - 6 - load) / SENS);
   return hold;
 }
@@ -622,13 +685,6 @@ function faultOf(sync: Record<string, number>): number[] {
 }
 
 const syncTotal = (sync: Record<string, number>) => Object.values(sync).reduce((a, v) => a + v, 0);
-
-function costRates(t: number, d: number): number[] {
-  const energy = 52000 + (25000 * (d - 30000)) / 8000;
-  const constraint = Math.max(20000, 70000 + 120000 * (windAt(t, 0) - 0.4));
-  const response = SERVICE_CAP.reduce((a, cap, s) => a + cap * HOLD_PRICE[s], 0);
-  return [energy, constraint, response];
-}
 
 // ---------------------------------------------------------------- alarms
 
@@ -722,15 +778,20 @@ function loadsOf(flow: number[]): number[] {
 
 const regions: Region[] = [0, 1, 2];
 
-function makeFrame(s: GridState, net: Net, f: number, rocof: number, dEff: number, load: number[], alarms: Alarm[]): Frame {
-  const total = net.mix.reduce((a, v) => a + Math.max(0, v), 0);
-  const renew = ((Math.max(0, net.mix[0]) + Math.max(0, net.mix[1]) + Math.max(0, net.mix[4])) / Math.max(1, total)) * 100;
+/** Renewable share of everything supplied, percent: wind, solar, hydro and biomass, as NESO counts it. */
+function renewOf(mix: number[]): number {
+  const total = mix.reduce((a, v) => a + Math.max(0, v), 0);
+  return ((Math.max(0, mix[0]) + Math.max(0, mix[1]) + Math.max(0, mix[4]) + Math.max(0, mix[5])) / Math.max(1, total)) * 100;
+}
+
+function makeFrame(s: GridState, net: Net, f: number, rocof: number, load: number[], alarms: Alarm[]): Frame {
   return {
     t: s.t,
     f,
     rocof,
-    demand: dEff,
+    demand: nationalAt(s.t),
     forecast: forecastAt(s.t),
+    price: priceAt(s.t),
     mix: net.mix,
     links: net.links,
     up: s.phys.up,
@@ -752,7 +813,7 @@ function makeFrame(s: GridState, net: Net, f: number, rocof: number, dEff: numbe
     alarms,
     over90: load.filter((v) => v > 90).length,
     speed: s.speed,
-    renew,
+    renew: renewOf(net.mix),
     rev: s.rev,
   };
 }
@@ -764,6 +825,7 @@ function minuteRow(fr: Frame, lo: number, hi: number): MinuteRow {
     fHi: hi,
     demand: fr.demand,
     forecast: fr.forecast,
+    price: fr.price,
     renew: fr.renew,
     inertia: fr.inertia,
     largest: fr.largest,
@@ -788,7 +850,12 @@ function hotTarget(gi: number, mw: number, t: number): number {
   return ambientAt(t, SUB_BY_ID[g.sub].region) + 78 * g.cooling * k ** 1.8;
 }
 
-/** Advances the grid by one tick. */
+/** Response each service settles to for a frequency `df` below 50 Hz. */
+function respTargets(df: number, staticOn: boolean): number[] {
+  return [fdTarget(df), clamp1(df / 0.5) * SERVICE_CAP[1], clamp1(df / 0.5) * SERVICE_CAP[2], staticOn ? SERVICE_CAP[3] : 0];
+}
+
+/** Advances the grid by one tick: 15 s of the real day, or 1 to 6 s of the simulated incident. */
 export function stepGrid(s: GridState): GridState {
   const rand = rng(s.seed * 7919 + s.tick * 104729);
   let sc = s.sc;
@@ -796,6 +863,7 @@ export function stepGrid(s: GridState): GridState {
   let up = s.phys.up;
   const entries: LogEntry[] = [];
   let tripped = false;
+  let ended = false;
   if (sc) {
     const k = sc.k;
     if (k === TRIP_AT) {
@@ -805,29 +873,42 @@ export function stepGrid(s: GridState): GridState {
     }
     speed = k >= WARP_AT ? WARP : 1;
     sc = k + 1 >= SCENARIO_TICKS ? null : { k: k + 1 };
-    if (!sc) speed = 1;
+    ended = !sc;
   }
   const dt = speed;
   const t1 = s.t + dt;
   const p0 = s.phys;
   const ctrl0 = p0.ctrl;
+  // The replay is the real day: everything the simulated incident changed goes back to the record.
+  const replay = !sc;
+  if (ended) {
+    up = LINKS.map(() => true);
+    speed = REPLAY_SPEED;
+  }
 
   // Control room: once a loss or an overload has lasted, re-dispatch.
-  const lost = LINKS.reduce((a, l, i) => (up[i] ? a : a + Math.max(0, linkSched(i, s.t))), 0);
+  const real0 = realSupply(s.t);
+  const lost = LINKS.reduce((a, _, i) => (up[i] ? a : a + Math.max(0, real0.links[i])), 0);
   const worst = s.frames.length ? Math.max(...s.frames[s.frames.length - 1].load) : 0;
   let ctrl: Ctrl = { ...ctrl0 };
-  if (ctrl.dueAt === null && (lost > ctrl.energyTarget + 50 || (worst > 100 && ctrl.shiftTarget < 600))) ctrl.dueAt = s.t + 60;
-  if (ctrl.dueAt !== null && t1 >= ctrl.dueAt) {
-    const energy = Math.round(lost / 10) * 10;
-    const shift = worst > 95 ? 600 : ctrl.shiftTarget;
-    const addEnergy = Math.max(0, energy - ctrl.energyTarget);
-    const addShift = Math.max(0, shift - ctrl.shiftTarget);
-    ctrl = { ...ctrl, dueAt: null, energyTarget: energy, shiftTarget: shift };
-    const parts: string[] = [];
-    if (addEnergy) parts.push(`${addEnergy.toLocaleString("en-US")} MW called in the south, batteries first`);
-    if (addShift) parts.push(`${addShift} MW moved off Corrin Moor`);
-    entries.push({ id: `${t1}-redispatch`, t: t1, status: "normal", title: "Re-dispatch instructed", detail: parts.join(". ") || "Schedules updated" });
-    s = { ...s, cost: [s.cost[0] + addEnergy * 1 * 210, s.cost[1] + addShift * 2 * 110, s.cost[2]], due: { ...s.due, cost: t1 } };
+  let extra = Math.floor(t1 / DAY) !== Math.floor(s.t / DAY) ? [0, 0, 0] : s.extra;
+  if (!replay) {
+    if (ctrl.dueAt === null && (lost > ctrl.energyTarget + 50 || (worst > 100 && ctrl.shiftTarget < 600))) ctrl.dueAt = s.t + 60;
+    if (ctrl.dueAt !== null && t1 >= ctrl.dueAt) {
+      const energy = Math.round(lost / 10) * 10;
+      const shift = worst > 95 ? 600 : ctrl.shiftTarget;
+      const addEnergy = Math.max(0, energy - ctrl.energyTarget);
+      const addShift = Math.max(0, shift - ctrl.shiftTarget);
+      ctrl = { ...ctrl, dueAt: null, energyTarget: energy, shiftTarget: shift };
+      const parts: string[] = [];
+      if (addEnergy) parts.push(`${addEnergy.toLocaleString("en-US")} MW called in the south, batteries first`);
+      if (addShift) parts.push(`${addShift} MW moved off Corrin Moor`);
+      entries.push({ id: `${t1}-redispatch`, t: t1, status: "normal", title: "Re-dispatch instructed", detail: parts.join(". ") || "Schedules updated" });
+      extra = [extra[0] + addEnergy * 210, extra[1] + addShift * 2 * 110, extra[2]];
+      s = { ...s, due: { ...s.due, cost: t1 } };
+    }
+  } else if (ended) {
+    ctrl = { ...basePhys(t1).ctrl, hold: ctrl.hold };
   }
   const ramp = (cur: number, target: number, rate: number) => (cur < target ? Math.min(target, cur + rate * dt) : Math.max(target, cur - rate * dt));
   ctrl.energy = ramp(ctrl.energy, ctrl.energyTarget, 8);
@@ -838,38 +919,49 @@ export function stepGrid(s: GridState): GridState {
   const bLoad = s.frames.length ? s.frames[s.frames.length - 1].load[BOUNDARY] : 0;
   if (calm) ctrl.hold = ramp(ctrl.hold, holdFor(bLoad, ctrl.hold), 3);
 
-  // Frequency: integrate the swing equation with the four response services.
   const dNow = demandAt(t1);
-  const sup = supplyAt(t1, up);
-  const ek = (lastFrame(s)?.inertia ?? 130) * 1000;
   let { f, e, ds, staticOn, staticHold } = p0;
   const resp = [...p0.resp];
-  const moved = ctrl.shift + ctrl.hold;
-  const supplyFixed = sup.fixed - moved * 0.3 + sup.imports;
-  const hydroBase = sup.hydro - moved * 0.7;
-  const n = Math.round(dt / H);
-  const sigma = 230;
-  const tauE = 110;
-  for (let i = 0; i < n; i++) {
-    const df = F0 - f;
-    const targets = [fdTarget(df), clamp1(df / 0.5) * SERVICE_CAP[1], clamp1(df / 0.5) * SERVICE_CAP[2], staticOn ? SERVICE_CAP[3] : 0];
-    for (let k = 0; k < 4; k++) resp[k] += (targets[k] - resp[k]) * Math.min(1, H / RESPONSE_TAU[k]);
-    if (!staticOn && f < 49.7) staticOn = true;
-    if (staticOn) {
-      staticHold = f > 49.95 ? staticHold + H : 0;
-      if (staticHold > 30) {
-        staticOn = false;
-        staticHold = 0;
+  if (replay) {
+    // The recorded frequency. Response follows it the way the services are set to.
+    f = realFreq(t1);
+    e = 0;
+    ds = dNow;
+    staticOn = false;
+    staticHold = 0;
+    const targets = respTargets(F0 - f, false);
+    for (let k = 0; k < 4; k++) resp[k] += (targets[k] - resp[k]) * Math.min(1, dt / RESPONSE_TAU[k]);
+  } else {
+    // The simulated incident: integrate the swing equation with the four response services.
+    const sup = supplyAt(t1, up);
+    const ek = (lastFrame(s)?.inertia ?? 130) * 1000;
+    const moved = ctrl.shift + ctrl.hold;
+    const supplyFixed = sup.fixed - moved * 0.3 + sup.imports;
+    const hydroBase = sup.hydro - moved * 0.7;
+    const n = Math.round(dt / H);
+    const sigma = 230;
+    const tauE = 110;
+    for (let i = 0; i < n; i++) {
+      const df = F0 - f;
+      const targets = respTargets(df, staticOn);
+      for (let k = 0; k < 4; k++) resp[k] += (targets[k] - resp[k]) * Math.min(1, H / RESPONSE_TAU[k]);
+      if (!staticOn && f < 49.7) staticOn = true;
+      if (staticOn) {
+        staticHold = f > 49.95 ? staticHold + H : 0;
+        if (staticHold > 30) {
+          staticOn = false;
+          staticHold = 0;
+        }
       }
+      e += (-e / tauE) * H + sigma * Math.sqrt((2 * H) / tauE) * gauss(rand);
+      ds += ((dNow - ds) * H) / 120;
+      const gasNow = Math.max(0, ds + e - sup.fixed - sup.hydro - sup.schedImports);
+      const supply = supplyFixed + hydroBase + gasNow + ctrl.energy + ctrl.bridge + moved + resp[0] + resp[1] + resp[2] + resp[3];
+      const dEff = dNow * (1 + 0.025 * (f - F0));
+      f += ((25 * (supply - dEff)) / ek) * H;
     }
-    e += (-e / tauE) * H + sigma * Math.sqrt((2 * H) / tauE) * gauss(rand);
-    ds += ((dNow - ds) * H) / 120;
-    const gasNow = Math.max(1500, ds + e - sup.fixed - sup.hydro - sup.schedImports);
-    const supply = supplyFixed + hydroBase + gasNow + ctrl.energy + ctrl.bridge + moved + resp[0] + resp[1] + resp[2] + resp[3];
-    const dEff = dNow * (1 + 0.025 * (f - F0));
-    f += ((25 * (supply - dEff)) / ek) * H;
+    f += (rand() - 0.5) * 0.004;
   }
-  f += (rand() - 0.5) * 0.004;
 
   // Response holding is refreshed every 5 min, every 30 s while frequency is away from 50 Hz.
   const phys: Phys = { f, e, ds, resp, staticOn, staticHold, up, ctrl, hot: p0.hot, watch: p0.watch };
@@ -878,14 +970,11 @@ export function stepGrid(s: GridState): GridState {
   const decay = 1 - Math.exp(-dt / 420);
   phys.hot = p0.hot.map((h, gi) => h + (hotTarget(gi, net.sgtMW[gi], t1) - h) * decay);
   const load = loadsOf(net.flow);
-
-  const rates = costRates(t1, dEff);
-  const newDay = Math.floor(t1 / DAY) !== Math.floor(s.t / DAY);
-  rates[1] += moved * HOLD_COST;
-  const cost = newDay ? [0, 0, 0] : s.cost.map((v, i) => v + (rates[i] * dt) / 3600);
+  const cost = realCost(t1).map((v, i) => v + extra[i]);
 
   const rev = { ...s.rev };
   const due = { ...s.due };
+  const cadence = speed === REPLAY_SPEED ? REPLAY_CADENCE : CADENCE;
   const bump = (key: keyof Rev, every: number, force = false) => {
     if (force || t1 >= due[key]) {
       rev[key] += 1;
@@ -894,40 +983,40 @@ export function stepGrid(s: GridState): GridState {
     }
     return false;
   };
-  bump("node", CADENCE.node);
-  bump("bullets", CADENCE.bullets);
-  bump("mix", CADENCE.mix, tripped);
-  bump("links", CADENCE.links, tripped);
-  const minuteDue = bump("minute", CADENCE.minute);
+  bump("node", cadence.node);
+  bump("bullets", cadence.bullets);
+  bump("mix", cadence.mix, tripped || ended);
+  bump("links", cadence.links, tripped || ended);
+  const minuteDue = bump("minute", cadence.minute);
   const away = Math.abs(f - F0) > 0.15 || resp.some((r, k) => Math.max(0, r) > SERVICE_CAP[k] * 0.2);
   let held = s.held;
   let req = s.req;
-  if (bump("resp", away ? CADENCE.respEvent : CADENCE.resp, tripped)) {
+  if (bump("resp", away ? cadence.respEvent : cadence.resp, tripped || ended)) {
     held = heldOf(resp);
     req = reqOf(net.largest);
   }
   let fault = s.fault;
   let faultSync = s.faultSync;
   const sync = syncTotal(net.sync);
-  if (bump("fault", CADENCE.fault, Math.abs(sync - faultSync) > 0.6)) {
+  if (bump("fault", cadence.fault, Math.abs(sync - faultSync) > 0.6)) {
     fault = faultOf(net.sync);
     faultSync = sync;
   }
   let costPanel = s.costPanel;
-  if (bump("cost", CADENCE.cost)) costPanel = cost;
+  if (bump("cost", cadence.cost)) costPanel = cost;
 
   const alarms = alarmsOf(f, load, phys.hot, up, s.alarms);
   if (tripped) {
     const l = LINKS.find((x) => x.id === TRIP_LINK)!;
-    entries.unshift({ id: `${t1}-trip`, t: t1, status: "critical", title: `${l.name} tripped`, detail: `${Math.round(linkSched(LINKS.indexOf(l), s.t)).toLocaleString("en-US")} MW import lost at ${SUB_BY_ID[l.bus].name}`, ref: { kind: "link", id: l.id } });
+    entries.unshift({ id: `${t1}-trip`, t: t1, status: "critical", title: `${l.name} tripped`, detail: `${Math.round(real0.links[LINKS.indexOf(l)]).toLocaleString("en-US")} MW import lost at ${SUB_BY_ID[l.bus].name}, simulated`, ref: { kind: "link", id: l.id } });
   }
   const changes = transitions(t1, s.alarms, alarms).filter((x) => !(tripped && x.id.endsWith(`l:${TRIP_LINK}-offline`)));
   let log = addLog(s.log, [...entries, ...changes]);
-  if (!sc && s.sc) log = addLog(log, [{ id: `${t1}-sc-end`, t: t1, status: "normal", title: "Scenario finished", detail: "Back to real time" }]);
+  if (ended) log = addLog(log, [{ id: `${t1}-sc-end`, t: t1, status: "normal", title: "Scenario finished", detail: "Back to the real replay" }]);
 
-  const next: GridState = { ...s, tick: s.tick + 1, t: t1, phys, cost, costPanel, held, req, fault, faultSync, due, rev, alarms, log, sc, speed };
+  const next: GridState = { ...s, tick: s.tick + 1, t: t1, phys, cost, extra, costPanel, held, req, fault, faultSync, due, rev, alarms, log, sc, speed };
   const last = s.frames[s.frames.length - 1];
-  const frame = makeFrame(next, net, f, last ? (f - last.f) / dt : 0, dEff, load, alarms);
+  const frame = makeFrame(next, net, f, last ? (f - last.f) / dt : 0, load, alarms);
   next.frames = push(s.frames, frame, FRAME_CAP);
   const acc = { lo: Math.min(s.acc.lo, f), hi: Math.max(s.acc.hi, f) };
   if (minuteDue) {
@@ -944,30 +1033,25 @@ export function stepGrid(s: GridState): GridState {
 
 // ---------------------------------------------------------------- create
 
-/** A grid at `at` seconds of grid time, with 24 hours of history behind it. */
-export function createGrid(seed: number, now: number, at = START): GridState {
-  const d = new Date(now);
-  const day0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const rand = rng(seed);
+/** The real day at `at` seconds of grid time, with 24 hours of history behind it. */
+export function createGrid(seed: number, at = START): GridState {
   const histStart = at - DAY;
-  const realStart = at - 3600;
+  const realStart = at - WARM_TICKS * REPLAY_SPEED;
 
-  // The day before the last hour is filled minute by minute from the same network model.
+  // The day before the last hour and a half is filled minute by minute from the same network model.
   let phys = basePhys(histStart);
   const minutes: MinuteRow[] = [];
   const mixRows: MixRow[] = [];
-  let cost = [0, 0, 0];
   let alarms: Alarm[] = [];
   let log: LogEntry[] = [];
   let hot = SGTS.map((_, gi) => hotTarget(gi, 0.5 * SGTS[gi].rating, histStart));
   let lastNet: Net | null = null;
-  let drift = 0;
   for (let t = histStart; t < realStart; t += 60) {
-    // A slow random walk, so the day's frequency history wanders like the live trace instead of flickering.
-    drift = 0.85 * drift + (rand() - 0.5) * 0.05;
-    const fAvg = F0 + drift;
+    const fNow = realFreq(t);
+    // Four 15 s samples a minute: the minute's lowest and highest are real.
+    const fs = [0, 15, 30, 45].map((k) => realFreq(t - k));
     const dEff = demandAt(t);
-    phys = { ...phys, ds: dEff, f: fAvg, hot };
+    phys = { ...phys, ds: dEff, f: fNow, hot };
     let net = network(t, phys, dEff);
     const need = holdFor((Math.abs(net.flow[BOUNDARY]) / RATING_MW[BOUNDARY]) * 100, phys.ctrl.hold);
     if (Math.abs(need - phys.ctrl.hold) > 1) {
@@ -976,20 +1060,19 @@ export function createGrid(seed: number, now: number, at = START): GridState {
     }
     lastNet = net;
     hot = hot.map((h, gi) => h + (hotTarget(gi, net.sgtMW[gi], t) - h) * (1 - Math.exp(-60 / 420)));
-    if (Math.floor((t + 60) / DAY) !== Math.floor(t / DAY)) cost = [0, 0, 0];
-    else cost = cost.map((v, i) => v + (costRates(t, dEff)[i] + (i === 1 ? phys.ctrl.hold * HOLD_COST : 0)) / 60);
+    const cost = realCost(t);
     const load = loadsOf(net.flow);
-    const next = alarmsOf(fAvg, load, hot, phys.up, alarms);
+    const next = alarmsOf(fNow, load, hot, phys.up, alarms);
     log = addLog(log, transitions(t, alarms, next));
     alarms = next;
-    const total = net.mix.reduce((a, v) => a + Math.max(0, v), 0);
     minutes.push({
       t,
-      fLo: fAvg - 0.025 - rand() * 0.03,
-      fHi: fAvg + 0.025 + rand() * 0.03,
-      demand: dEff,
+      fLo: Math.min(...fs),
+      fHi: Math.max(...fs),
+      demand: nationalAt(t),
       forecast: forecastAt(t),
-      renew: ((Math.max(0, net.mix[0]) + net.mix[1] + Math.max(0, net.mix[4])) / total) * 100,
+      price: priceAt(t),
+      renew: renewOf(net.mix),
       inertia: net.inertia,
       largest: net.largest,
       over90: load.filter((v) => v > 90).length,
@@ -1006,14 +1089,17 @@ export function createGrid(seed: number, now: number, at = START): GridState {
 
   const net0 = lastNet ?? network(realStart, phys, demandAt(realStart));
   const zeroRev: Rev = { node: 0, bullets: 0, mix: 0, links: 0, minute: 0, resp: 0, fault: 0, cost: 0 };
+  const cost0 = realCost(realStart);
   let s: GridState = {
     seed,
+    run: 0,
     tick: 0,
     t: realStart,
-    day0,
-    phys: { ...basePhys(realStart), hot, ctrl: { ...basePhys(realStart).ctrl, hold: phys.ctrl.hold } },
-    cost,
-    costPanel: cost,
+    day0: REAL_DAY0,
+    phys: { ...basePhys(realStart), f: realFreq(realStart), hot, ctrl: { ...basePhys(realStart).ctrl, hold: phys.ctrl.hold } },
+    cost: cost0,
+    extra: [0, 0, 0],
+    costPanel: cost0,
     held: heldOf([0, 0, 0, 0]),
     req: reqOf(net0.largest),
     fault: faultOf(net0.sync),
@@ -1028,30 +1114,30 @@ export function createGrid(seed: number, now: number, at = START): GridState {
     log,
     alarms,
     sc: null,
-    speed: 1,
+    speed: REPLAY_SPEED,
   };
-  // The last hour runs through the real model, second by second.
-  for (let i = 0; i < 3600; i++) s = stepGrid(s);
+  // The last stretch runs through the replay, 15 s a tick.
+  for (let i = 0; i < WARM_TICKS; i++) s = stepGrid(s);
   return s;
 }
 
-/** The demo incident: a fresh grid at 14:04:50, ten seconds before the interconnector trips. */
-export function startScenario(seed: number, now: number): GridState {
-  const s = createGrid(seed, now, SCENARIO_START);
-  return { ...s, sc: { k: 0 }, log: addLog(s.log, [{ id: `${s.t}-sc`, t: s.t, status: "normal", title: "Scenario started", detail: "Watch the next 90 seconds" }]) };
+/** The simulated incident: the real day at 14:04:50, ten seconds before the interconnector trips. */
+export function startScenario(seed: number): GridState {
+  const s = createGrid(seed, SCENARIO_START);
+  return { ...s, sc: { k: 0 }, speed: 1, log: addLog(s.log, [{ id: `${s.t}-sc`, t: s.t, status: "normal", title: "Scenario started", detail: "A simulated trip on the real day" }]) };
 }
 
-/** Back to normal running at the current grid time. History and the log stay. */
+/** Back to the real replay at the current grid time. History and the log stay. */
 export function normalize(s: GridState): GridState {
   const fresh = basePhys(s.t);
-  const phys = { ...fresh, hot: s.phys.hot, ctrl: { ...fresh.ctrl, hold: s.phys.ctrl.hold } };
+  const phys = { ...fresh, f: realFreq(s.t), hot: s.phys.hot, ctrl: { ...fresh.ctrl, hold: s.phys.ctrl.hold } };
   return {
     ...s,
     phys,
     sc: null,
-    speed: 1,
+    speed: REPLAY_SPEED,
     held: heldOf([0, 0, 0, 0]),
-    log: addLog(s.log, [{ id: `${s.t}-stop`, t: s.t, status: "normal", title: "Scenario stopped", detail: "Model reset to normal running" }]),
+    log: addLog(s.log, [{ id: `${s.t}-stop`, t: s.t, status: "normal", title: "Scenario stopped", detail: "Back to the real replay" }]),
   };
 }
 
@@ -1089,20 +1175,25 @@ export function worstPerBucket(values: { t: number; v: number }[], size: number)
   return out;
 }
 
+/** Grid time of the day's lowest gas, 15:00 BST, and the end of the record half hour after it. */
+const GAS_LOW = [15 * 3600, 16 * 3600] as const;
+
 export function headline(fr: Frame, log: LogEntry[]): { status: Status; title: string; detail: string } {
   const active = fr.alarms.filter((a) => a.status === "critical" || a.status === "watch");
   const status: Status = active.some((a) => a.status === "critical") ? "critical" : active.length ? "watch" : "normal";
-  const trip = log.find((e) => e.id.endsWith("-trip") && fr.t >= e.t && fr.t - e.t < 900);
+  // The trip is simulated, so it heads the bar only while the scenario plays.
+  const trip = fr.speed !== REPLAY_SPEED ? log.find((e) => e.id.endsWith("-trip") && fr.t >= e.t && fr.t - e.t < 900) : undefined;
   const circuit = active.find((a) => a.key.startsWith("c:") && a.status === "critical") ?? active.find((a) => a.key.startsWith("c:"));
   // Frequency itself is in the KPI row and the frequency panel, so the detail line carries what they don't.
-  if (active.length && trip) return { status, title: `${trip.title} at ${clock(trip.t)}`, detail: circuit ? circuit.title : "Frequency response is deploying" };
+  if (active.length && trip) return { status, title: `${trip.title} at ${clock(trip.t)}`, detail: circuit ? circuit.title : "Simulated, frequency response deploying" };
   if (active.length) {
     const top = active.find((a) => a.status === "critical") ?? active[0];
     return { status, title: top.title, detail: top.detail };
   }
-  const out = fr.alarms.find((a) => a.status === "offline");
-  if (out) return { status: "normal", title: "System normal", detail: out.title };
-  return { status: "normal", title: "System normal", detail: "Every circuit inside its rating" };
+  if (fr.speed !== REPLAY_SPEED) return { status: "normal", title: "System normal", detail: "Simulated trip on the real day" };
+  const tod = ((fr.t % DAY) + DAY) % DAY;
+  const title = tod >= GAS_LOW[0] && tod < GAS_LOW[1] ? "Gas at a record low" : "System normal";
+  return { status: "normal", title, detail: "Real grid replay, 22 April 2026" };
 }
 
 /** Loading as text: one decimal near the 100% line so a critical circuit never reads as 100%. */

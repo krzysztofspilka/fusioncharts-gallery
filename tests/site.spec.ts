@@ -12,10 +12,12 @@ test("robots.txt disallows all crawlers", async ({ request }) => {
   expect(body).toMatch(/Disallow:\s*\//i);
 });
 
-test("home page has its heading, the header and the footer, and no sidebar", async ({ page }) => {
+test("home page has one main heading, the header and the footer, and no sidebar", async ({ page }) => {
   const errors = collectErrors(page);
   await visit(page, ROUTES.home);
-  await expect(page.getByRole("heading", { name: "FusionCharts", exact: true, level: 1 })).toBeVisible();
+  // The home page is the story; its title is the story's copy, so the test asks for one main heading, not its words.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "FusionCharts home" })).toBeVisible();
   await expect(page.locator("footer")).toBeVisible();
   await expect(page.locator("aside")).toHaveCount(0);
@@ -83,7 +85,7 @@ test("header has the site sections in order, the AI Builder link and no trial bu
     await expect(ai).toHaveAttribute("target", "_blank");
     await expect(ai).toHaveAttribute("title", "FusionDev AI");
     const names = await header.getByRole("navigation", { name: "Primary" }).getByRole("link").allTextContents();
-    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Lens", "Editor", "Solutions", "AI Builder"]);
+    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Editor", "AI Builder"]);
   }
 });
 
@@ -93,7 +95,7 @@ test("logo loads and returns to the home page", async ({ page }) => {
   await expect(logo).toBeVisible();
   await logo.click();
   await expect(page).toHaveURL(withBase(ROUTES.home));
-  await expect(page.getByRole("heading", { name: "FusionCharts", exact: true, level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("chart page shows about, where it works best and related charts", async ({ page }) => {

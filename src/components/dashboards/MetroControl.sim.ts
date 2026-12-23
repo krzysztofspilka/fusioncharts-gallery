@@ -1,8 +1,11 @@
 /**
- * Seeded simulation of the Lindmoor Metro control centre. Pure: no React, no timers.
+ * Seeded simulation of a control centre for four New York City subway lines. Pure: no React, no timers.
+ *
+ * Gate entries follow the real hourly entries at every station on one day. Trains, platforms, power,
+ * tunnels and incidents are simulated on top of them.
  *
  * One tick is one second on screen. In normal running a tick is 10 s of metro time; the
- * scenario runs at 30 s a tick so the whole incident fits in 90 seconds.
+ * drill runs at 30 s a tick so the whole incident fits in 90 seconds.
  */
 import type { Status } from "@/components/dashboards/kit";
 import { rng } from "@/lib/data";
@@ -13,6 +16,7 @@ import {
   demandFactor,
   demandRate,
   depDir,
+  entriesSinceMidnight,
   LINES,
   loopPos,
   nextDeparture,
@@ -20,9 +24,11 @@ import {
   SCENARIO_TUNNEL,
   sectionAfter,
   stationOfStop,
+  stationRate,
   STATIONS,
   SUB_RATING,
   SUBSTATIONS,
+  THROUGH,
   TRAIN_COUNT,
   TRAIN_LINE,
   trainNumber,
@@ -101,6 +107,8 @@ export interface Kpi {
   adherence: number;
   late: number;
   pax: number;
+  /** Gate entries since midnight. */
+  today: number;
   crowd: number;
   assets: number;
   incidents: number;
@@ -204,6 +212,8 @@ export interface Metro {
   script: Script | null;
   entriesAcc: number;
   exitsAcc: number;
+  /** Gate entries since midnight. */
+  today: number;
   bucketFrom: number;
   headways: Headway[][];
   frames: Frame[];
@@ -292,6 +302,7 @@ export function createMetro(seed = 11): Metro {
     script: null,
     entriesAcc: 0,
     exitsAcc: 0,
+    today: entriesSinceMidnight(t),
     bucketFrom: t,
     headways: LINES.map(() => []),
     frames: [],
@@ -323,20 +334,23 @@ export function createMetro(seed = 11): Metro {
   return s;
 }
 
-/** The day before the page opened, in 5-minute buckets, drawn from the demand profile. */
+/** The 23 hours before the page opened, in 5-minute buckets: real gate entries, simulated everything else. */
 function historyBuckets(seed: number, until: number): Bucket[] {
   const r = rng(seed * 31 + 7);
   const out: Bucket[] = [];
   const timetable = LINES.reduce((a, l) => a + l.trains, 0);
-  for (let end = until - 23 * 3600 + BUCKET; end <= until; end += BUCKET) {
+  const from = until - 23 * 3600 + BUCKET;
+  let today = entriesSinceMidnight(from - BUCKET);
+  for (let end = from; end <= until; end += BUCKET) {
     const mid = end - BUCKET / 2;
     const d = demandFactor(mid);
     const open = demandRate(mid) > 0;
     const share = open ? clamp(0.35 + d * 0.75, 0, 1) : 0;
     const planned = LINES.map((l) => Math.round(l.trains * share));
     const running = planned.map((n) => Math.max(0, n - (r() < 0.12 ? 1 : 0)));
-    const entries = demandRate(mid) * BUCKET * (0.94 + r() * 0.12);
+    const entries = demandRate(mid) * BUCKET;
     const exits = demandRate(mid - 1500) * BUCKET * (0.94 + r() * 0.12);
+    today = Math.floor(end / 86400) !== Math.floor((end - BUCKET) / 86400) ? entries : today + entries;
     const lineMw = LINES.map((l, i) => (open ? SUBSTATIONS.filter((s) => s.line === l.id).length * 0.35 + running[i] * 0.55 * (0.7 + 0.3 * d) : 0.4));
     const inService = running.reduce((a, b) => a + b, 0);
     out.push({
@@ -351,7 +365,8 @@ function historyBuckets(seed: number, until: number): Bucket[] {
         timetable: planned.reduce((a, b) => a + b, 0) || timetable,
         adherence: open ? 93 + r() * 5 : 100,
         late: open ? Math.round(r() * 6) : 0,
-        pax: open ? Math.round(demandRate(mid) * 1500 * (0.9 + r() * 0.2)) : 0,
+        pax: open ? Math.round(demandRate(mid) * THROUGH * 1500 * (0.9 + r() * 0.2)) : 0,
+        today,
         crowd: 0,
         assets: 94 + r() * 2.5,
         incidents: 0,
@@ -526,8 +541,9 @@ export function step(prev: Metro): Metro {
     const frac = terminus ? 1 : clamp((1.9 / (remaining + 1)) * (0.45 + 0.55 * st.weight), 0, 0.9);
     const off = s.onboard[d.id] * frac;
     s.onboard[d.id] -= off;
-    exits += off;
-    s.hallExit[st.id] += off;
+    // Riders who change to another line leave by the platform, not the gates.
+    exits += off / THROUGH;
+    s.hallExit[st.id] += off / THROUGH;
     const board = Math.min(s.wait[pl], CAPACITY * 1.05 - s.onboard[d.id]);
     s.onboard[d.id] += Math.max(0, board);
     s.wait[pl] -= Math.max(0, board);
@@ -543,15 +559,15 @@ export function step(prev: Metro): Metro {
       return fresh[i].length ? [...kept, ...fresh[i].sort((a, b) => a.t - b.t)] : kept;
     });
 
-  /* Platforms fill from the gates. */
-  const rate = demandRate(t);
+  /* Platforms fill from the gates, at the real day's entries for each station, and from other lines. */
   let entries = 0;
   const suspended = LINES.map((l) => isTrainHeldLine(s, l.id) || TUNNELS.some((tun, i) => tun.line === l.id && s.isolated[i]));
   for (const st of STATIONS) {
     const pa = s.tools.pa.phase === 2 && s.armed !== null && TUNNELS[s.armed].line === st.line;
     const factor = (s.entryClosed[st.id] ? 0.15 : 1) * (suspended[st.line] ? (pa ? 0.55 : 0.75) : 1);
-    const inflow = (rate * st.weight * factor * dt) / N_ST;
-    entries += inflow;
+    const gate = stationRate(st.id, t) * factor * dt;
+    entries += gate;
+    const inflow = gate * THROUGH;
     // A terminus has one working platform: every train leaves it the same way.
     const out = st.idx === 0 ? 1 : st.idx === LINES[st.line].n - 1 ? 0 : 0.5 + (r() - 0.5) * 0.1;
     s.wait[st.id * 2] += inflow * out;
@@ -560,6 +576,7 @@ export function step(prev: Metro): Metro {
   }
   s.entriesAcc += entries;
   s.exitsAcc += exits;
+  s.today = Math.floor(t / 86400) !== Math.floor(prev.t / 86400) ? entries : s.today + entries;
 
   /* Traction power. */
   const zoneLoad = new Float32Array(N_SUB);
@@ -1035,7 +1052,7 @@ export function startScenario(prev: Metro): Metro {
   s.armed = SCENARIO_TUNNEL;
   s.dt = SCENARIO_DT;
   s.script = { k: 0, train: best, stallAt: bestAt, emergencyK: null, evacK: null, onK: null, releaseK: null };
-  pushAlert(s, { status: "normal", title: "Scenario started", detail: `Tunnel smoke on the ${line.name}, 1 s is 30 s`, target: null });
+  pushAlert(s, { status: "normal", title: "Drill started", detail: `Simulated tunnel smoke on the ${line.name}, 1 s is 30 s`, target: null });
   return s;
 }
 
@@ -1194,6 +1211,7 @@ function kpiOf(s: Metro): Kpi {
     adherence: all ? (ok / all) * 100 : 100,
     late,
     pax,
+    today: s.today,
     crowd,
     assets: (avail / s.asset.length) * 100,
     incidents: s.incident && s.incident.closedAt === null ? 1 : 0,
@@ -1229,17 +1247,16 @@ function frameOf(s: Metro): Frame {
     load[i] = Math.round(clamp((s.onboard[i] / CAPACITY) * 100, 0, 120));
   }
   const dens = new Float32Array(N_ST * 3);
-  const rate = demandRate(s.t);
   for (const st of STATIONS) {
     dens[st.id * 3] = densityOf(s.wait[st.id * 2], st.area);
     dens[st.id * 3 + 1] = densityOf(s.wait[st.id * 2 + 1], st.area);
-    const flow = (rate * st.weight * (s.entryClosed[st.id] ? 0.15 : 1)) / N_ST;
+    const flow = stationRate(st.id, s.t) * (s.entryClosed[st.id] ? 0.15 : 1);
     dens[st.id * 3 + 2] = (flow * 70 + s.hallExit[st.id] * 0.35) / st.hall;
   }
   const volt = new Float32Array(N_TUN);
   for (let i = 0; i < N_TUN; i++) {
     const tun = TUNNELS[i];
-    volt[i] = s.isolated[i] ? 0 : NOMINAL_V + 45 - 16 * s.sub[tun.feed] + Math.sin(s.t / 37 + i) * 3;
+    volt[i] = s.isolated[i] ? 0 : NOMINAL_V + 38 - 13 * s.sub[tun.feed] + Math.sin(s.t / 37 + i) * 3;
   }
   const lineMwArr = new Float32Array(LINES.length);
   for (const l of LINES) lineMwArr[l.id] = lineMw(s.sub, l.id);

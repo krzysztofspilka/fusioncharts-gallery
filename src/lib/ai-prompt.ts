@@ -36,7 +36,7 @@ const TEXT_KEPT = 80;
 /** Chart attributes worth explaining, by their lower-case name. */
 const CHART_NOTES: Record<string, string> = {
   caption: "The title above the chart.",
-  subcaption: "The line under the title. Here it names the source, so keep it.",
+  subcaption: "The line under the title.",
   xaxisname: "The title of the x-axis.",
   yaxisname: "The title of the y-axis.",
   pyaxisname: "The title of the primary y-axis.",
@@ -92,7 +92,7 @@ const SOURCE_NOTES: Record<string, string> = {
 /** Behaviour for FusionTime charts, which take their settings as objects. */
 const TIME_NOTES: Record<string, string> = {
   caption: "The title, as `{ text }`.",
-  subcaption: "The line under the title, as `{ text }`. Here it names the source, so keep it.",
+  subcaption: "The line under the title, as `{ text }`.",
   yaxis: "The plots and their number format.",
   xaxis: "The time axis, such as its initial range.",
   navigator: "The small overview chart under the plot.",

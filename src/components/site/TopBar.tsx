@@ -12,9 +12,8 @@ const SITE_SECTIONS: (NavLink & { isNew?: boolean })[] = [
   { label: "Stock", href: ROUTES.stock },
   { label: "Maps", href: ROUTES.maps },
   { label: "Dashboards", href: ROUTES.dashboards },
-  { label: "Lens", href: ROUTES.lens },
+  // Lens and Solutions stay live at their addresses, but are out of the menu for now.
   { label: "Editor", href: ROUTES.themeEditor },
-  { label: "Solutions", href: ROUTES.solutions },
 ];
 
 /** The site header. `path` is the current page's address, which marks its section in the menu. */
@@ -40,7 +39,8 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
           </Link>
         </div>
 
-        <nav className="hidden h-full items-stretch gap-1 lg:flex" aria-label="Primary">
+        {/* The menu takes the space between the logo and the controls, and centres itself in it. */}
+        <nav className="hidden h-full flex-1 items-stretch justify-center gap-1 lg:flex" aria-label="Primary">
           {SITE_SECTIONS.map((s) => {
             const active = isWithin(path, s.href);
             return (

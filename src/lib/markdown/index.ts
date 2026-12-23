@@ -7,11 +7,13 @@ import { chartTwin } from "@/lib/markdown/charts";
 import { dashboardsTwin, dashboardTwin } from "@/lib/markdown/dashboards";
 import type { MarkdownSite } from "@/lib/markdown/format";
 import { mapExampleTwin, mapExplorerTwin, mapsTwin } from "@/lib/markdown/maps";
-import { galleryTwin, homeTwin, lensTwin, solutionsTwin, themeEditorTwin } from "@/lib/markdown/pages";
+import { galleryTwin, homeGuide, lensTwin, solutionsTwin, themeEditorTwin } from "@/lib/markdown/pages";
+import { storyModel } from "@/components/story/model";
+import { showcaseTwin } from "@/components/story/twin";
 
 /** The twins of the pages that have one item each, by page path. */
 const SINGLE: Record<string, (site: MarkdownSite) => string> = {
-  [ROUTES.home]: homeTwin,
+  [ROUTES.home]: (site) => homeMarkdown(site),
   [ROUTES.charts]: (site) => galleryTwin("charts", site),
   [ROUTES.stock]: (site) => galleryTwin("stock", site),
   [ROUTES.maps]: mapsTwin,
@@ -21,6 +23,11 @@ const SINGLE: Record<string, (site: MarkdownSite) => string> = {
   [ROUTES.lens]: lensTwin,
   [ROUTES.solutions]: solutionsTwin,
 };
+
+/** The home page's twin: the story, which is the home page, then a guide to the rest of the site. */
+export function homeMarkdown(site: MarkdownSite): string {
+  return `${showcaseTwin(storyModel(), site).trimEnd()}\n\n${homeGuide(site)}\n`;
+}
 
 /**
  * The Markdown twin of any page in `MARKDOWN_PAGES`, by its path without the base, or null for a page without one.

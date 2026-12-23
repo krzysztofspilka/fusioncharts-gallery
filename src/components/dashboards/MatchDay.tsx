@@ -1,35 +1,52 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
-import { FULL_TIME, ratingAt, scoreAt, simulate, type Side, type Tactic } from "@/components/dashboards/MatchDay.engine";
+import { FULL_TIME, minuteLabel, PERIOD_END, phase, ratingAt, replayMatch, scoreAt, type Side } from "@/components/dashboards/MatchDay.engine";
+import { MATCH } from "@/components/dashboards/MatchDay.real";
 import { defence, network, playerStats, radar, teamStats, touchZones } from "@/components/dashboards/MatchDay.stats";
 import { defenceSource, momentumSource, networkSource, pitchHeight, radarSource, ratingSource, shotMapSource, SIDE_COLOR, SIDE_INK, touchSource } from "@/components/dashboards/MatchDay.pitch";
 import { CompareList, LABEL, Lineup, RatingBadge, scorers, Timeline, TopRated, useWidth } from "@/components/dashboards/MatchDay.panels";
 import { CONTROL, Panel, Segmented, useTick } from "@/components/dashboards/kit";
+import { cn } from "@/lib/cn";
 
 const PACKS: Pack[] = ["charts", "powercharts"];
 const SPEEDS = [1, 2, 4].map((s) => ({ value: String(s), label: `${s}×` }));
-/** One tick per match minute, two minutes a second at 1×. Every view is keyed to the whole minute, so finer ticks would re-render the page without changing it. */
-const MS_PER_MINUTE = 500;
-const TACTICS: { value: Tactic; label: string }[] = [
-  { value: "press", label: "High press" },
-  { value: "block", label: "Low block" },
-];
+/** One tick per minute of play, 0.75 s each at 1×, so the 144 minutes play in under two minutes. */
+const MS_PER_MINUTE = 750;
+/** The heavier pitch charts move every five minutes of play, which is enough to see the shape change. */
+const SHAPE_EVERY = 5;
+/** The momentum and rating lines move every three minutes of play. */
+const TREND_EVERY = 3;
+
+const SOURCES = {
+  fifa: "https://www.fifa.com/en/match-centre/match/17/285023/289292/400021543",
+  espn: "https://www.espn.com/soccer/match/_/gameId/760517",
+  sky: "https://www.skysports.com/football/spain-vs-argentina/stats/549869",
+};
+const LINK = "underline decoration-dotted underline-offset-2 hover:text-ink";
+
+/** A chart that redraws only when its data or size changes, not on every tick of the clock. */
+const Chart = memo(FusionRender);
+
+/** The match is the same on every visit, so it is worked out once. */
+const MATCH_REPLAY = replayMatch();
+
+/** Moments worth jumping to, from the real events. */
+const MOMENTS: { tick: number; label: string }[] = [
+  { tick: 0, label: "Kick-off" },
+  { tick: PERIOD_END[0], label: "Half-time" },
+  ...MATCH_REPLAY.cards.filter((c) => c.red).map((c) => ({ tick: c.minute, label: `Red card, ${minuteLabel(c.minute)}` })),
+  { tick: PERIOD_END[1] + 1, label: "Extra time" },
+  ...MATCH_REPLAY.shots.filter((s) => s.outcome === "Goal").map((s) => ({ tick: s.minute, label: `Goal, ${s.label}` })),
+  { tick: FULL_TIME, label: "Full time" },
+].sort((a, b) => a.tick - b.tick);
 
 type FcEvent = { sender: FusionChartInstance; data?: unknown };
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function status(minute: number): string {
-  if (minute === 0) return "Kick-off";
-  if (minute < 45) return "First half";
-  if (minute === 45) return "Half-time";
-  if (minute < FULL_TIME) return "Second half";
-  return "Full time";
 }
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -44,16 +61,20 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 
 export default function MatchDay() {
   const { mode } = useTheme();
-  const [seed, setSeed] = useState(1);
-  const [tactic, setTactic] = useState<Tactic>("press");
-  const match = useMemo(() => simulate(seed, tactic), [seed, tactic]);
+  const match = MATCH_REPLAY;
   const [clock, setClock] = useState(() => (prefersReducedMotion() ? FULL_TIME : 0));
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const [speed, setSpeed] = useState(1);
-  const [selected, setSelected] = useState("0-10");
+  const [selected, setSelected] = useState("0-19");
   const [teamView, setTeamView] = useState<Side>(0);
   const minute = Math.min(FULL_TIME, Math.floor(clock));
   const running = playing && clock < FULL_TIME;
+  // Slower views follow the clock in steps, so a tick redraws only what changed.
+  const shape = minute >= FULL_TIME ? FULL_TIME : minute - (minute % SHAPE_EVERY);
+  const step = minute >= FULL_TIME ? FULL_TIME : minute - (minute % TREND_EVERY);
+  /** The shot map only changes when a shot is taken, so it follows the minute of the latest one. */
+  const lastShot = match.shots.reduce((m, s) => (s.minute <= minute ? s.minute : m), 0);
+  const lastEvent = match.timeline.reduce((m, e) => (e.minute <= minute ? Math.max(m, e.minute) : m), 0);
 
   const [shotRef, shotW] = useWidth();
   const [netRef, netW] = useWidth();
@@ -64,19 +85,20 @@ export default function MatchDay() {
 
   const score = scoreAt(match, minute);
   const stats = useMemo(() => teamStats(match, minute), [match, minute]);
-  const net = useMemo(() => network(match, teamView, minute), [match, teamView, minute]);
-  const def = useMemo(() => defence(match, teamView, minute), [match, teamView, minute]);
+  const net = useMemo(() => network(match, teamView, shape), [match, teamView, shape]);
+  const def = useMemo(() => defence(match, teamView, shape), [match, teamView, shape]);
   const player = match.players[selected];
   const pStats = useMemo(() => playerStats(match, selected, minute), [match, selected, minute]);
   const rating = ratingAt(match, selected, minute);
+  const cards = match.cards.filter((c) => c.player === selected && c.minute <= minute);
 
-  const shot = useMemo(() => (shotW ? shotMapSource(mode, match, minute, shotW, pitchHeight(shotW), selected) : null), [mode, match, minute, shotW, selected]);
+  const shot = useMemo(() => (shotW ? shotMapSource(mode, match, lastShot, shotW, pitchHeight(shotW), selected) : null), [mode, match, lastShot, shotW, selected]);
   const netData = useMemo(() => (netW ? networkSource(mode, match, teamView, net, netW, pitchHeight(netW), selected) : null), [mode, match, teamView, net, netW, selected]);
   const defData = useMemo(() => (defW ? defenceSource(mode, match, teamView, def, defW, pitchHeight(defW)) : null), [mode, match, teamView, def, defW]);
-  const touchData = useMemo(() => (touchW ? touchSource(mode, touchZones(match, selected, minute), player.side, touchW, pitchHeight(touchW)) : null), [mode, match, selected, minute, player.side, touchW]);
-  const momentum = useMemo(() => momentumSource(mode, match, minute), [mode, match, minute]);
-  const ratingData = useMemo(() => ratingSource(mode, match.ratings[selected], minute, player.side), [mode, match, selected, minute, player.side]);
-  const radarData = useMemo(() => radarSource(mode, player.side, radar(match, selected, minute), player.name), [mode, match, selected, minute, player.side, player.name]);
+  const touchData = useMemo(() => (touchW ? touchSource(mode, touchZones(match, selected, shape), player.side, touchW, pitchHeight(touchW)) : null), [mode, match, selected, shape, player.side, touchW]);
+  const momentum = useMemo(() => momentumSource(mode, match, step), [mode, match, step]);
+  const ratingData = useMemo(() => ratingSource(mode, match.ratings[selected], step, player.side), [mode, match, selected, step, player.side]);
+  const radarData = useMemo(() => radarSource(mode, player.side, radar(match, selected, shape), player.name), [mode, match, selected, shape, player.side, player.name]);
 
   const lookup = shot?.lookup;
   const shotEvents = useMemo(
@@ -109,14 +131,9 @@ export default function MatchDay() {
     setPlaying((p) => !p);
   };
 
-  const newMatch = () => {
-    setSeed((s) => s + 1);
-    setClock(0);
-    setPlaying(true);
-  };
-
   const passPct = pStats.passes ? Math.round((pStats.passesOk / pStats.passes) * 100) : 0;
   const team = match.teams[player.side];
+  const cardText = cards.length ? cards.map((c) => (c.red ? `Red ${minuteLabel(c.minute)}` : `Yellow ${minuteLabel(c.minute)}`)).join(", ") : "None";
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -131,9 +148,7 @@ export default function MatchDay() {
                 </span>
                 <div className="hidden min-w-0 sm:block">
                   <p className="truncate text-base font-semibold text-ink">{match.teams[side].name}</p>
-                  <p className="truncate text-xs text-muted">
-                    {goals.length ? goals.join(", ") : `${match.teams[side].formation}, ${side === 0 ? TACTICS.find((t) => t.value === tactic)?.label : "Possession"}`}
-                  </p>
+                  <p className="truncate text-xs text-muted">{goals.length ? goals.join(", ") : side === 0 ? "World Cup final" : MATCH.venue}</p>
                 </div>
               </div>
             );
@@ -145,9 +160,9 @@ export default function MatchDay() {
               {score[1]}
             </p>
             <p className="mt-1.5 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-muted">
-              {running && <span className="size-1.5 animate-pulse rounded-full bg-[#e0475b]" aria-hidden />}
-              <span className="tabular-nums text-ink">{minute}&apos;</span>
-              <span>{status(minute)}</span>
+              {running && <span className="size-1.5 rounded-full bg-[#e0475b]" aria-hidden />}
+              <span className="tabular-nums text-ink">{minuteLabel(minute)}</span>
+              <span>{phase(minute)}</span>
             </p>
           </div>
         </div>
@@ -174,29 +189,25 @@ export default function MatchDay() {
               max={FULL_TIME}
               step={1}
               value={minute}
+              aria-valuetext={`${minuteLabel(minute)}, ${phase(minute)}`}
               onChange={(e) => setClock(Number(e.target.value))}
               className="h-8 w-full cursor-pointer accent-brand pointer-coarse:h-10"
             />
-            <span className="w-8 text-right font-mono text-xs tabular-nums text-muted">{minute}&apos;</span>
+            <span className="w-12 text-right font-mono text-xs tabular-nums text-muted">{minuteLabel(minute)}</span>
           </label>
-          <button type="button" onClick={newMatch} className={CONTROL}>
-            <ShuffleIcon />
-            New match
-          </button>
+          <select aria-label="Jump to a moment" value="" onChange={(e) => e.target.value !== "" && setClock(Number(e.target.value))} className={cn(CONTROL, "max-w-[180px]")}>
+            <option value="">Jump to</option>
+            {MOMENTS.map((m) => (
+              <option key={`${m.tick}-${m.label}`} value={m.tick}>
+                {m.label}
+              </option>
+            ))}
+          </select>
         </div>
       </section>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <Panel
-          title="Live player ratings"
-          subtitle="Click a player for the spotlight"
-          aside={
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted">{match.teams[0].short} plan</span>
-              <Segmented label={`${match.teams[0].name} game plan`} options={TACTICS} value={tactic} onChange={setTactic} />
-            </div>
-          }
-        >
+        <Panel title="Live player ratings" subtitle="Real line-ups, simulated ratings" aside={<p className="text-xs text-muted">Click a player for the spotlight</p>}>
           <Lineup mode={mode} match={match} minute={minute} selected={selected} onSelect={setSelected} />
           <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
             <h4 className={LABEL}>Top rated right now</h4>
@@ -223,41 +234,44 @@ export default function MatchDay() {
           </div>
         </Panel>
 
-        <Panel title="Player spotlight" subtitle={`${player.pos}, ${team.name}`}>
+        <Panel title="Player spotlight" subtitle={`${player.group}, ${team.name}`}>
           <div className="flex items-center gap-3" aria-live="polite">
             <span className="grid size-11 shrink-0 place-items-center rounded-lg font-mono text-sm font-semibold" style={{ background: SIDE_COLOR[player.side], color: SIDE_INK[player.side] }}>
               {player.number}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-semibold text-ink">{player.name}</p>
-              <p className="truncate text-xs text-muted">{pStats.minutes}&apos; played</p>
+              <p className="truncate text-xs text-muted">{minute < player.on ? `On the bench until ${minuteLabel(player.on)}` : `${pStats.minutes}' played`}</p>
             </div>
             <RatingBadge value={rating} large />
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <Stat label="Passes" value={`${pStats.passesOk}/${pStats.passes}`} sub={`${passPct}% accurate`} />
-            <Stat label="Key passes" value={String(pStats.keyPasses)} sub={`${pStats.assists} assists`} />
-            <Stat label="Duels won" value={`${pStats.duelsWon}/${pStats.duels}`} sub={`${pStats.tackles} tackles won`} />
-            <Stat label="Touches" value={String(pStats.touches)} sub={`${pStats.progressive} progressive`} />
-            <Stat label="Defending" value={String(pStats.defActions)} sub={`${pStats.interceptions} interceptions`} />
-            <Stat label="Shots" value={String(pStats.shots)} sub={`${pStats.goals} goals, ${pStats.xg.toFixed(2)} xG`} />
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Stat label="Shots" value={String(pStats.shots)} sub={`${pStats.onTarget} on target`} />
+            <Stat label="Goals" value={String(pStats.goals)} sub={`${pStats.assists} ${pStats.assists === 1 ? "assist" : "assists"}`} />
+            <Stat label="Cards" value={cards.length ? String(cards.length) : "0"} sub={cardText} />
           </div>
-          <h4 className={`mt-4 border-t border-line pt-4 ${LABEL}`}>Rating over time</h4>
-          <div role="img" aria-label={`${player.name} rating by minute`} className="h-[130px]">
-            <FusionRender key={`${mode}-rating`} packs={PACKS} type="msline" width="100%" height="100%" dataFormat="json" dataSource={ratingData} />
+          <h4 className={`mt-3 ${LABEL}`}>Simulated detail</h4>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            <Stat label="Passes" value={`${pStats.passesOk}/${pStats.passes}`} sub={`${passPct}% accurate`} />
+            <Stat label="Duels won" value={`${pStats.duelsWon}/${pStats.duels}`} sub={`${pStats.tackles} tackles won`} />
+            <Stat label="Touches" value={String(pStats.touches)} sub={`${pStats.keyPasses} key passes`} />
+          </div>
+          <h4 className={`mt-4 border-t border-line pt-4 ${LABEL}`}>Rating over time, simulated</h4>
+          <div role="img" aria-label={`${player.name} simulated rating by minute`} className="h-[130px]">
+            <Chart key={`${mode}-rating`} packs={PACKS} type="msline" width="100%" height="100%" dataFormat="json" dataSource={ratingData} />
           </div>
           <div className="mt-3 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-2">
-              <h4 className={LABEL}>Touches</h4>
-              <div ref={touchRef} role="img" aria-label={`${player.name} touch heatmap`} style={{ height: touchW ? pitchHeight(touchW) : 150 }}>
-                {touchData && <FusionRender key={`${mode}-touch`} packs={PACKS} type="heatmap" width={String(touchW)} height={String(pitchHeight(touchW))} dataFormat="json" dataSource={touchData} />}
+              <h4 className={LABEL}>Touches, simulated</h4>
+              <div ref={touchRef} role="img" aria-label={`${player.name} simulated touch heatmap`} style={{ height: touchW ? pitchHeight(touchW) : 150 }}>
+                {touchData && <Chart key={`${mode}-touch`} packs={PACKS} type="heatmap" width={String(touchW)} height={String(pitchHeight(touchW))} dataFormat="json" dataSource={touchData} />}
               </div>
               <p className="text-[11px] text-muted">{team.name} attack to the right.</p>
             </div>
             <div className="flex min-w-0 flex-col gap-2">
-              <h4 className={LABEL}>Against the {player.pos} average</h4>
-              <div role="img" aria-label={`${player.name} radar against the positional average`} className="h-[190px]">
-                <FusionRender key={`${mode}-radar`} packs={PACKS} type="radar" width="100%" height="100%" dataFormat="json" dataSource={radarData} />
+              <h4 className={LABEL}>Against the average {player.group.toLowerCase()}</h4>
+              <div role="img" aria-label={`${player.name} simulated radar against the positional average`} className="h-[190px]">
+                <Chart key={`${mode}-radar`} packs={PACKS} type="radar" width="100%" height="100%" dataFormat="json" dataSource={radarData} />
               </div>
             </div>
           </div>
@@ -266,7 +280,7 @@ export default function MatchDay() {
 
       <Panel
         title="Team shape"
-        subtitle={`How ${match.teams[teamView].name} play`}
+        subtitle={`${match.teams[teamView].name}, simulated from the real line-ups`}
         aside={<Segmented label="Team" options={match.teams.map((t, i) => ({ value: String(i), label: t.name }))} value={String(teamView)} onChange={(v) => setTeamView(Number(v) as Side)} />}
       >
         <div className="grid gap-5 md:grid-cols-2">
@@ -275,8 +289,8 @@ export default function MatchDay() {
               <h4 className="text-sm font-semibold text-ink">Passing network</h4>
               <p className="text-xs text-muted">{net.passes} completed passes</p>
             </div>
-            <div ref={netRef} role="img" aria-label={`${match.teams[teamView].name} passing network`} style={{ height: netW ? pitchHeight(netW) : 220 }}>
-              {netData && <FusionRender key={`${mode}-net`} packs={PACKS} type="dragnode" width={String(netW)} height={String(pitchHeight(netW))} dataFormat="json" dataSource={netData} events={nodeEvents} />}
+            <div ref={netRef} role="img" aria-label={`${match.teams[teamView].name} simulated passing network`} style={{ height: netW ? pitchHeight(netW) : 220 }}>
+              {netData && <Chart key={`${mode}-net`} packs={PACKS} type="dragnode" width={String(netW)} height={String(pitchHeight(netW))} dataFormat="json" dataSource={netData} events={nodeEvents} />}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Stat label="Verticality" value={`${Math.round(net.verticality)}%`} sub="Passes aimed forward" />
@@ -288,8 +302,8 @@ export default function MatchDay() {
               <h4 className="text-sm font-semibold text-ink">Defensive actions</h4>
               <p className="text-xs text-muted">{def.actions} actions</p>
             </div>
-            <div ref={defRef} role="img" aria-label={`${match.teams[teamView].name} defensive action heatmap`} style={{ height: defW ? pitchHeight(defW) : 220 }}>
-              {defData && <FusionRender key={`${mode}-def`} packs={PACKS} type="heatmap" width={String(defW)} height={String(pitchHeight(defW))} dataFormat="json" dataSource={defData} />}
+            <div ref={defRef} role="img" aria-label={`${match.teams[teamView].name} simulated defensive action heatmap`} style={{ height: defW ? pitchHeight(defW) : 220 }}>
+              {defData && <Chart key={`${mode}-def`} packs={PACKS} type="heatmap" width={String(defW)} height={String(pitchHeight(defW))} dataFormat="json" dataSource={defData} />}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Stat label="Compactness" value={`${Math.round(def.compactness)}%`} sub="Area the outfield covers" />
@@ -300,14 +314,14 @@ export default function MatchDay() {
       </Panel>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <Panel title="Shot map" subtitle="Size is chance quality, goals are solid" value={`${stats[0].xg.toFixed(2)} – ${stats[1].xg.toFixed(2)}`} unit="xG">
-          <div ref={shotRef} role="img" aria-label={`Shot map at minute ${minute}`} style={{ height: shotW ? pitchHeight(shotW) : 240 }}>
-            {shot && <FusionRender key={`${mode}-shots`} packs={PACKS} type="bubble" width={String(shotW)} height={String(pitchHeight(shotW))} dataFormat="json" dataSource={shot.dataSource} events={shotEvents} />}
+        <Panel title="Shot map" subtitle="Real shots, positions approximate" value={`${stats[0].onTarget} – ${stats[1].onTarget}`} unit="on target">
+          <div ref={shotRef} role="img" aria-label={`Shot map at ${minuteLabel(minute)}`} style={{ height: shotW ? pitchHeight(shotW) : 240 }}>
+            {shot && <Chart key={`${mode}-shots`} packs={PACKS} type="bubble" width={String(shotW)} height={String(pitchHeight(shotW))} dataFormat="json" dataSource={shot.dataSource} events={shotEvents} />}
           </div>
         </Panel>
         <Panel
           title="Top stats"
-          subtitle="Head to head"
+          subtitle="Head to head, official totals at full time"
           aside={
             <p className="flex gap-3 font-mono text-xs text-muted">
               {([0, 1] as Side[]).map((side) => (
@@ -326,7 +340,7 @@ export default function MatchDay() {
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Panel
           title="Attack momentum"
-          subtitle="Expected threat by minute"
+          subtitle="From real shots and corners"
           aside={
             <p className="flex flex-col items-end gap-0.5 text-xs text-muted">
               {([0, 1] as Side[]).map((side) => (
@@ -341,16 +355,30 @@ export default function MatchDay() {
             </p>
           }
         >
-          <div role="img" aria-label="Attack momentum by minute" className="h-60">
-            <FusionRender key={`${mode}-momentum`} packs={PACKS} type="column2d" width="100%" height="100%" dataFormat="json" dataSource={momentum} />
+          <div role="img" aria-label="Attack momentum by minute, from real shots and corners" className="h-60">
+            <Chart key={`${mode}-momentum`} packs={PACKS} type="column2d" width="100%" height="100%" dataFormat="json" dataSource={momentum} />
           </div>
         </Panel>
         <Panel title="Timeline" subtitle="Every key moment">
-          <Timeline match={match} minute={minute} onSelect={setSelected} />
+          <Timeline match={match} minute={lastEvent} onSelect={setSelected} />
         </Panel>
       </div>
 
-      <p className="text-xs text-dim">Simulated match between fictional clubs. Replays in about 45 seconds at 1×.</p>
+      <p className="text-xs text-dim">
+        Real match replay, the 2026 World Cup final, Spain 1–0 Argentina after extra time. Events:{" "}
+        <a className={LINK} href={SOURCES.fifa}>
+          FIFA
+        </a>{" "}
+        and{" "}
+        <a className={LINK} href={SOURCES.espn}>
+          ESPN
+        </a>
+        . Team totals: ESPN and{" "}
+        <a className={LINK} href={SOURCES.sky}>
+          Sky Sports
+        </a>
+        . Player detail and shot positions are simulated.
+      </p>
     </div>
   );
 }
@@ -368,14 +396,6 @@ function PlayIcon() {
   return (
     <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
       <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z" />
-    </svg>
-  );
-}
-
-function ShuffleIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 4.5h2.5c2.5 0 3.5 7 6 7H14M2 11.5h2.5c1 0 1.7-1 2.3-2.2M10.5 4.5H14M12 2.5l2 2-2 2M12 9.5l2 2-2 2" />
     </svg>
   );
 }
