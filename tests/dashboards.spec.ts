@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { DASHBOARD_CATEGORIES, DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { subscribeTick, tickSubscribers } from "@/components/dashboards/kit/clock";
 import { ROUTES } from "@/lib/routes";
-import { collectErrors, hydrated, linkTo, visit, withBase } from "./helpers";
+import { chartsDrawn, collectErrors, hydrated, linkTo, ticked, visit, withBase } from "./helpers";
 
 /**
  * Each dashboard's primary view, by the start of its panel's accessible name (a `Panel` title), or `null` for the
@@ -44,6 +44,9 @@ const PRIMARY_PANEL: Record<string, string | null> = {
 /** Dashboards not yet laid out to docs/dashboards/DESIGN.md. Remove a slug once its primary chart starts high enough. */
 const LAYOUT_PENDING = new Set<string>([
 ]);
+
+/** Dashboards whose text holds still until the reader acts, so there is no tick to wait for. Chart Art moves only its charts. */
+const STILL = new Set(["revenue-drilldown", "retirement-odds", "earthquake-watch", "chart-art"]);
 
 /** The furthest the primary chart's top may sit below the top of the page, at 1440×900 and at 1280×800. */
 const FIRST_CHART_MAX = 520;
@@ -152,7 +155,9 @@ for (const d of DASHBOARDS) {
     await expect(page.getByRole("heading", { name: "What matters most" })).toBeVisible();
     await expect(page.getByText("How it’s built")).toHaveCount(0);
     await expect(page.locator("main [data-live]")).toHaveAttribute("data-live", "on");
-    await page.waitForTimeout(1500);
+    // Every chart has drawn and the dashboard has run a step, which is when a layout or a simulation would break.
+    await chartsDrawn(page);
+    if (!STILL.has(d.slug)) await ticked(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
@@ -170,7 +175,7 @@ for (const d of DASHBOARDS) {
       await page.setViewportSize(size);
       await visit(page, dashboardHref(d.slug));
       await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
-      await page.waitForTimeout(1000);
+      await chartsDrawn(page);
       expect(await primaryChartTop(page, PRIMARY_PANEL[d.slug] ?? null), `${d.slug} at ${size.width}×${size.height}`).toBeLessThanOrEqual(FIRST_CHART_MAX);
     }
   });
@@ -201,10 +206,11 @@ test("moving between dashboards in one tab leaves no errors behind", async ({ pa
     await page.locator(`main ${linkTo(dashboardHref(d.slug))}`).click();
     await expect(page.getByRole("heading", { name: d.title, level: 1 })).toBeVisible();
     await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
-    await page.waitForTimeout(2500);
+    await chartsDrawn(page);
+    if (!STILL.has(d.slug)) await ticked(page);
     await page.goBack();
     await expect(page.getByRole("heading", { name: "Dashboards", exact: true, level: 1 })).toBeVisible();
-    await page.waitForTimeout(800);
+    await hydrated(page);
   }
   expect(errors).toEqual([]);
 });

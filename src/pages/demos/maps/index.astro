@@ -2,14 +2,18 @@
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import { MapGallery } from "@/components/map-demos/MapGallery";
-import { MAPS } from "@/lib/map-tree";
+import MarkdownLink from "@/components/MarkdownLink.astro";
+import { ROUTES } from "@/lib/routes";
 ---
 
 <SiteLayout title="Maps" description="Every FusionCharts map, with chart and advanced map examples.">
   <div class={`${SIDEBAR_PAGE} py-10`}>
-    <PageHeader title="Maps" subtitle="Over 2,000 maps, ready for your data" />
+    <PageHeader title="Maps" />
+    <div class="mt-5">
+      <MarkdownLink path={ROUTES.maps} what="This page" />
+    </div>
     <div class="mt-10">
-      <MapGallery client:idle mapCount={MAPS.length} />
+      <MapGallery client:idle />
     </div>
   </div>
 </SiteLayout>

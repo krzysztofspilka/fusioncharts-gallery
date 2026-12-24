@@ -20,8 +20,8 @@ const SKELETON_BARS = ["h-12", "h-20", "h-16", "h-28", "h-20", "h-32", "h-16"];
  * frame shows above it instead. On a `phone`, and when the frame `zoomed` it out to fit, it changes a few settings for
  * the small screen (see `onPhone`).
  */
-export function FusionChart(props: { slug: string; mode: ChartMode; seed?: number; bare?: boolean; phone?: boolean; zoomed?: boolean }) {
-  const { slug, mode, seed = 0, bare = false, phone = false, zoomed = false } = props;
+export function FusionChart(props: { slug: string; mode: ChartMode; seed?: number; bare?: boolean; phone?: boolean; zoomed?: boolean; onFailed?: () => void }) {
+  const { slug, mode, seed = 0, bare = false, phone = false, zoomed = false, onFailed } = props;
   const meta = getChart(slug);
   const map = meta ? mapAlias(meta) : null;
 
@@ -62,8 +62,13 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
   }, [meta]);
   const config = useMemo(() => (ready ? buildChart(slug, mode, seed) : null), [ready, slug, mode, seed]);
   const plain = useMemo(() => {
-    if (!config || (!bare && !phone)) return config?.dataSource;
-    const chart = { ...(config.dataSource.chart as Record<string, unknown>), ...(bare ? { caption: "", subCaption: "" } : {}) };
+    if (!config || (!bare && !phone && !zoomed)) return config?.dataSource;
+    // The frame scales a zoomed chart with a CSS transform, which FusionCharts undoes on the pointer's position when told.
+    const chart = {
+      ...(config.dataSource.chart as Record<string, unknown>),
+      ...(bare ? { caption: "", subCaption: "" } : {}),
+      ...(zoomed ? { applyCSSTransform: "1" } : {}),
+    };
     return { ...config.dataSource, chart: phone && !isDrawing(config.dataSource) ? onPhone(chart, config.type, zoomed) : chart };
   }, [bare, phone, zoomed, config]);
 
@@ -163,7 +168,13 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
     liveHandle.current?.set?.(id, value);
   }, []);
 
-  if (failed || fusion.failed) return <LoadFailed />;
+  // The frame names the chart as one image; a chart that failed tells it, so the notice's Reload button stays reachable.
+  const broken = failed || fusion.failed;
+  useEffect(() => {
+    if (broken) onFailed?.();
+  }, [broken, onFailed]);
+
+  if (broken) return <LoadFailed />;
   if (meta && !ready) return <ChartSkeleton />;
   if (!meta || !config) return <Diagnostic>This chart isn’t available.</Diagnostic>;
 

@@ -8,7 +8,7 @@ import { chartTwin } from "@/lib/markdown/charts";
 import { dashboardsTwin, dashboardTwin } from "@/lib/markdown/dashboards";
 import type { MarkdownSite } from "@/lib/markdown/format";
 import { mapExampleTwin, mapExplorerTwin, mapsTwin } from "@/lib/markdown/maps";
-import { galleryTwin, homeGuide, lensTwin, solutionsTwin, themeEditorTwin } from "@/lib/markdown/pages";
+import { galleryTwin, homeGuide, solutionsTwin, themeEditorTwin } from "@/lib/markdown/pages";
 import { storyModel } from "@/components/story/model";
 import { showcaseTwin } from "@/components/story/twin";
 
@@ -21,7 +21,6 @@ const SINGLE: Record<string, (site: MarkdownSite) => string> = {
   [ROUTES.allMaps]: mapExplorerTwin,
   [ROUTES.dashboards]: dashboardsTwin,
   [ROUTES.themeEditor]: themeEditorTwin,
-  [ROUTES.lens]: lensTwin,
   [ROUTES.solutions]: solutionsTwin,
   ...COMPARISON_TWINS,
 };

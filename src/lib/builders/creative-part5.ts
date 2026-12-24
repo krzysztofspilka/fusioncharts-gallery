@@ -376,9 +376,22 @@ const LABELED_DATASET = [
   '  anchorradius: "7",',
   "  data: items",
   "    .filter((d) => d.kind === kind)",
-  "    .map((d) => ({ x: String(d.x), y: String(d.y), displayvalue: d.name, tooltext: `<b>${d.name}</b><br>${d.x} g/cm³, ${d.y} m/s²` })),",
+  "    .map((d) => ({",
+  "      x: String(d.x),",
+  "      y: String(d.y),",
+  "      displayvalue: d.name,",
+  "      ...(labelPadding.has(d.name) ? { valuepadding: labelPadding.get(d.name) } : {}),",
+  "      tooltext: `<b>${d.name}</b><br>${d.x} g/cm³, ${d.y} m/s²`,",
+  "    })),",
   "}))",
 ].join("\n");
+
+/**
+ * Labels sit 2 px above their points. On a phone the x-axis is narrow, and three would touch a neighbour's: Venus and
+ * Uranus put theirs below the point instead (-30 px clears the point and the label's own height), and Neptune lifts its
+ * own clear of Saturn's.
+ */
+const LABEL_PADDING: Record<string, string> = { Venus: "-30", Uranus: "-30", Neptune: "12" };
 
 /** A dashed line marks a reference value along the x-axis, named under the axis where it crosses. */
 export const scatterWithLabels: Builder = (ctx) => {
@@ -416,7 +429,13 @@ export const scatterWithLabels: Builder = (ctx) => {
           anchorradius: "7",
           data: items
             .filter((d) => d.kind === kind)
-            .map((d) => ({ x: String(d.x), y: String(d.y), displayvalue: d.name, tooltext: `<b>${d.name}</b><br>${d.x} g/cm³, ${d.y} m/s²` })),
+            .map((d) => ({
+              x: String(d.x),
+              y: String(d.y),
+              displayvalue: d.name,
+              ...(LABEL_PADDING[d.name] ? { valuepadding: LABEL_PADDING[d.name] } : {}),
+              tooltext: `<b>${d.name}</b><br>${d.x} g/cm³, ${d.y} m/s²`,
+            })),
         })),
         vtrendlines: [{ line: [line] }],
       },
@@ -429,6 +448,8 @@ export const scatterWithLabels: Builder = (ctx) => {
           `const colors = ${list(colors)};`,
           `const ticks = ${list(ticks)};`,
           `const line = ${json(line)};`,
+          // A Map, as strict TypeScript won't index a plain object by any string.
+          `const labelPadding = new Map(Object.entries(${json(LABEL_PADDING)}));`,
         ].join("\n"),
         fields: { categories: TICKS, dataset: LABELED_DATASET, vtrendlines: "[{ line: [line] }]" },
       },

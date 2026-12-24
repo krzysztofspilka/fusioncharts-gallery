@@ -14,7 +14,8 @@ describe("redirects from old addresses", () => {
   });
 
   it("never covers a page of the new site", () => {
-    const allowed = new Set<string>([ROUTES.mapExamples]);
+    // Retired addresses under the new roots, which have no page of their own any more.
+    const allowed = new Set<string>([ROUTES.mapExamples, "/tools/lens"]);
     for (const r of REDIRECTS) {
       if (allowed.has(r.from)) continue;
       expect(NEW_ROOTS.some((root) => isWithin(r.from, root)), r.from).toBe(false);
@@ -48,6 +49,12 @@ describe("redirects from old addresses", () => {
     expect(to.get("/c/world-choropleth")?.to).toBe(ROUTES.allMaps);
     expect(to.get("/maps/examples/honeycomb-tile-map")?.to).toBe("/demos/charts/honeycomb-tile-map");
     expect(to.get("/maps")?.withQuery).toEqual({ param: "map", to: ROUTES.allMaps });
+  });
+
+  it("sends a retired page to the page closest to it", () => {
+    const to = new Map(REDIRECTS.map((r) => [r.from, r.to]));
+    expect(to.get("/tools/lens")).toBe(ROUTES.themeEditor);
+    expect(to.get("/lens")).toBe(ROUTES.themeEditor);
   });
 });
 

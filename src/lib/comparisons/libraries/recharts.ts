@@ -1,18 +1,26 @@
-import type { Library } from "@/lib/comparisons/types";
+import type { LibraryEntry } from "@/lib/comparisons/types";
 
 const API = { name: "Recharts docs: API", url: "https://recharts.github.io/en-US/api" };
 const EXAMPLES = { name: "Recharts docs: examples", url: "https://recharts.github.io/en-US/examples" };
 const REPO = { name: "GitHub: recharts/recharts", url: "https://github.com/recharts/recharts" };
 const NPM = { name: "npm: recharts", url: "https://www.npmjs.com/package/recharts" };
+const ISSUES = { name: "GitHub: Recharts issues", url: "https://github.com/recharts/recharts/issues" };
+const DISCUSSIONS = { name: "GitHub: Recharts discussions", url: "https://github.com/recharts/recharts/discussions" };
+const SECURITY = { name: "GitHub: Recharts security", url: "https://github.com/recharts/recharts/security" };
 
-export const library: Library = {
+export const library: LibraryEntry = {
   slug: "recharts",
   name: "Recharts",
   tagline: "React chart components built on D3",
+  kind: "open",
   website: "https://recharts.github.io/",
   repo: "https://github.com/recharts/recharts",
-  summary:
-    "Recharts is a free, open-source library of React chart components built with React and D3. You compose each chart in JSX from parts such as axes and tooltips. It suits React teams that want common business charts with little setup.",
+  logo: "/brand/libraries/recharts.webp",
+  logoWide: true,
+  intro:
+    "We compare FusionCharts with Recharts. Although Recharts is open source and FusionCharts is commercial, both work well in React apps, and they differ in ways that matter when you choose. Recharts is made for React, with charts written as JSX components, while FusionCharts works across several frameworks and adds maps.",
+  packages: { npm: ["recharts"], github: "recharts/recharts" },
+  changelog: "https://github.com/recharts/recharts/releases",
   facts: {
     licence: {
       value: "MIT",
@@ -21,6 +29,26 @@ export const library: Library = {
     cost: {
       value: "Free",
       note: "The MIT license allows commercial use at no cost.",
+      sources: [REPO],
+    },
+    support: {
+      value: "Community on GitHub",
+      note: "Questions and bug reports go to its GitHub issues and discussions.",
+      sources: [ISSUES, DISCUSSIONS],
+    },
+    extendedSupport: {
+      value: "Not offered by its makers",
+      note: "Its maintainers take questions and bug reports in GitHub issues and discussions.",
+      sources: [ISSUES, DISCUSSIONS],
+    },
+    securityFixes: {
+      value: "Private reporting on GitHub",
+      note: "Its GitHub security tab has a form to report a vulnerability privately.",
+      sources: [SECURITY],
+    },
+    consulting: {
+      value: "Not offered by its makers",
+      note: "A team of open-source maintainers runs it in the recharts GitHub organization.",
       sources: [REPO],
     },
     rendering: {
@@ -45,7 +73,7 @@ export const library: Library = {
     },
     gantt: {
       value: "Not included",
-      note: "Its API has no gantt chart, though a bar chart example draws a timeline.",
+      note: "Its API has no Gantt chart, though a bar chart example draws a timeline.",
       sources: [API, EXAMPLES],
     },
     gauges: {
@@ -80,10 +108,33 @@ export const library: Library = {
         { name: "npm: recharts-to-png", url: "https://www.npmjs.com/package/recharts-to-png" },
       ],
     },
+    since: {
+      value: "2015",
+      note: "Its first npm release came in August 2015, and its changelog runs from early 2016.",
+      sources: [
+        { name: "npm: recharts versions", url: "https://www.npmjs.com/package/recharts?activeTab=versions" },
+        { name: "GitHub: Recharts changelog", url: "https://github.com/recharts/recharts/blob/main/CHANGELOG.md" },
+      ],
+    },
+    maker: {
+      value: "Open-source maintainers",
+      note: "A team of maintainers runs it in the recharts GitHub organization.",
+      sources: [REPO, NPM],
+    },
+    largeData: {
+      value: "SVG, with a performance guide",
+      note: "Its guide shows how to keep charts with large datasets fast in React.",
+      sources: [{ name: "Recharts docs: performance", url: "https://recharts.github.io/en-US/guide/performance/" }, REPO],
+    },
     size: {
       value: "Not documented",
       note: "bundlejs could not build the whole recharts 3.11.3 package, so no size is given.",
       sources: [{ name: "bundlejs: recharts size", url: "https://bundlejs.com/?q=recharts" }, NPM],
+    },
+    hosting: {
+      value: "Runs in your app",
+      note: "It installs from npm and renders charts inside your React app.",
+      sources: [{ name: "Recharts docs: installation", url: "https://recharts.github.io/en-US/guide/installation/" }, NPM],
     },
   },
   strengths: [
@@ -93,7 +144,7 @@ export const library: Library = {
     "It is free and open source under the MIT license.",
   ],
   fusionFits: [
-    "FusionCharts includes maps and gantt charts, which Recharts doesn't offer.",
+    "FusionCharts includes maps and Gantt charts, which sit outside Recharts' component list.",
     "FusionCharts has built-in export, including PDF and spreadsheets.",
     "Teams outside React can use FusionCharts' official wrappers for Vue and Angular.",
   ],

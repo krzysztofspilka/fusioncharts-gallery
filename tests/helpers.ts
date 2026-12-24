@@ -52,3 +52,50 @@ export async function visit(page: Page, path: string) {
   await page.goto(withBase(path));
   await hydrated(page);
 }
+
+/**
+ * Waits until every chart in the page has loaded and drawn, so the layout is final. Charts mount as their FusionCharts
+ * modules arrive, so first no request may be open, then FusionCharts must report every chart it made drawn, and every
+ * chart box in the page must hold its drawing.
+ */
+export async function chartsDrawn(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForFunction(
+    () => {
+      const fc = (window as unknown as { FusionCharts?: { items: Record<string, { hasRendered?: () => boolean }> } }).FusionCharts;
+      const charts = Object.values(fc?.items ?? {});
+      return charts.length > 0 && charts.every((chart) => chart.hasRendered?.() !== false) && [...document.querySelectorAll("main .fc-canvas")].every((box) => box.querySelector("svg"));
+    },
+    null,
+    { timeout: 30_000 },
+  );
+}
+
+/**
+ * Waits for a live dashboard or map to move on: text in it changes, as each tick of its simulation or replay rewrites
+ * its readouts. Charts, which also change as they draw, are left out.
+ */
+export async function ticked(page: Page) {
+  await page
+    .locator("main [data-live]")
+    .first()
+    .evaluate(
+      (live) =>
+        new Promise<void>((done, fail) => {
+          const outside = (node: Node) => {
+            const el = node instanceof Element ? node : node.parentElement;
+            return !!el && !el.closest("svg, .fc-canvas");
+          };
+          const observer = new MutationObserver((records) => {
+            if (!records.some((record) => outside(record.target))) return;
+            observer.disconnect();
+            done();
+          });
+          observer.observe(live, { subtree: true, childList: true, characterData: true });
+          setTimeout(() => {
+            observer.disconnect();
+            fail(new Error("Nothing in the dashboard moved on within 15 s"));
+          }, 15_000);
+        }),
+    );
+}

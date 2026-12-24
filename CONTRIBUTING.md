@@ -14,19 +14,15 @@ pnpm dev
 
 Open http://127.0.0.1:4321. The dev server reloads as you edit.
 
-`pnpm install` also installs Lens, the SDK in `lens/`. It is a pnpm workspace package, with its own checks.
-
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | The dev server on http://127.0.0.1:4321 |
 | `pnpm typecheck` | `astro check`: the types in every source file |
-| `pnpm lint` | ESLint over the site and Lens, with no warnings allowed |
+| `pnpm lint` | ESLint over the site, with no warnings allowed |
 | `pnpm knip` | Unused code and dependencies in the site |
 | `pnpm test:unit` | Vitest on `tests/unit`, in a few seconds |
-| `pnpm lens:typecheck` | The Lens package's types |
-| `pnpm lens:test` | The Lens test suite |
 | `pnpm build` | The static site, written to `dist/` |
 | `pnpm preview` | Serves `dist/` on http://127.0.0.1:4322 |
 | `pnpm test:e2e` | Builds, then runs the Playwright suite. [`tests/README.md`](tests/README.md) has the details |
@@ -44,8 +40,7 @@ PORT=4321 pnpm exec playwright test tests/<name>.spec.ts --project=chromium
 2. Keep a pull request to one change. Say what it changes and why. Then say how you checked it.
 3. Open it against `develop`. CI runs on it:
    - the fast checks, from `pnpm audit` to `pnpm build`;
-   - the Lens types and tests;
-   - the browser suite, on desktop Chrome and a Pixel 7.
+   - then the browser suite, on desktop Chrome and a Pixel 7.
 4. CI must pass before a merge. A change to a page also needs a look in the browser, in light and dark, on desktop and phone.
 5. Merging into `develop` releases the change. Netlify builds `develop` and publishes it.
 
@@ -54,8 +49,6 @@ Before you push, run the checks CI runs first:
 ```bash
 pnpm typecheck && pnpm lint && pnpm knip && pnpm test:unit
 ```
-
-Add `pnpm lens:typecheck && pnpm lens:test` when the change touches `lens/`.
 
 Ask in the pull request before any of these, since each one changes what the team maintains:
 
@@ -100,7 +93,6 @@ Use open sources only. [`docs/real-world-data/README.md`](docs/real-world-data/R
 | A map example | `src/components/map-demos/`, with the catalog in `src/lib/map-demos.ts` |
 | A comparison | The facts in `src/lib/comparisons/`. Its pages and parts sit in the `comparisons/` folders of `src/pages/` and `src/components/` |
 | The Theme Editor | `src/components/builder/` and `src/lib/builder/` |
-| Lens | The SDK in `lens/`, and the site's page in `src/components/lens/` |
 | Colours and global CSS | `src/styles/global.css` |
 | Security and cache headers | `public/_headers` |
 | Tests | `tests/*.spec.ts` for Playwright, `tests/unit/*.test.ts` for Vitest |

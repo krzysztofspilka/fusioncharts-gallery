@@ -1,8 +1,8 @@
 import { Link } from "@/components/Link";
 import type { ReactNode } from "react";
 
-/** A gallery tile with animated art (still until hovered), shared by dashboards and map examples. */
-export function ShowcaseTile({ href, title, tagline, art, order, onWarm }: { href: string; title: string; tagline: string; art: ReactNode; order: number; onWarm?: () => void }) {
+/** A gallery tile with animated art (still until hovered), shared by dashboards and map examples. The Maps page shows titles alone. */
+export function ShowcaseTile({ href, title, tagline, art, order, onWarm }: { href: string; title: string; tagline?: string; art: ReactNode; order: number; onWarm?: () => void }) {
   return (
     <Link
       href={href}
@@ -18,7 +18,7 @@ export function ShowcaseTile({ href, title, tagline, art, order, onWarm }: { hre
       </div>
       <div className="px-4 py-3">
         <h3 className="truncate text-sm font-semibold text-ink">{title}</h3>
-        <p className="mt-0.5 line-clamp-2 min-h-9 text-xs leading-[1.125rem] text-muted">{tagline}</p>
+        {tagline && <p className="mt-0.5 line-clamp-2 min-h-9 text-xs leading-[1.125rem] text-muted">{tagline}</p>}
       </div>
     </Link>
   );

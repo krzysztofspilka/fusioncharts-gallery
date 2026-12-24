@@ -13,8 +13,8 @@ const SITE_SECTIONS: (NavLink & { isNew?: boolean })[] = [
   { label: "Stock", href: ROUTES.stock },
   { label: "Maps", href: ROUTES.maps },
   { label: "Dashboards", href: ROUTES.dashboards },
-  { label: "Comparisons", href: ROUTES.comparisons, isNew: true },
-  // Lens and Solutions stay live at their addresses, but are out of the menu for now.
+  { label: "Comparisons", href: ROUTES.comparisons },
+  // Solutions stays live at its address, but is out of the menu for now.
   { label: "Editor", href: ROUTES.themeEditor },
 ];
 

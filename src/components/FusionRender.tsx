@@ -8,9 +8,11 @@ type Props = FusionRenderProps & {
   packs: Pack[];
   map?: string | null;
   fallback?: ReactNode;
+  /** Names the drawn chart for screen readers as one image, described by another element such as a table of its data. */
+  label?: { name: string; describedBy?: string };
 };
 
-export function FusionRender({ packs, map = null, fallback, ...chart }: Props) {
+export function FusionRender({ packs, map = null, fallback, label, ...chart }: Props) {
   const { Chart, failed } = useFusion(packs, map);
 
   // The chart's theme loads beside its packs rather than after them.
@@ -22,12 +24,24 @@ export function FusionRender({ packs, map = null, fallback, ...chart }: Props) {
   if (failed) return <LoadFailed />;
   if (!Chart) return <>{fallback ?? <div className="h-full w-full animate-pulse rounded-lg bg-surface2" />}</>;
 
-  return (
-    <div ref={keepWheelForPage} className="fc-canvas h-full w-full">
-      <ErrorBoundary>
-        <ChartHost Chart={Chart} props={chart} />
-      </ErrorBoundary>
+  const canvas = (
+    <div ref={keepWheelForPage} className="fc-canvas h-full w-full" aria-hidden={label ? true : undefined}>
+      <ChartHost Chart={Chart} props={chart} />
     </div>
+  );
+  // The boundary sits outside the chart and its name, so a chart that throws is replaced by the notice and its Reload
+  // button, which keyboards and screen readers reach, rather than leaving them inside an image or a hidden box.
+  return (
+    <ErrorBoundary>
+      {label ? (
+        // A named chart is one image to screen readers; the drawing, whose labels FusionCharts writes as text, is hidden.
+        <div role="img" aria-label={label.name} aria-describedby={label.describedBy} className="h-full w-full">
+          {canvas}
+        </div>
+      ) : (
+        canvas
+      )}
+    </ErrorBoundary>
   );
 }
 

@@ -1,6 +1,6 @@
 import { chartHref, groupsIn } from "@/lib/catalog";
 import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
-import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
+import { COMPARISON_ORDER, DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { LATEST_CDN } from "@/lib/ai-prompt";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { MAPS } from "@/lib/map-tree";
@@ -109,13 +109,13 @@ export function llmsTxt(url: UrlOf): string {
     "## Tools",
     "",
     item(url, "Theme Editor", ROUTES.themeEditor, "Style a chart, edit its data and export the theme as code"),
-    item(url, "FusionLens", ROUTES.lens, "An add-on that puts an analysis toolbar and a chat on FusionCharts charts"),
     "",
     "## Optional",
     "",
     `- [All key pages in one file](${url(LLMS_FULL_PATH)}): The Markdown of the overviews, tools and every demo's summary, in one file`,
     item(url, "Solutions", ROUTES.solutions, "How teams in twelve industries use FusionCharts, with dashboards to try"),
-    item(url, "Comparisons", ROUTES.comparisons, `FusionCharts beside ${fmt(COMPARISON_PAGES.length - 1)} popular chart libraries, fact by fact, with sources`),
+    item(url, "Comparisons", ROUTES.comparisons, `FusionCharts beside ${fmt(COMPARISON_ORDER.length - 1)} popular chart libraries, fact by fact, with sources`),
+    item(url, "Dynamic Comparison", DYNAMIC_PATH, "Every library's short answers in one place, row by row"),
     item(url, "Home", ROUTES.home, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
     `- [FusionCharts documentation](${DOCS_URL}): Guides, chart attributes and API reference`,
     "",

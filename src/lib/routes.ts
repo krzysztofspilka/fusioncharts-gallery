@@ -13,7 +13,6 @@ export const ROUTES = {
   mapExamples: "/demos/maps/examples",
   dashboards: "/demos/dashboards",
   themeEditor: "/tools/theme-editor",
-  lens: "/tools/lens",
   solutions: "/solutions",
   comparisons: "/comparisons",
 } as const;

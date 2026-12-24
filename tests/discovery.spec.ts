@@ -153,7 +153,7 @@ const SAMPLES: { name: string; path: string; types: string[]; ogType: string; cr
   { name: "live map example", path: mapDemoHref(MAP_DEMOS[0].slug), types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "article", crumbs: true },
   { name: "dashboard", path: dashboardHref("trading-desk"), types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "article", crumbs: true },
   { name: "map explorer", path: ROUTES.allMaps, types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "website", crumbs: true },
-  { name: "tool", path: ROUTES.lens, types: ["WebSite", "WebPage", "WebApplication"], ogType: "website", crumbs: false },
+  { name: "tool", path: ROUTES.themeEditor, types: ["WebSite", "WebPage", "WebApplication"], ogType: "website", crumbs: false },
 ];
 
 test.describe("page heads", () => {

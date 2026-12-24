@@ -25,7 +25,6 @@ Netlify reads a few things beside the pages:
 CI on GitHub (`.github/workflows/ci.yml`) runs on every pull request and every push to `develop` and `main`. It checks more than Netlify does:
 
 - unused code, with knip;
-- the Lens package's types and tests;
 - the whole browser suite, on desktop and phone.
 
 Netlify doesn't wait for CI, so a push straight to `develop` can go live before CI has finished. Branch protection, below, closes that gap.

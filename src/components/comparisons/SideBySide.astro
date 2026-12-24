@@ -1,11 +1,12 @@
 ---
 import FactCell from "@/components/comparisons/FactCell.astro";
-import { ROWS } from "@/lib/comparisons/rows";
+import { ROW_GROUPS, rowsOf } from "@/lib/comparisons/rows";
 import type { Library } from "@/lib/comparisons/types";
 
 /**
- * FusionCharts and one library over every row, as a table. On phones each row stacks into a card, the row's name on
- * top and the two answers side by side. The explicit roles keep it a table for screen readers once the layout changes.
+ * FusionCharts and one library over every row, as a table in four groups, each under its own heading row. On phones
+ * each row stacks into a card, the row's name on top and the two answers side by side. The explicit roles keep it a
+ * table for screen readers once the layout changes.
  */
 interface Props {
   left: Library;
@@ -33,27 +34,39 @@ const stuck = "shadow-[inset_0_-1px_0_var(--border-strong)] sm:sticky sm:top-16 
       }
     </tr>
   </thead>
-  <tbody role="rowgroup" class="max-sm:block max-sm:space-y-3">
-    {
-      ROWS.map((row) => (
-        <tr
-          role="row"
-          class="border-b border-line align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:bg-surface max-sm:p-4"
-        >
-          <th role="rowheader" scope="row" class="py-3 pr-4 font-semibold text-ink max-sm:col-span-2 max-sm:p-0">
-            {row.label}
-            <span class="mt-0.5 block text-xs font-normal leading-5 text-dim">{row.help}</span>
+  {
+    ROW_GROUPS.map((group) => (
+      <tbody role="rowgroup" data-row-group={group.key} class="max-sm:block max-sm:space-y-3">
+        <tr role="row" class="max-sm:block">
+          <th
+            role="rowheader"
+            scope="rowgroup"
+            colspan="3"
+            class="border-b border-line bg-[color-mix(in_oklab,var(--brand)_16%,var(--surface))] px-4 py-3.5 text-sm font-semibold uppercase tracking-[0.1em] text-brand max-sm:mt-6 max-sm:block max-sm:rounded-xl max-sm:border-0"
+          >
+            {group.label}
           </th>
-          {columns.map((library) => (
-            <td role="cell" class="px-4 py-3 max-sm:min-w-0 max-sm:p-0">
-              <span aria-hidden="true" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-dim sm:hidden">
-                {library.name}
-              </span>
-              <FactCell fact={library.facts[row.key]} />
-            </td>
-          ))}
         </tr>
-      ))
-    }
-  </tbody>
+        {rowsOf(group.key).map((row) => (
+          <tr
+            role="row"
+            class="border-b border-line align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:bg-surface max-sm:p-4"
+          >
+            <th role="rowheader" scope="row" class="py-3 pr-4 font-semibold text-ink max-sm:col-span-2 max-sm:p-0">
+              {row.label}
+              <span class="mt-0.5 block text-xs font-normal leading-5 text-dim">{row.help}</span>
+            </th>
+            {columns.map((library) => (
+              <td role="cell" class="px-4 py-3 max-sm:min-w-0 max-sm:p-0">
+                <span aria-hidden="true" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-dim sm:hidden">
+                  {library.name}
+                </span>
+                <FactCell fact={library.facts[row.key]} />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    ))
+  }
 </table>

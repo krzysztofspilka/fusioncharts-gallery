@@ -1,19 +1,24 @@
-import type { Library } from "@/lib/comparisons/types";
+import type { LibraryEntry } from "@/lib/comparisons/types";
 
+const HOME = { name: "Vega-Lite: home page", url: "https://vega.github.io/vega-lite/" };
 const REPO = { name: "GitHub: vega/vega-lite", url: "https://github.com/vega/vega-lite" };
 const NPM = { name: "npm: vega-lite", url: "https://www.npmjs.com/package/vega-lite" };
 const MARKS = { name: "Vega-Lite docs: marks", url: "https://vega.github.io/vega-lite/docs/mark.html" };
 const EXAMPLES = { name: "Vega-Lite docs: example gallery", url: "https://vega.github.io/vega-lite/examples/" };
 const EMBED = { name: "GitHub: vega/vega-embed", url: "https://github.com/vega/vega-embed" };
 
-export const library: Library = {
+export const library: LibraryEntry = {
   slug: "vega-lite",
   name: "Vega-Lite",
   tagline: "A grammar for interactive graphics",
+  kind: "open",
   website: "https://vega.github.io/vega-lite/",
   repo: "https://github.com/vega/vega-lite",
-  summary:
-    "Vega-Lite is a high-level grammar of interactive graphics, written as concise JSON. Its specs compile to Vega, which draws the chart. It suits analysts and researchers who think in terms of data fields and encodings.",
+  logo: "/brand/libraries/vega-lite.webp",
+  intro:
+    "We compare FusionCharts with Vega-Lite. Although Vega-Lite is open source and FusionCharts is commercial, both describe charts in JSON, and they differ in ways that matter when you choose. Vega-Lite is known for its concise grammar of graphics, while FusionCharts is known for ready-made business charts and maps.",
+  packages: { npm: ["vega-lite"], github: "vega/vega-lite" },
+  changelog: "https://github.com/vega/vega-lite/releases",
   facts: {
     licence: {
       value: "BSD-3-Clause",
@@ -23,6 +28,30 @@ export const library: Library = {
       value: "Free",
       note: "The BSD-3-Clause license allows commercial use at no cost.",
       sources: [REPO],
+    },
+    support: {
+      value: "Community on Stack Overflow and Slack",
+      note: "Its home page sends questions to Stack Overflow or Slack, and bugs go to GitHub issues.",
+      sources: [HOME, { name: "GitHub: Vega-Lite contributing guide", url: "https://github.com/vega/vega-lite/blob/main/CONTRIBUTING.md" }],
+    },
+    extendedSupport: {
+      value: "Not offered by its makers",
+      note: "Its home page lists community help on Stack Overflow and Slack, with no paid plans.",
+      sources: [HOME],
+    },
+    securityFixes: {
+      value: "Private reports and GitHub advisories",
+      note: "It follows the Vega project's policy, whose advisories name the fixed versions, at times for the previous major version too.",
+      sources: [
+        { name: "GitHub: Vega security policy", url: "https://github.com/vega/.github/blob/main/SECURITY.md" },
+        { name: "GitHub: Vega security advisories", url: "https://github.com/vega/vega/security" },
+        { name: "GitHub: Vega advisory GHSA-829q-m3qg-ph8r", url: "https://github.com/vega/vega/security/advisories/GHSA-829q-m3qg-ph8r" },
+      ],
+    },
+    consulting: {
+      value: "Not offered by its makers",
+      note: "Its makers share free learning material instead, such as a video series and a visualization curriculum.",
+      sources: [HOME],
     },
     rendering: {
       value: "SVG or Canvas",
@@ -46,7 +75,7 @@ export const library: Library = {
     },
     gantt: {
       value: "Built from marks",
-      note: "Its gallery includes a gantt chart made of ranged bars.",
+      note: "Its gallery includes a Gantt chart made of ranged bars.",
       sources: [EXAMPLES],
     },
     gauges: {
@@ -74,10 +103,36 @@ export const library: Library = {
       note: "The Vega-Embed actions menu offers both formats by default.",
       sources: [EMBED],
     },
+    since: {
+      value: "2015",
+      note: "Its first npm release came in 2015, and version 1.0 followed in February 2016.",
+      sources: [
+        { name: "npm: vega-lite versions", url: "https://www.npmjs.com/package/vega-lite?activeTab=versions" },
+        { name: "GitHub: Vega-Lite 1.0 release", url: "https://github.com/vega/vega-lite/releases/tag/v1.0.0" },
+      ],
+    },
+    maker: {
+      value: "UW Interactive Data Lab and community",
+      note: "Members and alumni of the University of Washington Interactive Data Lab lead its development.",
+      sources: [HOME, REPO],
+    },
+    largeData: {
+      value: "Canvas option; VegaFusion for scale",
+      note: "VegaFusion, from the Vega GitHub organization, scales the Vega charts that Vega-Lite compiles to.",
+      sources: [
+        { name: "GitHub: vega/vegafusion", url: "https://github.com/vega/vegafusion" },
+        { name: "Vega docs: view renderer", url: "https://vega.github.io/vega/docs/api/view/" },
+      ],
+    },
     size: {
       value: "283 KB min+gzip",
       note: "The whole vega-lite 6.5.0 package with the Vega runtime it imports, measured by bundlejs.",
       sources: [{ name: "bundlejs: vega-lite size", url: "https://bundlejs.com/?q=vega-lite" }],
+    },
+    hosting: {
+      value: "Runs in your app",
+      note: "Vega-Embed's Open in Vega Editor action sends a chart's spec to the online editor when clicked, and you can hide it.",
+      sources: [EMBED, { name: "Vega-Lite docs: embedding", url: "https://vega.github.io/vega-lite/usage/embed.html" }],
     },
   },
   strengths: [

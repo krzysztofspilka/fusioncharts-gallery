@@ -26,7 +26,6 @@ const SAMPLES: { name: string; path: string }[] = [
   { name: "dashboards", path: ROUTES.dashboards },
   { name: "dashboard", path: dashboardHref("trading-desk") },
   { name: "Theme Editor", path: ROUTES.themeEditor },
-  { name: "Lens", path: ROUTES.lens },
   { name: "Solutions", path: ROUTES.solutions },
 ];
 

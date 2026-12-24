@@ -44,7 +44,8 @@ const MOVES: { from: string; to: string }[] = [
   { from: "/advanced/offshore-platform", to: dashboardHref("offshore-wind") },
   { from: "/theme-editor", to: ROUTES.themeEditor },
   { from: "/chart-builder", to: ROUTES.themeEditor },
-  { from: "/lens", to: ROUTES.lens },
+  { from: "/lens", to: ROUTES.themeEditor },
+  { from: "/tools/lens", to: ROUTES.themeEditor },
 ];
 
 /** The address in the tab. A #fragment counts only when the old address had one: the Theme Editor writes its own. */

@@ -1,6 +1,6 @@
 # FusionCharts website
 
-This is the base of the new fusion.com, built with Astro. Today it holds the product demos and two tools that run in the browser. Docs and forms come in later phases, as do more landing pages. Each already has a reserved home. The blog stays on WordPress, and this site only links to it.
+This is the base of the new fusion.com, built with Astro. Today it holds the product demos and the Theme Editor, a tool that runs in the browser. Docs and forms come in later phases, as do more landing pages. Each already has a reserved home. The blog stays on WordPress, and this site only links to it.
 
 These documents explain the site in depth. Read them before a larger change:
 
@@ -34,7 +34,6 @@ Pages are grouped by purpose. Demos sit under `/demos` and tools under `/tools`.
 | Map examples | `/demos/maps/examples/<slug>` | 17 advanced examples. Twelve are live screens with the map first. Five are map chart types in the same card as the Charts demos |
 | Dashboards | `/demos/dashboards` and `/demos/dashboards/<slug>` | 30 complete screens that run live, listed by category. Many replay real open data and name their sources. The rest are simulated |
 | Theme Editor | `/tools/theme-editor` | Build a chart theme and export it as code. Its accessible palettes are checked for contrast, and a share link keeps the state |
-| Lens | `/tools/lens` | FusionLens, the add-on for analysis and chat, live on example decisions |
 | Solutions | `/solutions` | Twelve industries and how they use charts, with links to fitting dashboards |
 | Comparisons | `/comparisons` and `/comparisons/<library>` | FusionCharts beside other popular charting libraries, fact by fact. Every fact cites the pages that confirm it |
 
@@ -84,7 +83,7 @@ GitHub Actions (`.github/workflows/ci.yml`) checks every pull request, and every
 5. `pnpm test:unit`
 6. `pnpm build`
 
-Once they pass, the second job runs `pnpm test:e2e` on desktop Chrome and a Pixel 7, against the same build. The third runs `pnpm lens:typecheck` and `pnpm lens:test` beside them. Run the same checks before you push.
+Once they pass, the second job runs `pnpm test:e2e` on desktop Chrome and a Pixel 7, against the same build. Run the same checks before you push.
 
 ## Project structure
 
@@ -96,7 +95,7 @@ src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the home page)
     demos/                one folder per demo section
-    tools/                theme-editor.astro and lens.astro
+    tools/                theme-editor.astro
     solutions/            landing pages; today the Solutions gallery
     404.astro             the "off the chart" page
     [...legacy].astro     one redirect page per old address
@@ -115,7 +114,6 @@ src/
       art/                tile art, still until hovered
     showcase/             the page layout, tile and lazy registry shared by dashboards and map examples
     builder/              the Theme Editor
-    lens/                 the Lens page, and lens.css, which maps the site's colours onto Lens's properties
     solutions/            the Solutions tiles
     comparisons/          the parts of the Comparisons pages, such as the side-by-side table
     *.tsx                 small parts shared by several sections, such as Link and Icon
@@ -135,7 +133,6 @@ src/
     map-tree.ts           the 2,154 maps as a tree, and map search
     comparisons/          the Comparisons section: one file per library in libraries/, with its facts and sources
   styles/global.css       Tailwind, the theme colours and global CSS
-lens/                     the FusionLens SDK, a pnpm workspace package; the site imports it as @lens
 scripts/                  data generators, and third-party-notices.mjs, which writes THIRD-PARTY-NOTICES.md
 tests/                    Playwright specs, and Vitest unit tests in tests/unit
 docs/                     the spec, the runbook and the research behind the demos
@@ -236,16 +233,6 @@ Map examples follow the dashboard pattern and use the same kit. Each opens with 
 ## Adding a comparison
 
 Each library in the Comparisons section is one file, `src/lib/comparisons/libraries/<slug>.ts`, with a fact and its sources for every row. Add the slug to `COMPARISON_ORDER` in `src/lib/comparisons/paths.ts`. Every page of the section reads from those files, Markdown twins included. [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-comparison) has the steps and the rules for sources.
-
-## How the Lens page works
-
-`lens/` holds the FusionLens SDK and its example decisions. It is a pnpm workspace package. ESLint checks it with the site, and `pnpm lens:typecheck` and `pnpm lens:test` run its own checks. knip skips it, and `astro check` sees only the parts the site imports. The site imports its browser source through the `@lens/*` alias.
-
-- **Loaded on demand.** The SDK, about 790 kB minified, loads with FusionCharts through `import()` after the page mounts, and only on `/tools/lens`. Each example's JSON is its own chunk, fetched when it is opened. `library.ts` is the small index of titles, and `tests/lens.spec.ts` checks it against `lens/examples`.
-- **One installation per live area.** The stage and the limits each call `FusionLens.init` with their own `scope`. Switching examples tears them down in order, from the view to the chart.
-- **Theme.** Lens follows the root `color-scheme`, which the site sets from `data-theme`. `src/components/lens/lens.css` maps the site's colours and fonts onto Lens's `--fusionlens-*` properties. The stage chart is restyled in place, so the chat survives a theme switch.
-- **The chat.** No AI endpoint is configured, so the chat answers locally, in an element beside the chart.
-- **Adding an example.** Add the JSON under `lens/examples/<function>/`, and an entry to `src/components/lens/library.ts`.
 
 ## Where later work goes
 

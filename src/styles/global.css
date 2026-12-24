@@ -518,6 +518,18 @@ g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:not(:has(> p
   }
 }
 
+/* A library joining Dynamic Comparison slides its column header in. */
+@keyframes dynamic-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes dash-rise {
   from {
     transform: none;

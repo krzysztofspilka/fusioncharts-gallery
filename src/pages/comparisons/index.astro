@@ -1,72 +1,56 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
-import LinkTile from "@/components/comparisons/LinkTile.astro";
-import OverviewTable from "@/components/comparisons/OverviewTable.astro";
-import { withBase } from "@/lib/base-path";
-import { LIBRARIES, RIVALS } from "@/lib/comparisons";
-import { COMPARISONS_TAGLINE, COMPARISONS_TITLE, checkedPhrase, comparisonsDescription, comparisonTitle } from "@/lib/comparisons/pages";
-import { comparisonHref } from "@/lib/comparisons/paths";
-import { ROWS } from "@/lib/comparisons/rows";
-import { twinPath } from "@/lib/markdown/twin-path";
+import LibraryTile from "@/components/comparisons/LibraryTile.astro";
+import DynamicTile from "@/components/comparisons/DynamicTile.astro";
+import MarkdownLink from "@/components/MarkdownLink.astro";
+import { FUSIONCHARTS, KINDS, RIVALS, rivalsOf } from "@/lib/comparisons";
+import { COMPARISONS_TAGLINE, COMPARISONS_TITLE, comparisonsDescription } from "@/lib/comparisons/pages";
 import { ROUTES } from "@/lib/routes";
 
-const checked = checkedPhrase(LIBRARIES);
+const groups = KINDS.map((k) => ({ ...k, libraries: rivalsOf(k.kind) })).filter((g) => g.libraries.length > 0);
 ---
 
 <SiteLayout title={COMPARISONS_TITLE} description={comparisonsDescription()}>
   <div class={`${SIDEBAR_PAGE} py-10`}>
     <PageHeader title={COMPARISONS_TITLE} subtitle={COMPARISONS_TAGLINE} />
 
-    <div class="mt-6 max-w-3xl space-y-4 text-base leading-7 text-muted">
-      <p>
-        Each page sets FusionCharts beside one popular chart library. It covers {ROWS.length} points, from license to download size.
-      </p>
-      {checked && <p>The facts were checked {checked}. Every one links to the page that confirms it.</p>}
-      <p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-dim">
-        <span>Product names are trademarks of their owners.</span>
-        <a
-          href={withBase(twinPath(ROUTES.comparisons))}
-          target="_blank"
-          rel="noopener"
-          title="This page as Markdown, for AI agents and plain-text readers"
-          class="inline-flex min-h-8 items-center rounded-lg border border-line px-3 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink pointer-coarse:min-h-10"
-        >
-          Markdown
-        </a>
-      </p>
+    <div class="mt-5">
+      <MarkdownLink path={ROUTES.comparisons} what="This page" />
     </div>
 
+    {RIVALS.length > 0 && (
+      <div class="mt-10">
+        <DynamicTile />
+      </div>
+    )}
+
     {
-      LIBRARIES.length > 0 ? (
-        <section class="mt-10" aria-labelledby="at-a-glance">
-          <h2 id="at-a-glance" class="text-sm font-semibold text-ink">
-            At a glance
-          </h2>
-          <div class="mt-4">
-            <OverviewTable />
-          </div>
-        </section>
+      RIVALS.length > 0 ? (
+        groups.map((group) => (
+          <section class="mt-10" aria-labelledby={`kind-${group.kind}`}>
+            <h2 id={`kind-${group.kind}`} class="text-sm font-semibold text-ink">
+              {group.label}
+            </h2>
+            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {group.kind === "commercial" && FUSIONCHARTS && (
+                <li>
+                  <LibraryTile library={FUSIONCHARTS} own />
+                </li>
+              )}
+              {group.libraries.map((library) => (
+                <li>
+                  <LibraryTile library={library} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       ) : (
         <p class="mt-10 text-base text-muted">The comparisons are being checked. They will appear here soon.</p>
       )
     }
 
-    {
-      RIVALS.length > 0 && (
-        <section class="mt-12" aria-labelledby="every-comparison">
-          <h2 id="every-comparison" class="text-sm font-semibold text-ink">
-            Every comparison
-          </h2>
-          <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {RIVALS.map((library) => (
-              <li>
-                <LinkTile href={comparisonHref(library.slug)} title={comparisonTitle(library)} text={library.tagline} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <p class="mt-12 text-sm text-dim">Product names and logos are trademarks of their owners.</p>
   </div>
 </SiteLayout>

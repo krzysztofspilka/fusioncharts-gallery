@@ -22,7 +22,6 @@ export const SITE_PAGES: readonly string[] = [
   ...DASHBOARD_ORDER.map((dashboard) => dashboardHref(dashboard.slug)),
   ...COMPARISON_PAGES,
   ROUTES.themeEditor,
-  ROUTES.lens,
   ROUTES.solutions,
 ];
 

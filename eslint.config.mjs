@@ -7,11 +7,11 @@ import tseslint from "typescript-eslint";
 
 /**
  * TypeScript, React and Astro rules. The React set matches what the Next.js config checked before the move to Astro.
- * One lint covers the site and the Lens workspace package in `lens/`, with a few Lens conventions at the end.
+ * `lens-private/` is left out: it is kept out of git, and waits to be moved out of the repository.
  */
 export default tseslint.config(
   {
-    ignores: ["dist/**", ".astro/**", "node_modules/**", "playwright-report/**", "test-results/**", "lens/dist/**"],
+    ignores: ["dist/**", ".astro/**", "node_modules/**", "playwright-report/**", "test-results/**", "lens-private/**"],
   },
   ...tseslint.configs.recommended,
   {
@@ -38,17 +38,4 @@ export default tseslint.config(
     },
   },
   ...astro.configs.recommended,
-  {
-    // Lens names a value it leaves out on purpose with a leading underscore, keeps `self` for
-    // getters that need the instance, and declares a variable before the watcher that reads it.
-    files: ["lens/**/*.{ts,mjs}"],
-    rules: {
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", ignoreRestSiblings: true },
-      ],
-      "@typescript-eslint/no-this-alias": ["error", { allowedNames: ["self"] }],
-      "prefer-const": ["error", { ignoreReadBeforeAssign: true }],
-    },
-  },
 );

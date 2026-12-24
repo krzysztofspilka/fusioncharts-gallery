@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { MAP_CHART_DEMOS, MAP_DEMOS, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
-import { CHART_SVG, collectErrors, linkTo, visit, withBase } from "./helpers";
+import { CHART_SVG, chartsDrawn, collectErrors, linkTo, visit, withBase } from "./helpers";
 
 test("every map example has copy, key elements and the map packs", () => {
   const all = [...MAP_DEMOS, ...MAP_CHART_DEMOS];
@@ -46,7 +46,7 @@ for (const d of MAP_DEMOS) {
     await expect(page.getByRole("heading", { name: "About this example" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "What matters most" })).toBeVisible();
     await expect(page.locator("main [data-live]")).toHaveAttribute("data-live", "on");
-    await page.waitForTimeout(1500);
+    await chartsDrawn(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
@@ -69,7 +69,7 @@ test("a live map example prints its main map's code, and the chart theme menu re
         .join("|");
     });
   await expect(area).toHaveAttribute("data-theme", "dark");
-  await page.waitForTimeout(1000);
+  await chartsDrawn(page);
   const dark = await look();
   await page.getByLabel("Chart theme").selectOption("light");
   await expect(area).toHaveAttribute("data-theme", "light");
@@ -118,7 +118,7 @@ for (const d of MAP_CHART_DEMOS) {
     await expect(page.getByRole("heading", { name: d.title, level: 1 })).toBeVisible();
     await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 45_000 });
     await expect(page.getByRole("tab", { name: "Code" })).toBeVisible();
-    await page.waitForTimeout(1500);
+    await chartsDrawn(page);
     expect(errors).toEqual([]);
   });
 }

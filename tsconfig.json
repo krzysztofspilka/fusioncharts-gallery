@@ -1,13 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "lens", "playwright-report", "test-results"],
+  "exclude": ["dist", "lens-private", "playwright-report", "test-results"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {
-      "@/*": ["./src/*"],
-      "@lens/*": ["./lens/src/*"]
+      "@/*": ["./src/*"]
     }
   }
 }

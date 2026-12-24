@@ -44,6 +44,12 @@ const RENAMED_DASHBOARDS: Record<string, string> = {
   "offshore-platform": "offshore-wind",
 };
 
+/** Pages the site no longer has, each sent to the page closest to it. A retired tool goes to the Theme Editor. */
+const RETIRED_PAGES: Redirect[] = [
+  { from: "/tools/lens", to: ROUTES.themeEditor },
+  { from: "/lens", to: ROUTES.themeEditor },
+];
+
 /** Before Dashboards had its name, the section lived at these addresses. */
 const FORMER_DASHBOARD_ROOTS = ["/dashboards", "/off-the-charts", "/advanced"];
 
@@ -55,7 +61,7 @@ const dashboardRedirects: Redirect[] = FORMER_DASHBOARD_ROOTS.flatMap((root) => 
 
 /**
  * Every address the Next.js site answered, or once redirected, with the page that now has its content. The home page
- * at / is new, so the Charts gallery that used to be there moved without a redirect.
+ * at / is new, so the Charts gallery that used to be there moved without a redirect. Retired pages come last.
  */
 export const REDIRECTS: Redirect[] = [
   { from: "/stock", to: ROUTES.stock },
@@ -65,10 +71,10 @@ export const REDIRECTS: Redirect[] = [
   { from: ROUTES.mapExamples, to: ROUTES.maps },
   { from: "/theme-editor", to: ROUTES.themeEditor },
   { from: "/chart-builder", to: ROUTES.themeEditor },
-  { from: "/lens", to: ROUTES.lens },
   ...CHARTS.map((c) => ({ from: `/c/${c.slug}`, to: chartHref(c) })),
   ...FORMER_MAP_DEMOS.map(([slug, map]) => ({ from: `/c/${slug}`, to: mapHref(map) })),
   ...MAP_EXAMPLES.map((d) => ({ from: `/maps/examples/${d.slug}`, to: mapDemoHref(d.slug) })),
   { from: "/maps/examples/honeycomb-tile-map", to: chartHref({ slug: "honeycomb-tile-map" }) },
   ...dashboardRedirects,
+  ...RETIRED_PAGES,
 ];

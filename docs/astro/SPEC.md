@@ -6,8 +6,7 @@ Since then:
 
 - the home page has become a scroll story that ends at the Pale Blue Dot, described in [`../showcase/STORY.md`](../showcase/STORY.md);
 - a Comparisons section sets FusionCharts beside other charting libraries, at `/comparisons`;
-- Netlify serves the site from `develop`, with real 301 redirects and a content security policy, as [`../runbook.md`](../runbook.md) describes;
-- Lens has become a pnpm workspace package, with its own checks in CI.
+- Netlify serves the site from `develop`, with real 301 redirects and a content security policy, as [`../runbook.md`](../runbook.md) describes.
 
 This site becomes the base of the new fusion.com. Later phases add the rest, such as docs and forms. The blog stays on WordPress, outside this site.
 
@@ -72,7 +71,6 @@ Pages are grouped by what they are for. Demos sit under `/demos` and tools under
 | Dashboards gallery | `/dashboards` | `/demos/dashboards` |
 | Dashboard | `/dashboards/<slug>` | `/demos/dashboards/<slug>` |
 | Theme Editor | `/theme-editor` | `/tools/theme-editor` |
-| Lens | `/lens` | `/tools/lens` |
 | Solutions | `/solutions` | `/solutions` |
 | Comparisons, added after phase 1 | none | `/comparisons` and `/comparisons/<library>` |
 | Draft | `/draft` | removed on 23 December 2026; its notes are in `docs/roadmap.md` |
@@ -117,7 +115,6 @@ src/
     map-demos/            the Maps overview, the map browser and the examples
     dashboards/           the 30 dashboards and their shared kit
     builder/              the Theme Editor
-    lens/                 the Lens page
     comparisons/          the Comparisons pages' parts
     showcase/             the page and tile shared by dashboards and map examples
     solutions/            the Solutions gallery
@@ -126,7 +123,6 @@ src/
   styles/global.css       Tailwind, theme colours and global CSS
 tests/                    Playwright specs, and Vitest unit tests in tests/unit
 docs/                     this spec, the plan's record and the health check
-lens/                     the FusionLens SDK pilot, a pnpm workspace package; the site imports it as @lens
 ```
 
 **Homes reserved for later.** Nothing below exists yet. Each has an obvious place, so it never needs a new structure:

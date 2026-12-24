@@ -29,6 +29,17 @@ Nothing in this round changed the data of Match Day, the election dashboards, th
 - **Eurostat.** CC BY 4.0, with the source acknowledged and no suggestion that Eurostat endorses the use. Container Terminal names it.
 - **Open-Meteo's CC BY 4.0.** It asks for a credit and a link. Both dashboards that use it link it.
 
+## Comparisons section
+
+The Comparisons pages set FusionCharts beside 22 other chart libraries. Their facts come from each library's own pages, linked beside every answer, and the copy leads with FusionCharts' strengths without saying anything untrue about the others.
+
+- **Names and logos.** Each overview tile and sidebar row shows the library's logo, and every page says product names and logos are trademarks of their owners. This relies on nominative use, which lets a page name another product to compare with it. Counsel should confirm that showing the logos is fine. If not, the tiles can show names alone.
+- **Where each logo came from.** Each one is from the product's own site or its official GitHub organization, saved as a small WebP in `public/brand/libraries/`. Three products have no mark of their own, so their tiles show the maker's:
+  - Kendo UI Charts shows Progress Telerik's.
+  - ngx-charts shows Swimlane's.
+  - AntV G2 shows AntV's.
+- **Facts that age.** Licenses, plans and download counts change. `docs/data-refresh.md` says how to refresh them.
+
 ## Per dashboard and source
 
 Public domain below means a work of the US federal government, which US copyright law leaves free to use.

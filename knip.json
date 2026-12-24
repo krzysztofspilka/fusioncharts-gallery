@@ -7,9 +7,6 @@
       ]
     }
   },
-  "ignoreWorkspaces": [
-    "lens"
-  ],
   "ignoreBinaries": [
     "pdftotext"
   ]

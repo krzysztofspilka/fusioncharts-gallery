@@ -63,6 +63,14 @@ Cadence says when a refresh makes sense. Most dashboards replay one real day or 
 | `gen:container-terminal-data` | Eurostat API. Port of Rotterdam figures are typed in, with their PDFs | `ContainerTerminal.data.ts` | `pdftotext` to check the typed figures | Quarterly, after each port report | _tbd_ |
 | `gen:metro-control-data` | MTA hourly and daily ridership on data.ny.gov | `MetroControl.data.ts` | Network | Only for a new replay day | _tbd_ |
 
+### Comparisons
+
+| Command | Reads | Writes | Needs | Cadence | Owner |
+| --- | --- | --- | --- | --- | --- |
+| `gen:comparison-stats` | GitHub stars, npm weekly downloads and releases, PyPI downloads through pypistats.org | `src/lib/comparisons/stats.gen.ts` | Network. `GITHUB_TOKEN` past 60 GitHub calls an hour | Monthly | _tbd_ |
+
+It counts what each file in `src/lib/comparisons/libraries/` names in `packages`. The other facts on those pages are written by hand, each with its sources; check them at least twice a year, licenses and prices first, and update each file's `checked` date.
+
 The dashboards' files are in `src/components/dashboards/`. Each script's header says more: what it checks, its tolerances and its sources' terms. `docs/real-world-data/dashboards.md` says what each dashboard shows.
 
 ## When a source moves or closes

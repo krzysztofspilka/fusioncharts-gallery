@@ -1,12 +1,17 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import MarkdownLink from "@/components/MarkdownLink.astro";
+import { ROUTES } from "@/lib/routes";
 import { DashboardGallery } from "@/components/dashboards/DashboardGallery";
 ---
 
 <SiteLayout title="Dashboards" description="Live dashboards built with FusionCharts, running in your browser. Many replay real open data, and the rest are simulated.">
   <div class={`${SIDEBAR_PAGE} py-10`}>
     <PageHeader title="Dashboards" subtitle="Complete screens built with FusionCharts, running live in your browser" />
+    <div class="mt-5">
+      <MarkdownLink path={ROUTES.dashboards} what="This page" />
+    </div>
     <div class="mt-10">
       <DashboardGallery client:load />
     </div>

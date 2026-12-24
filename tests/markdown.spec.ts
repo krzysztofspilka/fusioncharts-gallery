@@ -22,7 +22,6 @@ const SAMPLE: { path: string; table?: boolean }[] = [
   { path: ROUTES.allMaps, table: true },
   { path: ROUTES.dashboards },
   { path: ROUTES.themeEditor, table: true },
-  { path: ROUTES.lens, table: true },
   { path: ROUTES.solutions },
   { path: chartHref(CHARTS[0]), table: true },
   { path: chartHref(groupsIn("stock")[0].items[0]), table: true },

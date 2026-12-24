@@ -14,3 +14,5 @@ coverage
 # Claude Code's local settings stay private; the project's skills are shared with the repo.
 .claude/*
 !.claude/skills/
+# Private work, kept out of git until it is moved out of this folder by hand.
+/lens-private/

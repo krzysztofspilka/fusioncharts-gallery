@@ -21,7 +21,6 @@ const PAGES: { path: string; charts?: boolean }[] = [
   { path: ROUTES.allMaps, charts: true },
   { path: mapDemoHref("air-traffic"), charts: true },
   { path: ROUTES.solutions },
-  { path: ROUTES.lens },
   { path: ROUTES.themeEditor, charts: true },
   { path: ROUTES.comparisons },
   { path: "/this-page-does-not-exist" },

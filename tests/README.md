@@ -61,7 +61,6 @@ There are two projects. `chromium` is desktop Chrome at 1280 by 720, and `mobile
 | `dashboards.spec.ts` | The Dashboards gallery and every dashboard. Old dashboard links and the shared clock | desktop and mobile |
 | `map-demos.spec.ts` | The Maps overview and every map example, each with its map first | desktop and mobile |
 | `solutions.spec.ts` | The Solutions page and its dashboard links | desktop and mobile |
-| `lens.spec.ts` | The Lens page. Its example index matches `lens/examples`. The stage and the chat work in both themes | desktop and mobile |
 | `accessibility.spec.ts` | axe checks in both site themes on one page per template, the phone panels when open, and the command menu as a combobox | desktop and mobile |
 | `discovery.spec.ts` | llms.txt and every link in it, robots.txt agrees with the pages' robots tag, the sitemap is valid XML and every page in it answers. One page of each kind has its canonical, its Markdown twin and JSON-LD that matches its breadcrumbs. Runs with JavaScript off | desktop |
 | `markdown.spec.ts` | One Markdown twin of each kind is served as Markdown and matches its page's description. Its links lead to real pages, and demo pages link to their twin. Runs in Node | desktop |

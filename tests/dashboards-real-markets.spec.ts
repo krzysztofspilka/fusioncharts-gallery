@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { dashboardHref } from "@/lib/dashboards";
-import { collectErrors, visit } from "./helpers";
+import { chartsDrawn, collectErrors, ticked, visit } from "./helpers";
 
 /**
  * Three finance dashboards on real open market data: Trading Desk, Hedge Fund Monitor and Retirement Odds. These
@@ -80,13 +80,16 @@ test.describe("trading desk replays real market days", () => {
     await ticket.getByRole("button", { name: /^Buy 5M GBP\/USD$/ }).click();
     await expect(ticket.getByRole("status")).toContainText("Bought 5,000,000 GBP/USD");
 
-    // A market map tile opens its instrument.
+    // A market map tile opens its instrument. The live map redraws its tiles as prices move, so a tile found a moment
+    // ago can be gone: find it, measure it and click it again until the click lands.
     const tile = live(page).locator("#td-map svg text", { hasText: /^WTI/ }).first();
-    await tile.scrollIntoViewIfNeeded();
-    const box = await tile.boundingBox();
-    if (!box) throw new Error("No WTI tile on the market map");
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
-    await expect(live(page).locator('section[aria-label="Daily chart"] h3')).toContainText("WTI");
+    await expect(async () => {
+      await tile.scrollIntoViewIfNeeded({ timeout: 2_000 });
+      const box = await tile.boundingBox({ timeout: 2_000 });
+      if (!box) throw new Error("No WTI tile on the market map");
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
+      await expect(live(page).locator('section[aria-label="Daily chart"] h3')).toContainText("WTI", { timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
 
     // The command bar's functions jump to their panel.
     await command.click();
@@ -174,7 +177,9 @@ for (const slug of ["trading-desk", "hedge-fund", "retirement-odds"]) {
     const errors = collectErrors(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page, slug, "light", "light");
-    await page.waitForTimeout(3000);
+    await chartsDrawn(page);
+    // The trading desk and the fund tick on their own; Retirement Odds reruns its markets only when asked.
+    if (slug !== "retirement-odds") await ticked(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);

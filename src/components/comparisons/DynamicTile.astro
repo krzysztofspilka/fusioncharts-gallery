@@ -1,0 +1,52 @@
+---
+import { ArrowRightIcon } from "@/components/Icon";
+import { withBase } from "@/lib/base-path";
+import { FUSIONCHARTS, getLibrary } from "@/lib/comparisons";
+import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
+import { DYNAMIC_DEFAULT, DYNAMIC_PITCH, DYNAMIC_TITLE } from "@/lib/comparisons/dynamic";
+
+/**
+ * The overview's first tile, wider than the rest: it opens the Dynamic Comparison. FusionCharts' logo leads the libraries
+ * it starts with, overlapping like cards in a hand, with a place for one more.
+ */
+const faces = [FUSIONCHARTS, ...DYNAMIC_DEFAULT.map((slug) => getLibrary(slug))].filter((l) => l !== undefined);
+---
+
+<a
+  href={withBase(DYNAMIC_PATH)}
+  data-dynamic-tile
+  class="group relative flex flex-col items-start gap-5 overflow-hidden rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:gap-8 sm:p-7"
+>
+  {/* A soft wash of the brand colour behind the logos. */}
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute -left-16 -top-24 size-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_22%,transparent),transparent)]"
+  ></span>
+  <span class="relative flex items-center" aria-hidden="true">
+    {
+      faces.map((library, i) => (
+        <span
+          class:list={[
+            "grid size-14 place-items-center rounded-2xl bg-white shadow-[0_0_0_3px_var(--surface),inset_0_0_0_1px_rgb(0_0_0/0.08)] transition-transform duration-300",
+            i > 0 && "-ml-3",
+            i === 0 ? "group-hover:-rotate-3" : "group-hover:translate-x-1",
+          ]}
+          style={{ zIndex: 10 - i }}
+        >
+          <img src={withBase(library.logo)} alt="" width="36" height="36" class="size-9 object-contain" />
+        </span>
+      ))
+    }
+    <span class="-ml-3 grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-brand to-brand2 text-2xl font-light text-white shadow-[0_0_0_3px_var(--surface)] transition group-hover:scale-105">
+      +
+    </span>
+  </span>
+  <span class="relative min-w-0 flex-1">
+    <span class="block text-xl font-semibold text-ink">{DYNAMIC_TITLE}</span>
+    <span class="mt-1 block max-w-xl text-sm leading-6 text-muted">{DYNAMIC_PITCH}</span>
+  </span>
+  <span class="relative inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition group-hover:bg-brand/90">
+    Start comparing
+    <ArrowRightIcon size={15} className="transition group-hover:translate-x-0.5" />
+  </span>
+</a>

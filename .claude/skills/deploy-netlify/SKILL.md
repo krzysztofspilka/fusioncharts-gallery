@@ -25,8 +25,6 @@ Netlify builds the `develop` branch automatically. As set in `netlify.toml`, it 
    pnpm lint
    pnpm knip
    pnpm test:unit
-   pnpm lens:typecheck
-   pnpm lens:test
    pnpm test:e2e
    ```
    All must pass. A failure you believe is flaky must pass on a rerun before you go on, and you say so in the report.

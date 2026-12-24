@@ -1,0 +1,24 @@
+---
+import { withBase } from "@/lib/base-path";
+import { twinPath } from "@/lib/markdown/twin-path";
+
+/** The button that opens a page's Markdown twin in a new tab, for AI agents and plain-text readers. */
+interface Props {
+  /** The page's address, as `lib/routes` writes it. */
+  path: string;
+  /** What the twin holds, for the button's tooltip: "This page" or "This comparison". */
+  what: string;
+}
+
+const { path, what } = Astro.props;
+---
+
+<a
+  href={withBase(twinPath(path))}
+  target="_blank"
+  rel="noopener"
+  title={`${what} as Markdown, for AI agents and plain-text readers`}
+  class="inline-flex min-h-8 items-center rounded-lg border border-line px-3 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink pointer-coarse:min-h-10"
+>
+  Open as Markdown
+</a>

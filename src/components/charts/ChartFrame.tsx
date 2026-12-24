@@ -132,6 +132,9 @@ export function ChartFrame({ slug }: { slug: string }) {
   const [ready, setReady] = useState(() => !meta?.family || (hydrated && buildersReady(meta)));
   // The builders' chunk failed to load, as one an older deploy named does: the Code and Install tabs say so.
   const [failed, setFailed] = useState(false);
+  // The chart itself failed to draw, and shows the notice with its Reload button instead.
+  const [drawFailed, setDrawFailed] = useState(false);
+  const chartFailed = useCallback(() => setDrawFailed(true), []);
   useEffect(() => {
     let active = true;
     ensureBuilders(meta).then(
@@ -263,9 +266,18 @@ export function ChartFrame({ slug }: { slug: string }) {
         >
           <div
             ref={measureRoom}
-            // A grid of charts is a group, so the name of each chart in it reaches screen readers.
-            role={meta.grid ? "group" : "img"}
-            aria-label={meta.custom ? `${meta.title}, custom drawing` : meta.grid ? `${meta.title}, ${meta.type} charts` : `${meta.title}, interactive ${meta.type} chart`}
+            // A grid of charts is a group, so the name of each chart in it reaches screen readers. A chart that failed
+            // loses its image name, as the notice and its Reload button inside an image would be out of reach.
+            role={meta.grid ? "group" : drawFailed ? undefined : "img"}
+            aria-label={
+              drawFailed && !meta.grid
+                ? undefined
+                : meta.custom
+                  ? `${meta.title}, custom drawing`
+                  : meta.grid
+                    ? `${meta.title}, ${meta.type} charts`
+                    : `${meta.title}, interactive ${meta.type} chart`
+            }
             hidden={tab !== "preview"}
             className={cn("absolute inset-0 p-5 sm:p-8", drawn || needs ? "max-sm:px-2 max-sm:py-4" : null, tab === "preview" ? "flex flex-col" : null)}
           >
@@ -279,10 +291,20 @@ export function ChartFrame({ slug }: { slug: string }) {
                     className="mx-auto"
                     style={{ width: `min(100cqw, ${cardShape(meta.ratio)} * 100cqh)`, height: `min(100cqh, 100cqw / ${cardShape(meta.ratio)})` }}
                   >
-                    <ChartBody slug={slug} mode={mode} seed={seed} phone={phone} width={needs} zoom={zoom} />
+                    <ChartBody slug={slug} mode={mode} seed={seed} phone={phone} width={needs} zoom={zoom} onFailed={chartFailed} />
                   </div>
                 ) : (
-                  <ChartBody slug={slug} mode={mode} seed={seed} bare={Boolean(title)} phone={phone} frame={frame} width={zoom || scroll ? needs : undefined} zoom={zoom} />
+                  <ChartBody
+                    slug={slug}
+                    mode={mode}
+                    seed={seed}
+                    bare={Boolean(title)}
+                    phone={phone}
+                    frame={frame}
+                    width={zoom || scroll ? needs : undefined}
+                    zoom={zoom}
+                    onFailed={chartFailed}
+                  />
                 )}
               </div>
             )}
@@ -332,11 +354,21 @@ export function ChartFrame({ slug }: { slug: string }) {
  * The chart inside the frame: in a compact box, or at `width`, either zoomed out by `zoom` to fit or scrolling sideways.
  * A `bare` chart leaves its title to `ChartTitle`; `phone` says the frame is a phone's.
  */
-function ChartBody(props: { slug: string; mode: ChartMode; seed: number; frame?: string; width?: number; zoom?: number | null; bare?: boolean; phone: boolean }) {
-  const { slug, mode, seed, frame, width, zoom, bare = false, phone } = props;
+function ChartBody(props: {
+  slug: string;
+  mode: ChartMode;
+  seed: number;
+  frame?: string;
+  width?: number;
+  zoom?: number | null;
+  bare?: boolean;
+  phone: boolean;
+  onFailed: () => void;
+}) {
+  const { slug, mode, seed, frame, width, zoom, bare = false, phone, onFailed } = props;
   const chart = (
-    <ErrorBoundary>
-      <FusionChart slug={slug} mode={mode} seed={seed} bare={bare} phone={phone} zoomed={Boolean(zoom)} />
+    <ErrorBoundary onError={onFailed}>
+      <FusionChart slug={slug} mode={mode} seed={seed} bare={bare} phone={phone} zoomed={Boolean(zoom)} onFailed={onFailed} />
     </ErrorBoundary>
   );
   if (frame) {
@@ -346,9 +378,20 @@ function ChartBody(props: { slug: string; mode: ChartMode; seed: number; frame?:
       </div>
     );
   }
-  // A zoomed chart is laid out at its own width and drawn smaller; a scrolling one keeps its width.
+  // A zoomed chart is laid out at its own width and height and scaled down with a transform, which FusionCharts undoes
+  // when it reads the pointer (see `zoomed` in `FusionChart`). Under CSS `zoom` it misreads it, and scatter and bubble
+  // charts, which find the point nearest the pointer, show no tooltips. A scrolling chart keeps its width.
+  if (width && zoom) {
+    return (
+      <div className="relative h-full">
+        <div className="absolute left-0 top-0 origin-top-left" style={{ width, height: `calc(100% / ${zoom})`, transform: `scale(${zoom})` }}>
+          {chart}
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className="h-full" style={!width ? undefined : zoom ? { width, zoom } : { minWidth: width }}>
+    <div className="h-full" style={width ? { minWidth: width } : undefined}>
       {chart}
     </div>
   );

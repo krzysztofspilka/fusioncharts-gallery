@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { dashboardHref } from "@/lib/dashboards";
-import { collectErrors, visit } from "./helpers";
+import { chartsDrawn, collectErrors, ticked, visit } from "./helpers";
 
 /**
  * Four transport dashboards replay real open data: Taxi Fleet Live Ops (NYC TLC trips on 1 November 2025), Metro
@@ -259,7 +259,8 @@ test.describe("transport dashboards keep their layout", () => {
       const errors = collectErrors(page);
       await open(page, slug, "light");
       await expect(page.locator("main p", { hasText: "Sources:" }).last()).toBeVisible();
-      await page.waitForTimeout(2500);
+      await chartsDrawn(page);
+      await ticked(page);
       expect(await overflow(page)).toBeLessThanOrEqual(2);
       expect(errors).toEqual([]);
     });

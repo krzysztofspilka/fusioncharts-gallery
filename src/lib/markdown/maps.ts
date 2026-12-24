@@ -96,18 +96,11 @@ export function mapsTwin(site: MarkdownSite): string {
   return twin(
     { title: "Maps", description: "Every FusionCharts map, with chart and advanced map examples.", path: ROUTES.maps, type: "gallery" },
     site,
-    ["Over 2,000 maps, ready for your data.", "", `- Live page: ${link("Maps", site.url(ROUTES.maps))}`],
+    [`- Live page: ${link("Maps", site.url(ROUTES.maps))}`],
     [
-      section(
-        "Every map",
-        `All ${count(MAPS.length, "map")}, from the world down to regions.`,
-        "",
-        itemLine("Map explorer", "Click from the world down to a region", ROUTES.allMaps, site),
-      ),
+      section("Map explorer", itemLine("Map explorer", `Click from the world down to a region, across all ${count(MAPS.length, "map")}`, ROUTES.allMaps, site)),
       section(
         "Advanced examples",
-        "Live examples built on maps, with their code.",
-        "",
         heading(3, "Live examples"),
         "",
         ...MAP_DEMOS.map((d) => itemLine(d.title, d.tagline, mapDemoHref(d.slug), site)),

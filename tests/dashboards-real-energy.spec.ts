@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { dashboardHref } from "@/lib/dashboards";
-import { collectErrors, visit } from "./helpers";
+import { chartsDrawn, collectErrors, ticked, visit } from "./helpers";
 
 /**
  * Three energy dashboards replay real open data: Grid Control Room (Great Britain on 22 April 2026, Elexon and NESO),
@@ -86,7 +86,8 @@ test.describe("grid control room replays Great Britain's grid", () => {
     const errors = collectErrors(page);
     await open(page, "grid-control", "light", "light");
     await expect(status(page, "Grid status")).toContainText("Real grid replay");
-    await page.waitForTimeout(2500);
+    await chartsDrawn(page);
+    await ticked(page);
     expect(await overflow(page)).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
@@ -143,7 +144,8 @@ test.describe("offshore wind farm replays Beatrice", () => {
     const errors = collectErrors(page);
     await open(page, "offshore-wind", "light", "light");
     await expect(status(page, "Farm status")).toContainText("Real replay");
-    await page.waitForTimeout(2500);
+    await chartsDrawn(page);
+    await ticked(page);
     expect(await overflow(page)).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
@@ -191,7 +193,8 @@ test.describe("reactor control room grounds its unit in McGuire 1's real year", 
     const errors = collectErrors(page);
     await open(page, "nuclear-plant", "light", "light");
     await expect(page.getByRole("heading", { name: "Unit history" })).toBeVisible();
-    await page.waitForTimeout(2000);
+    await chartsDrawn(page);
+    await ticked(page);
     expect(await overflow(page)).toBeLessThanOrEqual(2);
     expect(errors).toEqual([]);
   });
@@ -208,7 +211,8 @@ test.describe("the energy dashboards in mixed site and chart themes", () => {
       test(`${slug} with a ${site} site and ${chart} charts`, async ({ page }) => {
         const errors = collectErrors(page);
         await open(page, slug, site, chart);
-        await page.waitForTimeout(2500);
+        await chartsDrawn(page);
+        await ticked(page);
         expect(await overflow(page)).toBeLessThanOrEqual(2);
         expect(errors).toEqual([]);
       });

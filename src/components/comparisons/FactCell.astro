@@ -1,5 +1,6 @@
 ---
 import { ExternalIcon } from "@/components/Icon";
+import { externalRel } from "@/lib/comparisons/links";
 import { firstSource, siteOf } from "@/lib/comparisons/pages";
 import type { Fact } from "@/lib/comparisons/types";
 
@@ -21,7 +22,7 @@ const source = fact && firstSource(fact);
         <a
           href={source.url}
           target="_blank"
-          rel="noopener noreferrer"
+          rel={externalRel(source.url)}
           title={source.name}
           class="mt-1 inline-flex min-h-8 items-center gap-1 text-xs text-dim underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current pointer-coarse:min-h-10"
         >

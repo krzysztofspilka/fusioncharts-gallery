@@ -18,7 +18,6 @@ export const MARKDOWN_PAGES: readonly string[] = [
   ROUTES.allMaps,
   ROUTES.dashboards,
   ROUTES.themeEditor,
-  ROUTES.lens,
   ROUTES.solutions,
   ...CHARTS.map((chart) => chartHref(chart)),
   ...MAP_EXAMPLES.map((example) => mapDemoHref(example.slug)),

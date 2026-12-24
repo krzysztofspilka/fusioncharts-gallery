@@ -19,7 +19,7 @@ describe("site sections", () => {
   });
 
   it("gives other pages no sidebar", () => {
-    for (const path of ["/", "/tools/lens", "/tools/theme-editor", "/solutions", "/demos/mapsx", "/demos", null]) expect(sectionOf(path)).toBeNull();
+    for (const path of ["/", "/tools/theme-editor", "/solutions", "/demos/mapsx", "/demos", null]) expect(sectionOf(path)).toBeNull();
   });
 
   it("links each section's home to its overview", () => {

@@ -2,7 +2,8 @@ import { DASHBOARD_ORDER, dashboardHref, matchesDashboard } from "@/lib/dashboar
 import { CHARTS, chartHref, matchesQuery } from "@/lib/catalog";
 import { RIVALS } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
-import { comparisonHref } from "@/lib/comparisons/paths";
+import { DYNAMIC_TITLE } from "@/lib/comparisons/dynamic";
+import { DYNAMIC_PATH, comparisonHref } from "@/lib/comparisons/paths";
 
 /** A page the command menu can open: a dashboard, a demo or a comparison. */
 export interface PageResult {
@@ -39,5 +40,8 @@ export function searchPages(query: string): PageResult[] {
     hint: "Comparison",
     href: comparisonHref(l.slug),
   }));
-  return [...dashboards, ...charts, ...comparisons];
+  const dynamic = `${DYNAMIC_TITLE} comparison libraries head to head`.toLowerCase().includes(ql)
+    ? [{ id: "comparison-dynamic", label: DYNAMIC_TITLE, hint: "Compare many libraries", href: DYNAMIC_PATH }]
+    : [];
+  return [...dashboards, ...charts, ...dynamic, ...comparisons];
 }

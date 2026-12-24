@@ -1,9 +1,8 @@
-import { FUSIONCHARTS, LIBRARIES, RIVALS, getLibrary } from "@/lib/comparisons";
+import { FUSIONCHARTS, KINDS, LIBRARIES, RIVALS, getLibrary, rivalsOf } from "@/lib/comparisons";
 import { COMPARISON_DEMOS } from "@/lib/comparisons/demos";
 import {
   COMPARISONS_TAGLINE,
   COMPARISONS_TITLE,
-  checkedPhrase,
   comparisonDescription,
   comparisonsDescription,
   comparisonTitle,
@@ -11,17 +10,16 @@ import {
   siteOf,
   sourcesOf,
 } from "@/lib/comparisons/pages";
-import { comparisonHref } from "@/lib/comparisons/paths";
-import { OVERVIEW_ROWS, ROWS } from "@/lib/comparisons/rows";
+import { DYNAMIC_PITCH, DYNAMIC_TAGLINE, DYNAMIC_TITLE } from "@/lib/comparisons/dynamic";
+import { DYNAMIC_PATH, comparisonHref } from "@/lib/comparisons/paths";
+import { ROW_GROUPS, rowsOf } from "@/lib/comparisons/rows";
 import type { Fact, Library } from "@/lib/comparisons/types";
-import { inline, itemLine, link, section, sentence, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
+import { heading, inline, itemLine, link, section, sentence, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
 import { ROUTES } from "@/lib/routes";
 
-/** The Markdown twins of the Comparisons section: the overview and each library's comparison, laid out as their pages. */
+/** The Markdown twins of the Comparisons section: the overview, Dynamic Comparison and each library's comparison. */
 
-const TRADEMARKS = "Product names are trademarks of their owners.";
-
-const rowLabel = (key: string): string => ROWS.find((r) => r.key === key)?.label ?? key;
+const TRADEMARKS = "Product names and logos are trademarks of their owners.";
 
 /** A table cell: the short answer, its note, and a link to the first page that confirms it. */
 function factCell(fact: Fact | undefined): string {
@@ -30,32 +28,49 @@ function factCell(fact: Fact | undefined): string {
   return [sentence(inline(fact.value)), fact.note ? inline(sentence(fact.note)) : "", source ? link(siteOf(source.url), source.url) : ""].filter(Boolean).join(" ");
 }
 
-/** The overview: every library against the overview rows, then a link to each comparison. */
+/** The overview: Dynamic Comparison, then a link to each comparison, commercial libraries first. */
 export function comparisonsTwin(site: MarkdownSite): string {
-  const checked = checkedPhrase(LIBRARIES);
   return twin(
     { title: COMPARISONS_TITLE, description: comparisonsDescription(), path: ROUTES.comparisons, type: "landing" },
     site,
+    [`${COMPARISONS_TAGLINE}.`, "", `- Live page: ${link(COMPARISONS_TITLE, site.url(ROUTES.comparisons))}`, `- ${TRADEMARKS}`],
     [
-      `${COMPARISONS_TAGLINE}.`,
+      section(DYNAMIC_TITLE, `${DYNAMIC_PITCH} ${twinLink("Every library's facts in one place", DYNAMIC_PATH, site)}.`),
+      ...KINDS.map(({ kind, label }) =>
+        section(label, ...rivalsOf(kind).map((library) => itemLine(comparisonTitle(library), library.tagline, comparisonHref(library.slug), site))),
+      ),
+    ],
+  );
+}
+
+/**
+ * Dynamic Comparison's twin: every library's short answers, one table per group of rows, with the libraries down the side, as
+ * an agent reading it would want them all at once rather than a few picked.
+ */
+export function dynamicTwin(site: MarkdownSite): string {
+  return twin(
+    { title: DYNAMIC_TITLE, description: `${DYNAMIC_PITCH} Every answer links to the page that confirms it.`, path: DYNAMIC_PATH, type: "landing" },
+    site,
+    [
+      `${DYNAMIC_TAGLINE}.`,
       "",
-      `- Live page: ${link(COMPARISONS_TITLE, site.url(ROUTES.comparisons))}`,
-      ...(checked ? [`- Facts checked ${checked}, each against the pages listed on its comparison.`] : []),
+      `On the live page you pick the libraries. Here every one is listed, with its short answers; each comparison page has the notes and sources.`,
+      "",
+      `- Live page: ${link(DYNAMIC_TITLE, site.url(DYNAMIC_PATH))}`,
       `- ${TRADEMARKS}`,
     ],
-    [
+    ROW_GROUPS.map((group) =>
       section(
-        "Overview",
+        group.label,
         table(
-          ["Library", ...OVERVIEW_ROWS.map(rowLabel)],
+          ["Library", ...rowsOf(group.key).map((row) => inline(row.label))],
           LIBRARIES.map((library) => [
             library.slug === FUSIONCHARTS?.slug ? `**${inline(library.name)}**` : twinLink(library.name, comparisonHref(library.slug), site),
-            ...OVERVIEW_ROWS.map((key) => inline(library.facts[key]?.value ?? "")),
+            ...rowsOf(group.key).map((row) => inline(library.facts[row.key]?.value ?? "")),
           ]),
         ),
       ),
-      section("Comparisons", ...RIVALS.map((library) => itemLine(comparisonTitle(library), library.tagline, comparisonHref(library.slug), site))),
-    ],
+    ),
   );
 }
 
@@ -72,19 +87,24 @@ export function comparisonTwin(slug: string, site: MarkdownSite): string {
     { title, description: comparisonDescription(library), path, type: "landing" },
     site,
     [
-      library.summary,
+      library.intro,
       "",
       `- Live page: ${link(title, site.url(path))}`,
       `- ${inline(library.name)}: ${link(siteOf(library.website), library.website)}${library.repo ? `, source code at ${link(siteOf(library.repo), library.repo)}` : ""}`,
-      `- Facts checked ${checkedPhrase([fc, library])}. ${TRADEMARKS}`,
+      `- ${TRADEMARKS}`,
     ],
     [
       section(
-        "Side by side",
-        table(
-          ["", inline(fc.name), inline(library.name)],
-          ROWS.map((row) => [`**${inline(row.label)}**`, factCell(fc.facts[row.key]), factCell(library.facts[row.key])]),
-        ),
+        "Side by side comparison",
+        ...ROW_GROUPS.flatMap((group) => [
+          heading(3, group.label),
+          "",
+          table(
+            ["", inline(fc.name), inline(library.name)],
+            rowsOf(group.key).map((row) => [`**${inline(row.label)}**`, factCell(fc.facts[row.key]), factCell(library.facts[row.key])]),
+          ),
+          "",
+        ]),
       ),
       section(`Where ${inline(library.name)} shines`, ...library.strengths.map((s) => `- ${inline(s)}`)),
       section("Where FusionCharts fits better", ...library.fusionFits.map((s) => `- ${inline(s)}`)),
@@ -103,5 +123,6 @@ export function comparisonTwin(slug: string, site: MarkdownSite): string {
 /** Every twin of the section by its page's path, for the registry in `lib/markdown`. */
 export const COMPARISON_TWINS: Record<string, (site: MarkdownSite) => string> = Object.fromEntries([
   [ROUTES.comparisons, comparisonsTwin],
+  [DYNAMIC_PATH, dynamicTwin],
   ...RIVALS.map((library) => [comparisonHref(library.slug), (site: MarkdownSite) => comparisonTwin(library.slug, site)]),
 ]);

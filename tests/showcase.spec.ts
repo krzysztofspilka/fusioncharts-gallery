@@ -10,6 +10,18 @@ const DEBUG = "/?debug";
 /** The frames the story's stage has drawn so far, or null where it has no WebGL. */
 const frames = (page: Page) => page.evaluate(() => (window as unknown as { __story?: { frames: number } }).__story?.frames ?? null);
 
+/** Whether the stage draws no frame for the next `ms` milliseconds, timed in the page: it has settled. */
+const stillFor = (page: Page, ms: number) =>
+  page.evaluate(
+    (ms) =>
+      new Promise<boolean>((done) => {
+        const story = (window as unknown as { __story?: { frames: number } }).__story;
+        const start = story?.frames;
+        setTimeout(() => done(story?.frames === start), ms);
+      }),
+    ms,
+  );
+
 /**
  * Scrolls one screen at a time to the element, as a reader would, so charts and screens load in order. With `middle`, it
  * reads on until the middle of the element is in the middle of the screen, where a pinned chart holds.
@@ -25,8 +37,15 @@ async function readTo(page: Page, selector: string, middle = false) {
   const from = await page.evaluate(() => scrollY);
   const steps = Math.max(1, Math.ceil(Math.abs(target - from) / 600));
   for (let i = 1; i <= steps; i++) {
-    await page.evaluate((y) => scrollTo(0, y), from + ((target - from) * i) / steps);
-    await page.waitForTimeout(120);
+    // Each screen is painted, and the story's scroll and intersection observers have seen it, before the next.
+    await page.evaluate(
+      (y) =>
+        new Promise<void>((done) => {
+          scrollTo(0, y);
+          requestAnimationFrame(() => requestAnimationFrame(() => done()));
+        }),
+      from + ((target - from) * i) / steps,
+    );
   }
 }
 
@@ -55,7 +74,7 @@ test("the story opens on a quotation and draws every chapter's chart without err
     for (const step of await section.locator("[data-step]").all()) {
       const index = await step.getAttribute("data-step");
       await readTo(page, `#${chapter.id} [data-step="${index}"]`, true);
-      await page.waitForTimeout(200);
+      await expect(step).toHaveAttribute("data-active", "true");
       if ((await step.getAttribute("data-kind")) === "chart") {
         await expect(section.locator(".story-chart svg").first()).toBeVisible({ timeout: 20_000 });
         await expect.poll(() => section.locator(".story-chart svg path, .story-chart svg rect").count()).toBeGreaterThan(4);
@@ -64,7 +83,7 @@ test("the story opens on a quotation and draws every chapter's chart without err
     // The big number, read once the chapter has been read; a number that counts has reached today's.
     await expect(section.locator(".story-stat-value")).toHaveText(chapter.number);
     if (chapter.screens.some((screen) => screen.chart)) {
-      await expect(section.locator('.story-chart[role="img"]')).toHaveAttribute("aria-label", /.{40,}/);
+      await expect(section.locator('.story-chart [role="img"]')).toHaveAttribute("aria-label", /.{40,}/);
     } else {
       await expect(section.locator(".story-chart")).toHaveCount(0);
     }
@@ -125,11 +144,24 @@ test("the wheel scrolls the page over a chart", async ({ page }) => {
   if (!box) return;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
   const before = await page.evaluate(() => scrollY);
-  for (let i = 0; i < 5; i++) {
-    await page.mouse.wheel(0, 120);
-    await page.waitForTimeout(50);
-  }
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 120);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 100);
+});
+
+test("a chart that fails to load offers a Reload button that keyboards and screen readers reach", async ({ page }) => {
+  // FusionCharts loads on demand. Refused, every chart fails, as one from an older deploy would.
+  await page.route(/fusioncharts/i, (route) => route.abort());
+  await visit(page, PATH);
+  await readTo(page, '#reach [data-kind="chart"]', true);
+  const figure = page.locator("#reach .story-figure");
+  await expect(figure.getByRole("alert")).toContainText("couldn’t load", { timeout: 20_000 });
+  // Found by its role, the button is in the accessibility tree; nothing around it is hidden or read as one image.
+  const reload = figure.getByRole("button", { name: "Reload" });
+  await expect(reload).toBeVisible();
+  expect(await reload.evaluate((el) => el.closest('[aria-hidden="true"], [role="img"]') === null)).toBe(true);
+  await reload.focus();
+  await expect(reload).toBeFocused();
+  await Promise.all([page.waitForEvent("load"), page.keyboard.press("Enter")]);
 });
 
 test("the stage goes quiet when the reader is still", async ({ page }) => {
@@ -138,7 +170,8 @@ test("the stage goes quiet when the reader is still", async ({ page }) => {
   await visit(page, DEBUG);
   const first = await frames(page);
   test.skip(first === null, "No WebGL here");
-  // Idle at the top for eight seconds: ambient motion falls to a dozen frames a second.
+  // Idle at the top for eight seconds: ambient motion falls to a dozen frames a second. Both waits are what the test
+  // measures: the stage slows down after six still seconds, and its rate is counted over the next two.
   await page.waitForTimeout(8000);
   const start = (await frames(page)) ?? 0;
   await page.waitForTimeout(2000);
@@ -155,14 +188,14 @@ test("reduced motion shows still frames, and the scene still follows the scroll"
   expect(animation).toBe("none");
   await expect(page.locator(".story-stat-value").first()).toHaveCSS("opacity", "1");
 
-  // Once the page has settled, nothing redraws the scene until the reader scrolls.
-  await page.waitForTimeout(2500);
+  // Once the page has settled, nothing redraws the scene until the reader scrolls. The wait is what the test measures:
+  // a second and a half with no new frame.
+  await expect.poll(() => stillFor(page, 1000), { timeout: 20_000 }).toBe(true);
   const before = await frames(page);
   await page.waitForTimeout(1500);
   expect(await frames(page)).toBe(before);
   await page.mouse.wheel(0, 1200);
-  await page.waitForTimeout(400);
-  if (before !== null) expect(await frames(page)).toBeGreaterThan(before);
+  if (before !== null) await expect.poll(() => frames(page)).toBeGreaterThan(before);
   expect(errors).toEqual([]);
 });
 
@@ -185,7 +218,8 @@ test("the pause control is hidden until a keyboard reaches it, and stops all mot
   await page.keyboard.press("Enter");
   await expect(page.locator(".story")).toHaveAttribute("data-motion", "off");
   await expect(pause).toHaveAttribute("aria-pressed", "true");
-  await page.waitForTimeout(300);
+  // The frame that pausing draws has been drawn; then the wait is what the test measures: over a second with no new one.
+  await expect.poll(() => stillFor(page, 300)).toBe(true);
   const paused = await frames(page);
   await page.waitForTimeout(1200);
   expect(await frames(page)).toBe(paused);

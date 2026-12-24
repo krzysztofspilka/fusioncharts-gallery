@@ -171,10 +171,13 @@ const Chapter = memo(function Chapter({
             data-show={showing}
             aria-labelledby={`${chapter.id}-figure`}
           >
-            <div className="story-chart" role="img" aria-label={chapter.alt} aria-describedby={tableId}>
-              <div className="story-chart-inner" aria-hidden="true">
-                {arrived && <StoryChart figure={chapter.figure} still={still} stage={stage} focus={focus} />}
-                <div className="story-mist" />
+            {/* The drawn chart is one image to screen readers, named and described by the data tables. If it fails to
+                load, the notice and its Reload button stand in its place, where keyboards and screen readers reach them;
+                only the mist is hidden from them. */}
+            <div className="story-chart">
+              <div className="story-chart-inner">
+                {arrived && <StoryChart figure={chapter.figure} still={still} stage={stage} focus={focus} label={{ name: chapter.alt, describedBy: tableId }} />}
+                <div className="story-mist" aria-hidden="true" />
               </div>
             </div>
             <figcaption id={`${chapter.id}-figure`} className="story-figtitle">

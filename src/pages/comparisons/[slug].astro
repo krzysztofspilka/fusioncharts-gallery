@@ -4,22 +4,14 @@ import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import { Crumbs, PrevNextLinks } from "@/components/DetailNav";
 import { ExternalIcon } from "@/components/Icon";
 import LinkTile from "@/components/comparisons/LinkTile.astro";
+import MarkdownLink from "@/components/MarkdownLink.astro";
 import SideBySide from "@/components/comparisons/SideBySide.astro";
-import { withBase } from "@/lib/base-path";
 import { FUSIONCHARTS, RIVALS, getLibrary } from "@/lib/comparisons";
+import { externalRel } from "@/lib/comparisons/links";
 import { COMPARISON_DEMOS } from "@/lib/comparisons/demos";
-import {
-  COMPARISONS_TITLE,
-  checkedPhrase,
-  comparisonDescription,
-  comparisonTitle,
-  rivalNeighbours,
-  siteOf,
-  sourcesOf,
-} from "@/lib/comparisons/pages";
+import { COMPARISONS_TITLE, comparisonDescription, comparisonTitle, rivalNeighbours, siteOf, sourcesOf } from "@/lib/comparisons/pages";
 import { comparisonHref } from "@/lib/comparisons/paths";
 import type { Library } from "@/lib/comparisons/types";
-import { twinPath } from "@/lib/markdown/twin-path";
 import { ROUTES } from "@/lib/routes";
 
 /** One comparison: FusionCharts beside one library, fact by fact, then where each fits best and every source. */
@@ -48,28 +40,19 @@ const external = "inline-flex items-center gap-1 underline decoration-line-stron
     </div>
 
     <div class="mt-6">
-      <PageHeader title={title} subtitle={library.summary} />
+      <PageHeader title={title} subtitle={library.intro} />
     </div>
 
     <div class="mt-5 flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 text-sm text-dim">
-      <span>Facts checked {checkedPhrase([fc, library])}</span>
-      <a href={library.website} target="_blank" rel="noopener noreferrer" class={external}>
+      <a href={library.website} target="_blank" rel={externalRel(library.website)} class={external}>
         {siteOf(library.website)}
         <ExternalIcon size={12} className="shrink-0" />
       </a>
-      <a
-        href={withBase(twinPath(path))}
-        target="_blank"
-        rel="noopener"
-        title="This comparison as Markdown, for AI agents and plain-text readers"
-        class="inline-flex min-h-8 items-center rounded-lg border border-line px-3 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink pointer-coarse:min-h-10"
-      >
-        Markdown
-      </a>
+      <MarkdownLink path={path} what="This comparison" />
     </div>
 
     <section class="mt-10" aria-labelledby="side-by-side">
-      <h2 id="side-by-side" class="text-sm font-semibold text-ink">Side by side</h2>
+      <h2 id="side-by-side" class="text-sm font-semibold text-ink">Side by side comparison</h2>
       <div class="mt-4">
         <SideBySide left={fc} right={library} />
       </div>
@@ -104,7 +87,13 @@ const external = "inline-flex items-center gap-1 underline decoration-line-stron
     </section>
 
     <section class="mt-12 border-t border-line pt-8" aria-labelledby="sources">
-      <h2 id="sources" class="text-sm font-semibold text-ink">Sources</h2>
+      {/* Folded by default: every answer above already links to its own source. */}
+      <details class="group">
+        <summary class="inline-flex min-h-8 cursor-pointer select-none items-center gap-1.5 pointer-coarse:min-h-10">
+          <span class="text-dim transition group-open:rotate-90" aria-hidden="true">›</span>
+          <h2 id="sources" class="text-sm font-semibold text-ink">Sources</h2>
+          <span class="text-sm text-dim">({sourceLists.reduce((n, l) => n + l.sources.length, 0)})</span>
+        </summary>
       <div class="mt-4 grid gap-8 md:grid-cols-2">
         {
           sourceLists.map(({ library: l, sources }) => (
@@ -113,7 +102,7 @@ const external = "inline-flex items-center gap-1 underline decoration-line-stron
               <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm marker:text-dim">
                 {sources.map((source) => (
                   <li>
-                    <a href={source.url} target="_blank" rel="noopener noreferrer" class={`${external} text-muted`}>
+                    <a href={source.url} target="_blank" rel={externalRel(source.url)} class={`${external} text-muted`}>
                       {source.name}
                       <ExternalIcon size={12} className="shrink-0 text-dim" />
                     </a>
@@ -124,7 +113,8 @@ const external = "inline-flex items-center gap-1 underline decoration-line-stron
           ))
         }
       </div>
-      <p class="mt-8 text-sm text-dim">Product names are trademarks of their owners.</p>
+      </details>
+      <p class="mt-8 text-sm text-dim">Product names and logos are trademarks of their owners.</p>
     </section>
   </div>
 </SiteLayout>

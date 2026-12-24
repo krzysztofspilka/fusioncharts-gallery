@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository. It follows the [ag
 
 ## The project
 
-The FusionCharts website, built with Astro. Today it holds about 320 live demos and two tools that run in the browser. It is the base of the new fusion.com: later phases add docs and forms, and the blog stays on WordPress.
+The FusionCharts website, built with Astro. Today it holds about 320 live demos and the Theme Editor, a tool that runs in the browser. It is the base of the new fusion.com: later phases add docs and forms, and the blog stays on WordPress.
 
 Every page is static HTML written at build time. Only the parts with state or events run React in the browser, as islands. There is no server code, apart from one small Netlify edge function.
 
@@ -33,10 +33,9 @@ Read these before a larger change:
 | `pnpm install` | Installs the dependencies from `pnpm-lock.yaml` |
 | `pnpm dev` | The dev server on http://127.0.0.1:4321. One is usually running already: see below |
 | `pnpm typecheck` | `astro check`: the types in every `.astro`, `.ts` and `.tsx` file |
-| `pnpm lint` | ESLint, over the site and `lens/` |
-| `pnpm knip` | Unused code and dependencies in the site. It skips the Lens workspace |
+| `pnpm lint` | ESLint, over the site |
+| `pnpm knip` | Unused code and dependencies in the site |
 | `pnpm test:unit` | Vitest on `tests/unit/*.test.ts`: pure logic in Node, in seconds |
-| `pnpm lens:typecheck`, `pnpm lens:test` | The Lens package's own types and tests. Run them when a change touches `lens/` |
 | `PORT=4321 pnpm exec playwright test tests/<name>.spec.ts --project=chromium` | One Playwright spec against the dev server |
 | `pnpm build` | The static build into `dist/`. Run one build at a time |
 | `pnpm preview` | Serves `dist/` on http://127.0.0.1:4322 |
@@ -44,7 +43,7 @@ Read these before a larger change:
 | `CHECK_SNIPPETS=1 pnpm test:e2e tests/snippets.spec.ts --project=chromium` | Opt-in. Runs every standalone HTML snippet against the FusionCharts CDN, so it needs internet |
 | `pnpm gen:map-tiles`, `gen:map-drill`, `gen:market-data`, `gen:stock-data` | Rewrite generated data files from their sources. Each script's header says what it reads |
 
-CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`, then the fast checks in the order of this table, and builds once. Once they pass, it runs `pnpm test:e2e` on both projects against that build. A third job runs the Lens checks. Run the same checks before anything is pushed. `tests/README.md` lists what each spec covers.
+CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`, then the fast checks in the order of this table, and builds once. Once they pass, it runs `pnpm test:e2e` on both projects against that build. Run the same checks before anything is pushed. `tests/README.md` lists what each spec covers.
 
 **The dev server.** One server on port 4321 serves the whole folder, and agents share it. Check with `pnpm exec astro dev status` or `curl -sI http://localhost:4321`. Never start a second one: two in one folder fight over Vite's cache. Stop only a server you started, with `pnpm exec astro dev stop`. If nothing answers on the `PORT` you give Playwright, it runs a full build itself.
 
@@ -64,7 +63,6 @@ CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`,
 | Maps | `src/components/map-demos/`, the catalog in `src/lib/map-demos.ts`, the 2,154 maps in `src/lib/map-tree.ts` and `map-catalog.json`, hover in `src/lib/map-hover.ts` |
 | Dashboards | `src/components/dashboards/`: `X.tsx`, `X.sim.ts` and `X.charts.ts` per dashboard, the shared engine in `kit/`, the catalog in `src/lib/dashboards.ts` |
 | Theme Editor | `src/components/builder/` and `src/lib/builder/`. Not to be confused with `src/lib/builders/` |
-| Lens | `src/components/lens/`, and the SDK in `lens/`, imported as `@lens/*` |
 | Solutions | `src/components/solutions/` and `src/lib/solutions.ts` |
 | Comparisons, at `/comparisons` | `src/lib/comparisons/`, with one file per library in `libraries/` and their order in `paths.ts`. The pages and their parts sit in the `comparisons/` folders of `src/pages/` and `src/components/` |
 | Colours and global CSS | `src/styles/global.css`, and the theme store in `src/components/theme.tsx` |

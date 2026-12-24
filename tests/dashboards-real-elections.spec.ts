@@ -97,24 +97,25 @@ test.describe("election night replays 5 November 2024", () => {
     await open(page, "election-night", "light");
     await status(page).getByRole("button", { name: "Final result" }).click();
     await expect(status(page)).toContainText("Trump wins 312 to 226");
-    // Bring the whole map on screen and let it redraw with every result before clicking it.
+    // Bring the whole map on screen, and wait until it has drawn Texas where a click lands on it.
     await page.getByRole("img", { name: /^Map of the United States/ }).evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(800);
-    const point = await page.evaluate(() => {
-      type Shape = SVGPathElement & { __entity?: { config?: { origId?: string } } };
-      const box = document.querySelector('main [role="img"][aria-label^="Map of the United States"]');
-      const paths = [...(box?.querySelectorAll<Shape>("svg path") ?? [])].filter((p) => p.__entity?.config?.origId === "TX");
-      for (const p of paths) {
-        const r = p.getBoundingClientRect();
-        for (let i = 0; i < 81; i++) {
-          const [x, y] = [r.left + (r.width * ((i % 9) + 0.5)) / 9, r.top + (r.height * (Math.floor(i / 9) + 0.5)) / 9];
-          if (document.elementFromPoint(x, y) === p) return { x, y };
+    const texas = () =>
+      page.evaluate(() => {
+        type Shape = SVGPathElement & { __entity?: { config?: { origId?: string } } };
+        const box = document.querySelector('main [role="img"][aria-label^="Map of the United States"]');
+        const paths = [...(box?.querySelectorAll<Shape>("svg path") ?? [])].filter((p) => p.__entity?.config?.origId === "TX");
+        for (const p of paths) {
+          const r = p.getBoundingClientRect();
+          for (let i = 0; i < 81; i++) {
+            const [x, y] = [r.left + (r.width * ((i % 9) + 0.5)) / 9, r.top + (r.height * (Math.floor(i / 9) + 0.5)) / 9];
+            if (document.elementFromPoint(x, y) === p) return { x, y };
+          }
         }
-      }
-      return null;
-    });
-    expect(point, "Texas on the map").not.toBeNull();
-    await page.mouse.click(point!.x, point!.y);
+        return null;
+      });
+    await expect.poll(texas, { message: "Texas on the map" }).not.toBeNull();
+    const point = (await texas())!;
+    await page.mouse.click(point.x, point.y);
     await expect(map(page)).toContainText("What-if, 1 state changed");
     await expect(race(page).getByRole("img", { name: "Race to 270: Harris 266, Trump 272, 0 with no result yet" })).toBeVisible();
     await expect(status(page)).toContainText("Trump wins your scenario");

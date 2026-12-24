@@ -11,6 +11,5 @@ The rules that matter most, in case you can't open it:
   - `pnpm lint`
   - `pnpm knip`
   - `pnpm test:unit`
-  - `pnpm lens:typecheck` and `pnpm lens:test`, when the change touches `lens/`
 - Pull requests go into `develop`. [`CONTRIBUTING.md`](../CONTRIBUTING.md) has the flow.
 - Never commit secrets, and never write the site's password anywhere.

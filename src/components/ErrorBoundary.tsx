@@ -24,11 +24,16 @@ export function LoadFailed({ what = "chart", className }: { what?: What; classNa
  * Catches what a chart island throws while it renders, such as a lazy chunk or a FusionCharts module that failed to
  * load, and shows `LoadFailed` in its place rather than an empty island.
  */
-export class ErrorBoundary extends Component<{ what?: What; className?: string; children: ReactNode }, { failed: boolean }> {
+export class ErrorBoundary extends Component<{ what?: What; className?: string; onError?: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  /** Tells the parent, such as a chart frame that names its chart as an image, to stand aside for the notice. */
+  componentDidCatch() {
+    this.props.onError?.();
   }
 
   render() {

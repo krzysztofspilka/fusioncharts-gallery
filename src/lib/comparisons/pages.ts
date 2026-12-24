@@ -10,19 +10,19 @@ export const comparisonTitle = (library: Pick<Library, "name">): string => `Fusi
 
 export const COMPARISONS_TITLE = "Comparisons";
 /** The overview's tagline, under its heading. */
-export const COMPARISONS_TAGLINE = "How FusionCharts compares, fact by fact";
+export const COMPARISONS_TAGLINE = "Check how FusionCharts compares to other libraries";
 
 /** The overview's description for search results and link previews: 120 to 160 characters. */
 export function comparisonsDescription(): string {
-  return fitDescription(`FusionCharts compared with ${numberWord(RIVALS.length)} popular JavaScript chart libraries, side by side`, [
+  return fitDescription(`FusionCharts compared with ${numberWord(RIVALS.length)} popular chart libraries, commercial and open source, side by side`, [
     "Every fact links to the page that confirms it.",
     "Each library has a page of its own.",
   ]);
 }
 
-/** A comparison page's description, 120 to 160 characters where it fits: the library's own summary, then what the page holds. */
+/** A comparison page's description, 120 to 160 characters where it fits: the page's intro, then what the page holds. */
 export function comparisonDescription(library: Library): string {
-  return fitDescription(leadSentences(library.summary, 160), ["See it beside FusionCharts, with a source for every fact.", "Every fact links to the page that confirms it."]);
+  return fitDescription(leadSentences(library.intro, 160), ["Every fact links to the page that confirms it.", "See the two side by side, with a source for every fact."]);
 }
 
 /**
@@ -37,25 +37,6 @@ function leadSentences(text: string, max: number): string {
     kept = `${kept} ${s}`;
   }
   return kept;
-}
-
-/** A date from the data, YYYY-MM-DD, as readers in the US write it: "December 20, 2026". */
-function longDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-}
-
-/** When the facts of these libraries were checked: one date, or the first and last. */
-function checkedRange(libraries: readonly Library[]): { from: string; to: string } | null {
-  const dates = libraries.map((l) => l.checked).sort();
-  return dates.length ? { from: dates[0], to: dates[dates.length - 1] } : null;
-}
-
-/** "on December 20, 2026", or "between December 1 and December 20, 2026" when the libraries were checked on different days. */
-export function checkedPhrase(libraries: readonly Library[]): string {
-  const range = checkedRange(libraries);
-  if (!range) return "";
-  if (range.from === range.to) return `on ${longDate(range.from)}`;
-  return `between ${longDate(range.from)} and ${longDate(range.to)}`;
 }
 
 /** The site a source sits on, as a short label for a link: "chartjs.org". */

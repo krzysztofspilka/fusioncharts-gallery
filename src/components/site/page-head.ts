@@ -11,6 +11,7 @@ import { markdownPathFor } from "@/lib/markdown/paths";
 import { ROUTES } from "@/lib/routes";
 import { FUSIONCHARTS, getLibrary } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
+import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { LOGO_URL, pageTitle, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
 import { SOLUTIONS } from "@/lib/solutions";
 import { demoShareImage, SHARE_IMAGES, type ShareImage } from "@/lib/discovery/share-images";
@@ -81,19 +82,19 @@ const FIXED: Record<string, { title: string; extras: string[] }> = {
     title: fitTitle("Theme Editor: style and export a chart theme", []),
     extras: ["It runs in your browser, with nothing to install.", "The theme works with every FusionCharts chart."],
   },
-  [ROUTES.lens]: {
-    title: fitTitle("FusionLens: chart analysis toolbar and chat", []),
-    extras: ["Try it on live charts below."],
-  },
   [ROUTES.solutions]: {
     title: fitTitle(`Solutions: dashboards for ${numberWord(SOLUTIONS.length)} industries`, []),
     extras: ["Each industry links to the dashboards that show its work best.", "Every dashboard runs live in your browser."],
   },
   [ROUTES.comparisons]: { title: fitTitle("FusionCharts vs popular chart libraries", []), extras: [] },
+  [DYNAMIC_PATH]: {
+    title: fitTitle("Dynamic Comparison", [": chart libraries head to head", ": compare chart libraries", ""]),
+    extras: ["The table grows to the right as you add libraries.", "Share a comparison by its address."],
+  },
 };
 
 const COLLECTIONS = new Set<string>([ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.comparisons]);
-const TOOLS = new Set<string>([ROUTES.themeEditor, ROUTES.lens]);
+const TOOLS = new Set<string>([ROUTES.themeEditor, DYNAMIC_PATH]);
 
 /** The Code tab's languages and the frameworks it has snippets for, read from its own list so the two never drift. */
 const LANGUAGE_IDS = new Set(["typescript", "javascript", "html"]);

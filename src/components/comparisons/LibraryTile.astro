@@ -1,0 +1,48 @@
+---
+import { withBase } from "@/lib/base-path";
+import { DYNAMIC_PATH, comparisonHref } from "@/lib/comparisons/paths";
+import type { Library } from "@/lib/comparisons/types";
+
+/**
+ * A library's tile on the overview, as the dashboards gallery draws its tiles: the logo, then the name and the
+ * tagline, centred. Logos sit on a white chip in both themes, since most are drawn for a light page. FusionCharts' own
+ * tile is tinted with the brand colour and opens the Dynamic Comparison, where it leads the table, as it has no
+ * comparison with itself.
+ */
+interface Props {
+  library: Library;
+  /** The tile is FusionCharts' own. */
+  own?: boolean;
+}
+
+const { library, own = false } = Astro.props;
+---
+
+<a
+  href={withBase(own ? DYNAMIC_PATH : comparisonHref(library.slug))}
+  data-library-tile={own ? undefined : library.slug}
+  data-own-tile={own ? "" : undefined}
+  class:list={[
+    "group flex h-full flex-col items-center rounded-xl border px-4 py-6 text-center transition-colors",
+    own
+      ? "border-[color-mix(in_oklab,var(--brand)_45%,var(--border))] bg-[color-mix(in_oklab,var(--brand)_12%,var(--surface))] hover:bg-[color-mix(in_oklab,var(--brand)_18%,var(--surface))]"
+      : "border-line bg-surface hover:border-line-strong hover:bg-surface2/60",
+  ]}
+>
+  <span
+    class:list={[
+      "grid h-14 place-items-center rounded-2xl bg-white shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] transition group-hover:scale-105",
+      library.logoWide ? "w-32 px-3" : "w-14",
+    ]}
+  >
+    {
+      library.logoWide ? (
+        <img src={withBase(library.logo)} alt="" width="104" height="26" loading="lazy" decoding="async" class="h-[26px] w-[104px] object-contain" />
+      ) : (
+        <img src={withBase(library.logo)} alt="" width="40" height="40" loading="lazy" decoding="async" class="size-10 object-contain" />
+      )
+    }
+  </span>
+  <h3 class="mt-4 text-base font-semibold text-ink">{library.name}</h3>
+  <p class="mt-1 text-sm leading-5 text-muted">{library.tagline}</p>
+</a>

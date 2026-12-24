@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { dashboardHref } from "@/lib/dashboards";
-import { collectErrors, visit } from "./helpers";
+import { collectErrors, ticked, visit } from "./helpers";
 
 /**
  * Four science and operations dashboards replay real open data: Mars Mission Control, Ski Resort Operations,
@@ -73,6 +73,7 @@ test.describe("mars mission control replays Perseverance", () => {
     const status = page.getByRole("region", { name: "Mission status" });
     await status.getByRole("button", { name: "Pause" }).click();
     const held = await clock(page);
+    // The wait is what the test measures: running, the Mars hour would have moved on twice in this time.
     await page.waitForTimeout(2_500);
     expect(await clock(page)).toBe(held);
     await status.getByRole("button", { name: "Resume" }).click();
@@ -81,12 +82,13 @@ test.describe("mars mission control replays Perseverance", () => {
     // The simulated scenarios still run beside the replay.
     await status.getByRole("button", { name: "Solar flare" }).click();
     await expect(status.getByRole("button", { name: "Solar flare" })).toHaveAttribute("aria-pressed", "true");
-    await page.waitForTimeout(1_000);
+    const flare = await clock(page);
+    await expect.poll(() => clock(page), { timeout: 5_000 }).not.toBe(flare);
 
     // Reset goes back to the opening sol.
     await status.getByRole("button", { name: "Reset" }).click();
     await expect.poll(() => sol(page)).toBe("Sol 1886, 10 Jun 2026");
-    await page.waitForTimeout(1_500);
+    await ticked(page);
     expect(errors).toEqual([]);
   });
 
@@ -167,7 +169,8 @@ test.describe("ski resort replays a real snow season", () => {
     await expect.poll(() => dayText(page)).toBe("Sat 14 Mar");
     await expect(status(page)).toContainText(/14 Mar, 1[45]:\d\d/);
     await expect(status(page).getByRole("button", { name: /Stop scenario/ })).toBeVisible();
-    await page.waitForTimeout(2_000);
+    const stormAt = (await status(page).textContent())?.match(/14 Mar, \d\d:\d\d/)?.[0];
+    await expect.poll(async () => (await status(page).textContent())?.match(/14 Mar, \d\d:\d\d/)?.[0], { timeout: 10_000 }).not.toBe(stormAt);
     await status(page).getByRole("button", { name: /Stop scenario/ }).click();
     await expect(status(page).getByRole("button", { name: "Play 14 Mar storm" })).toBeVisible();
 
@@ -192,7 +195,7 @@ test.describe("ski resort replays a real snow season", () => {
     const card = page.getByRole("region", { name: "Lift card" });
     await card.getByRole("radiogroup").getByRole("radio", { name: "Reduced" }).click();
     await expect(card.getByRole("radiogroup").getByRole("radio", { name: "Reduced" })).toBeChecked();
-    await page.waitForTimeout(1_500);
+    await ticked(page);
     expect(errors).toEqual([]);
   });
 
@@ -251,6 +254,7 @@ test.describe("security operations replays the KEV catalog", () => {
 
     await kev(page).getByRole("button", { name: "Pause" }).click();
     const paused = await date(page);
+    // The wait is what the test measures: running, the replay date would have moved on in this time.
     await page.waitForTimeout(2_500);
     expect(await date(page)).toBe(paused);
 
@@ -275,7 +279,7 @@ test.describe("security operations replays the KEV catalog", () => {
     await page.getByRole("button", { name: "Back to live" }).click();
     await page.getByRole("radiogroup", { name: "Severity" }).getByRole("radio", { name: "High" }).click();
     await page.getByRole("button", { name: /Play scenario/ }).click();
-    await page.waitForTimeout(1_500);
+    await ticked(page);
     expect(errors).toEqual([]);
   });
 

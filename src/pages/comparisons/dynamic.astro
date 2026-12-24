@@ -1,0 +1,29 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader } from "@/components/PageHeader";
+import { Crumbs } from "@/components/DetailNav";
+import { DynamicComparison } from "@/components/comparisons/DynamicComparison";
+import MarkdownLink from "@/components/MarkdownLink.astro";
+import { COMPARISONS_TITLE } from "@/lib/comparisons/pages";
+import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
+import { DYNAMIC_PITCH, DYNAMIC_TAGLINE, DYNAMIC_TITLE } from "@/lib/comparisons/dynamic";
+import { ROUTES } from "@/lib/routes";
+
+/** Dynamic Comparison: FusionCharts beside any libraries the reader picks. Wider than the other pages, as its table grows sideways. */
+---
+
+<SiteLayout title={DYNAMIC_TITLE} description={`${DYNAMIC_PITCH} Every answer links to the page that confirms it.`}>
+  <div class="mx-auto w-full max-w-[100rem] px-4 py-10 sm:px-6 lg:px-10">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Crumbs trail={[{ label: COMPARISONS_TITLE, href: ROUTES.comparisons }]} current={DYNAMIC_TITLE} />
+      <MarkdownLink path={DYNAMIC_PATH} what="Every library's facts" />
+    </div>
+    <div class="mt-6">
+      <PageHeader title={DYNAMIC_TITLE} subtitle={DYNAMIC_TAGLINE} />
+    </div>
+    <div class="mt-8">
+      <DynamicComparison client:load />
+    </div>
+    <p class="mt-8 text-sm text-dim">Product names and logos are trademarks of their owners.</p>
+  </div>
+</SiteLayout>
