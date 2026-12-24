@@ -1,6 +1,6 @@
 # Real-world data: Line & Area, and Combination & Dual Axis
 
-Real, positive datasets for the 36 demos in the `line-area` (21) and `combination` (15) groups, one per demo, in catalog order. Every number was checked on the source pages on 23 December 2026. The data now draws the charts, from `src/lib/real-data/line-area.ts`, `line-area-creative.ts` and `combination.ts`.
+Real, positive datasets for the 38 demos in the `line-area` (23) and `combination` (15) groups, one per demo, in catalog order. Every number was checked on the source pages on 23 December 2026. The data now draws the charts, from `src/lib/real-data/line-area.ts`, `line-area-creative.ts` and `combination.ts`.
 
 **How to read this file**
 
@@ -48,6 +48,8 @@ A few choices differ from the suggestions below, because the chart needed them:
 | `bump-chart` | Six Nations final positions, 2019–2026 | yes |
 | `slope-chart` | Six Nations table points, 2025 against 2026 | yes |
 | `streamgraph` | Chemical elements discovered per decade, by periodic-table block, 1730s–2010s | yes (new topic) |
+| `vertical-line-chart` | Air temperature from the ground to 86 km, in the 1976 U.S. Standard Atmosphere | yes |
+| `positive-negative-area` | Daylight in Reykjavík on every day of 2026, against 12 hours | yes |
 | `combination-chart` | The kākāpō comeback: chicks and population by breeding season | yes |
 | `dual-axis` | Norway's new electric cars and their share, 2020–2025 | yes |
 | `combination-3d` | Kākāpō seasons: chicks, birds from earlier seasons and the population after | yes (firmed up: the area is now the population after less the chicks) |
@@ -64,7 +66,7 @@ A few choices differ from the suggestions below, because the chart needed them:
 | `dual-axis-spline` | Earth's distance from the Sun against daylight in Edinburgh | yes |
 | `multi-axis-line` | The eight planets on three scales | yes |
 
-**Totals:** 36 confirmed, none partly confirmed, none needing a different approach. A third pass on 23 December 2026 firmed up `combination-3d` and gave the two stacked column and line charts a new topic; each section says why. The streamgraph took a new topic when the data moved into the charts.
+**Totals:** 38 confirmed, none partly confirmed, none needing a different approach. A third pass on 23 December 2026 firmed up `combination-3d` and gave the two stacked column and line charts a new topic; each section says why. The streamgraph took a new topic when the data moved into the charts.
 
 **Shared topics.** Some demos share data on purpose:
 
@@ -667,6 +669,81 @@ A few choices differ from the suggestions below, because the chart needed them:
 - **Per decade, in all:** 1, 1, 1, 1, 5, 4, 5, 14, 4, 4, 1, 3, 0, 5, 6, 6, 7, 3, 1, 2, 2, 7, 4, 4, 1, 3, 4, 4, 1, which is 104 elements.
 - **Members by decade:** 1730s Co. 1740s Zn. 1750s Ni. 1760s H. 1770s Mn, Mo, N, O, Cl. 1780s Zr, W, Te, U. 1790s Ti, Cr, Y, Be, Sr. 1800s V, Nb, Rh, Pd, Ta, Os, Ir, B, Na, Mg, K, Ca, Ba, Ce. 1810s Cd, Se, I, Li. 1820s Al, Si, Br, Th. 1830s La. 1840s Ru, Tb, Er. 1850s none. 1860s In, Tl, He, Rb, Cs. 1870s Sc, Ga, Sm, Ho, Tm, Yb. 1880s F, Ge, Pr, Nd, Gd, Dy. 1890s Ne, Ar, Kr, Xe, Po, Ra, Ac. 1900s Rn, Eu, Lu. 1910s Pa. 1920s Hf, Re. 1930s Tc, Fr. 1940s At, Pm, Np, Pu, Am, Cm, Bk. 1950s Cf, Es, Fm, Md. 1960s Rf, Db, No, Lr. 1970s Sg. 1980s Bh, Hs, Mt. 1990s Ds, Rg, Cn, Fl. 2000s Nh, Mc, Lv, Og. 2010s Ts.
 - **Notes:** Confirmed. Each element sits in the decade that at least two of the three tables agree on; where all three agree that is simply their decade. The three disagree on 22 elements. PubChem was outvoted by the other two on nine, for example fluorine (1670 against 1886) and nobelium (1957 against the 1960s). Wikipedia differed from the other two on nine, such as rhenium (1908 against 1925), and RSC on four, such as helium (1895 against 1868). Where two decades each had two tables behind them, PubChem's decade was kept; for helium, magnesium and molybdenum that matters, and RSC alone would move each one decade. The 14 elements known before the 1730s are left out: antimony, arsenic, bismuth, carbon, copper, gold, iron, lead, mercury, phosphorus, platinum, silver, sulphur and tin. The f-block is the two 15-element rows, lanthanum to lutetium and actinium to lawrencium, as PubChem groups them; helium counts in the s-block. The counts are small, so the bands are jagged and pinch to nothing in the 1850s, when no element was found. That is real. Research and per-element comparison: a second pass on 23 December 2026.
+
+### vertical-line-chart
+
+- **Identity:** `vertical-line-chart`, type `scatter`, variant `vertical-line` (`src/lib/builders/creative-part5.ts`). A scatter chart whose points are joined in order, so the line runs up the page. Each layer of the air is one series in its own color, over a band tinted to match.
+- **Topic:** Air temperature from the ground to 86 km in the 1976 U.S. Standard Atmosphere. The air cools through the troposphere, holds steady above it, then warms through the stratosphere as ozone takes in sunlight. It cools again through the mesosphere. Altitude belongs on the vertical axis, which makes this profile the textbook vertical line chart.
+- **Copy:**
+  - Caption: `Air temperature up to 86 km high` (32 characters)
+  - Subtitle: `Source: NASA and Virginia Tech`
+  - X axis: `Temperature (°C)`, from −100 to 20. Y axis: `Altitude (km)`, from 0 to 90.
+
+```json
+{
+  "points": [
+    { "km": 0, "c": 15 },
+    { "km": 11.0, "c": -56.5 },
+    { "km": 20.1, "c": -56.5 },
+    { "km": 32.2, "c": -44.5 },
+    { "km": 47.4, "c": -2.5 },
+    { "km": 51.4, "c": -2.5 },
+    { "km": 71.8, "c": -58.5 },
+    { "km": 86.0, "c": -86.2 }
+  ],
+  "layers": [
+    { "name": "Troposphere", "from": 0, "to": 11.0 },
+    { "name": "Stratosphere", "from": 11.0, "to": 51.4 },
+    { "name": "Mesosphere", "from": 51.4, "to": 86 }
+  ]
+}
+```
+
+- **Sources:**
+  - NOAA, NASA and the US Air Force, *U.S. Standard Atmosphere, 1976*, on NASA's Technical Reports Server: the layer definitions and tables. https://ntrs.nasa.gov/api/citations/19770009539/downloads/19770009539.pdf (listed by the research pass; the server refused a direct download on 24 December 2026).
+  - Virginia Tech, W. H. Mason, *Applied Computational Aerodynamics*, appendix E.7. https://archive.aoe.vt.edu/mason/Mason_f/CAtxtAppE7.pdf (read 24 December 2026). Its table gives each layer's base height and temperature: 288.15, 216.65, 216.65, 228.65, 270.65, 270.65 and 214.65 K at 0, 11, 20, 32, 47, 51 and 71 km, with the lapse rate above each. It also gives the formula between geopotential and geometric height, with r0 = 6,356.766 km.
+  - Public Domain Aeronautical Software, "Definition of the 1976 standard atmosphere to 86 km". https://www.pdas.com/atmosdef.html (read 24 December 2026). The same seven layers and lapse rates, sea level at 288.15 K, and the note that 84.852 km geopotential is 86 km geometric.
+  - NOAA JetStream, "Layers of the atmosphere". https://www.noaa.gov/jetstream/atmosphere/layers-of-atmosphere (read 24 December 2026). The layer names and where each one ends.
+  - UCAR Center for Science Education, "Layers of Earth's atmosphere". https://scied.ucar.edu/learning-zone/atmosphere/layers-earths-atmosphere (read 24 December 2026). The same layers.
+- **Notes:** Confirmed. The standard sets its layers at geopotential heights of 11, 20, 32, 47, 51 and 71 km, and its top at 84.852 km. The points sit at the matching geometric heights, rounded to 0.1 km. Each temperature follows exactly from the layer table, apart from 86 km. There the lapse rate gives 186.946 K, or −86.20 °C, which both pages above share. The research pass had −86.28 °C (186.87 K), the standard's own table value after a small correction for the lighter air above 80 km, but no second page confirmed it. The chart uses −86.2 °C, the value two sources give. The isothermal band from 47.4 to 51.4 km is the stratopause, counted here with the stratosphere. The profile is an idealized year-round mean for the middle latitudes; real air is warmer or colder with the season and the place.
+
+### positive-negative-area
+
+- **Identity:** `positive-negative-area`, type `msarea`, variant `posneg-area` (`src/lib/builders/creative-part5.ts`). One measure split at zero into two area series, each in its own color. Each series keeps the day either side of its stretch at zero, so its area closes at the line.
+- **Topic:** Daylight in Reykjavík on every day of 2026, against 12 hours. It runs from 4 h 07 min at the December solstice to 21 h 09 min at the June solstice. The days pass 12 hours on 18 March and drop below it on 25 September. A capital this far north swings further than almost any other, so the two areas are large and clear.
+- **Copy:**
+  - Caption: `Daylight in Reykjavík through 2026` (34 characters)
+  - Subtitle: `Source: NOAA and timeanddate.com`
+  - Y axis: `Hours above or below 12`, from −10 to 10, suffix ` h`. Every other month is named along the x-axis, so the names fit on a phone.
+  - Legend: `Longer than 12 hours` and `Shorter than 12 hours`.
+
+The minutes of daylight, sunrise to sunset, one row per month from January:
+
+```json
+{
+  "year": 2026,
+  "minutes": [
+    264, 267, 271, 274, 278, 282, 286, 291, 295, 300, 305, 310, 315, 320, 325, 331, 336, 342, 348, 353, 359, 365, 371, 377, 383, 390, 396, 402, 408, 415, 421,
+    427, 434, 440, 447, 453, 460, 466, 473, 479, 486, 492, 499, 505, 512, 519, 525, 532, 538, 545, 552, 558, 565, 571, 578, 584, 591, 598, 604,
+    611, 617, 624, 630, 637, 643, 650, 656, 663, 670, 676, 683, 689, 696, 702, 709, 715, 722, 728, 735, 741, 748, 754, 761, 767, 774, 781, 787, 794, 800, 807,
+    813, 820, 826, 833, 839, 846, 853, 859, 866, 872, 879, 886, 892, 899, 905, 912, 919, 925, 932, 939, 945, 952, 959, 965, 972, 979, 985, 992, 999, 1005,
+    1012, 1019, 1025, 1032, 1039, 1045, 1052, 1058, 1065, 1072, 1078, 1085, 1091, 1098, 1105, 1111, 1117, 1124, 1130, 1137, 1143, 1149, 1155, 1162, 1168, 1174, 1180, 1185, 1191, 1197, 1202,
+    1208, 1213, 1218, 1223, 1228, 1232, 1237, 1241, 1245, 1248, 1252, 1255, 1258, 1261, 1263, 1265, 1266, 1267, 1268, 1269, 1269, 1269, 1268, 1267, 1266, 1264, 1262, 1259, 1257, 1254,
+    1251, 1247, 1243, 1239, 1235, 1230, 1226, 1221, 1216, 1211, 1206, 1200, 1195, 1189, 1183, 1177, 1172, 1166, 1160, 1153, 1147, 1141, 1135, 1128, 1122, 1116, 1109, 1103, 1096, 1090, 1083,
+    1077, 1070, 1064, 1057, 1051, 1044, 1037, 1031, 1024, 1018, 1011, 1005, 998, 991, 985, 978, 972, 965, 958, 952, 945, 939, 932, 926, 919, 913, 906, 900, 893, 886, 880,
+    873, 867, 860, 854, 848, 841, 835, 828, 822, 815, 809, 802, 796, 789, 783, 777, 770, 764, 757, 751, 744, 738, 732, 725, 719, 712, 706, 699, 693, 687,
+    680, 674, 667, 661, 654, 648, 642, 635, 629, 622, 616, 609, 603, 596, 590, 583, 577, 570, 564, 557, 551, 544, 538, 531, 525, 518, 512, 506, 499, 493, 486,
+    480, 473, 467, 460, 454, 447, 441, 435, 428, 422, 416, 409, 403, 397, 391, 385, 379, 373, 367, 361, 355, 349, 343, 338, 332, 327, 321, 316, 311, 306,
+    301, 297, 292, 288, 283, 279, 276, 272, 269, 265, 262, 260, 257, 255, 253, 251, 250, 249, 248, 247, 247, 247, 247, 248, 249, 250, 252, 254, 256, 258, 261
+  ]
+}
+```
+
+- **Sources:**
+  - NOAA Global Monitoring Laboratory, "Solar calculation details", the equations behind NOAA's solar calculator. https://gml.noaa.gov/grad/solcalc/calcdetails.html (read 24 December 2026). Every value above is worked out with them for 64.1466° N, 21.9426° W, with the sun's centre 0.833° below the horizon at sunrise and sunset. Reykjavík keeps UTC all year.
+  - timeanddate.com, "Sunrise and sunset times in Reykjavík", 2026, day length column. https://www.timeanddate.com/sun/iceland/reykjavik?year=2026 (read 24 December 2026). All 364 days it lists are within one minute, and 313 are the same minute. It skips 24 December.
+  - US Naval Observatory, "Duration of daylight for one year", Reykjavík, 2026. https://aa.usno.navy.mil/data/Dur_OneYear (read 24 December 2026). Every day within two minutes, and 330 of 365 the same minute.
+- **Notes:** Confirmed. Each value is sunset minus sunrise, rounded to the minute. Sunrise and sunset are each worked out twice, the second time with the sun's position at the first answer, as NOAA's own calculator does. The day crosses 12 hours between 17 March (11 h 55 min) and 18 March (12 h 02 min), and again between 24 September (12 h 05 min) and 25 September (11 h 59 min). The data summary lists the 21st of each month, which takes in both solstices and both equinoxes.
 
 ## Combination & Dual Axis
 

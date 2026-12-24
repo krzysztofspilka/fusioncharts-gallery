@@ -312,7 +312,8 @@ function plan(meta: ChartMeta, ds: Raw): Plan {
     series.push({ ...make({ data }, fallback, { color: paint(c.lineColor, palette[0]) }), pointColors });
   } else {
     // Categories, with any vertical lines listed among them.
-    cats = withoutLines(list(list(ds.categories)[0]?.category)).map((d) => labelText(d.label));
+    // A category the chart hides with showLabel 0 stays unnamed on the tile too.
+    cats = withoutLines(list(list(ds.categories)[0]?.category)).map((d) => (str(attr(d, "showLabel")) === "0" ? "" : labelText(d.label)));
     for (const set of list(ds.dataset)) {
       const nested = list(set.dataset);
       if (nested.length) {

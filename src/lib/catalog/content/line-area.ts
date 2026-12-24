@@ -295,4 +295,32 @@ export const lineAreaContent: Record<string, ChartContent> = {
       ],
     },
   },
+  "vertical-line-chart": {
+    description:
+      "A vertical line chart puts the measure across and the sequence up the side, so the line climbs the page. It suits anything measured by height or depth, where up on the chart means up in the world. Each point joins the next one in order, not the next one to the right.",
+    bestFor: {
+      intro: "Use it when the sequence is a height or a depth.",
+      points: [
+        "Data: one value at each height or depth",
+        "Weather: temperature through the air above a place",
+        "Oceans: temperature down a column of water",
+        "Geology: rock layers down a borehole",
+        "Buildings: energy use floor by floor",
+      ],
+    },
+  },
+  "positive-negative-area": {
+    description:
+      "A positive and negative area fills the space between a line and a baseline. Values above it take one color and values below take another, so you see at once when the measure is ahead and when it falls behind. The baseline can be zero or any target, such as 12 hours of daylight.",
+    bestFor: {
+      intro: "Use it when crossing a baseline matters more than the exact value.",
+      points: [
+        "Data: one value per period, above or below a baseline",
+        "Finance: monthly profit and loss",
+        "Climate: temperature against a long-term average",
+        "Energy: power sold to the grid and bought from it",
+        "Sales: results against target by week",
+      ],
+    },
+  },
 };

@@ -106,7 +106,11 @@ interface Plot {
 
 interface Trend {
   value: number;
+  /** Where a trend zone ends; a zone is a band from `value` to here, not a line. */
+  to?: number;
   color: string;
+  /** The zone's own alpha, as an opacity. */
+  tint: number;
   width: number;
   dashed: boolean;
   label: string;
@@ -115,7 +119,9 @@ interface Trend {
 const trendsOf = (ds: Raw, key: "trendlines" | "vtrendlines"): Trend[] =>
   list(list(ds[key])[0]?.line).map((l) => ({
     value: num(pick("startValue", l)),
+    to: str(attr(l, "isTrendZone")) === "1" ? opt(pick("endValue", l)) : undefined,
     color: onTheme(colour(l, "color", "#666B80")),
+    tint: alpha(l, "alpha", 0.3),
     width: opt(attr(l, "thickness")) ?? 1,
     dashed: str(attr(l, "dashed")) === "1",
     label: shownText(pick("displayValue", l)),
@@ -186,7 +192,9 @@ function plotArea(c: Raw, ds: Raw, xs: number[], ys: number[], bottom: number, t
   // Horizontal trend lines, named at the left as the chart does; vertical ones named at the top.
   let front = "";
   for (const t of trends) {
-    if (t.width > 0) front += stroke(hline(box.x0, box.x1, sy(t.value)), t.color, Math.max(0.3, t.width * px), t.dashed ? { "stroke-dasharray": "1.2 0.9" } : {});
+    // A trend zone tints its band behind the points, a little stronger than the chart's so it shows at tile size.
+    if (t.to !== undefined) back += fill(rect(box.x0, sy(Math.max(t.value, t.to)), box.x1 - box.x0, Math.abs(sy(t.value) - sy(t.to))), t.color, Math.min(1, t.tint * 2));
+    else if (t.width > 0) front += stroke(hline(box.x0, box.x1, sy(t.value)), t.color, Math.max(0.3, t.width * px), t.dashed ? { "stroke-dasharray": "1.2 0.9" } : {});
     if (t.label) labelsOut += text(box.x0 - 2, sy(t.value) + 1.1, clip(t.label, 22), { anchor: "end", size: 3 });
   }
   for (const t of trendsOf(ds, "vtrendlines")) {

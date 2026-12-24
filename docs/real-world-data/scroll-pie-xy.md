@@ -1,6 +1,6 @@
 # Real-world data for the Scrollable, Pie & Donut and XY demos
 
-Researched on 23 Dec 2026 for the 35 demos of three catalogue groups, in catalogue order, and firmed up the same day. Every topic is real and positive, and each one is specific. Every number was read on the source page itself, not in a search snippet.
+Researched on 23 Dec 2026 for the 35 demos of three catalogue groups, and on 24 Dec 2026 for three more, in catalogue order, and firmed up the same day. Every topic is real and positive, and each one is specific. Every number was read on the source page itself, not in a search snippet.
 
 **How to read this file**
 
@@ -11,7 +11,7 @@ Researched on 23 Dec 2026 for the 35 demos of three catalogue groups, in catalog
 
 ## Summary
 
-All 35 demos are fully confirmed. None needs a different approach, but several need a small builder change, listed in their notes.
+All 38 demos are fully confirmed. None needs a different approach, but several need a small builder change, listed in their notes.
 
 A second pass firmed up the 24 demos that were only partly confirmed:
 
@@ -58,6 +58,9 @@ Repeated themes are down. The Great Lakes now appear once, in `bubble-chart`. Ex
 | 33 | `ridgeline-chart` | Average daily high at Armagh in each month, 1974–2003 | yes |
 | 34 | `strip-plot` | Every women's Olympic 100 m final, 2008–2024 | yes |
 | 35 | `forest-plot` | Measurements of the gravitational constant, G | yes |
+| 36 | `connected-scatter` | World life expectancy against births per woman, 1960–2023 | yes |
+| 37 | `quadrant-chart` | Vitamin C and fiber in ten fruits | yes |
+| 38 | `scatter-with-labels` | Density and gravity of the eight planets | yes |
 
 ## Scrollable
 
@@ -691,7 +694,7 @@ Repeated themes are down. The Great Lakes now appear once, in `bubble-chart`. Ex
 
 **Suggested copy**
 - Caption: `Jupiter holds most of the planets' mass`
-- Subtitle: `Source: NASA JPL, NASA Goddard`
+- Subtitle: `Source: NASA JPL, IAU`
 - Number suffix: ` × 10²⁴ kg`. Use `showPercentValues: "1"` in labels so readers see 71.2%.
 
 **Data** (10²⁴ kg, rounded to one decimal; Jupiter first so the builder pulls it out)
@@ -731,6 +734,7 @@ Repeated themes are down. The Great Lakes now appear once, in `bubble-chart`. Ex
 | --- | --- | --- |
 | https://ssd.jpl.nasa.gov/planets/phys_par.html | Mass of each of the eight planets, with uncertainties (Jupiter 1,898.125 × 10²⁴ kg) | 23 Dec 2026 |
 | https://nssdc.gsfc.nasa.gov/planetary/factsheet/ | Planetary fact sheet with the same masses, rounded | 23 Dec 2026 |
+| https://iau-a3.gitlab.io/NSFA/NSFA_cbe.html | IAU current best estimates of Sun-to-planet mass ratios. With the Sun's GM they give 1,898.5, 568.5, 102.4 and 86.8 × 10²⁴ kg for the giants and 11.8 for the rocky planets. The IAU's giant-planet values include their moons, so they run up to 0.4 higher than JPL's, and every share rounds the same | 24 Dec 2026 |
 
 **Notes**
 - Shares of the total:
@@ -1822,3 +1826,139 @@ Summary of the same data, for the table view (quartiles by linear interpolation)
 - The Zurich uncertainty is the paper's own combined figure, 0.000124.
 - The builder draws odds ratios around 1.0. Set the axis to about 6.670 to 6.676 and drop the "Clear effect" grouping, which does not apply here.
 - Five studies and the combined value make six rows, as in the demo.
+
+### 36. `connected-scatter`
+
+- **Chart:** `scatter` with variant `connected-scatter`, builder `connectedScatter` in `src/lib/builders/creative-part5.ts`.
+- **Topic:** World life expectancy at birth against births per woman, one point a year from 1960 to 2023. The path runs down and to the right: longer lives and smaller families. Fertility rises at first, in the early 1960s, and the path loops back in 2020 and 2021.
+- **Why it fits:** Two measures that move together over time, which is what a connected scatter shows. Each point's color moves from the first year's to the last.
+
+**Suggested copy**
+- Caption: `Longer lives and fewer births worldwide` (39 characters)
+- Subtitle: `Source: UN World Population Prospects and World Bank`
+- X axis: `Life expectancy at birth (years)`, 45 to 75. Y axis: `Births per woman`, 2 to 5.5.
+- Every tenth year is named, and so is 2023. 2020 is left unnamed, as it would sit on top of 2023.
+
+**Data** (`[year, life expectancy, births per woman]`)
+
+```json
+{
+  "name": "World",
+  "points": [
+    [1960, 47.8, 4.7], [1961, 50.3, 4.57], [1962, 53.2, 5.02], [1963, 53.7, 5.31], [1964, 54.3, 5.12], [1965, 54.0, 5.07],
+    [1966, 54.6, 4.96], [1967, 55.1, 4.85], [1968, 55.6, 4.96], [1969, 56.0, 4.87], [1970, 56.3, 4.83], [1971, 56.0, 4.68],
+    [1972, 57.2, 4.54], [1973, 57.7, 4.42], [1974, 58.1, 4.26], [1975, 58.3, 4.08], [1976, 58.6, 3.97], [1977, 59.2, 3.85],
+    [1978, 59.5, 3.79], [1979, 60.2, 3.77], [1980, 60.5, 3.74], [1981, 60.9, 3.71], [1982, 61.3, 3.71], [1983, 61.5, 3.58],
+    [1984, 61.9, 3.55], [1985, 62.2, 3.51], [1986, 62.7, 3.5], [1987, 63.2, 3.48], [1988, 63.4, 3.39], [1989, 63.8, 3.35],
+    [1990, 64.0, 3.31], [1991, 64.1, 3.13], [1992, 64.3, 3.04], [1993, 64.4, 2.98], [1994, 64.3, 2.93], [1995, 64.9, 2.89],
+    [1996, 65.2, 2.85], [1997, 65.5, 2.81], [1998, 65.7, 2.78], [1999, 66.0, 2.75], [2000, 66.4, 2.75], [2001, 66.8, 2.71],
+    [2002, 67.1, 2.68], [2003, 67.4, 2.66], [2004, 67.7, 2.65], [2005, 68.1, 2.63], [2006, 68.6, 2.62], [2007, 69.0, 2.62],
+    [2008, 69.3, 2.63], [2009, 69.7, 2.62], [2010, 70.1, 2.6], [2011, 70.4, 2.59], [2012, 70.8, 2.61], [2013, 71.1, 2.57],
+    [2014, 71.4, 2.56], [2015, 71.6, 2.54], [2016, 71.9, 2.54], [2017, 72.1, 2.5], [2018, 72.4, 2.44], [2019, 72.6, 2.4],
+    [2020, 71.9, 2.32], [2021, 70.9, 2.29], [2022, 72.6, 2.27], [2023, 73.2, 2.25]
+  ]
+}
+```
+
+**Sources**
+
+| Source | What it confirms | Read |
+| --- | --- | --- |
+| https://population.un.org/wpp/downloads | UN World Population Prospects 2024, medium variant, world: `LEx` and `TFR` for every year. All 64 points match it to the rounding shown | 24 Dec 2026 |
+| https://data.worldbank.org/indicator/SP.DYN.TFRT.IN?locations=1W | World Bank fertility rate, world: within 0.06 of the UN's every year | 24 Dec 2026 |
+| https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=1W | World Bank life expectancy at birth, world: higher than the UN's, by 3.1 years in 1960, about 1 year in 2005 and 0.1 years in 2023 | 24 Dec 2026 |
+
+**Notes**
+- The World Bank's world life expectancy is a weighted average of its countries' figures, so it runs higher than the UN's in the early years. The path's shape is the same in both.
+- The dip in 2020 and 2021 is the COVID-19 pandemic. Life expectancy was back above its 2019 level by 2023.
+
+### 37. `quadrant-chart`
+
+- **Chart:** `scatter` with variant `quadrant`, builder `quadrantChart` in `src/lib/builders/creative-part5.ts`. The quadrant lines and corner labels are FusionCharts' own (`drawQuadrant`).
+- **Topic:** Vitamin C against dietary fiber in ten common fruits, per 100 g raw, split at the median of each.
+- **Why it fits:** Four groups with a plain meaning each. Guava leads on both, berries on fiber and citrus on vitamin C.
+
+**Suggested copy**
+- Caption: `Vitamin C and fiber in ten fruits` (33 characters)
+- Subtitle: `Source: USDA and FSANZ`
+- X axis: `Fiber per 100 g (g)`, with room left of zero for the bottom-left label. Y axis: `Vitamin C per 100 g (mg)`, 0 to 250.
+- Quarters, top left to bottom right: `More vitamin C`, `More of both`, `Less of both`, `More fiber`.
+
+**Data** (fiber in g, vitamin C in mg; split at the medians, 2.7 g and 37 mg)
+
+```json
+{
+  "items": [
+    { "name": "Guava", "x": 5.4, "y": 228 },
+    { "name": "Kiwifruit", "x": 3.0, "y": 92.7 },
+    { "name": "Orange", "x": 2.4, "y": 53.2 },
+    { "name": "Pineapple", "x": 1.4, "y": 47.8 },
+    { "name": "Papaya", "x": 1.7, "y": 60.9 },
+    { "name": "Raspberries", "x": 6.5, "y": 26.2 },
+    { "name": "Blackberries", "x": 5.3, "y": 21.0 },
+    { "name": "Pear", "x": 3.1, "y": 4.3 },
+    { "name": "Apple", "x": 2.4, "y": 4.6 },
+    { "name": "Grapes", "x": 0.9, "y": 3.2 }
+  ],
+  "split": { "x": 2.7, "y": 37 }
+}
+```
+
+**Sources**
+
+| Source | What it confirms | Read |
+| --- | --- | --- |
+| https://fdc.nal.usda.gov/food-details/173044/nutrients | USDA FoodData Central, SR Legacy, guava: fiber 5.4 g, vitamin C 228 mg | 24 Dec 2026 |
+| https://fdc.nal.usda.gov/food-details/168153/nutrients | Kiwifruit, green: 3.0 g, 92.7 mg | 24 Dec 2026 |
+| https://fdc.nal.usda.gov/food-details/169097/nutrients | Oranges, all commercial varieties: 2.4 g, 53.2 mg | 24 Dec 2026 |
+| https://fdc.nal.usda.gov/food-details/169124/nutrients | Pineapple, all varieties: 1.4 g, 47.8 mg | 24 Dec 2026 |
+| https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F004286 | Australian Food Composition Database (FSANZ), guava: 5.4 g, 243 mg | 24 Dec 2026 |
+| https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F006277 | AFCD, orange, peeled: 2.3 g, 50 mg | 24 Dec 2026 |
+
+**Notes**
+- The other six fruits come from the same USDA release, read through the FoodData Central API: papaya 169926, raspberries 167755, blackberries 173946, pear 169118, apple 171688 and grapes 174683.
+- Australia's database measures its own samples, so single values differ, such as kiwifruit at 3 g and 85 mg. Every one of the ten fruits still falls in the same quarter there.
+- Each quarter's fruits share one color. The bottom-left quarter is grey, as the fruits low on both.
+
+### 38. `scatter-with-labels`
+
+- **Chart:** `scatter` with variant `scatter-with-labels`, builder `scatterWithLabels` in `src/lib/builders/creative-part5.ts`.
+- **Topic:** The eight planets by mean density and gravity at the equator, each one named beside its point, with a dashed line at the density of water.
+- **Why it fits:** Eight named items in three kinds, a few enough to label every one. Saturn sits left of the water line, the only planet less dense than water.
+
+**Suggested copy**
+- Caption: `Density and gravity of the eight planets` (40 characters)
+- Subtitle: `Source: NASA and Astronomy Notes`
+- X axis: `Mean density (g/cm³)`, 0 to 6. Y axis: `Gravity at the equator (m/s²)`, 0 to 30.
+- Legend: `Rocky`, `Gas giant`, `Ice giant`.
+
+**Data**
+
+```json
+{
+  "items": [
+    { "name": "Mercury", "kind": "Rocky", "x": 5.43, "y": 3.7 },
+    { "name": "Venus", "kind": "Rocky", "x": 5.24, "y": 8.9 },
+    { "name": "Earth", "kind": "Rocky", "x": 5.51, "y": 9.8 },
+    { "name": "Mars", "kind": "Rocky", "x": 3.93, "y": 3.7 },
+    { "name": "Jupiter", "kind": "Gas giant", "x": 1.33, "y": 24.8 },
+    { "name": "Saturn", "kind": "Gas giant", "x": 0.69, "y": 10.4 },
+    { "name": "Uranus", "kind": "Ice giant", "x": 1.27, "y": 8.9 },
+    { "name": "Neptune", "kind": "Ice giant", "x": 1.64, "y": 11.1 }
+  ],
+  "reference": { "x": 1, "label": "Water" }
+}
+```
+
+**Sources**
+
+| Source | What it confirms | Read |
+| --- | --- | --- |
+| https://ssd.jpl.nasa.gov/planets/phys_par.html | NASA JPL planetary physical parameters: bulk density 5.4289, 5.243, 5.5134, 3.9340, 1.3262, 0.6871, 1.270 and 1.638 g/cm³, and equatorial gravity 3.70, 8.87, 9.80, 3.71, 24.79, 10.44, 8.87 and 11.15 m/s², worked out from mass and equatorial radius | 24 Dec 2026 |
+| https://nssdc.gsfc.nasa.gov/planetary/factsheet/ | NASA planetary fact sheet: the same densities, in kg/m³. Its gravity includes each planet's spin, so the giants' values are lower | 24 Dec 2026 |
+| https://www.astronomynotes.com/tables/tablesb.htm | Nick Strobel's *Astronomy Notes*, planet tables: densities 5.427, 5.243, 5.515, 3.933, 1.326, 0.687, 1.270 and 1.638 g/cm³, and surface gravity 0.378, 0.905, 1.000, 0.379, 2.530, 1.065, 0.905 and 1.14 times Earth's (9.798 m/s²), which is 3.70, 8.87, 9.80, 3.71, 24.79, 10.43, 8.87 and 11.17 m/s² | 24 Dec 2026 |
+
+**Notes**
+- Gravity at the equator is worked out from mass and equatorial radius, without the planet's spin. For the giants the radius is at the level where the pressure is 1 bar.
+- Neptune's 11.15 m/s² is itself rounded from 11.148, so it shows as 11.1. Earth's density is 5.51 from JPL and the fact sheet, and 5.515 in *Astronomy Notes*.
+- The independent second site matters here: JPL and the fact sheet are both NASA. *Astronomy Notes* is the text Nick Strobel wrote for the introductory astronomy courses he teaches.

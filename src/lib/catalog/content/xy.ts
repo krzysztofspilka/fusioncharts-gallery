@@ -267,4 +267,46 @@ export const xyContent: Record<string, ChartContent> = {
       ],
     },
   },
+  "connected-scatter": {
+    description:
+      "A connected scatter plots two measures against each other and joins the points in time order. The path shows where the two moved fast together and where they turned. A label on every tenth point keeps the years easy to follow.",
+    bestFor: {
+      intro: "Use it to show how two measures changed together over time.",
+      points: [
+        "Data: two values for each period, in order",
+        "Economics: unemployment against inflation by year",
+        "Health: life expectancy against spending",
+        "Climate: emissions against economic growth",
+        "Sport: a team's goals for and against by season",
+      ],
+    },
+  },
+  "quadrant-chart": {
+    description:
+      "A quadrant chart splits a scatter plot into four with one line across and one line down. Each quarter is a group with its own meaning, such as high on both measures or low on both. Splitting at the medians puts about half the items on each side of each line.",
+    bestFor: {
+      intro: "Use it to sort items into four groups by two measures.",
+      points: [
+        "Data: two values for each item, and a split for each",
+        "Product: features by effort and value",
+        "Marketing: channels by reach and cost",
+        "Strategy: projects by risk and return",
+        "Nutrition: foods by two nutrients",
+      ],
+    },
+  },
+  "scatter-with-labels": {
+    description:
+      "A scatter with labels names every point beside its marker, so readers find one item without hovering. It works best with a few dozen points or fewer, where the names have room. A color for each kind of item shows the groups, and a dashed line gives a value to compare with.",
+    bestFor: {
+      intro: "Use it when readers look for each point by name.",
+      points: [
+        "Data: two values and a name for each item",
+        "Science: planets on two properties",
+        "Economics: countries by income and growth",
+        "Sport: players by two statistics",
+        "Retail: stores by size and sales",
+      ],
+    },
+  },
 };

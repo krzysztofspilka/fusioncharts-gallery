@@ -7,6 +7,7 @@ import { rose, semiDonut, waffle } from "@/lib/builders/creative-pies";
 import { serpentine } from "@/lib/builders/creative-project";
 import { compass, forestPlot, networkWaterfall, stackedWaterfall, stripPlot } from "@/lib/builders/creative-part4";
 import { animatedBubbleChart, barChartRace } from "@/lib/builders/creative-part4-motion";
+import { connectedScatter, positiveNegativeArea, quadrantChart, scatterWithLabels, verticalLine } from "@/lib/builders/creative-part5";
 import { arc, network, packedBubble, radialTree, venn } from "@/lib/builders/creative-relations";
 import { beeswarm, parliament, polar, ridgeline, spiral } from "@/lib/builders/creative-xy";
 
@@ -48,4 +49,9 @@ export const variants: Record<string, Builder> = {
   "forest-plot": forestPlot,
   compass,
   "animated-bubble-chart": animatedBubbleChart,
+  "vertical-line": verticalLine,
+  "posneg-area": positiveNegativeArea,
+  "connected-scatter": connectedScatter,
+  quadrant: quadrantChart,
+  "scatter-with-labels": scatterWithLabels,
 };
