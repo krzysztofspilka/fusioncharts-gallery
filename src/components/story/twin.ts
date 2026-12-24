@@ -1,4 +1,4 @@
-import { BUILT_WITH, CHAPTERS, CODA, MADE_TEXT, MADE_TITLE, OPENING, QUOTES, SOURCES_TITLE, STORY_DESCRIPTION, STORY_TITLE, type Credit, type Quote, type QuoteKey } from "@/components/story/copy";
+import { BUILT_WITH, CHAPTERS, MADE_TEXT, MADE_TITLE, OPENING, QUOTES, SOURCES_TITLE, STORY_DESCRIPTION, STORY_TITLE, type Credit, type Quote, type QuoteKey } from "@/components/story/copy";
 import type { ChapterModel, StoryModel } from "@/components/story/model";
 import { heading, inline, link, section, sentence, table, twin, type MarkdownSite } from "@/lib/markdown/format";
 import { ROUTES } from "@/lib/routes";
@@ -64,7 +64,6 @@ export function showcaseTwin(model: StoryModel, site: MarkdownSite): string {
     ],
     [
       ...model.chapters.map((c, i) => chapterSection(c, i, site)),
-      section(CODA.label, ...quoteLines(QUOTES[CODA.closing])),
       sourcesSection(model),
     ],
   );

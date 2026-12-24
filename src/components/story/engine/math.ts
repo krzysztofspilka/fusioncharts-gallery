@@ -19,16 +19,6 @@ export function unit(latDeg: number, lonDeg: number): Vec3 {
   return [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
 }
 
-function normalize(v: Vec3): Vec3 {
-  const l = Math.hypot(v[0], v[1], v[2]) || 1;
-  return [v[0] / l, v[1] / l, v[2] / l];
-}
-
-function cross(a: Vec3, b: Vec3): Vec3 {
-  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-}
-
-
 /** Column-major product a × b. */
 function mul(a: Mat3, b: Mat3): Mat3 {
   const out = new Float32Array(9);
@@ -77,15 +67,6 @@ export function viewMatrix(lonDeg: number, tiltDeg: number): Mat3 {
 /** The galaxy's frame: a disc leaning back by `incline`, turning about its own axis by `turn`. */
 export function galaxyMatrix(turn: number, incline: number, roll: number): Mat3 {
   return mul(rotZ(roll), mul(rotX(incline), rotY(turn)));
-}
-
-/** A rotation that takes the y axis to `axis`. */
-export function alignY(axis: Vec3): Mat3 {
-  const y = normalize(axis);
-  const helper: Vec3 = Math.abs(y[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1];
-  const x = normalize(cross(helper, y));
-  const z = cross(x, y);
-  return new Float32Array([x[0], x[1], x[2], y[0], y[1], y[2], z[0], z[1], z[2]]);
 }
 
 /** A small, fast, seeded random generator, so the scene draws the same on every load. */

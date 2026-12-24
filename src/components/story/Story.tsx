@@ -15,11 +15,7 @@ import "@/components/story/story.css";
 const ACCENT: Record<string, string> = {
   opening: "#a58cff",
   earth: "#8aa6ff",
-  us: "#e0a070",
   reach: "#a9bdf5",
-  many: "#e0b070",
-  online: "#8fa2ff",
-  minds: "#c9bcff",
   coda: "#b98cff",
 };
 
@@ -131,7 +127,7 @@ const Chapter = memo(function Chapter({
       <header className="story-opener" data-scene={chapter.scene}>
         <div className="story-opener-text story-scrim">
           <p className="story-stat story-reveal">
-            <span className="story-stat-value" data-long={chapter.number.length >= 4 || undefined} data-count={chapter.counts || undefined}>
+            <span className="story-stat-value" data-long={chapter.number.length >= 4 || undefined}>
               {chapter.number}
             </span>
             <span className="story-stat-unit">{chapter.unit}</span>
@@ -168,7 +164,6 @@ const Chapter = memo(function Chapter({
             className="story-figure"
             data-kind={chapter.figure.kind}
             data-show={showing}
-            data-draw={chapter.figure.kind === "population" || undefined}
             aria-labelledby={`${chapter.id}-figure`}
           >
             <div className="story-chart" role="img" aria-label={chapter.alt} aria-describedby={tableId}>
@@ -314,7 +309,7 @@ function PauseControl({ paused, onToggle }: { paused: boolean; onToggle: () => v
   );
 }
 
-/** The story: a WebGL stage, a quotation to open, six chapters with live charts, and a quiet ending. All the text is in the page's HTML. */
+/** The story: a WebGL stage, a quotation to open, two chapters with live charts, and the Pale Blue Dot to end. All the text is in the page's HTML. */
 export function Story({ model }: { model: StoryModel }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -328,14 +323,14 @@ export function Story({ model }: { model: StoryModel }) {
 
   useEffect(() => {
     if (!root.current || !canvas.current) return;
-    const d = new Director(root.current, canvas.current, setPlace, { handle: handle.current, population: model.population });
+    const d = new Director(root.current, canvas.current, setPlace, { handle: handle.current });
     director.current = d;
     (window as unknown as { __story?: Director }).__story = d;
     return () => {
       d.dispose();
       director.current = null;
     };
-  }, [model.population]);
+  }, []);
 
   useEffect(() => director.current?.setMotion(!still), [still]);
 
@@ -360,10 +355,10 @@ export function Story({ model }: { model: StoryModel }) {
   }, [still]);
 
   // FusionCharts loads while the reader is still on the opening quotation, in an idle moment, so its one long task doesn't land
-  // in the middle of a scroll. The story's other packs follow.
+  // in the middle of a scroll. The gauge pack for the first chapter's clock follows.
   useEffect(() => {
     const id = window.setTimeout(() => {
-      const run = () => void loadFusion(["charts"]).then(() => loadFusion(["powercharts"])).catch(() => undefined);
+      const run = () => void loadFusion(["charts"]).then(() => loadFusion(["widgets"])).catch(() => undefined);
       if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 });
       else run();
     }, 1500);
@@ -384,9 +379,6 @@ export function Story({ model }: { model: StoryModel }) {
       <div className="story-stage">
         <canvas ref={canvas} className="story-canvas" aria-hidden="true" />
         <div className="story-marks" aria-hidden="true">
-          <span data-mark="year" className="story-mark story-mark-num">
-            1960
-          </span>
           <span data-mark="moon" className="story-mark">
             Moon
           </span>
@@ -435,10 +427,8 @@ export function Story({ model }: { model: StoryModel }) {
         <Chapter key={chapter.id} chapter={chapter} step={place.steps[chapter.id] ?? -1} current={place.chapter === chapter.id} pinned={!!place.pinned[chapter.id]} still={still} quotes={quotes} />
       ))}
 
-      <section id="coda" data-chapter-root className="story-coda" aria-label={coda.label} style={accent("coda")}>
-        <div className="story-quote-screen" data-scene="coda-q">
-          <QuoteScreen quote={quotes[coda.closing]} />
-        </div>
+      {/* No scene of its own: the Pale Blue Dot stays on screen behind the sources. */}
+      <section id="coda" data-chapter-root className="story-coda" aria-label={SOURCES_TITLE} style={accent("coda")}>
         <Sources model={model} />
       </section>
 

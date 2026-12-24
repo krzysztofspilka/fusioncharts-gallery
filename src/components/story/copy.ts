@@ -8,8 +8,8 @@ import type { Source } from "@/lib/real-data/types";
  * short sentences, sentence case, and never three or more items listed in one sentence.
  */
 
-export const STORY_TITLE = "From stardust to thinking machines";
-export const STORY_DESCRIPTION = "The human story, from the first light of the universe to machines that learn, told in live charts.";
+export const STORY_TITLE = "From stardust to a pale blue dot";
+export const STORY_DESCRIPTION = "The human story, from the young Earth to the Pale Blue Dot, told in live charts.";
 
 /** The first screen: a quotation alone in the dark, the page's one heading in small type above it, and a cue to scroll. */
 export const OPENING = {
@@ -29,8 +29,6 @@ export interface Quote {
 }
 
 export const QUOTES = {
-
-
   paleblue: {
     text: "That's here. That's home. That's us.",
     who: "Carl Sagan",
@@ -51,18 +49,6 @@ export const QUOTES = {
       { name: "Café Hayek: quotation of the day, Factfulness p. 192", url: "https://cafehayek.com/2020/11/quotation-of-the-day-3348.html" },
     ],
   },
-
-
-  turing: {
-    text: "We can only see a short distance ahead, but we can see plenty there that needs to be done.",
-    who: "Alan Turing",
-    work: "Computing Machinery and Intelligence, 1950",
-    cite: "The closing sentence. Mind 59 (236), p. 460.",
-    sources: [
-      { name: "Oxford Academic: Computing Machinery and Intelligence", url: "https://academic.oup.com/mind/article/LIX/236/433/986238" },
-      { name: "Internet Archive: Mind, 1950, the paper scanned", url: "https://archive.org/details/MIND--COMPUTING-MACHINERY-AND-INTELLIGENCE" },
-    ],
-  },
 } satisfies Record<string, Quote>;
 
 export type QuoteKey = keyof typeof QUOTES;
@@ -81,7 +67,7 @@ export interface Screen {
 }
 
 export interface ChapterCopy {
-  id: "earth" | "reach" | "many" | "minds";
+  id: "earth" | "reach";
   /** The opening number, as a poster, and its unit beneath it. */
   number: string;
   unit: string;
@@ -90,12 +76,10 @@ export interface ChapterCopy {
   line?: string;
   scene: SceneKey;
   screens: Screen[];
-  /** The big number counts with the points of light on the globe, from 1960's population to today's. */
-  counts?: boolean;
 }
 
 /**
- * Four chapters in the order they happened, each one strong scene. On each screen a fact appears once: the big number,
+ * Two chapters in the order they happened, each one strong scene. On each screen a fact appears once: the big number,
  * its unit and the headline carry it, and the line below adds something new.
  */
 export const CHAPTERS: ChapterCopy[] = [
@@ -125,30 +109,10 @@ export const CHAPTERS: ChapterCopy[] = [
       { scene: "reach-dot", slow: true, quote: "paleblue" },
     ],
   },
-  {
-    id: "many",
-    number: "8.2",
-    unit: "billion people",
-    headline: "We populate the land",
-    line: "Each point of light is three million people.",
-    scene: "many",
-    counts: true,
-    screens: [{ scene: "many-chart", chart: true, line: "The World Bank's count, every year since 1960." }],
-  },
-  {
-    id: "minds",
-    number: "1950",
-    unit: "Alan Turing asks if machines can think",
-    headline: "Machines learn",
-    scene: "minds",
-    screens: [{ scene: "minds-chart", chart: true, line: "From a question to a Nobel prize in 74 years." }],
-  },
 ];
 
+/** The page ends on the Pale Blue Dot: the sources fold away below it, and the name closes the page. */
 export const CODA = {
-  id: "coda",
-  label: "Closing words",
-  closing: "turing" as QuoteKey,
   wordmark: "FusionCharts",
 };
 
@@ -182,10 +146,9 @@ export const BUILT_WITH: { software: Credit[]; data: Credit[] } = {
     { name: "Instrument Serif", role: "Quotation type, through Fontsource", licence: "SIL Open Font License 1.1", url: "https://fontsource.org/fonts/instrument-serif" },
   ],
   data: [
-    { name: "World Bank, World Development Indicators", role: "World population", licence: "CC BY 4.0", url: "https://datacatalog.worldbank.org/public-licenses" },
     { name: "Natural Earth", role: "The globe's land", licence: "Public domain", url: "https://www.naturalearthdata.com/about/terms-of-use/" },
     { name: "Dates and facts", role: "From museums, journals and space agencies", licence: "Facts, each cited to its sources above" },
-    { name: "Quotations", role: "Three short quotations", licence: "Each cited to its source above" },
+    { name: "Quotations", role: "Two short quotations", licence: "Each cited to its source above" },
   ],
 };
 export const MADE_TITLE = "How this page is made";

@@ -1,4 +1,3 @@
-import { DUST_POINTS, lightsFor } from "@/components/story/engine/geo";
 import { lerp, rgb, type Vec3 } from "@/components/story/engine/math";
 
 /**
@@ -29,18 +28,10 @@ export interface SceneState {
   flare: number;
   stars: number;
   nebula: number;
-  liquid: number;
   mist: number;
-  /** Stardust, how far it has condensed onto the globe, whether it has become people, and what share of them shows. */
+  /** Stardust, and how far it has condensed onto the globe. */
   dust: number;
   form: number;
-  people: number;
-  share: number;
-  field: number;
-  arcs: number;
-  /** How much of the network of arcs has formed, and how far it has turned violet and white. */
-  net: number;
-  netTint: number;
   moon: number;
   /**
    * The Moon at its true distance and size: `lunar` moves the Earth to where the whole gap fits on screen; `trace`
@@ -49,8 +40,6 @@ export interface SceneState {
   lunar: number;
   trace: number;
   beam: number;
-  glass: number;
-  cities: number;
   /** Land as dots (1) or smooth shapes (0). */
   dots: number;
   ocean: Vec3;
@@ -62,16 +51,8 @@ export interface SceneState {
 
 const PURPLE = rgb("#5b3fd6");
 const VIOLET = rgb("#3a2a8c");
-const MAGENTA = rgb("#9c3d8a");
 const BLUE = rgb("#3f5fb0");
 const AMBER = rgb("#b0782a");
-const WHITE = rgb("#a9a2d8");
-
-/**
- * The share of the points lit for 1960 and for 2025: the World Bank's world population for each year (SP.POP.TOTL,
- * 3,021,512,598 and 8,216,360,214), one point for every three million. A unit test checks these against the series.
- */
-export const SHARE = { from: lightsFor(3_021_512_598) / DUST_POINTS, to: lightsFor(8_216_360_214) / DUST_POINTS };
 
 const BASE: SceneState = {
   wide: [0.72, 0.52, 0.3],
@@ -88,22 +69,13 @@ const BASE: SceneState = {
   flare: 0,
   stars: 0.5,
   nebula: 0.2,
-  liquid: 0,
   mist: 0.3,
   dust: 0,
   form: 0,
-  people: 0,
-  share: SHARE.from,
-  field: 0,
-  arcs: 0,
-  net: 1,
-  netTint: 0,
   moon: 0,
   lunar: 0,
   trace: 0,
   beam: 0,
-  glass: 0,
-  cities: 0,
   dots: 1,
   ocean: [0.035, 0.03, 0.12],
   land: [0.5, 0.42, 0.9],
@@ -119,16 +91,12 @@ const HORIZON = { horizon: 1, dim: 0.25 };
 
 /**
  * Each era has its own light, kept dark and low, with violet always underneath: a cold blue for the young Earth, warm
- * points for people, a pale blue for the reach into space, violet and white for minds.
+ * light for its last minute, and a pale blue for the reach into space.
  */
 const DARK = { ocean: [0.03, 0.025, 0.11] as Vec3, land: [0.46, 0.4, 0.88] as Vec3, rim: [0.45, 0.33, 1.0] as Vec3, nebA: PURPLE, nebB: VIOLET };
 const EARTH = { ocean: [0.025, 0.05, 0.15] as Vec3, land: [0.36, 0.62, 0.8] as Vec3, rim: [0.36, 0.45, 1.0] as Vec3, nebA: VIOLET, nebB: BLUE };
 const FIRE = { ocean: [0.04, 0.02, 0.05] as Vec3, land: [0.85, 0.52, 0.32] as Vec3, rim: [0.85, 0.45, 0.4] as Vec3, nebA: AMBER, nebB: VIOLET };
-const PEOPLE = { ocean: [0.016, 0.014, 0.05] as Vec3, land: [0.32, 0.26, 0.6] as Vec3, rim: [0.8, 0.5, 0.42] as Vec3, nebA: AMBER, nebB: VIOLET };
 const REACH = { ocean: [0.08, 0.16, 0.5] as Vec3, land: [0.5, 0.62, 0.95] as Vec3, rim: [0.5, 0.55, 1.0] as Vec3, nebA: BLUE, nebB: VIOLET };
-const MINDS = { ocean: [0.06, 0.04, 0.17] as Vec3, land: [0.72, 0.66, 0.98] as Vec3, rim: [0.66, 0.5, 1.0] as Vec3, nebA: PURPLE, nebB: WHITE };
-const CODA = { ocean: [0.08, 0.04, 0.22] as Vec3, land: [0.7, 0.6, 0.98] as Vec3, rim: [0.6, 0.38, 1.0] as Vec3, nebA: PURPLE, nebB: MAGENTA };
-
 
 /**
  * The Earth small and the Moon at its true distance and size. Its own place matches where the stage puts the Earth at
@@ -170,14 +138,6 @@ export const SCENES = {
   "reach-voyager": scene({ ...REACH, ...TRUE_SCALE, trace: 1, moon: 0.1, dim: 0.5 }),
   // On out, slowly: the Moon goes, and the Earth becomes the Pale Blue Dot, still, in one band of sunlight.
   "reach-dot": scene({ ...REACH, ...DOT }),
-
-  many: scene({ ...PEOPLE, on: 1, sunOn: 1, sunLon: 200, tilt: 14, lon: 40, dust: 1, form: 1, people: 1, share: SHARE.from, cities: 0.2, stars: 0.5, nebula: 0.18, wide: [0.66, 0.52, 0.34] }),
-  "many-chart": scene({ ...PEOPLE, ...HORIZON, on: 1, sunOn: 1, sunLon: 200, tilt: -50, lon: 60, dust: 1, form: 1, people: 1, share: SHARE.to, cities: 0.5, stars: 0.45, nebula: 0.15, mist: 0.35 }),
-
-  minds: scene({ ...MINDS, share: SHARE.to, on: 1, glass: 0.6, sunOn: 0.4, sunLon: 40, tilt: 18, lon: 20, field: 0.9, arcs: 1, net: 0.15, netTint: 1, stars: 0.55, nebula: 0.3, mist: 0.4 }),
-  "minds-chart": scene({ ...MINDS, ...HORIZON, share: SHARE.to, on: 1, glass: 0.5, sunOn: 0.4, sunLon: 40, tilt: -20, lon: 20, field: 0.4, arcs: 1, net: 1, netTint: 1, stars: 0.5, nebula: 0.25, mist: 0.45 }),
-
-  "coda-q": scene({ ...CODA, share: SHARE.to, on: 1, glass: 1, dust: 0.4, form: 1, liquid: 0.25, spin: 0.05, sunOn: 0.3, sunLon: 40, tilt: 20, lon: 20, stars: 0.55, nebula: 0.1, dim: 0.4, wide: [0.5, 1.4, 0.58], narrow: [0.5, 1.16, 0.7] }),
 } satisfies Record<string, SceneState>;
 
 export type SceneKey = keyof typeof SCENES;

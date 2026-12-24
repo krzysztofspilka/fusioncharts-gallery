@@ -2,12 +2,11 @@
  * The stage's two programs, in GLSL ES 1.00 so they run on every WebGL context. The story is always dark.
  *
  * SKY draws one full-screen pass. Layers, each skipped when its uniform is zero:
- *   - the violet night, nebula, liquid light and mist, from a tiled noise texture (one fetch per octave, four octaves);
- *   - the globe: dotted land, sunlight, rim, halo, night lights and glass;
+ *   - the violet night, nebula and mist, from a tiled noise texture (one fetch per octave, four octaves);
+ *   - the globe: dotted land, sunlight, rim and halo;
  *   - the things the copy names: the Moon, and one soft band of sunlight through the Earth.
  * A last grade keeps it dark and serious: deep violet blacks, colour held back, light kept for what matters.
- * POINTS draws every particle in one call: calm stars (with a rare, faint glint), stardust that becomes people, arcs,
- * and filaments.
+ * POINTS draws every particle in one call: calm stars, with a rare, faint glint, and the stardust that becomes the Earth.
  */
 
 export const QUAD_VERT = `
@@ -29,12 +28,9 @@ uniform vec3 uSunW;
 uniform vec3 uSunV;
 uniform float uSunOn;
 uniform float uDim;
-uniform float uGlass;
-uniform float uCities;
 uniform float uDots;
 uniform vec3 uFlare;
 uniform float uNebula;
-uniform float uLiquid;
 uniform float uMist;
 uniform float uFlash;
 uniform float uBeam;
@@ -91,16 +87,6 @@ void main() {
     glow += mix(uNebA, uNebB, smoothstep(0.3, 0.7, n1)) * neb * neb * uNebula * 0.6 * uIntro;
   }
 
-  if (uLiquid > 0.001) {
-    vec2 lp = q * 1.25;
-    float a = fbm(lp * 1.3 + vec2(t * 0.020, t * 0.015));
-    float b = fbm(lp * 1.1 + a * 2.3 + vec2(-t * 0.017, t * 0.010));
-    vec3 col = mix(uNebA, uNebB, smoothstep(0.25, 0.75, b));
-    col = mix(col, vec3(0.16, 0.85, 0.77), smoothstep(0.62, 0.86, a) * 0.5);
-    float caustic = smoothstep(0.43, 0.5, abs(fract(b * 6.0) - 0.5));
-    glow += uLiquid * uIntro * (col * (0.15 + 0.85 * smoothstep(0.3, 0.85, b)) * 0.65 + col * caustic * 0.3);
-  }
-
   // Mist: slow, low banks of haze the story moves through.
   if (uMist > 0.001) {
     float m = fbm(q * vec2(1.1, 2.4) + vec2(t * 0.012, uScroll * 2.5));
@@ -155,20 +141,10 @@ void main() {
     vec3 col = mix(ocean, uLand * (0.36 + 1.1 * day), land);
     vec3 gg = vec3(0.0);
     gg += uRim * coast * 0.20 * (0.3 + 0.7 * day) * (1.0 - dotted * 0.6);
-    float nightSide = 1.0 - smoothstep(-0.18, 0.08, ndl);
-    gg += vec3(1.0, 0.62, 0.28) * here.g * ready * nightSide * uCities * uSunOn * 1.6;
     gg += vec3(1.0, 0.56, 0.26) * exp(-pow(ndl / 0.07, 2.0)) * uSunOn * 0.16;
     float fres = pow(1.0 - nv.z, 3.0);
     float sunSide = 0.3 + 0.7 * smoothstep(-0.5, 0.7, dot(normalize(gp + vec2(1e-5)), sunDirV.xy));
     gg += uRim * fres * (0.8 + 1.5 * uSunOn * sunSide);
-    if (uGlass > 0.001) {
-      vec3 tint = mix(vec3(0.42, 0.29, 1.0), vec3(1.0, 0.42, 0.72), clamp(0.5 - gp.y * 0.6 + gp.x * 0.3, 0.0, 1.0));
-      col = mix(col, col * 0.55 + tint * 0.30 * (0.5 + 0.9 * fres), uGlass);
-      vec3 L = normalize(vec3(-0.5, 0.62, 0.62));
-      float spec = pow(max(dot(reflect(-L, nv), vec3(0.0, 0.0, 1.0)), 0.0), 38.0);
-      gg += vec3(1.0, 0.93, 1.0) * spec * 0.7 * uGlass;
-      gg += tint * pow(1.0 - nv.z, 1.5) * 0.28 * uGlass;
-    }
     float edge = smoothstep(1.0, 1.0 - 1.6 / uGlobe.z, gd) * on;
     base = mix(base, col * dimG, edge);
     glow = mix(glow, glow * 0.12, edge);
@@ -232,8 +208,6 @@ void main() {
 
 export const POINTS_VERT = `
 precision highp float;
-#define PI 3.14159265
-#define TAU 6.2831853
 attribute vec3 aA;
 attribute vec3 aB;
 attribute vec4 aM;
@@ -247,9 +221,7 @@ uniform float uDim;
 uniform float uScroll;
 uniform float uMotion;
 uniform float uIntro;
-uniform vec4 uK;
-uniform vec4 uK2;
-uniform vec4 uK3;
+uniform vec3 uK;
 varying vec3 vCol;
 varying float vA;
 varying float vFlare;
@@ -262,8 +234,6 @@ float hidden(vec3 v) {
 void main() {
   float kind = aM.x;
   float seed = aM.y;
-  float tt = aM.z;
-  float w = aM.w;
   vec2 px = vec2(-100.0);
   float size = 2.0;
   float a = 0.0;
@@ -282,40 +252,17 @@ void main() {
     a = uK.x * uIntro * (0.12 + 0.55 * b) * mix(0.9, tw, uMotion) * (1.0 + flare * 0.9);
     size = (0.55 + 1.05 * b) * uDpr * (1.0 + flare * 0.6);
     col = mix(vec3(0.7, 0.72, 0.9), vec3(0.78, 0.66, 1.0), aB.y);
-  } else if (kind < 1.5) {
-    // Stardust: a spiral that condenses onto the globe's land, then becomes people, one point for every three million.
+  } else {
+    // Stardust: a spiral that condenses onto the globe's land.
     float f = smoothstep(seed * 0.45, seed * 0.45 + 0.55, uK.z);
     vec3 p = mix(uGal * aA, aB * 1.008, f);
     vec3 v = uRot * p;
     px = uGlobe.xy + v.xy * uGlobe.z;
     float tw = 0.5 + 0.5 * sin(uTime * (1.1 + seed * 2.6) + seed * 60.0);
-    float shown = mix(1.0, step(w, uK3.x), uK3.y);
-    a = uK.y * (1.0 - hidden(v) * f) * mix(0.75, tw, uMotion) * (0.55 + 0.45 * fract(seed * 17.0)) * shown;
-    size = mix(1.3 + 2.6 * seed, 1.0 + 1.6 * fract(seed * 5.0), f) * uDpr * globeScale * (1.0 + uK3.y * 0.6);
+    a = uK.y * (1.0 - hidden(v) * f) * mix(0.75, tw, uMotion) * (0.55 + 0.45 * fract(seed * 17.0));
+    size = mix(1.3 + 2.6 * seed, 1.0 + 1.6 * fract(seed * 5.0), f) * uDpr * globeScale;
     col = mix(vec3(0.55, 0.38, 1.0), vec3(1.0, 0.45, 0.78), fract(seed * 7.3));
     col = mix(col, vec3(0.62, 0.86, 1.0), step(0.86, fract(seed * 13.1)));
-    col = mix(col, mix(vec3(1.0, 0.72, 0.3), vec3(1.0, 0.86, 0.6), fract(seed * 5.7)), uK3.y);
-  } else if (kind < 2.5) {
-    // Arcs: links between cities; in the last chapter, a network of thought in violet and white that forms as you read.
-    vec3 v = uRot * aA;
-    px = uGlobe.xy + v.xy * uGlobe.z;
-    float head = fract(uTime * 0.10 + w);
-    float trail = tt <= head ? exp(-(head - tt) * 8.0) : 0.0;
-    float landing = exp(-pow((head - 1.0) / 0.04, 2.0)) * step(0.995, tt);
-    trail = mix(0.55, trail, uMotion);
-    float formed = step(seed, uK3.z);
-    a = uK.w * formed * (1.0 - hidden(v)) * (0.16 + 1.1 * trail + landing * 2.4);
-    size = (1.1 + 2.2 * trail + landing * 6.0) * uDpr * globeScale;
-    float pick = step(0.5, fract(seed * 3.7 + 0.13));
-    col = mix(vec3(1.0, 0.64, 0.24), vec3(0.18, 0.92, 0.84), pick);
-    col = mix(col, mix(vec3(0.78, 0.6, 1.0), vec3(0.95, 0.95, 1.0), pick), uK3.w);
-  } else {
-    vec3 v = uRot * aA;
-    px = uGlobe.xy + v.xy * uGlobe.z;
-    float pulse = pow(0.5 + 0.5 * sin((tt * 5.0 - uTime * 0.35 + seed * 3.0) * TAU), 10.0) * uMotion;
-    a = uK2.x * (1.0 - hidden(v)) * (0.16 + 0.95 * pulse) * (1.0 - w * 0.3);
-    size = (1.1 + 2.0 * pulse) * uDpr * globeScale;
-    col = mix(vec3(0.62, 0.45, 1.0), vec3(0.95, 0.9, 1.0), w);
   }
 
   a *= 1.0 - 0.55 * uDim;

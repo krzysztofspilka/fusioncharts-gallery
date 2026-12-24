@@ -2,7 +2,6 @@ import { clamp, smooth } from "@/components/story/engine/math";
 import { Rotator } from "@/components/story/engine/rotator";
 import { blend, isSceneKey, SCENES, type SceneState } from "@/components/story/engine/scenes";
 import { Stage } from "@/components/story/engine/stage";
-import { countAt } from "@/components/story/engine/geo";
 
 /** The reader's place in the story, which the page shows in its chapter list and charts. */
 export interface Place {
@@ -21,8 +20,6 @@ export interface Place {
 export interface DirectorOptions {
   /** The draggable handle laid over the globe. */
   handle: HTMLElement | null;
-  /** World population by year, for the year the points of light stand for. */
-  population: readonly (readonly [number, number])[];
 }
 
 interface Anchor {
@@ -54,11 +51,8 @@ export class Director {
   private anchors: Anchor[] = [];
   private steps: Step[] = [];
   private chapters: { id: string; top: number }[] = [];
-  /** Each chapter's pinned stretch: where its picture layer sticks, and a layer that draws with the scroll, if any. */
-  private scrollies: { id: string; top: number; bottom: number; draw: HTMLElement | null }[] = [];
-  /** The big number that counts the points of light. */
-  private count: HTMLElement | null = null;
-  private countText = "";
+  /** Each chapter's pinned stretch: where its picture layer sticks. */
+  private scrollies: { id: string; top: number; bottom: number }[] = [];
   private marks = new Map<string, HTMLElement>();
   /** Each label's width, read once, so a label near the edge can be kept on screen without reading layout every frame. */
   private markWidth = new Map<string, number>();
@@ -77,7 +71,6 @@ export class Director {
   private lastChapter = "";
   private flash = 0;
   private aria = "";
-  private yearText = "";
   private place: Place = { chapter: "", steps: {}, pinned: {} };
   private observer: ResizeObserver;
   private intersection: IntersectionObserver;
@@ -148,9 +141,8 @@ export class Director {
       const el = section.querySelector<HTMLElement>(".story-scrolly");
       if (!el) return [];
       const r = el.getBoundingClientRect();
-      return [{ id: section.id, top: r.top + scrollY, bottom: r.bottom + scrollY, draw: el.querySelector<HTMLElement>("[data-draw]") }];
+      return [{ id: section.id, top: r.top + scrollY, bottom: r.bottom + scrollY }];
     });
-    this.count = this.root.querySelector<HTMLElement>("[data-count]");
   }
 
   /** The scene at the reader's place: each anchor holds still near it, and the scene eases between anchors. */
@@ -227,7 +219,6 @@ export class Director {
         userTilt: this.rotator?.tilt ?? 0,
         intro,
       });
-      this.placeDraws(scrollY, vh);
       this.placeHandle();
       this.placeMarks(scene);
       this.lastDraw = now;
@@ -246,19 +237,6 @@ export class Director {
       }, wait);
     }
   };
-
-  /**
-   * A chart that draws with the scroll, such as the population line, is written in over the first half of its pinned
-   * stretch, so it is always complete well before the picture hides, and never races the reader.
-   */
-  private placeDraws(scrollY: number, vh: number) {
-    for (const s of this.scrollies) {
-      if (!s.draw) continue;
-      const p = clamp((scrollY - s.top) / Math.max(1, (s.bottom - s.top - vh) * 0.5));
-      const text = p.toFixed(3);
-      if (s.draw.style.getPropertyValue("--draw") !== text) s.draw.style.setProperty("--draw", text);
-    }
-  }
 
   /** Lays the focusable, draggable handle over the globe, and keeps its accessible value in step. */
   private placeHandle() {
@@ -305,21 +283,6 @@ export class Director {
     };
     // Labels on the scene give way to a chart: they fade as the scene dims behind it.
     const clear = clamp(1 - Math.max(0, s.dim - 0.2) * 4);
-    // The year beside the globe and the chapter's big number both come from the share of points lit, so they agree.
-    const shown = countAt(s.share, this.options.population);
-    const year = this.marks.get("year");
-    const yearText = String(shown.year);
-    if (year && yearText !== this.yearText) {
-      this.yearText = yearText;
-      year.textContent = yearText;
-    }
-    const countText = (shown.people / 1e9).toFixed(1);
-    if (this.count && countText !== this.countText) {
-      this.countText = countText;
-      this.count.textContent = countText;
-    }
-    // Below the globe on wide screens; above it on narrow ones, where the chapter's words sit below.
-    put("year", v.x, v.narrow ? v.y - v.r - 54 : v.y + v.r + 18, s.people > 0.5 ? (1 - s.horizon) * v.on : 0, true);
     const m = stage.marks;
     const lunar = s.lunar * s.moon * clear * v.on;
     put("moon", m.moon[0], m.moon[1] - m.moon[2] - 30, lunar, true);

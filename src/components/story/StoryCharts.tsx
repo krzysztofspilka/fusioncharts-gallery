@@ -2,7 +2,7 @@ import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import type { Pack } from "@/lib/catalog";
 import type { Figure } from "@/components/story/model";
-import { daySource, milestonesSource, populationSource, spaceSource, type Fit } from "@/components/story/charts";
+import { daySource, spaceSource, type Fit } from "@/components/story/charts";
 import { areaBox, NARROW_BELOW, type Box } from "@/components/story/layout";
 
 /** The full-screen layer a chart is drawn on, in CSS pixels. */
@@ -60,10 +60,6 @@ export function StoryChart({ figure, still, stage, focus = 0 }: ChartProps & { f
         return { type: "hlineargauge", packs: ["widgets"] as Pack[], band: true, make: (fit: Fit) => daySource(figure, still, fit, focus) };
       case "space":
         return { type: "bar2d", packs: ["charts"] as Pack[], make: (fit: Fit) => spaceSource(figure, still, fit) };
-      case "population":
-        return { type: "mscombi2d", packs: ["charts"] as Pack[], make: (fit: Fit) => populationSource(figure, still, fit) };
-      case "milestones":
-        return { type: "scatter", packs: ["charts"] as Pack[], make: (fit: Fit) => milestonesSource(figure, still, fit) };
       default:
         return null;
     }

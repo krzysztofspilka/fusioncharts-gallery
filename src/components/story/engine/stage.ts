@@ -1,4 +1,4 @@
-import { addArcs, addDust, addField, addStars, DUST_POINTS, earthMap, emptySet, type PointSet } from "@/components/story/engine/geo";
+import { addDust, addStars, DUST_POINTS, earthMap, emptySet, type PointSet } from "@/components/story/engine/geo";
 import { apply, clamp, galaxyMatrix, lerp, seeded, transpose, unit, viewMatrix } from "@/components/story/engine/math";
 import { HORIZON_TOP, LUNAR, MOON, NARROW_BELOW } from "@/components/story/layout";
 import type { SceneState } from "@/components/story/engine/scenes";
@@ -61,11 +61,11 @@ function link(gl: WebGLRenderingContext, vert: string, frag: string, names: stri
 }
 
 const SKY_UNIFORMS = [
-  "uRes", "uTime", "uIntro", "uGlobe", "uInv", "uSunW", "uSunV", "uSunOn", "uDim", "uGlass", "uCities", "uDots", "uFlare",
-  "uNebula", "uLiquid", "uMist", "uFlash", "uBeam", "uScroll", "uOcean", "uLand", "uRim", "uNebA", "uNebB", "uEarth", "uEarthReady",
+  "uRes", "uTime", "uIntro", "uGlobe", "uInv", "uSunW", "uSunV", "uSunOn", "uDim", "uDots", "uFlare",
+  "uNebula", "uMist", "uFlash", "uBeam", "uScroll", "uOcean", "uLand", "uRim", "uNebA", "uNebB", "uEarth", "uEarthReady",
   "uDotN", "uNoise", "uMoon", "uLunar", "uLunarDir",
 ];
-const POINT_UNIFORMS = ["uRes", "uGlobe", "uRot", "uGal", "uTime", "uDpr", "uDim", "uScroll", "uMotion", "uIntro", "uK", "uK2", "uK3"];
+const POINT_UNIFORMS = ["uRes", "uGlobe", "uRot", "uGal", "uTime", "uDpr", "uDim", "uScroll", "uMotion", "uIntro", "uK"];
 
 function texture(gl: WebGLRenderingContext, unitIndex: number, filter: number, wrap: number): WebGLTexture | null {
   const tex = gl.createTexture();
@@ -178,8 +178,6 @@ export class Stage {
     const set = emptySet();
     addStars(set, this.phone ? 320 : 800);
     addDust(set, DUST_POINTS, map.isLand);
-    addArcs(set, this.phone ? 40 : 56);
-    addField(set, this.phone ? 8 : 12, this.phone ? 40 : 56);
     this.upload(set);
     this.earthReady = 1;
   }
@@ -311,12 +309,9 @@ export class Stage {
     gl.uniform3fv(u.uSunV, sunV);
     gl.uniform1f(u.uSunOn, s.sunOn);
     gl.uniform1f(u.uDim, s.dim);
-    gl.uniform1f(u.uGlass, s.glass);
-    gl.uniform1f(u.uCities, s.cities);
     gl.uniform1f(u.uDots, s.dots);
     gl.uniform3f(u.uFlare, gx + (sunV[0] / sxy) * gr, gy + (sunV[1] / sxy) * gr, s.flare * s.on);
     gl.uniform1f(u.uNebula, s.nebula);
-    gl.uniform1f(u.uLiquid, s.liquid);
     gl.uniform1f(u.uMist, s.mist);
     gl.uniform1f(u.uFlash, input.flash);
     gl.uniform1f(u.uBeam, s.beam);
@@ -368,9 +363,7 @@ export class Stage {
     gl.uniform1f(p.uScroll, input.scroll);
     gl.uniform1f(p.uMotion, this.motion ? 1 : 0);
     gl.uniform1f(p.uIntro, input.intro);
-    gl.uniform4f(p.uK, s.stars, s.dust, s.form, s.arcs * s.on);
-    gl.uniform4f(p.uK2, s.field * s.on, 0, 0, 0);
-    gl.uniform4f(p.uK3, s.share, s.people, s.net, s.netTint);
+    gl.uniform3f(p.uK, s.stars, s.dust, s.form);
     this.drawPoints();
     this.frames++;
   }

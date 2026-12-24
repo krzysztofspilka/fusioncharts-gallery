@@ -138,11 +138,6 @@ html:has(.story) {
   letter-spacing: 0;
   color: var(--story-muted);
 }
-.story-mark-num {
-  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
-  color: #ffe3a6;
-  text-shadow: 0 0 24px rgb(255 190 90 / 0.7), var(--story-shadow);
-}
 
 /* The globe's handle: a circle laid over the globe. A sideways drag turns it; an up or down swipe still scrolls. */
 .story-globe {
@@ -393,8 +388,7 @@ html:has(.story) {
   align-items: center;
 }
 
-.story-quote,
-.story-quote-screen .story-quote {
+.story-quote {
   margin: 0;
   max-width: min(46rem, 92vw);
   text-align: center;
@@ -468,13 +462,6 @@ html:has(.story) {
 .story-figure[data-show="false"] .story-plot {
   transform: translateY(24px);
 }
-/* The population line writes itself in from the left as the reader scrolls through its pinned stretch (--draw, 0 to 1). */
-.story-figure[data-draw] .story-plot {
-  clip-path: inset(0 calc((1 - var(--draw, 0)) * 100%) 0 0);
-}
-.story[data-motion="off"] .story-figure[data-draw] .story-plot {
-  clip-path: none;
-}
 .story .fc-canvas {
   background-color: transparent;
 }
@@ -546,16 +533,6 @@ html:has(.story) {
     right: 3%;
     top: max(calc(var(--story-top) + 0.75rem), calc(17% - 3rem));
   }
-}
-
-/* The ending: Turing's last sentence alone on its screen. */
-
-.story-quote-screen {
-  min-height: 100vh;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: var(--story-top) 1.25rem 0;
 }
 
 /* Sources: one quiet line, folded away at the very end. */

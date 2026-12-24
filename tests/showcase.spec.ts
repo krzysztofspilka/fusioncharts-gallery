@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { BUILT_WITH, CHAPTERS, CODA, OPENING, QUOTES, STORY_TITLE } from "@/components/story/copy";
+import { BUILT_WITH, CHAPTERS, OPENING, QUOTES, STORY_TITLE } from "@/components/story/copy";
 import { collectErrors, visit, withBase } from "./helpers";
 
 const PATH = "/";
@@ -68,7 +68,9 @@ test("the story opens on a quotation and draws every chapter's chart without err
     }
   }
 
-  await expect(page.getByText(QUOTES[CODA.closing].text)).toHaveCount(1);
+  // The story ends on the Pale Blue Dot: its quotation is the last one on the page, and only the sources follow.
+  await expect(page.locator(".story blockquote").last()).toHaveText(QUOTES.paleblue.text);
+  await expect(page.locator("#coda .story-quote")).toHaveCount(0);
   // The name closes the page: decorative, the last thing in it, below the footer, and cut by the page's bottom edge.
   const wordmark = page.locator(".story-wordmark");
   await expect(wordmark).toHaveAttribute("aria-hidden", "true");
@@ -113,8 +115,8 @@ test("the story stays dark under the light site theme", async ({ page }) => {
 
 test("the wheel scrolls the page over a chart", async ({ page }) => {
   await visit(page, PATH);
-  await readTo(page, '#many [data-kind="chart"]');
-  const plot = page.locator("#many .story-plot");
+  await readTo(page, '#reach [data-kind="chart"]', true);
+  const plot = page.locator("#reach .story-plot");
   await expect(plot.locator("svg").first()).toBeVisible({ timeout: 20_000 });
   const box = await plot.boundingBox();
   expect(box).not.toBeNull();
@@ -201,10 +203,10 @@ test("the Markdown twin carries the whole story, its data, its quotations and it
     expect(body).toContain(chapter.headline);
     if (chapter.line) expect(body).toContain(chapter.line);
   }
-  expect(body).toContain(`## ${CODA.label}`);
+  expect(body).toContain(QUOTES.paleblue.text);
   expect(body).toContain("### Built with");
   expect(body).toContain("### Data licences");
-  expect(body).toMatch(/\| Year \| Population \|/);
+  expect(body).not.toContain("Machines learn");
 });
 
 for (const theme of ["dark", "light"] as const) {

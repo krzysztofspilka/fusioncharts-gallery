@@ -16,15 +16,12 @@ export interface Table {
 }
 
 /**
- * The chart a chapter draws, told apart by `kind`. Every chart has a different form, each the one that suits its fact:
- * linear zooms of one day for how long ago, bars on one scale for how far we reached, a line for a count over time, and points on
- * a line of years for milestones. Colours are part of the data, so the twin can name them.
+ * The chart a chapter draws, told apart by `kind`. Each has the form that suits its fact: linear zooms of one day for
+ * how long ago, and bars on one scale for how far we reached. Colours are part of the data, so the twin can name them.
  */
 export type Figure =
   | { kind: "day"; title: string; zooms: DayZoom[] }
-  | { kind: "space"; title: string; bars: { label: string; km: number; text: string; color: string }[]; times: number }
-  | { kind: "population"; title: string; years: number[]; billions: number[]; milestones: { year: number; label: string }[] }
-  | { kind: "milestones"; title: string; items: { year: number; label: string; color: string }[] };
+  | { kind: "space"; title: string; bars: { label: string; km: number; text: string; color: string }[]; times: number };
 
 /** One zoom of the Earth's history as a day: a stretch of the clock, read up to midnight, and what happens in it. */
 interface DayZoom {
@@ -52,25 +49,18 @@ export interface StoryModel {
   chapters: ChapterModel[];
   coda: typeof CODA;
   quotes: typeof QUOTES;
-  /** World population by year, for the year the points of light stand for. */
-  population: [number, number][];
 }
 
-/** The story's palette: violet first, then blue, amber, rose and pale violet, all held back. */
+/** The story's palette, held back: violet first, then blue. */
 const C = {
   violet: "#a58cff",
   blue: "#7d9bff",
-  amber: "#e8b25a",
-  rose: "#e07ab4",
-  pale: "#d9d0ff",
-  teal: "#62d3c6",
 };
 
 const num = (v: number) => v.toLocaleString("en-US");
 
 /** A time before midnight in plain words: one decimal from a second up, otherwise its first significant figure. */
 const secondsText = (v: number) => `${v >= 1 ? v.toFixed(1) : Number(v.toPrecision(1))} s`;
-const years = (first: number, count: number) => Array.from({ length: count }, (_, i) => first + i);
 
 /** Every source of the given datasets, each page once. */
 function sourcesOf(...sets: Real[]): Source[] {
@@ -146,48 +136,13 @@ function reach(copy: ChapterCopy): ChapterModel {
   };
 }
 
-function many(copy: ChapterCopy): ChapterModel {
-  const set = STORY["story-population"];
-  const ys = years(set.data.first, set.data.values.length);
-  const billions = set.data.values.map((v) => Math.round(v / 1e7) / 100);
-  // The years the count first passed 3, 6 and 8 billion, from the same series. The line marks the first two; its last
-  // point, 8.2 billion in 2025, carries the third.
-  const passed = (b: number) => ys[set.data.values.findIndex((v) => v >= b * 1e9)];
-  const milestones = [3, 6].map((b) => ({ year: passed(b), label: `${b} billion, ${passed(b)}` }));
-  return {
-    ...copy,
-    figure: { kind: "population", title: "World population, billions", years: ys, billions, milestones },
-    alt: `A line chart of world population from 1960 to 2025, rising from ${billions[0]} billion to ${billions[billions.length - 1]} billion. It passed 6 billion in ${passed(6)} and 8 billion in ${passed(8)}.`,
-    tables: [{ caption: "World population, every fifth year, from the World Bank.", head: ["Year", "Population"], rows: ys.flatMap((y, i) => (y % 5 === 0 || i === ys.length - 1 ? [[String(y), num(set.data.values[i])]] : [])) }],
-    demos: demo("line-chart", "World population, 1960 to 2025"),
-    sources: sourcesOf(set),
-    notes: [...notesOf(set), "Each point of light on the globe stands for three million people, placed at random on land."],
-  };
-}
-
-function minds(copy: ChapterCopy): ChapterModel {
-  const set = STORY["story-ai"];
-  const colors = [C.pale, C.violet, C.blue, C.teal, C.rose, C.amber];
-  return {
-    ...copy,
-    figure: { kind: "milestones", title: "Milestones in machines that learn", items: set.data.map((m, i) => ({ ...m, color: colors[i] })) },
-    alt: "A timeline of five milestones from 1950 to 2024, from Turing's question to the 2024 Nobel Prize in Physics for neural networks.",
-    tables: [{ caption: set.copy.caption, head: ["Year", "Milestone"], rows: set.data.map((m) => [String(m.year), m.label]) }],
-    demos: demo("serpentine-timeline", "A timeline, like the milestones of machines that learn"),
-    sources: sourcesOf(set),
-    notes: notesOf(set),
-  };
-}
-
-const BUILD: Record<ChapterCopy["id"], (copy: ChapterCopy) => ChapterModel> = { earth, reach, many, minds };
+const BUILD: Record<ChapterCopy["id"], (copy: ChapterCopy) => ChapterModel> = { earth, reach };
 
 export function storyModel(): StoryModel {
-  const pop = STORY["story-population"].data;
   return {
     opening: OPENING,
     chapters: CHAPTERS.map((copy) => BUILD[copy.id](copy)),
     coda: CODA,
     quotes: QUOTES,
-    population: pop.values.map((v, i) => [pop.first + i, v]),
   };
 }
