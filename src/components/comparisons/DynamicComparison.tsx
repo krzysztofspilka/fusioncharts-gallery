@@ -252,7 +252,9 @@ export function DynamicComparison() {
   const addCol = cn("w-[10rem] min-w-[10rem] border-l border-line sm:sticky sm:right-0", more && "sm:shadow-[-14px_0_16px_-14px_rgb(0_0_0/0.4)]");
 
   return (
-    <div style={{ "--dynamic-fc": "color-mix(in oklab, var(--brand) 7%, var(--surface))", "--dynamic-band": "color-mix(in oklab, var(--brand) 16%, var(--surface))" } as CSSProperties}>
+    <div style={{ "--dynamic-fc": "color-mix(in oklab, var(--brand) 7%, var(--surface))", "--dynamic-band": "color-mix(in oklab, var(--brand) 16%, var(--surface))",
+          "--dynamic-hover": "color-mix(in oklab, var(--text) 4%, var(--surface))",
+          "--dynamic-fc-hover": "color-mix(in oklab, var(--brand) 12%, var(--surface))" } as CSSProperties}>
       <div className="relative">
         <div
           ref={scroller}
@@ -268,10 +270,10 @@ export function DynamicComparison() {
             <caption className="sr-only">{caption}, fact by fact</caption>
             <thead>
               <tr>
-                <th scope="col" className={cn(head, W_NAME, "z-30 border-r bg-surface text-left align-bottom text-xs font-medium text-dim max-sm:sr-only sm:left-0")}>
-                  Fact
+                <th scope="col" className={cn(head, W_NAME, "z-30 border-r bg-surface text-left align-middle max-sm:sr-only sm:left-0")}>
+                  <span className="sr-only">Fact</span>
                 </th>
-                <th scope="col" data-column={fc.slug} className={cn(head, W_FC, "left-0 z-30 border-r bg-[var(--dynamic-fc)] align-top sm:left-[13rem]")}>
+                <th scope="col" data-column={fc.slug} className={cn(head, W_FC, "left-0 z-30 border-r bg-[var(--dynamic-fc)] align-middle sm:left-[13rem]")}>
                   <div className="flex items-center gap-3">
                     <LogoChip library={fc} />
                     <span className="min-w-0">
@@ -281,7 +283,7 @@ export function DynamicComparison() {
                   </div>
                 </th>
                 {picked.map((library) => (
-                  <th key={library.slug} scope="col" data-column={library.slug} className={cn(head, W_COL, "z-20 bg-surface align-top motion-safe:animate-[dynamic-in_220ms_ease-out]")}>
+                  <th key={library.slug} scope="col" data-column={library.slug} className={cn(head, W_COL, "z-20 bg-surface align-middle motion-safe:animate-[dynamic-in_220ms_ease-out]")}>
                     <div className="flex items-center gap-3">
                       <LogoChip library={library} />
                       <span className="min-w-0 flex-1">
@@ -338,20 +340,20 @@ export function DynamicComparison() {
                       <span className="sticky left-0 block w-[calc(100vw-4rem)] px-4 text-xs font-semibold text-ink">{row.label}</span>
                     </td>
                   </tr>,
-                  <tr key={row.key}>
-                    <th scope="row" className={cn(W_NAME, "z-10 border-b border-r border-line bg-surface px-4 py-3 text-left align-top font-semibold text-ink max-sm:sr-only sm:sticky sm:left-0")}>
+                  <tr key={row.key} className="group/row">
+                    <th scope="row" className={cn(W_NAME, "z-10 border-b border-r border-line bg-surface px-4 py-3 transition-colors group-hover/row:bg-[var(--dynamic-hover)] text-left align-top font-semibold text-ink max-sm:sr-only sm:sticky sm:left-0")}>
                       {row.label}
                       <span className="mt-0.5 block text-xs font-normal leading-5 text-dim">{row.help}</span>
                     </th>
-                    <td className={cn(W_FC, "sticky left-0 z-10 border-b border-r border-line bg-[var(--dynamic-fc)] px-4 py-3 align-top sm:left-[13rem]")}>
+                    <td className={cn(W_FC, "sticky left-0 z-10 border-b border-r border-line bg-[var(--dynamic-fc)] px-4 py-3 align-top transition-colors group-hover/row:bg-[var(--dynamic-fc-hover)] sm:left-[13rem]")}>
                       <FactView fact={fc.facts[row.key]} />
                     </td>
                     {picked.map((library) => (
-                      <td key={library.slug} className={cn(W_COL, "border-b border-line px-4 py-3 align-top")}>
+                      <td key={library.slug} className={cn(W_COL, "border-b border-line px-4 py-3 align-top transition-colors group-hover/row:bg-[var(--dynamic-hover)]")}>
                         <FactView fact={library.facts[row.key]} />
                       </td>
                     ))}
-                    <td aria-hidden="true" className={cn(addCol, "z-10 border-b bg-surface")} />
+                    <td aria-hidden="true" className={cn(addCol, "z-10 border-b bg-surface transition-colors group-hover/row:bg-[var(--dynamic-hover)]")} />
                   </tr>,
                 ])}
               </tbody>

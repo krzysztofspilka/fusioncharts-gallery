@@ -50,7 +50,7 @@ const stuck = "shadow-[inset_0_-1px_0_var(--border-strong)] sm:sticky sm:top-16 
         {rowsOf(group.key).map((row) => (
           <tr
             role="row"
-            class="border-b border-line align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:bg-surface max-sm:p-4"
+            class="border-b border-line align-top transition-colors sm:hover:bg-[color-mix(in_oklab,var(--text)_4%,transparent)] max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:bg-surface max-sm:p-4"
           >
             <th role="rowheader" scope="row" class="py-3 pr-4 font-semibold text-ink max-sm:col-span-2 max-sm:p-0">
               {row.label}
