@@ -23,6 +23,12 @@
  * - Storm: output under 5 MW from 21:30 on 3 October to 04:00 on 4 October while ERA5 wind at 100 m was 21.1 to 34.9 m/s.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "Elexon BMRS", url: "https://bmrs.elexon.co.uk" },
+  { name: "Open-Meteo", url: "https://open-meteo.com" },
+] as const;
+
 export const REAL_FARM = { name: "Beatrice", turbines: 84, ratedMw: 7, installedMw: 588, lat: 58.25, lon: -2.95 } as const;
 
 export interface RealDay {

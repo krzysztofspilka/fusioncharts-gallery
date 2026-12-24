@@ -9,6 +9,7 @@
  */
 
 import { rng } from "@/lib/data";
+import { mercatorDeg as merc, RAD } from "@/lib/geo/projections";
 import {
   BORDERS,
   INDUSTRIES,
@@ -24,9 +25,6 @@ import {
   startCounty,
   type Proj,
 } from "./SalesTerritories.data";
-
-const RAD = Math.PI / 180;
-const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / RAD;
 
 export interface Pt {
   x: number;

@@ -62,9 +62,13 @@ afterAll(() => {
   vi.restoreAllMocks();
 });
 
-describe('fusioncharts 4.2.3: the API the adapter relies on', () => {
-  it('is the version the pilot starts from', () => {
-    expect((FusionCharts as unknown as { version: string[] }).version.slice(0, 3)).toEqual(['4', '2', '3']);
+describe('fusioncharts 4: the API the adapter relies on', () => {
+  // The adapter was checked against 4.2.3. The workspace installs the site's FusionCharts,
+  // so this test holds the installed copy to the peer range instead: 4.2.3 or newer, below 5.
+  it('is a version the peer range allows', () => {
+    const [major, minor, patch] = (FusionCharts as unknown as { version: string[] }).version.slice(0, 3).map(Number);
+    expect(major).toBe(4);
+    expect([minor, patch]).toSatisfy(([m, p]: number[]) => m! > 2 || (m === 2 && p! >= 3));
   });
 
   it('exposes the static registry and event API', () => {

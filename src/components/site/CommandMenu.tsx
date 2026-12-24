@@ -1,82 +1,114 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { DASHBOARD_ORDER, dashboardHref, matchesDashboard } from "@/lib/dashboards";
-import { CHARTS, chartHref, matchesQuery } from "@/lib/catalog";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { goTo } from "@/lib/base-path";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/cn";
 import { useTheme } from "@/components/theme";
 import { ArrowRightIcon, CommandIcon, SearchIcon } from "@/components/Icon";
 import { CustomBadge } from "@/components/CustomBadge";
+import type { PageResult } from "@/components/site/command-search";
 
-type Item =
-  | { kind: "chart"; id: string; label: string; hint: string; href: string; custom?: boolean }
-  | { kind: "action"; id: string; label: string; hint: string; run: () => void };
+type Item = ({ kind: "page" } & PageResult) | { kind: "action"; id: string; label: string; hint: string; run: () => void };
 
+type Search = (query: string) => PageResult[];
+
+/** The page search, loaded once, the first time the menu opens. */
+let searchModule: Promise<Search> | null = null;
+const loadSearch = () => (searchModule ??= import("@/components/site/command-search").then((m) => m.searchPages));
+
+/** Everything a Tab press can land on inside the dialog. */
+const TABBABLE = 'input, button, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
+
+/**
+ * The command menu, opened with Cmd+K or Ctrl+K: a search box over a list of pages and actions, in the ARIA combobox
+ * pattern. Focus stays in the box while the arrow keys move through the list, and goes back where it was on close.
+ */
 export function CommandMenu() {
   const { mode, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [search, setSearch] = useState<{ run: Search } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+  const id = useId();
+  const listId = `${id}-list`;
+  const optionId = (i: number) => `${id}-option-${i}`;
+
+  const show = useCallback(() => {
+    returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setQuery("");
+    setActive(0);
+    setOpen(true);
+    void loadSearch().then((run) => setSearch({ run }));
+  }, []);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    const back = returnTo.current;
+    returnTo.current = null;
+    // Once the dialog has gone, so the focus lands back on the page.
+    requestAnimationFrame(() => {
+      if (back?.isConnected) back.focus();
+    });
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setQuery("");
-        setActive(0);
-        setOpen((o) => !o);
-      } else if (e.key === "Escape") {
-        setOpen(false);
+        if (open) close();
+        else show();
+      } else if (e.key === "Escape" && open) {
+        close();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open, show, close]);
 
   useEffect(() => {
     if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
-  const items = useMemo<Item[]>(() => {
-    const q = query.trim();
-    const charts: Item[] = CHARTS.filter((c) => matchesQuery(c, q)).map((c) => ({
-      kind: "chart",
-      id: c.slug,
-      label: c.title,
-      hint: c.tags.slice(0, 3).join(", "),
-      href: chartHref(c),
-      custom: c.custom,
-    }));
-    const dashboards: Item[] = DASHBOARD_ORDER.filter((d) => matchesDashboard(d, q)).map((d) => ({
-      kind: "chart",
-      id: `dashboard-${d.slug}`,
-      label: d.title,
-      hint: "Dashboard",
-      href: dashboardHref(d.slug),
-    }));
-    const allActions: Item[] = [
+  const actions = useMemo<Item[]>(
+    () => [
       { kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle },
       { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => goTo(ROUTES.charts) },
       { kind: "action", id: "dashboards", label: "Open Dashboards", hint: "Page", run: () => goTo(ROUTES.dashboards) },
+      { kind: "action", id: "comparisons", label: "Open Comparisons", hint: "Page", run: () => goTo(ROUTES.comparisons) },
       { kind: "action", id: "lens", label: "Open Lens", hint: "Page", run: () => goTo(ROUTES.lens) },
       { kind: "action", id: "maps", label: "Open Maps", hint: "Page", run: () => goTo(ROUTES.maps) },
       { kind: "action", id: "stock", label: "Open Stock", hint: "Page", run: () => goTo(ROUTES.stock) },
       { kind: "action", id: "builder", label: "Open Editor", hint: "Page", run: () => goTo(ROUTES.themeEditor) },
       { kind: "action", id: "solutions", label: "Open Solutions", hint: "Page", run: () => goTo(ROUTES.solutions) },
-    ];
-    const ql = q.toLowerCase();
-    const actions = ql ? allActions.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(ql)) : allActions;
-    return [...dashboards, ...charts, ...actions];
-  }, [query, mode, toggle]);
+    ],
+    [mode, toggle],
+  );
+
+  // Dashboards, demos and comparisons first, then the actions.
+  const itemsFor = useCallback(
+    (run: Search | null, q: string): Item[] => {
+      const ql = q.trim().toLowerCase();
+      const pages: Item[] = run ? run(q).map((p) => ({ kind: "page", ...p })) : [];
+      return [...pages, ...(ql ? actions.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(ql)) : actions)];
+    },
+    [actions],
+  );
+  const items = useMemo(() => itemsFor(search?.run ?? null, query), [itemsFor, search, query]);
+  const activeIndex = items.length ? Math.min(active, items.length - 1) : -1;
+  const activeId = activeIndex >= 0 ? optionId(activeIndex) : undefined;
+
+  // The list scrolls to keep the active option in view as the arrow keys move it.
+  useEffect(() => {
+    if (open && activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [open, activeId]);
 
   if (!open) return null;
 
-  const activeIndex = items.length ? Math.min(active, items.length - 1) : 0;
-
   const choose = (item: Item) => {
-    setOpen(false);
-    if (item.kind === "chart") goTo(item.href);
+    close();
+    if (item.kind === "page") goTo(item.href);
     else item.run();
   };
 
@@ -87,25 +119,61 @@ export function CommandMenu() {
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive(Math.max(activeIndex - 1, 0));
-    } else if (e.key === "Enter" && items[activeIndex]) {
+    } else if (e.key === "Enter") {
       e.preventDefault();
-      choose(items[activeIndex]);
+      if (search) {
+        if (items[activeIndex]) choose(items[activeIndex]);
+        return;
+      }
+      // Enter before the page search has loaded picks from the whole list once it has.
+      const at = Math.max(0, activeIndex);
+      void loadSearch().then((run) => {
+        const list = itemsFor(run, query);
+        if (list.length) choose(list[Math.min(at, list.length - 1)]);
+      });
     }
   };
 
+  // Tab and Shift+Tab stay inside the dialog.
+  const trapFocus = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab" || !dialogRef.current) return;
+    const stops = [...dialogRef.current.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !el.hasAttribute("disabled"));
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  };
+
+  const empty = search ? "No results" : "Loading";
+  const status = items.length ? `${items.length} ${items.length === 1 ? "result" : "results"}` : empty;
+
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]">
-      <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={() => setOpen(false)} />
+      <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={close} aria-hidden="true" />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Command menu"
+        onKeyDown={trapFocus}
         className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]"
       >
         <div className="flex items-center gap-2.5 border-b border-line px-4">
           <SearchIcon size={18} className="text-dim" />
           <input
             ref={inputRef}
+            type="text"
+            role="combobox"
+            aria-label="Command menu search"
+            aria-expanded={items.length > 0}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeId}
+            autoComplete="off"
+            spellCheck={false}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -113,36 +181,41 @@ export function CommandMenu() {
             }}
             onKeyDown={onKeyDown}
             placeholder="Search charts or run a command…"
-            aria-label="Command menu search"
             className="h-12 w-full bg-transparent text-sm text-ink placeholder:text-dim focus:outline-none"
           />
         </div>
-        <ul role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto p-1.5">
-          {items.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-dim">No results</li>
-          ) : (
-            items.map((item, i) => (
-              <li key={`${item.kind}-${item.id}`} role="option" aria-selected={i === activeIndex}>
-                <button
-                  type="button"
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => choose(item)}
-                  className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition",
-                    i === activeIndex ? "bg-surface2 text-ink" : "text-muted",
-                  )}
-                >
-                  <span className="flex items-center gap-2.5">
-                    {item.kind === "action" ? <CommandIcon size={15} /> : <ArrowRightIcon size={15} />}
-                    {item.label}
-                    {item.kind === "chart" && item.custom && <CustomBadge />}
-                  </span>
-                  <span className="shrink-0 truncate text-xs text-dim">{item.hint}</span>
-                </button>
-              </li>
-            ))
-          )}
+        <p role="status" className="sr-only">
+          {status}
+        </p>
+        {/* Options take the pointer too, but never the focus, which stays in the search box. */}
+        <ul id={listId} role="listbox" aria-label="Results" onMouseDown={(e) => e.preventDefault()} className="max-h-[50vh] overflow-y-auto p-1.5 empty:hidden">
+          {items.map((item, i) => (
+            <li
+              key={`${item.kind}-${item.id}`}
+              id={optionId(i)}
+              role="option"
+              aria-selected={i === activeIndex}
+              onMouseMove={() => i !== activeIndex && setActive(i)}
+              onClick={() => choose(item)}
+              className={cn(
+                "flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition",
+                i === activeIndex ? "bg-surface2 text-ink" : "text-muted",
+              )}
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                {item.kind === "action" ? <CommandIcon size={15} className="shrink-0" /> : <ArrowRightIcon size={15} className="shrink-0" />}
+                {item.label}
+                {item.kind === "page" && item.custom && <CustomBadge />}
+              </span>
+              <span className="min-w-0 max-w-[45%] truncate text-xs text-dim">{item.hint}</span>
+            </li>
+          ))}
         </ul>
+        {!items.length && (
+          <p aria-hidden="true" className="px-3 py-6 text-center text-sm text-dim">
+            {empty}
+          </p>
+        )}
       </div>
     </div>
   );

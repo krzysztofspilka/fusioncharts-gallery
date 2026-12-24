@@ -1,5 +1,9 @@
 # Opens pull requests for dependency updates against develop. Minor and patch updates come grouped in one pull request a
-# week, so CI checks them together; major updates come one at a time.
+# week, so CI checks them together; major updates come one at a time. The npm entry reads pnpm-lock.yaml, so it covers
+# the Lens workspace package in lens/ as well.
+#
+# The workflows pin every action to a commit SHA with its version in a comment. Dependabot updates both, in one pull
+# request a month.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -17,3 +21,6 @@ updates:
     target-branch: develop
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

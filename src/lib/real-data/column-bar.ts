@@ -535,7 +535,7 @@ export const COLUMN_BAR = {
     },
     note: "Counts come from Hipparcos, split at the celestial equator. The Yale catalogue agrees within 4 stars in every bar except the faintest, where the two differ by 3% at most.",
     sources: [
-      { name: "ESA: the Hipparcos catalogue (I/239) at VizieR", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=I/239" },
+      { name: "ESA: the Hipparcos and Tycho catalogues", url: "https://www.cosmos.esa.int/web/hipparcos/catalogues" },
       { name: "Yale: the Bright Star Catalogue, 5th edition (V/50) at VizieR", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V/50" },
     ],
   },

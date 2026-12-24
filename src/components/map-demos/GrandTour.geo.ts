@@ -10,6 +10,8 @@
  * and the route crosses the drawn borders where the real road does.
  */
 
+import { mercatorY, RAD } from "@/lib/geo/projections";
+
 export interface Point {
   x: number;
   y: number;
@@ -26,12 +28,11 @@ export const WINDOW = { x0: 249, y0: 442.2, w: 50, h: 41 };
 /** On phones the window is narrower, so the route fills the width. */
 export const WINDOW_NARROW = { x0: 250, y0: 442.5, w: 44.5, h: 39.5 };
 
-const RAD = Math.PI / 180;
 const T = [43.21327, -4.883224, 35.835215, 0.420835, 44.976749, 2609.333694] as const;
 
 /** Latitude and longitude to map units. */
 function project(lat: number, lon: number): Point {
-  const v = -Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / RAD;
+  const v = -mercatorY(lat) / RAD;
   return { x: T[0] * lon + T[1] * v + T[2], y: T[3] * lon + T[4] * v + T[5] };
 }
 

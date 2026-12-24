@@ -4,6 +4,7 @@ import type { ChartMode } from "@/lib/skins";
 import { TONE_SOFT, TONE_TEXT, type MapScale, type Tone } from "@/components/dashboards/kit";
 import { kmPerUnit, STATIONS } from "@/components/dashboards/EarthquakeWatch.geo";
 import { radiusKm, roman, V_S } from "@/components/dashboards/EarthquakeWatch.model";
+import { SOURCES } from "@/components/dashboards/EarthquakeWatch.real";
 import { ago, clock, type Quake, type Shown } from "@/components/dashboards/EarthquakeWatch.sim";
 import {
   AGE_CLASSES,
@@ -19,10 +20,10 @@ import {
   type ColourBy,
 } from "@/components/dashboards/EarthquakeWatch.charts";
 
-export const FAULTS_URL = "https://doi.org/10.5066/P9BCVRCK";
-export const CGS_URL = "https://maps.conservation.ca.gov/cgs/fam/";
-export const CENSUS_URL = "https://www.census.gov/geographies/reference-files/time-series/geo/centers-population.html";
-export const COMCAT_URL = "https://earthquake.usgs.gov/data/comcat/";
+export const FAULTS_URL = SOURCES.faults.url;
+export const CGS_URL = SOURCES.cgs.url;
+export const CENSUS_URL = SOURCES.census.url;
+export const COMCAT_URL = SOURCES.comcat.url;
 
 /** A source link in the footnote. */
 export function Source({ href, children }: { href: string; children: ReactNode }) {

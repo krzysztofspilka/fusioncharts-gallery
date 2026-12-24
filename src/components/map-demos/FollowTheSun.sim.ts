@@ -7,6 +7,7 @@
 import { rng } from "@/lib/data";
 import { COUNTRIES, weekendOf } from "./FollowTheSun.geo";
 import { COUNTRY_EXCHANGE, EXCHANGE_BY_ID, EXCHANGES, HANDOVERS, type Exchange } from "./FollowTheSun.markets";
+import { pad2 } from "@/lib/math";
 
 export const TICK_MS = 250;
 const MINUTE = 60_000;
@@ -62,9 +63,8 @@ export function utcOf(zone: string, day: number, minute: number): number {
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const pad = (n: number) => String(n).padStart(2, "0");
 
-export const clockText = (minute: number) => `${pad(Math.floor(minute / 60))}:${pad(minute % 60)}`;
+export const clockText = (minute: number) => `${pad2(Math.floor(minute / 60))}:${pad2(minute % 60)}`;
 export const weekdayName = (weekday: number) => WEEKDAYS[weekday];
 export const dayLabel = (day: number) => {
   const d = new Date(day * DAY);
@@ -75,7 +75,7 @@ const isoDay = (day: number) => new Date(day * DAY).toISOString().slice(0, 10);
 /** "Wed 17 Dec, 14:05 UTC" */
 export function utcStamp(t: number, seconds = false): string {
   const d = new Date(t);
-  const time = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}${seconds ? `:${pad(d.getUTCSeconds())}` : ""}`;
+  const time = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}${seconds ? `:${pad2(d.getUTCSeconds())}` : ""}`;
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${time} UTC`;
 }
 
@@ -86,8 +86,8 @@ export function countdown(ms: number, seconds = false): string {
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
   if (h >= 24) return `${Math.floor(h / 24)}d ${h % 24}h`;
-  if (h > 0) return `${h}h ${pad(m)}m`;
-  if (seconds) return `${m}m ${pad(s)}s`;
+  if (h > 0) return `${h}h ${pad2(m)}m`;
+  if (seconds) return `${m}m ${pad2(s)}s`;
   return m > 0 ? `${m}m` : "under 1m";
 }
 

@@ -174,6 +174,12 @@ const body = `/**
 ${lines.map((s) => ` * - ${s}`).join("\n")}
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "Elexon BMRS", url: "https://bmrs.elexon.co.uk" },
+  { name: "Open-Meteo", url: "https://open-meteo.com" },
+] as const;
+
 export const REAL_FARM = { name: "Beatrice", turbines: 84, ratedMw: 7, installedMw: 588, lat: ${LAT}, lon: ${LON} } as const;
 
 export interface RealDay {

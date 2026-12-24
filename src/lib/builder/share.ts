@@ -4,8 +4,9 @@ import { isHex } from "@/lib/builder/palette";
 
 /**
  * The Theme Editor's share link: the editor's state, minus whatever matches its preset, as base64url JSON after
- * `#s=`. A link can come from anyone, so reading one accepts only known keys with sane values. Text loses `<` and
- * `>`, because FusionCharts shows labels in HTML tooltips; anything else that is off falls back to the default.
+ * `#s=`. A link can come from anyone, so reading one accepts only known keys with sane values. Text loses `<`, `>`
+ * and any `&` that could start a character reference such as `&lt;`, because FusionCharts shows labels in HTML
+ * tooltips; anything else that is off falls back to the default.
  */
 export interface EditorState {
   presetId: string;
@@ -68,11 +69,15 @@ export function encodeState(state: EditorState): string {
   return toBase64Url(JSON.stringify(shared));
 }
 
-/** Plain text: no tags, no control characters, a sensible length. Anything that isn't a string is dropped. */
+/**
+ * Plain text: no tags, no control characters, a sensible length. Anything that isn't a string is dropped. An `&`
+ * before a letter, digit or `#` goes too, so `&lt;img&gt;` can't turn back into a tag, while "Sales & marketing" stays.
+ */
 export function cleanText(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const text = value
     .replace(/[<>]/g, "")
+    .replace(/&+(?=[#a-z0-9])/gi, "")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .trim()
     .slice(0, MAX_TEXT);

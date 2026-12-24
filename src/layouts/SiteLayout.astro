@@ -10,14 +10,17 @@ import { ROUTES } from "@/lib/routes";
 import { CDN } from "@/lib/cdn";
 import { pageHead } from "@/components/site/page-head";
 import { themeInitScript } from "@/components/theme";
-import { sidebarInitScript, sidebarListScript } from "@/components/site/Sidebar";
+import { sidebarInitScript } from "@/components/nav/sidebar-state";
 import { TopBar } from "@/components/site/TopBar";
 import { Footer } from "@/components/site/Footer";
 import { CommandMenu } from "@/components/site/CommandMenu";
 import { Shortcuts } from "@/components/site/Shortcuts";
-import { ChartSidebar } from "@/components/nav/ChartNav";
-import { MapSidebar } from "@/components/nav/MapNav";
-import { DashboardSidebar } from "@/components/nav/DashboardNav";
+import { mapOutline } from "@/lib/map-tree";
+import Sidebar from "@/components/nav/Sidebar.astro";
+import { ChartNav } from "@/components/nav/ChartNav";
+import { MapNav } from "@/components/nav/MapNav";
+import { DashboardNav } from "@/components/nav/DashboardNav";
+import { ComparisonNav } from "@/components/nav/ComparisonNav";
 
 interface Props {
   /** The page's own title, which the browser tab shows before the site's name. Leave it out for the site's name alone. */
@@ -90,10 +93,11 @@ const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.
     <div class="flex min-h-screen flex-col">
       <TopBar client:load path={path} showNav={section !== null} />
       <div class="flex flex-1">
-        {(section === "charts" || section === "stock") && <ChartSidebar client:load category={section} path={path} />}
-        {section === "maps" && <MapSidebar client:load path={path} />}
-        {section === "dashboards" && <DashboardSidebar client:load path={path} />}
-        {section && <script is:inline set:html={sidebarListScript(section)} />}
+        {/* Each section's list is static HTML in one frame; only the Maps list, which loads its catalog on demand, is an island. */}
+        {(section === "charts" || section === "stock") && <Sidebar section={section}><ChartNav category={section} path={path} /></Sidebar>}
+        {section === "maps" && <Sidebar section="maps"><MapNav client:idle path={path} outline={mapOutline()} /></Sidebar>}
+        {section === "dashboards" && <Sidebar section="dashboards"><DashboardNav path={path} /></Sidebar>}
+        {section === "comparisons" && <Sidebar section="comparisons"><ComparisonNav path={path} /></Sidebar>}
         <main id="main" tabindex="-1" class="min-w-0 flex-1 focus:outline-none">
           <slot />
         </main>

@@ -1,5 +1,6 @@
 import { chartHref, groupsIn } from "@/lib/catalog";
 import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
+import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
 import { LATEST_CDN } from "@/lib/ai-prompt";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { MAPS } from "@/lib/map-tree";
@@ -51,7 +52,7 @@ export function siteSummary(): { summary: string; about: string; notes: string[]
       "A chart's `type` is its FusionCharts alias, such as `column2d`. Each demo's Markdown names it, with the modules to register.",
       "The world and usa maps ship in `fusioncharts`. Every other map comes from the `fusionmaps` package or the CDN.",
       "Demos that list sources draw real data, each dataset confirmed by at least two independent pages. The rest draw sample data.",
-      "Dashboards and live map examples run on data simulated in the browser.",
+      "Many dashboards replay real open data, and the rest are simulated. Most map examples are simulated.",
       "Charts show a FusionCharts trial watermark until a licence key is set.",
       `The FusionCharts documentation is at ${DOCS_URL}.`,
     ],
@@ -114,6 +115,7 @@ export function llmsTxt(url: UrlOf): string {
     "",
     `- [All key pages in one file](${url(LLMS_FULL_PATH)}): The Markdown of the overviews, tools and every demo's summary, in one file`,
     item(url, "Solutions", ROUTES.solutions, "How teams in twelve industries use FusionCharts, with dashboards to try"),
+    item(url, "Comparisons", ROUTES.comparisons, `FusionCharts beside ${fmt(COMPARISON_PAGES.length - 1)} popular chart libraries, fact by fact, with sources`),
     item(url, "Home", ROUTES.home, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
     `- [FusionCharts documentation](${DOCS_URL}): Guides, chart attributes and API reference`,
     "",

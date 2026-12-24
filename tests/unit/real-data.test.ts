@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoricalTable, cited, copyAttrs, needReal, points, realData, sample, sourceLine, unitText, type Real } from "@/lib/real-data";
+import { categoricalTable, cited, copyAttrs, needReal, points, realData, sample, siteOf, sourceLine, unitText, type Real } from "@/lib/real-data";
 import { COLUMN_BAR } from "@/lib/real-data/column-bar";
 
 /**
@@ -13,6 +13,12 @@ const MODULES = import.meta.glob<Record<string, unknown>>(["../../src/lib/real-d
 const ENTRIES = Object.entries(MODULES).flatMap(([file, mod]) =>
   Object.values(mod).flatMap((table) => Object.entries(table as Record<string, Real>).map(([slug, set]) => ({ file, slug, set }))),
 );
+
+/**
+ * Datasets whose sources all sit on one site, each with the reason it is still sound. Keep this list short: a second,
+ * independent site is always the better fix.
+ */
+const ONE_SITE: Record<string, string> = {};
 
 describe("real data modules", () => {
   it("are found, one entry per demo", () => {
@@ -44,6 +50,13 @@ describe("real data modules", () => {
       }
       if (set.note) expect(set.note, slug).not.toContain("·");
     }
+  });
+
+  it("confirm every dataset on at least two different sites, apart from the listed exceptions", () => {
+    const oneSite = ENTRIES.filter(({ set }) => new Set(set.sources.map((s) => siteOf(s.url))).size < 2).map((e) => e.slug);
+    expect(oneSite.filter((slug) => !(slug in ONE_SITE)), "datasets whose sources all sit on one site").toEqual([]);
+    expect(Object.keys(ONE_SITE).filter((slug) => !oneSite.includes(slug)), "exceptions that are no longer needed").toEqual([]);
+    for (const [slug, why] of Object.entries(ONE_SITE)) expect(why.length, slug).toBeGreaterThan(40);
   });
 
   it("give every series one value per category", () => {

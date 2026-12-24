@@ -1,4 +1,5 @@
 import { rng } from "@/lib/data";
+import { clamp } from "@/lib/math";
 
 export const TICK_MS = 250;
 const DT = 0.5;
@@ -188,8 +189,6 @@ export interface WhState {
   load: number[];
   temps: boolean;
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export function clock(t: number): string {
   const m = ((Math.floor(t) % 1440) + 1440) % 1440;

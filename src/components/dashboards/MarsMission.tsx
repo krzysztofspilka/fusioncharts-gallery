@@ -66,6 +66,7 @@ import {
   solView,
   type Metric,
 } from "@/components/dashboards/MarsMission.jezero";
+import { SOURCES } from "@/components/dashboards/MarsMission.real";
 
 const PACKS: Pack[] = ["charts", "widgets"];
 const STREAMS = { co2: co2Feed, rad: radFeed } as const;
@@ -544,12 +545,12 @@ export default function MarsMission() {
 
       <p className="text-[13px] text-muted">
         Real data: Perseverance weather from the{" "}
-        <a href="https://pds-atmospheres.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          NASA PDS
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
         </a>{" "}
         and drives from{" "}
-        <a href="https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          NASA JPL
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
         </a>
         . The ship Meridian and its crew are simulated.
       </p>

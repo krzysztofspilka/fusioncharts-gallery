@@ -50,6 +50,7 @@ import {
   wobble,
   type World,
 } from "@/components/dashboards/EcommerceOps.model";
+import { pad2 } from "@/lib/math";
 
 export const LIVE_MS = 1000;
 export const SCENARIO_MS = 500;
@@ -188,17 +189,15 @@ function worldOf(seed: number): World {
   return w;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /** Clock time as HH:MM. */
 export function hhmm(t: number): string {
   const s = ((t % DAY) + DAY) % DAY;
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}`;
+  return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}`;
 }
 
 export function hhmmss(t: number): string {
   const s = ((t % DAY) + DAY) % DAY;
-  return `${hhmm(t)}:${pad(Math.floor(s % 60))}`;
+  return `${hhmm(t)}:${pad2(Math.floor(s % 60))}`;
 }
 
 const DAY_NAMES = ["Wed 25 Nov", "Thu 26 Nov", "Fri 27 Nov", "Sat 28 Nov", "Sun 29 Nov", "Mon 30 Nov"];
@@ -207,7 +206,7 @@ export const dayName = (t: number) => DAY_NAMES[Math.min(DAY_NAMES.length - 1, M
 /** A FusionTime timestamp in clock time. */
 export function stamp(t: number): string {
   const d = Math.floor(t / DAY);
-  return `2026-11-${pad(26 + d)} ${hhmm(t)}`;
+  return `2026-11-${pad2(26 + d)} ${hhmm(t)}`;
 }
 
 const CELLS_BY_WH: number[][] = WAREHOUSES.map((_, w) => {

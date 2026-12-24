@@ -41,17 +41,17 @@ These ran on the finished tree, in CI's order:
 
 None of these blocked phase 1. They are listed roughly by how soon they matter.
 
-| Follow-up | Why it waits, or what it needs |
-| --- | --- |
-| Choose a host and a domain | Set `SITE_URL`, and `SITE_BASE` for a sub-path, at build time. Add a deploy workflow once the host is known |
-| Real 301 redirects | A host that supports them can serve the list in `src/lib/redirects.ts`. The redirect pages keep working until then |
-| A full Content-Security-Policy | Needs the host. It must allow the map CDN and the inline theme script. The CodePen and StackBlitz form posts need room too |
-| Branch protection on `develop` and `main` | A repository setting, outside the code |
-| Home page content | A later phase decides it. Its home is `src/pages/index.astro` |
-| New kinds of page, such as docs and forms | Their homes are reserved in SPEC.md. Forms need a form service or an Astro adapter first |
-| Index pages for `/demos` and `/tools` | Both return the 404 page today. Decide whether they get pages or redirect to their first section |
-| Error reporting and Core Web Vitals | Needs a chosen service |
-| Group the builders by family, and rename `lib/builder` | From the health check. `lib/builder` holds the Theme Editor's logic and is easy to mix up with `lib/builders` |
-| Move `lens/` out, or make it a workspace package | It is the SDK's own project, with its own lockfile |
-| Build-tool advisories | `pnpm audit --prod` reports advisories in the SVG optimiser Astro uses while building. None reach visitors |
-| Two live controls to check by hand | Under scripted pointer moves, the stock crosshair didn't show, and Spin didn't change its pressed state. The Next.js site behaved the same, so the move didn't cause it |
+| Follow-up | Why it waits, or what it needs | Status on 24 December 2026 |
+| --- | --- | --- |
+| Choose a host and a domain | Set `SITE_URL`, and `SITE_BASE` for a sub-path, at build time. Add a deploy workflow once the host is known | Host chosen: Netlify builds `develop`. The domain is still open, see [`../runbook.md`](../runbook.md) |
+| Real 301 redirects | A host that supports them can serve the list in `src/lib/redirects.ts`. The redirect pages keep working until then | Done on Netlify: the build writes `_redirects` from the same list |
+| A full Content-Security-Policy | Needs the host. It must allow the map CDN and the inline theme script. The CodePen and StackBlitz form posts need room too | Done, with a hash for each inline script |
+| Branch protection on `develop` and `main` | A repository setting, outside the code | Open. A repository setting, listed in the runbook |
+| Home page content | A later phase decides it. Its home is `src/pages/index.astro` | Done: the scroll story |
+| New kinds of page, such as docs and forms | Their homes are reserved in SPEC.md. Forms need a form service or an Astro adapter first | Open. Comparisons joined at `/comparisons` |
+| Index pages for `/demos` and `/tools` | Both return the 404 page today. Decide whether they get pages or redirect to their first section | Open |
+| Error reporting and Core Web Vitals | Needs a chosen service | Open |
+| Group the builders by family, and rename `lib/builder` | From the health check. `lib/builder` holds the Theme Editor's logic and is easy to mix up with `lib/builders` | Open |
+| Move `lens/` out, or make it a workspace package | It is the SDK's own project, with its own lockfile | Done: a pnpm workspace package, with its own CI job |
+| Build-tool advisories | `pnpm audit --prod` reports advisories in the SVG optimiser Astro uses while building. None reach visitors | Open. CI fails only on a critical one |
+| Two live controls to check by hand | Under scripted pointer moves, the stock crosshair didn't show, and Spin didn't change its pressed state. The Next.js site behaved the same, so the move didn't cause it | Open |

@@ -10,12 +10,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OUT = join(ROOT, "src/components/dashboards/MatchDay.real.ts");
-const CACHE = process.env.MATCH_DATA_DIR ?? "/private/tmp/claude-501/s/375376496601/scratchpad/real-sport/cache-wc";
+const CACHE = process.env.MATCH_DATA_DIR ?? join(tmpdir(), "match-day-data");
 const READ_ON = "2026-12-23";
 
 const FIFA_IDS = "17/285023/289292/400021543";
@@ -243,12 +244,12 @@ const body = `/**
  *   against 10 in Reuters' report.
  */
 
-export const MATCH = {
-  name: "FIFA World Cup final",
-  date: "2026-07-19",
-  venue: "New York New Jersey Stadium",
-  attendance: ${Number(live.Attendance)},
-} as const;
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "FIFA", url: "https://www.fifa.com/en/match-centre/match/17/285023/289292/400021543" },
+  { name: "ESPN", url: "https://www.espn.com/soccer/match/_/gameId/760517" },
+  { name: "Sky Sports", url: "https://www.skysports.com/football/spain-vs-argentina/stats/549869" },
+] as const;
 
 /** Each period: the minute it starts from, its regular minutes and the added minutes begun. */
 export const PERIODS: [number, number, number][] = ${json(periods)};

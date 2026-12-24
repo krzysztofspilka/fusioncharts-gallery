@@ -1,0 +1,24 @@
+---
+import { ArrowRightIcon } from "@/components/Icon";
+import { withBase } from "@/lib/base-path";
+
+/** A link to a page of this site with a line about it, as the related charts on a chart page look. */
+interface Props {
+  href: string;
+  title: string;
+  text: string;
+}
+
+const { href, title, text } = Astro.props;
+---
+
+<a
+  href={withBase(href)}
+  class="group flex h-full items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 transition hover:border-line-strong hover:bg-surface2"
+>
+  <span class="min-w-0 flex-1">
+    <span class="block text-sm font-semibold text-ink">{title}</span>
+    <span class="mt-0.5 block text-xs leading-5 text-muted">{text}</span>
+  </span>
+  <ArrowRightIcon size={15} className="shrink-0 text-dim transition group-hover:translate-x-0.5 group-hover:text-ink" />
+</a>

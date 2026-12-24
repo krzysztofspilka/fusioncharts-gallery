@@ -88,7 +88,7 @@ import {
   type ViewMode,
 } from "@/components/dashboards/HospitalCapacity.charts";
 import { BedGrid, HeatLegend, Key, MapChart, PixelChart, Reading, ReplayBar, SeasonBar, SiteCard, SurgePrompt } from "@/components/dashboards/HospitalCapacity.parts";
-import { SEASON_STATE, SEASON_WEEKS } from "@/components/dashboards/HospitalCapacity.real";
+import { SEASON_STATE, SEASON_WEEKS, SOURCES } from "@/components/dashboards/HospitalCapacity.real";
 
 const SEED = 20261217;
 const SCENARIO_SEED = 20261221;
@@ -746,14 +746,19 @@ export default function HospitalCapacity() {
 
       <p className="text-[13px] text-muted">
         Real data:{" "}
-        <a href="https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/ua7e-t2fy" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          CDC NHSN
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
         </a>{" "}
         and{" "}
-        <a href="https://data.cdc.gov/Public-Health-Surveillance/NSSP-Emergency-Department-Visit-Trajectories-by-St/rdmq-nq56" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          CDC NSSP
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
         </a>{" "}
         weekly figures for {SEASON_STATE}. {viewMode === "campus" ? `${HOSPITAL}, ${TOTAL_BEDS.toLocaleString("en-US")} beds,` : `${SYSTEM},`} is simulated at each week&rsquo;s real load.
+        Peak weeks checked against{" "}
+        <a href={SOURCES[2].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[2].name}
+        </a>
+        .
       </p>
     </div>
   );

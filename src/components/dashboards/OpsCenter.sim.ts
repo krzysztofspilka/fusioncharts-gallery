@@ -1,5 +1,6 @@
 import { rng } from "@/lib/data";
 import { timeLabel } from "@/lib/realtime";
+import { clamp } from "@/lib/math";
 
 /**
  * One model for the whole war room. Demand flows through four regions and a
@@ -277,7 +278,6 @@ const AMBIENT = [
 
 const DEPLOYS = ["search", "auth", "gateway", "edge"];
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const ease = (x: number) => x * x * (3 - 2 * x);
 const perTick = (ratePerSecond: number) => 1 - Math.pow(1 - Math.min(0.999, ratePerSecond), DT);
 const approach = (v: number, target: number, k: number) => {

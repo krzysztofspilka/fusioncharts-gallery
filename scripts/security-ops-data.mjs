@@ -212,6 +212,12 @@ const header = `/**
 
 const body = `${header}
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "CISA KEV catalog", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+  { name: "NIST NVD", url: "https://nvd.nist.gov/vuln" },
+] as const;
+
 /** Day 0 of the replay. Every day below counts from it. */
 export const KEV_FIRST_DAY = "${FIRST_DAY}";
 /** The last day with data. */

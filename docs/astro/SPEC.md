@@ -1,6 +1,13 @@
 # Spec: fusion.com on Astro, phase 1
 
-Phase 1 moved the FusionCharts demo site from Next.js 16 to Astro 7, one to one. Every page kept its look and behaviour. Only the addresses changed, and every old address redirects to its new one. The one new page is a blank home page at `/`. Phase 1 finished on 23 December 2026, and every success criterion below is met.
+Phase 1 moved the FusionCharts demo site from Next.js 16 to Astro 7, one to one. Every page kept its look and behaviour. Only the addresses changed, and every old address redirects to its new one. The one new page was a blank home page at `/`. Phase 1 finished on 23 December 2026, and every success criterion below is met.
+
+Since then:
+
+- the home page has become a scroll story that ends at the Pale Blue Dot, described in [`../showcase/STORY.md`](../showcase/STORY.md);
+- a Comparisons section sets FusionCharts beside other charting libraries, at `/comparisons`;
+- Netlify serves the site from `develop`, with real 301 redirects and a content security policy, as [`../runbook.md`](../runbook.md) describes;
+- Lens has become a pnpm workspace package, with its own checks in CI.
 
 This site becomes the base of the new fusion.com. Later phases add the rest, such as docs and forms. The blog stays on WordPress, outside this site.
 
@@ -24,7 +31,7 @@ This site becomes the base of the new fusion.com. Later phases add the rest, suc
 | Unit tests | Vitest | 5.1 |
 | Browser tests | Playwright, on desktop Chrome and a Pixel 7 | 1.66 |
 | Lint and dead code | ESLint 10 with React and Astro rules, and knip | |
-| Runtime | Node 22.23.4 or newer (`.nvmrc` pins 24) and pnpm 10 | |
+| Runtime | Node 24 or newer, as `.nvmrc` names, and pnpm 10 | |
 
 ## Commands
 
@@ -46,6 +53,8 @@ Two environment variables place the build. Set them at build time:
 | `SITE_URL` | `https://www.example.com` | `http://127.0.0.1:4321` |
 | `SITE_BASE` | `/fusion` for a GitHub Pages project site | `/` |
 
+Two more shape it. `SITE_INDEXING` decides whether crawlers may read the site, and `PUBLIC_FUSIONCHARTS_LICENSE` carries the FusionCharts licence key. [`../runbook.md`](../runbook.md) has the full list.
+
 ## Addresses
 
 Pages are grouped by what they are for. Demos sit under `/demos` and tools under `/tools`. Landing pages sit at the top level.
@@ -65,6 +74,7 @@ Pages are grouped by what they are for. Demos sit under `/demos` and tools under
 | Theme Editor | `/theme-editor` | `/tools/theme-editor` |
 | Lens | `/lens` | `/tools/lens` |
 | Solutions | `/solutions` | `/solutions` |
+| Comparisons, added after phase 1 | none | `/comparisons` and `/comparisons/<library>` |
 | Draft | `/draft` | removed on 23 December 2026; its notes are in `docs/roadmap.md` |
 | Gallery tile pictures | `/thumbs/<mode>/<slug>.svg` | unchanged |
 
@@ -79,7 +89,7 @@ Older addresses that the Next.js site already redirected keep working and now go
 | `/maps/examples/honeycomb-tile-map` | `/demos/charts/honeycomb-tile-map` |
 | `/c/<former map demo>`, such as `/c/asia-map` | `/demos/maps/browse?map=asia` |
 
-**How redirects work.** `src/lib/redirects.ts` lists every old address. `src/pages/[...legacy].astro` writes a small page at each one. A script on that page moves the reader on and keeps the query and the `#fragment`, so map names and Theme Editor share links survive. Without JavaScript, a refresh tag does the same. A host that supports real redirects can later answer with a 301 from the same list.
+**How redirects work.** `src/lib/redirects.ts` lists every old address. On Netlify, the build turns the list into `dist/_redirects`, a forced 301 for each. For other hosts, `src/pages/[...legacy].astro` also writes a small page at each one. A script on that page moves the reader on and keeps the query and the `#fragment`, so map names and Theme Editor share links survive. Without JavaScript, a refresh tag does the same. 
 
 **Trailing slashes.** Addresses have none, as before. The build writes `/demos/charts` to `dist/demos/charts.html`. The host must serve `/x` from `x.html`. Most static hosts do this out of the box, GitHub Pages included. On nginx, add `try_files $uri $uri.html =404`.
 
@@ -102,12 +112,13 @@ src/
     SiteLayout.astro      the page shell and its metadata
   components/
     site/                 the shell around every page, such as the header and footer
-    nav/                  each section's sidebar list
+    nav/                  each section's sidebar: the static frame in Sidebar.astro and one list per section
     charts/               the Charts and Stock gallery and the demo page
     map-demos/            the Maps overview, the map browser and the examples
     dashboards/           the 30 dashboards and their shared kit
     builder/              the Theme Editor
     lens/                 the Lens page
+    comparisons/          the Comparisons pages' parts
     showcase/             the page and tile shared by dashboards and map examples
     solutions/            the Solutions gallery
     *.tsx                 small building blocks shared by several sections, such as Link and Icon
@@ -115,14 +126,13 @@ src/
   styles/global.css       Tailwind, theme colours and global CSS
 tests/                    Playwright specs, and Vitest unit tests in tests/unit
 docs/                     this spec, the plan's record and the health check
-lens/                     the FusionLens SDK pilot, its own package; the site imports it as @lens
+lens/                     the FusionLens SDK pilot, a pnpm workspace package; the site imports it as @lens
 ```
 
 **Homes reserved for later.** Nothing below exists yet. Each has an obvious place, so it never needs a new structure:
 
 | Later | Address | Where it goes |
 | --- | --- | --- |
-| Home page content | `/` | `src/pages/index.astro`, with sections in `src/components/home/` |
 | Docs | `/docs/...` | `src/pages/docs/`, with the text in an Astro content collection under `src/content/docs/` |
 | Forms, such as contact and trial | `/contact`, `/trial` | `src/pages/contact.astro` and `src/pages/trial.astro`, with fields in `src/components/forms/`. A static site can't receive a form, so a form service or an Astro adapter comes first (ask first) |
 | More landing pages | `/solutions/<industry>` | `src/pages/solutions/<industry>.astro` |
@@ -144,9 +154,9 @@ lens/                     the FusionLens SDK pilot, its own package; the site im
 
 **Islands share modules, not React context.** Each island is its own React root. Module state is shared, as with the theme store in `components/theme.tsx` and the chart loader in `lib/fusion.ts`. One island tells another with a window event, as the header's menu button opens the sidebar with `OPEN_SIDEBAR`.
 
-**Full page loads.** There is no client-side router. Each link loads a page, and Astro prefetches it on hover. State that once lasted between pages now lives in the address or in `sessionStorage`. The collapsed sidebar and the sidebar's scroll position work this way.
+**Full page loads.** There is no client-side router. Each link loads a page, and Astro prefetches it on hover. Sidebar links prefetch on tap instead. State that once lasted between pages now lives in the address or in `sessionStorage`. The collapsed sidebar and the sidebar's scroll position work this way.
 
-**One sidebar island per section.** Each section's sidebar, such as `MapSidebar`, wraps the shared `Sidebar` frame. A charts page never downloads the 2,154 map names.
+**Sidebars are static HTML.** `nav/Sidebar.astro` frames each section's list, drawn once for the desktop panel and the phone menu, and `nav/sidebar.ts` runs the filter, the collapse and the phone menu. Only the Maps list is an island, and it loads the 2,154 map names when a reader opens a continent or searches.
 
 **Links know the base path.** Addresses in `src/lib/routes.ts` never include `SITE_BASE`. React code links with `<Link href>` from `components/Link.tsx`. Astro files use `withBase()` from `lib/base-path.ts`. Code that sends the reader somewhere calls `goTo()`. Islands get the current page as a `path` prop, already without the base.
 
@@ -217,7 +227,7 @@ All eight were met when phase 1 finished. Keep them true.
 | Decision | Why |
 | --- | --- |
 | Static pages with React islands, no client router | Pages are content plus a few live parts. A full page load also clears each dashboard's timers, which a client router would leave running. Prefetch on hover keeps moves between pages quick |
-| One sidebar island per section | Each section's list ships only with its own pages, as `next/dynamic` did before |
+| Static sidebars | Each section's list is plain HTML; only Maps hydrates, and its catalog loads on demand |
 | Collapse and list position kept in `sessionStorage` | They lasted between pages in the single-page app. An attribute set in `<head>` before paint avoids a flash |
 | A `Link` component and `withBase()` | `SITE_BASE` can move the whole site under a sub-path with no code change |
 | Redirect pages written from a list, not Astro's `redirects` config | Astro's static redirects drop the query and the fragment, which carry map names and Theme Editor share links |
@@ -231,16 +241,15 @@ All eight were met when phase 1 finished. Keep them true.
 
 | Item | Why it waits |
 | --- | --- |
-| Home page content | A later phase decides it |
 | New kinds of page, such as docs and forms | A later phase. Their homes are reserved above |
 | `/demos` and `/tools` index pages | Not in phase 1. Both addresses return the 404 page for now |
-| Real 301 redirects and a full Content-Security-Policy | Both need a chosen host |
+| Real 301 redirects and a full Content-Security-Policy | Done on Netlify, after phase 1 |
 | Error reporting and Core Web Vitals | Needs a chosen service |
 
 ## Open questions
 
 None of these blocked phase 1. Each needs the team's call.
 
-1. Which host serves the site, and at which domain or sub-path?
+1. At which domain or sub-path does the site go live? Netlify serves it today. [`../runbook.md`](../runbook.md) describes the decision.
 2. Should `/blog` on the new domain proxy to WordPress, or link out?
 3. Should `/demos` and `/tools` get index pages, or redirect to their first section?

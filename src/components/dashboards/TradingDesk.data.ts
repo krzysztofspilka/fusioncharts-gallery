@@ -1,4 +1,5 @@
 import { CLOSES, CURVE_TAIL, DAYS, FED_MEETINGS, FED_MOVES, REPLAY_FROM } from "@/components/dashboards/TradingDesk.real";
+import { gauss, pad2, roundTo } from "@/lib/math";
 
 /**
  * The desk's instruments and their real daily closes, 2024 to 2026: currencies from the Fed's H.10, Treasury yields
@@ -95,7 +96,6 @@ export const security = (symbol: string): Security => SECURITIES[Math.max(0, sec
 
 /* Calendar ----------------------------------------------------------------------------------------- */
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const localTime = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).getTime();
@@ -108,7 +108,7 @@ export const DATES: string[] = (() => {
   const out = [DAYS.first];
   for (const g of DAYS.gaps) {
     at.setUTCDate(at.getUTCDate() + Number(g));
-    out.push(`${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1)}-${pad(at.getUTCDate())}`);
+    out.push(`${at.getUTCFullYear()}-${pad2(at.getUTCMonth() + 1)}-${pad2(at.getUTCDate())}`);
   }
   return out;
 })();
@@ -186,8 +186,6 @@ export function changeOf(s: Security, last: number, prev: number): number {
   return s.kind === "yield" ? (last - prev) * 100 : (last / prev - 1) * 100;
 }
 
-const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;
-
 function build(s: Security, day: number): Market {
   const all = closes[s.symbol].slice(0, day);
   const bars: Bar[] = [];
@@ -200,11 +198,11 @@ function build(s: Security, day: number): Market {
       date: DATES[i],
       t: TIMES[i],
       c: all[i],
-      chg: round(changeOf(s, all[i], all[i - 1]), 2),
-      sma20: round(mid, d),
-      sma50: round(mean(all.slice(i - 49, i + 1)), d),
-      upper: round(mid + 2 * spread, d),
-      lower: round(mid - 2 * spread, d),
+      chg: roundTo(changeOf(s, all[i], all[i - 1]), 2),
+      sma20: roundTo(mid, d),
+      sma50: roundTo(mean(all.slice(i - 49, i + 1)), d),
+      upper: roundTo(mid + 2 * spread, d),
+      lower: roundTo(mid - 2 * spread, d),
     });
   }
   const first = DATES[SHOW_FROM];
@@ -282,10 +280,5 @@ export function correlations(list: Security[], day: number): number[][] {
   return z.map((a) => z.map((b) => a.reduce((t, x, i) => t + x * b[i], 0) / Math.max(1, a.length - 1)));
 }
 
-export function gaussian(rand: () => number): () => number {
-  return () => {
-    const u = Math.max(rand(), 1e-9);
-    const v = rand();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  };
-}
+/** Standard normal draws from a uniform stream. */
+export const gaussian = (rand: () => number) => () => gauss(rand);

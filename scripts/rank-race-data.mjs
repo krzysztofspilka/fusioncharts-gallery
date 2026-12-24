@@ -138,9 +138,18 @@ writeFileSync(
  * (https://api.open.fec.gov/developers/). Public domain, as a work of the US federal government.
  * Check: each campaign's reports add up, within $${TOLERANCE.toLocaleString("en-US")}, to the FEC's presidential summary.
  * Four period totals were also checked against news coverage of the filings.
+ * OpenSecrets, which compiles the same filings on its own, agrees for the two largest campaigns, read 2026-12-24:
+ * Harris $1,151M raised against $1,139M net and Trump $463.7M against $463.3M. Its "raised" is a wider measure,
+ * so smaller campaigns differ more. https://www.opensecrets.org/2024-presidential-race
  * Net receipts are receipts less refunds, loan repayments and offsets, as the FEC counts them. Between two filings
  * a total moves in a straight line, so month ends inside a quarter are estimates.
  */
+
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "FEC filings", url: "https://www.fec.gov/data/" },
+  { name: "OpenSecrets", url: "https://www.opensecrets.org/2024-presidential-race" },
+] as const;
 
 /** Days from 31 December 2022 for each month end. */
 export const MONTH_DAYS = [${monthEnds.map((d) => d - monthEnds[0]).join(", ")}];

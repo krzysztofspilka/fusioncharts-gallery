@@ -143,7 +143,6 @@ export function createChatPanel(options: CreateChatPanelOptions): ChatPanel {
   panel.append(head, log, foot);
   root.append(panel, live);
 
-  let shown = false;
   let destroyed = false;
   let last: ChatState | null = null;
   /** Turns already announced as settled, so a redraw does not announce them again. */
@@ -400,14 +399,12 @@ export function createChatPanel(options: CreateChatPanelOptions): ChatPanel {
     },
     show(focus) {
       if (destroyed) return;
-      shown = true;
       panel.hidden = false;
       unsubscribe ??= controller.subscribe(render);
       render(controller.getState());
       if (focus) input.focus({ preventScroll: true });
     },
     hide() {
-      shown = false;
       unsubscribe?.();
       unsubscribe = null;
       panel.hidden = true;
@@ -422,7 +419,6 @@ export function createChatPanel(options: CreateChatPanelOptions): ChatPanel {
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      shown = false;
       unsubscribe?.();
       unsubscribe = null;
       releaseKeys();

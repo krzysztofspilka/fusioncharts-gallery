@@ -182,7 +182,7 @@
           <p class="eyebrow">Where the request goes</p>
           <ul>
             <li>Only to your endpoint: a same-origin path you name, or a function you supply. Lens never calls a model service itself, and no model key is ever in the page.</li>
-            <li>A relay is included. <code>scripts/ai-relay.mjs</code> connects your endpoint to Claude with the key kept on your server; for another model provider, two functions change.</li>
+            <li>A relay is included. <code>scripts/ai-relay.mjs</code> connects your endpoint to Claude with the key kept on your server. It is closed by default: it needs your session check or a shared secret, and the origins of your pages. For another model provider, two functions change.</li>
           </ul>
         </div>
         <div>

@@ -11,6 +11,7 @@ import {
   TRUCKS,
   type Route,
 } from "@/components/dashboards/AutonomousMine.geo";
+import { clamp, gauss } from "@/lib/math";
 
 /**
  * The Ardena Iron operations model. One step is one simulated minute; a dashboard tick runs
@@ -255,13 +256,6 @@ export interface MineSim {
 }
 
 /* Small helpers -------------------------------------------------------------------------------- */
-
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-
-function gauss(r: () => number): number {
-  const u = Math.max(1e-9, r());
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
-}
 
 function append<T>(list: T[], item: T, cap: number): T[] {
   const next = list.length >= cap ? list.slice(list.length - cap + 1) : list.slice();

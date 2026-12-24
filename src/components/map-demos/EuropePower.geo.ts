@@ -5,36 +5,19 @@
  * FusionMaps ships no projection with its map definitions. The Europe map (450 by 440 base
  * units) matches an azimuthal equidistant projection centred on 36° N 2° W followed by an
  * affine fit; checked against 15 headlands and ports, it lands within about 1 to 2 base units
- * (10 to 20 km) of the map's own coastline.
+ * (10 to 20 km) of the map's own coastline. The projection is `projectEurope` in `lib/geo/projections`.
  */
+
+import { projectEurope, type Point } from "@/lib/geo/projections";
+
+export type { Point };
+/** Latitude and longitude to Europe map base units. */
+export const project = projectEurope;
 
 export const MAP_ALIAS = "europe";
 export const MAP_TYPE = "maps/europe";
 export const BASE_W = 450;
 export const BASE_H = 440;
-
-const RAD = Math.PI / 180;
-const SIN0 = Math.sin(36 * RAD);
-const COS0 = Math.cos(36 * RAD);
-const FIT = [644.792, -13.919, 104.026, 12.214, 651.705, 427.271] as const;
-
-export interface Point {
-  x: number;
-  y: number;
-}
-
-/** Latitude and longitude to Europe map base units. */
-export function project(lat: number, lon: number): Point {
-  const p = lat * RAD;
-  const l = (lon + 2) * RAD;
-  const c = Math.max(-1, Math.min(1, SIN0 * Math.sin(p) + COS0 * Math.cos(p) * Math.cos(l)));
-  const a = Math.acos(c);
-  const k = a < 1e-9 ? 1 : a / Math.sin(a);
-  const u = k * Math.cos(p) * Math.sin(l);
-  const v = -k * (COS0 * Math.sin(p) - SIN0 * Math.cos(p) * Math.cos(l));
-  const [ta, tb, tc, td, te, tf] = FIT;
-  return { x: ta * u + tb * v + tc, y: td * u + te * v + tf };
-}
 
 /**
  * The rows of the map to show, in base units. The map always shows its full width, so FusionMaps

@@ -106,7 +106,8 @@ test.describe("sitemap.xml", () => {
     expect(parsed.error).toBeNull();
     expect(parsed.root).toBe("http://www.sitemaps.org/schemas/sitemap/0.9");
     expect(parsed.locs.map(local)).toEqual(SITE_PAGES.map(withBase));
-    for (const date of parsed.dates) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // No lastmod: the build date on every page would claim they all changed on each deploy.
+    expect(parsed.dates).toEqual([]);
     expect(await failing(request, parsed.locs.map(local), (type) => type.startsWith("text/html"))).toEqual([]);
   });
 });

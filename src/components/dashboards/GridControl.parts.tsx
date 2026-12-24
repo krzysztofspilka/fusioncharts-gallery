@@ -8,7 +8,7 @@ import type { ChartMode } from "@/lib/skins";
 import { CIRCUITS, circuitName, SGT_LIMIT, SGTS, SUB_BY_ID, type Sub } from "@/components/dashboards/GridControl.net";
 import { ampsOf, BAND_SHARE, clock, DAY, forecastAt, loadStatus, pctText, RATING_A, SUB_INDEX, type Frame, type MinuteRow } from "@/components/dashboards/GridControl.sim";
 import { ink, SERIES, surface } from "@/components/dashboards/GridControl.charts";
-import { REAL_DATE } from "@/components/dashboards/GridControl.real";
+import { REAL_DATE, SOURCES } from "@/components/dashboards/GridControl.real";
 
 const LABEL = "text-[13px] text-muted";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -436,6 +436,8 @@ export function ReplayBar({
 }
 
 const LINK_CLASS = "underline decoration-dotted underline-offset-2 hover:text-ink";
+/** Elexon's licence asks every page that shows BMRS data to carry this statement and link to the licence. */
+const BMRS_LICENCE = "https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/";
 
 /** The footnote: what is real, what is simulated, and the sources. */
 export function Sources({ sim }: { sim: boolean }) {
@@ -443,13 +445,19 @@ export function Sources({ sim }: { sim: boolean }) {
     <p className="text-[13px] text-muted">
       Great Britain&apos;s real grid on {REAL_DATE}, 15 s of the day a second. The network below the national totals is simulated
       {sim ? ", and so is the trip now playing" : ""}. Sources:{" "}
-      <a href="https://bmrs.elexon.co.uk" target="_blank" rel="noreferrer" className={LINK_CLASS}>
-        Elexon BMRS
+      <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        {SOURCES[0].name}
       </a>
       ,{" "}
-      <a href="https://www.neso.energy/data-portal" target="_blank" rel="noreferrer" className={LINK_CLASS}>
-        NESO Data Portal
+      <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        {SOURCES[1].name}
       </a>
+      <span className="mt-1 block">
+        <a href={BMRS_LICENCE} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+          Contains BMRS data © Elexon Limited copyright and database right 2026
+        </a>
+        . Supported by National Energy SO Open Data.
+      </span>
     </p>
   );
 }

@@ -3,7 +3,10 @@
 # The content security policy allows only this site, plus:
 # - cdn.fusioncharts.com, where the map explorer loads map scripts;
 # - codepen.io and stackblitz.com, which the Open in CodePen and StackBlitz buttons post a form to.
-# Inline scripts and styles stay allowed: Astro's islands, the theme script in <head> and FusionCharts' SVG need them.
+# Inline styles stay allowed, because FusionCharts draws with them. Inline scripts are allowed here too, but only until
+# the build replaces 'unsafe-inline' in script-src with a hash of each inline script the pages hold: Astro's islands,
+# the theme script in <head> and the redirect pages' script (src/lib/edge/netlify-build.ts). A new inline script needs
+# no change here. An inline event handler, such as onload="...", keeps 'unsafe-inline' and the build log says where.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -24,6 +27,16 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 /og/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Data files and map pictures that demos fetch, and the header logo. They keep their names too.
+/data/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/maps/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/brand/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 /favicon.svg
@@ -57,6 +70,6 @@
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=300, must-revalidate
 
-# The Markdown twins, such as /demos/charts/column-chart.md, get their type and caching from the edge function in
-# netlify/edge-functions/markdown.ts. A rule here would need a wildcard before ".md", and Netlify may read such a
+# The Markdown twins, such as /demos/charts/column-chart.md, get their type, caching and noindex from the edge function
+# in netlify/edge-functions/markdown.ts. A rule here would need a wildcard before ".md", and Netlify may read such a
 # wildcard as matching every path, which would serve every page as Markdown.

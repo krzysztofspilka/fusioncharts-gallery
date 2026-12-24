@@ -4,8 +4,10 @@
  *
  * The FusionMaps `worldwithcountries` map is a Miller cylindrical projection. `project` turns
  * latitude and longitude into its own units (2560 by 1120), fitted to its coastlines and
- * good to a few units, the same fit the Outbreak example uses.
+ * good to a few units, the same fit the Outbreak example uses: `projectWorld` in `lib/geo/projections`.
  */
+
+import { projectWorld, RAD } from "@/lib/geo/projections";
 
 export const WORLD_ALIAS = "worldwithcountries";
 
@@ -19,16 +21,7 @@ export const MAP_H = 1120;
  */
 export const CROP_TOP = 140;
 
-const RAD = Math.PI / 180;
-
-export interface Point {
-  x: number;
-  y: number;
-}
-
-export function project(lat: number, lon: number): Point {
-  return { x: 1007.1 + 5.889 * lon, y: 726.8 - 424.75 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat * RAD)) };
-}
+export const project = projectWorld;
 
 /** Great-circle distance in nautical miles. */
 function nm(lat1: number, lon1: number, lat2: number, lon2: number): number {

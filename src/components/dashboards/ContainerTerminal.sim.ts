@@ -12,6 +12,7 @@
  */
 import { rng } from "@/lib/data";
 import { PORT_QUARTERS, REPLAY_QUARTER, type PortQuarter } from "@/components/dashboards/ContainerTerminal.data";
+import { clamp, gauss, pad2 } from "@/lib/math";
 
 export type Level = "normal" | "watch" | "critical" | "offline";
 
@@ -300,11 +301,9 @@ export interface Sim {
 
 /* ---------- Small helpers ---------- */
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 export function clock(t: number): string {
   const m = ((Math.round(t) % DAY) + DAY) % DAY;
-  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
 }
 
 function dayOf(t: number): number {
@@ -344,11 +343,6 @@ export function deviation(minutes: number): string {
   return m < 90 ? `${sign}${Math.round(m)} min` : `${sign}${(m / 60).toFixed(m < 600 ? 1 : 0).replace(/\.0$/, "")} h`;
 }
 
-function gauss(r: () => number): number {
-  const u = Math.max(1e-9, r());
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
-}
-
 function poisson(r: () => number, lambda: number): number {
   if (lambda <= 0) return 0;
   if (lambda > 30) return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * gauss(r)));
@@ -363,7 +357,6 @@ function poisson(r: () => number, lambda: number): number {
 }
 
 const between = (r: () => number, lo: number, hi: number) => lo + (hi - lo) * r();
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 const laneOf = (sec: number) => (sec < 4 ? 0 : sec < 7 ? 1 : 2);
 
@@ -582,7 +575,7 @@ function initialState(t0: number, anchor: number, scenario: boolean, quarter: st
       vega.berth = Math.max(vega.planBerth, vega.eta + 60);
     }
   }
-  const cranes: Crane[] = HOME.map((pos, i) => ({ id: `QC${pad(i + 1)}`, home: HOME_LANE[i], pos, target: pos, call: null, lend: null, state: "idle", faultUntil: 0 }));
+  const cranes: Crane[] = HOME.map((pos, i) => ({ id: `QC${pad2(i + 1)}`, home: HOME_LANE[i], pos, target: pos, call: null, lend: null, state: "idle", faultUntil: 0 }));
   const lineBoxes = [3100, 2700, 2300, 1900, 1600, 1100, 800, 500];
   const lineDays = [3.1, 4.6, 3.4, 5.2, 2.8, 3.9, 6.1, 4.2];
   return {
@@ -916,7 +909,7 @@ export function step(s: Sim): Sim {
     const sp = r();
     const setpoint = sp < 0.3 ? -18 : sp < 0.75 ? 2 : sp < 0.9 ? 13.3 : 5;
     const issue: ReeferIssue = {
-      id: `R${pad(block + 1)}-${String(slot).padStart(3, "0")}`,
+      id: `R${pad2(block + 1)}-${String(slot).padStart(3, "0")}`,
       block,
       slot,
       setpoint,
@@ -935,7 +928,7 @@ export function step(s: Sim): Sim {
     const slot = 1 + Math.floor(r() * 140);
     const n = 1 + Math.floor(r() * 3);
     for (let k = 0; k < n; k++) issues.push(newIssue("power", block, slot + k));
-    log("watch", `Power lost on ${n} reefer ${n === 1 ? "plug" : "plugs"}`, `Block R${pad(block + 1)}, electricians called`, { kind: "reefer", id: issues[issues.length - 1].id });
+    log("watch", `Power lost on ${n} reefer ${n === 1 ? "plug" : "plugs"}`, `Block R${pad2(block + 1)}, electricians called`, { kind: "reefer", id: issues[issues.length - 1].id });
   }
   for (const x of issues) {
     const was = s.reefer.issues.find((y) => y.id === x.id);
@@ -1121,7 +1114,7 @@ export function blockReefers(s: Sim, i: number): { id: string; setpoint: number;
   const r = rng(31 * (block + 1));
   while (out.length < 6) {
     const slot = 1 + Math.floor(r() * 150);
-    const id = `R${pad(block + 1)}-${String(slot).padStart(3, "0")}`;
+    const id = `R${pad2(block + 1)}-${String(slot).padStart(3, "0")}`;
     if (out.some((x) => x.id === id)) continue;
     const sp = r();
     const setpoint = sp < 0.3 ? -18 : sp < 0.75 ? 2 : sp < 0.9 ? 13.3 : 5;

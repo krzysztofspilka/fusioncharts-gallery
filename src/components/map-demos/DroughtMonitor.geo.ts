@@ -10,9 +10,7 @@
  * weighted count of its cells. Counties are read at run time from the state map the reader opens.
  */
 
-const RAD = Math.PI / 180;
-const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / RAD;
-const unmerc = (m: number) => (2 * Math.atan(Math.exp(m * RAD)) - Math.PI / 2) / RAD;
+import { inverseMercatorDeg as unmerc, mercatorDeg as merc, RAD } from "@/lib/geo/projections";
 
 export const US_ALIAS = "usa";
 const US_PROJ = { a: 1559.65, b: 715.485, k: 12.4529 };

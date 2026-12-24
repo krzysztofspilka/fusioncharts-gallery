@@ -2,7 +2,7 @@
 
 Every demo in the Charts section shows real, positive data, confirmed in at least two independent sources. Each chart carries a title and a source line, the way Highcharts' demos read "Source: Wikipedia.org".
 
-The Stock page follows the same rule wherever open data exists. All 10 Market & Economy demos draw real open data. The Stock & Trading demos draw real open prices where a source publishes them. A short list stays simulated, because no open source publishes what they need, such as trading volume or an order book. Those demos print "Simulated data: …" in place of a source line. Maps and Dashboards keep their simulated data.
+The Stock page follows the same rule wherever open data exists. All 10 Market & Economy demos draw real open data. The Stock & Trading demos draw real open prices where a source publishes them. A short list stays simulated, because no open source publishes what they need, such as trading volume or an order book. Those demos print "Simulated data: …" in place of a source line. Maps keep their simulated data. 18 dashboards replay real open data, and `dashboards.md` covers them.
 
 Only open sources are used: data that is free to reuse, or plain facts. Never crypto-exchange data, whose terms forbid republishing it. Never the levels of an index provider, such as the S&P 500 or the VIX. Never a single company.
 
@@ -18,6 +18,7 @@ This folder holds the research, one Markdown file per group, and this file expla
 | Real-time, Time & Finance, Project | `realtime-time-project.md` | `realtime.ts`, `time-finance.ts` and `project.ts`, and a `-creative.ts` module for each group's creative demos. Two long series load from `public/data`, built by `scripts/real-data-files.sh` | Done |
 | Market & Economy, on the Stock page | `market.md` | `market-breadth.ts` and `market-economy.ts`, loaded with the `market` family. `pnpm gen:market-data` writes their data blocks from the sources | Done |
 | Stock & Trading, on the Stock page | `stock.md` | `stock.ts` for the captions and sources, and `markets-shared.ts` for the prices, which `pnpm gen:stock-data` writes. The demos in `SIMULATED` in `tests/catalog-data.spec.ts` stay simulated | Done |
+| Dashboards with real data | `dashboards.md` | Each dashboard's `X.real.ts` exports `SOURCES`, and a script in `scripts/` writes its data. `docs/data-refresh.md` lists the scripts | Done |
 
 ## The parts
 
@@ -29,7 +30,8 @@ This folder holds the research, one Markdown file per group, and this file expla
 | `src/lib/builders/*.ts` | The builders, which turn a dataset into a FusionCharts config, a data summary and a list of sources |
 | `src/components/charts/ChartDemoPage.astro` | The demo page. It lists the sources under the chart |
 | `tests/catalog-data.spec.ts` | Checks real demos ignore the seed and cite sources, and generated demos still change with it |
-| `tests/unit/real-data.test.ts` | Checks every data module: captions, source names, URLs and series lengths |
+| `tests/unit/real-data.test.ts` | Checks every data module: captions, source names, URLs and series lengths. Each dataset's sources must sit on two different sites |
+| `tests/unit/dashboard-sources.test.ts` | Checks every real-data dashboard names two sources or more, on two different sites |
 
 ## A dataset
 

@@ -34,6 +34,7 @@ import {
   TUNNELS,
   whereAt,
 } from "@/components/dashboards/MetroControl.net";
+import { clamp } from "@/lib/math";
 
 export const TICK_MS = 1000;
 const NORMAL_DT = 10;
@@ -238,7 +239,6 @@ const emptySteps = (): Record<StepId, Span> => ({
 const N_ST = STATIONS.length;
 const N_SUB = SUBSTATIONS.length;
 const N_TUN = TUNNELS.length;
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /* ---------------------------------------------------------------- creation */
 

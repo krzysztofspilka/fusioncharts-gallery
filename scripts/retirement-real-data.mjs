@@ -176,6 +176,14 @@ writeFileSync(
  *   ${NCHS_E65.male} and ${NCHS_E65.female} for 2023 (NCHS Data Brief 521) within 0.1 years.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve" },
+  { name: "BLS consumer prices", url: "https://www.bls.gov/cpi/" },
+  { name: "SSA COLAs", url: "https://www.ssa.gov/oact/cola/colaseries.html" },
+  { name: "SSA life table", url: "https://www.ssa.gov/oact/STATS/table4c6.html" },
+] as const;
+
 export const AS_OF = "${AS_OF}";
 
 /** Par yields in percent on \`AS_OF\`. */

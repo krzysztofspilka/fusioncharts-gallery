@@ -1,4 +1,5 @@
 import { chartHref, groupsIn } from "@/lib/catalog";
+import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
 import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
@@ -19,6 +20,7 @@ export const SITE_PAGES: readonly string[] = [
   ...MAP_EXAMPLES.map((example) => mapDemoHref(example.slug)),
   ROUTES.dashboards,
   ...DASHBOARD_ORDER.map((dashboard) => dashboardHref(dashboard.slug)),
+  ...COMPARISON_PAGES,
   ROUTES.themeEditor,
   ROUTES.lens,
   ROUTES.solutions,

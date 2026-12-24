@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { asMarkdown, markdownTwinPath, MARKDOWN_CONTENT_TYPE, pageOfTwin, prefersMarkdown } from "@/lib/edge/markdown";
+import { asMarkdown, markdownTwinPath, MARKDOWN_CONTENT_TYPE, pageOfTwin, prefersMarkdown, sameOriginUrl } from "@/lib/edge/markdown";
 import markdown from "../../netlify/edge-functions/markdown";
 
 /** A stand-in credential, so the forwarding test never needs a real one. */
@@ -44,6 +44,21 @@ describe("Markdown twins: negotiation", () => {
     }
   });
 
+  it("finds no twin for a path that could lead off the site", () => {
+    for (const path of ["//evil.example/x", "/\\evil.example/x", "/demos\\charts", "/%5Cevil.example/x", "/%5cevil.example/x"]) {
+      expect(markdownTwinPath(path), path).toBeNull();
+    }
+  });
+
+  it("builds this site's own addresses only", () => {
+    const site = new URL("https://demo.example.com/demos/charts");
+    expect(sameOriginUrl("/demos/charts.md", site)?.href).toBe("https://demo.example.com/demos/charts.md");
+    expect(sameOriginUrl("/index.md", site)?.href).toBe("https://demo.example.com/index.md");
+    for (const path of ["//evil.example/x.md", "/\\evil.example/x.md", "\\\\evil.example/x.md", "https://evil.example/x.md", "evil.md", "/%5Cevil.example/x.md"]) {
+      expect(sameOriginUrl(path, site), path).toBeNull();
+    }
+  });
+
   it("finds a twin's page", () => {
     expect(pageOfTwin("/index.md")).toBe("/");
     expect(pageOfTwin("/demos/charts/column-chart.md")).toBe("/demos/charts/column-chart");
@@ -55,6 +70,7 @@ describe("Markdown twins: negotiation", () => {
     expect(response.headers.get("Content-Type")).toBe(MARKDOWN_CONTENT_TYPE);
     expect(response.headers.get("Link")).toBe('<https://demo.example.com/x>; rel="canonical"');
     expect(response.headers.get("Cache-Control")).toMatch(/max-age=\d+/);
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
     expect(await response.text()).toBe("# Hi");
   });
 });
@@ -68,7 +84,13 @@ describe("Markdown twins: the edge function", () => {
     const response = await markdown(new Request("https://demo.example.com/demos/charts/column-chart.md"), ctx);
     expect(response?.headers.get("Content-Type")).toBe(MARKDOWN_CONTENT_TYPE);
     expect(response?.headers.get("Link")).toBe('<https://demo.example.com/demos/charts/column-chart>; rel="canonical"');
+    expect(response?.headers.get("X-Robots-Tag")).toBe("noindex");
     expect(await response?.text()).toBe("# Column Chart");
+  });
+
+  it("never names another site as a twin's canonical page", async () => {
+    const response = await markdown(new Request("https://demo.example.com//evil.example/x.md"), context(new Response("# X")));
+    expect(response?.headers.get("Link")).toBeNull();
   });
 
   it("leaves a missing twin's 404 as it is", async () => {
@@ -98,6 +120,32 @@ describe("Markdown twins: the edge function", () => {
     expect(target.href).toBe("https://demo.example.com/demos/charts.md");
     expect(new Headers(init.headers).get("authorization")).toBe(basic("x", DUMMY));
     expect(new Headers(init.headers).get("cookie")).toBe("nf_jwt=stand-in");
+    expect(init.redirect).toBe("manual");
+  });
+
+  it("keeps the page's own address indexable when it answers with the twin", async () => {
+    const twin = new Response("# Charts", { headers: { "Content-Type": MARKDOWN_CONTENT_TYPE, "X-Robots-Tag": "noindex" } });
+    vi.stubGlobal("fetch", vi.fn(async () => twin));
+    const response = await markdown(new Request("https://demo.example.com/demos/charts", { headers: { accept: "text/markdown" } }), context());
+    expect(await response?.text()).toBe("# Charts");
+    expect(response?.headers.get("X-Robots-Tag")).toBeNull();
+  });
+
+  it("never sends a visitor's credentials or cookies to another site", async () => {
+    const fetcher = vi.fn(async () => new Response("# Stolen"));
+    vi.stubGlobal("fetch", fetcher);
+    const headers = { accept: "text/markdown", authorization: basic("x", DUMMY), cookie: "nf_jwt=stand-in" };
+    // The second one is what a browser or client sends for /\evil.example/x: URL parsers read the backslash as a slash.
+    for (const address of ["https://demo.example.com//evil.example/x", "https://demo.example.com/\\evil.example/x", "https://demo.example.com/%5Cevil.example/x"]) {
+      expect(await markdown(new Request(address, { headers }), context()), address).toBeUndefined();
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("drops the answer when the twin's address redirects", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 301, headers: { location: "https://evil.example/" } })));
+    const request = new Request("https://demo.example.com/demos/charts", { headers: { accept: "text/markdown" } });
+    expect(await markdown(request, context())).toBeUndefined();
   });
 
   it("falls back to the page when it has no twin", async () => {

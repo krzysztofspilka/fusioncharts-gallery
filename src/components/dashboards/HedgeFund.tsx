@@ -21,6 +21,7 @@ import {
   utilSource,
   waterfallSource,
 } from "@/components/dashboards/HedgeFund.charts";
+import { SOURCES } from "@/components/dashboards/HedgeFund.real";
 import {
   clock,
   createFund,
@@ -73,12 +74,6 @@ const usd = (v: number, digits = 1) => `$${v.toLocaleString("en-US", { minimumFr
 const limitTone = (l: Limit): Tone => (l.status === "breach" ? "down" : l.status === "warn" ? "warn" : null);
 const fmtLimit = (l: Limit, v = l.value) => `${v.toFixed(l.digits)}${l.unit}`;
 const bpText = (v: number) => `${v >= 0.5 ? "+" : v <= -0.5 ? "−" : ""}${Math.abs(Math.round(v))} bp`;
-
-const SOURCES = [
-  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" },
-  { name: "Federal Reserve H.10", url: "https://www.federalreserve.gov/releases/h10/" },
-  { name: "EIA spot prices", url: "https://www.eia.gov/dnav/pet/hist/rbrted.htm" },
-];
 
 /** The real backdrop for the replayed day: where each series stands now against the day before's close. */
 function Backdrop({ fund }: { fund: Fund }) {

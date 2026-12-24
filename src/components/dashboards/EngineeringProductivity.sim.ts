@@ -6,6 +6,7 @@
  * All names are fictional.
  */
 import { rng } from "@/lib/data";
+import { clamp, gauss, lerp, smoothstep } from "@/lib/math";
 
 export const COMPANY = "Fernhollow";
 const SEED = 26;
@@ -195,19 +196,6 @@ interface Group {
   index: number;
   name: string;
   teams: number[];
-}
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const clamp01 = (v: number) => clamp(v, 0, 1);
-const smooth = (x: number) => {
-  const t = clamp01(x);
-  return t * t * (3 - 2 * t);
-};
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-
-function gauss(r: () => number): number {
-  const u = Math.max(1e-9, r());
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
 }
 
 function buildOrg(): { groups: Group[]; teams: Team[] } {
@@ -499,11 +487,11 @@ interface StoryDrivers {
 
 /** Payments, `s` days into the agent pilot. Adoption climbs for four weeks, then the review policy settles it. */
 function storyDrivers(s: number): StoryDrivers {
-  const up = smooth(s / POLICY_DAY);
-  const fix = smooth((s - POLICY_DAY) / 9);
+  const up = smoothstep(s / POLICY_DAY);
+  const fix = smoothstep((s - POLICY_DAY) / 9);
   // The policy blocks unreviewed agent merges at once. Failures and rework take longer to settle.
-  const block = smooth((s - POLICY_DAY) / 1.5);
-  const leak = smooth((s - 3) / 11);
+  const block = smoothstep((s - POLICY_DAY) / 1.5);
+  const leak = smoothstep((s - 3) / 11);
   return {
     up,
     fix,
@@ -559,8 +547,8 @@ function makeDay(ctx: Ctx, team: number, d: number, prev: DayRec | undefined): D
   const wd = weekdayOf(ctx, d);
   const wf = wd === 6 ? 0.1 : wd === 0 ? 0.08 : 1;
   const walk = prev ? prev.walk.map((w) => 0.86 * w + 0.08 * g()) : [0.15 * g(), 0.15 * g(), 0.15 * g(), 0.15 * g()];
-  const ramp = smooth((d - ctx.rollout) / 21);
-  const agentRamp = smooth((d - ctx.rollout - 20) / 40);
+  const ramp = smoothstep((d - ctx.rollout) / 21);
+  const agentRamp = smoothstep((d - ctx.rollout - 20) / 40);
   const s = team === PAYMENTS ? storyDay(ctx, d) : null;
   const sd = s === null ? null : storyDrivers(s);
 
@@ -613,7 +601,7 @@ function makeDay(ctx: Ctx, team: number, d: number, prev: DayRec | undefined): D
     b.review * (sd?.review ?? 1) * jitter(),
     b.release * (sd?.release ?? 1) * jitter(),
   ];
-  const seats = Math.round(T.size * (0.25 + 0.75 * smooth((d - ctx.rollout) / 5)));
+  const seats = Math.round(T.size * (0.25 + 0.75 * smoothstep((d - ctx.rollout) / 5)));
   const activeN = b.active * (0.6 + 0.4 * ramp);
   const active = Math.min(seats, Math.round(seats * (sd ? sd.active(activeN) : activeN)));
 

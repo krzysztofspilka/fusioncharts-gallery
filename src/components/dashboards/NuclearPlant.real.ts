@@ -19,6 +19,12 @@
  * - Average daily power: 92.6% in 2025, 90.1% in 2026 to date.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "NRC power reactor status reports", url: "https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports" },
+  { name: "NukeWorker", url: "https://nukeworker.com/outages/unit/mcguire-1/" },
+] as const;
+
 export const REAL_UNIT = "McGuire 1";
 /** The first day of POWER, as YYYY-MM-DD. */
 export const POWER_FIRST = "2025-01-01";

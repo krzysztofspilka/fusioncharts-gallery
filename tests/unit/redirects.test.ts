@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REDIRECTS } from "@/lib/redirects";
+import { GET, netlifyRedirects } from "@/lib/edge/netlify-redirects";
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { isWithin, ROUTES } from "@/lib/routes";
@@ -47,5 +48,43 @@ describe("redirects from old addresses", () => {
     expect(to.get("/c/world-choropleth")?.to).toBe(ROUTES.allMaps);
     expect(to.get("/maps/examples/honeycomb-tile-map")?.to).toBe("/demos/charts/honeycomb-tile-map");
     expect(to.get("/maps")?.withQuery).toEqual({ param: "map", to: ROUTES.allMaps });
+  });
+});
+
+describe("Netlify's _redirects file", () => {
+  const rules = (text: string) => text.split("\n").filter((line) => line && !line.startsWith("#"));
+
+  it("answers every old address with a forced 301 to its new page", () => {
+    const lines = rules(netlifyRedirects(REDIRECTS));
+    for (const { from, to } of REDIRECTS) expect(lines, from).toContain(`${from}  ${to}  301!`);
+    for (const line of lines) expect(line).toMatch(/^\/\S*  (\S+  )?\/\S*  301!$/);
+  });
+
+  it("sends a query it matches on before the plain rule for the same address", () => {
+    const lines = rules(netlifyRedirects(REDIRECTS));
+    const query = lines.indexOf(`/maps  map=:value  ${ROUTES.allMaps}?map=:value  301!`);
+    expect(query).toBeGreaterThanOrEqual(0);
+    expect(lines.indexOf(`/maps  ${ROUTES.maps}  301!`)).toBe(query + 1);
+    expect(lines.length).toBe(REDIRECTS.length + REDIRECTS.filter((r) => r.withQuery).length);
+  });
+
+  it("keeps a new address's own query, and adds the base path when the site has one", () => {
+    const text = netlifyRedirects(
+      [
+        { from: "/c/asia-map", to: "/demos/maps/browse?map=asia" },
+        { from: "/old", to: "/new?a=1", withQuery: { param: "map", to: "/new?a=1" } },
+      ],
+      "/fusion/",
+    );
+    expect(rules(text)).toEqual([
+      "/fusion/c/asia-map  /fusion/demos/maps/browse?map=asia  301!",
+      "/fusion/old  map=:value  /fusion/new?a=1&map=:value  301!",
+      "/fusion/old  /fusion/new?a=1  301!",
+    ]);
+  });
+
+  it("is what the build writes to /_redirects", async () => {
+    const response = await GET({} as Parameters<typeof GET>[0]);
+    expect(await response.text()).toBe(netlifyRedirects(REDIRECTS));
   });
 });

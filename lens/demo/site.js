@@ -106,7 +106,7 @@ window.LensSite = (() => {
     if (!lens()) return null;
     return window.FusionLens.init(window.FusionCharts, { ...config, scope, attach: 'manual' });
   };
-  const missing = () => el('p', { class: 'placeholder', text: 'Lens did not load. Run "npm run build", then reload this page.' });
+  const missing = () => el('p', { class: 'placeholder', text: 'Lens did not load. Run "pnpm build", then reload this page.' });
 
   let sequence = 0;
   /**

@@ -10,19 +10,13 @@ import { DeskContext, Slot } from "@/components/dashboards/TradingDesk.hooks";
 import { Ladder } from "@/components/dashboards/TradingDesk.live";
 import { Calendar, DailyCloses, SectorMap, YieldCurve } from "@/components/dashboards/TradingDesk.market";
 import { ChartPanel, IntradayPanel, VolPanel, Watchlist } from "@/components/dashboards/TradingDesk.security";
+import { SOURCES } from "@/components/dashboards/TradingDesk.real";
 
 /**
  * A multi-panel market terminal that replays real days: currencies, Treasury yields and energy close on their real
  * daily values. One model (`Desk`) is stepped on the shared clock by this component, which never re-renders on a
  * tick: each panel reads the model at its own pace and re-renders alone.
  */
-
-const SOURCES = [
-  { name: "Federal Reserve H.10", url: "https://www.federalreserve.gov/releases/h10/" },
-  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" },
-  { name: "EIA spot prices", url: "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm" },
-  { name: "Fed decisions", url: "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
-];
 export default function TradingDesk() {
   const { mode } = useTheme();
   const narrow = useNarrow();

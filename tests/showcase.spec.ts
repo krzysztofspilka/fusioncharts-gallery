@@ -4,6 +4,8 @@ import { BUILT_WITH, CHAPTERS, OPENING, QUOTES, STORY_TITLE } from "@/components
 import { collectErrors, visit, withBase } from "./helpers";
 
 const PATH = "/";
+/** The story exposes its stage as `window.__story` only in development or with `?debug`, which the frame counts need. */
+const DEBUG = "/?debug";
 
 /** The frames the story's stage has drawn so far, or null where it has no WebGL. */
 const frames = (page: Page) => page.evaluate(() => (window as unknown as { __story?: { frames: number } }).__story?.frames ?? null);
@@ -133,7 +135,7 @@ test("the wheel scrolls the page over a chart", async ({ page }) => {
 test("the stage goes quiet when the reader is still", async ({ page }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await visit(page, PATH);
+  await visit(page, DEBUG);
   const first = await frames(page);
   test.skip(first === null, "No WebGL here");
   // Idle at the top for eight seconds: ambient motion falls to a dozen frames a second.
@@ -147,7 +149,7 @@ test("the stage goes quiet when the reader is still", async ({ page }) => {
 test("reduced motion shows still frames, and the scene still follows the scroll", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors = collectErrors(page);
-  await visit(page, PATH);
+  await visit(page, DEBUG);
   await expect(page.locator(".story")).toHaveAttribute("data-motion", "off");
   const animation = await page.locator(".story-cue").evaluate((el) => getComputedStyle(el).animationName);
   expect(animation).toBe("none");
@@ -166,7 +168,7 @@ test("reduced motion shows still frames, and the scene still follows the scroll"
 
 test("the pause control is hidden until a keyboard reaches it, and stops all motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await visit(page, PATH);
+  await visit(page, DEBUG);
   const pause = page.getByRole("button", { name: "Pause motion" });
   await expect(pause).toHaveAttribute("aria-pressed", "false");
   expect((await pause.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);

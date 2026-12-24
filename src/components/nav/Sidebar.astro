@@ -1,0 +1,55 @@
+---
+import { withBase } from "@/lib/base-path";
+import { SECTION_HOME, type Section } from "@/lib/sections";
+import { CloseIcon, PanelLeftIcon } from "@/components/Icon";
+import { sidebarListScript } from "@/components/nav/sidebar-state";
+
+interface Props {
+  /** The section whose list this frames. The list goes in the default slot, built from the parts in `nav/parts.tsx`. */
+  section: Section;
+}
+
+/**
+ * The frame around a section's list, as static HTML: a panel beside the page on desktop that collapses to a single
+ * button, and the same panel as a modal menu on phones. The list is drawn once for both. `sidebar.ts` does the rest.
+ */
+const { section } = Astro.props;
+const home = SECTION_HOME[section];
+const button = "place-items-center rounded-lg text-muted transition hover:text-ink";
+---
+
+{/* Both desktop states are drawn and the attribute on <html> shows one, so the first paint is already right. */}
+<div class="sticky top-16 hidden h-[calc(100vh-4rem)] w-12 shrink-0 p-2 lg:[[data-sidebar-collapsed]_&]:block">
+  <button type="button" data-sidebar-expand aria-label="Expand sidebar" title="Expand sidebar" class:list={["grid h-9 w-9 border border-line bg-surface", button]}>
+    <PanelLeftIcon size={18} />
+  </button>
+</div>
+<div
+  data-sidebar-backdrop
+  class="pointer-events-none fixed inset-0 z-40 bg-black/50 opacity-0 backdrop-blur-sm transition-opacity duration-200 data-open:pointer-events-auto data-open:opacity-100 lg:hidden"
+>
+</div>
+<aside
+  data-sidebar={section}
+  aria-label={home.label}
+  class="w-82 shrink-0 max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:max-w-[86vw] max-lg:-translate-x-full max-lg:border-r max-lg:border-line max-lg:bg-surface max-lg:shadow-[var(--shadow-raised)] max-lg:transition-[translate,visibility] max-lg:duration-200 max-lg:data-open:transition-[translate] max-lg:ease-out max-lg:data-open:visible max-lg:data-open:translate-x-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:p-3 lg:[[data-sidebar-collapsed]_&]:hidden"
+>
+  <div data-sidebar-panel class="flex h-full flex-col lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line lg:bg-surface">
+    <div class="flex items-center justify-between gap-2 pb-2 pl-4 pr-3 pt-3">
+      <a href={withBase(home.href)} data-astro-prefetch="tap" class="text-sm font-semibold text-ink transition hover:text-brand">{home.label}</a>
+      <button type="button" data-sidebar-collapse aria-label="Collapse sidebar" title="Collapse sidebar" class:list={["hidden h-9 w-9 border border-line bg-surface lg:grid", button]}>
+        <PanelLeftIcon size={18} />
+      </button>
+      <button type="button" data-sidebar-close aria-label="Close menu" class:list={["grid h-7 w-7 lg:hidden", button]}>
+        <CloseIcon size={16} />
+      </button>
+    </div>
+    <slot />
+  </div>
+</aside>
+<script is:inline set:html={sidebarListScript(section)} />
+<script>
+  import { initSidebar } from "@/components/nav/sidebar";
+
+  initSidebar();
+</script>

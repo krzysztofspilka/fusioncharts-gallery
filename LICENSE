@@ -1,0 +1,23 @@
+Copyright 2026 the FusionCharts website authors. All rights reserved.
+
+Copyright holder: [legal entity, to be named by the owner]
+
+This repository is proprietary. No licence is granted to any part of it,
+except as stated in this file. That covers:
+
+- the source code and its configuration;
+- the text, images and data files;
+- the documentation.
+
+Any other use needs the copyright holder's written permission. Being able to
+see the repository where it is published does not grant a licence to it.
+
+Parts under their own terms:
+
+- Third-party software keeps its own licence. THIRD-PARTY-NOTICES.md lists the
+  software the website sends to visitors' browsers, with each licence.
+- FusionCharts is commercial software, used under a FusionCharts licence.
+- Open data shown on the website keeps the terms of its source. Each chart
+  names its sources.
+
+This repository is provided as is, without warranty of any kind.

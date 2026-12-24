@@ -14,6 +14,7 @@ import { useChartTheme } from "@/components/charts/ChartTheme";
 import { CodePanel, FrameToolbar, InstallPanel, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
 import type { ChartMode } from "@/lib/skins";
 import { ExternalIcon } from "@/components/Icon";
+import { ErrorBoundary, LoadFailed } from "@/components/ErrorBoundary";
 
 /** Width over height of a proportion chart inside its card: the box is at most 560px tall, with 32px padding all round. */
 const cardShape = (ratio: number) => Number(((560 * ratio - 64) / 496).toFixed(4));
@@ -129,9 +130,14 @@ export function ChartFrame({ slug }: { slug: string }) {
   // The Code tab's framework: StackBlitz opens the project in it, for example Svelte for Svelte.
   const [framework] = useCodeFramework();
   const [ready, setReady] = useState(() => !meta?.family || (hydrated && buildersReady(meta)));
+  // The builders' chunk failed to load, as one an older deploy named does: the Code and Install tabs say so.
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    ensureBuilders(meta).then(() => active && setReady(true));
+    ensureBuilders(meta).then(
+      () => active && setReady(true),
+      () => active && setFailed(true),
+    );
     return () => {
       active = false;
     };
@@ -286,10 +292,10 @@ export function ChartFrame({ slug }: { slug: string }) {
         {/* Code and Install cover the whole card width at the preview's height, even when a chart with fixed proportions
             draws narrower than the card. */}
         <div hidden={tab !== "code"} className="absolute inset-0 bg-surface2">
-          {tab === "code" && ready && <ChartCode slug={slug} mode={mode} seed={seed} />}
+          {tab === "code" && (ready ? <ChartCode slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
         </div>
         <div hidden={tab !== "install"} className="absolute inset-0 bg-surface2">
-          {tab === "install" && ready && <ChartInstall slug={slug} mode={mode} seed={seed} />}
+          {tab === "install" && (ready ? <ChartInstall slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
         </div>
       </div>
 
@@ -328,7 +334,11 @@ export function ChartFrame({ slug }: { slug: string }) {
  */
 function ChartBody(props: { slug: string; mode: ChartMode; seed: number; frame?: string; width?: number; zoom?: number | null; bare?: boolean; phone: boolean }) {
   const { slug, mode, seed, frame, width, zoom, bare = false, phone } = props;
-  const chart = <FusionChart slug={slug} mode={mode} seed={seed} bare={bare} phone={phone} zoomed={Boolean(zoom)} />;
+  const chart = (
+    <ErrorBoundary>
+      <FusionChart slug={slug} mode={mode} seed={seed} bare={bare} phone={phone} zoomed={Boolean(zoom)} />
+    </ErrorBoundary>
+  );
   if (frame) {
     return (
       <div className="flex h-full w-full items-center justify-center">

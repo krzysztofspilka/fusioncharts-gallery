@@ -3,11 +3,13 @@ import { createPortal } from "react-dom";
 import { getChart, mapAlias } from "@/lib/catalog";
 import { buildChart, buildersReady, ensureBuilders } from "@/lib/builders";
 import { clearCaption, isDrawing, isNarrow } from "@/lib/builders/drawing";
-import { loadFusion, makeDataTable, useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
-import { startFeed } from "@/lib/realtime";
+import { loadTheme, makeDataTable, themeOf, useFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
+import { prefersReducedMotion, startFeed, type FeedControl } from "@/lib/realtime";
 import { useHydrated } from "@/lib/use-hydrated";
 import { keepWheelForPage } from "@/lib/wheel";
 import { LiveControls, startValue } from "@/components/charts/LiveControls";
+import { FeedToggle } from "@/components/charts/FeedToggle";
+import { LoadFailed } from "@/components/ErrorBoundary";
 import type { ChartGrid as Grid, LiveHandle } from "@/lib/builders/shared";
 import type { ChartMode } from "@/lib/skins";
 
@@ -23,11 +25,12 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
   const meta = getChart(slug);
   const map = meta ? mapAlias(meta) : null;
 
-  const loaded = useLoadedFusion(meta?.packs ?? [], map);
-  const [ReactFC, setReactFC] = useState<ComponentType<FusionRenderProps> | null>(() => (meta ? loaded : null));
+  const fusion = useFusion(meta?.packs ?? [], map);
+  const ReactFC = meta ? fusion.Chart : null;
   const [tsTable, setTsTable] = useState<{ key: unknown; table: unknown } | null>(null);
+  // Something the chart needs failed to load: its builders, FusionCharts or its data table.
   const [failed, setFailed] = useState(false);
-  const stopFeed = useRef<(() => void) | null>(null);
+  const feedControl = useRef<FeedControl | null>(null);
   const liveHandle = useRef<LiveHandle | null>(null);
   const liveChart = useRef<FusionChartInstance | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
@@ -37,10 +40,22 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
 
   // A lazy family may be loaded in the build but not yet in the page, so it counts as ready only after hydration.
   const hydrated = useHydrated();
+  // A streaming chart plays until the reader pauses it, or starts paused on its first frame for readers who ask for less
+  // motion. The feed also waits while the tab is hidden or the chart is off screen.
+  const [feedPaused, setFeedPaused] = useState<boolean | null>(null);
+  const paused = feedPaused ?? (hydrated && prefersReducedMotion());
+  const pausedNow = useRef(paused);
+  useEffect(() => {
+    pausedNow.current = paused;
+    feedControl.current?.setPaused(paused);
+  }, [paused]);
   const [ready, setReady] = useState(() => !meta?.family || (hydrated && buildersReady(meta)));
   useEffect(() => {
     let active = true;
-    ensureBuilders(meta).then(() => active && setReady(true));
+    ensureBuilders(meta).then(
+      () => active && setReady(true),
+      () => active && setFailed(true),
+    );
     return () => {
       active = false;
     };
@@ -52,22 +67,20 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
     return { ...config.dataSource, chart: phone && !isDrawing(config.dataSource) ? onPhone(chart, config.type, zoomed) : chart };
   }, [bare, phone, zoomed, config]);
 
+  // The chart's theme loads beside FusionCharts rather than after it.
+  const theme = themeOf(plain);
   useEffect(() => {
-    if (!meta) return;
-    let active = true;
-    loadFusion(meta.packs, map)
-      .then((component) => active && setReactFC(() => component))
-      .catch(() => active && setFailed(true));
-    return () => {
-      active = false;
-    };
-  }, [meta, map]);
+    if (theme) loadTheme(theme).catch(() => undefined);
+  }, [theme]);
 
   useEffect(() => {
     const ts = config?.timeseries;
     if (!ReactFC || !ts) return;
     let active = true;
-    makeDataTable(ts.rows, ts.schema).then((table) => active && setTsTable({ key: ts, table }));
+    makeDataTable(ts.rows, ts.schema).then(
+      (table) => active && setTsTable({ key: ts, table }),
+      () => active && setFailed(true),
+    );
     return () => {
       active = false;
     };
@@ -75,7 +88,7 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
 
   useEffect(
     () => () => {
-      stopFeed.current?.();
+      feedControl.current?.stop();
       liveHandle.current?.stop();
     },
     [],
@@ -128,8 +141,8 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
       const dispose = chart.dispose?.bind(chart);
       if (dispose && chartType === "bubble") chart.dispose = () => void window.setTimeout(dispose, 400);
       if (link) chart.configureLink?.(link);
-      stopFeed.current?.();
-      stopFeed.current = feed ? startFeed(feed, (message) => chart.feedData(message)) : null;
+      feedControl.current?.stop();
+      feedControl.current = feed ? startFeed(feed, (message) => chart.feedData(message), { paused: pausedNow.current, box: () => box.current }) : null;
       liveHandle.current?.stop();
       liveHandle.current = null;
       liveChart.current = chart;
@@ -150,9 +163,9 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
     liveHandle.current?.set?.(id, value);
   }, []);
 
+  if (failed || fusion.failed) return <LoadFailed />;
   if (meta && !ready) return <ChartSkeleton />;
   if (!meta || !config) return <Diagnostic>This chart isn’t available.</Diagnostic>;
-  if (failed) return <Diagnostic>The chart modules failed to load. Check your connection and refresh.</Diagnostic>;
 
   const dataSource = config.timeseries
     ? tsTable && tsTable.key === config.timeseries
@@ -169,7 +182,10 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
         box.current = el;
         measure(el);
         keepWheelForPage(el);
-        const slot = el?.closest("section")?.querySelector<HTMLElement>("[data-live-controls]") ?? null;
+        // React calls this with null before each new render's box, so only a box decides the slot. Losing the slot for
+        // one render would remount the controls, and the button the reader just pressed would drop its focus.
+        if (!el) return;
+        const slot = el.closest("section")?.querySelector<HTMLElement>("[data-live-controls]") ?? null;
         if (slot !== controlSlot) setControlSlot(slot);
       }}
       className="fc-canvas relative h-full w-full"
@@ -195,6 +211,12 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
           createPortal(<LiveControls inline controls={live.controls} values={liveValues} onChange={changeLive} />, controlSlot)
         ) : (
           <LiveControls controls={live.controls} values={liveValues} onChange={changeLive} />
+        ))}
+      {feed &&
+        (controlSlot ? (
+          createPortal(<FeedToggle inline paused={paused} onToggle={() => setFeedPaused(!paused)} />, controlSlot)
+        ) : (
+          <FeedToggle paused={paused} onToggle={() => setFeedPaused(!paused)} />
         ))}
     </div>
   );

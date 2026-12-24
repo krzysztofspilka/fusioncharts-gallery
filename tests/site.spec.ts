@@ -70,7 +70,7 @@ test("gallery search matches titles and tags, not group labels", async ({ page }
   await expect(page.locator(`main ${linkTo(demo("tree-map"))}`)).toBeVisible();
   await expect(page.locator(`main ${linkTo(demo("column-chart"))}`)).toHaveCount(0);
   await search.fill("definitely-no-such-chart");
-  await expect(page.getByText(/no charts match/i)).toBeVisible();
+  await expect(page.locator("main").getByText(/no charts match/i)).toBeVisible();
 });
 
 test("header has the site sections in order, the AI Builder link and no trial button", async ({ page, viewport }) => {
@@ -85,7 +85,7 @@ test("header has the site sections in order, the AI Builder link and no trial bu
     await expect(ai).toHaveAttribute("target", "_blank");
     await expect(ai).toHaveAttribute("title", "FusionDev AI");
     const names = await header.getByRole("navigation", { name: "Primary" }).getByRole("link").allTextContents();
-    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Editor", "AI Builder"]);
+    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Comparisons new", "Editor", "AI Builder"]);
   }
 });
 

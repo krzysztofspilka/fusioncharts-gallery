@@ -1,0 +1,130 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { Crumbs, PrevNextLinks } from "@/components/DetailNav";
+import { ExternalIcon } from "@/components/Icon";
+import LinkTile from "@/components/comparisons/LinkTile.astro";
+import SideBySide from "@/components/comparisons/SideBySide.astro";
+import { withBase } from "@/lib/base-path";
+import { FUSIONCHARTS, RIVALS, getLibrary } from "@/lib/comparisons";
+import { COMPARISON_DEMOS } from "@/lib/comparisons/demos";
+import {
+  COMPARISONS_TITLE,
+  checkedPhrase,
+  comparisonDescription,
+  comparisonTitle,
+  rivalNeighbours,
+  siteOf,
+  sourcesOf,
+} from "@/lib/comparisons/pages";
+import { comparisonHref } from "@/lib/comparisons/paths";
+import type { Library } from "@/lib/comparisons/types";
+import { twinPath } from "@/lib/markdown/twin-path";
+import { ROUTES } from "@/lib/routes";
+
+/** One comparison: FusionCharts beside one library, fact by fact, then where each fits best and every source. */
+export function getStaticPaths() {
+  return FUSIONCHARTS ? RIVALS.map((library) => ({ params: { slug: library.slug } })) : [];
+}
+
+const { slug } = Astro.params;
+const library = getLibrary(slug);
+if (!library || !FUSIONCHARTS) throw new Error(`No comparison for "${slug}"`);
+const fc: Library = FUSIONCHARTS;
+
+const title = comparisonTitle(library);
+const path = comparisonHref(slug);
+const { prev, next } = rivalNeighbours(slug);
+const link = (l?: Library) => l && { href: comparisonHref(l.slug), title: l.name };
+const sourceLists = [fc, library].map((l) => ({ library: l, sources: sourcesOf(l) }));
+const external = "inline-flex items-center gap-1 underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current";
+---
+
+<SiteLayout title={title} description={comparisonDescription(library)}>
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Crumbs trail={[{ label: COMPARISONS_TITLE, href: ROUTES.comparisons }]} current={title} />
+      <PrevNextLinks prev={link(prev)} next={link(next)} />
+    </div>
+
+    <div class="mt-6">
+      <PageHeader title={title} subtitle={library.summary} />
+    </div>
+
+    <div class="mt-5 flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-2 text-sm text-dim">
+      <span>Facts checked {checkedPhrase([fc, library])}</span>
+      <a href={library.website} target="_blank" rel="noopener noreferrer" class={external}>
+        {siteOf(library.website)}
+        <ExternalIcon size={12} className="shrink-0" />
+      </a>
+      <a
+        href={withBase(twinPath(path))}
+        target="_blank"
+        rel="noopener"
+        title="This comparison as Markdown, for AI agents and plain-text readers"
+        class="inline-flex min-h-8 items-center rounded-lg border border-line px-3 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink pointer-coarse:min-h-10"
+      >
+        Markdown
+      </a>
+    </div>
+
+    <section class="mt-10" aria-labelledby="side-by-side">
+      <h2 id="side-by-side" class="text-sm font-semibold text-ink">Side by side</h2>
+      <div class="mt-4">
+        <SideBySide left={fc} right={library} />
+      </div>
+    </section>
+
+    <section class="mt-12 grid gap-10 border-t border-line pt-8 lg:grid-cols-2 lg:gap-14" aria-label="Where each fits">
+      <div>
+        <h2 class="text-sm font-semibold text-ink">Where {library.name} shines</h2>
+        <ul class="mt-3 list-disc space-y-3 pl-5 text-base leading-7 text-muted marker:text-brand">
+          {library.strengths.map((point) => <li>{point}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-sm font-semibold text-ink">Where FusionCharts fits better</h2>
+        <ul class="mt-3 list-disc space-y-3 pl-5 text-base leading-7 text-muted marker:text-brand">
+          {library.fusionFits.map((point) => <li>{point}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="mt-12 border-t border-line pt-8" aria-labelledby="at-work">
+      <h2 id="at-work" class="text-sm font-semibold text-ink">See FusionCharts at work</h2>
+      <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          COMPARISON_DEMOS.map((demo) => (
+            <li>
+              <LinkTile href={demo.href} title={demo.title} text={demo.text} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="mt-12 border-t border-line pt-8" aria-labelledby="sources">
+      <h2 id="sources" class="text-sm font-semibold text-ink">Sources</h2>
+      <div class="mt-4 grid gap-8 md:grid-cols-2">
+        {
+          sourceLists.map(({ library: l, sources }) => (
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-[0.1em] text-dim">{l.name}</h3>
+              <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm marker:text-dim">
+                {sources.map((source) => (
+                  <li>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer" class={`${external} text-muted`}>
+                      {source.name}
+                      <ExternalIcon size={12} className="shrink-0 text-dim" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-8 text-sm text-dim">Product names are trademarks of their owners.</p>
+    </section>
+  </div>
+</SiteLayout>

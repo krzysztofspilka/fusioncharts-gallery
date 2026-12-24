@@ -7,12 +7,10 @@
  * that markers and the annotation group use.
  */
 
+import { haversineKm, mercatorDeg as merc, RAD } from "@/lib/geo/projections";
 import { STATE_MAPS, US_MAP, type CountyRow } from "./WildfireSmoke.data";
 
-export const RAD = Math.PI / 180;
-const EARTH_KM = 6371;
-
-const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / RAD;
+export { RAD };
 
 export type LatLon = [lat: number, lon: number];
 
@@ -38,12 +36,7 @@ export function toMap(p: Proj, lat: number, lon: number): Pt {
 export const US_ALIAS = "usa";
 export const US_PROJ: Proj = { a: US_MAP.a, b: US_MAP.b, kx: US_MAP.k, ky: US_MAP.k, w: US_MAP.w, h: US_MAP.h };
 
-export function distKm(a: LatLon, b: LatLon): number {
-  const dLat = (b[0] - a[0]) * RAD;
-  const dLon = (b[1] - a[1]) * RAD;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * RAD) * Math.cos(b[0] * RAD) * Math.sin(dLon / 2) ** 2;
-  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
+export const distKm = (a: LatLon, b: LatLon) => haversineKm(a[0], a[1], b[0], b[1]);
 
 /** Moves a point `km` along a compass bearing. Flat-earth step: fine for the few kilometres a tick moves. */
 export function move(p: LatLon, bearing: number, km: number): LatLon {

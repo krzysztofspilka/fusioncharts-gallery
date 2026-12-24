@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AI_BUILDER_URL, LOGO_URL, OPEN_SIDEBAR, type NavLink } from "@/lib/site";
 import { isWithin, ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/cn";
+import { withBase } from "@/lib/base-path";
 import { useTheme } from "@/components/theme";
 import { Link } from "@/components/Link";
 import { ExternalIcon, MenuIcon, MoonIcon, SunIcon } from "@/components/Icon";
@@ -12,6 +13,7 @@ const SITE_SECTIONS: (NavLink & { isNew?: boolean })[] = [
   { label: "Stock", href: ROUTES.stock },
   { label: "Maps", href: ROUTES.maps },
   { label: "Dashboards", href: ROUTES.dashboards },
+  { label: "Comparisons", href: ROUTES.comparisons, isNew: true },
   // Lens and Solutions stay live at their addresses, but are out of the menu for now.
   { label: "Editor", href: ROUTES.themeEditor },
 ];
@@ -112,7 +114,7 @@ function BrandLogo() {
   return (
     <img
       ref={img}
-      src={LOGO_URL}
+      src={withBase(LOGO_URL)}
       alt="FusionCharts"
       width={160}
       height={26}

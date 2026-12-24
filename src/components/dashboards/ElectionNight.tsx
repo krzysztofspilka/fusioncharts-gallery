@@ -29,6 +29,7 @@ import {
   type Party,
   type Tally,
 } from "@/components/dashboards/ElectionNight.model";
+import { SOURCES } from "@/components/dashboards/ElectionNight.real";
 
 const TICK_MS = 100;
 const MAP_PACKS: Pack[] = ["maps"];
@@ -189,12 +190,12 @@ export default function ElectionNight() {
 
       <p className="text-[13px] text-muted">
         Real data: certified results from the{" "}
-        <a href="https://www.fec.gov/documents/5645/2024presgeresults.xlsx" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          FEC
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
         </a>{" "}
         and the{" "}
-        <a href="https://clerk.house.gov/member_info/electionInfo/2024/statistics2024.pdf" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          Clerk of the House
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
         </a>
         . Poll closing times from PBS NewsHour and CBS News. Each state appears when its polls close.
       </p>

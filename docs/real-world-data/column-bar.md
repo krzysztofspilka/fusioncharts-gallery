@@ -625,12 +625,15 @@ A fourth pass on 23 December 2026 swapped `overlapped-column` from the Mars miss
 ```
 
 - **Sources:**
-  - https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=I/239 — ESA's Hipparcos catalogue (1997) at VizieR. All stars with V below 6.5 were downloaded, 8,794 rows, and counted by V band and by the sign of their J2000 declination. These are the values above (read 2026-12-23)
+  - https://www.cosmos.esa.int/web/hipparcos/catalogues — ESA's own page for the Hipparcos catalogue (ESA SP-1200, 1997), the one the demo links. It names CDS VizieR as a copy of the catalogue (read 2026-12-24)
+  - https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=I/239 — the same Hipparcos catalogue at VizieR, where the counts were run. All stars with V below 6.5 were downloaded, 8,794 rows, and counted by V band and by the sign of their J2000 declination. These are the values above (read 2026-12-23)
   - https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V/50 — the Yale Bright Star Catalogue, 5th edition (Hoffleit and Warren, 1991). The same count, 8,360 rows, gives 7/8, 12/21, 56/66, 155/188, 522/569 and 1,660/1,759 (read 2026-12-23)
 - **Notes:**
   - The two catalogues measure the stars independently. They agree within 4 stars in every bar except the faintest, where the northern count differs by 42 stars, 2.6%. Stars near a band edge and double stars, which the Yale catalogue often lists as one, explain the gaps.
   - Bands run from the lower magnitude up to, not including, the higher one. "Brighter than 1" includes the stars brighter than 0, such as Sirius.
   - The CDS server in Strasbourg refused the queries, so the CfA mirror of VizieR was used.
+  - The demo links ESA's page for Hipparcos rather than VizieR, so its two sources sit on two sites, as `tests/unit/real-data.test.ts` requires.
+  - ESA distributes the Hipparcos catalogue under CC BY-NC 3.0 IGO and asks for "Credit: ESA". The chart shows six counts derived from it, not the catalogue, but `docs/legal-review.md` lists it for the owner. The Yale counts above could replace them if needed.
 
 
 ## 21. `inverse-column` — Inverse Y-axis Column

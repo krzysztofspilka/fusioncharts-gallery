@@ -27,6 +27,12 @@
  * Lows run from -88.6 to -78.6 °C, highs from -38.2 to -18.5 °C and daily pressure from 682.7 to 725.1 Pa.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "NASA PDS", url: "https://pds-atmospheres.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/" },
+  { name: "NASA JPL", url: "https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json" },
+] as const;
+
 export const FIRST_SOL = 1880;
 export const LAST_SOL = 1979;
 /** The sol Perseverance passed the marathon distance, 42.195 km. */

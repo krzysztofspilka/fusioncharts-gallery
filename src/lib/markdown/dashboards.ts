@@ -112,7 +112,7 @@ export function dashboardsTwin(site: MarkdownSite): string {
   return twin(
     {
       title: "Dashboards",
-      description: "Live dashboards built with FusionCharts, each running on simulated data in your browser.",
+      description: "Live dashboards built with FusionCharts, running in your browser. Many replay real open data, and the rest are simulated.",
       path: ROUTES.dashboards,
       type: "gallery",
     },

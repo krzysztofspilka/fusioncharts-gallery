@@ -24,10 +24,10 @@ export { exportCsv, figures, fileSlug } from './figures';
 export { comparesOverTime, isSequence, leadSuggestion } from './lead';
 export type { Interpretation } from './interpret';
 import type {
-  AxisOption, CompareRequest, ContributionRequest, DataModel, DatasetOptions, Diagnostic, Eligibility,
+  AxisOption, DataModel, DatasetOptions, Diagnostic, Eligibility,
   EvidenceTable, FieldHint, FieldProfile, FieldSpec, Formatter, Inspection, Intent, Lexicon, MetricRef,
-  NoticeView, OperationRequest, OperationResult, OwnedChartData, RankRequest, RenderContext, RenderedAnswer,
-  SelectionControl, SelectionOptions, Slice, SliceOption, Snapshot, Suggestion, SummaryRequest, ToolName,
+  OperationRequest, OperationResult, OwnedChartData, RenderContext, RenderedAnswer,
+  SelectionControl, SelectionOptions, Slice, SliceOption, Snapshot, Suggestion, ToolName,
 } from '../types';
 import { TOOL_NAMES } from '../types';
 import type { EstimateId } from '../estimates/types';

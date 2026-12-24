@@ -1,13 +1,15 @@
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { netlifyBuild } from "./src/lib/edge/netlify-build";
 
 /**
  * A fully static site: `pnpm build` writes plain files to `dist/` that any static host, GitHub Pages included, can serve.
  *
  * Two environment variables place the site without code changes:
  * - `SITE_URL` is the public origin, such as https://www.example.com. Absolute links, like the Open Graph image, use it.
- *   On Netlify it falls back to `URL`, the site's main address, which Netlify sets during every build.
+ *   On Netlify it falls back to `URL`, the site's main address, which Netlify sets during every build. Search engines
+ *   are let in only with a real https `SITE_URL`: see src/lib/discovery/indexing.ts.
  * - `SITE_BASE` is the sub-path the site lives under, such as /fusion for a GitHub Pages project site. It defaults to the root.
  */
 export default defineConfig({
@@ -19,7 +21,8 @@ export default defineConfig({
   build: { format: "file" },
   // Pages load as the pointer rests on a link, so moving between demos feels as quick as a single-page app.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  integrations: [react()],
+  // `netlifyBuild` adds Netlify's _redirects and hashes the inline scripts for the policy in _headers.
+  integrations: [react(), netlifyBuild()],
   vite: {
     plugins: [tailwindcss()],
     // Dev only: the pages load these FusionCharts modules lazily, so Vite would find them one by one on first visits,

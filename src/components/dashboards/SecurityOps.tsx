@@ -28,6 +28,7 @@ import {
   type TimeRange,
 } from "@/components/dashboards/kit";
 import { CELLS } from "@/components/dashboards/SecurityOps.attack";
+import { SOURCES } from "@/components/dashboards/SecurityOps.real";
 import { COMPANY, SEVERITIES, SEVERITY_LABEL, type SlaSeverity } from "@/components/dashboards/SecurityOps.data";
 import { KEV_START, kevAdded, kevDate, kevGroups, kevLatest, kevUpTo, kevWeekOf, kevWeeks, nextKevDay } from "@/components/dashboards/SecurityOps.kev";
 import {
@@ -632,7 +633,18 @@ export default function SecurityOps() {
       <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">{pinned ? [...incidentPanels, ...main, ...rest] : [...main, ...incidentPanels, ...rest]}</div>
 
       <p className="text-[13px] text-muted">
-        Sources: CISA KEV catalog and NIST NVD, a day a second. {COMPANY} alerts and incidents are simulated at {view.scenario ? "40×" : "5×"} speed.
+        Sources:{" "}
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
+        </a>{" "}
+        and{" "}
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
+        </a>
+        , a day a second. {COMPANY} alerts and incidents are simulated at {view.scenario ? "40×" : "5×"} speed.
+        <span className="mt-1 block">
+          {"MITRE ATT&CK®: © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation."}
+        </span>
       </p>
     </div>
   );

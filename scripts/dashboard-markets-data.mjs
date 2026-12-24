@@ -385,6 +385,14 @@ writeFileSync(
  * integers: divide by 10 to the power of \`digits\`. \`DAYS.gaps\` holds the calendar days between kept days.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "Federal Reserve H.10", url: "https://www.federalreserve.gov/releases/h10/" },
+  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" },
+  { name: "EIA spot prices", url: "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm" },
+  { name: "Fed decisions", url: "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+] as const;
+
 export const DAYS = { first: "${deskDays[0]}", gaps: "${gapsOf(deskDays)}" };
 
 /** The desk replays the closes from this day on. */
@@ -424,6 +432,13 @@ writeFileSync(
  * Days on which all four have a value, ${fundDays[0]} to ${fundDays.at(-1)}. Yields are in hundredths of a percent,
  * the euro in ten-thousandths of a dollar and Brent in cents.
  */
+
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" },
+  { name: "Federal Reserve H.10", url: "https://www.federalreserve.gov/releases/h10/" },
+  { name: "EIA spot prices", url: "https://www.eia.gov/dnav/pet/hist/rbrted.htm" },
+] as const;
 
 export const FUND_DAYS = { first: "${fundDays[0]}", gaps: "${gapsOf(fundDays)}" };
 

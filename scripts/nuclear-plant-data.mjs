@@ -92,6 +92,12 @@ const body = `/**
 ${lines.map((l) => ` * - ${l}`).join("\n")}
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "NRC power reactor status reports", url: "https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports" },
+  { name: "NukeWorker", url: "https://nukeworker.com/outages/unit/mcguire-1/" },
+] as const;
+
 export const REAL_UNIT = "${UNIT}";
 /** The first day of POWER, as YYYY-MM-DD. */
 export const POWER_FIRST = "${FIRST}";

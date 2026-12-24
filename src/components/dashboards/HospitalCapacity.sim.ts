@@ -11,6 +11,7 @@
 
 import { rng } from "@/lib/data";
 import { SEASON_ED, SEASON_NHSN, SEASON_WEEKS } from "@/components/dashboards/HospitalCapacity.real";
+import { clamp, gauss, sum } from "@/lib/math";
 
 export const DAY = 1440;
 /** Live: one tick a second is one simulated minute. */
@@ -427,7 +428,6 @@ export interface Hospital {
 
 type Rand = () => number;
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const ramp = (x: number, a: number, b: number) => clamp((x - a) / (b - a), 0, 1);
 const dayOf = (t: number) => Math.floor(t / DAY);
 export const minuteOfDay = (t: number) => ((t % DAY) + DAY) % DAY;
@@ -437,7 +437,7 @@ const isWeekend = (t: number) => weekday(t) === 0 || weekday(t) === 6;
 
 function poisson(rand: Rand, lambda: number): number {
   if (lambda <= 0) return 0;
-  if (lambda > 30) return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * normal(rand)));
+  if (lambda > 30) return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * gauss(rand)));
   const limit = Math.exp(-lambda);
   let k = 0;
   let p = rand();
@@ -446,11 +446,6 @@ function poisson(rand: Rand, lambda: number): number {
     p *= rand();
   }
   return k;
-}
-
-function normal(rand: Rand): number {
-  const u = Math.max(1e-9, rand());
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
 }
 
 function pickIndex(rand: Rand, weights: number[]): number {
@@ -465,7 +460,7 @@ function pickIndex(rand: Rand, weights: number[]): number {
 
 /** Lognormal-ish duration with the given mean and spread. */
 function duration(rand: Rand, mean: number, spread = 0.35): number {
-  return mean * Math.exp(spread * normal(rand) - (spread * spread) / 2);
+  return mean * Math.exp(spread * gauss(rand) - (spread * spread) / 2);
 }
 
 const norm = (list: number[]) => {
@@ -521,7 +516,6 @@ export interface Load {
 
 export const SEASON_LEN = SEASON_WEEKS.length;
 
-const sum = (list: number[]) => list.reduce((a, v) => a + v, 0);
 const share = (a: number[], b: number[]) => a.map((v, i) => (v / b[i]) * 100);
 const STATE_OCC = share(SEASON_NHSN.occupied, SEASON_NHSN.beds);
 const STATE_ICU = share(SEASON_NHSN.icuOccupied, SEASON_NHSN.icuBeds);
@@ -814,7 +808,7 @@ function planDischarge(p: Patient, t: number, rand: Rand, late: number, fast = f
     leave = ready + 10 + rand() * 30;
   } else {
     const mu = ORDER_MEAN + late;
-    order = day0 + clamp(mu + ORDER_SD * normal(rand), 7.5 * 60, 16.5 * 60);
+    order = day0 + clamp(mu + ORDER_SD * gauss(rand), 7.5 * 60, 16.5 * 60);
     ready = order + 60 + rand() * 120;
     leave = ready + 30 + rand() * 90;
     if (order < t) {
@@ -1414,8 +1408,8 @@ function sitesStep(s: Hospital, rand: Rand, dt: number): SiteState[] {
   const boost = e >= 0 ? 0.07 * ramp(e, 0, 240) - 0.04 * ramp(e, 420, 720) : 0;
   return s.sites.map((st, i) => {
     const target = SITES[i].base + s.load.ward + diurnal + boost + st.wobble;
-    const occ = clamp(st.occ + (target - st.occ) * 0.012 * dt + 0.0018 * Math.sqrt(dt) * normal(rand), 0.6, 1.02);
-    const wobble = clamp(st.wobble * 0.999 + 0.0006 * normal(rand) * Math.sqrt(dt), -0.04, 0.04);
+    const occ = clamp(st.occ + (target - st.occ) * 0.012 * dt + 0.0018 * Math.sqrt(dt) * gauss(rand), 0.6, 1.02);
+    const wobble = clamp(st.wobble * 0.999 + 0.0006 * gauss(rand) * Math.sqrt(dt), -0.04, 0.04);
     return { occ, wobble };
   });
 }

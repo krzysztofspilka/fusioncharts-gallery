@@ -6,30 +6,34 @@ Give it a chart the app already shows, an HTML table, or data in the form the ap
 
 It runs entirely in the browser. Nothing leaves the page unless the host configures an AI endpoint, and then only what `ai.share` allows goes to the host's own endpoint; every figure is still computed in the browser (see [AI](#ai)). When the host passes a data URL as the data, Lens fetches that URL from the page (see [Data](#data)). Every graph it draws is drawn with FusionCharts.
 
-The package and API name is `FusionLens` (`@fusioncharts/lens`). This repository is the local pilot build, version 0.1.0.
+The package and API name is `FusionLens` (`@fusioncharts/lens`). This folder holds the local pilot build, version 0.1.0.
 
 ## Run it
 
+Lens is a pnpm workspace package of the FusionCharts website. Install once from the repository root:
+
 ```bash
-npm install
+pnpm install
+```
+
+Then, from the root:
+
+```bash
+pnpm lens:test
 ```
 
 ```bash
-npm test
+pnpm lens:typecheck
 ```
 
-```bash
-npm run demo
-```
-
-`npm run demo` builds the bundles and the example data, then serves the site at http://localhost:4173. Set `PORT` to change the port and `LENS_CSP=strict` to serve under a policy with no inline styles.
+Or run any script below inside this folder with `pnpm <script>`. `pnpm demo` builds the bundles and the example data, then serves the site at http://localhost:4173. Set `PORT` to change the port and `LENS_CSP=strict` to serve under a policy with no inline styles.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the whole suite: 3,770 tests in 89 files, the 295 example cases among them. |
-| `npm run typecheck` | `tsc --noEmit` over `src`, `test` and `examples`. |
-| `npm run build` | Writes `dist/index.js` (ES module), `dist/fusionlens.js` (global), `dist/auto.js` (auto-install), type declarations, and `demo/examples.json`. |
-| `npm run examples` | Rebuilds `demo/examples.json` from `examples/`. |
+| `pnpm test` | Runs the whole suite, the 295 example cases among them. CI runs it as `pnpm lens:test`. |
+| `pnpm typecheck` | `tsc --noEmit` over `src`, `test` and `examples`. CI runs it as `pnpm lens:typecheck`. |
+| `pnpm build` | Writes `dist/index.js` (ES module), `dist/fusionlens.js` (global), `dist/auto.js` (auto-install), type declarations, and `demo/examples.json`. |
+| `pnpm examples` | Rebuilds `demo/examples.json` from `examples/`. |
 
 ## Install in an app
 
@@ -253,7 +257,7 @@ FusionLens.init(FusionCharts, {
 view.chat('Which region drove the change in March?');
 ```
 
-**Modes.** With `ai.mode: 'off'` (the default) the chat is fully working: the local parser reads the question and the engine answers it, and the status line says "Local answers · computed in this browser". With `'host'` the status line says "AI wording · every figure computed by Lens", and each card says who worded it. `'intent'` and `'customer'` stay valid and answer locally: `'host'` is the built form of the customer-model idea (the host's server calls its own model account), without a token exchange.
+**Modes.** With `ai.mode: 'off'` (the default) the chat is fully working: the local parser reads the question and the engine answers it, and the status line says "Local answers, computed in this browser". With `'host'` the status line says "AI wording, every figure computed by Lens", and each card says who worded it. `'intent'` and `'customer'` stay valid and answer locally: `'host'` is the built form of the customer-model idea (the host's server calls its own model account), without a token exchange.
 
 **The flow.**
 
@@ -271,7 +275,7 @@ Answers expire the moment the data changes, as in the drawer; a question in flig
 | --- | --- |
 | Revenue fell by $15,000 (12.5%) from February 2026 to March 2026. | as written |
 | Revenue fell by $16,000 in March. Spending was steady. | Revenue fell $15,000 (12.5%), from $120,000 in February to $105,000 in March. Spending was steady. *(corrected)* |
-| Revenue fell 15%. · Revenue rose by $15,000. · Revenue fell in January 2026. | the engine's sentence *(corrected)* |
+| Revenue fell 15%. Or: Revenue rose by $15,000. Or: Revenue fell in January 2026. | the engine's sentence *(corrected)* |
 
 **Transport.** `ai.endpoint` is a same-origin path (`/api/lens/chat`); Lens POSTs JSON with `credentials: 'same-origin'` and refuses redirects. `ai.headers` are for the host's own endpoint (a CSRF token), never a provider key. In code, `ai.request: (payload, signal) => Promise<response>` replaces the endpoint for any other route the host controls.
 
@@ -295,7 +299,20 @@ Answers expire the moment the data changes, as in the drawer; a question in flig
   opaque?: unknown /* provider state, returned unchanged with that assistant turn, ≤ 64 KB */, model?: string }
 ```
 
-**A relay.** `scripts/ai-relay.mjs` is a small Node relay to the Anthropic Messages API with tool use (default model `claude-opus-5-5`, effort `medium`, server-side refusal fallback). It reads `ANTHROPIC_API_KEY` on the server and never returns it; upstream errors reach the browser only as a plain 502 or 429. Mount it behind the app's own session check, on the app's origin. The header comment says how to adapt it to OpenAI, Gemini, Bedrock, Vertex AI or Foundry: only its two translation functions change.
+**A relay.** `scripts/ai-relay.mjs` is a small Node relay to the Anthropic Messages API with tool use. It reads `ANTHROPIC_API_KEY` on the server and never returns it; upstream errors reach the browser only as a plain 502 or 429. The header comment says how to adapt it to OpenAI, Gemini, Bedrock, Vertex AI or Foundry: only its two translation functions change.
+
+The relay is closed by default, and refuses to start without these two settings:
+
+- **Who may call it.** Pass `authorize(req)`, the app's own session check, to `createRelay`. Or set `LENS_RELAY_SECRET` (32 characters or more) and have the app's proxy add it as the `X-Lens-Relay-Secret` header after its own session check. The browser never sees the secret.
+- **Which pages may call it.** `LENS_ALLOWED_ORIGIN` lists the app's origins, separated by commas. A request with no `Origin` header, or another one, gets a 403.
+
+It also holds the parts a page could abuse:
+
+- **The system prompt and the tools are fixed on the server.** The relay builds the prompt from Lens's own rules and the request's view and context, and ignores the request's `system`. Only Lens's tool names are offered, and an assistant turn may carry back only the content the relay returned.
+- **Output is capped.** `max_tokens` is 2,000 a round by default (`LENS_AI_MAX_TOKENS`, at most 16,000). Thinking counts against it, so the default effort is `low` (`LENS_AI_EFFORT`). The default model is `claude-opus-5-5` (`LENS_AI_MODEL`).
+- **Each client address gets 20 requests a minute** (`LENS_RATE_LIMIT`). A question takes up to four. Behind a proxy, set `LENS_TRUST_PROXY=1` to count the address the proxy adds to `X-Forwarded-For`. The count is kept in memory, per process.
+
+Mount it on the app's origin. Lens posts with same-origin credentials, so the app's cookies reach the proxy as on any other route.
 
 **Where the chat goes.** Docked inside the subject's own box: Lens narrows the FusionCharts chart with its instance API (`resizeTo`; on the left also a margin on FusionCharts's own element) and restores the configured size on close, so the host's layout never moves; if narrowing would resize the host's box after all, the chart is restored and the sheet is used. On a subject narrower than 560 px or shorter than 280 px, and on HTML tables, the chat opens as a side sheet at the window's edge, like the drawer (a bottom sheet on a phone): opening it below the subject would either push the host's content down or cover it. `ui.chat.target` renders it into a host element instead. One chat is open per installation; `ui.chat.open: true` opens the first view's chat on load without taking focus, where it can dock beside the chart or has its target: where it would be a sheet over the page (a phone, a narrow card) it waits for the viewer. The toolbar's Ask opens the chat.
 
@@ -410,13 +427,13 @@ A yes/no question about the future ("Will we finish over budget?") gets the proj
 
 `examples/` holds 34 worked decisions across seven functions (finance, sales, supply chain, customer operations, product and growth, people, marketing). Each is a JSON file: who is deciding what, the data, three to six questions with the exact figures Lens must produce, statistics and estimates with their expected figures and labels where the data supports them, and up to three questions it must decline or narrow, each with the reason. The expected figures of the statistics and estimates are worked out without Lens, by `examples/estimate-expectations.py` (exact fractions, least squares, published t and χ² tables).
 
-The examples are test cases. `test/examples.test.ts` runs all 295 of them (185 checks, 15 statistics and estimates, 95 limits) on every `npm test`, and the site renders the same files live.
+The examples are test cases. `test/examples.test.ts` runs all 295 of them (185 checks, 15 statistics and estimates, 95 limits) on every `pnpm test`, and the site renders the same files live.
 
-To add one, copy a file in the matching function folder, follow `examples/types.ts`, and run `npm test`. The harness reports the first figure or phrase that does not match.
+To add one, copy a file in the matching function folder, follow `examples/types.ts`, and run `pnpm test`. The harness reports the first figure or phrase that does not match.
 
 ## The site
 
-`npm run demo` serves these pages from `demo/`, with the built bundles and FusionCharts from the same origin (see [Run it](#run-it) for the policy). Every chart on them is drawn with FusionCharts.
+`pnpm demo` serves these pages from `demo/`, with the built bundles and FusionCharts from the same origin (see [Run it](#run-it) for the policy). Every chart on them is drawn with FusionCharts.
 
 | Page | What it is |
 | --- | --- |
@@ -451,7 +468,7 @@ To add one, copy a file in the matching function folder, follow `examples/types.
 
 ## Differences from the specification (v0.2)
 
-The MVP specification and the later product plan are in the repository root. Where this build goes beyond or departs from the specification:
+The MVP specification and the later product plan are internal documents, kept outside this repository. Where this build goes beyond or departs from the specification:
 
 - **Entry.** The default entry is a toolbar on each view (`ui.entry: 'toolbar'`), not a single "Explore" button. The single button remains as `'button'`, labelled "Check the numbers".
 - **Surfaces.** `ui.surface` adds a modal beside the drawer. The workspace is a full-page surface.

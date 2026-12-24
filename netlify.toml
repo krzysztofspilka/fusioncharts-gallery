@@ -1,17 +1,26 @@
 # Netlify builds this site from the develop branch. Astro writes plain static files to dist/, so no Netlify build
-# plugin is involved. Security and cache headers live in public/_headers, which Astro copies into dist/. One small edge
-# function in netlify/edge-functions runs in front of the files: the Markdown twins.
+# plugin is involved. Security and cache headers live in public/_headers, which Astro copies into dist/. The build adds
+# dist/_redirects, a 301 for every old address, and hashes of the inline scripts to the policy in dist/_headers
+# (src/lib/edge/netlify-build.ts). One small edge function in netlify/edge-functions runs in front of the files: the
+# Markdown twins.
 
 [build]
-  command = "pnpm build"
+  # A failing type check, lint or unit test stops the deploy, and the site that is live stays as it is.
+  command = "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   publish = "dist"
 
 [build.environment]
   # The same versions as .nvmrc and the packageManager field in package.json.
   NODE_VERSION = "24"
   PNPM_VERSION = "10.24.0"
-  # "on" lets search engines and AI crawlers in: robots.txt allows them by name and lists the sitemap, and pages drop
-  # their noindex tag. Remove the line, or set any other value, to keep every crawler out again.
-  SITE_INDEXING = "on"
   # The site was a Next.js app, so Netlify still installs its Next.js Runtime, which then fails on this static build.
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# Only production builds may be indexed. Deploy previews and branch deploys never are, whatever their settings say:
+# src/lib/discovery/indexing.ts checks Netlify's CONTEXT too.
+[context.production.environment]
+  # "on" lets search engines and AI crawlers in: robots.txt allows them by name and lists the sitemap, and pages drop
+  # their noindex tag. It takes effect only once SITE_URL holds the site's public https address, such as
+  # https://www.example.com, set in Netlify's environment variables. Until then the build log warns, robots.txt
+  # disallows every crawler and every page says noindex, so canonical links never point at a netlify.app address.
+  SITE_INDEXING = "on"

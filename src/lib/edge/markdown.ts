@@ -56,11 +56,33 @@ export function prefersMarkdown(accept: string | null): boolean {
 const trim = (path: string) => path.replace(/\/+$/, "") || "/";
 
 /**
+ * True for a path that could be read as another host: `//evil.example/x` is protocol-relative, a backslash counts as a
+ * slash in web addresses, and some servers decode `%5C` into one. No page of the site has an address like that.
+ */
+const leavesSite = (path: string) => path.startsWith("//") || /\\|%5c/i.test(path);
+
+/**
+ * The full address of `path` on the request's own site, or null when the path would lead to any other origin. Only an
+ * address from here may receive the visitor's cookies or credentials.
+ */
+export function sameOriginUrl(path: string, requestUrl: URL): URL | null {
+  if (!path.startsWith("/") || leavesSite(path)) return null;
+  let target: URL;
+  try {
+    target = new URL(path, requestUrl);
+  } catch {
+    return null;
+  }
+  return target.origin === requestUrl.origin ? target : null;
+}
+
+/**
  * The twin a page address would have: /index.md for the home page, the address plus `.md` for the rest. Addresses
- * whose last part has a dot, such as files and twins themselves, have none. `base` is the sub-path the site is built
- * under, such as /fusion.
+ * whose last part has a dot, such as files and twins themselves, have none, and neither has a path that could lead
+ * off the site. `base` is the sub-path the site is built under, such as /fusion.
  */
 export function markdownTwinPath(pathname: string, base = "/"): string | null {
+  if (leavesSite(pathname)) return null;
   const root = trim(base);
   const path = trim(pathname);
   if (path === root) return root === "/" ? "/index.md" : `${root}/index.md`;
@@ -76,11 +98,15 @@ export function pageOfTwin(pathname: string, base = "/"): string {
   return pathname.replace(/\.md$/, "");
 }
 
-/** A twin's response with its content type, caching and canonical page set. The body is left as it is. */
+/**
+ * A twin's response with its content type, caching and canonical page set. The body is left as it is. Search engines
+ * are asked to leave the twin itself out of their results: its page is the one to show, as the canonical link says.
+ */
 export function asMarkdown(response: Response, pageUrl: string): Response {
   const headers = new Headers(response.headers);
   headers.set("Content-Type", MARKDOWN_CONTENT_TYPE);
   headers.set("Cache-Control", TEXT_CACHE_CONTROL);
   headers.set("Link", `<${pageUrl}>; rel="canonical"`);
+  headers.set("X-Robots-Tag", "noindex");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

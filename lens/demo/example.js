@@ -73,5 +73,5 @@
       if (example) show(library, example);
       else fail();
     })
-    .catch(() => fail('The example library did not load. Run "npm run build", then reload this page.'));
+    .catch(() => fail('The example library did not load. Run "pnpm build", then reload this page.'));
 })();

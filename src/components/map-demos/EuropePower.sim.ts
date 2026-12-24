@@ -7,6 +7,7 @@
  */
 
 import { COUNTRIES, COUNTRY_INDEX, LINES, PASSENGERS, type CountryDef } from "./EuropePower.geo";
+import { smoothstep } from "@/lib/math";
 
 export const SOURCES = ["nuclear", "hydro", "wind", "solar", "other", "gas", "coal"] as const;
 export type Source = (typeof SOURCES)[number];
@@ -57,8 +58,6 @@ function wobble(seed: number, x: number): number {
   return v;
 }
 
-const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-
 /** How strongly the scenario's storm reaches each country, 0 to 1. */
 const STORM: Record<string, number> = {
   UK: 1, IE: 1, DK: 1, NL: 1, BE: 0.9, DE: 0.95, NO: 0.8, SE: 0.85, FI: 0.55, EE: 0.7, LV: 0.7, LT: 0.75, PL: 0.85, FR: 0.3, CZ: 0.5, AT: 0.3, CH: 0.1, SK: 0.3, HU: 0.2,
@@ -75,7 +74,7 @@ function stormAt(c: CountryDef, h: number, storm: number | null): number {
   const amp = STORM[c.code] ?? 0;
   if (!amp) return 0;
   const t = h - storm - 1 - frontDelay(c.lon);
-  return amp * smooth(t / 4) * (1 - smooth((t - 14) / 8));
+  return amp * smoothstep(t / 4) * (1 - smoothstep((t - 14) / 8));
 }
 
 /** A spell of calm, cold high pressure over the north around the start. */

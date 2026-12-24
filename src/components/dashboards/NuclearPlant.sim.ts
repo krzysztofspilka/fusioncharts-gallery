@@ -1,3 +1,5 @@
+import { clamp } from "@/lib/math";
+
 export type Scenario = "steady" | "load" | "trip" | "leak";
 export type Priority = 1 | 2 | 3;
 export type CsfState = "sat" | "idle" | "yellow" | "orange" | "red";
@@ -162,7 +164,6 @@ interface Restore {
   label: string;
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const relax = (tau: number) => 1 - Math.exp(-DT / tau);
 
 function noise(tick: number, channel: number): number {

@@ -22,6 +22,7 @@ import {
   TAXI_ZONE_STATS,
   TAXI_ZONES,
 } from "@/components/dashboards/TaxiFleet.data";
+import { clamp, gauss, pad2 } from "@/lib/math";
 
 export const CITY = "New York";
 export const DAY_LABEL = TAXI_DAY.label;
@@ -71,11 +72,6 @@ const STREAM_S = 30;
 
 type Rand = () => number;
 
-function gauss(rand: Rand): number {
-  const u = Math.max(1e-9, rand());
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
-}
-
 function poisson(mean: number, rand: Rand): number {
   if (mean <= 0) return 0;
   if (mean > 30) return Math.max(0, Math.round(mean + Math.sqrt(mean) * gauss(rand)));
@@ -112,22 +108,19 @@ function pick(cum: Float64Array, rand: Rand): number {
   return lo;
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-
 /* Clock --------------------------------------------------------------------------------- */
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const dayOf = (t: number) => Math.floor(t / DAY);
 const secOfDay = (t: number) => ((t % DAY) + DAY) % DAY;
 
 export function clock(t: number): string {
   const s = secOfDay(t);
-  return `${pad(Math.floor(s / HOUR))}:${pad(Math.floor((s % HOUR) / MIN))}`;
+  return `${pad2(Math.floor(s / HOUR))}:${pad2(Math.floor((s % HOUR) / MIN))}`;
 }
 
 export function clockS(t: number): string {
   const s = Math.floor(secOfDay(t));
-  return `${clock(t)}:${pad(s % MIN)}`;
+  return `${clock(t)}:${pad2(s % MIN)}`;
 }
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -140,7 +133,7 @@ export const dayStartOf = (t: number) => dayOf(t) * DAY;
 /** "2025-11-01 22:30" for FusionTime. */
 export function stamp(t: number): string {
   const d = new Date(Date.UTC(2025, 10, 1) + Math.floor(t) * 1000);
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
 }
 
 /* The real day -------------------------------------------------------------------------- */

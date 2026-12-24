@@ -6,6 +6,7 @@
 import { rng } from "@/lib/data";
 import { CELLS, cellIndex } from "@/components/dashboards/SecurityOps.attack";
 import { ANALYSTS, COUNTRIES, GROUP, GROUPS, onShift, PROFILE, SEVERITY_SHARE, SLA, SOURCES, SRC, type Severity, type SlaSeverity } from "@/components/dashboards/SecurityOps.data";
+import { pad2, sum } from "@/lib/math";
 
 type Status = "normal" | "watch" | "critical" | "offline";
 
@@ -162,14 +163,13 @@ export interface Soc {
 /* ---------------------------------------------------------------- helpers */
 
 const hourOf = (t: number) => (((t % DAY) + DAY) % DAY) / 3600;
-const pad = (n: number) => String(n).padStart(2, "0");
 export function clock(t: number): string {
   const s = ((Math.floor(t) % DAY) + DAY) % DAY;
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}`;
+  return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}`;
 }
 export function clockS(t: number): string {
   const s = ((Math.floor(t) % DAY) + DAY) % DAY;
-  return `${clock(s)}:${pad(s % 60)}`;
+  return `${clock(s)}:${pad2(s % 60)}`;
 }
 export function span(seconds: number): string {
   const m = Math.round(seconds / 60);
@@ -1069,8 +1069,6 @@ export function incidentsOf(s: Soc): Incident[] {
 export function lastPoint(s: Soc): Point {
   return s.stream[s.stream.length - 1];
 }
-
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 export function epsTotal(p: { eps: number[] }): number {
   return sum(p.eps);

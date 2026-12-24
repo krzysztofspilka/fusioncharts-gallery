@@ -27,6 +27,12 @@
  * Grid time is seconds from midnight BST on 22 April 2026. Every series starts at REAL_T0, 14:00 BST on 21 April.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "Elexon BMRS", url: "https://bmrs.elexon.co.uk" },
+  { name: "NESO Data Portal", url: "https://www.neso.energy/data-portal" },
+] as const;
+
 export const REAL_DATE = "22 April 2026";
 export const REAL_T0 = -36000;
 export const REAL_T1 = 86400;

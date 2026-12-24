@@ -11,7 +11,7 @@ The Stock page follows the same rule wherever open data exists:
 
 - **Market & Economy:** all 10 demos draw real open data, such as Fed exchange rates and Treasury yields. `docs/real-world-data/market.md` has the research.
 - **Stock & Trading:** real prices where an open source publishes them. A short list stays simulated, because no open source publishes what they need, such as trading volume or an order book. Those demos print "Simulated data: …" and cite nothing. `SIMULATED` in `tests/catalog-data.spec.ts` lists them, and `docs/real-world-data/stock.md` holds the research.
-- **Maps and Dashboards** keep simulated data.
+- **Dashboards and map examples:** many dashboards replay real open data, named in the `data` field of their entry in `src/lib/dashboards.ts`. Map examples built on real facts say so in `src/lib/map-demos.ts`. The rest stay simulated and say so.
 
 The mechanism, the helpers and a worked example are in `docs/real-world-data/README.md`. Read it first. The research behind every demo is in the other files in that folder, one per group.
 

@@ -125,3 +125,20 @@ export function cited(set: Dataset<unknown>): { sources?: readonly Source[]; not
   if (!isReal(set)) return {};
   return { sources: set.sources, source: sourceLine(set.copy), ...(set.note ? { note: set.note } : {}) };
 }
+
+/** Labels that sit under a country code as part of its public suffix, as in gov.uk or com.au. */
+const SECOND_LEVEL = new Set(["ac", "co", "com", "edu", "gc", "go", "gob", "gouv", "gov", "govt", "gv", "me", "mil", "ne", "net", "nic", "or", "org", "res"]);
+
+/** Hosts where each subdomain has its own owner, as on GitHub Pages. */
+const SHARED_HOSTS = new Set(["github.io", "gitlab.io"]);
+
+/**
+ * The site a URL belongs to: its registrable domain. So science.nasa.gov and nssdc.gsfc.nasa.gov are both nasa.gov,
+ * while metoffice.gov.uk and ons.gov.uk stay apart. Tests use it to check that two sources come from two sites.
+ */
+export function siteOf(url: string): string {
+  const labels = new URL(url).hostname.toLowerCase().replace(/\.$/, "").split(".");
+  const [second = "", top = ""] = labels.slice(-2);
+  const longSuffix = (top.length === 2 && SECOND_LEVEL.has(second)) || SHARED_HOSTS.has(`${second}.${top}`);
+  return labels.slice(longSuffix ? -3 : -2).join(".");
+}

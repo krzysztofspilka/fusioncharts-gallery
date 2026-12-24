@@ -5,6 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
  * test the site under a sub-path.
  */
 const PORT = Number(process.env.PORT ?? 4322);
+// CI builds once and hands dist/ to the browser job; SKIP_BUILD=1 serves that build as it is.
+const BUILD = process.env.SKIP_BUILD === "1" ? "" : "pnpm build && ";
 const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
 const BASE_URL = `http://127.0.0.1:${PORT}${BASE}`;
 
@@ -23,7 +25,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: `pnpm build && pnpm exec astro preview --host 127.0.0.1 --port ${PORT}`,
+    command: `${BUILD}pnpm exec astro preview --host 127.0.0.1 --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 600_000,

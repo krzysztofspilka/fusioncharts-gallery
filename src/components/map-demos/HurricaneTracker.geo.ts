@@ -7,13 +7,10 @@
  * which is all FusionMaps markers and the annotation group need.
  */
 
+import { EARTH_KM, haversineKm, inverseMercatorDeg as unmerc, mercatorDeg as merc, RAD } from "@/lib/geo/projections";
 import { COAST, COUNTY_ROWS, LAND, type CountyRow } from "./HurricaneTracker.data";
 
-export const RAD = Math.PI / 180;
-const EARTH_KM = 6371;
-
-export const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / RAD;
-export const unmerc = (m: number) => (2 * Math.atan(Math.exp(m * RAD)) - Math.PI / 2) / RAD;
+export { merc, RAD, unmerc };
 
 export type LatLon = [lat: number, lon: number];
 
@@ -32,12 +29,7 @@ export function toMap(p: Projection, lat: number, lon: number): Pt {
   return { x: p.a + p.k * lon, y: p.b - p.k * merc(lat) };
 }
 
-export function distKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const dLat = (lat2 - lat1) * RAD;
-  const dLon = (lon2 - lon1) * RAD;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * RAD) * Math.cos(lat2 * RAD) * Math.sin(dLon / 2) ** 2;
-  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
+export const distKm = haversineKm;
 
 /** Compass bearing from one point to another, degrees clockwise from north. */
 export function bearing(lat1: number, lon1: number, lat2: number, lon2: number): number {

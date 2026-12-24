@@ -27,7 +27,7 @@ import {
   type TimeRange,
 } from "@/components/dashboards/kit";
 import { DANGER_WORD, EXPOSED, LIFT_INDEX, LIFTS, liftLabel, RESORT, type LiftType } from "@/components/dashboards/SkiResort.data";
-import { SEASON_DAYS, STORM } from "@/components/dashboards/SkiResort.real";
+import { SEASON_DAYS, SOURCES, STORM } from "@/components/dashboards/SkiResort.real";
 import {
   clock,
   createSki,
@@ -696,16 +696,16 @@ export default function SkiResort() {
       </div>
       <p className="text-[13px] text-muted">
         Real data: snow from{" "}
-        <a href="https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USS0006K08S.csv" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          NRCS SNOTEL
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
         </a>{" "}
         and the{" "}
-        <a href="https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USC00051660.csv" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          NWS observer at Climax
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
         </a>
         , wind and air from{" "}
-        <a href="https://open-meteo.com/en/docs/historical-forecast-api" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          NOAA HRRR via Open-Meteo
+        <a href={SOURCES[2].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[2].name}
         </a>{" "}
         (CC BY 4.0). {RESORT} and its lifts are simulated.
       </p>

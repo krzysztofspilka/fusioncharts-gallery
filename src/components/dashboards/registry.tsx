@@ -35,7 +35,7 @@ const LOADERS: Record<string, ShowcaseLoader> = {
   "semiconductor-fab": () => import("./SemiconductorFab"),
 };
 
-const registry = createShowcaseRegistry(LOADERS, (slug) => getDashboard(slug)?.packs);
+const registry = createShowcaseRegistry(LOADERS, (slug) => getDashboard(slug)?.packs, "dashboard");
 
 /** Starts downloading a dashboard's code and chart packs. Safe to call many times. */
 export const prefetchDashboard = registry.prefetch;

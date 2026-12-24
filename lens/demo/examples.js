@@ -54,6 +54,6 @@
       if (target) document.getElementById(target.id).scrollIntoView({ block: 'start' });
     })
     .catch(() => {
-      $('groups').replaceChildren(el('p', { class: 'placeholder', text: 'The example library did not load. Run "npm run build", then reload this page.' }));
+      $('groups').replaceChildren(el('p', { class: 'placeholder', text: 'The example library did not load. Run "pnpm build", then reload this page.' }));
     });
 })();

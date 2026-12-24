@@ -9,26 +9,21 @@
  * Mercator base, to 3 to 4 base units (5 to 8 km).
  */
 
-export interface Point {
-  x: number;
-  y: number;
-}
+import { affine, EUROPE_FIT, europeAeqd, mercatorY, RAD, type Affine, type Point } from "@/lib/geo/projections";
 
 export type MapId = "europe" | "germany" | "france" | "uk" | "spain" | "italy";
-
-const RAD = Math.PI / 180;
 
 interface Fit {
   kind: "aeqd" | "merc";
   /** Affine from the projected plane to map units: x = a u + b v + c, y = d u + e v + f. */
-  t: [number, number, number, number, number, number];
+  t: Affine;
   /** Base width and height of the map definition. */
   w: number;
   h: number;
 }
 
 const FITS: Record<MapId, Fit> = {
-  europe: { kind: "aeqd", t: [644.792, -13.919, 104.026, 12.214, 651.705, 427.271], w: 450, h: 440 },
+  europe: { kind: "aeqd", t: EUROPE_FIT, w: 450, h: 440 },
   germany: { kind: "merc", t: [2336.147, -8.745, -198.895, -304.678, 2537.301, 2985.864], w: 446, h: 575 },
   france: { kind: "merc", t: [2144.166, -50.106, 229.744, 9.803, 2230.363, 2327.094], w: 630, h: 561 },
   uk: { kind: "merc", t: [1751.825, -8.722, 253.959, -56.384, 1951.084, 2508.471], w: 335, h: 551 },
@@ -36,29 +31,15 @@ const FITS: Record<MapId, Fit> = {
   italy: { kind: "merc", t: [2266.444, -0.331, -254.048, -32.59, 2254.979, 2119.291], w: 480, h: 560 },
 };
 
-const SIN0 = Math.sin(36 * RAD);
-const COS0 = Math.cos(36 * RAD);
-
-/** Azimuthal equidistant, centred on 36° N 2° W. */
-function aeqd(lat: number, lon: number): [number, number] {
-  const p = lat * RAD;
-  const l = (lon + 2) * RAD;
-  const c = Math.max(-1, Math.min(1, SIN0 * Math.sin(p) + COS0 * Math.cos(p) * Math.cos(l)));
-  const a = Math.acos(c);
-  const k = a < 1e-9 ? 1 : a / Math.sin(a);
-  return [k * Math.cos(p) * Math.sin(l), -k * (COS0 * Math.sin(p) - SIN0 * Math.cos(p) * Math.cos(l))];
-}
-
 function merc(lat: number, lon: number): [number, number] {
-  return [lon * RAD, -Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2))];
+  return [lon * RAD, -mercatorY(lat)];
 }
 
 /** Latitude and longitude to base units of a map definition. */
 export function project(map: MapId, lat: number, lon: number): Point {
   const fit = FITS[map];
-  const [u, v] = fit.kind === "aeqd" ? aeqd(lat, lon) : merc(lat, lon);
-  const [a, b, c, d, e, f] = fit.t;
-  return { x: a * u + b * v + c, y: d * u + e * v + f };
+  const [u, v] = fit.kind === "aeqd" ? europeAeqd(lat, lon) : merc(lat, lon);
+  return affine(fit.t, u, v);
 }
 
 export function mapSize(map: MapId): { w: number; h: number } {

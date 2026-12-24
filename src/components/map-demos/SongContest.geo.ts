@@ -7,6 +7,7 @@
  * fit, the same fit the power grid example measured against headlands and ports (1 to 2 base
  * units, 10 to 20 km). Every marker on this map is placed with it.
  */
+import { projectEurope, type Point } from "@/lib/geo/projections";
 import { COUNTRIES } from "./SongContest.data";
 
 export const MAP_ALIAS = "europe";
@@ -14,31 +15,8 @@ export const MAP_TYPE = "maps/europe";
 export const BASE_W = 450;
 export const BASE_H = 440;
 
-const RAD = Math.PI / 180;
-const SIN0 = Math.sin(36 * RAD);
-const COS0 = Math.cos(36 * RAD);
-const FIT = [644.792, -13.919, 104.026, 12.214, 651.705, 427.271] as const;
-
-export interface Point {
-  x: number;
-  y: number;
-}
-
-/** Latitude and longitude to Europe map base units. */
-function project(lat: number, lon: number): Point {
-  const p = lat * RAD;
-  const l = (lon + 2) * RAD;
-  const c = Math.max(-1, Math.min(1, SIN0 * Math.sin(p) + COS0 * Math.cos(p) * Math.cos(l)));
-  const a = Math.acos(c);
-  const k = a < 1e-9 ? 1 : a / Math.sin(a);
-  const u = k * Math.cos(p) * Math.sin(l);
-  const v = -k * (COS0 * Math.sin(p) - SIN0 * Math.cos(p) * Math.cos(l));
-  const [ta, tb, tc, td, te, tf] = FIT;
-  return { x: ta * u + tb * v + tc, y: td * u + te * v + tf };
-}
-
 /** Marker positions in base units, one per country taking part. */
-export const MARKER_XY: Point[] = COUNTRIES.map((c) => project(c.lat, c.lon));
+export const MARKER_XY: Point[] = COUNTRIES.map((c) => projectEurope(c.lat, c.lon));
 
 /**
  * The rows of the map to show, in base units: Reykjavik to the bottom edge. The map keeps its

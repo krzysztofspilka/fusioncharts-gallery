@@ -3,9 +3,13 @@ import { withBase } from "@/lib/base-path";
 import { REDIRECTS, type Redirect } from "@/lib/redirects";
 
 /**
- * A small page at each old address that sends the reader on to the new one. A static host can't answer with a real
- * redirect, so a script does it and keeps the query and the #fragment, which hold a map's name or a Theme Editor share
- * link. Without JavaScript, the refresh tag does it.
+ * A small page at each old address that sends the reader on to the new one. A plain static host can't answer with a
+ * real redirect, so a script does it and keeps the query and the #fragment, which hold a map's name or a Theme Editor
+ * share link. Without JavaScript, the refresh tag does it. Netlify answers these addresses with a 301 instead, from
+ * the _redirects file `lib/edge/netlify-redirects` writes, and never serves these pages.
+ *
+ * The script reads its addresses from its own data attributes, so its text is the same on every page and one hash in
+ * the content security policy covers them all.
  */
 export function getStaticPaths() {
   return REDIRECTS.map((redirect) => ({ params: { legacy: redirect.from.slice(1) }, props: { redirect } }));
@@ -23,14 +27,17 @@ const withQuery = redirect.withQuery ? { param: redirect.withQuery.param, to: wi
     <title>This page has moved</title>
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={new URL(to, Astro.site).href} />
-    <script is:inline define:vars={{ to, withQuery }}>
-      const query = new URLSearchParams(location.search);
-      const url = new URL(withQuery && query.has(withQuery.param) ? withQuery.to : to, location.href);
-      query.forEach((value, key) => {
-        if (!url.searchParams.has(key)) url.searchParams.set(key, value);
-      });
-      if (location.hash) url.hash = location.hash;
-      location.replace(url.href);
+    <script is:inline data-to={to} data-param={withQuery?.param} data-param-to={withQuery?.to}>
+      (() => {
+        const { to, param, paramTo } = document.currentScript.dataset;
+        const query = new URLSearchParams(location.search);
+        const url = new URL(param && query.has(param) ? paramTo : to, location.href);
+        query.forEach((value, key) => {
+          if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+        });
+        if (location.hash) url.hash = location.hash;
+        location.replace(url.href);
+      })();
     </script>
     <noscript><meta http-equiv="refresh" content={`0; url=${to}`} /></noscript>
   </head>

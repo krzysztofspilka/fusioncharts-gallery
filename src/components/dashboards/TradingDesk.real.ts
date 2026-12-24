@@ -17,6 +17,14 @@
  * integers: divide by 10 to the power of `digits`. `DAYS.gaps` holds the calendar days between kept days.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "Federal Reserve H.10", url: "https://www.federalreserve.gov/releases/h10/" },
+  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" },
+  { name: "EIA spot prices", url: "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm" },
+  { name: "Fed decisions", url: "https://www.federalreserve.gov/monetarypolicy/openmarket.htm" },
+] as const;
+
 export const DAYS = { first: "2024-10-01", gaps: "1113111141141111311113111141141111311511113111131111316124111411114114111131111311114114111131111311113111131111311113111131114111411113111411113111141141111311113115111131114111131111311113111131111311113111131115114111131111311113111131111411411113111131111321411113115111131111311113115115111131111411411113111131111411411113111131111311113111131114111411113111131111311141111311114114111131111311141111311141111311113111131111311113111131111311113111511411113111131111311114111311113111131111312131111311511113111131" };
 
 /** The desk replays the closes from this day on. */

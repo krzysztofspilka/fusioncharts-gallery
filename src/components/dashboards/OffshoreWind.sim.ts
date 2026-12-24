@@ -1,6 +1,7 @@
 import { rng } from "@/lib/data";
 import type { Status } from "@/components/dashboards/kit";
 import { RECORD_DAY, REAL_FARM, STORM_DAY, type RealDay } from "@/components/dashboards/OffshoreWind.real";
+import { clamp, smoothstep } from "@/lib/math";
 
 /*
  * Beatrice, a real offshore wind farm of 84 turbines of 7 MW in the outer Moray Firth, replayed from open data
@@ -172,12 +173,6 @@ export interface Storm {
   t0: number;
   t1: number;
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const ease = (x: number) => {
-  const c = clamp(x, 0, 1);
-  return c * c * (3 - 2 * c);
-};
 
 /** The real day that holds `t`, and where it starts in grid time. */
 function dayAt(t: number): { d: RealDay; base: number } {
@@ -576,7 +571,7 @@ function stepFarm(prev: Farm, storms: Storm[], jobs: Job[]): Farm {
   const d07Down = storms.some((x) => t >= x.t0 + FAULT_M * MIN && t < repairJob(x).end);
   const d07Heat = storms.reduce((h, x) => {
     const k = (t - x.t0) / MIN - (FAULT_M - 40);
-    return k >= 0 && k < 40 ? Math.max(h, 52 * ease(k / 30)) : h;
+    return k >= 0 && k < 40 ? Math.max(h, 52 * smoothstep(k / 30)) : h;
   }, 0);
 
   const rowFree = new Array(ROWS).fill(0);

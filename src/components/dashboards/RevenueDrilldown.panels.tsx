@@ -86,7 +86,7 @@ export function Chips({ filters, onClear }: { filters: Filters; onClear: (dim: D
         </button>
       ))}
       {chips.length > 1 && (
-        <button type="button" onClick={() => onClear("all")} className="inline-flex h-8 cursor-pointer items-center px-1 text-sm font-medium text-brand underline-offset-2 hover:underline dark:text-[#a08bff]">
+        <button type="button" onClick={() => onClear("all")} className="inline-flex h-8 cursor-pointer items-center px-1 text-sm font-medium text-brand underline-offset-2 hover:underline">
           Clear all
         </button>
       )}

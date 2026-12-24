@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { CATEGORY_HOME, chartHref, neighbors } from "@/lib/catalog";
 import { goTo } from "@/lib/base-path";
+import { ROUTES } from "@/lib/routes";
 import { useTheme } from "@/components/theme";
 
 const SHEET: { keys: string[]; label: string }[] = [
@@ -32,25 +32,19 @@ export function Shortcuts({ path }: { path: string }) {
       }
       if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
 
-      const slug = Object.values(CATEGORY_HOME).some((home) => path.startsWith(`${home.href}/`)) ? path.slice(path.lastIndexOf("/") + 1) : null;
+      const slug = [ROUTES.charts, ROUTES.stock].some((root) => path.startsWith(`${root}/`)) ? path.slice(path.lastIndexOf("/") + 1) : null;
 
       switch (e.key) {
-        case "[": {
-          if (!slug) return;
-          const { prev } = neighbors(slug);
-          if (prev) {
-            e.preventDefault();
-            goTo(chartHref(prev));
-          }
-          break;
-        }
+        case "[":
         case "]": {
           if (!slug) return;
-          const { next } = neighbors(slug);
-          if (next) {
-            e.preventDefault();
-            goTo(chartHref(next));
-          }
+          e.preventDefault();
+          const step = e.key === "[" ? "prev" : "next";
+          // The catalog loads on the first press, so pages don't carry it for a shortcut nobody uses.
+          void import("@/lib/catalog").then(({ chartHref, neighbors }) => {
+            const target = neighbors(slug)[step];
+            if (target) goTo(chartHref(target));
+          });
           break;
         }
         case "t":

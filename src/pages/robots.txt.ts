@@ -6,7 +6,7 @@ import { robotsTxt } from "@/lib/discovery/robots";
 import { chartHref } from "@/lib/catalog";
 import { markdownPathFor } from "@/lib/markdown/paths";
 
-/** /robots.txt, open or closed by SITE_INDEXING at build time. See `lib/discovery/robots`. */
+/** /robots.txt, open only on an indexable build: see `lib/discovery/indexing`. The text is in `lib/discovery/robots`. */
 export const GET: APIRoute = ({ site }) => {
   const url = (path: string) => absoluteUrl(path, site!, import.meta.env.BASE_URL);
   const body = robotsTxt({

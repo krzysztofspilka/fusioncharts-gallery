@@ -540,7 +540,7 @@
       ways(find);
     })
     .catch(() => {
-      $('stage-view').replaceChildren(el('p', { class: 'placeholder', text: 'The example library did not load. Run "npm run build", then reload this page.' }));
+      $('stage-view').replaceChildren(el('p', { class: 'placeholder', text: 'The example library did not load. Run "pnpm build", then reload this page.' }));
     })
     .finally(meter);
 })();

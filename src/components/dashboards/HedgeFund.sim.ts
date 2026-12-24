@@ -1,6 +1,7 @@
 import { rng } from "@/lib/data";
 import { BOOK, REGIONS, SECTORS, STRATEGIES, type Spec } from "@/components/dashboards/HedgeFund.book";
 import { FUND_CLOSES, FUND_DAYS, FUND_REPLAY } from "@/components/dashboards/HedgeFund.real";
+import { pad2 } from "@/lib/math";
 
 /**
  * A simulated fund on a real market backdrop. Rates and dollar moves are real: each day's change in the ten-year
@@ -81,7 +82,6 @@ function drawGiven(r: Rand, scale: number, rates: number, usd: number): Vec {
 
 /* Real days ------------------------------------------------------------------------------------------- */
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
 const DATES: string[] = (() => {
   const [y, m, d] = FUND_DAYS.first.split("-").map(Number);
   const at = new Date(Date.UTC(y, m - 1, d));

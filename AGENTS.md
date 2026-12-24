@@ -6,7 +6,7 @@ Instructions for AI coding agents working on this repository. It follows the [ag
 
 The FusionCharts website, built with Astro. Today it holds about 320 live demos and two tools that run in the browser. It is the base of the new fusion.com: later phases add docs and forms, and the blog stays on WordPress.
 
-Every page is static HTML written at build time. Only the parts with state or events run React in the browser, as islands. There is no server code, apart from two small Netlify edge functions.
+Every page is static HTML written at build time. Only the parts with state or events run React in the browser, as islands. There is no server code, apart from one small Netlify edge function.
 
 | Part | Choice | Version |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Every page is static HTML written at build time. Only the parts with state or ev
 | Charts | `fusioncharts` and `react-fusioncharts`, loaded only in the browser | 4.3.0 and 4.2.0 |
 | Tests | Vitest for logic, Playwright for pages | 5.1 and 1.66 |
 | Lint and dead code | ESLint with React and Astro rules, and knip | 10.17 and 6.57 |
-| Runtime | Node 22.23.4 or newer (`.nvmrc` pins 24), pnpm | pnpm 10.24.0 |
+| Runtime | Node 24 or newer, as `.nvmrc` names, and pnpm | pnpm 10.24.0 |
 
 Read these before a larger change:
 
@@ -33,9 +33,10 @@ Read these before a larger change:
 | `pnpm install` | Installs the dependencies from `pnpm-lock.yaml` |
 | `pnpm dev` | The dev server on http://127.0.0.1:4321. One is usually running already: see below |
 | `pnpm typecheck` | `astro check`: the types in every `.astro`, `.ts` and `.tsx` file |
-| `pnpm lint` | ESLint |
-| `pnpm knip` | Unused files, exports and dependencies |
+| `pnpm lint` | ESLint, over the site and `lens/` |
+| `pnpm knip` | Unused code and dependencies in the site. It skips the Lens workspace |
 | `pnpm test:unit` | Vitest on `tests/unit/*.test.ts`: pure logic in Node, in seconds |
+| `pnpm lens:typecheck`, `pnpm lens:test` | The Lens package's own types and tests. Run them when a change touches `lens/` |
 | `PORT=4321 pnpm exec playwright test tests/<name>.spec.ts --project=chromium` | One Playwright spec against the dev server |
 | `pnpm build` | The static build into `dist/`. Run one build at a time |
 | `pnpm preview` | Serves `dist/` on http://127.0.0.1:4322 |
@@ -43,9 +44,9 @@ Read these before a larger change:
 | `CHECK_SNIPPETS=1 pnpm test:e2e tests/snippets.spec.ts --project=chromium` | Opt-in. Runs every standalone HTML snippet against the FusionCharts CDN, so it needs internet |
 | `pnpm gen:map-tiles`, `gen:map-drill`, `gen:market-data`, `gen:stock-data` | Rewrite generated data files from their sources. Each script's header says what it reads |
 
-CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`, then the fast checks in the order of this table. Once they pass, it runs `pnpm test:e2e` on both projects. Run the same checks before anything is pushed. `tests/README.md` lists what each spec covers.
+CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`, then the fast checks in the order of this table, and builds once. Once they pass, it runs `pnpm test:e2e` on both projects against that build. A third job runs the Lens checks. Run the same checks before anything is pushed. `tests/README.md` lists what each spec covers.
 
-**The dev server.** One server on port 4321 serves the whole folder, and agents share it. Check with `pnpm exec astro dev status` or `curl -sI http://localhost:4321`. Never start a second one: two in one folder fight over Vite's cache. Stop only a server you started, with `pnpm exec astro dev stop`. Port 3000 belongs to the old Next.js site in another folder: never touch it. If nothing answers on the `PORT` you give Playwright, it runs a full build itself.
+**The dev server.** One server on port 4321 serves the whole folder, and agents share it. Check with `pnpm exec astro dev status` or `curl -sI http://localhost:4321`. Never start a second one: two in one folder fight over Vite's cache. Stop only a server you started, with `pnpm exec astro dev stop`. If nothing answers on the `PORT` you give Playwright, it runs a full build itself.
 
 ## Where things live
 
@@ -65,10 +66,11 @@ CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`,
 | Theme Editor | `src/components/builder/` and `src/lib/builder/`. Not to be confused with `src/lib/builders/` |
 | Lens | `src/components/lens/`, and the SDK in `lens/`, imported as `@lens/*` |
 | Solutions | `src/components/solutions/` and `src/lib/solutions.ts` |
+| Comparisons, at `/comparisons` | `src/lib/comparisons/`, with one file per library in `libraries/` and their order in `paths.ts`. The pages and their parts sit in the `comparisons/` folders of `src/pages/` and `src/components/` |
 | Colours and global CSS | `src/styles/global.css`, and the theme store in `src/components/theme.tsx` |
 | Markdown twins of pages | `src/lib/markdown/`, served by the `*.md.ts` endpoints in `src/pages/`. `MARKDOWN_PAGES` in `src/lib/markdown/paths.ts` lists them |
 | `llms.txt`, `robots.txt`, the sitemap and structured data | `src/lib/discovery/`, served by `src/pages/llms.txt.ts`, `robots.txt.ts` and `sitemap.xml.ts`. The head links come from `src/components/site/page-head.ts` |
-| Netlify edge function: Markdown by content type | `netlify/edge-functions/`, with their logic in `src/lib/edge/`, where Vitest can test it |
+| Netlify edge function: Markdown by content type | `netlify/edge-functions/markdown.ts`, with its logic in `src/lib/edge/`, where Vitest can test it |
 | Security and cache headers | `public/_headers` |
 | Tests | `tests/*.spec.ts` for Playwright, `tests/unit/*.test.ts` for Vitest, helpers in `tests/helpers.ts` |
 
@@ -89,7 +91,7 @@ CI (`.github/workflows/ci.yml`) runs `pnpm audit --prod --audit-level=critical`,
 ## Content and design rules
 
 - **Copy.** Plain English in short sentences, in sentence case. Never list three or more items inside one sentence: let the layout carry lists. No "·" separators, and no full stop on headings or taglines. Captions of 60 characters or fewer, taglines and blurbs of 40 or fewer. No real brands as subjects.
-- **Real data.** Charts demos and the Market & Economy demos draw real open data, each number confirmed by two independent sources and cited on the chart. Stock & Trading demos use real prices where open data exists. The rest say "Simulated data". Maps and Dashboards are simulated. Use open sources only. The `real-world-data` skill has the rules, and what is off limits.
+- **Real data.** Charts demos and the Market & Economy demos draw real open data, each number confirmed by two independent sources and cited on the chart. Stock & Trading demos use real prices where open data exists. Many dashboards replay real open data, named in the `data` field of their catalog entry. Everything else is simulated and says so. Use open sources only. The `real-world-data` skill has the rules, and what is off limits.
 - **Code snippets.** Every Code tab must be valid JavaScript and strict TypeScript at once, carry no comments and reproduce the chart exactly. The tests compile and compare them. Change snippet generation only when the task needs it.
 - **Colour.** Never draw a whole chart in one colour: a single series takes the palette per point. Components use the theme tokens, such as `bg-surface` and `text-ink`, never raw hex. A hovered map area keeps its own colour with an outline, never a grey fill.
 - **Themes.** The site theme is light or dark, set by `data-theme` on `<html>` and kept in localStorage `fc-theme`. Each chart card has its own theme menu, with Nova Dark as the default. Everything must work in both site themes and both chart themes.
@@ -109,13 +111,13 @@ Several agents often work in this folder at once.
 
 - **No secrets in the repository.** `.env*` files are ignored, and nothing secret is ever written in a file, a commit or a message.
 - **A static site.** No cookies, and no server code beyond one edge function. Nothing is fetched from outside the site at runtime, except FusionCharts maps from its CDN. Data scripts fetch their sources only when someone runs them.
-- **Content security policy** in `public/_headers`. It allows only the site itself and a few named hosts, each explained in the file's header. A new outside host needs a change there: ask first.
-- **Share links are untrusted input.** `src/lib/builder/share.ts` accepts only known settings, and strips `<` and `>`, because FusionCharts shows labels in HTML tooltips.
+- **Content security policy** in `public/_headers`. It allows only the site itself and a few named hosts, each explained in the file's header. A new outside host needs a change there: ask first. The build swaps `'unsafe-inline'` in `script-src` for a hash of each inline script it wrote (`src/lib/edge/csp.ts`), so the scripts the build writes run, and anything injected later is blocked.
+- **Share links are untrusted input.** `src/lib/builder/share.ts` accepts only known settings. From text it strips `<`, `>` and any `&` that could start a character reference, because FusionCharts shows labels in HTML tooltips.
 - **Dependencies.** CI fails on a critical advisory, and Dependabot proposes updates to `develop` every week.
 
 ## Deploying
 
-Netlify builds the `develop` branch: `netlify.toml` runs `pnpm build` and publishes `dist/`. Deploy only when the user asks, for example "update Netlify", and then follow the `deploy-netlify` skill. By default a round of work ends on localhost with nothing pushed.
+Netlify builds the `develop` branch. `netlify.toml` runs `pnpm typecheck && pnpm lint && pnpm test && pnpm build` and publishes `dist/`, so a failing check stops the deploy. The build also writes `dist/_redirects`, a forced 301 for every old address in `src/lib/redirects.ts`. Deploy only when the user asks, for example "update Netlify", and then follow the `deploy-netlify` skill. By default a round of work ends on localhost with nothing pushed.
 
 These environment variables shape a build:
 
@@ -123,7 +125,10 @@ These environment variables shape a build:
 | --- | --- |
 | `SITE_URL` | The public origin for absolute links. On Netlify it falls back to `URL` |
 | `SITE_BASE` | A sub-path to serve the site under, such as `/fusion` |
-| `SITE_INDEXING` | `on` opens `robots.txt` to every crawler and drops the `noindex` tag. Anything else keeps the site out |
+| `SITE_INDEXING` | `on` opens `robots.txt` to every crawler and drops the `noindex` tag, but only on a production build whose `SITE_URL` is a public https origin. Anything else keeps the site out |
+| `PUBLIC_FUSIONCHARTS_LICENSE` | The FusionCharts licence key. Without it, charts carry the trial mark. It lives in Netlify's settings, never in the repository |
+
+[`docs/runbook.md`](docs/runbook.md) covers releases and rollbacks. It also lists the settings that live only in the Netlify UI.
 
 ## Skills
 

@@ -27,6 +27,12 @@
  * 269 of them critical (9.0 or more), and the median is 8.8. CISA marks ransomware use as known for 62.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "CISA KEV catalog", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+  { name: "NIST NVD", url: "https://nvd.nist.gov/vuln" },
+] as const;
+
 /** Day 0 of the replay. Every day below counts from it. */
 export const KEV_FIRST_DAY = "2025-01-01";
 /** The last day with data. */

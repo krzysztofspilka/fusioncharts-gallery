@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 
 /*
  * `dark:` follows the nearest theme, not the page's. The page sets data-theme on <html>, and a chart or map preview can
@@ -18,6 +22,8 @@
   --color-dim: var(--text-dim);
   --color-brand: var(--brand);
   --color-brand2: var(--brand-2);
+  /* `text-brand` reads the brand's text shade, which keeps 4.5:1 on every surface; fills and borders keep the brand itself. */
+  --text-color-brand: var(--brand-ink);
   --color-accent: var(--accent);
   --color-accent2: var(--accent-2);
   --color-ok: var(--ok);
@@ -44,6 +50,8 @@
   --text-dim: #868ea1;
   --brand: #6d4bff;
   --brand-2: #8a6cff;
+  /* The brand as text: #6d4bff is 3.8:1 on the dark page, below the 4.5:1 small text needs. */
+  --brand-ink: #a08bff;
   --accent: #28d9c5;
   --accent-2: #45f1dd;
   --ok: #34d399;
@@ -83,6 +91,7 @@
   --text-dim: #646b7f;
   --brand: #6d4bff;
   --brand-2: #5a38f0;
+  --brand-ink: #5a38f0;
   --accent: #0fb5a4;
   --accent-2: #0a8f82;
   --ok: #047857;

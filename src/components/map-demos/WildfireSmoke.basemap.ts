@@ -5,7 +5,7 @@
  * Sources, all public domain:
  * - US Census Bureau, TIGER/Line, January 1, 2026 vintage, read through TIGERweb on 2026-12-23. County lines, roads,
  *   lakes and streams. https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb
- * - USGS 3D Elevation Program (3DEP), read on 2026-12-23. Elevation for the relief image, public/maps/wildfire-relief.png.
+ * - USGS 3D Elevation Program (3DEP), read on 2026-12-23. Elevation for the relief image, public/maps/wildfire-relief.webp.
  *   https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage
  * - USGS Geographic Names Information System (GNIS), read on 2026-12-23. Towns and peaks. https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer
  *
@@ -34,7 +34,7 @@ export interface BaseLabel {
 export const BASE_BOX = [38.88, -123.16, 39.88, -121.88] as const;
 
 /** The relief, a Web Mercator image of `BASE_BOX`. */
-export const RELIEF = { file: "/maps/wildfire-relief.png", width: 520, height: 526 } as const;
+export const RELIEF = { file: "/maps/wildfire-relief.webp", width: 520, height: 526 } as const;
 
 /** Lines, drawn in this order: county lines, canals, streams, roads, highways, then the interstate. */
 export const BASE_LINES: [BaseKind, string][] = [

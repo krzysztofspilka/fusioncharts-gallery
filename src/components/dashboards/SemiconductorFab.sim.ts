@@ -9,6 +9,7 @@
  */
 import type { Status } from "@/components/dashboards/kit";
 import { rng } from "@/lib/data";
+import { clamp, pad2 } from "@/lib/math";
 
 /* Time ------------------------------------------------------------------------------------- */
 
@@ -25,12 +26,11 @@ const OPEN = 1e9;
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const pad = (n: number) => String(n).padStart(2, "0");
 const dateOf = (t: number) => new Date(BASE_MS + Math.round(t) * 60000);
 
 export function clock(t: number): string {
   const d = dateOf(t);
-  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
 }
 export function dayClock(t: number): string {
   return `${DAYS[dateOf(t).getUTCDay()]} ${clock(t)}`;
@@ -41,7 +41,7 @@ export function dateLabel(t: number): string {
 }
 export function stamp(t: number): string {
   const d = dateOf(t);
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
 }
 /** Simulated minute of a FusionTime timestamp in milliseconds. */
 export const minuteOfMs = (ms: number) => (ms - BASE_MS) / 60000;
@@ -73,8 +73,6 @@ function vnoise(seed: number, x: number): number {
   const s = f * f * (3 - 2 * f);
   return hash(seed, i, 7) * (1 - s) + hash(seed, i + 1, 7) * s;
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /* The fab ---------------------------------------------------------------------------------- */
 
@@ -130,7 +128,7 @@ export interface Tool {
   chambers: number;
 }
 
-export const TOOLS: Tool[] = AREAS.flatMap((a, area) => Array.from({ length: a.tools }, (_, n) => ({ area, name: `${a.prefix}-${pad(n + 1)}`, chambers: a.chambers })));
+export const TOOLS: Tool[] = AREAS.flatMap((a, area) => Array.from({ length: a.tools }, (_, n) => ({ area, name: `${a.prefix}-${pad2(n + 1)}`, chambers: a.chambers })));
 const AREA_FIRST = AREAS.map((_, area) => TOOLS.findIndex((t) => t.area === area));
 export const TOOL_COUNT = TOOLS.length;
 export const CH_LETTERS = "ABCD";

@@ -16,7 +16,7 @@ import {
 } from "@/components/dashboards/RetirementOdds.charts";
 import { usePlanner, type Results } from "@/components/dashboards/RetirementOdds.planner";
 import { Chart, Group, Key, LABEL, Legend, Placeholder, pushGauge, Slider, Updating, useThrottled } from "@/components/dashboards/RetirementOdds.parts";
-import { AS_OF, COLA, CPI, YIELDS } from "@/components/dashboards/RetirementOdds.real";
+import { AS_OF, COLA, CPI, SOURCES, YIELDS } from "@/components/dashboards/RetirementOdds.real";
 import {
   ASSETS,
   DEFAULT_PLAN,
@@ -101,13 +101,6 @@ const VIEW_OPTIONS: { value: View; label: string }[] = [
 ];
 
 const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
-
-const SOURCES = [
-  { name: "US Treasury yields", url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_real_yield_curve" },
-  { name: "BLS consumer prices", url: "https://www.bls.gov/cpi/" },
-  { name: "SSA COLAs", url: "https://www.ssa.gov/oact/cola/colaseries.html" },
-  { name: "SSA life table", url: "https://www.ssa.gov/oact/STATS/table4c6.html" },
-];
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** The latest CPI reading, and December 2025's, as a change on a year earlier. */

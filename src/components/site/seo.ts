@@ -31,13 +31,15 @@ const sentence = (text: string): string => {
 /** Cuts text to at most `max` characters at its last full sentence, or else its last word, with an ellipsis. */
 function cut(text: string, max: number): string {
   if (text.length <= max) return text;
-  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [];
+  // A sentence ends at a stop followed by a space and a capital or a digit, so names such as "Chart.js" stay whole.
+  const sentences = text.trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/);
   let kept = "";
   for (const s of sentences) {
-    if ((kept + s).trim().length > max) break;
-    kept += s;
+    const next = kept ? `${kept} ${s}` : s;
+    if (next.length > max) break;
+    kept = next;
   }
-  if (kept.trim().length >= DESCRIPTION_MIN / 2) return kept.trim();
+  if (kept.length >= DESCRIPTION_MIN / 2) return kept;
   const words = text.slice(0, max - 1).replace(/\s+\S*$/, "");
   return `${words.replace(/[,;:]$/, "")}…`;
 }

@@ -4,9 +4,10 @@ import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import quoteFont from "@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url";
 import { useHydrated } from "@/lib/use-hydrated";
-import { loadFusion } from "@/lib/fusion";
+import { loadFusion, loadTheme } from "@/lib/fusion";
+import type { Pack } from "@/lib/catalog";
 import { BUILT_WITH, GLOBE_HINT, GLOBE_LABEL, MADE_TEXT, MADE_TITLE, SOURCES_TITLE, type Credit, type Quote, type Screen } from "@/components/story/copy";
-import type { ChapterModel, StoryModel, Table } from "@/components/story/model";
+import type { ChapterModel, Figure, StoryModel, Table } from "@/components/story/model";
 import { Director, type Place } from "@/components/story/engine/director";
 import { StoryChart } from "@/components/story/StoryCharts";
 import "@/components/story/story.css";
@@ -18,6 +19,10 @@ const ACCENT: Record<string, string> = {
   reach: "#a9bdf5",
   coda: "#b98cff",
 };
+
+/** The FusionCharts pack each kind of chapter chart needs, and the theme they all use, as `StoryCharts` and `charts` draw them. */
+const FIGURE_PACKS: Record<Figure["kind"], Pack[]> = { day: ["widgets"], space: ["charts"] };
+const CHART_THEME = "nova-dark";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -325,10 +330,14 @@ export function Story({ model }: { model: StoryModel }) {
     if (!root.current || !canvas.current) return;
     const d = new Director(root.current, canvas.current, setPlace, { handle: handle.current });
     director.current = d;
-    (window as unknown as { __story?: Director }).__story = d;
+    // Tests read the stage's frame count. The handle exists only in development, or when the address has `?debug`.
+    const debug = import.meta.env.DEV || new URLSearchParams(window.location.search).has("debug");
+    const handles = window as unknown as { __story?: Director };
+    if (debug) handles.__story = d;
     return () => {
       d.dispose();
       director.current = null;
+      if (handles.__story === d) delete handles.__story;
     };
   }, []);
 
@@ -354,16 +363,35 @@ export function Story({ model }: { model: StoryModel }) {
     };
   }, [still]);
 
-  // FusionCharts loads while the reader is still on the opening quotation, in an idle moment, so its one long task doesn't land
-  // in the middle of a scroll. The gauge pack for the first chapter's clock follows.
+  // FusionCharts loads once a chapter's first chart screen is within half a screen of coming into view, in an idle
+  // moment, so a reader who stays on the opening quotation never pays for it. The first one sits about a screen below
+  // the fold. The chapter's own pack and the charts' theme come with it.
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      const run = () => void loadFusion(["charts"]).then(() => loadFusion(["widgets"])).catch(() => undefined);
-      if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 });
-      else run();
-    }, 1500);
-    return () => window.clearTimeout(id);
-  }, []);
+    const el = root.current;
+    if (!el) return;
+    const kinds = new Map<string, Figure["kind"] | undefined>(model.chapters.map((chapter) => [chapter.id, chapter.figure?.kind]));
+    const idle: number[] = [];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const step = entry.target as HTMLElement;
+          const kind = kinds.get(step.dataset.chapter ?? "");
+          for (const other of el.querySelectorAll(`.story-step[data-chapter="${step.dataset.chapter}"]`)) io.unobserve(other);
+          if (!kind) continue;
+          const run = () => void Promise.all([loadFusion(FIGURE_PACKS[kind]), loadTheme(CHART_THEME)]).catch(() => undefined);
+          if ("requestIdleCallback" in window) idle.push(requestIdleCallback(run, { timeout: 500 }));
+          else run();
+        }
+      },
+      { rootMargin: "0px 0px 50% 0px" },
+    );
+    el.querySelectorAll('.story-step[data-kind="chart"]').forEach((step) => io.observe(step));
+    return () => {
+      io.disconnect();
+      idle.forEach((id) => cancelIdleCallback(id));
+    };
+  }, [model.chapters]);
 
   // A chart that loads can change the page's height, which moves every anchor below it.
   useEffect(() => {

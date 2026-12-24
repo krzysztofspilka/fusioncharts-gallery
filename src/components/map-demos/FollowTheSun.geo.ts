@@ -7,8 +7,14 @@
  * running from 170° W to 190° E (so Chukotka sits east of the date line). The fit uses
  * 60 coastline extremes and small islands; the error is about 2 base units (a third of a degree).
  * Pacific islands east of 190° are drawn in a strip on the right, out of position, so the
- * page shows only the 360° window.
+ * page shows only the 360° window. The fit is `WORLD_360` in `lib/geo/projections`.
  */
+
+import { millerDeg, projectWorld360, RAD, world360LatAt, world360LonAt, wrap180, WORLD_360, type Point } from "@/lib/geo/projections";
+import type { Sun } from "@/lib/geo/sun";
+
+export type { Point };
+export { sunAltitude as altitude, sunAt, type Sun } from "@/lib/geo/sun";
 
 export const MAP_ALIAS = "worldwithcountries";
 export const MAP_TYPE = "maps/worldwithcountries";
@@ -20,75 +26,16 @@ export const BASE_H = 1120;
 /** The part of the base space the page shows: 360° of longitude, 84° N to 58° S. */
 export const WINDOW = { x: 0, y: 40, w: 2126, h: 1066 };
 
-const K = 5.904;
-const X0 = 1003.63;
-const Y0 = 725.79;
-const WEST = -170;
-
-const RAD = Math.PI / 180;
-
-export interface Point {
-  x: number;
-  y: number;
-}
-
-const miller = (lat: number) => (1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat * RAD))) / RAD;
-
-/** Longitude folded into the map's 360° window, 170° W to 190° E. */
-function mapLon(lon: number): number {
-  let l = lon;
-  while (l < WEST) l += 360;
-  while (l >= WEST + 360) l -= 360;
-  return l;
-}
+const { k: K, x0: X0, y0: Y0, west: WEST } = WORLD_360;
 
 /** Latitude and longitude to base units. */
-export function project(lat: number, lon: number): Point {
-  return { x: X0 + K * mapLon(lon), y: Y0 - K * miller(Math.max(-85, Math.min(85, lat))) };
-}
-
+export const project = projectWorld360;
 /** Longitude under a base-unit x, -180 to 180. */
-export function lonAt(x: number): number {
-  return wrap180((x - X0) / K);
-}
-
+export const lonAt = world360LonAt;
 /** Latitude under a base-unit y. */
-export function latAt(y: number): number {
-  const m = ((Y0 - y) / K) * RAD;
-  return (2.5 * Math.atan(Math.exp(0.8 * m)) - 0.625 * Math.PI) / RAD;
-}
+export const latAt = world360LatAt;
 
 /* ---------------------------------------------------------------- sun */
-
-export interface Sun {
-  /** Subsolar latitude, the declination. */
-  lat: number;
-  /** Subsolar longitude, -180 to 180. */
-  lon: number;
-}
-
-const wrap180 = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
-
-/** Where the sun is overhead at time `t` (UTC ms). Low-precision solar position, good to about 0.1°. */
-export function sunAt(t: number): Sun {
-  const n = t / 86_400_000 + 2440587.5 - 2451545.0;
-  const L = 280.46 + 0.9856474 * n;
-  const g = (357.528 + 0.9856003 * n) * RAD;
-  const lambda = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
-  const eps = (23.439 - 0.0000004 * n) * RAD;
-  const dec = Math.asin(Math.sin(eps) * Math.sin(lambda)) / RAD;
-  const ra = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda)) / RAD;
-  const gmst = 280.46061837 + 360.98564736629 * n;
-  return { lat: dec, lon: wrap180(ra - gmst) };
-}
-
-/** Sun altitude in degrees at a place. */
-export function altitude(sun: Sun, lat: number, lon: number): number {
-  const d = sun.lat * RAD;
-  const p = lat * RAD;
-  const h = (lon - sun.lon) * RAD;
-  return Math.asin(Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h)) / RAD;
-}
 
 /** Twilight levels drawn as nested bands: sunset, then civil, nautical and astronomical twilight. */
 export const TWILIGHT = [-0.833, -6, -12, -18];
@@ -137,8 +84,8 @@ export function darkPolygons(sun: Sun, h: number): Point[][] {
   return runs
     .filter((r) => r.length > 1)
     .map((r) => {
-      const top = r.map(([lon, , hi]) => ({ x: X0 + K * lon, y: Y0 - K * miller(hi) }));
-      const bottom = r.map(([lon, lo]) => ({ x: X0 + K * lon, y: Y0 - K * miller(lo) })).reverse();
+      const top = r.map(([lon, , hi]) => ({ x: X0 + K * lon, y: Y0 - K * millerDeg(hi) }));
+      const bottom = r.map(([lon, lo]) => ({ x: X0 + K * lon, y: Y0 - K * millerDeg(lo) })).reverse();
       return [...top, ...bottom];
     });
 }

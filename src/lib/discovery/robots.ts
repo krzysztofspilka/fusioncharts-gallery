@@ -39,7 +39,7 @@ export const AI_CRAWLERS = [
 ] as const;
 
 interface RobotsOptions {
-  /** True when SITE_INDEXING is "on". */
+  /** True when the build may be indexed: see `indexingEnabled` in ./indexing. */
   indexing: boolean;
   /** Absolute addresses of the sitemap, the llms.txt guide and one Markdown twin to show the pattern. */
   sitemap: string;
@@ -57,7 +57,7 @@ export function robotsTxt(options: RobotsOptions): string {
   if (!options.indexing) {
     return [
       "# This copy of the site is kept out of search engines and AI crawlers.",
-      "# Build with SITE_INDEXING=on to open it.",
+      "# A production build with SITE_INDEXING=on and SITE_URL set to its https address opens it.",
       "User-agent: *",
       "Disallow: /",
       "",

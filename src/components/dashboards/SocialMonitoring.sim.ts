@@ -21,6 +21,7 @@ import {
   type PostTemplate,
   type Tone,
 } from "@/components/dashboards/SocialMonitoring.data";
+import { clamp, sum } from "@/lib/math";
 
 /**
  * Social listening model for Hearthound. One tick is one simulated minute.
@@ -208,9 +209,6 @@ export interface SocialState {
   script: Script | null;
   nextId: number;
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 function noise(seed: number, t: number): () => number {
   return rng((seed * 100003 + t * 7919 + 17) >>> 0);

@@ -1,5 +1,5 @@
 import { readableOn } from "@/lib/builder/palette";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { chartHref, groupsIn, mapAlias, matchesQuery, type Category, type ChartMeta } from "@/lib/catalog";
 import { loadFusion } from "@/lib/fusion";
 import { thumbnailPath } from "@/lib/routes";
@@ -31,6 +31,7 @@ const TINT: Record<string, string> = {
   custom: "#94a3b8",
 };
 
+/** Fetches a chart's modules when a reader points at or focuses its tile, so its page draws sooner. Nothing loads before that. */
 function warmChart(item: ChartMeta) {
   void loadFusion(item.packs, mapAlias(item)).catch(() => undefined);
 }
@@ -41,16 +42,6 @@ export function Gallery({ category = "charts" }: { category?: Category }) {
   // The address carries the group shown, so a group's breadcrumb on a demo page, or a shared link, opens the gallery on it.
   const asked = useSyncExternalStore(subscribeToAddress, groupInAddress, () => ALL);
   const group = sections.some((g) => g.id === asked) ? asked : ALL;
-
-  useEffect(() => {
-    const warm = () => void loadFusion(["charts"]).catch(() => undefined);
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(warm, { timeout: 2500 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = window.setTimeout(warm, 1200);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   const groups = useMemo(
     () =>

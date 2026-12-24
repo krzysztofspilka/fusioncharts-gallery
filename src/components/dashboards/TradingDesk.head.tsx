@@ -111,7 +111,7 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
       <label htmlFor={`${listId}-input`} className="sr-only">
         Command
       </label>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-brand dark:text-[#a08bff]">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-brand">
         &gt;
       </span>
       <input

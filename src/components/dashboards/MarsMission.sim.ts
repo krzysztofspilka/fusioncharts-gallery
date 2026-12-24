@@ -1,4 +1,5 @@
 import { rng } from "@/lib/data";
+import { clamp } from "@/lib/math";
 
 /**
  * Flight control for an eight-person crew on the way to Mars.
@@ -244,7 +245,6 @@ interface Env {
   onset: number | null;
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 function push<T>(list: T[], item: T, cap: number): T[] {

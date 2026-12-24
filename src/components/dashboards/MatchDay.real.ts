@@ -25,6 +25,13 @@
  *   against 10 in Reuters' report.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "FIFA", url: "https://www.fifa.com/en/match-centre/match/17/285023/289292/400021543" },
+  { name: "ESPN", url: "https://www.espn.com/soccer/match/_/gameId/760517" },
+  { name: "Sky Sports", url: "https://www.skysports.com/football/spain-vs-argentina/stats/549869" },
+] as const;
+
 /** Each period: the minute it starts from, its regular minutes and the added minutes begun. */
 export const PERIODS: [number, number, number][] = [[0,45,5],[45,45,9],[90,15,4],[105,15,6]];
 

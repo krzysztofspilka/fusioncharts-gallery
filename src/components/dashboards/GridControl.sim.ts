@@ -33,6 +33,7 @@ import {
   type Region,
 } from "@/components/dashboards/GridControl.net";
 import { FREQ_MHZ, FREQ_STEP, HH, HH_STEP, LINK_MW, MIX_MW, MIX_STEP, REAL_T0, REAL_T1 } from "@/components/dashboards/GridControl.real";
+import { gauss } from "@/lib/math";
 
 export const TICK_MS = 1000;
 export const DAY = 86400;
@@ -648,11 +649,6 @@ export const clock = (t: number, seconds = true) => {
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
   return seconds ? `${hh}:${mm}:${String(s % 60).padStart(2, "0")}` : `${hh}:${mm}`;
 };
-
-function gauss(rand: () => number): number {
-  const u = Math.max(1e-9, rand());
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
-}
 
 const push = <T,>(list: T[], item: T, cap: number) => (list.length >= cap ? [...list.slice(list.length - cap + 1), item] : [...list, item]);
 

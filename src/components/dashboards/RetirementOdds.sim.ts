@@ -1,5 +1,6 @@
 import { rng } from "@/lib/data";
 import { LIVES, YIELDS } from "@/components/dashboards/RetirementOdds.real";
+import { clamp } from "@/lib/math";
 
 /**
  * A lifecycle Monte Carlo retirement model.
@@ -129,8 +130,6 @@ export function scenarioOf(id: ScenarioId): Scenario {
 export function ruleOf(id: Rule) {
   return RULES.find((r) => r.id === id) ?? RULES[0];
 }
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** Keeps a plan inside the slider ranges and in a sensible order of ages. */
 export function normalize(plan: Plan, changed?: PlanKey): Plan {

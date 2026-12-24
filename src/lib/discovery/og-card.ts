@@ -2,8 +2,8 @@
  * A demo's share picture as an SVG of 1200 × 630: the brand and the demo's name on the left, its gallery tile on the
  * right, on the dark theme's background. `src/pages/og/demos/[slug].png.ts` turns it into a PNG at build time.
  *
- * The picture is drawn by librsvg, not a browser, so it uses no CSS and no web fonts. Its fonts are the build
- * machine's own: the list below names the usual sans-serif faces on macOS and Linux.
+ * The picture is drawn by librsvg, not a browser, so it uses no CSS. Before sharp draws it,
+ * `src/pages/og/_text-outlines.ts` turns its text into Inter outlines, so the build machine's fonts play no part.
  */
 
 const FONT = "Inter, 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif";

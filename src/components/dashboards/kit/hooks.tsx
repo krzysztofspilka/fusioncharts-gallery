@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { Pack } from "@/lib/catalog";
-import { loadFusion, useLoadedFusion } from "@/lib/fusion";
+import { useFusion } from "@/lib/fusion";
 import { subscribeTick } from "./clock";
 
 const LiveContext = createContext(true);
@@ -116,20 +116,12 @@ export function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number]
   return [ref, width];
 }
 
-/** True once every FusionCharts pack in `packs` is registered. Packs are loaded once and shared by every dashboard. */
+/**
+ * True once every FusionCharts pack in `packs` is registered. Packs are loaded once and shared by every dashboard. A
+ * pack that fails to load throws, so the dashboard's error boundary says so rather than showing skeletons forever.
+ */
 export function useChartsReady(packs: Pack[], map: string | null = null): boolean {
-  const key = `${packs.join(",")}|${map ?? ""}`;
-  const loaded = useLoadedFusion(packs, map);
-  const [readyKey, setReadyKey] = useState<string | null>(loaded ? key : null);
-  useEffect(() => {
-    let active = true;
-    const [list, alias] = key.split("|");
-    loadFusion(list.split(",").filter(Boolean) as Pack[], alias || null).then(() => {
-      if (active) setReadyKey(key);
-    });
-    return () => {
-      active = false;
-    };
-  }, [key]);
-  return readyKey === key;
+  const { Chart, failed } = useFusion(packs, map);
+  if (failed) throw failed;
+  return Chart !== null;
 }

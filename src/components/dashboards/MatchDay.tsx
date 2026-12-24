@@ -4,6 +4,7 @@ import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import { FULL_TIME, minuteLabel, PERIOD_END, phase, ratingAt, replayMatch, scoreAt, type Side } from "@/components/dashboards/MatchDay.engine";
+import { SOURCES } from "@/components/dashboards/MatchDay.real";
 import { network, playerStats, radar, teamStats } from "@/components/dashboards/MatchDay.stats";
 import { momentumSource, networkSource, pitchHeight, radarSource, shotMapSource, SIDE_COLOR, SIDE_INK } from "@/components/dashboards/MatchDay.pitch";
 import { CompareList, LABEL, Lineup, RatingBadge, scorers, Timeline, useWidth } from "@/components/dashboards/MatchDay.panels";
@@ -18,11 +19,6 @@ const SHAPE_EVERY = 5;
 /** The momentum chart moves every three minutes of play. */
 const TREND_EVERY = 3;
 
-const SOURCES = {
-  fifa: "https://www.fifa.com/en/match-centre/match/17/285023/289292/400021543",
-  espn: "https://www.espn.com/soccer/match/_/gameId/760517",
-  sky: "https://www.skysports.com/football/spain-vs-argentina/stats/549869",
-};
 const LINK = "underline underline-offset-2 hover:text-ink";
 
 /** A chart that redraws only when its data or size changes, not on every tick of the clock. */
@@ -286,17 +282,14 @@ export default function MatchDay() {
 
       <p className="text-[13px] text-muted">
         Real data, the 2026 World Cup final, Spain 1–0 Argentina after extra time. Player detail and shot positions are simulated. Sources:{" "}
-        <a className={LINK} href={SOURCES.fifa} target="_blank" rel="noreferrer">
-          FIFA
-        </a>
-        ,{" "}
-        <a className={LINK} href={SOURCES.espn} target="_blank" rel="noreferrer">
-          ESPN
-        </a>
-        ,{" "}
-        <a className={LINK} href={SOURCES.sky} target="_blank" rel="noreferrer">
-          Sky Sports
-        </a>
+        {SOURCES.map((s, i) => (
+          <span key={s.url}>
+            {i > 0 && ", "}
+            <a className={LINK} href={s.url} target="_blank" rel="noreferrer">
+              {s.name}
+            </a>
+          </span>
+        ))}
         .
       </p>
     </div>

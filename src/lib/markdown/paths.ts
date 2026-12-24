@@ -1,4 +1,5 @@
 import { CHARTS, chartHref } from "@/lib/catalog";
+import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
@@ -22,6 +23,7 @@ export const MARKDOWN_PAGES: readonly string[] = [
   ...CHARTS.map((chart) => chartHref(chart)),
   ...MAP_EXAMPLES.map((example) => mapDemoHref(example.slug)),
   ...DASHBOARDS.map((dashboard) => dashboardHref(dashboard.slug)),
+  ...COMPARISON_PAGES,
 ];
 
 const HAS_TWIN = new Set(MARKDOWN_PAGES);

@@ -39,6 +39,22 @@ describe("Theme Editor share links", () => {
     expect(state?.title).toContain("Sales");
   });
 
+  it("disarms tags written as character references, which an HTML tooltip would decode", () => {
+    const encoded = ["&lt;img src=x onerror=alert(1)&gt;", "&#60;img src=x onerror=alert(1)&#62;", "&#x3C;img src=x onerror=alert(1)&#x3e;", "&&lt;img src=x onerror=alert(1)&&gt;"];
+    for (const evil of encoded) {
+      const state = decodeState(link({ t: `Sales${evil}`, d: { categories: [`Jan${evil}`], series: [{ name: `North${evil}`, values: [1] }] } }), "light");
+      for (const text of [state?.title, ...(state?.data.categories ?? []), ...(state?.data.series.map((s) => s.name) ?? [])]) {
+        expect(text, evil).not.toMatch(/[<>]|&[#a-z0-9]/i);
+      }
+      expect(state?.title).toMatch(/^Sales/);
+    }
+  });
+
+  it("keeps a plain ampersand", () => {
+    expect(cleanText("Sales & marketing")).toBe("Sales & marketing");
+    expect(cleanText("R&D")).toBe("RD");
+  });
+
   it("falls back to safe defaults for unknown or malformed values", () => {
     const state = decodeState(link({ p: "no-such-preset", y: "pie3d-hack", m: "sepia", t: 42, d: { categories: "x" } }), "dark");
     expect(state).toMatchObject({ presetId: "nova", type: "column", mode: "dark", title: DEFAULT_TITLE, data: SAMPLE_DATA });

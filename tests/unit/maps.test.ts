@@ -1,8 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { BY_ALIAS, MAPS, pathOf, REGIONS, searchMaps, TREE, VERSIONS, WORLD } from "@/lib/map-tree";
+import { BY_ALIAS, MAPS, mapOutline, parseMapCatalog, pathOf, REGIONS, searchMaps, TREE, VERSIONS, WORLD } from "@/lib/map-tree";
 import { BROWSE, mapHref } from "@/lib/map-selection";
 import { drillAreas, trailOf } from "@/lib/map-drill";
 import { rng } from "@/lib/data";
+
+describe("map catalog shape", () => {
+  it("accepts well-formed rows", () => {
+    expect(parseMapCatalog([["world", "World", "world", ""], ["france", "France", "country", "Europe"]])).toHaveLength(2);
+  });
+
+  it("names the row at fault in anything else", () => {
+    expect(() => parseMapCatalog({})).toThrow(/a list of rows/);
+    expect(() => parseMapCatalog([["world", "World", "world"]])).toThrow(/row 0/);
+    expect(() => parseMapCatalog([["world", "World", "world", ""], ["x", "X", "planet", ""]])).toThrow(/row 1/);
+    expect(() => parseMapCatalog([["bad alias", "X", "region", "France"]])).toThrow(/row 0/);
+    expect(() => parseMapCatalog([["atlantis", "Atlantis", "country", "Atlantic"]])).toThrow(/row 0/);
+    expect(() => parseMapCatalog([["x", 4, "region", "France"]])).toThrow(/row 0/);
+  });
+
+  it("gives the sidebar the closed list without the whole catalog", () => {
+    const outline = mapOutline();
+    expect(outline.world).toEqual(WORLD);
+    expect(outline.continents).toEqual(TREE.map((c) => c.name));
+    expect(outline.total).toBe(MAPS.length);
+  });
+});
 
 describe("map catalog tree", () => {
   it("holds every FusionMap once", () => {

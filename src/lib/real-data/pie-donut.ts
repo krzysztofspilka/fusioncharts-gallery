@@ -116,7 +116,7 @@ export const PIE_DONUT: Readonly<Record<string, Real<Slices>>> = {
     ],
   },
   "pie-styling": {
-    copy: { caption: "Jupiter holds most of the planets' mass", source: ["NASA JPL", "NASA Goddard"], category: "Planet", suffix: " × 10²⁴ kg" },
+    copy: { caption: "Jupiter holds most of the planets' mass", source: ["NASA JPL", "IAU"], category: "Planet", suffix: " × 10²⁴ kg" },
     data: {
       measure: "Mass",
       slices: [
@@ -131,6 +131,7 @@ export const PIE_DONUT: Readonly<Record<string, Real<Slices>>> = {
     note: "The rocky planets are the four inner ones. Earth holds half of their mass.",
     sources: [
       { name: "NASA JPL: planetary physical parameters", url: "https://ssd.jpl.nasa.gov/planets/phys_par.html" },
+      { name: "IAU: current best estimates of planetary mass ratios", url: "https://iau-a3.gitlab.io/NSFA/NSFA_cbe.html" },
       { name: "NASA Goddard: planetary fact sheet", url: "https://nssdc.gsfc.nasa.gov/planetary/factsheet/" },
     ],
   },

@@ -8,6 +8,7 @@ import type { FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import { CAMPAIGN_COUNT, COVERAGE, EVENTS, labelAt, LEAD_CHANGES, monthLabel, snapshot, SPAN, type Snapshot } from "@/components/dashboards/RankRace.data";
 import { historySource, money, percent, raceSource, treeSource } from "@/components/dashboards/RankRace.charts";
+import { SOURCES } from "@/components/dashboards/RankRace.real";
 
 const FRAME_MS = 80;
 const MONTH_MS = 900;
@@ -227,10 +228,15 @@ export default function RankRace() {
 
       <p className="text-[13px] text-muted">
         Real data:{" "}
-        <a href="https://www.fec.gov/data/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
-          FEC filings
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
         </a>{" "}
-        of the {CAMPAIGN_COUNT} campaigns over $3 million, {COVERAGE}% of all receipts. Months between filings are interpolated.
+        of the {CAMPAIGN_COUNT} campaigns over $3 million, {COVERAGE}% of all receipts. Months between filings are interpolated. Final totals
+        checked against{" "}
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
+        </a>
+        .
       </p>
     </div>
   );

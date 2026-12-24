@@ -34,7 +34,7 @@ import {
 } from "@/components/dashboards/NuclearPlant.charts";
 import { AckIcon, AlarmRow, Badge, CsfTile, Kpi, LABEL, Legend, PACKS, Reading, Stage, type Built } from "@/components/dashboards/NuclearPlant.parts";
 import { Crossline } from "@/components/dashboards/NuclearPlant.trend";
-import { OUTAGES, REAL_UNIT } from "@/components/dashboards/NuclearPlant.real";
+import { OUTAGES, REAL_UNIT, SOURCES } from "@/components/dashboards/NuclearPlant.real";
 
 const LAST_OUTAGE = OUTAGES[OUTAGES.length - 1];
 
@@ -454,14 +454,14 @@ export default function NuclearPlant() {
 
       <p className="text-[13px] text-muted">
         Unit 1 and its shift are simulated, at {SPEED} times real time. The unit history is real:{" "}
-        <a
-          href="https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports"
-          target="_blank"
-          rel="noreferrer"
-          className="underline decoration-dotted underline-offset-2 hover:text-ink"
-        >
-          NRC power reactor status reports
+        <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+          {SOURCES[0].name}
         </a>
+        , with outages checked against{" "}
+        <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
+          {SOURCES[1].name}
+        </a>
+        .
       </p>
     </div>
   );

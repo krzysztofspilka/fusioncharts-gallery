@@ -71,7 +71,7 @@
   drawOrders();
 
   if (!FusionLens) {
-    $('diagnostics-output').textContent = 'Lens did not load. Run "npm run build" first.';
+    $('diagnostics-output').textContent = 'Lens did not load. Run "pnpm build" first.';
     return;
   }
 

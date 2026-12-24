@@ -31,7 +31,8 @@ export const AI_BUILDER_URL = `${FC}/askfusiondev-ai`;
 
 export const DOCS_URL = `${FC}/dev/`;
 const CART_URL = "https://cart.fusioncharts.com/";
-export const LOGO_URL = `${FC}/dist/img/fusion-logo_without_yf.svg`;
+/** The header logo, a plain copy of fusioncharts.com's own in public/brand, since the CSP allows only this site's pictures. */
+export const LOGO_URL = "/brand/fusion-logo.svg";
 
 export interface FooterColumn {
   title: string;

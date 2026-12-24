@@ -8,6 +8,7 @@
  */
 import type { Status } from "@/components/dashboards/kit";
 import { rng } from "@/lib/data";
+import { clamp, pad2 } from "@/lib/math";
 
 export const SEC = 1000;
 export const MIN = 60 * SEC;
@@ -137,7 +138,6 @@ function smooth(key: number, x: number): number {
   return a + (b - a) * u;
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const secs = (t: number) => Math.floor(t / SEC);
 
 /* Interruptions --------------------------------------------------------------------------- */
@@ -1041,14 +1041,13 @@ export function stepSim(sim: Sim, elapsed: number | null): Sim {
 
 /* Formatting ------------------------------------------------------------------------------ */
 
-const pad = (n: number) => String(n).padStart(2, "0");
 export function clock(t: number, seconds = true): string {
   const d = new Date(t);
-  return seconds ? `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}` : `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return seconds ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}` : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 export function stamp(t: number): string {
   const d = new Date(t);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 }
 
 export const STATE_LABEL: Record<NodeState, string> = {

@@ -20,7 +20,7 @@ const LOADERS: Record<string, ShowcaseLoader> = {
   "drill-down-map": () => import("./DrillDownMap"),
 };
 
-const registry = createShowcaseRegistry(LOADERS, (slug) => getMapDemo(slug)?.packs);
+const registry = createShowcaseRegistry(LOADERS, (slug) => getMapDemo(slug)?.packs, "map");
 
 export const prefetchMapDemo = registry.prefetch;
 /** A live map example on its own; `MapDemoView` puts it in its card. */

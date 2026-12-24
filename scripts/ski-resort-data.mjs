@@ -275,6 +275,13 @@ ${notes.map((n) => ` * - ${n}.`).join("\n")}
  * The lifts, their queues and the skiers on them are simulated, and follow this weather.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "NRCS SNOTEL", url: "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USS0006K08S.csv" },
+  { name: "NWS observer at Climax", url: "https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USC00051660.csv" },
+  { name: "NOAA HRRR via Open-Meteo", url: "https://open-meteo.com/en/docs/historical-forecast-api" },
+] as const;
+
 /** The first day of the replayed season, local time. */
 export const SEASON_START = "${FIRST_DAY}";
 export const SEASON_DAYS = ${DAYS};

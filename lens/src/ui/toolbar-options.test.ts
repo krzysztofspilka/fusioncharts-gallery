@@ -343,6 +343,8 @@ describe('fullscreen', () => {
     Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => current });
     const request = vi.fn(function (this: Element) {
+      // The stub records the element fullscreen was requested on, as the browser does.
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
       current = this;
       document.dispatchEvent(new Event('fullscreenchange'));
       return Promise.resolve();

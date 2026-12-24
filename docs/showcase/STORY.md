@@ -1,21 +1,19 @@
 # The home page story: the design contract
 
-The home page is a scroll story, "From stardust to thinking machines". It opens on a quotation in the dark, follows the human story in six dated chapters, and ends on Turing's last sentence, the folded sources, and the name. It is always dark, whatever the site's theme. It is slow and quiet: few words, silence between beats, light used as discovery.
+The home page is a scroll story, "From stardust to a pale blue dot". It opens on a quotation in the dark and follows the human story in two dated chapters. It ends on the Pale Blue Dot and Sagan's words, then the folded sources and the name. It is always dark, whatever the site's theme. It is slow and quiet: few words, silence between beats, light used as discovery.
 
 Read this before changing the story. A later director's pass should start from the architecture notes at the end.
 
 ## The storyline
 
-The story is four chapters, one strong scene each, about half the length of the version before: 14,495 px at 1440 × 900 (16.1 screens, from 27,635) and 13,843 px at 390 × 844 (16.4 screens, from 26,165), measured from the opening to the wordmark.
+The story is two chapters, one long scene each. On 24 December 2026 it ended at the Pale Blue Dot, and the population and machine chapters went. The four-chapter version measured 14,495 px at 1440 × 900 and 13,843 px at 390 × 844, from the opening to the wordmark. Measure the two-chapter page again on the next pass.
 
 | Screen | Words | Image | Chart |
 | --- | --- | --- | --- |
 | Opening | The page's `h1`, "FusionCharts 4.3", then Rosling's quotation | The globe's rim of light rising below, turning, calm stars | None |
 | 1. The Earth formed | 4.54 billion years ago. Our story began. If the Earth's history were one day, everything human would happen just before midnight. Our species would arrive about 6 seconds before midnight | Stardust gathers into the Earth; then the globe in firelight | A FusionCharts linear gauge in two honest linear zooms: the whole day, then the last minute, with "Our species, 5.7 s" marked |
 | 2. We reached the Moon | 1969, first steps on another world. At its true size and distance, the Moon is 30 Earth widths away. Voyager 1 is now about 67,000 times as far. Then Sagan | One long, slow pull-back: the Earth shrinks until the Moon fits at its true distance (60.3 Earth radii) and size (27% of the Earth's width), a line tracing out to it labelled 384,400 km; then the Moon goes, and the Earth becomes the Pale Blue Dot, a few pixels in one soft band of sunlight, labelled 14 February 1990, still, behind Sagan's words | A bar chart on one linear scale: the Moon's 384,400 km, too short to see, beside Voyager 1's one light-day, 25.9 billion km |
-| 3. We populate the land | The big number counts with the lights, 3.0 billion in 1960 to 8.2 billion in 2025; each point of light is three million people | Points of light multiply over the land, the year beside the globe. Number, year and lights come from one function (`countAt` in `geo.ts`) and the World Bank series | A thin glowing line over a faint haze, drawn by the scroll, with 3 and 6 billion marked and the last point at 8.2 billion |
-| 4. Machines learn | 1950, Alan Turing asks if machines can think. From a question to Nobel prizes in 74 years | A glass globe and a network of violet and white | Six milestones joined by one quiet line through the years, each named |
-| Ending | Turing's last sentence, then the folded Sources line | The globe as a horizon | None. Below the site footer, a huge "FUSIONCHARTS" wordmark closes the page, cut by its bottom edge |
+| Ending | The folded Sources line, below the Pale Blue Dot | The Pale Blue Dot, still | None. Below the site footer, a huge "FUSIONCHARTS" wordmark closes the page, cut by its bottom edge |
 
 Every chart has a different form. A chart rises a little out of the mist as it fades in, and never moves towards the reader.
 
@@ -23,6 +21,7 @@ Every chart has a different form. A chart rises a little out of the mist as it f
 
 | Cut | Why |
 | --- | --- |
+| The population chapter, the machines chapter and Turing's closing line | The story now ends on Sagan's "That's here. That's home. That's us." Their datasets and tests went with them |
 | The "fusioncharts 4.3" hero, with its masked cosmos and black-hole lettering | The user asked to open on the quotation instead |
 | What the universe is made of, and what a body is made of (two doughnuts) | Abstract, and two doughnuts in a row |
 | Earth's axis laser, its orbit and the daylight chart | Seasons are not a beat on the timeline |
@@ -43,8 +42,6 @@ Every number has two independent sources, read on 23 December 2026. World Bank s
 | Our species | About 300,000 years | Smithsonian Human Origins | Nature, Hublin et al. 2017 (315,000 ± 34,000) |
 | Writing | Before 3200 BC, cuneiform, for accounts | British Museum | The Met, "The Origins of Writing" |
 | The Pale Blue Dot | Taken by Voyager 1 on 14 February 1990 | NASA | The Planetary Society |
-| World population | 3.02 billion in 1960; 6 billion passed in 1999; 8 billion in 2023; 8.22 billion in 2025 | World Bank, SP.POP.TOTL (from UN World Population Prospects) | US Census Bureau, 8.09 billion on 1 January 2025 |
-| Milestones in machines that learn | 1950, 1956, 1997, 2016, 2020, 2024 | Computer History Museum; Stanford Encyclopedia; IBM; NobelPrize.org | Nature; BBC; the Dartmouth proposal |
 | The Moon's distance | 384,400 km on average | NASA Science, Moon facts; NASA Moon fact sheet (0.3844 million km) | Royal Museums Greenwich |
 | The Moon's size | Radius 1,737.4 km, 0.2727 of the Earth's 6,371 km | NASA Moon fact sheet; NASA Earth fact sheet | NASA Science, Moon facts (about 1,740 km, "less than a third of the width of Earth"). A non-NASA second source was not found in time |
 | The one-day clock | Our species 5.7 s before midnight; in the twin's table also writing 0.099 s and the Moon 0.0011 s | Years ago ÷ 4.54 billion × 86,400 s | Unit test |
@@ -60,7 +57,6 @@ Each was checked word for word against a scan or a primary transcript. The page 
 | --- | --- | --- |
 | "The world cannot be understood without numbers. But the world cannot be understood with numbers alone." | Hans Rosling, with Ola Rosling and Anna Rosling Rönnlund, *Factfulness*, 2018, chapter 8, p. 192 | Gapminder; Café Hayek |
 | "That's here. That's home. That's us." | Carl Sagan, *Pale Blue Dot*, 1994, chapter 1 | The Planetary Society; NASA |
-| "We can only see a short distance ahead, but we can see plenty there that needs to be done." | Alan Turing, "Computing Machinery and Intelligence", *Mind* 59 (236), 1950, p. 460 | Oxford Academic; Internet Archive scan |
 
 ## Built with
 
@@ -69,7 +65,7 @@ The sources section and the Markdown twin list every library, font and dataset w
 ## Look and feel
 
 - **Always dark.** The root carries `data-theme="dark"` and Nova Dark charts. `html:has(.story)` paints the page behind it dark too.
-- **Violet underneath everything.** A violet-black sky, a low violet haze, and violet on the key lights. Each chapter adds a muted accent: cold blue for the young Earth, firelight for us, pale blue for space, warm points for people, blue for the network, violet and white for minds.
+- **Violet underneath everything.** A violet-black sky, a low violet haze, and violet on the key lights. Each chapter adds a muted accent: cold blue for the young Earth, then pale blue for space. The opening and the ending stay violet.
 - **The grade.** The sky shader's last step holds colour back by a fifth and tints the shadows violet, so glows read as accents.
 - **Calm stars.** Small, soft and faint. Now and then a bright one glints with a faint cross, on its own cycle of 18 to 42 seconds. No glints under reduced motion.
 - **Type.** Bricolage Grotesque for display and Instrument Serif italic for quotations, self-hosted through Fontsource, scoped to the story, with metric-matched fallbacks so nothing moves when they arrive. The quotation face, which the opening needs, is preloaded.
@@ -83,7 +79,7 @@ The sources section and the Markdown twin list every library, font and dataset w
 - **Reveals.** Words fade up from the dark over 1.8 s, as a class set once by an IntersectionObserver. They use opacity and a small rise only, so the compositor runs them.
 - **Pacing.** A chart shows only while its picture is pinned, with time left to fade out before it moves: it is never seen sliding in or out. A chapter's last chart screen is 200svh, so a single chart holds still for about 0.7 of a screen. Leaving takes 350 ms, arriving 1.6 s. On wide screens a chart screen's line is sticky beside it. `pace.mjs` in the scratch checks (wheel steps of 100 px) found no chart moving while visible, and at least 24 px clear of the header.
 - **The opening globe** turns at 0.1 radians a second, by elapsed time, so it stays smooth at the capped frame rate; it does not turn under reduced motion.
-- **Charts.** A chart draws in once and holds still. Its mist thins over 3 s. The population line writes itself in from the left over 4.5 s. Where a chapter's lines each name one item of its chart (`focus` in `copy.ts`), the chart lights that item and dims the rest, so the words and the picture always say the same thing.
+- **Charts.** A chart draws in once and holds still. Its mist thins over 3 s. Where a chapter's lines each name one item of its chart (`focus` in `copy.ts`), the chart lights that item and dims the rest, so the words and the picture always say the same thing.
 - **Reduced motion.** Nothing moves on its own. The scene still follows the scroll, and charts appear drawn.
 
 ## Performance

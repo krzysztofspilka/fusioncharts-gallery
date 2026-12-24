@@ -5,9 +5,11 @@
 // - Cross-check: CDC NSSP emergency department visits by state, data.cdc.gov rdmq-nq56. A separate data system
 //   (syndromic feeds from emergency departments, not hospital capacity reports), so its peaks confirm the NHSN ones.
 // - Extra check, printed only: CDC ILINet outpatient flu-like illness for the state, through the Delphi Epidata API.
+// - Second site, checked by hand and noted in the header: Massachusetts DPH's archived 2025-2026 respiratory data.
 // Both data.cdc.gov datasets are "Public Domain U.S. Government".
 
 import { mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -16,7 +18,7 @@ const FIRST = "2025-10-04";
 const LAST = "2026-05-30";
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OUT = join(ROOT, "src/components/dashboards/HospitalCapacity.real.ts");
-const CACHE = process.env.HOSPITAL_DATA_DIR ?? "/private/tmp/claude-501/s/375376496601/scratchpad/rd/hospital";
+const CACHE = process.env.HOSPITAL_DATA_DIR ?? join(tmpdir(), "hospital-capacity-data");
 
 const NHSN = `https://data.cdc.gov/resource/ua7e-t2fy.json?jurisdiction=${STATE.code}&$limit=1000&$order=weekendingdate`;
 const NSSP = `https://data.cdc.gov/resource/rdmq-nq56.json?geography=${encodeURIComponent(STATE.name)}&county=All&$limit=1000&$order=week_end`;
@@ -138,7 +140,20 @@ ${facts.map((f) => ` * - ${f}.`).join("\n")}
  *
  * Cross-check, NHSN against NSSP:
 ${checks.map((c) => ` * - ${c}.`).join("\n")}
+ *
+ * Cross-check, NHSN against the state's own figures, read 2026-12-24:
+ * - Massachusetts DPH, viral respiratory illness reporting, archived 2025-2026 data,
+ *   https://www.mass.gov/info-details/viral-respiratory-illness-reporting
+ *   Its share of hospital admissions peaks in the same weeks as NHSN: flu and COVID-19 to 2026-01-03, RSV to
+ *   2026-02-21. Its flu share of ED visits peaks to 2025-12-27, as NSSP does.
  */
+
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "CDC NHSN", url: "https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/ua7e-t2fy" },
+  { name: "CDC NSSP", url: "https://data.cdc.gov/Public-Health-Surveillance/NSSP-Emergency-Department-Visit-Trajectories-by-St/rdmq-nq56" },
+  { name: "Massachusetts DPH", url: "https://www.mass.gov/info-details/viral-respiratory-illness-reporting" },
+] as const;
 
 export const SEASON_STATE = ${JSON.stringify(STATE.name)};
 

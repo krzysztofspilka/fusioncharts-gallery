@@ -1,0 +1,37 @@
+---
+import { ExternalIcon } from "@/components/Icon";
+import { firstSource, siteOf } from "@/lib/comparisons/pages";
+import type { Fact } from "@/lib/comparisons/types";
+
+/** One fact in a comparison table: the short answer, its note where it has one, and a small link to its first source. */
+interface Props {
+  fact?: Fact;
+}
+
+const { fact } = Astro.props;
+const source = fact && firstSource(fact);
+---
+
+{
+  fact ? (
+    <>
+      <span class="block font-medium text-ink">{fact.value}</span>
+      {fact.note && <span class="mt-1 block leading-6 text-muted">{fact.note}</span>}
+      {source && (
+        <a
+          href={source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={source.name}
+          class="mt-1 inline-flex min-h-8 items-center gap-1 text-xs text-dim underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current pointer-coarse:min-h-10"
+        >
+          <span class="sr-only">Source: </span>
+          {siteOf(source.url)}
+          <ExternalIcon size={11} className="shrink-0" />
+        </a>
+      )}
+    </>
+  ) : (
+    <span class="text-dim">Not checked yet</span>
+  )
+}

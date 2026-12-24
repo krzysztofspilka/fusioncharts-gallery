@@ -130,7 +130,7 @@ describe('the chat panel', () => {
   });
 
   it('clears the conversation and returns focus to the question field', async () => {
-    const { panel, shadow, $, $$, ask } = setup();
+    const { panel, shadow, $$, ask } = setup();
     panel.show(true);
     await ask('How did revenue change from February to March?');
     const clear = $$('.fl-chat-head .fl-btn').find((button) => button.textContent === 'Clear') as HTMLButtonElement;

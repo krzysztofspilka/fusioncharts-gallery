@@ -8,6 +8,7 @@
 
 import { CITIES, type City } from "./SpaceStation.geo";
 import { firstVisible, type Burn, type CraftId } from "./SpaceStation.orbit";
+import { pad2 } from "@/lib/math";
 
 type Speed = 1 | 10 | 60;
 
@@ -123,13 +124,12 @@ export function burnPhase(c: Clock): BurnPhase {
 
 export const dayStart = (t: number) => Math.floor(t / DAY) * DAY;
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "17 Dec 14:05:09 UTC", or without seconds when time runs fast. */
 export function utcStamp(t: number, seconds: boolean): string {
   const d = new Date(t);
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}${seconds ? `:${pad(d.getUTCSeconds())}` : ""} UTC`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}${seconds ? `:${pad2(d.getUTCSeconds())}` : ""} UTC`;
 }
 
 /** "in 1 h 12 min", "in 4 min", "in 40 s". */

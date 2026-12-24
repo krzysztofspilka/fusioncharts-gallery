@@ -11,15 +11,25 @@ pnpm test:unit:watch   # while you work
 
 | File | What it covers |
 | --- | --- |
-| `unit/redirects.test.ts` | The list of old addresses. Each has one rule, and each lands on a page of the new site in one step |
+| `unit/redirects.test.ts` | The list of old addresses and the Netlify `_redirects` file. Each address has one rule, and each lands on a page of the new site in one step |
 | `unit/navigation.test.ts` | Which section and sidebar a page belongs to, and Prev and Next. Every demo has its own slug and one category |
 | `unit/maps.test.ts` | The map tree and map search. Map addresses and the seeded sample data |
 | `unit/share-link.test.ts` | Theme Editor share links. A good link round-trips, and a bad one is cleaned or refused |
+| `unit/realtime-feed.test.ts` | Real-time demo feeds pause when the tab is hidden, the chart is off screen or the reader pauses them, and start paused under reduced motion |
 | `unit/editor-theme.test.ts` | Theme Editor settings, and the colour and contrast checks behind them |
 | `unit/thumbnails.test.ts` | Gallery tile colours match the site theme in `src/styles/global.css` |
 | `unit/markdown.test.ts` | Markdown twins. Every page in the catalogs has one. Each twin has front matter and a single H1, with no HTML |
 | `unit/discovery.test.ts` | robots.txt in both `SITE_INDEXING` modes, the sitemap, llms.txt and llms-full.txt, and the JSON-LD of each kind of page against schema.org's types |
 | `unit/edge.test.ts` | The Netlify edge function for the Markdown twins: content type, `Accept` negotiation, and forwarding credentials to the twin |
+| `unit/edge-csp.test.ts` | The inline-script hashes that replace `'unsafe-inline'` in the content security policy in `_headers` |
+| `unit/ai-prompt.test.ts` | The AI prompt tab on demos and maps, and the Theme Editor's prompt |
+| `unit/real-data.test.ts` | Every real-data module: its series, sources and copy helpers |
+| `unit/dashboard-sources.test.ts` | The dashboards that replay real data, and the sources they name |
+| `unit/map-examples.test.ts` | Map example models, such as the route map's journey times, and hover on the newer examples |
+| `unit/drawing-caption.test.ts` | Custom drawings keep clear of their caption at every card size |
+| `unit/story-numbers.test.ts` | The home page story's scales and figures |
+| `unit/comparisons.test.ts` | The Comparisons section: each library's facts and sources, and its pages in the sitemap and the Markdown twins |
+| `unit/thumbs-cartesian.test.ts`, `unit/thumb-shapes.test.ts`, `unit/thumbnail-shapes.test.ts` | Gallery tile drawings: axes, number formats and the shapes of special chart types |
 
 Unit tests import from `src/lib` freely, through the `@/` alias in `vitest.config.mts`. New pure logic gets a unit test here first. Keep Playwright for what needs a page, such as rendering and layout.
 
@@ -52,7 +62,7 @@ There are two projects. `chromium` is desktop Chrome at 1280 by 720, and `mobile
 | `map-demos.spec.ts` | The Maps overview and every map example, each with its map first | desktop and mobile |
 | `solutions.spec.ts` | The Solutions page and its dashboard links | desktop and mobile |
 | `lens.spec.ts` | The Lens page. Its example index matches `lens/examples`. The stage and the chat work in both themes | desktop and mobile |
-| `accessibility.spec.ts` | axe checks on the main pages, and on the phone panels when open | desktop and mobile |
+| `accessibility.spec.ts` | axe checks in both site themes on one page per template, the phone panels when open, and the command menu as a combobox | desktop and mobile |
 | `discovery.spec.ts` | llms.txt and every link in it, robots.txt agrees with the pages' robots tag, the sitemap is valid XML and every page in it answers. One page of each kind has its canonical, its Markdown twin and JSON-LD that matches its breadcrumbs. Runs with JavaScript off | desktop |
 | `markdown.spec.ts` | One Markdown twin of each kind is served as Markdown and matches its page's description. Its links lead to real pages, and demo pages link to their twin. Runs in Node | desktop |
 | `snippets.spec.ts` | Every demo's standalone HTML snippet, run against the FusionCharts CDN | desktop, opt-in |

@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusIcon, statusText, useChartsReady, type Status } from "@/components/dashboards/kit";
+import { SOURCES } from "@/components/dashboards/OffshoreWind.real";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionRenderProps } from "@/lib/fusion";
@@ -221,20 +222,28 @@ const LayerChart = memo(
 );
 
 const LINK_CLASS = "underline decoration-dotted underline-offset-2 hover:text-ink";
+/** Elexon's licence asks every page that shows BMRS data to carry this statement and link to the licence. */
+const BMRS_LICENCE = "https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/";
 
 /** The footnote: what is real, what is simulated, and the sources. */
 export function Sources() {
   return (
     <p className="text-[13px] text-muted">
       Real replay of Beatrice&apos;s output and weather, with simulated turbines and crews. Sources:{" "}
-      <a href="https://bmrs.elexon.co.uk" target="_blank" rel="noreferrer" className={LINK_CLASS}>
-        Elexon BMRS
+      <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        {SOURCES[0].name}
       </a>
       ,{" "}
-      <a href="https://open-meteo.com" target="_blank" rel="noreferrer" className={LINK_CLASS}>
-        Open-Meteo
+      <a href={SOURCES[1].url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        {SOURCES[1].name}
       </a>{" "}
       (Copernicus ERA5).
+      <span className="mt-1 block">
+        <a href={BMRS_LICENCE} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+          Contains BMRS data © Elexon Limited copyright and database right 2026
+        </a>
+        . Supported by National Energy SO Open Data.
+      </span>
     </p>
   );
 }

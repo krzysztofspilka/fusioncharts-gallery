@@ -7,7 +7,10 @@ What could come next for the site. This replaces the temporary Draft page.
 - **Three demos with one publisher.** Their numbers come from a single source. Each research file in `docs/real-world-data/` says why.
 - **Group the builders by family.** One folder per family of demo builders in `src/lib/builders/`.
 - **Rename the Theme Editor code.** Its folder, `src/lib/builder`, is easy to mix up with `src/lib/builders`.
-- **Choose the final domain.** The site is on Netlify. Once fusion.com's address is settled, replace the redirect pages for old addresses with real 301 redirects.
+- **Choose the final domain.** The site is on Netlify, and old addresses already answer with 301s. Once fusion.com's address is settled, set `SITE_URL` to it and the site opens to search. [`runbook.md`](runbook.md) has the steps.
+- **Protect the branches.** Require CI and a pull request before a merge into `develop` and `main`. It is a GitHub setting, and the runbook lists it.
+- **Report errors from visitors.** Nothing tells the team when a chart breaks in a visitor's browser. A light error reporter, with Core Web Vitals, would.
+- **A licence for the code samples.** The repository keeps all rights today. Developers, and their assistants, should know which snippets they may reuse.
 
 ## Ideas
 

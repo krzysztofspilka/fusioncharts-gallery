@@ -2,10 +2,13 @@
  * Geography for the Outbreak time-lapse: the countries the model follows, where their case
  * circles sit on the FusionMaps `worldwithcountries` map, and how strongly travel links them.
  *
- * The world map is a Miller cylindrical projection. `project` turns latitude and longitude
- * into the map's own units, fitted to its coastlines: good to a few units at map scale.
+ * The world map is a Miller cylindrical projection. `projectWorld` in `lib/geo/projections` turns
+ * latitude and longitude into the map's own units, fitted to its coastlines: good to a few units
+ * at map scale.
  * Populations are rounded real-world figures; every case number in the example is fictional.
  */
+
+import { haversineKm, projectWorld } from "@/lib/geo/projections";
 
 export const WORLD_ALIAS = "worldwithcountries";
 
@@ -21,12 +24,6 @@ const WORLD_VISIBLE_W = 2140;
 export function worldSize(width: number): { chartWidth: number; height: number } {
   const chartWidth = Math.round((width * WORLD_BASE[0]) / WORLD_VISIBLE_W);
   return { chartWidth, height: Math.ceil((chartWidth * WORLD_BASE[1]) / WORLD_BASE[0]) + 2 };
-}
-
-const RAD = Math.PI / 180;
-
-function project(lat: number, lon: number): { x: number; y: number } {
-  return { x: 1007.1 + 5.889 * lon, y: 726.8 - 424.75 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat * RAD)) };
 }
 
 export type Region = "ea" | "sea" | "sa" | "ca" | "me" | "eu" | "af" | "na" | "la" | "oc";
@@ -181,7 +178,7 @@ const ROWS: Row[] = [
 ];
 
 export const COUNTRIES: Country[] = ROWS.map(([id, name, short, lat, lon, pop, region, hub, alias]) => {
-  const p = project(lat, lon);
+  const p = projectWorld(lat, lon);
   return { id, name, short, lat, lon, pop, region, hub, alias, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 };
 });
 
@@ -217,12 +214,7 @@ function affinity(a: Region, b: Region): number {
   return NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a)) ? 1.3 : 0.7;
 }
 
-function distanceKm(a: Country, b: Country): number {
-  const dLat = (b.lat - a.lat) * RAD;
-  const dLon = (b.lon - a.lon) * RAD;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
-  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
-}
+const distanceKm = (a: Country, b: Country) => haversineKm(a.lat, a.lon, b.lat, b.lon);
 
 /** Travel between every pair of countries, a simple gravity model. TRAVEL[a][b] is symmetric. */
 export const TRAVEL: number[][] = COUNTRIES.map((a, i) =>

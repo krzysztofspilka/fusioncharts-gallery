@@ -1,5 +1,6 @@
 import { rng } from "@/lib/data";
 import type { Tone } from "@/components/dashboards/kit";
+import { clamp, lerp } from "@/lib/math";
 
 /**
  * A fictional card network, one tick per second.
@@ -361,8 +362,6 @@ export interface Net {
 }
 
 const gauss = (rand: () => number) => (rand() + rand() + rand() - 1.5) * 2;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const ease = (from: number, to: number, k: number) => from + (to - from) * k;
 
 const DEFAULT_LEVERS: Levers = { threshold: DEFAULT_THRESHOLD, threeDS: false, velocity: false, binBlock: false, standIn: false };
 
@@ -479,10 +478,10 @@ export function stepNet(net: Net, warmup = false): Net {
     const prev = net.issuers[i];
     const load = f.attempts / Math.max(1, genuine * p.share + fraud * p.share);
     const d = i === DOWN_ISSUER ? down : 0;
-    const p95 = d > 0 ? ease(p.p95 * (1 + 0.6 * (load - 1)), 3000, d) : p.p95 * (1 + 0.6 * (load - 1)) * noise();
+    const p95 = d > 0 ? lerp(p.p95 * (1 + 0.6 * (load - 1)), 3000, d) : p.p95 * (1 + 0.6 * (load - 1)) * noise();
     return {
-      approval: ease(prev.approval, f.attempts > 0 ? (f.approved / f.attempts) * 100 : 0, 0.5),
-      p95: ease(prev.p95, p95, 0.5),
+      approval: lerp(prev.approval, f.attempts > 0 ? (f.approved / f.attempts) * 100 : 0, 0.5),
+      p95: lerp(prev.p95, p95, 0.5),
       timeouts: (TIMEOUTS + d * 0.97 * (1 - TIMEOUTS)) * 100,
       share: (f.attempts / flow.attempts) * 100,
     };
@@ -492,14 +491,14 @@ export function stepNet(net: Net, warmup = false): Net {
     const prev = net.acquirers[i];
     const load = f.attempts / Math.max(1, (genuine + fraud) * p.share);
     return {
-      approval: ease(prev.approval, f.attempts > 0 ? (f.approved / f.attempts) * 100 : 0, 0.5),
-      p95: ease(prev.p95, p.p95 * (1 + 0.5 * (load - 1)) * noise(), 0.5),
+      approval: lerp(prev.approval, f.attempts > 0 ? (f.approved / f.attempts) * 100 : 0, 0.5),
+      p95: lerp(prev.p95, p.p95 * (1 + 0.5 * (load - 1)) * noise(), 0.5),
       timeouts: 0,
       share: (f.attempts / flow.attempts) * 100,
     };
   });
   const target = heatOf(traffic, flow, lv);
-  const heat = target.map((row, c) => row.map((v, r) => ease(net.heat[c][r] || v, v, 0.5)));
+  const heat = target.map((row, c) => row.map((v, r) => lerp(net.heat[c][r] || v, v, 0.5)));
 
   const next: Net = {
     ...net,

@@ -1,0 +1,59 @@
+---
+import FactCell from "@/components/comparisons/FactCell.astro";
+import { ROWS } from "@/lib/comparisons/rows";
+import type { Library } from "@/lib/comparisons/types";
+
+/**
+ * FusionCharts and one library over every row, as a table. On phones each row stacks into a card, the row's name on
+ * top and the two answers side by side. The explicit roles keep it a table for screen readers once the layout changes.
+ */
+interface Props {
+  left: Library;
+  right: Library;
+}
+
+const { left, right } = Astro.props;
+const columns = [left, right];
+// The library names stay in view under the site header while the reader scrolls down the rows. A shadow draws their
+// rule, as a row's border doesn't move with sticky cells.
+const stuck = "shadow-[inset_0_-1px_0_var(--border-strong)] sm:sticky sm:top-16 sm:z-10 sm:bg-bg";
+---
+
+<table role="table" class="w-full border-collapse text-left text-sm max-sm:block">
+  <caption class="sr-only">{left.name} and {right.name}, fact by fact</caption>
+  <thead role="rowgroup" class="max-sm:sr-only">
+    <tr role="row">
+      <th role="columnheader" scope="col" class={`w-[26%] py-3 pr-4 ${stuck}`}><span class="sr-only">Fact</span></th>
+      {
+        columns.map((library) => (
+          <th role="columnheader" scope="col" class={`w-[37%] px-4 py-3 text-base font-semibold text-ink ${stuck}`}>
+            {library.name}
+          </th>
+        ))
+      }
+    </tr>
+  </thead>
+  <tbody role="rowgroup" class="max-sm:block max-sm:space-y-3">
+    {
+      ROWS.map((row) => (
+        <tr
+          role="row"
+          class="border-b border-line align-top max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:bg-surface max-sm:p-4"
+        >
+          <th role="rowheader" scope="row" class="py-3 pr-4 font-semibold text-ink max-sm:col-span-2 max-sm:p-0">
+            {row.label}
+            <span class="mt-0.5 block text-xs font-normal leading-5 text-dim">{row.help}</span>
+          </th>
+          {columns.map((library) => (
+            <td role="cell" class="px-4 py-3 max-sm:min-w-0 max-sm:p-0">
+              <span aria-hidden="true" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-dim sm:hidden">
+                {library.name}
+              </span>
+              <FactCell fact={library.facts[row.key]} />
+            </td>
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

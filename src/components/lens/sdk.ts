@@ -1,5 +1,5 @@
 import type { DatasetOptions, Lens, LensView } from "@lens/index";
-import { loadFusion } from "@/lib/fusion";
+import { loadFusion, loadTheme } from "@/lib/fusion";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import type { DecisionExample, ExampleEntry } from "./library";
 
@@ -29,7 +29,7 @@ let kit: Promise<LensKit> | null = null;
 
 /** The Lens SDK and the site's own FusionCharts, with the module for the chart types Lens reads. */
 export function loadLensKit(): Promise<LensKit> {
-  kit ??= Promise.all([import("@lens/index"), loadFusion(["charts"])])
+  kit ??= Promise.all([import("@lens/index"), loadFusion(["charts"]), loadTheme("fusion")])
     .then(([sdk, ReactFC]) => {
       // fcRoot keeps the core on the React wrapper. Lens must be given that same constructor, or it would
       // not recognise the charts the page draws with it.
@@ -103,7 +103,7 @@ function chartAttributes(source: ChartSource, mode: ChartMode, width: number): R
     }
   }
 
-  return {
+  const attrs: Record<string, string> = {
     ...chartSkin(mode),
     ...own,
     bgAlpha: "0",
@@ -121,6 +121,10 @@ function chartAttributes(source: ChartSource, mode: ChartMode, width: number): R
     ...(bars ? { canvasRightPadding: "48" } : {}),
     ...fit,
   };
+  // FusionCharts fetches its Excel export module for any chart that names this setting, even as "0", from a file the
+  // bundle doesn't have.
+  delete attrs.exportEnabled;
+  return attrs;
 }
 
 /** Tall enough on wide screens for the chat Lens docks beside the chart. */

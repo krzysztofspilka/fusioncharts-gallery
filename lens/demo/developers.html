@@ -196,9 +196,13 @@ view.chat('Which region drove the change in March?');</code></pre>
         <pre class="code-block" tabindex="0" aria-label="Running the relay"><code># On your server: the included relay to Claude.
 # The key stays here; the browser never sees it.
 npm install @anthropic-ai/sdk
-ANTHROPIC_API_KEY=... node scripts/ai-relay.mjs
+ANTHROPIC_API_KEY=... \
+LENS_RELAY_SECRET=$(openssl rand -hex 32) \
+LENS_ALLOWED_ORIGIN=https://app.example \
+node scripts/ai-relay.mjs
 # Serves POST /api/lens/chat on port 8787. Proxy that path
-# from your app's origin, behind your own session check.</code></pre>
+# from your app's origin, behind your own session check,
+# and add the secret as the X-Lens-Relay-Secret header.</code></pre>
       </div>
     </section>
 

@@ -8,6 +8,7 @@
  */
 
 import { FAULT_DATA, LAND_RINGS } from "@/components/dashboards/EarthquakeWatch.data";
+import { inverseMercatorDeg as unmerc, mercatorDeg as merc, RAD } from "@/lib/geo/projections";
 
 export const MAP_ALIAS = "california";
 export const MAP_TYPE = "maps/california";
@@ -15,10 +16,6 @@ const AX = 7052.702;
 const KX = 56.6198;
 const BY = 2618.237;
 const KY = 56.3772;
-
-const RAD = Math.PI / 180;
-const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)) / RAD;
-const unmerc = (m: number) => (2 * Math.atan(Math.exp(m * RAD)) - Math.PI / 2) / RAD;
 
 export interface Point {
   x: number;

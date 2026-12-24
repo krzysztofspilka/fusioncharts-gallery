@@ -9,6 +9,8 @@ import { structuredData, type DemoSchema, type PageSchema, type SchemaCrumb } fr
 import { getMapDemo, isMapChartDemo } from "@/lib/map-demos";
 import { markdownPathFor } from "@/lib/markdown/paths";
 import { ROUTES } from "@/lib/routes";
+import { FUSIONCHARTS, getLibrary } from "@/lib/comparisons";
+import { comparisonTitle } from "@/lib/comparisons/pages";
 import { LOGO_URL, pageTitle, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
 import { SOLUTIONS } from "@/lib/solutions";
 import { demoShareImage, SHARE_IMAGES, type ShareImage } from "@/lib/discovery/share-images";
@@ -87,9 +89,10 @@ const FIXED: Record<string, { title: string; extras: string[] }> = {
     title: fitTitle(`Solutions: dashboards for ${numberWord(SOLUTIONS.length)} industries`, []),
     extras: ["Each industry links to the dashboards that show its work best.", "Every dashboard runs live in your browser."],
   },
+  [ROUTES.comparisons]: { title: fitTitle("FusionCharts vs popular chart libraries", []), extras: [] },
 };
 
-const COLLECTIONS = new Set<string>([ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions]);
+const COLLECTIONS = new Set<string>([ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.comparisons]);
 const TOOLS = new Set<string>([ROUTES.themeEditor, ROUTES.lens]);
 
 /** The Code tab's languages and the frameworks it has snippets for, read from its own list so the two never drift. */
@@ -205,6 +208,16 @@ async function itemSeo(path: string, title: string | undefined, description: str
       image: SHARE_IMAGES.dashboards,
     };
   }
+  const comparisonSlug = slugAfter(path, ROUTES.comparisons);
+  if (comparisonSlug) {
+    const library = getLibrary(comparisonSlug);
+    if (!library || comparisonSlug === FUSIONCHARTS?.slug) return null;
+    return {
+      title: fitTitle(comparisonTitle(library), [": JavaScript chart libraries compared", ": chart libraries compared", ": features compared", " compared", ""]),
+      description: fitDescription(description, []),
+      image: SHARE_IMAGES.home,
+    };
+  }
   return null;
 }
 
@@ -249,6 +262,7 @@ export async function pageHead({ path, title, description, site, base }: PageInp
   const chartSlug = slugAfter(path, ROUTES.charts) ?? slugAfter(path, ROUTES.stock);
   const exampleSlug = slugAfter(path, ROUTES.mapExamples);
   const dashboardSlug = slugAfter(path, ROUTES.dashboards);
+  const comparisonSlug = slugAfter(path, ROUTES.comparisons);
 
   if (path === ROUTES.home) {
     schema = {
@@ -257,7 +271,7 @@ export async function pageHead({ path, title, description, site, base }: PageInp
       publisher: {
         name: "FusionCharts",
         url: "https://www.fusioncharts.com",
-        logo: LOGO_URL,
+        logo: url(LOGO_URL),
         sameAs: SOCIAL_LINKS.filter((link) => link.icon !== "rss").map((link) => link.href),
       },
     };
@@ -294,6 +308,9 @@ export async function pageHead({ path, title, description, site, base }: PageInp
       ];
       schema = { kind: "page", ...common, crumbs: crumbs(trail, item.title) };
     }
+  } else if (comparisonSlug) {
+    const library = getLibrary(comparisonSlug);
+    if (library) schema = { kind: "page", ...common, crumbs: crumbs([{ label: "Comparisons", href: ROUTES.comparisons }], comparisonTitle(library)) };
   }
 
   // A single demo, map example or dashboard is an article; the map explorer, like the galleries, is a website.

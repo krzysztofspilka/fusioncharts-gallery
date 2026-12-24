@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
-import { indexingEnabled } from "@/lib/discovery/indexing";
+import { indexingEnabled, indexingStatus, isPublicOrigin } from "@/lib/discovery/indexing";
 import { LLMS_FULL_PATH, llmsTxt } from "@/lib/discovery/llms";
 import { capTables, condenseTwin, demote, foldSources, llmsFullTxt, splitSections, stripFrontMatter, TABLE_ROWS } from "@/lib/discovery/llms-full";
 import { absoluteUrl, isSitePage, SITE_PAGES } from "@/lib/discovery/pages";
@@ -16,11 +16,47 @@ import { ROUTES } from "@/lib/routes";
 const SITE = "https://demo.example.com";
 const url = (path: string) => absoluteUrl(path, SITE);
 
-describe("SITE_INDEXING", () => {
-  it("opens the site only for 'on'", () => {
-    expect(indexingEnabled("on")).toBe(true);
-    expect(indexingEnabled(" ON ")).toBe(true);
-    for (const value of [undefined, "", "off", "true", "1", "yes"]) expect(indexingEnabled(value)).toBe(false);
+describe("indexing", () => {
+  const PUBLIC = "https://www.example.com";
+
+  it("opens the site only for SITE_INDEXING 'on'", () => {
+    expect(indexingEnabled({ SITE_INDEXING: "on", SITE_URL: PUBLIC })).toBe(true);
+    expect(indexingEnabled({ SITE_INDEXING: " ON ", SITE_URL: PUBLIC })).toBe(true);
+    for (const value of [undefined, "", "off", "true", "1", "yes"]) expect(indexingEnabled({ SITE_INDEXING: value, SITE_URL: PUBLIC })).toBe(false);
+  });
+
+  it("needs SITE_URL to be a public https origin", () => {
+    for (const value of [PUBLIC, `${PUBLIC}/`, "https://demo.example.co.uk"]) expect(isPublicOrigin(value), value).toBe(true);
+    for (const value of [
+      undefined,
+      "",
+      "www.example.com",
+      "http://www.example.com",
+      "https://localhost:4321",
+      "https://127.0.0.1",
+      "https://[::1]",
+      "https://app.localhost",
+      "https://intranet",
+      "https://www.example.com/fusion",
+      "https://www.example.com/?x=1",
+      "https://user:secret@www.example.com",
+    ]) {
+      expect(isPublicOrigin(value), String(value)).toBe(false);
+      expect(indexingEnabled({ SITE_INDEXING: "on", SITE_URL: value })).toBe(false);
+    }
+  });
+
+  it("keeps Netlify deploy previews and branch deploys out, and opens production", () => {
+    for (const CONTEXT of ["deploy-preview", "branch-deploy", "dev"]) expect(indexingEnabled({ SITE_INDEXING: "on", SITE_URL: PUBLIC, CONTEXT })).toBe(false);
+    expect(indexingEnabled({ SITE_INDEXING: "on", SITE_URL: PUBLIC, CONTEXT: "production" })).toBe(true);
+  });
+
+  it("says why for the build log when indexing was asked for but refused", () => {
+    expect(indexingStatus({})).toEqual({ enabled: false, problem: null });
+    expect(indexingStatus({ SITE_INDEXING: "on" }).problem).toMatch(/SITE_URL is not set/);
+    expect(indexingStatus({ SITE_INDEXING: "on", SITE_URL: "http://x.example" }).problem).toMatch(/SITE_URL "http:\/\/x\.example" is not/);
+    expect(indexingStatus({ SITE_INDEXING: "on", SITE_URL: PUBLIC, CONTEXT: "deploy-preview" }).problem).toMatch(/deploy-preview/);
+    expect(indexingStatus({ SITE_INDEXING: "on", SITE_URL: PUBLIC })).toEqual({ enabled: true, problem: null });
   });
 });
 
@@ -91,12 +127,12 @@ describe("site pages", () => {
 });
 
 describe("sitemap.xml", () => {
-  it("lists each address with the build date, escaped", () => {
-    const xml = sitemapXml([`${SITE}/`, `${SITE}/a?b=1&c=2`], new Date("2026-12-23T10:00:00Z"));
+  it("lists each address, escaped, with no build date posing as an edit date", () => {
+    const xml = sitemapXml([`${SITE}/`, `${SITE}/a?b=1&c=2`]);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')).toBe(true);
     expect(xml.match(/<url>/g)).toHaveLength(2);
     expect(xml).toContain(`<loc>${SITE}/a?b=1&amp;c=2</loc>`);
-    expect(xml.match(/<lastmod>2026-12-23<\/lastmod>/g)).toHaveLength(2);
+    expect(xml).not.toContain("<lastmod>");
     expect(xml.trim().endsWith("</urlset>")).toBe(true);
   });
 });

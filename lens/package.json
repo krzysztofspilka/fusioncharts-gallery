@@ -28,7 +28,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "demo": "npm run build && node scripts/serve-demo.mjs",
+    "demo": "pnpm run build && node scripts/serve-demo.mjs",
     "examples": "node scripts/build-examples.mjs"
   },
   "peerDependencies": {

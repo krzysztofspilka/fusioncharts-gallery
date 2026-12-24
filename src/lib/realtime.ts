@@ -1,3 +1,5 @@
+import { subscribeTick } from "@/components/dashboards/kit/clock";
+
 interface FeedSeries {
   start: number;
   min: number;
@@ -79,21 +81,21 @@ export const sineValue = (spec: SineFeedSpec, tick: number): number =>
 /** A replay frame as a feed message: its label, when it has one, and its values. */
 const frameMessage = (frame: ReplayFeedSpec["frames"][number]) => `${frame.label ? `&label=${frame.label}` : ""}&value=${frame.values.join("|")}`;
 
-/** Starts a replay, counter or sine feed. */
-function startPlayed(spec: PlayedFeed, send: (message: FeedMessage) => void): () => void {
-  let tick: () => string;
+/** The next message of a replay, counter or sine feed, one per tick. */
+function playedTicks(spec: PlayedFeed): () => string {
   if (spec.kind === "replay") {
     let frame = spec.from;
-    tick = () => {
+    return () => {
       const message = frameMessage(spec.frames[frame]);
       frame = (frame + 1) % spec.frames.length;
       return message;
     };
-  } else if (spec.kind === "counter") {
+  }
+  if (spec.kind === "counter") {
     const [from, to] = spec.resetBetween;
     let value = spec.start;
     let reset = from + Math.random() * (to - from);
-    tick = () => {
+    return () => {
       value += spec.step;
       if (value > reset) {
         value = 0;
@@ -101,15 +103,12 @@ function startPlayed(spec: PlayedFeed, send: (message: FeedMessage) => void): ()
       }
       return `&value=${value}`;
     };
-  } else {
-    let at = spec.tick;
-    tick = () => {
-      at += 1;
-      return `&value=${sineValue(spec, at)}`;
-    };
   }
-  const id = window.setInterval(() => send(tick()), spec.intervalMs);
-  return () => window.clearInterval(id);
+  let at = spec.tick;
+  return () => {
+    at += 1;
+    return `&value=${sineValue(spec, at)}`;
+  };
 }
 
 /**
@@ -177,18 +176,18 @@ const MINUTE = 60_000;
 const cents = (n: number) => Math.round(n * 100) / 100;
 const minuteLabel = (time: number) => new Date(time).toISOString().slice(0, 16).replace("T", " ");
 
-function startCandles(spec: CandleFeedSpec, send: (rows: (string | number)[][]) => void): () => void {
+/** The next minute's candle, one per tick, as a data table row. */
+function candleTicks(spec: CandleFeedSpec): () => (string | number)[][] {
   let time = Date.parse(`${spec.time.replace(" ", "T")}:00Z`);
   let close = spec.close;
-  const id = window.setInterval(() => {
+  return () => {
     const open = close;
     close = cents(open + (Math.random() - 0.5) * 2 * spec.step);
     const high = cents(Math.max(open, close) + (Math.random() * spec.step) / 2);
     const low = cents(Math.min(open, close) - (Math.random() * spec.step) / 2);
     time += MINUTE;
-    send([[minuteLabel(time), open, high, low, close]]);
-  }, spec.intervalMs);
-  return () => window.clearInterval(id);
+    return [[minuteLabel(time), open, high, low, close]];
+  };
 }
 
 /** A random step that bounces off the limits, so the line never runs flat along one of them. */
@@ -209,26 +208,82 @@ function feedMessage(spec: FeedSpec, values: number[], date: Date, tick: number)
   return `${spec.withLabel ? `&label=${timeLabel(date)}` : ""}${value}${color}`;
 }
 
-export function startFeed(spec: Feed, send: (message: FeedMessage) => void): () => void {
-  if (isCandleFeed(spec)) return startCandles(spec, send);
-  if (isPlayedFeed(spec)) return startPlayed(spec, send);
-  if (isClockFeed(spec)) {
-    const tick = () => send(`&value=${clockValues(new Date()).join("|")}`);
-    // The gauge attaches feedData only once it has drawn, so the first tick waits a moment instead of running at once.
-    const first = window.setTimeout(tick, 300);
-    const id = window.setInterval(tick, spec.intervalMs);
-    return () => {
-      window.clearTimeout(first);
-      window.clearInterval(id);
-    };
-  }
+/** The next message of a feed, one per tick. */
+function ticks(spec: Feed): () => FeedMessage {
+  if (isCandleFeed(spec)) return candleTicks(spec);
+  if (isPlayedFeed(spec)) return playedTicks(spec);
+  if (isClockFeed(spec)) return () => `&value=${clockValues(new Date()).join("|")}`;
   const values = spec.series.map((s) => s.start);
   let tick = 0;
-  const id = window.setInterval(() => {
+  return () => {
     spec.series.forEach((s, i) => {
       values[i] = nextValue(values[i], s, Math.random());
     });
-    send(feedMessage(spec, values, new Date(), tick++));
-  }, spec.intervalMs);
-  return () => window.clearInterval(id);
+    return feedMessage(spec, values, new Date(), tick++);
+  };
+}
+
+/** True when the reader asks the system for less motion. A feed then starts paused, on its first frame. */
+export const prefersReducedMotion = (): boolean =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export interface FeedOptions {
+  /** Starts paused: the chart holds its first frame until `setPaused(false)`. */
+  paused?: boolean;
+  /** The chart's box, which may join the page a moment after the chart starts to draw. The feed waits while it is off screen. */
+  box?: () => Element | null;
+}
+
+/** A running feed. */
+export interface FeedControl {
+  stop: () => void;
+  /** Pauses or resumes the feed, as the chart's Pause and Play button asks. */
+  setPaused: (paused: boolean) => void;
+}
+
+/**
+ * Sends a feed's messages to a chart, one every `intervalMs`, while the reader lets it play, the tab is in view and the
+ * chart is on screen. The page's one clock drives every feed, and stops while the tab is hidden; after any pause the
+ * feed carries on one interval later rather than catching up.
+ */
+export function startFeed(spec: Feed, send: (message: FeedMessage) => void, options: FeedOptions = {}): FeedControl {
+  const next = ticks(spec);
+  const tick = () => send(next());
+  let paused = options.paused ?? false;
+  let onScreen = true;
+  let stopped = false;
+  let unsubscribe: (() => void) | null = null;
+  let observer: IntersectionObserver | null = null;
+  const sync = () => {
+    const run = !stopped && !paused && onScreen;
+    if (run && !unsubscribe) unsubscribe = subscribeTick(spec.intervalMs, tick);
+    if (!run && unsubscribe) {
+      unsubscribe();
+      unsubscribe = null;
+    }
+  };
+  // A clock shows the time now even while paused. The gauge attaches feedData only once it has drawn, so this waits a moment.
+  const first = isClockFeed(spec) ? setTimeout(tick, 300) : undefined;
+  queueMicrotask(() => {
+    const box = options.box?.();
+    if (stopped || !box || typeof IntersectionObserver === "undefined") return;
+    observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(box);
+  });
+  sync();
+  return {
+    stop: () => {
+      stopped = true;
+      clearTimeout(first);
+      observer?.disconnect();
+      sync();
+    },
+    setPaused: (next) => {
+      paused = next;
+      sync();
+    },
+  };
 }

@@ -334,6 +334,12 @@ const body = `/**
  * Lows run from ${Math.min(...lows).toFixed(1)} to ${Math.max(...lows).toFixed(1)} °C, highs from ${Math.min(...highsW).toFixed(1)} to ${Math.max(...highsW).toFixed(1)} °C and daily pressure from ${Math.min(...pas).toFixed(1)} to ${Math.max(...pas).toFixed(1)} Pa.
  */
 
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "NASA PDS", url: "https://pds-atmospheres.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/" },
+  { name: "NASA JPL", url: "https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json" },
+] as const;
+
 export const FIRST_SOL = ${FIRST};
 export const LAST_SOL = ${LAST};
 /** The sol Perseverance passed the marathon distance, 42.195 km. */

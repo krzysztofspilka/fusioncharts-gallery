@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ComponentType, type ReactNode } from "react";
 import type { Pack } from "@/lib/catalog";
-import { loadFusion, useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
+import { loadTheme, themeOf, useFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { keepWheelForPage } from "@/lib/wheel";
+import { ErrorBoundary, LoadFailed } from "@/components/ErrorBoundary";
 
 type Props = FusionRenderProps & {
   packs: Pack[];
@@ -10,29 +11,22 @@ type Props = FusionRenderProps & {
 };
 
 export function FusionRender({ packs, map = null, fallback, ...chart }: Props) {
-  const key = `${packs.join(",")}|${map ?? ""}`;
-  const loaded = useLoadedFusion(packs, map);
-  const [Chart, setChart] = useState<ComponentType<FusionRenderProps> | null>(() => loaded);
-  const [readyKey, setReadyKey] = useState<string | null>(loaded ? key : null);
+  const { Chart, failed } = useFusion(packs, map);
 
+  // The chart's theme loads beside its packs rather than after them.
+  const theme = themeOf(chart.dataSource);
   useEffect(() => {
-    let active = true;
-    const [packList, alias] = key.split("|");
-    loadFusion(packList.split(",").filter(Boolean) as Pack[], alias || null).then((component) => {
-      if (!active) return;
-      setChart(() => component);
-      setReadyKey(key);
-    });
-    return () => {
-      active = false;
-    };
-  }, [key]);
+    if (theme) loadTheme(theme).catch(() => undefined);
+  }, [theme]);
 
-  if (!Chart || readyKey !== key) return <>{fallback ?? <div className="h-full w-full animate-pulse rounded-lg bg-surface2" />}</>;
+  if (failed) return <LoadFailed />;
+  if (!Chart) return <>{fallback ?? <div className="h-full w-full animate-pulse rounded-lg bg-surface2" />}</>;
 
   return (
     <div ref={keepWheelForPage} className="fc-canvas h-full w-full">
-      <ChartHost Chart={Chart} props={chart} />
+      <ErrorBoundary>
+        <ChartHost Chart={Chart} props={chart} />
+      </ErrorBoundary>
     </div>
   );
 }

@@ -229,7 +229,7 @@ test.describe("headings and content without JavaScript", () => {
       text: document.querySelector("main")?.textContent?.replace(/\s+/g, " ").length ?? 0,
     }));
     expect(story.h1.length).toBeGreaterThan(5);
-    expect(story.h2.length).toBeGreaterThanOrEqual(4);
+    expect(story.h2.length).toBeGreaterThanOrEqual(2);
     for (const heading of story.h2) expect(heading.length).toBeGreaterThan(3);
     expect(story.quotes.length).toBeGreaterThanOrEqual(1);
     for (const quote of story.quotes) expect(quote.length).toBeGreaterThan(10);

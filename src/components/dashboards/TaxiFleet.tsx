@@ -93,6 +93,7 @@ import {
   type MixPoint,
 } from "@/components/dashboards/TaxiFleet.charts";
 import { Key, MapLegend, ReplayBar, SafetyKey, ShiftCard, SlaBullet, ZoneCard } from "@/components/dashboards/TaxiFleet.parts";
+import { SOURCES } from "@/components/dashboards/TaxiFleet.real";
 
 const SEED = 11;
 const CHARTS: Pack[] = ["charts"];
@@ -112,11 +113,6 @@ const PANEL_CHARTS: Record<string, string> = {
 };
 
 type Charts = Record<string, FusionChartInstance | undefined>;
-
-const SOURCES = [
-  { name: "NYC TLC trip records", url: "https://data.cityofnewyork.us/Transportation/2025-Yellow-Taxi-Trip-Data/irx2-vgm4" },
-  { name: "TLC monthly reports", url: "https://www.nyc.gov/site/tlc/about/aggregated-reports.page" },
-];
 
 /* KPI tiles --------------------------------------------------------------------------------- */
 

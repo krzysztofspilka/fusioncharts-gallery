@@ -1,7 +1,7 @@
 /**
  * Writes the base map under the wildfire example's incident view:
  * - src/components/map-demos/WildfireSmoke.basemap.ts, the lines, water and labels;
- * - public/maps/wildfire-relief.png, a soft hillshade of the same frame.
+ * - public/maps/wildfire-relief.webp, a soft hillshade of the same frame.
  *
  * Run it again only to refresh the sources: `node scripts/wildfire-basemap.mjs`, with `--cache=<dir>` to keep what it
  * downloads between runs. The page itself fetches nothing.
@@ -19,9 +19,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32, deflateSync, gzipSync } from "node:zlib";
+import sharp from "sharp";
 
 const OUT = fileURLToPath(new URL("../src/components/map-demos/WildfireSmoke.basemap.ts", import.meta.url));
-const RELIEF_PATH = "/maps/wildfire-relief.png";
+const RELIEF_PATH = "/maps/wildfire-relief.webp";
 const RELIEF_OUT = fileURLToPath(new URL(`../public${RELIEF_PATH}`, import.meta.url));
 const cacheArg = process.argv.find((a) => a.startsWith("--cache="));
 const CACHE = cacheArg ? cacheArg.slice("--cache=".length) : null;
@@ -714,8 +715,10 @@ async function main() {
   console.log(`  elevation ${Math.round(rel.lo)} to ${Math.round(rel.hi)} m`);
 
   mkdirSync(dirname(RELIEF_OUT), { recursive: true });
-  writeFileSync(RELIEF_OUT, rel.png);
-  console.log(`  relief ${rel.width}×${rel.height}, ${(rel.png.length / 1024).toFixed(1)} KB`);
+  // WebP at quality 80 is under half the PNG's size, and a soft hillshade shows no difference.
+  const webp = await sharp(rel.png).webp({ quality: 80, effort: 6 }).toBuffer();
+  writeFileSync(RELIEF_OUT, webp);
+  console.log(`  relief ${rel.width}×${rel.height}, ${(webp.length / 1024).toFixed(1)} KB`);
 
   const order = ["county", "canal", "stream", "road", "highway", "interstate"];
   lines.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));

@@ -5,7 +5,7 @@ Research for the 53 demos in the `stock` group, on the Stock page at `/demos/sto
 How to read this file:
 
 - The summary comes first, then the licence findings, which decided the data, then the sources, the checks and the notes per demo.
-- The data is in `src/lib/real-data/markets-shared.ts`, written by `pnpm gen:stock-data` (`scripts/stock-real-data.mjs`). The captions, notes and sources are in `src/lib/real-data/stock.ts`. The builders are in `src/lib/builders/stock.ts`, `market-trend.ts`, `market-flow.ts` and `market-candles.ts`.
+- The data is in `src/lib/real-data/markets-shared.ts`, written by `pnpm gen:stock-data` (`scripts/stock-real-data.mjs`). The captions, notes and sources are in `src/lib/real-data/stock.ts`. The builders are in `src/lib/builders/stock.ts` (its indicator families in `src/lib/builders/stock/`), `market-trend.ts`, `market-flow.ts` and `market-candles.ts`.
 - Dates are ISO (`YYYY-MM-DD`). Weekly candles are dated by the Monday of their week.
 
 ## Summary

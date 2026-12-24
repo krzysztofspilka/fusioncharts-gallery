@@ -22,7 +22,20 @@
  * - RSV: NHSN admissions peak 2026-02-21 (219), NSSP ED visits peak 2026-02-21 (1.12%), same week.
  * - Flu correlation, NHSN admissions against NSSP ED share: r = 0.934 same week, 0.955 with ED one week ahead.
  * - ILINet (extra check): outpatient flu-like illness peaks in epiweek 202552 at 12.33%.
+ *
+ * Cross-check, NHSN against the state's own figures, read 2026-12-24:
+ * - Massachusetts DPH, viral respiratory illness reporting, archived 2025-2026 data,
+ *   https://www.mass.gov/info-details/viral-respiratory-illness-reporting
+ *   Its share of hospital admissions peaks in the same weeks as NHSN: flu and COVID-19 to 2026-01-03, RSV to
+ *   2026-02-21. Its flu share of ED visits peaks to 2025-12-27, as NSSP does.
  */
+
+/** The pages the dashboard names under its charts: where the data comes from and what confirms it. */
+export const SOURCES = [
+  { name: "CDC NHSN", url: "https://data.cdc.gov/Public-Health-Surveillance/Weekly-Hospital-Respiratory-Data-HRD-Metrics-by-Ju/ua7e-t2fy" },
+  { name: "CDC NSSP", url: "https://data.cdc.gov/Public-Health-Surveillance/NSSP-Emergency-Department-Visit-Trajectories-by-St/rdmq-nq56" },
+  { name: "Massachusetts DPH", url: "https://www.mass.gov/info-details/viral-respiratory-illness-reporting" },
+] as const;
 
 export const SEASON_STATE = "Massachusetts";
 

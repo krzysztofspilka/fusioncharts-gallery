@@ -14,6 +14,7 @@ import {
   SENSORS,
 } from "@/components/dashboards/SkiResort.data";
 import { AIR, DEPTH, DIR, NEW_SNOW, SEASON_DAYS, SEASON_START, STORM, T_MAX, WIND } from "@/components/dashboards/SkiResort.real";
+import { clamp, gauss, pad2 } from "@/lib/math";
 
 /**
  * A seeded model of a day on the mountain, under the real weather of one day of the 2025–26 season at Fremont Pass.
@@ -176,19 +177,17 @@ export interface SkiState {
 const mod = (v: number, n: number) => ((v % n) + n) % n;
 const tod = (t: number) => mod(t, DAY);
 export const dayOf = (t: number) => Math.floor(t / DAY);
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export function clock(t: number): string {
   const s = Math.floor(tod(t));
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}`;
+  return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}`;
 }
 
 /** Minutes and seconds, or hours and minutes past an hour. */
 export function span(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
-  if (s >= 3600) return `${Math.floor(s / 3600)} h ${pad(Math.floor((s % 3600) / 60))} min`;
-  return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  if (s >= 3600) return `${Math.floor(s / 3600)} h ${pad2(Math.floor((s % 3600) / 60))} min`;
+  return `${Math.floor(s / 60)}:${pad2(s % 60)}`;
 }
 
 function curve(knots: [number, number][], x: number): number {
@@ -206,11 +205,6 @@ function curve(knots: [number, number][], x: number): number {
 function lerpAngle(a: number, b: number, f: number): number {
   const d = mod(b - a + 540, 360) - 180;
   return mod(a + d * f, 360);
-}
-
-function gauss(rand: () => number): number {
-  const u = Math.max(1e-9, rand());
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
 }
 
 /** Exact Ornstein-Uhlenbeck step towards zero with time constant tau and stationary spread sd. */

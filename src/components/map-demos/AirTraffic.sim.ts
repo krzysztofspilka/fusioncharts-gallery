@@ -16,6 +16,7 @@ import {
   greatCircle,
   project,
 } from "./AirTraffic.geo";
+import { clamp, smoothstep } from "@/lib/math";
 
 export const TICK_MS = 2000;
 export const DAY = 1440;
@@ -31,9 +32,6 @@ export const SCENARIO_SECONDS = 60;
 
 /** Simulated minutes per 2-second tick at each speed. */
 export const MINUTES_PER_TICK: Record<1 | 10 | 60, number> = { 1: 1, 10: 10, 60: 60 };
-
-const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 export function clock(t: number): string {
   const m = ((Math.floor(t) % DAY) + DAY) % DAY;
@@ -353,13 +351,13 @@ const CELLS: CellDef[] = (() => {
 /** Overall storm strength, 0 to 1. */
 export function stormIntensity(t: number, storm: boolean): number {
   if (!storm) return 0;
-  return smooth((t - STORM_T0) / 45) * (1 - smooth((t - (STORM_T0 + 140)) / 60));
+  return smoothstep((t - STORM_T0) / 45) * (1 - smoothstep((t - (STORM_T0 + 140)) / 60));
 }
 
 /** Storm strength over Munich airport, which the line crosses from about 15:20. */
 export function munichImpact(t: number, storm: boolean): number {
   if (!storm) return 0;
-  return smooth((t - (STORM_T0 + 15)) / 30) * (1 - smooth((t - (STORM_T0 + 100)) / 50));
+  return smoothstep((t - (STORM_T0 + 15)) / 30) * (1 - smoothstep((t - (STORM_T0 + 100)) / 50));
 }
 
 function storyLine(t: number): { a: [number, number]; b: [number, number] } {
@@ -391,7 +389,7 @@ export function stormCells(t: number, storm: boolean): Cell[] {
   const out: Cell[] = [];
   for (let i = 0; i < CELLS.length; i++) {
     const c = CELLS[i];
-    const grow = smooth((t - c.born) / 30) * (1 - smooth((t - c.dies) / 45));
+    const grow = smoothstep((t - c.born) / 30) * (1 - smoothstep((t - c.dies) / 45));
     const r = c.r * grow;
     if (r < 2) continue;
     const lat0 = a[0] + (b[0] - a[0]) * c.f;
@@ -506,8 +504,8 @@ export const STACKS: { name: string; lat: number; lon: number; share: number }[]
 /** Aircraft holding over Munich at time t, network scale. */
 export function holding(t: number, storm: boolean): number {
   if (!storm) return 0;
-  const rise = smooth((t - (STORM_T0 + 18)) / 32);
-  const fall = 1 - smooth((t - (STORM_T0 + 95)) / 45);
+  const rise = smoothstep((t - (STORM_T0 + 18)) / 32);
+  const fall = 1 - smoothstep((t - (STORM_T0 + 95)) / 45);
   return Math.round(17 * rise * fall + (rise * fall > 0.3 ? Math.sin(t / 7) * 1.5 : 0));
 }
 
@@ -522,7 +520,7 @@ export function stackCounts(t: number, storm: boolean): number[] {
 /** Munich arrivals diverted to other airports so far. */
 export function diverted(t: number, storm: boolean): number {
   if (!storm) return 0;
-  return Math.round(7 * smooth((t - (STORM_T0 + 35)) / 50));
+  return Math.round(7 * smoothstep((t - (STORM_T0 + 35)) / 50));
 }
 
 /* Aircraft positions. */
@@ -695,7 +693,7 @@ export function routesNow(t: number, storm: boolean, keep: (r: Route) => boolean
 /* Network totals. */
 
 export function flightsToday(t: number, storm: boolean): number {
-  const lost = storm ? 260 * smooth((t - (STORM_T0 + 20)) / 120) : 0;
+  const lost = storm ? 260 * smoothstep((t - (STORM_T0 + 20)) / 120) : 0;
   return Math.round(TOTAL_TODAY * cumShare(t) - lost);
 }
 
