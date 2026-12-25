@@ -1,8 +1,9 @@
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
-import { CONNECTOR_PAGE_PATHS } from "@/lib/connectors/pages";
+import { DATA_SOURCE_PAGE_PATHS } from "@/lib/data-sources/pages";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
+import { INTEGRATION_PATHS } from "@/lib/integrations";
 import { ROUTES } from "@/lib/routes";
 import { twinPath } from "@/lib/markdown/twin-path";
 
@@ -20,8 +21,10 @@ export const MARKDOWN_PAGES: readonly string[] = [
   ROUTES.dashboards,
   ROUTES.themeEditor,
   ROUTES.solutions,
-  ROUTES.connectors,
-  ...CONNECTOR_PAGE_PATHS,
+  ROUTES.dataSources,
+  ...DATA_SOURCE_PAGE_PATHS,
+  ROUTES.integrations,
+  ...INTEGRATION_PATHS,
   ...CHARTS.map((chart) => chartHref(chart)),
   ...MAP_EXAMPLES.map((example) => mapDemoHref(example.slug)),
   ...DASHBOARDS.map((dashboard) => dashboardHref(dashboard.slug)),

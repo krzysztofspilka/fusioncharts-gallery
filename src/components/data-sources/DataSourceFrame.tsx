@@ -1,0 +1,82 @@
+import { useCallback, useMemo, type ReactNode } from "react";
+import { ExampleFrame, type ExampleLinks } from "@/components/charts/ExampleFrame";
+import { AI_PROMPT, CodePanel, FilesPanel, FooterButton, InstallPanel, type InstallWay } from "@/components/charts/FrameParts";
+import { ExternalIcon } from "@/components/Icon";
+import { openInCodePen, openInStackBlitz, snippetFiles, sourceInstallSteps, type CodeFile, type Framework, type PkgManager, type SnippetSource } from "@/lib/chart-export";
+import { useCodeFramework } from "@/lib/code-framework";
+import { useCsvSetup } from "@/lib/data-sources/csv-setup";
+import { dataSourceCode, DOTNET_INSTALL } from "@/lib/data-sources/sources";
+import { examplePrompt } from "@/lib/example-prompt";
+import type { ChartMode } from "@/lib/skins";
+
+interface Props {
+  slug: string;
+  title: string;
+  /** What the reader does with the demo. */
+  hint: string;
+  /** How it works, for the AI prompt of a page whose code runs on a server. */
+  steps: string[];
+  links: ExampleLinks;
+  children: ReactNode;
+}
+
+/** A data source page's card: the live demo, its code in every framework, and what to install. */
+export function DataSourceFrame({ slug, title, hint, steps, links, children }: Props) {
+  const { source, server, alone } = dataSourceCode(slug, "light", useCsvSetup());
+  return (
+    <ExampleFrame
+      title={title}
+      hint={hint}
+      code={(mode) => (server ? <FilesPanel label="File" tabs={server.map((file) => ({ id: file.name, label: file.name, files: [file] }))} /> : <ChartCode slug={slug} mode={mode} />)}
+      install={(mode, way) => (server ? <ServerInstall title={title} hint={hint} steps={steps} files={server} docs={links.docs} way={way} /> : <ChartInstall slug={slug} mode={mode} way={way} />)}
+      actions={source && alone ? (mode) => <OpenElsewhere slug={slug} mode={mode} /> : undefined}
+      links={links}
+    >
+      {children}
+    </ExampleFrame>
+  );
+}
+
+/** The page's chart as `chart-export` takes it. Only asked for on pages that have one. */
+function useSource(slug: string, mode: ChartMode): { source: SnippetSource; also?: CodeFile } {
+  const csv = useCsvSetup();
+  return useMemo(() => {
+    const { source, also } = dataSourceCode(slug, mode, csv);
+    if (!source) throw new Error(`The data source page "${slug}" draws no chart in the browser`);
+    return { source, also };
+  }, [slug, mode, csv]);
+}
+
+function ChartCode({ slug, mode }: { slug: string; mode: ChartMode }) {
+  const { source, also } = useSource(slug, mode);
+  const files = useCallback((framework: Framework) => [...snippetFiles(source, framework), ...(also ? [also] : [])], [source, also]);
+  return <CodePanel files={files} />;
+}
+
+function ChartInstall({ slug, mode, way }: { slug: string; mode: ChartMode; way: InstallWay }) {
+  const { source } = useSource(slug, mode);
+  const steps = useCallback((pm: PkgManager) => sourceInstallSteps(source, pm), [source]);
+  const prompt = useCallback(() => snippetFiles(source, "prompt"), [source]);
+  return <InstallPanel steps={steps} prompt={prompt} way={way} />;
+}
+
+function OpenElsewhere({ slug, mode }: { slug: string; mode: ChartMode }) {
+  const { source } = useSource(slug, mode);
+  const [framework] = useCodeFramework();
+  return (
+    <>
+      <FooterButton onClick={() => openInCodePen(source)}>
+        <ExternalIcon size={14} /> CodePen
+      </FooterButton>
+      <FooterButton onClick={() => openInStackBlitz(source, framework)}>
+        <ExternalIcon size={14} /> StackBlitz
+      </FooterButton>
+    </>
+  );
+}
+
+function ServerInstall({ title, hint, steps, files, docs, way }: { title: string; hint: string; steps: string[]; files: CodeFile[]; docs?: string; way: InstallWay }) {
+  const prompt = examplePrompt({ title, goal: hint, steps, install: DOTNET_INSTALL[0].code, files, links: docs ? [{ label: "FusionCharts.NET data engine", url: docs }] : [] });
+  const ways = DOTNET_INSTALL.map(({ id, label, code }) => ({ id, label, files: [{ name: "Install the package", code }] }));
+  return <FilesPanel label="Package manager" tabs={[...ways, { ...AI_PROMPT, files: [{ name: "prompt.md", code: prompt }] }]} way={way} />;
+}

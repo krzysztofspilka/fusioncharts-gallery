@@ -1,0 +1,331 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { ABOUT_TITLE, STEPS_TITLE } from "@/lib/about";
+import { getIntegration, INTEGRATION_GROUPS, INTEGRATIONS, INTEGRATIONS_TAGLINE, integrationHref, integrationTitle } from "@/lib/integrations";
+import { integrationAbout } from "@/lib/integrations/about";
+import { integrationCode, sharedCode } from "@/lib/integrations/code";
+import { PLAYGROUNDS, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
+import { ROUTES } from "@/lib/routes";
+import { chartsDrawn, collectErrors, hydrated, visit, withBase } from "./helpers";
+
+/**
+ * The Integrations section: the menu item, the catalog, and every integration's page with its card and its text. Each live demo
+ * gets a real click, and its charts must draw something new in answer.
+ */
+
+const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
+
+const demoOf = (page: Page) => page.locator("[data-integration-demo]");
+
+/** The page's card, one of its tabs, and the code on show. */
+const card = (page: Page) => page.locator("main section", { has: page.getByRole("tablist", { name: "Demo view" }) });
+const tab = (page: Page, name: string) => card(page).getByRole("tab", { name, exact: true });
+const shownCode = (page: Page) => card(page).locator("pre").filter({ visible: true });
+
+/** What the demo's charts draw right now. */
+const drawing = (demo: Locator) => demo.locator(".fc-canvas svg").evaluateAll((charts) => charts.map((chart) => chart.textContent + [...chart.querySelectorAll("rect, path")].map((shape) => (shape.getAttribute("fill") ?? "") + (shape.getAttribute("d") ?? shape.getAttribute("height") ?? "")).join()).join("|"));
+
+/** Presses the pointer on `from` and lets go at `to`, in steps, as a hand does. */
+async function drag(page: Page, from: Locator, to: { x: number; y: number }) {
+  await from.scrollIntoViewIfNeeded();
+  const box = (await from.boundingBox())!;
+  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x + to.x / 4, start.y + to.y / 4, { steps: 5 });
+  await page.mouse.move(start.x + to.x, start.y + to.y, { steps: 12 });
+  await page.mouse.up();
+}
+
+/** What a reader does in each live demo, and what must follow besides a new drawing. */
+const ACTIONS: Record<string, (demo: Locator, page: Page) => Promise<void>> = {
+  tailwind: (demo) => demo.getByText("Sunset").click(),
+  "shadcn-ui": async (demo, page) => {
+    await demo.getByRole("combobox", { name: "Country" }).click();
+    await page.getByRole("option", { name: "Germany" }).click();
+  },
+  mui: (demo) => demo.getByRole("button", { name: "Teal" }).click(),
+  motion: async (demo) => {
+    await demo.getByRole("button", { name: /Japan/ }).click();
+    await expect(demo.getByRole("button", { name: "Close" })).toBeVisible();
+  },
+  tanstack: async (demo) => {
+    await demo.getByText("Italy", { exact: true }).click();
+    await expect(demo.getByRole("heading", { name: "Solar electricity in Italy" })).toBeVisible();
+    await demo.getByRole("button", { name: "Added" }).click();
+    await expect(demo.getByRole("columnheader", { name: "Added" })).toHaveAttribute("aria-sort", /ascending|descending/);
+  },
+  axios: async (demo) => {
+    await demo.getByText("Japan", { exact: true }).click();
+    await expect(demo.getByRole("heading", { name: "Solar electricity in Japan" })).toBeVisible();
+  },
+  zustand: pickFirstBar,
+  "redux-toolkit": pickFirstBar,
+  "react-hook-form": async (demo) => {
+    await demo.getByLabel("Yearly return, in percent").fill("7");
+    await expect(demo.getByRole("heading", { name: /after 15 years/ })).toBeVisible();
+    await demo.getByLabel("Years", { exact: true }).fill("90");
+    await expect(demo.getByText("Enter 40 or less")).toBeVisible();
+  },
+  nuqs: async (demo, page) => {
+    await demo.getByText("Italy", { exact: true }).click();
+    await demo.getByText("Area", { exact: true }).click();
+    await expect(page).toHaveURL(/\?country=Italy&chart=area2d$/);
+  },
+  "dnd-kit": async (demo, page) => {
+    const titles = demo.getByRole("heading", { level: 3 });
+    const [first, second] = await titles.allTextContents();
+    const handle = demo.getByRole("button", { name: `Move ${first}` });
+    if (isDesktop(page)) {
+      const [from, to] = [(await titles.nth(0).boundingBox())!, (await titles.nth(1).boundingBox())!];
+      await drag(page, handle, { x: to.x - from.x, y: to.y - from.y });
+    } else {
+      // On a phone the tiles stand in one column, and the keyboard moves them as well.
+      await handle.press("Space");
+      await expect(page.getByText(/moved over droppable area countries/)).toBeAttached();
+      // dnd-kit listens to the arrow keys a moment after it picks a tile up.
+      await expect(async () => {
+        await page.keyboard.press("ArrowDown");
+        await expect(page.getByText(/moved over droppable area history/)).toBeAttached({ timeout: 1000 });
+      }).toPass();
+      await page.keyboard.press("Space");
+    }
+    await expect(titles.first()).toHaveText(second);
+  },
+  "resizable-panels": async (demo, page) => {
+    const left = demo.getByRole("separator", { name: /left/ });
+    const before = (await left.boundingBox())!.x;
+    await drag(page, left, { x: 60, y: 0 });
+    expect((await left.boundingBox())!.x).toBeGreaterThan(before + 20);
+  },
+  i18next: async (demo) => {
+    await demo.getByText("العربية").click();
+    await expect(demo.locator("[dir=rtl]").first()).toBeVisible();
+  },
+  astro: (demo) => demo.getByText("Italy", { exact: true }).click(),
+};
+
+/** Clicks the longest bar of the first chart, which is China's. */
+async function pickFirstBar(demo: Locator, page: Page) {
+  const chart = demo.locator(".fc-canvas").first();
+  await chart.scrollIntoViewIfNeeded();
+  const longest = () =>
+    chart.evaluate((box) => {
+      const bars = [...box.querySelectorAll("rect[fill^='#']")].map((rect) => rect.getBoundingClientRect()).filter((rect) => rect.height > 4 && rect.height < 40);
+      const { x = 0, y = 0, width = 0, height = 0 } = bars.sort((a, b) => b.width - a.width)[0] ?? {};
+      return { x: x + width / 2, y: y + height / 2, width };
+    });
+  // The bars grow from nothing, so wait until one is long enough to click.
+  await expect.poll(async () => (await longest()).width).toBeGreaterThan(60);
+  const bar = await longest();
+  await page.mouse.click(bar.x, bar.y);
+  await expect(demo.getByRole("heading", { name: "China, year by year" })).toBeVisible();
+}
+
+test("the menu item opens the page", async ({ page }) => {
+  await visit(page, ROUTES.charts);
+  if (isDesktop(page)) {
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^Integrations/ }).click();
+  } else {
+    await page.getByRole("button", { name: "Site menu" }).click();
+    await page.getByRole("menuitem", { name: /^Integrations/ }).click();
+  }
+  await expect(page).toHaveURL(withBase(ROUTES.integrations));
+  await hydrated(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Integrations");
+});
+
+test("the menu fits on one line at its narrowest", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await visit(page, ROUTES.integrations);
+  const menu = page.getByRole("navigation", { name: "Primary" });
+  await expect(menu.getByRole("link", { name: "Integrations" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  // The text of an item that wraps is taller than one line of 20 px.
+  const heights = await menu.getByRole("link").evaluateAll((links) => links.map((link) => { const text = document.createRange(); text.selectNodeContents(link.firstChild!); return text.getBoundingClientRect().height; }));
+  expect(Math.max(...heights)).toBeLessThan(24);
+});
+
+test("every integration has a tile in its group that opens its page", async ({ page }) => {
+  const errors = collectErrors(page);
+  await visit(page, ROUTES.integrations);
+  await expect(page.locator("main header p")).toHaveText(INTEGRATIONS_TAGLINE);
+  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([PLAYGROUNDS_TITLE, ...INTEGRATION_GROUPS.map((group) => group.title)]);
+  for (const group of INTEGRATION_GROUPS) {
+    const links = page.locator(`main section#${group.id} [data-integration] a`);
+    expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(group.items.map((integration) => withBase(integrationHref(integration.slug))));
+    // A tile holds the tool's name and one line on it, with no icon.
+    const tiles = page.locator(`main section#${group.id} [data-integration]`);
+    expect(await tiles.evaluateAll((all) => all.map((tile) => [...tile.children].map((child) => child.textContent)))).toEqual(group.items.map((integration) => [integration.name, integration.line]));
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+for (const { id, name, line, opens } of PLAYGROUNDS) {
+  test(`the ${name} tile opens its example in a new tab`, async ({ page, context }) => {
+    // The service itself stays out of the test. Its answer here is a page that says what it received.
+    const address = "href" in opens ? opens.href : opens.action;
+    const host = new URL(address).origin;
+    let sent: { method: string; body: string } | undefined;
+    await context.route(
+      (url) => url.origin === host,
+      (route) => {
+        sent ??= { method: route.request().method(), body: route.request().postData() ?? "" };
+        return route.fulfill({ contentType: "text/html", body: `<title>${name}</title>` });
+      },
+    );
+    await visit(page, ROUTES.integrations);
+    const tile = page.locator(`[data-playground="${id}"]`).getByRole("href" in opens ? "link" : "button");
+    await expect(tile).toContainText(name);
+    await expect(tile).toContainText(line);
+    const picture = tile.locator("img");
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(640);
+
+    const opened = context.waitForEvent("page");
+    await tile.click();
+    const other = await opened;
+    await expect(other).toHaveTitle(name);
+    expect(new URL(other.url()).origin).toBe(host);
+    expect(sent?.method).toBe("href" in opens ? "GET" : "POST");
+    // Every field of the example arrives.
+    if ("fields" in opens) for (const field of Object.keys(opens.fields)) expect(decodeURIComponent(sent!.body.replaceAll("+", " ")), field).toContain(field);
+    await expect(page).toHaveURL(withBase(ROUTES.integrations));
+  });
+}
+
+test("every live integration has an action to test", () => {
+  expect(Object.keys(ACTIONS).sort()).toEqual(INTEGRATIONS.filter((integration) => integration.kind === "live").map((integration) => integration.slug).sort());
+});
+
+for (const slug of Object.keys(ACTIONS)) {
+  test(`${getIntegration(slug)?.name}: the demo draws, and answers a click`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await visit(page, integrationHref(slug));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(integrationTitle(getIntegration(slug)!));
+    const demo = demoOf(page);
+    await demo.scrollIntoViewIfNeeded();
+    await chartsDrawn(page);
+    const before = await drawing(demo);
+    await ACTIONS[slug](demo, page);
+    await expect.poll(() => drawing(demo)).not.toEqual(before);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const integration of INTEGRATIONS.filter((item) => item.kind === "project")) {
+  test(`${integration.name}: the page shows its project`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await visit(page, integrationHref(integration.slug));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(integrationTitle(integration));
+    const picture = page.getByRole("img", { name: /^The example project/ }).filter({ visible: true });
+    await expect(picture).toHaveCount(1);
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(800);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("the tiles of a group share one soft color, and no two groups have the same", async ({ page }) => {
+  await visit(page, ROUTES.integrations);
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => localStorage.setItem("fc-theme", value), theme);
+    await visit(page, ROUTES.integrations);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const colors = await page
+      .locator("main section:has([data-integration])")
+      .evaluateAll((all) => all.map((group) => [...new Set([...group.querySelectorAll("[data-integration]")].map((tile) => getComputedStyle(tile).backgroundColor))]));
+    expect(colors.map((shades) => shades.length), theme).toEqual(INTEGRATION_GROUPS.map(() => 1));
+    expect(new Set(colors.flat()).size, theme).toBe(INTEGRATION_GROUPS.length);
+  }
+});
+
+for (const integration of INTEGRATIONS) {
+  test(`${integration.name}: the card holds its code and what to install, and the text below says what each side brings`, async ({ page }) => {
+    await visit(page, integrationHref(integration.slug));
+    const shared = sharedCode(integration);
+    await tab(page, "Code").click();
+    for (const { name, code } of integrationCode(integration)) {
+      await tab(page, name.split("/").pop()!).click();
+      await expect(shownCode(page)).toHaveCount(1);
+      await expect(shownCode(page)).toContainText(code.split("\n")[0]);
+    }
+    await expect(tab(page, "Shared files")).toHaveCount(shared.length > 0 ? 1 : 0);
+    if (shared.length > 0) {
+      await tab(page, "Shared files").click();
+      await expect(shownCode(page)).toHaveCount(shared.length);
+    }
+
+    await tab(page, "Install").click();
+    await expect(shownCode(page)).toContainText(integration.install.split("\n")[0]);
+    await tab(page, "pnpm").click();
+    await expect(shownCode(page)).toContainText(/pnpm (add|create|dlx)/);
+    await tab(page, "AI prompt").click();
+    await expect(shownCode(page)).toContainText(integrationTitle(integration));
+
+    await expect(card(page).getByRole("link", { name: "Markdown", exact: true })).toHaveAttribute("href", withBase(`${integrationHref(integration.slug)}.md`));
+    await expect(card(page).getByRole("link", { name: `Read docs for ${integration.name}` })).toHaveAttribute("href", integration.docs);
+
+    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([integration.kind === "live" ? "Demo" : "Example project", ABOUT_TITLE, STEPS_TITLE]);
+    await expect(page.locator("main").getByRole("heading", { level: 3, name: integrationAbout(integration.slug).subject, exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const slug of ["tailwind", "shadcn-ui", "mui"])
+  test(`${getIntegration(slug)?.name}: the demo takes the theme the reader picks in its card`, async ({ page }) => {
+    await visit(page, integrationHref(slug));
+    const demo = demoOf(page);
+    await demo.scrollIntoViewIfNeeded();
+    await chartsDrawn(page);
+    const theme = page.getByRole("combobox", { name: "Chart theme" });
+    await theme.selectOption("light");
+    await expect(page.locator("main [data-chart-area]")).toHaveAttribute("data-theme", "light");
+    await chartsDrawn(page);
+    const before = await drawing(demo);
+    await theme.selectOption("dark");
+    await expect.poll(() => drawing(demo)).not.toEqual(before);
+  });
+
+test("Build with AI opens the prompt for the page's own integration", async ({ page }) => {
+  await visit(page, integrationHref("zustand"));
+  await card(page).getByRole("button", { name: "Build with AI" }).click();
+  await expect(tab(page, "Install")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "AI prompt")).toHaveAttribute("aria-selected", "true");
+  await expect(shownCode(page)).toContainText("FusionCharts with Zustand");
+});
+
+test("an example project's picture follows the card's theme", async ({ page }) => {
+  await visit(page, integrationHref("nextjs"));
+  const picture = page.getByRole("img", { name: /^The example project/ });
+  for (const mode of ["light", "dark"]) {
+    await page.getByRole("combobox", { name: "Chart theme" }).selectOption(mode);
+    await expect(picture).toHaveAttribute("src", withBase(`/integrations/nextjs-${mode}.webp`));
+  }
+});
+
+test("a menu inside a demo works in fullscreen, and the first Escape closes only the menu", async ({ page }) => {
+  await visit(page, integrationHref("shadcn-ui"));
+  await chartsDrawn(page);
+  await card(page).getByRole("button", { name: /fullscreen/i }).click();
+  const full = page.locator("main section[data-full]");
+  await expect(full).toHaveCount(1);
+  await demoOf(page).getByRole("combobox", { name: "Country" }).click();
+  await expect(page.getByRole("option", { name: "Germany" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("option", { name: "Germany" })).toHaveCount(0);
+  await expect(full).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(full).toHaveCount(0);
+});
+
+test("an open tile closes on Escape, and fullscreen stays", async ({ page }) => {
+  await visit(page, integrationHref("motion"));
+  await chartsDrawn(page);
+  await card(page).getByRole("button", { name: /fullscreen/i }).click();
+  await demoOf(page).getByRole("button", { name: /Japan/ }).click();
+  await expect(demoOf(page).getByRole("button", { name: "Close" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(demoOf(page).getByRole("button", { name: "Close" })).toHaveCount(0);
+  await expect(page.locator("main section[data-full]")).toHaveCount(1);
+});

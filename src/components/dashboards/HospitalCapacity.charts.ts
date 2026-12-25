@@ -427,6 +427,7 @@ export function arrivalsSource(s: Hospital, mode: ChartMode, narrow: boolean, wi
     categories: [{ bgColor: head, category: ticks.map((x) => ({ ...x, bgColor: head, fontColor: C.muted[mode] })) }],
     processes: {
       headerText: "Arriving",
+      headerAlign: "left",
       headerFontSize: "13",
       headerFontColor: C.muted[mode],
       headerBgColor: head,
@@ -622,6 +623,7 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
     categories: [{ bgColor: head, category: hours.map((x) => ({ ...x, bgColor: head, fontColor: C.muted[mode] })) }],
     processes: {
       headerText: "Room",
+      headerAlign: "left",
       headerFontSize: "12",
       headerFontColor: C.muted[mode],
       headerBgColor: head,

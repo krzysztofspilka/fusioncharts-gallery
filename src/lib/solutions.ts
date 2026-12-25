@@ -74,7 +74,7 @@ export const SOLUTIONS: Solution[] = [
     title: "Healthcare",
     description: "Bed capacity at a glance for the teams running a hospital",
     useCases: ["Patient flow", "Bed capacity", "Clinical quality"],
-    dashboards: ["hospital-capacity"],
+    dashboards: ["hospital-capacity", "pharma-pipeline"],
   },
   {
     slug: "insurance",
@@ -88,7 +88,7 @@ export const SOLUTIONS: Solution[] = [
     title: "Manufacturing",
     description: "Line output tracked shift by shift on the plant floor",
     useCases: ["Production output", "Quality control", "Downtime"],
-    dashboards: ["semiconductor-fab", "autonomous-mine"],
+    dashboards: ["ev-factory", "semiconductor-fab"],
   },
   {
     slug: "agriculture-environment",

@@ -1,0 +1,25 @@
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.form input,
+.form button {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.form input {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.form button {
+  border-color: var(--chart-1);
+  cursor: pointer;
+}

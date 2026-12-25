@@ -17,6 +17,8 @@ import { buildChart, loadAllBuilders } from "@/lib/builders";
 import { codeFiles, installSteps, snippetBody, snippetFiles, type CodeFile, type SnippetSource } from "@/lib/chart-export";
 import { CHART_TYPES, SAMPLE_DATA, exportFiles } from "@/lib/builder/theme";
 import { DEFAULT_PRESET } from "@/lib/builder/presets";
+import { DATA_SOURCE_PAGES } from "@/lib/data-sources/pages";
+import { dataSourceCode } from "@/lib/data-sources/sources";
 import { REACT_FC_GUARD } from "@/lib/react-snippet";
 import { SVELTE_FC_IMPORT } from "@/lib/svelte-snippet";
 
@@ -41,7 +43,11 @@ function cases(framework: ReactFramework): Case[] {
     id: `builder-${t.id}`,
     files: exportFiles(framework, { theme: DEFAULT_PRESET.theme, mode: "dark", type: t.id, data: SAMPLE_DATA, title: "Quarterly revenue", name: "my-brand" }),
   }));
-  return [...demos, ...builder];
+  const dataSources = DATA_SOURCE_PAGES.flatMap(({ slug }) => {
+    const { source } = dataSourceCode(slug, "light");
+    return source ? [{ id: `data-source-${slug}`, files: snippetFiles(source, framework) }] : [];
+  });
+  return [...demos, ...builder, ...dataSources];
 }
 
 /** Every case, built when a test runs: the lazy builder families load in `beforeAll`, after this file is read. */
@@ -82,9 +88,9 @@ test.describe("React snippets", () => {
   test("register every module they import, in import order", () => {
     for (const { id, files } of all()) {
       const code = chartCode(files);
-      // Every module import is registered, except data a demo imports, such as the world-atlas shapes (JSON).
+      // Every module import is registered, except Papa Parse and data a demo imports, such as the world-atlas shapes (JSON).
       const modules = defaultImports(code)
-        .filter((i) => i.from !== "react-fusioncharts" && i.from !== "fusioncharts/core" && !i.from.endsWith(".json"))
+        .filter((i) => !["react-fusioncharts", "fusioncharts/core", "papaparse"].includes(i.from) && !i.from.endsWith(".json"))
         .map((i) => i.name);
       const call = code.match(/ReactFC\.fcRoot\(([^)]*)\);/);
       expect(call, id).not.toBeNull();

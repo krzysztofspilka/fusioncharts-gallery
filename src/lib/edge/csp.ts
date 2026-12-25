@@ -85,6 +85,23 @@ export function withScriptHashes(headersFile: string, hashes: readonly string[])
   return lines.join("\n");
 }
 
+/** What Weglot needs: its script, its project settings and its translation API. */
+const WEGLOT_SOURCES: Record<string, string[]> = {
+  "script-src": ["https://cdn.weglot.com/weglot.min.js"],
+  "connect-src": ["https://cdn.weglot.com/projects-settings/", "https://api.weglot.com", "https://cdn-api-weglot.com"],
+};
+
+/** A `_headers` file whose policies also let the language menu reach Weglot. Only a build with a Weglot key needs it. */
+export function withWeglot(headersFile: string): string {
+  return headersFile.replace(/^(\s*Content-Security-Policy\s*:\s*)(.*)$/gim, (_line, name: string, policy: string) => {
+    const directives = policy.split(";").map((directive) => {
+      const trimmed = directive.trim();
+      return [trimmed, ...(WEGLOT_SOURCES[trimmed.split(/\s+/)[0].toLowerCase()] ?? [])].join(" ");
+    });
+    return `${name}${directives.join("; ")}`;
+  });
+}
+
 /** A page of the build: its path there, for the build log, and its HTML. */
 interface BuiltPage {
   path: string;

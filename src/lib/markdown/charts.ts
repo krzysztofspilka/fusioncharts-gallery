@@ -1,5 +1,6 @@
 import { apiUrl, categoryOf, chartHref, docsUrl, getChart, groupOf, related, type ChartMeta } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
+import { chartQuestion } from "@/lib/catalog/question";
 import { buildDemo, type Demo } from "@/lib/builders";
 import { aiPromptFor, installSteps } from "@/lib/chart-export";
 import { isCandleFeed, isClockFeed, type Feed } from "@/lib/realtime";
@@ -224,6 +225,6 @@ export function chartTwin(slug: string, site: MarkdownSite): string {
     { title: meta.title, description: chartDescription(meta), path, type: categoryOf(slug) === "stock" ? "stock-demo" : "chart-demo" },
     site,
     [meta.blurb, "", `- Live demo: ${link(meta.title, site.url(path))}`, ...chartFacts(slug)],
-    [section("About this chart", content.description), section("Where it works best", content.bestFor.intro, "", ...points), ...chartSections(slug, site)],
+    [section(chartQuestion(meta), content.description), section("Where it works best", content.bestFor.intro, "", ...points), ...chartSections(slug, site)],
   );
 }

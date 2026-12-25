@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { sidebarInitScript, sidebarListScript } from "@/components/nav/sidebar-state";
 import { themeInitScript } from "@/components/theme";
 import { mapScriptUrl } from "@/lib/cdn";
-import { cspHash, hashedHeaders, inlineCode, MAX_HASHES, withScriptHashes, withSiteHeader } from "@/lib/edge/csp";
+import { cspHash, hashedHeaders, inlineCode, MAX_HASHES, withScriptHashes, withSiteHeader, withWeglot } from "@/lib/edge/csp";
 import { CLOSED_ROBOTS } from "@/lib/edge/markdown";
 import { netlifyBuild } from "@/lib/edge/netlify-build";
 
@@ -80,6 +80,14 @@ describe("CSP: the hosts the policy names", () => {
     // A path that ends in a slash allows what is under it, whatever the FusionCharts version in the address.
     expect(outside[0]).toMatch(/^https:\/\/cdn\.fusioncharts\.com\/[a-z]+\/$/);
     for (const map of ["europe", "worldwithcountries"]) expect(mapScriptUrl(map).startsWith(outside[0]), map).toBe(true);
+  });
+
+  it("lets a build with a Weglot key reach Weglot, and changes nothing else", () => {
+    const out = withWeglot(HEADERS);
+    expect(directive(out, "script-src")).toBe(`${directive(HEADERS, "script-src")} https://cdn.weglot.com/weglot.min.js`);
+    expect(directive(out, "connect-src")).toBe("connect-src 'self' https://cdn.weglot.com/projects-settings/ https://api.weglot.com https://cdn-api-weglot.com");
+    const others = (file: string) => policy(file).split("; ").filter((d) => !/^(script|connect)-src /.test(d));
+    expect(others(out)).toEqual(others(HEADERS));
   });
 
   it("lets pages fetch from this site only", () => {

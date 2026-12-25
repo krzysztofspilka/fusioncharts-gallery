@@ -15,7 +15,8 @@ export const ROUTES = {
   themeEditor: "/tools/theme-editor",
   solutions: "/solutions",
   comparisons: "/comparisons",
-  connectors: "/connectors",
+  dataSources: "/data-sources",
+  integrations: "/integrations",
 } as const;
 
 /** True for a section's own page and every page under it. */

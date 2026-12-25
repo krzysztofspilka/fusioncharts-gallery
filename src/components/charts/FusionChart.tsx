@@ -6,7 +6,7 @@ import { clearCaption, isDrawing, isNarrow } from "@/lib/builders/drawing";
 import { loadTheme, makeDataTable, themeOf, useFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { prefersReducedMotion, startFeed, type FeedControl, type FeedMessage } from "@/lib/realtime";
 import { useHydrated } from "@/lib/use-hydrated";
-import { keepWheelForPage } from "@/lib/wheel";
+import { keepWheelForPage, wheelScrollsChart } from "@/lib/wheel";
 import { LiveControls, startValue } from "@/components/charts/LiveControls";
 import { FeedToggle } from "@/components/charts/FeedToggle";
 import { LoadFailed } from "@/components/ErrorBoundary";
@@ -198,6 +198,7 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
         box.current = el;
         measure(el);
         keepWheelForPage(el);
+        if (/^(scroll|gantt)/.test(config.type)) wheelScrollsChart(el, () => liveChart.current);
         // React calls this with null before each new render's box, so only a box decides the slot. Losing the slot for
         // one render would remount the controls, and the button the reader just pressed would drop its focus.
         if (!el) return;

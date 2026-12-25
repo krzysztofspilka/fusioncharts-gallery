@@ -1,0 +1,39 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import MarkdownLink from "@/components/MarkdownLink.astro";
+import DataSourceCard from "@/components/data-sources/DataSourceCard.astro";
+import { DATA_SOURCES_DESCRIPTION, DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
+import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
+import { ROUTES } from "@/lib/routes";
+import { tintStyle } from "@/lib/tint";
+
+/** The Data sources overview: a tile for every data source, in groups. */
+---
+
+<SiteLayout title={DATA_SOURCES_TITLE} description={DATA_SOURCES_DESCRIPTION}>
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <PageHeader title={DATA_SOURCES_TITLE} subtitle={DATA_SOURCES_TAGLINE} />
+
+    <div class="mt-5">
+      <MarkdownLink path={ROUTES.dataSources} what="This page" />
+    </div>
+
+    {
+      DATA_SOURCE_GROUPS.map((group, g) => (
+        <section class="mt-10" aria-labelledby={`group-${g}`}>
+          <h2 id={`group-${g}`} class="text-sm font-semibold text-ink">
+            {group.title}
+          </h2>
+          <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {group.items.map((item) => (
+              <DataSourceCard item={item} tint={tintStyle(group.tint)} />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <p class="mt-12 text-sm text-dim">Product names are trademarks of their owners.</p>
+  </div>
+</SiteLayout>

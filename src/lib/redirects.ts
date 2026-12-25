@@ -1,5 +1,6 @@
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
+import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
 import { ROUTES } from "@/lib/routes";
@@ -50,6 +51,12 @@ const RETIRED_PAGES: Redirect[] = [
   { from: "/lens", to: ROUTES.themeEditor },
 ];
 
+/** Data sources was called Connectors for a day. */
+const dataSourceRedirects: Redirect[] = [
+  { from: "/connectors", to: ROUTES.dataSources },
+  ...DATA_SOURCE_PAGES.map((page) => ({ from: `/connectors/${page.slug}`, to: dataSourceHref(page.slug) })),
+];
+
 /** Before Dashboards had its name, the section lived at these addresses. */
 const FORMER_DASHBOARD_ROOTS = ["/dashboards", "/off-the-charts", "/advanced"];
 
@@ -76,5 +83,6 @@ export const REDIRECTS: Redirect[] = [
   ...MAP_EXAMPLES.map((d) => ({ from: `/maps/examples/${d.slug}`, to: mapDemoHref(d.slug) })),
   { from: "/maps/examples/honeycomb-tile-map", to: chartHref({ slug: "honeycomb-tile-map" }) },
   ...dashboardRedirects,
+  ...dataSourceRedirects,
   ...RETIRED_PAGES,
 ];

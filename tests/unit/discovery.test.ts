@@ -314,7 +314,7 @@ describe("llms-full.txt", () => {
     "",
     "Compare values.",
     "",
-    "## About this chart",
+    "## What is a Column Chart?",
     "",
     "Columns compare.",
     "",
@@ -357,7 +357,7 @@ describe("llms-full.txt", () => {
 
   it("splits at H2 headings, but never inside a fenced block", () => {
     const titles = splitSections(stripFrontMatter(TWIN)).map((block) => block[0]);
-    expect(titles).toEqual(["# Column Chart", "## About this chart", "## Data", "## Sources", "## FusionCharts configuration", "## AI prompt", "## Related demos"]);
+    expect(titles).toEqual(["# Column Chart", "## What is a Column Chart?", "## Data", "## Sources", "## FusionCharts configuration", "## AI prompt", "## Related demos"]);
   });
 
   it("moves headings down a level, but not inside a fenced block", () => {
@@ -378,7 +378,7 @@ describe("llms-full.txt", () => {
   it("keeps a twin's text and data, and leaves code, prompts and links to the twin", () => {
     const text = condenseTwin({ markdown: TWIN, twinUrl });
     expect(text.startsWith(`## Column Chart\n\nFull Markdown of this page: ${twinUrl}`)).toBe(true);
-    expect(text).toContain("### About this chart");
+    expect(text).toContain("### What is a Column Chart?");
     expect(text).toContain(`| Row ${TABLE_ROWS - 1} |`);
     expect(text).not.toContain(`| Row ${TABLE_ROWS} |`);
     expect(text).toContain("Sources: USGS: Peaks; Britannica: Everest.");

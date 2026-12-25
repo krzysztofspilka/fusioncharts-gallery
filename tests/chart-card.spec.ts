@@ -208,7 +208,27 @@ test.describe("chart theme", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Reset" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Build with AI" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(picker(page)).toBeFocused();
+  });
+});
+
+test.describe("Build with AI", () => {
+  test("opens the prompt for the chart on screen, also after another way to install was picked", async ({ page }) => {
+    await visit(page, demo("drag-column"));
+    const button = page.getByRole("button", { name: "Build with AI" });
+    const prompt = page.getByRole("tab", { name: "AI prompt" });
+    await button.click();
+    await expect(page.getByRole("tab", { name: "Install" })).toHaveAttribute("aria-selected", "true");
+    await expect(prompt).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel", { name: "Install" })).toContainText("FusionCharts");
+
+    await page.getByRole("tab", { name: "pnpm" }).click();
+    await expect(prompt).toHaveAttribute("aria-selected", "false");
+    await page.getByRole("tab", { name: "Preview" }).click();
+    await button.click();
+    await expect(prompt).toHaveAttribute("aria-selected", "true");
   });
 });
 

@@ -1,0 +1,23 @@
+{
+  "name": "fusioncharts-storybook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev --port 6006",
+    "build": "storybook build",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "fusioncharts": "^4.2.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-themes": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
+    "@types/react": "^19.3.4",
+    "storybook": "^11.0.7",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

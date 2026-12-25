@@ -61,16 +61,17 @@ export function NavOverview({ href, active }: { href: string; active: boolean })
   );
 }
 
+/** A category's name, in the text color and heavier than the rows under it, which are quieter and indented. */
 export function NavHeading({ children }: { children: ReactNode }) {
-  return <h3 className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-dim">{children}</h3>;
+  return <h3 className="px-3 pb-1 pt-1.5 text-[13px] font-semibold text-ink">{children}</h3>;
 }
 
-/** A heading and its rows. The filter hides the whole group when none of its rows match. */
+/** A heading and its rows, indented under it. The filter hides the whole group when none of its rows match. */
 export function NavGroup({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="mb-3" data-nav-group="">
+    <div className="mb-4" data-nav-group="">
       <NavHeading>{label}</NavHeading>
-      <ul className="space-y-0.5">{children}</ul>
+      <ul className="ml-3 space-y-0.5">{children}</ul>
     </div>
   );
 }

@@ -1,0 +1,16 @@
+---
+import { LAST_YEAR, solarIn } from "../data/solar";
+import { SolarIsland } from "./SolarIsland";
+
+const country = "Germany";
+const { twh } = solarIn(country);
+---
+
+<div class="rounded-xl border border-border bg-card p-5 text-foreground">
+  <!-- Plain HTML, written when the site is built. -->
+  <h3 class="font-semibold">Solar electricity</h3>
+  <p class="mt-1 text-sm text-muted-foreground">{country} made {twh[twh.length - 1]} terawatt-hours in {LAST_YEAR}.</p>
+
+  <!-- The only part with JavaScript, which loads as it comes into view. -->
+  <SolarIsland client:visible country={country} />
+</div>

@@ -58,6 +58,8 @@ Cadence says when a refresh makes sense. Most dashboards replay one real day or 
 | `gen:airline-occ-data` | BTS on-time data, TSA checkpoint numbers | `AirlineOcc.data.ts` | `unzip`, about 31 MB | Only for a new replay day | _tbd_ |
 | `gen:grid-control-data` | Elexon BMRS, NESO data portal | `GridControl.real.ts` | Network | Only for a new replay day | _tbd_ |
 | `gen:hospital-data` | CDC NHSN, CDC NSSP, CDC ILINet through Delphi. Massachusetts DPH is checked by hand | `HospitalCapacity.real.ts` | Network. `HOSPITAL_DATA_DIR`, by default a folder in the system temp folder | Once a season, after it ends in June | _tbd_ |
+| `gen:pharma-pipeline-data` | ClinicalTrials.gov API, FDA approvals. Success rates from two studies are typed in. Check: Zhou et al. | `PharmaPipeline.real.ts` | About 3 MB. Work folder as first argument | Quarterly | _tbd_ |
+| `gen:crypto-trading-data` | Ethereum trades through SQD Portal, checked against PublicNode and Chainlink price rounds | `CryptoTrading.real.ts` | Network, about 15 MB and ten minutes. Work folder as first argument | Only for a new replay day | _tbd_ |
 | `gen:taxi-fleet-data` | NYC TLC trip records and zones, TLC monthly reports | `TaxiFleet.data.ts` | Network. `TAXI_RAW_DIR` to cache answers | Only for a new replay day | _tbd_ |
 | `gen:offshore-wind-data` | Elexon BMRS, NESO, Open-Meteo (ERA5, previous forecasts, waves) | `OffshoreWind.real.ts` | Network. Open-Meteo's terms first, see `legal-review.md` | Only for a new replay day | _tbd_ |
 | `gen:ski-data` | NOAA NCEI GHCN-Daily for SNOTEL and Climax, Open-Meteo (HRRR and ERA5) | `SkiResort.real.ts` | About 9 MB. Open-Meteo's terms first | Once a season, after it ends in April | _tbd_ |
@@ -72,9 +74,9 @@ Cadence says when a refresh makes sense. Most dashboards replay one real day or 
 
 It counts what each file in `src/lib/comparisons/libraries/` names in `packages`. The other facts on those pages are written by hand, each with its sources; check them at least twice a year, licenses and prices first, and update each file's `checked` date.
 
-### Connectors
+### Data sources
 
-The Connectors catalog in `src/lib/connectors/data/` is written by hand: no script fills it. Every tile links to official documentation, and a tile that says Built in or Add-on links to the FusionCharts page that proves it. Check the links and the product names at least twice a year, because products are renamed, merged and shut down. Remove a tile whose product has closed.
+The Data sources catalog in `src/lib/data-sources/` is written by hand: no script fills it. Every tile links to official documentation, and a tile that says Built in or Add-on links to the FusionCharts page that proves it. Check the links at least twice a year.
 
 The dashboards' files are in `src/components/dashboards/`. Each script's header says more: what it checks, its tolerances and its sources' terms. `docs/real-world-data/dashboards.md` says what each dashboard shows.
 

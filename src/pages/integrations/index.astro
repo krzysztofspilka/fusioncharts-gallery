@@ -1,0 +1,41 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import MarkdownLink from "@/components/MarkdownLink.astro";
+import Playgrounds from "@/components/integrations/Playgrounds.astro";
+import IntegrationCard from "@/components/integrations/IntegrationCard.astro";
+import { INTEGRATION_GROUPS, INTEGRATIONS_DESCRIPTION, INTEGRATIONS_TAGLINE, INTEGRATIONS_TITLE } from "@/lib/integrations";
+import { ROUTES } from "@/lib/routes";
+import { tintStyle } from "@/lib/tint";
+---
+
+<SiteLayout title={INTEGRATIONS_TITLE} description={INTEGRATIONS_DESCRIPTION}>
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <PageHeader title={INTEGRATIONS_TITLE} subtitle={INTEGRATIONS_TAGLINE} />
+
+    <div class="mt-5">
+      <MarkdownLink path={ROUTES.integrations} what="This page" />
+    </div>
+
+    <div class="mt-8">
+      <Playgrounds />
+    </div>
+
+    {
+      INTEGRATION_GROUPS.map((group) => (
+        <section id={group.id} aria-labelledby={`${group.id}-title`} class="mt-10 scroll-mt-24">
+          <h2 id={`${group.id}-title`} class="text-sm font-semibold text-ink">
+            {group.title}
+          </h2>
+          <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {group.items.map((integration) => (
+              <IntegrationCard integration={integration} tint={tintStyle(group.tint)} />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <p class="mt-12 text-sm text-dim">Product names are trademarks of their owners.</p>
+  </div>
+</SiteLayout>

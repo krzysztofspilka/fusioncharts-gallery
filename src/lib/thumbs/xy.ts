@@ -475,11 +475,14 @@ function annotationFill(item: Raw, id: string): { fill: string; opacity?: number
  * draw below the bubbles unless `showBelow` is 0. `on` lists the bubbles they cover, as "<i>.<j>".
  */
 function pinnedShapes(ds: Raw, spot: (i: number, j: number) => { at: Pt; r: number } | undefined, px: number) {
-  const out = { below: "", above: "", on: new Set<string>() };
+  const out = { below: "", above: "", on: new Set<string>(), texts: [] as Labelled[] };
   let count = 0;
   for (const group of list(attr((ds.annotations ?? {}) as Raw, "groups"))) {
     const below = str(attr(group, "showBelow")) !== "0";
     for (const item of list(group.items)) {
+      const [atX, atY] = ["x", "y"].map((name) => BUBBLE_EDGE.exec(str(attr(item, name)).replace(/\s+/g, "")));
+      const pin = str(item.type).toLowerCase() === "text" && atX && atY ? spot(Number(atX[1]), Number(atX[2])) : undefined;
+      if (pin) out.texts.push({ x: pin.at[0], y: pin.at[1], label: str(item.text), color: MUTED });
       if (!["rectangle", "rect"].includes(str(item.type).toLowerCase())) continue;
       const pins = ["x", "y", "toX", "toY"].map((name) => BUBBLE_EDGE.exec(str(attr(item, name)).replace(/\s+/g, "")));
       const ends = pins.map((m) => {
@@ -540,6 +543,8 @@ export function bubble(meta: ChartMeta, ds: Raw): string {
   const valueBg = attr(c, "valueBgColor") ? { color: onTheme(colour(c, "valueBgColor", "")), opacity: alpha(c, "valueBgAlpha") } : undefined;
   let out = p.back + pinned.below;
   const texts: Labelled[] = [];
+  // Values the chart sets larger, such as a Venn diagram's counts, are larger here too.
+  const size = Math.max(2.6, num(attr(c, "valueFontSize")) * px);
   raw.forEach((s, i) => {
     const color = paint(pick("color", s), SERIES[i % SERIES.length]);
     let rings = "";
@@ -554,13 +559,12 @@ export function bubble(meta: ChartMeta, ds: Raw): string {
       else if (covered && border) rings += dots([at], r);
       const label = showValues ? shownText(attr(d, "displayValue")) : "";
       // Names sit inside their bubble when they fit; a hidden series of labels (a Venn diagram's counts) always shows.
-      const size = 2.6;
       const painted = opacity > 0 || covered;
       if (label && (!painted || textWidth(label, size) < r * 1.9)) texts.push({ x: at[0], y: at[1], label, color: painted ? INK : MUTED, bg: valueBg });
     });
     out += stroke(rings, onTheme(colour(s, "plotBorderColor", "")) || borderColor || MUTED, borderWidth, { opacity: alpha(s, "plotBorderAlpha", alpha(c, "plotBorderAlpha", 0.95)) });
   });
-  return out + pinned.above + p.front + pointLabels(texts, 2.6, true) + key.svg;
+  return out + pinned.above + p.front + pointLabels(texts, size, true) + pointLabels(pinned.texts, 2.6, true) + key.svg;
 }
 
 /* Box and whisker, error bars and error lines */

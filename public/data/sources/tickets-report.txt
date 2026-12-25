@@ -1,0 +1,7 @@
+Support report
+Team|Open|Closed
+# One line per team
+'Support | Europe'|34|120
+'Support | Americas'|27|88
+Billing|19|64
+Onboarding|12|41

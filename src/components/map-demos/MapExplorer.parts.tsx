@@ -7,7 +7,7 @@ import { pathOf, REGIONS, TREE, VERSIONS, WORLD, type MapRow } from "@/lib/map-t
 import type { ChartMode } from "@/lib/skins";
 import { ChevronRightIcon } from "@/components/Icon";
 import { Link } from "@/components/Link";
-import { CodePanel, InstallPanel } from "@/components/charts/FrameParts";
+import { CodePanel, InstallPanel, type InstallWay } from "@/components/charts/FrameParts";
 import { mapSource, TONES } from "./MapExplorer.map";
 
 type Open = (alias: string) => void;
@@ -163,7 +163,7 @@ export function AboutMap({ title, summary }: { title: string; summary: string | 
 }
 
 /** The code and install steps for the map on screen, shaded as the explorer shades it, behind the Code and Install tabs. */
-export function MapSource({ row, mode, tab }: { row: MapRow; mode: ChartMode; tab: "code" | "install" }) {
+export function MapSource({ row, mode, tab, way }: { row: MapRow; mode: ChartMode; tab: "code" | "install"; way: InstallWay }) {
   const [alias, name] = row;
   const src = useMemo<SnippetSource>(
     () => ({ title: name, type: `maps/${alias}`, packs: ["maps"], map: alias, config: { type: `maps/${alias}`, dataSource: mapSource(alias, mode, { forCode: true }) } }),
@@ -171,5 +171,5 @@ export function MapSource({ row, mode, tab }: { row: MapRow; mode: ChartMode; ta
   );
   const files = useCallback((fw: Framework) => snippetFiles(src, fw), [src]);
   const steps = useCallback((pm: PkgManager) => sourceInstallSteps(src, pm), [src]);
-  return tab === "code" ? <CodePanel files={files} /> : <InstallPanel steps={steps} prompt={() => files("prompt")} />;
+  return tab === "code" ? <CodePanel files={files} /> : <InstallPanel steps={steps} prompt={() => files("prompt")} way={way} />;
 }

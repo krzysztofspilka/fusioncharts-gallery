@@ -21,7 +21,8 @@ import { ChartNav } from "@/components/nav/ChartNav";
 import { MapNav } from "@/components/nav/MapNav";
 import { DashboardNav } from "@/components/nav/DashboardNav";
 import { ComparisonNav } from "@/components/nav/ComparisonNav";
-import { ConnectorNav } from "@/components/nav/ConnectorNav";
+import { DataSourceNav } from "@/components/nav/DataSourceNav";
+import { IntegrationNav } from "@/components/nav/IntegrationNav";
 
 interface Props {
   /** The page's own title, which the browser tab shows before the site's name. Leave it out for the site's name alone. */
@@ -99,7 +100,8 @@ const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.
         {section === "maps" && <Sidebar section="maps"><MapNav client:idle path={path} outline={mapOutline()} /></Sidebar>}
         {section === "dashboards" && <Sidebar section="dashboards"><DashboardNav path={path} /></Sidebar>}
         {section === "comparisons" && <Sidebar section="comparisons"><ComparisonNav path={path} /></Sidebar>}
-        {section === "connectors" && <Sidebar section="connectors"><ConnectorNav path={path} /></Sidebar>}
+        {section === "data-sources" && <Sidebar section="data-sources"><DataSourceNav path={path} /></Sidebar>}
+        {section === "integrations" && <Sidebar section="integrations"><IntegrationNav path={path} /></Sidebar>}
         <main id="main" tabindex="-1" class="min-w-0 flex-1 focus:outline-none">
           <slot />
         </main>

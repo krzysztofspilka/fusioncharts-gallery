@@ -1,0 +1,95 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { Crumbs, PrevNextLinks } from "@/components/DetailNav";
+import ExampleText from "@/components/ExampleText.astro";
+import { ProjectPicture } from "@/components/integrations/ProjectPicture";
+import IntegrationDemo from "@/components/integrations/IntegrationDemo.astro";
+import { IntegrationFrame } from "@/components/integrations/IntegrationFrame";
+import { withBase } from "@/lib/base-path";
+import { externalRel } from "@/lib/comparisons/links";
+import { twinPath } from "@/lib/markdown/twin-path";
+import { getIntegration, INTEGRATIONS, INTEGRATIONS_TITLE, integrationData, integrationDescription, integrationHref, integrationNeighbours, integrationTitle } from "@/lib/integrations";
+import { integrationAbout } from "@/lib/integrations/about";
+import { dataSources, integrationCode, sharedCode } from "@/lib/integrations/code";
+import { ROUTES } from "@/lib/routes";
+
+/** One integration: its demo or a picture of its project in the site's card, with its code, then what each side brings. */
+export function getStaticPaths() {
+  return INTEGRATIONS.map((integration) => ({ params: { slug: integration.slug } }));
+}
+
+const { slug } = Astro.params;
+const integration = getIntegration(slug);
+if (!integration) throw new Error(`No integration for "${slug}"`);
+
+const title = integrationTitle(integration);
+const about = integrationAbout(integration.slug);
+const live = integration.kind === "live";
+const { prev, next } = integrationNeighbours(integration.slug);
+const sources = dataSources(integration);
+const links = {
+  data: integration.data && withBase(integrationData(integration.data)),
+  docs: integration.docs,
+  docsOf: integration.name,
+  markdown: withBase(twinPath(integrationHref(integration.slug))),
+};
+const hint = integration.try ?? integration.note ?? "A picture of the finished project. Its files are under Code.";
+---
+
+<SiteLayout title={title} description={integrationDescription(integration)}>
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Crumbs trail={[{ label: INTEGRATIONS_TITLE, href: ROUTES.integrations }]} current={integration.name} />
+      <PrevNextLinks prev={prev} next={next} />
+    </div>
+
+    <div class="mt-6">
+      <PageHeader title={title} subtitle={integration.line} />
+    </div>
+
+    <div class="mt-6">
+      {/* The demos have headings of their own, one level under this one. */}
+      <h2 class="sr-only">{live ? "Demo" : "Example project"}</h2>
+      <IntegrationFrame
+        client:load
+        title={title}
+        hint={hint}
+        goal={`${integration.line}. ${about.pair}`}
+        steps={integration.steps}
+        install={integration.install}
+        files={integrationCode(integration)}
+        shared={sharedCode(integration)}
+        inset={live}
+        links={links}
+      >
+        {
+          live ? (
+            <div data-integration-demo={integration.slug}>
+              <ChartsOnPage packs={integration.packs ?? ["charts"]} />
+              <IntegrationDemo slug={integration.slug} />
+            </div>
+          ) : (
+            <ProjectPicture client:load slug={integration.slug} line={integration.line} />
+          )
+        }
+      </IntegrationFrame>
+    </div>
+    {
+      sources.length > 0 && (
+        <p class="mt-3 text-xs text-dim">
+          Source:{" "}
+          {sources.map((source, i) => (
+            <Fragment>
+              {i > 0 && " and "}
+              <a href={source.url} target="_blank" rel={externalRel(source.url)} class="underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current">{source.name}</a>
+            </Fragment>
+          ))}
+        </p>
+      )
+    }
+
+    <ExampleText about={about} steps={integration.steps} />
+  </div>
+</SiteLayout>

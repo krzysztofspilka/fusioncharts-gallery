@@ -3,6 +3,7 @@ import { REDIRECTS } from "@/lib/redirects";
 import { GET, netlifyRedirects } from "@/lib/edge/netlify-redirects";
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
+import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 import { isSitePage } from "@/lib/discovery/pages";
 import { isWithin, ROUTES } from "@/lib/routes";
 import {
@@ -13,7 +14,7 @@ import {
   NEXTJS_PAGES,
 } from "./fixtures/nextjs-addresses";
 
-const NEW_ROOTS = ["/demos", "/tools", ROUTES.solutions];
+const NEW_ROOTS = ["/demos", "/tools", ROUTES.solutions, ROUTES.dataSources];
 
 describe("redirects from old addresses", () => {
   it("has one rule for each old address", () => {
@@ -63,6 +64,12 @@ describe("redirects from old addresses", () => {
     const to = new Map(REDIRECTS.map((r) => [r.from, r.to]));
     expect(to.get("/tools/lens")).toBe(ROUTES.themeEditor);
     expect(to.get("/lens")).toBe(ROUTES.themeEditor);
+  });
+
+  it("sends Connectors, the first name of Data sources, to the same page under the new one", () => {
+    const to = new Map(REDIRECTS.map((r) => [r.from, r.to]));
+    expect(to.get("/connectors")).toBe(ROUTES.dataSources);
+    for (const page of DATA_SOURCE_PAGES) expect(to.get(`/connectors/${page.slug}`)).toBe(dataSourceHref(page.slug));
   });
 });
 

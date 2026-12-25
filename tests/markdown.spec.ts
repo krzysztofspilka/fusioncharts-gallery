@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { CHARTS, chartHref, groupsIn } from "@/lib/catalog";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_CHART_DEMOS, MAP_DEMOS, mapDemoHref } from "@/lib/map-demos";
+import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
 import { MARKDOWN_PAGES, markdownPathFor } from "@/lib/markdown/paths";
 import { withBase } from "./helpers";
@@ -23,7 +24,9 @@ const SAMPLE: { path: string; table?: boolean }[] = [
   { path: ROUTES.dashboards },
   { path: ROUTES.themeEditor, table: true },
   { path: ROUTES.solutions },
-  { path: ROUTES.connectors, table: true },
+  { path: ROUTES.dataSources, table: true },
+  { path: ROUTES.integrations, table: true },
+  { path: dataSourceHref("json") },
   { path: chartHref(CHARTS[0]), table: true },
   { path: chartHref(groupsIn("stock")[0].items[0]), table: true },
   { path: mapDemoHref(MAP_DEMOS[0].slug) },

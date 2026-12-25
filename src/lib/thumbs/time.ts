@@ -390,6 +390,9 @@ function milestone(cx: number, cy: number, r: number, star: boolean): string {
   return poly(pts, true);
 }
 
+/** A Gantt label without the spaces that keep it off its column's edges. Those that indent it under its phase stay. */
+const ganttLabel = (v: unknown) => str(v).replace(/^\u00a0{2}|\u00a0+$/g, "");
+
 export function gantt(meta: ChartMeta, ds: Raw): string {
   const c = (ds.chart ?? {}) as Raw;
   const rowsDef = list(ds.categories);
@@ -412,7 +415,8 @@ export function gantt(meta: ChartMeta, ds: Raw): string {
   const size = Math.min(TICK, Math.max(2.4, rowH * 0.85));
   // The label column: as wide as the names need, up to the share the chart leaves beside its Gantt pane.
   const share = 1 - (opt(c.ganttWidthPercent) ?? 70) / 100;
-  const widest = Math.max(...processes.map((p) => textWidth(str(p.label), size)), textWidth(str((ds.processes as Raw | undefined)?.headerText), 3.2));
+  const header = ganttLabel((ds.processes as Raw | undefined)?.headerText);
+  const widest = Math.max(...processes.map((p) => textWidth(ganttLabel(p.label), size)), textWidth(header, 3.2));
   const x0 = 6 + Math.min(Math.max(widest + 4, 14), Math.max(18, (W - 12) * share));
   const x1 = W - (scrolls ? 9 : 6);
   const x = (d: number) => x0 + ((Math.min(Math.max(d, start), end) - start) / (end - start)) * (x1 - x0);
@@ -450,7 +454,6 @@ export function gantt(meta: ChartMeta, ds: Raw): string {
     if (i > 0 && i % every === 0) grid += `M${n(x(day(str(cat.start))))} ${twoRows ? 19 : 12.5}V${bottom}`;
   });
   out += stroke(grid, GRID, 0.35);
-  const header = str((ds.processes as Raw | undefined)?.headerText);
   out += text(8, top - 2, header, { size: 3.2, weight: 600, color: MUTED });
   // Days off, as shaded zones, and dated lines such as today, each in the chart's colour.
   let marks = "";
@@ -506,7 +509,7 @@ export function gantt(meta: ChartMeta, ds: Raw): string {
   }
   const box: Box = { x0, x1, y0: top, y1: bottom };
   const bars2 = (scrolls ? scrollbarY(box, x1 + 1.2, rowsInView / allProcesses.length) : "") + (end < last ? scrollbarX(box, 83, (end - start) / (last - start)) : "");
-  const names = processes.map((p, i) => text(8, top + rowH * (i + 0.5) + size * 0.36, clip(str(p.label), Math.max(3, Math.floor((x0 - 9) / (size * 0.56))))));
+  const names = processes.map((p, i) => text(8, top + rowH * (i + 0.5) + size * 0.36, clip(ganttLabel(p.label), Math.max(3, Math.floor((x0 - 9) / (size * 0.56))))));
   return out + links + bars + marks + stones + bars2 + g({ "font-size": n(size) }, names.join(""));
 }
 

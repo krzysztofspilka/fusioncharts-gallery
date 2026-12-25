@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  padding: 16px;
+  background: #262a33;
+  color: #ffffff;
+  font-family: system-ui, sans-serif;
+}
+
+input {
+  vertical-align: middle;
+  accent-color: #5ad8a6;
+}

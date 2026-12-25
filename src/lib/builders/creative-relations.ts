@@ -626,7 +626,13 @@ export const venn: Builder = (ctx) => {
   const top = 1.35;
   const span = (top - bottom) * VENN_ASPECT;
   const circle = { alpha: "45", showValues: "1" };
-  const label = { seriesname: "Labels", alpha: "0", showValues: "1", includeInLegend: "0" };
+  // See-through bubbles: one series shows the counts, and the other holds the places of the names. FusionCharts has one
+  // size for all of a chart's values, which the counts take, so the names are annotations pinned to their bubbles.
+  const count = { seriesname: "Counts", alpha: "0", showValues: "1", includeInLegend: "0" };
+  const place = { seriesname: "Names", alpha: "0", showValues: "0", includeInLegend: "0" };
+  const names = [...sets, "Circles not to scale"];
+  const places = [...centers.map((c) => ({ x: c.x * 3.4, y: c.y * 2.7 })), { x: 1.6, y: bottom + 0.12 }];
+  const text = { type: "text", bold: "1", fontSize: "13", color: ctx.ink.text };
   return {
     config: {
       type: ctx.meta.type,
@@ -642,7 +648,7 @@ export const venn: Builder = (ctx) => {
           showLegend: "0",
           showPlotBorder: "0",
           valueFontColor: ctx.ink.text,
-          valueFontSize: "13",
+          valueFontSize: "28",
           valueFontBold: "1",
         }),
         dataset: [
@@ -653,20 +659,29 @@ export const venn: Builder = (ctx) => {
             data: [{ x: centers[i].x.toFixed(3), y: centers[i].y.toFixed(3), z: "100", displayValue: "\u200b", toolText: `<b>${name}</b><br/>${countries(totals[i])}` }],
           })),
           {
-            ...label,
-            data: [
-              ...spots.map((s, i) => ({
-                x: s.x.toFixed(3),
-                y: s.y.toFixed(3),
-                z: "0.01",
-                displayValue: String(counts[i]),
-                toolText: `<b>${regions[i]}</b><br/>${countries(counts[i])}<br/>${members[i].join("<br/>")}`,
-              })),
-              ...centers.map((c, i) => ({ x: (c.x * 3.4).toFixed(3), y: (c.y * 2.7).toFixed(3), z: "0.01", displayValue: sets[i], toolText: `<b>${sets[i]}</b><br/>${countries(totals[i])}` })),
-              { x: "1.6", y: (bottom + 0.12).toFixed(3), z: "0.01", displayValue: "Circles not to scale", toolText: "The circles show which groups overlap, not how large they are" },
-            ],
+            ...count,
+            data: spots.map((s, i) => ({
+              x: s.x.toFixed(3),
+              y: s.y.toFixed(3),
+              z: "0.01",
+              displayValue: String(counts[i]),
+              toolText: `<b>${regions[i]}</b><br/>${countries(counts[i])}<br/>${members[i].join("<br/>")}`,
+            })),
+          },
+          {
+            ...place,
+            data: places.map((s) => ({ x: s.x.toFixed(3), y: s.y.toFixed(3), z: "0.01", toolText: " " })),
           },
         ],
+        annotations: {
+          groups: [
+            {
+              id: "names",
+              showBelow: "0",
+              items: names.map((name, i) => ({ ...text, text: name, x: `$dataset.4.set.${i}.x`, y: `$dataset.4.set.${i}.y` })),
+            },
+          ],
+        },
       },
       code: {
         before: [
@@ -679,7 +694,10 @@ export const venn: Builder = (ctx) => {
           "];",
           `const colors = ${list(colors)};`,
           `const circle = ${json(circle)};`,
-          `const label = ${json(label)};`,
+          `const count = ${json(count)};`,
+          `const place = ${json(place)};`,
+          `const names = ${list(names)};`,
+          `const text = ${json(text)};`,
           'const countries = (n = 0) => `${n} ${n === 1 ? "country" : "countries"}`;',
           "const counts = members.map((m) => m.length);",
           "const centers = sets.map((_, i) => {",
@@ -693,6 +711,7 @@ export const venn: Builder = (ctx) => {
           "];",
           "const totals = [[0, 3, 4, 6], [1, 3, 5, 6], [2, 4, 5, 6]].map((ids) => ids.reduce((sum, id) => sum + counts[id], 0));",
           `const bottom = ${bottom};`,
+          "const places = [...centers.map((c) => ({ x: c.x * 3.4, y: c.y * 2.7 })), { x: 1.6, y: bottom + 0.12 }];",
         ].join("\n"),
         fields: {
           dataset: [
@@ -704,20 +723,31 @@ export const venn: Builder = (ctx) => {
             '      data: [{ x: centers[i].x.toFixed(3), y: centers[i].y.toFixed(3), z: "100", displayValue: "\\u200b", toolText: `<b>${name}</b><br/>${countries(totals[i])}` }],',
             "    })),",
             "    {",
-            "      ...label,",
-            "      data: [",
-            "        ...spots.map((s, i) => ({",
-            "          x: s.x.toFixed(3),",
-            "          y: s.y.toFixed(3),",
-            '          z: "0.01",',
-            "          displayValue: String(counts[i]),",
-            '          toolText: `<b>${regions[i]}</b><br/>${countries(counts[i])}<br/>${members[i].join("<br/>")}`,',
-            "        })),",
-            '        ...centers.map((c, i) => ({ x: (c.x * 3.4).toFixed(3), y: (c.y * 2.7).toFixed(3), z: "0.01", displayValue: sets[i], toolText: `<b>${sets[i]}</b><br/>${countries(totals[i])}` })),',
-            '        { x: "1.6", y: (bottom + 0.12).toFixed(3), z: "0.01", displayValue: "Circles not to scale", toolText: "The circles show which groups overlap, not how large they are" },',
-            "      ],",
+            "      ...count,",
+            "      data: spots.map((s, i) => ({",
+            "        x: s.x.toFixed(3),",
+            "        y: s.y.toFixed(3),",
+            '        z: "0.01",',
+            "        displayValue: String(counts[i]),",
+            '        toolText: `<b>${regions[i]}</b><br/>${countries(counts[i])}<br/>${members[i].join("<br/>")}`,',
+            "      })),",
+            "    },",
+            "    {",
+            "      ...place,",
+            '      data: places.map((s) => ({ x: s.x.toFixed(3), y: s.y.toFixed(3), z: "0.01", toolText: " " })),',
             "    },",
             "  ]",
+          ].join("\n"),
+          annotations: [
+            "{",
+            "    groups: [",
+            "      {",
+            '        id: "names",',
+            '        showBelow: "0",',
+            "        items: names.map((name, i) => ({ ...text, text: name, x: `$dataset.4.set.${i}.x`, y: `$dataset.4.set.${i}.y` })),",
+            "      },",
+            "    ],",
+            "  }",
           ].join("\n"),
         },
       },

@@ -1,3 +1,4 @@
+import { ABOUT_CHART, ABOUT_TITLE, STEPS_TITLE, type About } from "@/lib/about";
 import { markdownPathFor } from "@/lib/markdown/paths";
 
 /**
@@ -83,6 +84,14 @@ export function heading(level: 2 | 3, text: string): string {
 
 export function section(title: string, ...lines: string[]): string[] {
   return [heading(2, title), "", ...lines];
+}
+
+/** The text under a data source's or an integration's demo, as `ExampleText.astro` lays it out. */
+export function aboutSections(about: About, steps: readonly string[]): string[][] {
+  return [
+    section(ABOUT_TITLE, about.pair, "", heading(3, about.subject), "", about.brings, "", heading(3, ABOUT_CHART), "", about.chart),
+    section(STEPS_TITLE, ...steps.map((step) => `- ${step}`)),
+  ];
 }
 
 /** A fenced block whose fence is longer than any run of backticks inside it, so nested fences stay inside. */

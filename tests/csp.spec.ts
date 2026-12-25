@@ -7,6 +7,8 @@ import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { dashboardHref } from "@/lib/dashboards";
 import { mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
+import { PLAYGROUNDS } from "@/lib/integrations/playgrounds";
+import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
 import { chartsDrawn, collectErrors, visit, withBase } from "./helpers";
 
@@ -153,7 +155,11 @@ const PAGES: Checked[] = [
   { name: "the Theme Editor", path: ROUTES.themeEditor, charts: true },
   { name: "Comparisons", path: ROUTES.comparisons },
   { name: "Dynamic Comparison", path: DYNAMIC_PATH },
-  { name: "Connectors", path: ROUTES.connectors },
+  { name: "Data sources", path: ROUTES.dataSources },
+  { name: "Integrations", path: ROUTES.integrations },
+  // The savings form checks its fields with Zod, which must not build code from text.
+  { name: "the savings form", path: `${ROUTES.integrations}/react-hook-form`, charts: true },
+  { name: "a data source page", path: dataSourceHref("jsonp"), charts: true },
 ];
 
 for (const { name, path, charts, cdn, worker } of PAGES) {
@@ -174,6 +180,22 @@ for (const { name, path, charts, cdn, worker } of PAGES) {
     expectNothingBlocked(watch);
   });
 }
+
+test("the playgrounds' forms may go to their services under the built headers", async ({ page, context, baseURL }) => {
+  const watch = await underBuiltHeaders(page, baseURL!);
+  await visit(page, ROUTES.integrations);
+  for (const { id, opens } of PLAYGROUNDS) {
+    if (!("action" in opens)) continue;
+    const { origin } = new URL(opens.action);
+    await context.route((url) => url.origin === origin, (route) => route.fulfill({ contentType: "text/html", body: `<title>${id}</title>` }));
+    const opened = context.waitForEvent("page");
+    await page.locator(`[data-playground="${id}"]`).getByRole("button").click();
+    const other = await opened;
+    await expect(other).toHaveTitle(id);
+    await other.close();
+  }
+  expectNothingBlocked(watch);
+});
 
 test("a chart's own export menu saves a picture under the built headers", async ({ page, baseURL }) => {
   const watch = await underBuiltHeaders(page, baseURL!);

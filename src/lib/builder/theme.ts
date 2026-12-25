@@ -7,20 +7,17 @@ import { REACT_FC_GUARD, REACT_FC_IMPORT, typeDeclarations } from "@/lib/react-s
 import { SVELTE_FC_IMPORT, svelteScript } from "@/lib/svelte-snippet";
 import { LATEST_CDN, taskAndRules } from "@/lib/ai-prompt";
 
-export type BuilderType = "column" | "bar" | "line" | "area" | "spline" | "stacked" | "stackedarea" | "combo" | "pie" | "doughnut" | "radar";
+export type BuilderType = "column" | "bar" | "line" | "area" | "stacked" | "combo" | "pie" | "doughnut";
 
 export const CHART_TYPES: { id: BuilderType; label: string; alias: string; glyph: string }[] = [
   { id: "column", label: "Column", alias: "mscolumn2d", glyph: "mscolumn2d" },
   { id: "bar", label: "Bar", alias: "msbar2d", glyph: "bar2d" },
   { id: "line", label: "Line", alias: "msline", glyph: "msline" },
   { id: "area", label: "Area", alias: "msarea", glyph: "msarea" },
-  { id: "spline", label: "Spline", alias: "msspline", glyph: "msspline" },
   { id: "stacked", label: "Stacked", alias: "stackedcolumn2d", glyph: "stackedcolumn2d" },
-  { id: "stackedarea", label: "Stacked area", alias: "stackedarea2d", glyph: "stackedarea2d" },
   { id: "combo", label: "Combo", alias: "mscombi2d", glyph: "mscombi2d" },
   { id: "pie", label: "Pie", alias: "pie2d", glyph: "pie2d" },
   { id: "doughnut", label: "Doughnut", alias: "doughnut2d", glyph: "doughnut2d" },
-  { id: "radar", label: "Radar", alias: "radar", glyph: "radar" },
 ];
 
 export interface BuilderData {
@@ -173,14 +170,14 @@ export function dataSourceFor(
 
 type Setting = "gradient" | "border" | "anchors" | "anchorRadius" | "lineWidth" | "grid";
 
-const MARKED: BuilderType[] = ["line", "spline", "area", "stackedarea", "combo", "radar"];
-const LINED: BuilderType[] = ["line", "spline", "combo"];
+const MARKED: BuilderType[] = ["line", "area", "combo"];
+const LINED: BuilderType[] = ["line", "combo"];
 
 /** Why a setting does nothing for a chart type, so the editor can dim it rather than seem broken. */
 export function unusedSettings(type: BuilderType, theme: Theme): Partial<Record<Setting, string>> {
   const name = CHART_TYPES.find((t) => t.id === type)?.label ?? "This";
   const out: Partial<Record<Setting, string>> = {};
-  if (type === "line" || type === "spline") out.gradient = out.border = `${name} charts have no filled shapes`;
+  if (type === "line") out.gradient = out.border = `${name} charts have no filled shapes`;
   if (!MARKED.includes(type)) out.anchors = out.anchorRadius = `${name} charts have no point markers`;
   else if (!theme.anchors) out.anchorRadius = "Turn on point markers to size them";
   if (!LINED.includes(type)) out.lineWidth = `${name} charts draw no lines`;
@@ -229,14 +226,8 @@ export interface ExportInput {
 
 type PackRef = { name: string; path: string; es: string; cdn: string };
 
-const PACK_OF: Record<BuilderType, PackRef> = Object.fromEntries(
-  CHART_TYPES.map((t) => [
-    t.id,
-    t.id === "radar"
-      ? { name: "PowerCharts", path: "fusioncharts/fusioncharts.powercharts", es: "fusioncharts/powercharts", cdn: `${CDN}/fusioncharts.powercharts.js` }
-      : { name: "Charts", path: "fusioncharts/fusioncharts.charts", es: "fusioncharts/charts", cdn: `${CDN}/fusioncharts.charts.js` },
-  ]),
-) as Record<BuilderType, PackRef>;
+/** The module that holds every type the editor offers. */
+const PACK: PackRef = { name: "Charts", path: "fusioncharts/fusioncharts.charts", es: "fusioncharts/charts", cdn: `${CDN}/fusioncharts.charts.js` };
 
 const indent = (code: string, n: number) => code.replace(/\n/g, `\n${" ".repeat(n)}`);
 
@@ -313,7 +304,7 @@ function themePrompt(input: ExportInput, id: string, pack: PackRef, alias: strin
 
 export function exportFiles(framework: ExportFramework, input: ExportInput): ExportFile[] {
   const id = `${camel(input.name)}Theme`;
-  const pack = PACK_OF[input.type];
+  const pack = PACK;
   const alias = aliasFor(input.type);
   const ds = `const dataSource = ${JSON.stringify(exportDataSource(input), null, 2)};`;
   const themeModule = (ext: "js" | "ts") => ({ name: `${input.name}.theme.${ext}`, code: `${themeObject(input, id)}\n\nexport default ${id};` });

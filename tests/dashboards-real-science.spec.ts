@@ -3,8 +3,8 @@ import { dashboardHref } from "@/lib/dashboards";
 import { collectErrors, ticked, visit } from "./helpers";
 
 /**
- * Four science and operations dashboards replay real open data: Mars Mission Control, Ski Resort Operations,
- * Security Operations Centre and Hospital Capacity Command. These checks cover the real-data labels, the sources
+ * Five science and operations dashboards use real open data: Mars Mission Control, Ski Resort Operations,
+ * Security Operations Centre, Hospital Capacity Command and the Pharma R&D Pipeline. These checks cover the real-data labels, the sources
  * note and the replay controls. Run against the dev server: `PORT=4321 pnpm exec playwright test
  * tests/dashboards-real-science.spec.ts --project=chromium`.
  */
@@ -422,3 +422,60 @@ test.describe("hospital capacity replays a real respiratory season", () => {
   }
 });
 // </hospital-capacity>
+
+// <pharma-pipeline>
+test.describe("pharma r&d pipeline runs on published success rates", () => {
+  const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+  const total = (page: Page) => region(page, "Approvals by year").locator("header p").last().textContent();
+
+  test("labels what is real and what is simulated, and names its sources", async ({ page }) => {
+    const errors = collectErrors(page);
+    await open(page, "pharma-pipeline");
+    for (const name of ["Approvals by year", "Deciding results", "Pipeline to 2036", "Expected spend by phase"]) await expect(region(page, name)).toContainText("Simulated");
+    for (const name of ["How often each phase works", "Real phase 3 trials, size and length", "New medicines approved in the US"]) await expect(region(page, name).locator("header")).not.toContainText("Simulated");
+    // ClinicalTrials.gov asks for its name and the date it processed the data.
+    await expect(region(page, "Real phase 3 trials, size and length")).toContainText(/ClinicalTrials\.gov, processed \w+ \d+, \d{4}/);
+    for (const name of ["ClinicalTrials.gov", "FDA approvals", "2005–2015 study", "2011–2020 study"]) await expect(page.locator("main").getByRole("link", { name, exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("a called result, more sites and the other study each move the portfolio", async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors = collectErrors(page);
+    await open(page, "pharma-pipeline");
+    await region(page, "Portfolio status").getByRole("button", { name: "Pause" }).click();
+    const before = await total(page);
+
+    // Calling the heart trial a failure takes its approvals with it, and clearing the call brings them back.
+    const curlew = region(page, "Curlew");
+    await curlew.getByRole("radio", { name: "Failure" }).click();
+    await expect.poll(() => total(page)).not.toBe(before);
+    expect(parseFloat((await total(page))!)).toBeLessThan(parseFloat(before!));
+    await region(page, "Deciding results").getByRole("button", { name: "Clear 1 call" }).click();
+    await expect.poll(() => total(page)).toBe(before);
+
+    // A click on a bar calls the result too: the longest bar on the right is the trial with the most to gain.
+    const bars = region(page, "Deciding results").locator(".fc-canvas svg").first();
+    await bars.scrollIntoViewIfNeeded();
+    const zero = await bars.evaluate((svg) => {
+      const boxes = [...svg.querySelectorAll("rect, path")].map((el) => el.getBoundingClientRect()).filter((b) => b.width > 12 && b.height > 8 && b.height < 30);
+      const top = Math.min(...boxes.map((b) => b.top));
+      const right = boxes.filter((b) => b.top < top + 4).reduce((a, b) => (b.left > a.left ? b : a));
+      return { x: right.left + right.width / 2, y: right.top + right.height / 2 };
+    });
+    await page.mouse.click(zero.x, zero.y);
+    await expect(curlew.getByRole("radio", { name: "Success" })).toBeChecked();
+    await region(page, "Deciding results").getByRole("button", { name: "Clear 1 call" }).click();
+
+    // More sites bring the result forward.
+    const enrollment = region(page, "Enrollment, Curlew");
+    await enrollment.getByRole("radio", { name: "40" }).click();
+    await expect(enrollment).toContainText(/Won back\s*\d+ weeks?/);
+
+    // The older study changes the odds of every candidate.
+    await region(page, "How often each phase works").getByRole("radio", { name: "2005–2015" }).click();
+    await expect.poll(() => total(page)).not.toBe(before);
+    expect(errors).toEqual([]);
+  });
+});
+// </pharma-pipeline>

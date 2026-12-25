@@ -1,0 +1,38 @@
+/* The colors the page and its charts share. The names are the ones shadcn/ui uses. */
+:root {
+  color-scheme: light;
+  --background: #f7f8fb;
+  --foreground: #14161d;
+  --muted-foreground: #5a6175;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --popover-foreground: #14161d;
+  --border: #e6e9f0;
+  --chart-1: #6d4bff;
+  --chart-2: #0fb5a4;
+  --chart-3: #348cef;
+  --chart-4: #e58a00;
+  --chart-5: #e0457b;
+  --chart-6: #8b5cf6;
+  --chart-7: #1b9f4c;
+  --chart-8: #e95f10;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0b0c10;
+  --foreground: #e8ebf2;
+  --muted-foreground: #9098aa;
+  --card: #14161d;
+  --popover: #1b1e27;
+  --popover-foreground: #e8ebf2;
+  --border: #262a36;
+  --chart-1: #8a6eff;
+  --chart-2: #28d9c5;
+  --chart-3: #5b8def;
+  --chart-4: #f5a623;
+  --chart-5: #ff6b9d;
+  --chart-6: #b18bff;
+  --chart-7: #3dd68c;
+  --chart-8: #ff7a59;
+}

@@ -3,8 +3,10 @@ import { AI_BUILDER_URL, LOGO_URL, OPEN_SIDEBAR, type NavLink } from "@/lib/site
 import { isWithin, ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/cn";
 import { withBase } from "@/lib/base-path";
+import { LANGUAGE_MENU } from "@/lib/weglot";
 import { useTheme } from "@/components/theme";
 import { Link } from "@/components/Link";
+import { LanguageMenu } from "@/components/site/LanguageMenu";
 import { ExternalIcon, MenuIcon, MoonIcon, SunIcon } from "@/components/Icon";
 
 /** `isNew` adds a small raised "new" after the name, for sections added recently. */
@@ -14,7 +16,8 @@ const SITE_SECTIONS: (NavLink & { isNew?: boolean })[] = [
   { label: "Maps", href: ROUTES.maps },
   { label: "Dashboards", href: ROUTES.dashboards },
   { label: "Comparisons", href: ROUTES.comparisons },
-  { label: "Connectors", href: ROUTES.connectors },
+  { label: "Data sources", href: ROUTES.dataSources },
+  { label: "Integrations", href: ROUTES.integrations },
   // Solutions stays live at its address, but is out of the menu for now.
   { label: "Editor", href: ROUTES.themeEditor },
 ];
@@ -27,7 +30,7 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
     <header className="brand-header sticky top-0 z-30 text-white">
       {/* On the narrowest phones, 320 px wide, the bar has less room than its parts ask for: the gaps close up and the
           logo gives way, scaled down whole, so the page never scrolls sideways and the theme button stays in view. */}
-      <div className="flex h-16 items-center gap-3 px-4 sm:gap-6 sm:px-6">
+      <div className="flex h-16 items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:gap-3 xl:gap-6">
         <div className="flex min-w-0 items-center gap-2 sm:shrink-0">
           {showNav && (
             <button
@@ -45,7 +48,7 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
         </div>
 
         {/* The menu takes the space between the logo and the controls, and centres itself in it. */}
-        <nav className="hidden h-full flex-1 items-stretch justify-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden h-full flex-1 items-stretch justify-center lg:flex xl:gap-1" aria-label="Primary">
           {SITE_SECTIONS.map((s) => {
             const active = isWithin(path, s.href);
             return (
@@ -53,7 +56,7 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
                 key={s.href}
                 href={s.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("relative inline-flex items-center px-3 text-sm font-medium transition", active ? "text-white" : "text-white/70 hover:text-white")}
+                className={cn("relative inline-flex items-center px-1.5 text-sm font-medium transition xl:px-3", active ? "text-white" : "text-white/70 hover:text-white")}
               >
                 {s.label}
                 {s.isNew && (
@@ -62,7 +65,7 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
                     <span className="relative -top-1.5 ml-0.5 text-[10px] font-semibold leading-none tracking-wide text-[#6dffc0]">new</span>
                   </>
                 )}
-                {active && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-white" aria-hidden="true" />}
+                {active && <span className="absolute inset-x-1.5 bottom-0 h-0.5 rounded-full bg-white xl:inset-x-3" aria-hidden="true" />}
               </Link>
             );
           })}
@@ -71,7 +74,7 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
             target="_blank"
             rel="noopener noreferrer"
             title="FusionDev AI"
-            className="inline-flex items-center gap-1.5 px-3 text-sm font-medium text-white/70 transition hover:text-white"
+            className="inline-flex items-center gap-1.5 px-1.5 text-sm font-medium text-white/70 transition hover:text-white xl:px-3"
           >
             AI Builder
             <ExternalIcon size={12} className="opacity-60" />
@@ -80,6 +83,7 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <MobileMenu />
+          {LANGUAGE_MENU && <LanguageMenu path={path} />}
           <button
             type="button"
             onClick={toggle}

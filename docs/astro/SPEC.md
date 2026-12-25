@@ -6,7 +6,8 @@ Since then:
 
 - the home page has become a scroll story that ends at the Pale Blue Dot, described in [`../showcase/STORY.md`](../showcase/STORY.md);
 - a Comparisons section sets FusionCharts beside other charting libraries, at `/comparisons`;
-- a Connectors page shows how to create charts from data, whatever the source, at `/connectors`. 21 of its connectors have a live page at `/connectors/<slug>`, where a reader tries one on sample data;
+- a Data sources page shows how to create charts from data, whatever the source, at `/data-sources`. Its 21 data sources each have a live page at `/data-sources/<slug>`, where a reader tries one on sample data;
+- an Integrations section shows FusionCharts with popular frontend tools, at `/integrations`, with a page for each at `/integrations/<tool>`;
 - Netlify serves the site from `develop`, with real 301 redirects and a content security policy. Two small edge functions run there, and [`../runbook.md`](../runbook.md) describes both.
 
 This site becomes the base of the new fusion.com. Later phases add the rest, such as docs and forms. The blog stays on WordPress, outside this site.
@@ -74,7 +75,8 @@ Pages are grouped by what they are for. Demos sit under `/demos` and tools under
 | Theme Editor | `/theme-editor` | `/tools/theme-editor` |
 | Solutions | `/solutions` | `/solutions` |
 | Comparisons, added after phase 1 | none | `/comparisons` and `/comparisons/<library>` |
-| Connectors, added after phase 1 | none | `/connectors` and `/connectors/<slug>` |
+| Data sources, added after phase 1 | none | `/data-sources` and `/data-sources/<slug>` |
+| Integrations, added after phase 1 | none | `/integrations` and `/integrations/<tool>` |
 | Draft | `/draft` | removed on 23 December 2026; its notes are in `docs/roadmap.md` |
 | Gallery tile pictures | `/thumbs/<mode>/<slug>.svg` | unchanged |
 
@@ -98,7 +100,7 @@ Older addresses that the Next.js site already redirected keep working and now go
 ```text
 astro.config.ts           static output, React, Tailwind, SITE_URL and SITE_BASE
 public/                   files served as they are, such as _headers and the share image
-netlify/edge-functions/   on Netlify only: the Markdown twins' content type, and one connector page's sample feed
+netlify/edge-functions/   on Netlify only: the Markdown twins' content type, and one data source page's sample feed
 src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the new home page)
@@ -106,7 +108,8 @@ src/
     tools/                tools that run in the browser
     solutions/            landing pages (today /solutions)
     comparisons/          the Comparisons overview, the Dynamic Comparison and one page per library
-    connectors/           the Connectors overview and one page per live connector
+    data-sources/         the Data sources overview and one page per data source
+    integrations/         the Integrations overview and one page per integration
     404.astro             the "off the chart" page
     [...legacy].astro     one redirect page per old address
     thumbs/               gallery tile pictures, drawn at build time
@@ -117,10 +120,11 @@ src/
     nav/                  each section's sidebar: the static frame in Sidebar.astro and one list per section
     charts/               the Charts and Stock gallery and the demo page
     map-demos/            the Maps overview, the map browser and the examples
-    dashboards/           the 30 dashboards and their shared kit
+    dashboards/           the 33 dashboards and their shared kit
     builder/              the Theme Editor
     comparisons/          the Comparisons pages' parts
-    connectors/           the Connectors overview's parts, and the live pages' demos
+    data-sources/         the Data sources tiles, their pages' card and the demos
+    integrations/         the Integrations demos and the parts of their pages
     showcase/             the page and tile shared by dashboards and map examples
     solutions/            the Solutions gallery
     *.tsx                 small building blocks shared by several sections, such as Link and Icon

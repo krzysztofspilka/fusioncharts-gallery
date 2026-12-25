@@ -1,0 +1,22 @@
+---
+import { withBase } from "@/lib/base-path";
+import { dataSourceHref } from "@/lib/data-sources/pages";
+import type { DataSource } from "@/lib/data-sources/types";
+
+/**
+ * One data source's tile: its name and a line on how it meets a chart, washed with its group's soft color. The whole
+ * tile is one link's target, which opens the data source's page.
+ */
+interface Props {
+  item: DataSource;
+  /** The color of the tile's group, from `lib/tint`. */
+  tint: string;
+}
+
+const { item, tint } = Astro.props;
+---
+
+<li data-source-tile style={tint} class="tint-tile relative h-full rounded-xl border px-4 py-3 transition">
+  <a href={withBase(dataSourceHref(item.page))} class="block text-sm font-semibold text-ink after:absolute after:inset-0 after:rounded-xl">{item.name}</a>
+  <span class="mt-0.5 block text-xs leading-5 text-muted">{item.how}</span>
+</li>

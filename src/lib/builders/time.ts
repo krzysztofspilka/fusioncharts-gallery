@@ -574,6 +574,10 @@ const planChart = (ctx: BuildContext, extra: Record<string, unknown> = {}) => {
     showTaskName: "0",
     taskBarRoundRadius: "3",
     taskBarFillMix: "{light+0}",
+    // Every row fits the chart. Only Scrollable Gantt turns the scroll bars on.
+    useVerticalScrolling: "0",
+    // Keeps the last row clear of the corner where FusionCharts prints its trial notice.
+    chartBottomMargin: "26",
     ...extra,
   });
 };
@@ -616,21 +620,30 @@ function calendar(ctx: BuildContext, from: string, to: string, unit: Unit) {
   ];
 }
 
+/**
+ * A label for a column aligned to the left. A Gantt has no padding for its columns, and it drops ordinary spaces around a
+ * label, so non-breaking ones keep the text off both edges. Each `level` down a plan indents it further. A label too
+ * long for its column loses the spaces, so a column with a set width needs room for its longest one.
+ */
+const inset = (label: string, level = 0) => `${"\u00a0".repeat(2 + 4 * level)}${label}\u00a0\u00a0`;
+
+/** How deep a numbered row sits in its plan: 0 for a phase, such as 1, and 1 for its parts, such as 1.2. */
+const levelOf = (row: { wbs: string }) => row.wbs.split(".").length - 1;
+
 const planProcesses = (ctx: BuildContext, labels: string[], header = "Task") => {
   const bg = headerBgOf(ctx);
   return {
-    headerText: header,
+    headerText: inset(header),
     headerBgColor: bg,
     headerFontColor: ctx.ink.text,
     headerFontSize: "12",
     headerVAlign: "middle",
-    // Gantt has no padding for this column: centred names keep clear of both edges.
-    headerAlign: "center",
+    headerAlign: "left",
     bgColor: bg,
     fontColor: ctx.ink.text,
     fontSize: "12",
-    align: "center",
-    process: labels.map((label, i) => ({ label, id: str(i + 1), bgColor: bg, fontColor: ctx.ink.text })),
+    align: "left",
+    process: labels.map((label, i) => ({ label: inset(label), id: str(i + 1), bgColor: bg, fontColor: ctx.ink.text })),
   };
 };
 
@@ -699,7 +712,7 @@ const ganttDrag: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: planChart(ctx, { ...copyAttrs(set.copy), subCaption: "Drag a bar to reschedule it", allowDrag: "1" }),
+        chart: planChart(ctx, { ...copyAttrs(set.copy), subCaption: "Drag a bar to reschedule it", allowDrag: "1", ganttWidthPercent: "60" }),
         categories: calendar(ctx, from, to, "day"),
         processes: planProcesses(ctx, tasks.map((t) => t.task), set.copy.category),
         tasks: { task: tasks.map((t, i) => ({ processid: str(i + 1), id: t.id, label: t.task, start: t.start, end: t.end, color: ctx.palette[i % 4] })) },
@@ -726,11 +739,12 @@ const ganttProgress: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: planChart(ctx, { ...copyAttrs(set.copy), showPercentLabel: "1", slackFillColor: slackOf(ctx) }),
+        chart: planChart(ctx, { ...copyAttrs(set.copy), showPercentLabel: "1", slackFillColor: slackOf(ctx), ganttWidthPercent: "64" }),
         categories: calendar(ctx, from, to, "week"),
         processes: planProcesses(ctx, tasks.map((t) => t.task), set.copy.category),
         tasks: {
-          task: tasks.map((t, i) => ({ processid: str(i + 1), id: t.id, label: t.task, start: t.start, end: t.end, color: ctx.palette[i % 7], percentcomplete: str(t.done) })),
+          // The bars sit low in their rows, which leaves room above them for the percentages.
+          task: tasks.map((t, i) => ({ processid: str(i + 1), id: t.id, label: t.task, start: t.start, end: t.end, color: ctx.palette[i % 7], percentcomplete: str(t.done), height: "36%", topPadding: "56%" })),
         },
         trendlines: [{ line: [dayLine(asOf, shortDay(asOf), ctx.tone.loss)] }],
       },
@@ -831,22 +845,23 @@ const ganttTable: Builder = (ctx) => {
   const { from, to, tasks } = set.data;
   const bg = headerBgOf(ctx);
   const column = (headerText: string, labels: string[]) => ({
-    headerText,
+    headerText: inset(headerText),
     headerBgColor: bg,
     headerFontColor: ctx.ink.text,
     headerFontSize: "12",
     headerVAlign: "middle",
+    headerAlign: "left",
     bgColor: bg,
     fontColor: ctx.ink.label,
     fontSize: "12",
-    align: "center",
-    text: labels.map((label) => ({ label })),
+    align: "left",
+    text: labels.map((label) => ({ label: inset(label) })),
   });
   return {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: planChart(ctx, { ...copyAttrs(set.copy), ganttWidthPercent: "56", useVerticalScrolling: "0" }),
+        chart: planChart(ctx, { ...copyAttrs(set.copy), ganttWidthPercent: "40" }),
         categories: calendar(ctx, from, to, "day"),
         processes: planProcesses(ctx, tasks.map((t) => t.task), set.copy.category),
         datatable: {
@@ -978,45 +993,44 @@ const ganttWbs: Builder = (ctx) => {
   const { plan, from, to, today } = set.data;
   const rows = wbsRows(plan, today.date);
   const bg = headerBgOf(ctx);
-  const column = (headerText: string, width: string, labels: string[]) => ({
-    headerText,
+  const column = (headerText: string, width: string, labels: string[], level: (row: PlanRow) => number = () => 0) => ({
+    headerText: inset(headerText),
     width,
     headerBgColor: bg,
     headerFontColor: ctx.ink.text,
     headerFontSize: "13",
     headerIsBold: "1",
     headerVAlign: "middle",
-    headerAlign: "center",
+    headerAlign: "left",
     bgColor: bg,
     fontColor: ctx.ink.label,
     fontSize: "13",
-    align: "center",
-    text: labels.map((label, i) => ({ label, ...(rows[i].kind === "summary" ? { isBold: "1", fontColor: ctx.ink.text } : {}) })),
+    align: "left",
+    text: labels.map((label, i) => ({ label: inset(label, level(rows[i])), ...(rows[i].kind === "summary" ? { isBold: "1", fontColor: ctx.ink.text } : {}) })),
   });
   return {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        // A taller bottom margin keeps the last row clear of the corner where FusionCharts prints its trial notice.
-        chart: planChart(ctx, { ...copyAttrs(set.copy), outputDateFormat: "ddds mnl", ganttWidthPercent: "40", forceGanttWidthPercent: "1", useVerticalScrolling: "0", slackFillColor: slackOf(ctx), chartBottomMargin: "26" }),
+        chart: planChart(ctx, { ...copyAttrs(set.copy), outputDateFormat: "ddds mnl", ganttWidthPercent: "34", forceGanttWidthPercent: "1", slackFillColor: slackOf(ctx) }),
         categories: calendar(ctx, from, to, "week"),
         processes: {
           ...planProcesses(ctx, rows.map((r) => r.wbs), set.copy.category),
           width: "46",
           headerFontSize: "13",
           fontSize: "13",
-          process: rows.map((r, i) => ({ label: r.wbs, id: str(i + 1), bgColor: bg, fontColor: ctx.ink.text, ...(r.kind === "summary" ? { isBold: "1" } : {}) })),
+          process: rows.map((r, i) => ({ label: inset(r.wbs), id: str(i + 1), bgColor: bg, fontColor: ctx.ink.text, ...(r.kind === "summary" ? { isBold: "1" } : {}) })),
         },
         datatable: {
           headerBgColor: bg,
           bgColor: bg,
           datacolumn: [
-            column("Task", "160", rows.map((r) => r.task)),
+            column("Task", "186", rows.map((r) => r.task), levelOf),
             column("Start", "56", rows.map((r) => shortDay(r.start))),
             column("End", "56", rows.map((r) => shortDay(r.end))),
             column("Days", "44", rows.map((r) => (r.kind === "milestone" ? "0" : str(r.days)))),
             column("Done", "52", rows.map((r) => `${r.done}%`)),
-            column("Owner", "92", rows.map((r) => r.owner)),
+            column("Owner", "136", rows.map((r) => r.owner)),
           ],
         },
         tasks: wbsTasks(ctx, rows),
@@ -1044,13 +1058,13 @@ const ganttSummary: Builder = (ctx) => {
     config: {
       type: ctx.meta.type,
       dataSource: {
-        chart: planChart(ctx, { ...copyAttrs(set.copy), outputDateFormat: "ddds mnl", ganttWidthPercent: "68", useVerticalScrolling: "0", slackFillColor: slackOf(ctx), showLegend: "1", chartBottomMargin: "26" }),
+        chart: planChart(ctx, { ...copyAttrs(set.copy), outputDateFormat: "ddds mnl", ganttWidthPercent: "68", slackFillColor: slackOf(ctx), showLegend: "1" }),
         categories: calendar(ctx, from, to, "week"),
         processes: {
           ...planProcesses(ctx, rows.map((r) => `${r.wbs} ${r.task}`), set.copy.category),
           headerFontSize: "13",
           fontSize: "13",
-          process: rows.map((r, i) => ({ label: `${r.wbs} ${r.task}`, id: str(i + 1), bgColor: bg, fontColor: ctx.ink.text, ...(r.kind === "summary" ? { isBold: "1" } : {}) })),
+          process: rows.map((r, i) => ({ label: inset(`${r.wbs} ${r.task}`, levelOf(r)), id: str(i + 1), bgColor: bg, fontColor: ctx.ink.text, ...(r.kind === "summary" ? { isBold: "1" } : {}) })),
         },
         tasks: wbsTasks(ctx, rows),
         milestones: wbsMilestones(ctx, rows),
@@ -1088,7 +1102,6 @@ const ganttScroll: Builder = (ctx) => {
           allowDrag: "1",
           ganttWidthPercent: "76",
           showLegend: "1",
-          chartBottomMargin: "26",
         }),
         categories: calendar(ctx, from, to, "day"),
         processes: { ...planProcesses(ctx, tasks.map((t) => t.task), set.copy.category), headerFontSize: "13", fontSize: "13" },

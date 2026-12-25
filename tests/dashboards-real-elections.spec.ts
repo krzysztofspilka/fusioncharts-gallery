@@ -113,9 +113,17 @@ test.describe("election night replays 5 November 2024", () => {
         }
         return null;
       });
-    await expect.poll(texas, { message: "Texas on the map" }).not.toBeNull();
-    const point = (await texas())!;
-    await page.mouse.click(point.x, point.y);
+    // The map redraws once the result is in, so the click waits until Texas has stayed in one place for a moment.
+    let point: Awaited<ReturnType<typeof texas>> = null;
+    await expect
+      .poll(async () => {
+        const before = await texas();
+        await page.waitForTimeout(400);
+        point = await texas();
+        return point !== null && before?.x === point.x && before.y === point.y;
+      }, { message: "Texas on the map" })
+      .toBe(true);
+    await page.mouse.click(point!.x, point!.y);
     await expect(map(page)).toContainText("What-if, 1 state changed");
     await expect(race(page).getByRole("img", { name: "Race to 270: Harris 266, Trump 272, 0 with no result yet" })).toBeVisible();
     await expect(status(page)).toContainText("Trump wins your scenario");

@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { chartHref } from "@/lib/catalog";
 import { dashboardHref } from "@/lib/dashboards";
 import { MAP_CHART_DEMOS, MAP_DEMOS, mapDemoHref } from "@/lib/map-demos";
+import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
 import { withBase } from "./helpers";
 
@@ -27,7 +28,9 @@ const SAMPLES: { name: string; path: string }[] = [
   { name: "dashboard", path: dashboardHref("trading-desk") },
   { name: "Theme Editor", path: ROUTES.themeEditor },
   { name: "Solutions", path: ROUTES.solutions },
-  { name: "Connectors", path: ROUTES.connectors },
+  { name: "Data sources", path: ROUTES.dataSources },
+  { name: "Integrations", path: ROUTES.integrations },
+  { name: "data source page", path: dataSourceHref("json") },
 ];
 
 const decode = (text: string): string =>

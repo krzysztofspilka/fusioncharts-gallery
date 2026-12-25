@@ -11,7 +11,7 @@ import tseslint from "typescript-eslint";
  */
 export default tseslint.config(
   {
-    ignores: ["dist/**", ".astro/**", "node_modules/**", "playwright-report/**", "test-results/**", "lens-private/**"],
+    ignores: ["dist/**", ".astro/**", "node_modules/**", "playwright-report/**", "starters/**", "test-results/**", "lens-private/**"],
   },
   ...tseslint.configs.recommended,
   {

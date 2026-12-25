@@ -1,0 +1,51 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { Crumbs, PrevNextLinks } from "@/components/DetailNav";
+import ExampleText from "@/components/ExampleText.astro";
+import DataSourceDemo from "@/components/data-sources/DataSourceDemo.astro";
+import { DataSourceFrame } from "@/components/data-sources/DataSourceFrame";
+import { withBase } from "@/lib/base-path";
+import { DATA_SOURCES_TITLE } from "@/lib/data-sources";
+import { DATA_SOURCE_PAGES, dataSourceHref, dataSourceNeighbours, dataSourcePageDescription, getDataSourcePage } from "@/lib/data-sources/pages";
+import { dataSourceCode } from "@/lib/data-sources/sources";
+import { twinPath } from "@/lib/markdown/twin-path";
+import { ROUTES } from "@/lib/routes";
+
+/** One data source's page: its live demo and code in one card, then what the source and FusionCharts each bring. */
+export function getStaticPaths() {
+  return DATA_SOURCE_PAGES.map((page) => ({ params: { slug: page.slug } }));
+}
+
+const { slug } = Astro.params;
+const page = getDataSourcePage(slug);
+if (!page) throw new Error(`No data source page for "${slug}"`);
+
+const { item } = page;
+const { prev, next } = dataSourceNeighbours(page.slug);
+const { data } = dataSourceCode(page.slug, "light");
+const links = { data: data && withBase(data), docs: item.docs, docsOf: item.name, markdown: withBase(twinPath(dataSourceHref(page.slug))) };
+---
+
+<SiteLayout title={item.name} description={dataSourcePageDescription(page)}>
+  <div class={`${SIDEBAR_PAGE} py-10`}>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Crumbs trail={[{ label: DATA_SOURCES_TITLE, href: ROUTES.dataSources }]} current={item.name} />
+      <PrevNextLinks prev={prev} next={next} />
+    </div>
+
+    <div class="mt-6">
+      <PageHeader title={item.name} subtitle={item.how} />
+    </div>
+
+    <div class="mt-6">
+      <DataSourceFrame client:load slug={page.slug} title={item.name} hint={page.try} steps={page.steps} links={links}>
+        <div data-source-demo={page.demo}>
+          <DataSourceDemo kind={page.demo} />
+        </div>
+      </DataSourceFrame>
+    </div>
+
+    <ExampleText about={page.about} steps={page.steps} />
+  </div>
+</SiteLayout>

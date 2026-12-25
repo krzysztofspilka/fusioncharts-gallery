@@ -1,0 +1,33 @@
+{
+  "name": "fusioncharts-nestjs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:api": "nest start --watch",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "nest build && tsc -p web && vite build --config web/vite.config.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.0",
+    "@nestjs/core": "^12.7.0",
+    "@nestjs/platform-express": "^12.7.0",
+    "@nestjs/serve-static": "^12.1.0",
+    "express": "^5.0.1",
+    "fusioncharts": "^4.2.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5"
+  }
+}

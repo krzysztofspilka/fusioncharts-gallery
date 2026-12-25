@@ -1,0 +1,45 @@
+---
+import { ABOUT_CHART, ABOUT_TITLE, STEPS_TITLE, type About } from "@/lib/about";
+
+/**
+ * The text under the demo of a data source or an integration: why the two products work well together, what each one brings,
+ * then how the example works.
+ */
+interface Props {
+  about: About;
+  steps: readonly string[];
+}
+
+const { about, steps } = Astro.props;
+/** A line of text, with the words between backticks as code. */
+const pieces = (line: string) => line.split("`").map((text, i) => ({ text, code: i % 2 === 1 }));
+const sides = [
+  { title: about.subject, text: about.brings },
+  { title: ABOUT_CHART, text: about.chart },
+];
+const heading = "text-sm font-semibold text-ink";
+const text = "mt-2 text-base leading-7 text-muted";
+const code = "font-mono text-[0.92em] text-ink";
+---
+
+<section class="mt-10 max-w-3xl" aria-labelledby="together">
+  <h2 id="together" class={heading}>{ABOUT_TITLE}</h2>
+  <p class={text}>{pieces(about.pair).map((piece) => (piece.code ? <code class={code}>{piece.text}</code> : piece.text))}</p>
+  <div class="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+    {
+      sides.map((side) => (
+        <div>
+          <h3 class={heading}>{side.title}</h3>
+          <p class={text}>{pieces(side.text).map((piece) => (piece.code ? <code class={code}>{piece.text}</code> : piece.text))}</p>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<section class="mt-10 max-w-3xl" aria-labelledby="how-it-works">
+  <h2 id="how-it-works" class={heading}>{STEPS_TITLE}</h2>
+  <ul class="mt-3 list-disc space-y-1.5 pl-5 text-base leading-7 text-muted marker:text-brand">
+    {steps.map((step) => <li>{pieces(step).map((piece) => (piece.code ? <code class={code}>{piece.text}</code> : piece.text))}</li>)}
+  </ul>
+</section>

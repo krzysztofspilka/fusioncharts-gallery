@@ -11,7 +11,7 @@ import { useCodeFramework } from "@/lib/code-framework";
 import { DOCS_URL } from "@/lib/site";
 import { FusionChart } from "@/components/charts/FusionChart";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { CodePanel, framePanel, framePanelId, FrameToolbar, InstallPanel, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { CodePanel, FooterButton, FooterLink, framePanel, framePanelId, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
 import { useScrollsSideways } from "@/lib/use-scrolls-sideways";
 import type { ChartMode } from "@/lib/skins";
 import { ExternalIcon } from "@/components/Icon";
@@ -114,7 +114,7 @@ export function ChartFrame({ slug }: { slug: string }) {
   // The chart, its code and its install steps follow the chart theme the user picked in the toolbar.
   const { choice, mode, site, choose } = useChartTheme();
   const meta = getChart(slug);
-  const [tab, setTab] = useState<FrameTab>("preview");
+  const { tab, setTab, way } = useFrameTabs();
   const [full, setFull] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
   const dataId = useId();
@@ -237,7 +237,7 @@ export function ChartFrame({ slug }: { slug: string }) {
           : "flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]",
       )}
     >
-      <FrameToolbar id={cardId} label="Chart view" tab={tab} onTab={setTab} title={meta.title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} liveSlot />
+      <FrameToolbar id={cardId} label="Chart view" tab={tab} onTab={setTab} way={way} title={meta.title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} liveSlot />
 
       {/*
        * The preview takes the chart theme's surface and colours, so a dark chart never sits on a light card's white. The
@@ -337,7 +337,7 @@ export function ChartFrame({ slug }: { slug: string }) {
           {tab === "code" && (ready ? <ChartCode slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
         </div>
         <div {...framePanel(cardId, "install")} hidden={tab !== "install"} className="absolute inset-0 bg-surface2">
-          {tab === "install" && (ready ? <ChartInstall slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
+          {tab === "install" && (ready ? <ChartInstall slug={slug} mode={mode} seed={seed} way={way} /> : failed && <LoadFailed />)}
         </div>
       </div>
 
@@ -435,10 +435,10 @@ function ChartCode({ slug, mode, seed }: { slug: string; mode: ChartMode; seed: 
   return <CodePanel files={files} />;
 }
 
-function ChartInstall({ slug, mode, seed }: { slug: string; mode: ChartMode; seed: number }) {
+function ChartInstall({ slug, mode, seed, way }: { slug: string; mode: ChartMode; seed: number; way: InstallWay }) {
   const steps = useCallback((pm: PkgManager) => installSteps(slug, pm, mode), [slug, mode]);
   const prompt = useCallback(() => codeFiles(slug, mode, "prompt", seed), [slug, mode, seed]);
-  return <InstallPanel steps={steps} prompt={prompt} />;
+  return <InstallPanel steps={steps} prompt={prompt} way={way} />;
 }
 
 /** Opens and closes the data table, which spans the card's full width under the footer row. */
@@ -486,24 +486,5 @@ function DataSummary({ id, table, open }: { id: string; table: DataTable; open: 
         </tbody>
       </table>
     </div>
-  );
-}
-
-const footerControl =
-  "inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink";
-
-function FooterButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className={footerControl}>
-      {children}
-    </button>
-  );
-}
-
-function FooterLink({ href, className, title, children }: { href: string; className?: string; title?: string; children: React.ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" title={title} className={cn(footerControl, className)}>
-      {children}
-    </a>
   );
 }

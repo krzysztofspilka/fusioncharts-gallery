@@ -1,0 +1,19 @@
+---
+import { withBase } from "@/lib/base-path";
+import { integrationHref } from "@/lib/integrations";
+import type { Integration } from "@/lib/integrations/types";
+
+/** One integration's tile, drawn as the Data sources tiles are: its name and a line on it. The whole tile is one link's target. */
+interface Props {
+  integration: Integration;
+  /** The color of the integration's group, from `lib/tint`. */
+  tint: string;
+}
+
+const { integration, tint } = Astro.props;
+---
+
+<li data-integration style={tint} class="tint-tile relative h-full rounded-xl border px-4 py-3 transition">
+  <a href={withBase(integrationHref(integration.slug))} class="block text-sm font-semibold text-ink after:absolute after:inset-0 after:rounded-xl">{integration.name}</a>
+  <span class="mt-0.5 block text-xs leading-5 text-muted">{integration.line}</span>
+</li>

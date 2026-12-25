@@ -167,6 +167,12 @@ export const CommandIcon = (p: IconProps) => (
 );
 
 
+export const SparklesIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M11 4l1.8 4.9a2 2 0 0 0 1.2 1.2l4.9 1.8-4.9 1.8a2 2 0 0 0-1.2 1.2L11 19.8l-1.8-4.9A2 2 0 0 0 8 13.7l-4.9-1.8L8 10.1a2 2 0 0 0 1.2-1.2L11 4ZM19 3v4M17 5h4" />
+  </Svg>
+);
+
 export const LinkIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M9 15l6-6M10.5 6.5l1-1a4 4 0 0 1 6 6l-1 1M13.5 17.5l-1 1a4 4 0 0 1-6-6l1-1" />

@@ -1,0 +1,12 @@
+{
+  "name": "fusioncharts-react-example",
+  "private": true,
+  "main": "src/index.js",
+  "dependencies": {
+    "fusioncharts": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-fusioncharts": "latest",
+    "react-scripts": "latest"
+  }
+}

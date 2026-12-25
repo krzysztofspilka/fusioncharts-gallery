@@ -50,6 +50,14 @@ test("gallery shows three tiles per row beside the sidebar on desktop", async ({
   expect(tops[3]).toBeGreaterThan(tops[0]);
 });
 
+test("the Charts overview ends with a tile that opens the dashboards", async ({ page }) => {
+  await visit(page, "/demos/charts");
+  const tile = page.locator("a[data-dashboards-tile]");
+  await expect(tile).toContainText("See charts in action");
+  await tile.click();
+  await expect(page).toHaveURL(/\/demos\/dashboards$/);
+});
+
 test("category chips filter the gallery without jumping the page", async ({ page }) => {
   await visit(page, ROUTES.charts);
   await page.evaluate(() => window.scrollTo(0, 400));
@@ -86,7 +94,7 @@ test("header has the site sections in order, the AI Builder link and no trial bu
     await expect(ai).toHaveAttribute("target", "_blank");
     await expect(ai).toHaveAttribute("title", "FusionDev AI");
     const names = await header.getByRole("navigation", { name: "Primary" }).getByRole("link").allTextContents();
-    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Comparisons", "Connectors", "Editor", "AI Builder"]);
+    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Comparisons", "Data sources", "Integrations", "Editor", "AI Builder"]);
   }
 });
 
@@ -99,9 +107,9 @@ test("logo loads and returns to the home page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
-test("chart page shows about, where it works best and related charts", async ({ page }) => {
+test("chart page says what the chart is, where it works best and which charts are related", async ({ page }) => {
   await visit(page, demo("bubble-chart"));
-  await expect(page.getByRole("heading", { name: "About this chart" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What is a Bubble Chart?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Where it works best" })).toBeVisible();
   const points = page.locator('section[aria-labelledby="best-for"] li');
   expect(await points.count()).toBeGreaterThanOrEqual(4);

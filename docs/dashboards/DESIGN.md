@@ -59,6 +59,9 @@ its panel title, so keep that title, or update `PRIMARY_PANEL` in `tests/dashboa
 | metro-control | Line controller | Line diagram |
 | autonomous-mine | Remote operations supervisor | Pit map |
 | semiconductor-fab | Fab yield engineer | SPC charts, with the wafer map beside it |
+| crypto-trading | Individual trader | Bitcoin price, with the buy and sell ticket beside it |
+| pharma-pipeline | Head of R&D | Approvals by year, with the deciding results beside it |
+| ev-factory | Plant manager | Where the line loses cars, a map of every station and buffer |
 
 ## Priority
 

@@ -114,6 +114,53 @@
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235a6175' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
 }
 
+/*
+ * The integrations use shadcn/ui's token names, so their code works in a project that already has them. Here
+ * those names point at this site's own colors. `accent` and `muted` are left out: this site uses both for other things.
+ */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--brand);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--surface-2);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--bad);
+  --color-border: var(--border);
+  --color-input: var(--control-border);
+  --color-ring: var(--brand-2);
+}
+:root,
+[data-theme] {
+  --foreground: var(--text);
+  --muted-foreground: var(--text-muted);
+  --card: var(--surface);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --chart-1: #8a6eff;
+  --chart-2: #28d9c5;
+  --chart-3: #5b8def;
+  --chart-4: #f5a623;
+  --chart-5: #ff6b9d;
+  --chart-6: #b18bff;
+  --chart-7: #3dd68c;
+  --chart-8: #ff7a59;
+}
+[data-theme="light"] {
+  --chart-1: #6d4bff;
+  --chart-2: #0fb5a4;
+  --chart-3: #348cef;
+  --chart-4: #e58a00;
+  --chart-5: #e0457b;
+  --chart-6: #8b5cf6;
+  --chart-7: #1b9f4c;
+  --chart-8: #e95f10;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -200,6 +247,17 @@
 
   .brand-mark {
     background-image: linear-gradient(135deg, #6d4bff, #1e44c4);
+  }
+
+  /* A data source's or an integration's tile, washed with its category's soft color: `--tint`, from lib/tint. */
+  .tint-tile {
+    border-color: color-mix(in srgb, var(--tint) 38%, var(--border));
+    background-color: color-mix(in srgb, var(--tint) 10%, var(--surface));
+  }
+  .tint-tile:hover,
+  .tint-tile:target {
+    border-color: color-mix(in srgb, var(--tint) 65%, var(--border));
+    background-color: color-mix(in srgb, var(--tint) 14%, var(--surface));
   }
 
   .tok-keyword {

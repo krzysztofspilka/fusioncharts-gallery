@@ -95,8 +95,10 @@ export function Shortcuts({ path }: { path: string }) {
           toggle();
           break;
         case "/": {
-          // The first search box on screen: the sidebar's while it shows, otherwise the page's own.
-          const input = [...document.querySelectorAll<HTMLInputElement>('input[type="search"]')].find(isShown);
+          // The first search box on screen: the sidebar's while it shows, otherwise the page's own. A page whose own
+          // box finds more than the sidebar's marks it with `data-page-search`, and that one goes first.
+          const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type="search"]')].filter(isShown);
+          const input = boxes.find((box) => "pageSearch" in box.dataset) ?? boxes[0];
           if (input) {
             e.preventDefault();
             input.focus();

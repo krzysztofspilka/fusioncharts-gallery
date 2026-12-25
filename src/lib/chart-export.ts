@@ -12,16 +12,6 @@ import { SVELTE_FC_IMPORT, svelteScript } from "@/lib/svelte-snippet";
 
 export type Framework = "react" | "typescript" | "angular" | "svelte" | "javascript" | "html" | "prompt";
 
-/** The Code tab's frameworks, in tab order. */
-export const FRAMEWORKS: { id: Framework; label: string }[] = [
-  { id: "react", label: "React" },
-  { id: "typescript", label: "TypeScript" },
-  { id: "angular", label: "Angular" },
-  { id: "svelte", label: "Svelte" },
-  { id: "javascript", label: "JavaScript" },
-  { id: "html", label: "HTML" },
-  { id: "prompt", label: "AI prompt" },
-];
 export type PkgManager = "npm" | "pnpm" | "yarn" | "cdn";
 
 export interface CodeFile {
@@ -78,6 +68,10 @@ export interface SnippetSource {
   links?: { api: string; docs: string };
   /** A drawing made of annotations, whose chart data stays empty. */
   drawn?: boolean;
+  /** A data source that is text rather than an object: XML, or the address of a file the chart fetches itself. */
+  text?: { format: "xml" | "jsonurl" | "xmlurl"; value: string };
+  /** HTML the chart's code works with, such as a file input. Every snippet puts it above the chart. */
+  markup?: string;
 }
 
 interface Module {
@@ -174,9 +168,19 @@ function dataSourceLiteral(source: Record<string, unknown>, fields: Record<strin
   return ["const dataSource = {", ...lines, "};"].join("\n");
 }
 
-function dataBlock(m: Model): string {
-  const t = m.config.timeseries;
+/** How the chart reads its data source, as `dataFormat` names it. */
+const formatOf = (m: Model) => m.text?.format ?? "json";
+
+/** A demo's own code steps, with their types where the snippet is TypeScript. */
+function codeOf(m: Model, ts: boolean) {
   const steps = m.config.code;
+  return ts && steps?.typed ? { ...steps, ...steps.typed } : steps;
+}
+
+function dataBlock(m: Model, ts: boolean): string {
+  const t = m.config.timeseries;
+  const steps = codeOf(m, ts);
+  if (m.text) return `const dataSource = ${m.text.format === "xml" ? `\`${m.text.value}\`` : JSON.stringify(m.text.value)};`;
   // A grid of charts: the code builds the list `charts`, or the list is printed as it is.
   if (m.config.grid) return steps?.before || `const charts = ${json(m.config.grid.charts)};`;
   const before = steps?.before ? [steps.before, ""] : [];
@@ -286,7 +290,7 @@ function reactSetup(m: Model, extra: string[] = []): string {
 
 function body(m: Model, ts: boolean): string {
   return [
-    dataBlock(m),
+    dataBlock(m, ts),
     ...(m.config.link ? ["", `const linkSettings = ${json(m.config.link)};`] : []),
     ...(m.config.feed ? ["", feedBlock(m.config.feed, ts)] : []),
   ].join("\n");
@@ -297,13 +301,16 @@ const LINK_TYPE = "{ configureLink: (settings: object) => void }";
 
 /** The chart parts live code uses, for TypeScript snippets. */
 const LIVE_TYPE = "{ options: { containerElement: HTMLElement }; annotations: { update: (id: string, attrs: object) => void }; setJSONData: (data: object) => void }";
+const LIVE_FEED_TYPE = "{ feedData: (data: object) => void }";
+const LIVE_EVENT_TYPE = "{ addEventListener: (name: string, listener: () => void) => void; setJSONData: (data: object) => void }";
+const liveType = (live: string) => (live.includes("chart.feedData(") ? LIVE_FEED_TYPE : live.includes("chart.addEventListener(") ? LIVE_EVENT_TYPE : LIVE_TYPE);
 
 /** Live code as the body of a function that runs it and returns its clean-up, indented to sit in a block. */
 const liveBlock = (live: string, indent: number) => indentBlock(["(() => {", indentBlock(live, 2), "})()"].join("\n"), indent).trimStart();
 
 function reactFile(m: Model, ts: boolean): string {
   const feed = m.config.feed;
-  const live = m.config.code?.live;
+  const live = codeOf(m, ts)?.live;
   const reactImports = feed || live ? [`import { useEffect, useRef } from "react";`] : [];
   const lines = [
     reactSetup(m, reactImports),
@@ -328,21 +335,20 @@ function reactFile(m: Model, ts: boolean): string {
     lines.push(indentBlock(gridJsx(m, m.config.grid), 2), "}");
     return lines.join("\n");
   }
-  lines.push(
-    "  return (",
-    "    <ReactFC",
-    `      type="${m.type}"`,
-    `      width="100%"`,
-    `      height="${m.height}"`,
-    `      dataFormat="json"`,
-    "      dataSource={dataSource}",
-    ...(feed ? [`      onRender={(chart${ts ? `: { feedData: (data: ${feedArg(feed)}) => void }` : ""}) => {`, "        chartRef.current = chart;", "      }}"] : []),
-    ...(m.config.link ? [`      onRender={(chart${ts ? `: ${LINK_TYPE}` : ""}) => chart.configureLink(linkSettings)}`] : []),
-    ...(live ? [`      onRender={(chart${ts ? `: ${LIVE_TYPE}` : ""}) => {`, `        stopLive.current = ${liveBlock(live, 8)};`, "      }}"] : []),
-    "    />",
-    "  );",
-    "}",
-  );
+  const chart = [
+    "<ReactFC",
+    `  type="${m.type}"`,
+    `  width="100%"`,
+    `  height="${m.height}"`,
+    `  dataFormat="${formatOf(m)}"`,
+    "  dataSource={dataSource}",
+    ...(feed ? [`  onRender={(chart${ts ? `: { feedData: (data: ${feedArg(feed)}) => void }` : ""}) => {`, "    chartRef.current = chart;", "  }}"] : []),
+    ...(m.config.link ? [`  onRender={(chart${ts ? `: ${LINK_TYPE}` : ""}) => chart.configureLink(linkSettings)}`] : []),
+    ...(live ? [`  onRender={(chart${ts ? `: ${liveType(live)}` : ""}) => {`, `    stopLive.current = ${liveBlock(live, 4)};`, "  }}"] : []),
+    "/>",
+  ].join("\n");
+  const markup = m.markup ? ["<>", indentBlock(`${m.markup}\n${chart}`, 2), "</>"].join("\n") : chart;
+  lines.push("  return (", indentBlock(markup, 4), "  );", "}");
   return lines.join("\n");
 }
 
@@ -350,16 +356,17 @@ function angularFile(m: Model): string {
   const feed = m.config.feed;
   const grid = m.config.grid;
   const template = grid ? gridTemplate(m, grid) : [
+    ...(m.markup ? [m.markup] : []),
     "<fusioncharts",
     `  type="${m.type}"`,
     `  width="100%"`,
     `  height="${m.height}"`,
-    `  dataFormat="json"`,
+    `  dataFormat="${formatOf(m)}"`,
     `  [dataSource]="dataSource"`,
     ...(feed || m.config.link || m.config.code?.live ? [`  (initialized)="initialized($event)"`] : []),
     "></fusioncharts>",
   ];
-  const live = m.config.code?.live;
+  const live = codeOf(m, true)?.live;
   const cls = grid
     ? ["export class ChartComponent {", "  charts = charts;", "}"]
     : live
@@ -368,7 +375,7 @@ function angularFile(m: Model): string {
         "  dataSource = dataSource;",
         "  private stopLive = () => {};",
         "",
-        `  initialized(event: { chart: ${LIVE_TYPE} }) {`,
+        `  initialized(event: { chart: ${liveType(live)} }) {`,
         "    const chart = event.chart;",
         `    this.stopLive = ${liveBlock(live, 4)};`,
         "  }",
@@ -444,7 +451,7 @@ function svelteFile(m: Model): string {
     body(m, false),
   ];
   if (grid) return [svelteScript(script), "", ...svelteGrid(m, grid)].join("\n");
-  script.push("", "const chartConfigs = {", `  type: "${m.type}",`, `  width: "100%",`, `  height: "${m.height}",`, `  dataFormat: "json",`, "  dataSource,", "};");
+  script.push("", "const chartConfigs = {", `  type: "${m.type}",`, `  width: "100%",`, `  height: "${m.height}",`, `  dataFormat: "${formatOf(m)}",`, "  dataSource,", "};");
   const bound = Boolean(feed || link || live);
   if (bound) script.push("", "let chart = $state.raw();");
   if (feed) {
@@ -452,7 +459,7 @@ function svelteFile(m: Model): string {
   }
   if (link) script.push("", "$effect(() => {", "  chart?.configureLink(linkSettings);", "});");
   if (live) script.push("", "function startLive(chart) {", indentBlock(live, 2), "}", "", "$effect(() => {", "  if (chart) return startLive(chart);", "});");
-  return [svelteScript(script), "", `<SvelteFC {...chartConfigs}${bound ? " bind:chart" : ""} />`].join("\n");
+  return [svelteScript(script), "", ...(m.markup ? [m.markup, ""] : []), `<SvelteFC {...chartConfigs}${bound ? " bind:chart" : ""} />`].join("\n");
 }
 
 function svelteGrid(m: Model, grid: ChartGrid): string[] {
@@ -470,11 +477,11 @@ function svelteGrid(m: Model, grid: ChartGrid): string[] {
 /** CSS columns for a grid of charts: as many as fit, up to the demo's number, none narrower than its minimum. */
 const gridColumns = (grid: ChartGrid) => `repeat(auto-fit, minmax(max(${grid.minWidth}px, calc((100% - ${(grid.columns - 1) * 12}px) / ${grid.columns})), 1fr))`;
 
-/** The element the chart, or a grid of charts, renders into. */
+/** The element the chart, or a grid of charts, renders into, under any HTML its code works with. */
 const container = (m: Model) =>
   m.config.grid
     ? `<div id="chart-container" style="display: grid; grid-template-columns: ${gridColumns(m.config.grid)}; gap: 12px"></div>`
-    : `<div id="chart-container"></div>`;
+    : `${m.markup ? `${m.markup}\n` : ""}<div id="chart-container"></div>`;
 
 /** One chart for each item of `charts`, each in a box named for screen readers. */
 function gridJsx(m: Model, grid: ChartGrid): string {
@@ -532,7 +539,7 @@ function instance(m: Model, renderAt: string): string {
     `  renderAt: "${renderAt}",`,
     `  width: "100%",`,
     `  height: "${m.height}",`,
-    `  dataFormat: "json",`,
+    `  dataFormat: "${formatOf(m)}",`,
     "  dataSource,",
     "});",
     "",
@@ -551,7 +558,7 @@ function javascriptFiles(m: Model): CodeFile[] {
         "<!doctype html>",
         `<html lang="en">`,
         "  <body>",
-        `    ${container(m)}`,
+        indentBlock(container(m), 4),
         `    <script type="module" src="./main.js"></script>`,
         "  </body>",
         "</html>",
@@ -594,7 +601,7 @@ function htmlFile(m: Model): string {
     ...m.scripts.map((src) => `    <script src="${src}"></script>`),
     "  </head>",
     "  <body>",
-    `    ${container(m)}`,
+    indentBlock(container(m), 4),
     "    <script>",
     indentBlock(browserScript(m), 6),
     "    </script>",
@@ -618,6 +625,8 @@ function promptFile(m: Model): string {
     links: m.links ?? defaultLinks(m.type),
     drawn: Boolean(m.drawn),
     feedCode: m.config.feed ? feedBlock(m.config.feed, false) : undefined,
+    text: m.text,
+    markup: m.markup,
   });
 }
 
@@ -704,7 +713,7 @@ export function sourceInstallSteps(src: SnippetSource, pm: PkgManager): InstallS
     },
     {
       title: "Render the chart (full data on the Code tab)",
-      code: m.config.grid ? gridJsx(m, m.config.grid) : ["<ReactFC", `  type="${m.type}"`, `  width="100%"`, `  height="${m.height}"`, `  dataFormat="json"`, "  dataSource={dataSource}", "/>"].join("\n"),
+      code: m.config.grid ? gridJsx(m, m.config.grid) : ["<ReactFC", `  type="${m.type}"`, `  width="100%"`, `  height="${m.height}"`, `  dataFormat="${formatOf(m)}"`, "  dataSource={dataSource}", "/>"].join("\n"),
     },
     { title: "In Next.js, load the chart in the browser only", code: NEXT_LOADER },
     { title: "In Svelte, install svelte-fusioncharts in place of react-fusioncharts", code: `${INSTALL[pm]} ${svelteDependencies(m).join(" ")}` },
@@ -748,7 +757,7 @@ export function openInStackBlitz(src: SnippetSource, framework: Framework = "htm
     `    <style>body { margin: 16px; font-family: Inter, system-ui, sans-serif; }</style>`,
     "  </head>",
     "  <body>",
-    `    ${container(m)}`,
+    indentBlock(container(m), 4),
     "  </body>",
     "</html>",
   ].join("\n");
@@ -770,6 +779,7 @@ const PACKAGE_VERSIONS: Record<string, string> = {
   "d3-geo": "^3.1.2",
   "d3-hierarchy": "^3.1.3",
   "d3-voronoi-treemap": "^1.1.2",
+  papaparse: "^5.5.0",
   "topojson-client": "^3.1.0",
   "world-atlas": "^2.0.2",
 };

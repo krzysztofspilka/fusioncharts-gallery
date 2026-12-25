@@ -8,7 +8,7 @@ import { OPEN_SIDEBAR } from "@/lib/site";
 import { ThemeScope } from "@/components/theme";
 import { SearchIcon } from "@/components/Icon";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { framePanel, FrameToolbar, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { framePanel, FrameToolbar, useFrameTabs, useFullscreen } from "@/components/charts/FrameParts";
 import { MapStage, type AreaClick } from "./MapExplorer.map";
 import { AboutMap, AreaList, MapKey, MapSource, RelatedMaps, Trail } from "./MapExplorer.parts";
 import { retirePin, WorldPin } from "./MapExplorer.pin";
@@ -30,7 +30,7 @@ export function MapExplorer() {
   const areas = useMemo(() => drillAreas(alias), [alias]);
   const byId = useMemo(() => new Map(areas.map((a) => [a.id.toLowerCase(), a])), [areas]);
 
-  const [tab, setTab] = useState<FrameTab>("preview");
+  const { tab, setTab, way } = useFrameTabs();
   const [full, setFull] = useState(false);
   const exit = useCallback(() => setFull(false), []);
   // Ties the toolbar's tabs to their panels.
@@ -97,7 +97,7 @@ export function MapExplorer() {
         aria-label="Map explorer"
         className={cn(full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "scroll-mt-20 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]")}
       >
-        <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={setTab} title={name} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
+        <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={setTab} way={way} title={name} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
         <div className={cn("relative", full && "flex min-h-0 flex-1 flex-col")}>
           {/* The explorer stays on behind the code, so the map and the reader's place in it are kept. */}
           <div
@@ -140,7 +140,7 @@ export function MapExplorer() {
           </div>
           {tab !== "preview" && (
             <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
-              <MapSource row={row} mode={mode} tab={tab} />
+              <MapSource row={row} mode={mode} tab={tab} way={way} />
             </div>
           )}
         </div>

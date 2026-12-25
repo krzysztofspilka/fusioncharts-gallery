@@ -1,5 +1,5 @@
 import { copyText } from "@/lib/clipboard";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCESSIBLE_PRESETS, FONTS, paletteFor, PRESETS, presetById, type Density, type LegendPosition, type Mode, type Preset, type Theme } from "@/lib/builder/presets";
 import { decodeState, defaultState, encodeState, loadSavedState, MAX_TEXT, saveState, type EditorState } from "@/lib/builder/share";
 import { generatePalette, HARMONIES, isHex, type Harmony } from "@/lib/builder/palette";
@@ -16,7 +16,7 @@ import { CodeDrawer } from "@/components/builder/CodeDrawer";
 import { DataGrid } from "@/components/builder/DataGrid";
 import { ConfirmDialog } from "@/components/builder/ConfirmDialog";
 
-const PACKS: ("charts" | "powercharts")[] = ["charts", "powercharts"];
+const PACKS: "charts"[] = ["charts"];
 
 type State = EditorState;
 
@@ -353,14 +353,13 @@ export default function ChartBuilder() {
           </button>
         </div>
 
-        {/* Every type fits without scrolling: a few rows on narrow screens, one full row on wide ones. */}
+        {/* The eight types fill the width without scrolling: two rows of four on a phone, one row on anything wider. */}
         <div
           role="radiogroup"
           aria-label="Chart type"
           // One Tab stop, on the type chosen; the arrow keys choose the type beside it.
           onKeyDown={arrowKeys({ kind: "radios", ids: TYPE_IDS, chosen: type, choose: (id) => setState((s) => ({ ...s, type: id })) })}
-          className="grid grid-cols-4 gap-1 sm:grid-cols-6 xl:grid-cols-[repeat(var(--types),minmax(0,1fr))]"
-          style={{ "--types": CHART_TYPES.length } as CSSProperties}
+          className="grid grid-cols-4 gap-1 sm:grid-cols-8"
         >
           {CHART_TYPES.map((t) => (
             <button

@@ -4,6 +4,7 @@ import { chartHref } from "@/lib/catalog";
 import { comparisonHref, DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { dashboardHref } from "@/lib/dashboards";
 import { mapDemoHref } from "@/lib/map-demos";
+import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
 import { openCommandMenu, visit } from "./helpers";
 
@@ -27,7 +28,10 @@ const PAGES: { path: string; charts?: boolean }[] = [
   { path: ROUTES.comparisons },
   { path: comparisonHref("highcharts") },
   { path: DYNAMIC_PATH },
-  { path: ROUTES.connectors },
+  { path: ROUTES.dataSources },
+  { path: ROUTES.integrations },
+  { path: `${ROUTES.integrations}/shadcn-ui` },
+  { path: dataSourceHref("json"), charts: true },
   { path: "/this-page-does-not-exist" },
 ];
 

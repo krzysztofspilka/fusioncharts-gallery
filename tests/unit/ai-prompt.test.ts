@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { apiUrl, CHARTS, getChart } from "@/lib/catalog";
 import { loadAllBuilders } from "@/lib/builders";
-import { aiPromptFor, codeFiles, FRAMEWORKS, snippetFiles, sourcePrompt, type SnippetSource } from "@/lib/chart-export";
+import { aiPromptFor, codeFiles, snippetFiles, sourcePrompt, type SnippetSource } from "@/lib/chart-export";
+import { FRAMEWORKS } from "@/lib/frameworks";
 import { CHART_TYPES, exportFiles, SAMPLE_DATA } from "@/lib/builder/theme";
 import { DEFAULT_PRESET } from "@/lib/builder/presets";
 

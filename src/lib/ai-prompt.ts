@@ -21,6 +21,10 @@ export interface PromptInput {
   drawn: boolean;
   /** The JavaScript that builds the feed values, when the chart takes live data. */
   feedCode?: string;
+  /** A data source that is text: XML, or the address of a file the chart fetches itself. */
+  text?: { format: "xml" | "jsonurl" | "xmlurl"; value: string };
+  /** HTML the example's code works with, above the chart. */
+  markup?: string;
 }
 
 /** The FusionCharts CDN's unversioned address, so a prompt never pins an old release. */
@@ -141,6 +145,12 @@ function jsonOrShape(value: unknown, name: string, intro = `The full \`${name}\`
 function dataSection(p: PromptInput): string[] {
   const { config } = p;
   const lines = ["## Data", ""];
+  if (p.text) {
+    const { format, value } = p.text;
+    lines.push(`Set \`dataFormat\` to \`${format}\`. The \`dataSource\` is ${format === "xml" ? "this XML string" : "the address of a file, which the chart fetches itself"}:`, "", fence(format === "xml" ? "xml" : "text", value));
+    return lines;
+  }
+  if (p.markup) lines.push("The page holds this HTML, above the chart. The code under Behavior reads it:", "", fence("html", p.markup), "");
   if (config.grid) {
     lines.push(
       `The example draws ${config.grid.charts.length} small \`${p.type}\` charts, one for each item in this list:`,
@@ -179,6 +189,8 @@ function dataSection(p: PromptInput): string[] {
 function fetchNote(config: ChartConfig): string[] {
   const url = config.code?.live?.match(/fetch\("([^"]+)"\)/)?.[1];
   if (!url) return [];
+  const { data } = config.dataSource as { data?: unknown };
+  if (Array.isArray(data) && data.length === 0) return ["", `The chart starts empty. Once it has rendered, it loads its data from \`${url}\`. Put your own address there. The steps are under Behavior.`];
   return [
     "",
     `The example draws these rows first. Once the chart has rendered, it loads the full series from \`${url}\` on the demo site.`,
@@ -315,7 +327,7 @@ function setupSection(p: PromptInput): string[] {
 }
 
 /** The prompt rules every example shares: the reader's task, then how to do it well. */
-export function taskAndRules(task: string): string[] {
+export function taskAndRules(task: string, format = "JSON"): string[] {
   return [
     "## Your task",
     "",
@@ -323,7 +335,7 @@ export function taskAndRules(task: string): string[] {
     "",
     "## Rules",
     "",
-    "- Use the FusionCharts JSON data format.",
+    `- Use the FusionCharts ${format} data format.`,
     "- Do not invent attributes. Check each one in the API reference above.",
     "- Keep it accessible. Keep the caption and the source line, and offer the data as a table too.",
   ];
@@ -340,7 +352,7 @@ export function promptMarkdown(p: PromptInput): string {
     behaviourSection(p),
     gotchas(p),
     ["## References", "", `- API reference: ${p.links.api}`, `- Docs: ${p.links.docs}`],
-    taskAndRules("Rebuild this chart in [framework]. Then adapt it to [my data]."),
+    taskAndRules("Rebuild this chart in [framework]. Then adapt it to [my data].", p.text?.format.startsWith("xml") ? "XML" : "JSON"),
   ];
   return sections
     .filter((s) => s.length)

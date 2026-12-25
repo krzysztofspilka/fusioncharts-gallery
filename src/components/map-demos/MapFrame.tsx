@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { chartsIn } from "@/lib/fusion";
 import { ThemeScope } from "@/components/theme";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { CodePanel, framePanel, FrameToolbar, InstallPanel, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { CodePanel, framePanel, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
 
 /**
  * The code of the main map a live example draws, read from the chart on screen: its type and its data as they are now.
@@ -26,7 +26,7 @@ async function mainMap(root: HTMLElement, title: string): Promise<SnippetSource 
  */
 export function MapFrame({ title, children }: { title: string; children: ReactNode }) {
   const { choice, mode, site, choose } = useChartTheme();
-  const [tab, setTab] = useState<FrameTab>("preview");
+  const { tab, setTab, way } = useFrameTabs();
   const [full, setFull] = useState(false);
   const [source, setSource] = useState<SnippetSource | null>(null);
   // True while the map on screen is being read for the Code and Install tabs.
@@ -54,7 +54,7 @@ export function MapFrame({ title, children }: { title: string; children: ReactNo
 
   return (
     <section ref={card} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]"}>
-      <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={show} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
+      <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={show} way={way} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
       <div className={cn("relative", full && "min-h-0 flex-1", tab !== "preview" && "min-h-[480px]")}>
         {/* The example stays on, out of sight, behind the code, so it keeps its state and the code its moment. */}
         <div
@@ -76,7 +76,7 @@ export function MapFrame({ title, children }: { title: string; children: ReactNo
             ) : tab === "code" ? (
               <CodePanel files={files} />
             ) : (
-              <InstallPanel steps={steps} prompt={() => files("prompt")} />
+              <InstallPanel steps={steps} prompt={() => files("prompt")} way={way} />
             )}
           </div>
         )}

@@ -2,14 +2,17 @@ import {
   Activity,
   Atom,
   AudioWaveform,
+  BatteryCharging,
   CarTaxiFront,
   ChartBar,
   ChartCandlestick,
   ChartPie,
+  Coins,
   Container,
   Cpu,
   CreditCard,
   Flag,
+  FlaskConical,
   GitPullRequest,
   Hospital,
   Landmark,
@@ -64,6 +67,9 @@ const ICONS: Record<string, LucideIcon> = {
   "metro-control": TrainFront,
   "autonomous-mine": Pickaxe,
   "semiconductor-fab": Microchip,
+  "pharma-pipeline": FlaskConical,
+  "ev-factory": BatteryCharging,
+  "crypto-trading": Coins,
 };
 
 export function DashboardIcon({ slug, className }: { slug: string; className?: string }) {

@@ -41,6 +41,7 @@ export const project: ChartGroup = {
       blurb: "Tasks with their completed share",
       tags: ["gantt", "progress", "status", "project", "tracking"],
       related: ["gantt", "gantt-with-dependencies", "draggable-gantt", "bullet-graph", "radial-bar", "stacked-bar"],
+      aspect: "3/2",
     },
     {
       slug: "gantt-with-non-working-days",
@@ -91,7 +92,7 @@ export const project: ChartGroup = {
       blurb: "A numbered plan with a full task table",
       tags: ["gantt", "work breakdown", "wbs", "table", "project plan"],
       related: ["gantt-with-task-table", "gantt-with-summary-tasks", "gantt-with-progress", "gantt", "scrollable-gantt", "org-chart"],
-      minWidth: 800,
+      minWidth: 880,
       aspect: "4/3",
       phoneAspect: "2/3",
     },

@@ -1,6 +1,6 @@
 # Real data in the dashboards
 
-18 of the 30 dashboards replay real open data. Each one says on screen what is real and what is simulated, and names at least two sources on two different sites. A dashboard's catalog entry in `src/lib/dashboards.ts` has a `data` field exactly when it draws real data.
+20 of the 33 dashboards replay real open data. Each one says on screen what is real and what is simulated, and names at least two sources on two different sites. A dashboard's catalog entry in `src/lib/dashboards.ts` has a `data` field exactly when it draws real data.
 
 Every source line reads its links from one exported list, so the page and the tests can't drift apart. `tests/unit/dashboard-sources.test.ts` checks that every dashboard with real data exports that list, with two sources or more on two different sites. Licence questions are in [`../legal-review.md`](../legal-review.md), and how to refresh each dataset is in [`../data-refresh.md`](../data-refresh.md).
 
@@ -26,6 +26,8 @@ Every source line reads its links from one exported list, so the page and the te
 | Ski Resort | The 2025–26 winter at Fremont Pass, Colorado | NRCS SNOTEL, NWS Climax, NOAA HRRR via Open-Meteo | `pnpm gen:ski-data` |
 | Container Terminal | Rotterdam's container volumes by quarter | Port of Rotterdam, Eurostat | `pnpm gen:container-terminal-data` |
 | Metro Control | Subway entries on 29 October 2026 | MTA hourly and daily ridership, Governor of New York, Time Out | `pnpm gen:metro-control-data` |
+| Pharma R&D Pipeline | Success rates by phase, sizes and lengths of company trials, new medicines approved each year | ClinicalTrials.gov, FDA, two published studies | `pnpm gen:pharma-pipeline-data` |
+| Crypto Trading | Every trade and price of 22 December 2026 for three coins, block by block | Ethereum's public ledger through SQD Portal and PublicNode, Chainlink price rounds | `pnpm gen:crypto-trading-data` |
 
 Where the lists live: `X.real.ts` exports `SOURCES` for most dashboards. Airline Operations and Metro Control read `REAL_SOURCES`, and Container Terminal reads `PORT_SOURCES`, from their `X.data.ts`. The `.real.ts` modules of Earthquake Watch, Election Night and Taxi Fleet hold only the sources, by hand, because their data lives in a `.data.ts` that a script writes.
 
@@ -166,6 +168,23 @@ Where the lists live: `X.real.ts` exports `SOURCES` for most dashboards. Airline
 - **Simulated:** the trains and everything else.
 - **Sources and terms:** the MTA's hourly and daily ridership on data.ny.gov, under the OPEN-NY terms. The Governor of New York and Time Out New York confirm the record.
 - **Files:** `MetroControl.data.ts`, written by `scripts/metro-control-data.mjs`.
+
+### Pharma R&D Pipeline
+
+- **Real:** success rates by phase in six disease areas from two studies, phase lengths, the median size and length of completed company trials, and the FDA's yearly count of new medicines from 2010 to 21 December 2026.
+- **Simulated:** the company Aldermoor Therapeutics, its 20 candidates, their enrollment, results and all money. The odds and later phase lengths behind them are the real averages. The preclinical step is an assumption, as neither study covers it.
+- **Sources and terms:** ClinicalTrials.gov, whose terms ask to be named, to show the date the registry processed the data and to state any change. The subtitle shows the date, and the footnote says the medians are ours. The FDA, public domain. Wong, Siah and Lo in Biostatistics, CC BY 4.0. The report by BIO, Informa and QLS Advisors is copyrighted, so only its plain figures are typed in.
+- **Checks:** the FDA's compilation against its yearly lists, and its totals against Zhou et al. in Nature Communications for 2010 to 2023, the same in all 14 years. The two studies agree that phase 2 is the hardest step in every area and that oncology does worst after phase 3. They differ by up to 17 points elsewhere, so the panel shows both and lets the reader choose. Cancer trials take twice as long as others in the registry and in Wong et al. alike.
+- **Files:** `PharmaPipeline.real.ts`, written by `scripts/pharma-pipeline-data.mjs`.
+
+### Crypto Trading
+
+- **Real:** the price of bitcoin, ether and gold at the end of every 12-second block on 22 December 2026, UTC, and 13,362 trades in seven public pools on the Ethereum ledger. Bitcoin trades there as WBTC and gold as PAXG, tokens backed one for one. The depth chart and the price impact come from the liquidity those pools reported at each price that day.
+- **Simulated:** the practice account, its orders and its 1% fee. Depth at prices the day never reached repeats the nearest reading.
+- **Cleaning:** one trade per transaction. Transactions that buy and sell the same coin at once are left out as bots, and so are same-size pairs by one account in one block. A price is taken at the end of a block, so a push and a pull inside one leave no mark. One 4% dent in the small gold pools, traded back within seconds, is left out with its 12 trades. So are trades under $100, or under $25 for gold.
+- **Sources and terms:** the trades are public facts on the ledger. They are read through SQD's keyless Portal, which publishes no terms for the data. PublicNode's terms say ledger data is not its content and may be shown to users. No exchange or price site is used, as their terms bar republishing.
+- **Checks:** Chainlink's price rounds for each coin, a median gap of 0.02% to 0.14% and 0.42% at most. 40 trades spread over the day were read again from PublicNode, and all matched in amount, price, block and time. The script stops over 0.3% and 1%, or on any mismatch.
+- **Files:** `CryptoTrading.real.ts`, written by `scripts/crypto-trading-data.mjs`.
 
 ## Adding a real-data dashboard
 

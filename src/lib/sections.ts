@@ -1,15 +1,16 @@
 import { CATEGORY_HOME, type Category } from "@/lib/catalog";
 import { isWithin, ROUTES } from "@/lib/routes";
 
-/** The site sections with a sidebar: the two chart categories, Maps, Dashboards, Comparisons and Connectors. */
-export type Section = Category | "maps" | "dashboards" | "comparisons" | "connectors";
+/** The site sections with a sidebar: the two chart categories, Maps, Dashboards, Comparisons, Data sources and Integrations. */
+export type Section = Category | "maps" | "dashboards" | "comparisons" | "data-sources" | "integrations";
 
 export const SECTION_HOME: Record<Section, { label: string; href: string }> = {
   ...CATEGORY_HOME,
   maps: { label: "Maps", href: ROUTES.maps },
   dashboards: { label: "Dashboards", href: ROUTES.dashboards },
   comparisons: { label: "Comparisons", href: ROUTES.comparisons },
-  connectors: { label: "Connectors", href: ROUTES.connectors },
+  "data-sources": { label: "Data sources", href: ROUTES.dataSources },
+  integrations: { label: "Integrations", href: ROUTES.integrations },
 };
 
 /** The section a page belongs to, which decides what its sidebar lists. Pages outside them have no sidebar. */

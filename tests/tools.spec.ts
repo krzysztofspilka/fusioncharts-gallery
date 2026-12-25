@@ -417,7 +417,7 @@ test("chart builder's radio groups and code tabs follow the arrow keys", async (
   await expect(type("Bar")).toBeChecked();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowUp");
-  await expect(type("Radar")).toBeChecked();
+  await expect(type("Doughnut")).toBeChecked();
   await expect(types.locator('[role="radio"][tabindex="0"]')).toHaveCount(1);
 
   await openControls(page, viewport);
@@ -512,7 +512,9 @@ test("on mobile the map explorer shows the map first and lists maps in the site 
   test.skip(!narrow(viewport), "mobile layout");
   await visit(page, ROUTES.allMaps);
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
-  expect((await page.getByRole("img", { name: /^Map of / }).boundingBox())?.y ?? Infinity).toBeLessThan((viewport?.height ?? 0) / 2);
+  // The whole map is on the first screen, under the card's two rows of buttons.
+  const box = await page.getByRole("img", { name: /^Map of / }).boundingBox();
+  expect(box ? box.y + box.height : Infinity).toBeLessThan(viewport?.height ?? 0);
 
   const nav = page.getByRole("navigation", { name: "Maps" });
   const drawer = page.getByRole("dialog", { name: "Maps menu" });

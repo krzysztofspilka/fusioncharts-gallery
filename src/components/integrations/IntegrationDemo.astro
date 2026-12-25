@@ -1,0 +1,41 @@
+---
+import SolarPage from "@/components/integrations/demos/astro/SolarPage.astro";
+import { CountryChart } from "@/components/integrations/demos/axios/CountryChart";
+import { SortableTiles } from "@/components/integrations/demos/dnd-kit/SortableTiles";
+import { LocalizedChart } from "@/components/integrations/demos/i18next/LocalizedChart";
+import { MotionTiles } from "@/components/integrations/demos/motion/MotionTiles";
+import { MuiTheme } from "@/components/integrations/demos/mui/MuiTheme";
+import { SharedView } from "@/components/integrations/demos/nuqs/SharedView";
+import { SavingsForm } from "@/components/integrations/demos/react-hook-form/SavingsForm";
+import { ReduxCrossFilter } from "@/components/integrations/demos/redux-toolkit/ReduxCrossFilter";
+import { ResizableCharts } from "@/components/integrations/demos/resizable-panels/ResizableCharts";
+import { ShadcnCards } from "@/components/integrations/demos/shadcn-ui/ShadcnCards";
+import { TailwindTheme } from "@/components/integrations/demos/tailwind/TailwindTheme";
+import { SolarExplorer } from "@/components/integrations/demos/tanstack/SolarExplorer";
+import { CrossFilter } from "@/components/integrations/demos/zustand/CrossFilter";
+
+/**
+ * A live integration's demo. Astro needs each island named here, so that a page loads its own tool and no other. The two
+ * that keep their state outside the page, in its address or in the browser's own language data, draw in the browser only.
+ */
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+{slug === "astro" && <SolarPage />}
+{slug === "axios" && <CountryChart client:visible />}
+{slug === "dnd-kit" && <SortableTiles client:visible />}
+{slug === "i18next" && <LocalizedChart client:visible />}
+{slug === "motion" && <MotionTiles client:visible />}
+{slug === "mui" && <MuiTheme client:visible />}
+{slug === "nuqs" && <SharedView client:visible />}
+{slug === "react-hook-form" && <SavingsForm client:visible />}
+{slug === "redux-toolkit" && <ReduxCrossFilter client:visible />}
+{slug === "resizable-panels" && <ResizableCharts client:visible />}
+{slug === "shadcn-ui" && <ShadcnCards client:visible />}
+{slug === "tailwind" && <TailwindTheme client:visible />}
+{slug === "tanstack" && <SolarExplorer client:visible />}
+{slug === "zustand" && <CrossFilter client:visible />}

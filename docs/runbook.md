@@ -21,7 +21,7 @@ Netlify reads a few things beside the pages:
 - **Redirects.** The build writes `dist/_redirects` from `src/lib/redirects.ts`: a forced 301 for every old address, about 430 rules.
 - **Two edge functions,** in `netlify/edge-functions/`. Each steps aside if it fails, and Netlify then serves the file the build wrote. Local servers run neither.
   - `markdown.ts` serves each page's Markdown twin as `text/markdown`. It also answers a request that asks for Markdown by name with the page's twin.
-  - `connector-feed.ts` answers `/connectors/feed.txt`, which the connector page "Polling an address" polls. Each answer is a sample reading worked out from the clock, never cached. It takes no input: it reads nothing from the request but its method. The static build holds one frozen reading at that address, and the dev server answers from its own endpoint.
+  - `sample-feed.ts` answers `/data-sources/feed.txt`, which the data source page "Polling an address" polls. Each answer is a sample reading worked out from the clock, never cached. It takes no input: it reads nothing from the request but its method. The static build holds one frozen reading at that address, and the dev server answers from its own endpoint.
 - **Deploy previews.** Netlify builds each pull request at its own address. Previews and branch deploys are never indexed.
 
 CI on GitHub (`.github/workflows/ci.yml`) runs on every pull request and every push to `develop` and `main`. It checks more than Netlify does:
@@ -89,6 +89,7 @@ What a new owner needs access to, and who decides. The repository can't show mos
 | `SITE_BASE` | A sub-path to serve the site under, such as `/fusion`. Empty serves it at the root | Not set on Netlify |
 | `SITE_INDEXING` | `on` asks for search engines and AI crawlers to be let in | `netlify.toml`, for production builds only |
 | `PUBLIC_FUSIONCHARTS_LICENSE` | The FusionCharts licence key. `src/lib/fusion.ts` applies it to every chart. Without it, charts carry the trial mark | Set in the UI, for production builds. Never in the repository |
+| `PUBLIC_WEGLOT_API_KEY` | The Weglot project's public key. It turns on the language menu in the header, and lets the security policy reach Weglot. Without it the menu is left out. The languages themselves are chosen in the Weglot dashboard | Set in the UI, for production builds |
 | `NETLIFY_NEXT_PLUGIN_SKIP` | Stops the leftover Next.js Runtime from running. Remove it with the runtime, above | `netlify.toml` |
 | `CONTEXT` and `URL` | The kind of build and the site's address | Netlify sets them |
 
@@ -112,7 +113,7 @@ The build log says which way it went, and warns why when indexing was asked for 
 
 The policy is one line of `public/_headers`. Its header comment explains each host it names.
 
-- **Fetches.** A page may fetch only from the site itself. That is why the connector pages read saved sample files.
+- **Fetches.** A page may fetch only from the site itself. That is why the data source pages read saved sample files.
 - **Scripts.** They may come only from the site, and from the `/fusioncharts/` folder of the FusionCharts CDN, where map files live.
 - **Inline scripts.** After the build, `'unsafe-inline'` in `script-src` gives way to a SHA-256 hash of each inline script the build wrote. A script injected any other way is blocked, a snippet added in the Netlify UI included.
 - **A production build stops** when that swap can't be made, or when the build has no `_headers` at all. The live site then keeps its policy. Any other build only warns. The log names the cause, such as an inline event handler like `onload`, which no hash can allow.
@@ -182,6 +183,6 @@ Copy the two folders as they are. The branch travels as one file: `git bundle cr
 | A `.md` address returns HTML | The Markdown edge function. Check it on the live site, since local servers don't run it |
 | A production deploy stops with "script-src keeps 'unsafe-inline'" | The log names the cause. When it is an inline event handler, such as `onload`, it names the pages too: move the handler into a script. The live site keeps its old build until the next good one |
 | A page works locally but is broken on the live site | The content security policy. Local servers send no headers. Run `pnpm test:e2e tests/csp.spec.ts --project=chromium` with no `PORT` set, which builds the site and tests it under its headers |
-| The Polling connector page draws a flat line on the live site | The feed's edge function. When it fails, Netlify serves the one reading the build wrote. Check `/connectors/feed.txt` twice: the time in it should move |
+| The page "Polling an address" draws a flat line on the live site | The feed's edge function. When it fails, Netlify serves the one reading the build wrote. Check `/data-sources/feed.txt` twice: the time in it should move |
 
 Nothing reports errors from visitors' browsers yet, so a break can go unnoticed until someone looks. Adding error reporting is on [`roadmap.md`](roadmap.md).

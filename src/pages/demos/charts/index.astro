@@ -4,6 +4,7 @@ import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import MarkdownLink from "@/components/MarkdownLink.astro";
 import { ROUTES } from "@/lib/routes";
 import { Gallery } from "@/components/charts/Gallery";
+import DashboardsTile from "@/components/charts/DashboardsTile.astro";
 ---
 
 <SiteLayout title="Charts">
@@ -14,6 +15,9 @@ import { Gallery } from "@/components/charts/Gallery";
     </div>
     <div class="mt-10">
       <Gallery client:load />
+    </div>
+    <div class="mt-10">
+      <DashboardsTile />
     </div>
   </div>
 </SiteLayout>

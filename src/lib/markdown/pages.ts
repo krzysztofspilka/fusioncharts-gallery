@@ -39,9 +39,13 @@ export function galleryTwin(category: Category, site: MarkdownSite): string {
       livePage(page.title, page.path, site),
       `- ${count(demos, "demo")} in ${count(groups.length, "section")}. Each one links to a Markdown version with its data and code.`,
     ],
-    groups.map((group) =>
-      section(group.label, ...(group.note ? [group.note, ""] : []), ...group.items.map((chart) => itemLine(chart.title, chartDescription(chart), chartHref(chart), site))),
-    ),
+    [
+      ...groups.map((group) =>
+        section(group.label, ...(group.note ? [group.note, ""] : []), ...group.items.map((chart) => itemLine(chart.title, chartDescription(chart), chartHref(chart), site))),
+      ),
+      // The Charts page ends with a tile that leads on to the dashboards.
+      ...(category === "charts" ? [section("See charts in action", itemLine("Dashboards", `${count(DASHBOARDS.length, "live dashboard")} where these charts work together`, ROUTES.dashboards, site))] : []),
+    ],
   );
 }
 

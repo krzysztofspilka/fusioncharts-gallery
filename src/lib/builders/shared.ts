@@ -28,6 +28,8 @@ interface CodeSteps {
    * returning a function that undoes them, which the snippets call when the chart goes away.
    */
   live?: string;
+  /** `before` and `live` with the types they need in TypeScript, where the plain steps would not compile. */
+  typed?: { before?: string; live?: string };
 }
 
 /** A package the demo's own code needs besides FusionCharts, imported under one name in every snippet. */

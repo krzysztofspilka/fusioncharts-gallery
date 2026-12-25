@@ -39,6 +39,9 @@ const PRIMARY_PANEL: Record<string, string | null> = {
   "metro-control": "Line diagram",
   "autonomous-mine": "Pit map",
   "semiconductor-fab": "SPC charts",
+  "crypto-trading": "Bitcoin price",
+  "pharma-pipeline": "Approvals by year",
+  "ev-factory": "Where the line loses cars",
 };
 
 /** Dashboards not yet laid out to docs/dashboards/DESIGN.md. Remove a slug once its primary chart starts high enough. */

@@ -3,10 +3,12 @@ import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
 import { RIVALS } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
 import { COMPARISON_ORDER, comparisonHref, DYNAMIC_PATH } from "@/lib/comparisons/paths";
-import { CONNECTOR_PAGES, connectorHref } from "@/lib/connectors/pages";
+import { DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
+import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 import { LATEST_CDN } from "@/lib/ai-prompt";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { MAPS } from "@/lib/map-tree";
+import { INTEGRATIONS, integrationHref, integrationTitle } from "@/lib/integrations";
 import { markdownPathFor } from "@/lib/markdown/paths";
 import { ROUTES } from "@/lib/routes";
 import { DOCS_URL, SITE_NAME } from "@/lib/site";
@@ -120,8 +122,10 @@ export function llmsTxt(url: UrlOf): string {
     item(url, "Comparisons", ROUTES.comparisons, `FusionCharts beside ${fmt(COMPARISON_ORDER.length - 1)} popular chart libraries, fact by fact, with sources`),
     item(url, "Dynamic Comparison", DYNAMIC_PATH, "Every library's short answers in one place, row by row"),
     ...RIVALS.map((library) => item(url, comparisonTitle(library), comparisonHref(library.slug), `${library.tagline}, beside FusionCharts fact by fact`)),
-    item(url, "Connectors", ROUTES.connectors, "Create charts from data, whatever the source: every connector, with who does the work"),
-    ...CONNECTOR_PAGES.map((page) => item(url, `Connector: ${page.item.name}`, connectorHref(page.slug), `${page.item.how}, with a live demo and the code that matters`)),
+    item(url, DATA_SOURCES_TITLE, ROUTES.dataSources, `${DATA_SOURCES_TAGLINE}, each with a live demo`),
+    ...DATA_SOURCE_PAGES.map((page) => item(url, `Data source: ${page.item.name}`, dataSourceHref(page.slug), `${page.item.how}, with a live demo and its code in every framework`)),
+    item(url, "Integrations", ROUTES.integrations, "FusionCharts with popular frontend tools: live demos and example projects, with their code"),
+    ...INTEGRATIONS.map((integration) => item(url, `Integration: ${integrationTitle(integration)}`, integrationHref(integration.slug), integration.line)),
     item(url, "Home", ROUTES.home, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
     `- [FusionCharts documentation](${DOCS_URL}): Guides, chart attributes and API reference`,
     "",

@@ -4,9 +4,9 @@ import { RIVALS } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
 import { DYNAMIC_TITLE } from "@/lib/comparisons/dynamic";
 import { DYNAMIC_PATH, comparisonHref } from "@/lib/comparisons/paths";
-import { CONNECTOR_PAGES, connectorHref } from "@/lib/connectors/pages";
+import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 
-/** A page the command menu can open: a dashboard, a demo, a comparison or a connector's live page. */
+/** A page the command menu can open: a dashboard, a demo, a comparison or a data source. */
 export interface PageResult {
   id: string;
   label: string;
@@ -16,8 +16,8 @@ export interface PageResult {
 }
 
 /**
- * The dashboards, the demos, the comparisons and the connectors' live pages that match a query. The command menu loads
- * this module the first time it opens, so the chart catalog and the dashboard list stay out of every page's first load.
+ * The dashboards, the demos, the comparisons and the data sources that match a query. The command menu
+ * loads this module the first time it opens, so the chart catalog and the dashboard list stay out of every page's first load.
  */
 export function searchPages(query: string): PageResult[] {
   const q = query.trim();
@@ -44,12 +44,12 @@ export function searchPages(query: string): PageResult[] {
   const dynamic = `${DYNAMIC_TITLE} comparison libraries head to head`.toLowerCase().includes(ql)
     ? [{ id: "comparison-dynamic", label: DYNAMIC_TITLE, hint: "Compare many libraries", href: DYNAMIC_PATH }]
     : [];
-  // A connector's live page is found by its name, by what it is used with, such as feedData, and by its group.
-  const connectors = CONNECTOR_PAGES.filter((p) => `${p.item.name} ${p.item.via ?? ""} ${p.group.title} connector`.toLowerCase().includes(ql)).map((p) => ({
-    id: `connector-${p.slug}`,
+  // A data source is found by its name, by what it is used with, such as feedData, and by its group.
+  const dataSources = DATA_SOURCE_PAGES.filter((p) => `${p.item.name} ${p.item.via} ${p.group.title} data source`.toLowerCase().includes(ql)).map((p) => ({
+    id: `data-source-${p.slug}`,
     label: p.item.name,
-    hint: "Connector",
-    href: connectorHref(p.slug),
+    hint: "Data source",
+    href: dataSourceHref(p.slug),
   }));
-  return [...dashboards, ...charts, ...dynamic, ...comparisons, ...connectors];
+  return [...dashboards, ...charts, ...dynamic, ...comparisons, ...dataSources];
 }

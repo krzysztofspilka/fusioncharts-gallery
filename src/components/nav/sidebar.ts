@@ -1,5 +1,6 @@
 import { inertOthers } from "@/lib/modal";
 import { OPEN_SIDEBAR } from "@/lib/site";
+import { initListFilter } from "@/components/nav/list-filter";
 import { COLLAPSED, COLLAPSED_KEY, listKey } from "@/components/nav/sidebar-state";
 
 /**
@@ -107,32 +108,7 @@ export function initSidebar() {
     aside.inert = false;
   });
 
-  // The filter box hides the rows that don't match, then any group left empty.
-  const filter = aside.querySelector<HTMLInputElement>("input[data-nav-filter]");
-  if (filter) {
-    const rows = [...aside.querySelectorAll<HTMLElement>("[data-q]")];
-    const groups = [...aside.querySelectorAll<HTMLElement>("[data-nav-group]")];
-    const empty = aside.querySelector<HTMLElement>("[data-nav-empty]");
-    const apply = () => {
-      const q = filter.value.trim().toLowerCase();
-      let shown = 0;
-      for (const row of rows) {
-        const hit = !q || (row.dataset.q ?? "").includes(q);
-        row.hidden = !hit;
-        if (hit) shown++;
-      }
-      for (const group of groups) group.hidden = !group.querySelector("[data-q]:not([hidden])");
-      if (empty) {
-        empty.hidden = shown > 0;
-        const echo = empty.querySelector("[data-nav-query]");
-        if (echo) echo.textContent = filter.value;
-      }
-    };
-    filter.addEventListener("input", apply);
-    // Back and Forward can bring the page back with the box still filled in.
-    if (filter.value) apply();
-    window.addEventListener("pageshow", () => filter.value && apply());
-  }
+  initListFilter(aside);
 
   // The list keeps its place for the next page; the inline script after the markup puts it back.
   window.addEventListener("pagehide", () => {

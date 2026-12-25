@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository. It follows the [ag
 
 ## The project
 
-The FusionCharts website, built with Astro. Today it holds about 320 live demos and 21 live connector pages. The Theme Editor, a tool that runs in the browser, sits beside them. It is the base of the new fusion.com: later phases add docs and forms, and the blog stays on WordPress.
+The FusionCharts website, built with Astro. Today it holds about 320 live demos and 21 live data source pages. The Theme Editor, a tool that runs in the browser, sits beside them. It is the base of the new fusion.com: later phases add docs and forms, and the blog stays on WordPress.
 
 Every page is static HTML written at build time. Only the parts with state or events run React in the browser, as islands. There is no server code, apart from two small Netlify edge functions.
 
@@ -43,7 +43,7 @@ Read these before a larger change:
 | `pnpm preview` | Serves `dist/` on http://127.0.0.1:4322 |
 | `pnpm test:e2e` | Builds, then runs the whole Playwright suite on `astro preview` at 4322, on desktop Chrome and a Pixel 7 |
 | `CHECK_SNIPPETS=1 pnpm test:e2e tests/snippets.spec.ts --project=chromium` | Opt-in. Runs every standalone HTML snippet against the FusionCharts CDN, so it needs internet |
-| `pnpm gen:<name>` | Rewrites a generated data file from its sources. [`docs/data-refresh.md`](docs/data-refresh.md) lists all 24 scripts, and what each needs |
+| `pnpm gen:<name>` | Rewrites a generated data file from its sources. [`docs/data-refresh.md`](docs/data-refresh.md) lists all 26 scripts, and what each needs |
 
 CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up to date, and runs `pnpm audit --prod --audit-level=critical`. Then it runs the fast checks in the order of this table, and builds once. Once they pass, it runs `pnpm test:e2e` on both projects against that build. Run the same checks before anything is pushed. `tests/README.md` lists what each spec covers.
 
@@ -67,12 +67,13 @@ CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up
 | Theme Editor | `src/components/builder/` and `src/lib/builder/`. Not to be confused with `src/lib/builders/` |
 | Solutions | `src/components/solutions/` and `src/lib/solutions.ts` |
 | Comparisons, at `/comparisons` | `src/lib/comparisons/`, with one file per library in `libraries/` and their order in `paths.ts`. The pages and their parts sit in the `comparisons/` folders of `src/pages/` and `src/components/`. The Dynamic Comparison, at `/comparisons/dynamic`, reads the same files. `pnpm gen:comparison-stats` writes the counted rows into `stats.gen.ts` |
-| Connectors, at `/connectors` | `src/lib/connectors/`, with one file per section in `data/` and the overview's words in `index.ts`. The pages sit in `src/pages/connectors/`, their parts in `src/components/connectors/`, and the sidebar list in `src/components/nav/ConnectorNav.tsx` |
-| A live connector page, at `/connectors/<slug>` | A tile's `page` field names the slug. Its words and code are in `src/lib/connectors/pages.ts`, and its demo in `src/components/connectors/demos/`. Sample data is in `src/lib/connectors/samples.ts` and `public/data/connectors/`. [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-live-connector-page) has the steps |
+| Data sources, at `/data-sources` | `src/lib/data-sources/`. `groups.ts` holds the overview's tiles, and the section's words are in `index.ts`. The pages sit in `src/pages/data-sources/`, their parts in `src/components/data-sources/`, and the sidebar list in `src/components/nav/DataSourceNav.tsx` |
+| Integrations, at `/integrations` | `src/lib/integrations/`, with the demos in `src/components/integrations/demos/` and the example projects in `starters/`. Pages show those files as they are, so edit the file and not a copy. The sidebar list is `src/components/nav/IntegrationNav.tsx` |
+| A data source's page, at `/data-sources/<slug>` | A tile's `page` field in `groups.ts` names the slug. Its words are in `src/lib/data-sources/pages.ts`, its code in `sources.ts`, and its demo in `src/components/data-sources/demos/`. The card around the demo is `DataSourceFrame.tsx`, on the shared `src/components/charts/ExampleFrame.tsx`. Sample data is in `src/lib/data-sources/samples.ts` and `public/data/sources/`. [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-data-source) has the steps |
 | Colours and global CSS | `src/styles/global.css`, and the theme store in `src/components/theme.tsx` |
 | Markdown twins of pages | `src/lib/markdown/`, served by the `*.md.ts` endpoints in `src/pages/`. `MARKDOWN_PAGES` in `src/lib/markdown/paths.ts` lists them |
 | `llms.txt`, `robots.txt`, the sitemap and structured data | `src/lib/discovery/`, served by `src/pages/llms.txt.ts`, `robots.txt.ts` and `sitemap.xml.ts`. The head links come from `src/components/site/page-head.ts` |
-| Netlify edge functions | `netlify/edge-functions/`. `markdown.ts` serves Markdown by content type, and `connector-feed.ts` answers the Connectors sample feed. Their logic is in `src/lib/edge/`, where Vitest can test it |
+| Netlify edge functions | `netlify/edge-functions/`. `markdown.ts` serves Markdown by content type, and `sample-feed.ts` answers the sample feed of one data source page. Their logic is in `src/lib/edge/`, where Vitest can test it |
 | Security and cache headers | `public/_headers`. The build then changes the copy in `dist/`, from `src/lib/edge/netlify-build.ts` |
 | Tests | `tests/*.spec.ts` for Playwright, `tests/unit/*.test.ts` for Vitest, helpers in `tests/helpers.ts` |
 
@@ -112,7 +113,7 @@ Several agents often work in this folder at once.
 ## Security
 
 - **No secrets in the repository.** `.env*` files are ignored, and nothing secret is ever written in a file, a commit or a message.
-- **A static site.** No cookies, and no server code beyond two edge functions. One serves the Markdown twins. The other answers `/connectors/feed.txt` with a sample reading worked out from the clock: it takes no input, and the static build holds one frozen reading at that address. Nothing is fetched from outside the site at runtime, except FusionCharts maps from its CDN. Data scripts fetch their sources only when someone runs them.
+- **A static site.** No cookies, and no server code beyond two edge functions. One serves the Markdown twins. The other answers `/data-sources/feed.txt` with a sample reading worked out from the clock: it takes no input, and the static build holds one frozen reading at that address. Nothing is fetched from outside the site at runtime, except FusionCharts maps from its CDN, and Weglot once a reader uses the language menu. Data scripts fetch their sources only when someone runs them.
 - **Content security policy** in `public/_headers`. A page may fetch only from the site itself. Scripts may come only from the site and from the `/fusioncharts/` folder of the FusionCharts CDN. `tests/csp.spec.ts` opens one page of each kind under the build's own headers, and fails when the policy blocks anything, so a page that needs another origin fails there. A new outside host needs a change to the policy: ask first.
 - **Inline scripts by hash.** The build swaps `'unsafe-inline'` in `script-src` for a hash of each inline script it wrote (`src/lib/edge/csp.ts`), so the scripts the build writes run, and anything injected later is blocked. An inline event handler, such as `onload`, can't be hashed. A production build on Netlify stops when the swap can't be made, so the live site keeps its policy.
 - **Share links are untrusted input.** `src/lib/builder/share.ts` accepts only known settings. From text it strips `<`, `>` and any `&` that could start a character reference, because FusionCharts shows labels in HTML tooltips.
@@ -130,6 +131,7 @@ These environment variables shape a build:
 | `SITE_BASE` | A sub-path to serve the site under, such as `/fusion` |
 | `SITE_INDEXING` | `on` opens `robots.txt` to every crawler and drops the `noindex` tag, but only on a production build whose `SITE_URL` is a public https origin on the site's own domain, never a Netlify address. Anything else keeps the site out, and sends `X-Robots-Tag` with every address |
 | `PUBLIC_FUSIONCHARTS_LICENSE` | The FusionCharts licence key. Without it, charts carry the trial mark. It lives in Netlify's settings, never in the repository |
+| `PUBLIC_WEGLOT_API_KEY` | Weglot's public project key. It turns on the language menu (`src/lib/weglot.ts`) and adds Weglot to the security policy. Without it a build has neither |
 
 [`docs/runbook.md`](docs/runbook.md) covers releases and rollbacks. It also lists the settings that live only in the Netlify UI.
 

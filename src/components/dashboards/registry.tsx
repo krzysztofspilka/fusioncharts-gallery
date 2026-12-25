@@ -33,6 +33,9 @@ const LOADERS: Record<string, ShowcaseLoader> = {
   "metro-control": () => import("./MetroControl"),
   "autonomous-mine": () => import("./AutonomousMine"),
   "semiconductor-fab": () => import("./SemiconductorFab"),
+  "pharma-pipeline": () => import("./PharmaPipeline"),
+  "ev-factory": () => import("./EvFactory"),
+  "crypto-trading": () => import("./CryptoTrading"),
 };
 
 const registry = createShowcaseRegistry(LOADERS, (slug) => getDashboard(slug)?.packs, "dashboard");

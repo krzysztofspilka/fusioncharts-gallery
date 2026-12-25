@@ -1,8 +1,10 @@
 import { AirlineArt } from "./art/AirlineArt";
+import { CryptoTradingArt } from "./art/CryptoTradingArt";
 import { EarthquakeArt } from "./art/EarthquakeArt";
 import { EcommerceArt } from "./art/EcommerceArt";
 import { EngineeringArt } from "./art/EngineeringArt";
 import { F1Art } from "./art/F1Art";
+import { EvArt } from "./art/EvArt";
 import { FabArt } from "./art/FabArt";
 import { GpuArt } from "./art/GpuArt";
 import { GridArt } from "./art/GridArt";
@@ -11,6 +13,7 @@ import { MarsArt } from "./art/MarsArt";
 import { MetroArt } from "./art/MetroArt";
 import { MineArt } from "./art/MineArt";
 import { PaymentsArt } from "./art/PaymentsArt";
+import { PharmaArt } from "./art/PharmaArt";
 import { PortArt } from "./art/PortArt";
 import { RankRaceArt } from "./art/RankRaceArt";
 import { SkiArt } from "./art/SkiArt";
@@ -90,6 +93,12 @@ export function DashboardArt({ slug, className = "h-28 w-48" }: { slug: string; 
       return <MineArt className={className} />;
     case "semiconductor-fab":
       return <FabArt className={className} />;
+    case "pharma-pipeline":
+      return <PharmaArt className={className} />;
+    case "crypto-trading":
+      return <CryptoTradingArt className={className} />;
+    case "ev-factory":
+      return <EvArt className={className} />;
     case "trading-desk":
       // A terminal in miniature: a ticker tape, candles, an order ladder, a sector map, a yield curve and alerts.
       return (

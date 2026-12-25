@@ -97,8 +97,8 @@ Two more documents go with the data:
 | A dashboard | `src/components/dashboards/`, with the catalog in `src/lib/dashboards.ts` |
 | A map example | `src/components/map-demos/`, with the catalog in `src/lib/map-demos.ts` |
 | A comparison | The facts in `src/lib/comparisons/`. Its pages and parts sit in the `comparisons/` folders of `src/pages/` and `src/components/` |
-| A connector | The catalog in `src/lib/connectors/`, with one file per section in `data/`. Its pages sit in `src/pages/connectors/`, and their parts in `src/components/connectors/` |
-| A live connector page | Its words and code in `src/lib/connectors/pages.ts`, its demo in `src/components/connectors/demos/`, and its sample files in `public/data/connectors/` |
+| An integration | The catalog in `src/lib/integrations/`, with live demos in `src/components/integrations/demos/` and example projects in `starters/`. See [Adding an integration](README.md#adding-an-integration) |
+| A data source | Its tile in `src/lib/data-sources/groups.ts`, its words in `pages.ts` and its code in `sources.ts` beside it. Its demo is in `src/components/data-sources/demos/`, and its sample files in `public/data/sources/` |
 | The Theme Editor | `src/components/builder/` and `src/lib/builder/` |
 | Colours and global CSS | `src/styles/global.css` |
 | Security and cache headers | `public/_headers` |
@@ -148,37 +148,24 @@ The Comparisons section, at `/comparisons`, sets FusionCharts beside other chart
 
 Be fair: say plainly where another library is the better fit. Recheck the facts when a library ships a major version, and [`docs/data-refresh.md`](docs/data-refresh.md) says how often to recount.
 
-## Adding a connector
+## Adding a data source
 
-The Connectors page, at `/connectors`, shows how to create charts from data, whatever the source. Each tile says who does the work. Some open a live page with a demo, and the rest link to the official documentation.
+The Data sources section has 21 data sources. Each has a tile on the overview and a page at `/data-sources/<slug>`, where a reader tries it on sample data. The page has the same card as a chart's: Preview, Code and Install tabs, with the chart theme menu. Short text on the source and FusionCharts stands below it. Such a page is for something FusionCharts does itself, or for a source a page reads in the browser. The tests refuse a page on any other route.
 
-1. Add a tile to the group it belongs in, in the section's file under `src/lib/connectors/data/`. A tile has four parts:
-   - its name;
-   - one line on how it meets a chart;
-   - its route;
-   - its documentation link.
-2. Keep the line to 80 characters, with no full stop and no version number.
-3. Run the checks. `tests/unit/connectors.test.ts` holds the copy rules, and `tests/connectors.spec.ts` opens the page.
-
-The route is a claim about who does the work. The README's [Adding a connector](README.md#adding-a-connector) section says what each route means, and what to leave out.
-
-## Adding a live connector page
-
-Twenty-one connectors have a page of their own at `/connectors/<slug>`, where a reader tries the connector on sample data. Such a page is for something FusionCharts does itself, or for a source a page reads in the browser. The tests refuse a page on any other route.
-
-1. Name the slug in the tile's `page` field, in its file under `src/lib/connectors/data/`. The tile and its sidebar row then open the page in place of the documentation.
-2. In `src/lib/connectors/pages.ts`, add a kind to `DemoKind`, and an entry under the same slug in `CONTENT`. Every page runs a demo of its own kind. The entry holds:
+1. Add the tile to a group in `src/lib/data-sources/groups.ts`, with the page's slug in its `page` field. Its line on how it meets a chart has at most 80 characters, with no full stop and no version number. The README's [Adding a data source](README.md#adding-a-data-source) section says what each route means.
+2. In `src/lib/data-sources/pages.ts`, add a kind to `DemoKind`, and an entry under the same slug in `CONTENT`. Every page runs a demo of its own kind. The entry holds:
    - `demo`, the new kind;
-   - `try`, a sentence or two on what the reader does;
-   - `steps`, two to four short lines on how it works;
-   - `code`, the few lines that matter: no comments, and 30 lines at most.
-3. Write the demo as an island in `src/components/connectors/demos/`, and mount it for its kind in `ConnectorDemo.astro`. Show `SampleNote` from `demos/parts.tsx` once, so the page says its numbers are sample data.
-4. Keep the sample on this site. The content security policy lets a page fetch only from the site itself, so a page that stands for an outside service reads a saved file. Name each file in `src/lib/connectors/samples.ts`, and save it under `public/data/connectors/`.
-5. Add the kind's `case` to `sampleLines` in `src/lib/connectors/markdown.ts`. It prints the page's sample in its Markdown twin.
-6. Add the tests' side:
-   - in `tests/unit/connectors.test.ts`, the tile's name in `WITH_PAGES`, and any new sample file in the list of files it expects;
-   - in `tests/connectors.spec.ts`, the demo's check under its kind in `DEMOS`.
-7. Run the checks. The sidebar and the command menu pick the page up by themselves, and so do the sitemap and `llms.txt`.
+   - `try`, a sentence or two on what the reader does, which the card shows above the demo;
+   - `about`, what the source and FusionCharts each bring, in three sentences each at most;
+   - `steps`, two to four short lines on how it works.
+3. In `src/lib/data-sources/sources.ts`, add the slug's code to `dataSourceCode`: the chart as `chart-export.ts` takes it, which writes it for every framework. Set `alone` when the code runs without this site's files, so the card offers CodePen and StackBlitz. Then run the page's code in a browser. A map takes new data only after its `rendered` event.
+4. Write the demo as an island in `src/components/data-sources/demos/`, and mount it for its kind in `DataSourceDemo.astro`. Show `SampleNote` from `demos/parts.tsx` once, so the page says its numbers are sample data.
+5. Keep the sample on this site. The content security policy lets a page fetch only from the site itself, so a page that stands for an outside service reads a saved file. Name each file in `src/lib/data-sources/samples.ts`, and save it under `public/data/sources/`.
+6. Add the kind's `case` to `sampleLines` in `src/lib/data-sources/markdown.ts`. It prints the page's sample in its Markdown twin.
+7. Add the tests' side:
+   - in `tests/unit/data-sources.test.ts`, the tile's name in `WITH_PAGES`, and any new sample file in the list of files it expects;
+   - in `tests/data-sources.spec.ts`, the demo's check under its kind in `DEMOS`.
+8. Run the checks. The sidebar and the command menu pick the page up by themselves, and so do the sitemap and `llms.txt`.
 
 Neither the page nor a sample under `public/data/` needs a change to the Netlify edge functions. A file anywhere else in `public/` may: `netlify/edge-functions/markdown.ts` lists what it skips, and `tests/unit/edge.test.ts` fails until a new kind of file is there.
 

@@ -53,6 +53,9 @@ Public domain below means a work of the US federal government, which US copyrigh
 | Trading Desk, Hedge Fund | EIA spot prices | Public domain | Name the EIA | Named and linked | None |
 | Trading Desk, Hedge Fund | ECB reference rates, World Bank Pink Sheet | ECB: reuse with the source named. World Bank: CC BY 4.0 | Name the source | Used only to confirm, not shown | None |
 | Retirement Odds | BLS CPI, SSA COLAs and life table | Public domain | None | Named and linked | None |
+| Crypto Trading | Ethereum trades through SQD Portal | Public ledger facts. No data terms found | None found | Named and linked | Confirm SQD's terms. WBTC and PAXG are named in the data line |
+| Crypto Trading | PublicNode | Terms: ledger data is not its content and may be shown to users | None | Named and linked | None |
+| Crypto Trading | Chainlink price rounds | Terms not read | None found | Named and linked as a check | None while it stays a check |
 | All three | Fictional fund and desk names, such as Kestrel Multi-Strategy Fund | Not a source | None | Labelled fictional | Clear the fictional names |
 
 ### Elections
@@ -79,6 +82,11 @@ Public domain below means a work of the US federal government, which US copyrigh
 | Security Operations | MITRE ATT&CK matrix | ATT&CK terms: commercial use with MITRE's line and licence | "© 2026 The MITRE Corporation…" | Shown in the footnote | None |
 | Hospital Capacity | CDC NHSN and NSSP | Public domain | None | Named and linked | None |
 | Hospital Capacity | Massachusetts DPH archived season data | State data. It asks reports to credit its programs and give the dates | Credit the DPH | Named and linked as a check | None while it stays a check |
+| Pharma R&D Pipeline | ClinicalTrials.gov | Open, with terms: name the source, keep it current, show the processing date, state changes | As in the terms | Named, linked and dated, medians marked as ours | Check its note on copyright outside the US |
+| Pharma R&D Pipeline | FDA approvals | Public domain | None | Named and linked | None |
+| Pharma R&D Pipeline | Wong, Siah and Lo, Biostatistics | CC BY 4.0 | Credit the authors | Linked with its license | None |
+| Pharma R&D Pipeline | BIO, Informa and QLS Advisors report | Copyrighted | None for plain facts | Named and linked, figures only | Confirm that using the figures is fine |
+| Pharma R&D Pipeline | Zhou et al., Nature Communications | CC BY-NC-ND | None as a check | Not shown on the page | None while it stays a check |
 
 ### Energy and weather
 

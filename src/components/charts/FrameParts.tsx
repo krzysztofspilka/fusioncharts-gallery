@@ -4,15 +4,17 @@ import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
 import { useCodeFramework } from "@/lib/code-framework";
 import { inertOthers, keepTabInside, lockScroll } from "@/lib/modal";
-import { FRAMEWORKS, type CodeFile, type Framework, type InstallStep, type PkgManager } from "@/lib/chart-export";
+import type { CodeFile, Framework, InstallStep, PkgManager } from "@/lib/chart-export";
+import { FRAMEWORKS } from "@/lib/frameworks";
 import type { ChartMode } from "@/lib/skins";
 import { Snippet } from "@/components/Snippet";
 import { ChartThemePicker, type ChartTheme } from "@/components/charts/ChartTheme";
-import { CheckIcon, CloseIcon, CodeIcon, ExpandIcon, EyeIcon, LinkIcon, TerminalIcon } from "@/components/Icon";
+import { CheckIcon, CloseIcon, CodeIcon, ExpandIcon, EyeIcon, LinkIcon, SparklesIcon, TerminalIcon } from "@/components/Icon";
 
 /**
- * The parts of a chart card that chart pages, map examples and the Map explorer share: the toolbar with the Preview,
- * Code and Install tabs, the chart theme menu, share and fullscreen, and the panels behind the Code and Install tabs.
+ * The parts of a chart card that chart pages, map examples, the Map explorer, data sources and integrations share: the toolbar
+ * with the Preview, Code and Install tabs, Build with AI, the chart theme menu, share and fullscreen, the panels behind
+ * the Code and Install tabs, and the footer's buttons and links.
  */
 
 export type FrameTab = "preview" | "code" | "install";
@@ -26,15 +28,30 @@ export const framePanelId = (card: string, tab: FrameTab) => `${card}-panel-${ta
 /** What makes an element the panel of one of the card's tabs: its id, its role and the tab that names it. */
 export const framePanel = (card: string, tab: FrameTab) => ({ id: framePanelId(card, tab), role: "tabpanel", "aria-labelledby": frameTabId(card, tab) }) as const;
 
-const PKGS: { id: PkgManager | "prompt"; label: string }[] = [
+/** The Install tab's last tab, which Build with AI opens. */
+export const AI_PROMPT = { id: "prompt" as const, label: "AI prompt" };
+
+const INSTALL_TABS: { id: PkgManager | "prompt"; label: string }[] = [
   { id: "npm", label: "npm" },
   { id: "pnpm", label: "pnpm" },
   { id: "yarn", label: "yarn" },
   { id: "cdn", label: "CDN" },
+  AI_PROMPT,
 ];
 
-/** The Install tab's last tab, on cards that have a prompt. */
-const AI_PROMPT = { id: "prompt" as const, label: "AI prompt" };
+/** The tab picked on a card's Install tab: a package manager, or the AI prompt. The card holds it, as its toolbar sets it too. */
+export interface InstallWay {
+  chosen: string;
+  onChoose: (id: string) => void;
+}
+
+/** The tab a card shows, and the one picked inside its Install tab. */
+export function useFrameTabs() {
+  const [tab, setTab] = useState<FrameTab>("preview");
+  const [chosen, onChoose] = useState<string>("npm");
+  const way = useMemo<InstallWay>(() => ({ chosen, onChoose }), [chosen]);
+  return { tab, setTab, way };
+}
 
 /**
  * While a card fills the screen it is the whole page to the reader: the rest of the page is inert, Tab stays inside the
@@ -50,7 +67,8 @@ export function useFullscreen(full: boolean, exit: () => void, card: RefObject<H
     const unlock = lockScroll();
     if (!el.contains(document.activeElement)) toggle?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      // A demo inside the card may use Escape itself, to close a tile or a menu.
+      if (e.key !== "Escape" || e.defaultPrevented) return;
       // An overlay open over the card, such as the command menu or the shortcuts sheet, takes this Escape itself.
       const overlay = document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]');
       if (!overlay || el.contains(overlay)) exit();
@@ -70,14 +88,15 @@ export function useFullscreen(full: boolean, exit: () => void, card: RefObject<H
 }
 
 /**
- * The card's toolbar. The page heading names the chart, so the card starts with its controls; the chart theme menu,
- * share and fullscreen sit apart on the right. A card with live behaviour puts its own controls in the slot between.
+ * The card's toolbar. The page heading names the chart, so the card starts with its controls; Build with AI, the chart
+ * theme menu, share and fullscreen sit apart on the right. A card with live behaviour puts its own controls in the slot between.
  */
 export function FrameToolbar({
   id,
   label,
   tab,
   onTab,
+  way,
   title,
   full,
   onFull,
@@ -90,6 +109,8 @@ export function FrameToolbar({
   label: string;
   tab: FrameTab;
   onTab: (tab: FrameTab) => void;
+  /** What the Install tab shows, which Build with AI sets to the prompt. */
+  way: InstallWay;
   /** Shown in fullscreen, which covers the page heading. */
   title: string;
   full: boolean;
@@ -105,40 +126,54 @@ export function FrameToolbar({
     }
   }
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2.5">
-      <div
-        role="tablist"
-        aria-label={label}
-        onKeyDown={arrowKeys({ kind: "tabs", ids: FRAME_TABS, chosen: tab, choose: onTab })}
-        className="flex shrink-0 rounded-lg border border-line bg-surface2 p-0.5"
-      >
-        <TabButton id={frameTabId(id, "preview")} controls={framePanelId(id, "preview")} active={tab === "preview"} onClick={() => onTab("preview")} label="Preview">
-          <EyeIcon size={15} /> <span className="hidden sm:inline">Preview</span>
-        </TabButton>
-        <TabButton id={frameTabId(id, "code")} controls={framePanelId(id, "code")} active={tab === "code"} onClick={() => onTab("code")} label="Code">
-          <CodeIcon size={15} /> <span className="hidden sm:inline">Code</span>
-        </TabButton>
-        <TabButton id={frameTabId(id, "install")} controls={framePanelId(id, "install")} active={tab === "install"} onClick={() => onTab("install")} label="Install">
-          <TerminalIcon size={15} /> <span className="hidden sm:inline">Install</span>
-        </TabButton>
-      </div>
+    <div className="@container border-b border-line">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+        <div
+          role="tablist"
+          aria-label={label}
+          onKeyDown={arrowKeys({ kind: "tabs", ids: FRAME_TABS, chosen: tab, choose: onTab })}
+          className="flex shrink-0 rounded-lg border border-line bg-surface2 p-0.5"
+        >
+          <TabButton id={frameTabId(id, "preview")} controls={framePanelId(id, "preview")} active={tab === "preview"} onClick={() => onTab("preview")} label="Preview">
+            <EyeIcon size={15} /> Preview
+          </TabButton>
+          <TabButton id={frameTabId(id, "code")} controls={framePanelId(id, "code")} active={tab === "code"} onClick={() => onTab("code")} label="Code">
+            <CodeIcon size={15} /> Code
+          </TabButton>
+          <TabButton id={frameTabId(id, "install")} controls={framePanelId(id, "install")} active={tab === "install"} onClick={() => onTab("install")} label="Install">
+            <TerminalIcon size={15} /> Install
+          </TabButton>
+        </div>
 
-      {/*
-       * A chart with live behaviour puts its controls here (Spin, Play, a menu, or what to drag and Reset), clear of its
-       * caption: beside the tabs, or on a phone in a row of their own under them, so the tabs and the buttons on the
-       * right keep their row.
-       */}
-      {liveSlot && <div data-live-controls className="order-last flex basis-full flex-wrap items-center gap-2 empty:hidden sm:order-none sm:min-w-0 sm:flex-1 sm:basis-0" />}
+        {/*
+         * A chart with live behaviour puts its controls here (Spin, Play, a menu, or what to drag and Reset), clear of its
+         * caption: beside the tabs, or in a row of their own at the end where the card is too narrow for them.
+         */}
+        {liveSlot && <div data-live-controls className="order-last flex basis-full flex-wrap items-center gap-2 empty:hidden @[52rem]:order-none @[52rem]:min-w-0 @[52rem]:flex-1 @[52rem]:basis-0" />}
 
-      <div className="flex min-w-0 items-center gap-2">
-        {full && <span className="hidden truncate pr-1 text-sm font-medium text-muted sm:block">{title}</span>}
-        <ChartThemePicker choice={theme.choice} mode={theme.mode} onChange={theme.choose} />
-        <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this chart"}>
-          {linked ? <CheckIcon size={16} className="text-accent" /> : <LinkIcon size={16} />}
-        </IconButton>
-        <IconButton onClick={onFull} label={full ? "Exit fullscreen" : "Fullscreen"} fullscreen>
-          {full ? <CloseIcon size={16} /> : <ExpandIcon size={16} />}
-        </IconButton>
+        {/* Where the card has no room for one row, these take a second one and Build with AI fills it. */}
+        <div className="flex min-w-0 items-center gap-2 @max-[38rem]:w-full">
+          {full && <span className="hidden truncate pr-1 text-sm font-medium text-muted sm:block">{title}</span>}
+          <button
+            type="button"
+            onClick={() => {
+              way.onChoose(AI_PROMPT.id);
+              onTab("install");
+            }}
+            aria-label="Build with AI"
+            title="Build with AI: open the prompt for this example"
+            className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-brand2 bg-brand/10 px-2 text-xs font-medium text-ink transition hover:bg-brand/25 @max-[38rem]:flex-1 sm:px-2.5"
+          >
+            <SparklesIcon size={15} className="text-brand" /> <span className="max-[374px]:hidden">Build with AI</span>
+          </button>
+          <ChartThemePicker choice={theme.choice} mode={theme.mode} onChange={theme.choose} />
+          <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this chart"}>
+            {linked ? <CheckIcon size={16} className="text-accent" /> : <LinkIcon size={16} />}
+          </IconButton>
+          <IconButton onClick={onFull} label={full ? "Exit fullscreen" : "Fullscreen"} fullscreen>
+            {full ? <CloseIcon size={16} /> : <ExpandIcon size={16} />}
+          </IconButton>
+        </div>
       </div>
     </div>
   );
@@ -165,16 +200,38 @@ export function CodePanel({ files }: { files: (framework: Framework) => CodeFile
  * The install steps behind the Install tab, for each package manager and the CDN, and the AI prompt last: a prompt that
  * asks an assistant to build the same chart is another way to install it.
  */
-export function InstallPanel({ steps, prompt }: { steps: (pm: PkgManager) => InstallStep[]; prompt?: () => CodeFile[] }) {
-  const [pick, setPick] = useState<PkgManager | "prompt">("npm");
-  const files = useMemo(() => (pick === "prompt" ? (prompt?.() ?? []) : []), [pick, prompt]);
+export function InstallPanel({ steps, prompt, way }: { steps: (pm: PkgManager) => InstallStep[]; prompt: () => CodeFile[]; way: InstallWay }) {
+  const pick = INSTALL_TABS.find((t) => t.id === way.chosen)?.id ?? "npm";
+  const files = useMemo(() => (pick === "prompt" ? prompt() : []), [pick, prompt]);
   const shown = useMemo(() => (pick === "prompt" ? [] : steps(pick)), [steps, pick]);
-  const tabs = useMemo(() => (prompt ? [...PKGS, AI_PROMPT] : PKGS), [prompt]);
   return (
-    <Panel label="Package manager" tabs={tabs} chosen={pick} onChoose={setPick}>
+    <Panel label="Package manager" tabs={INSTALL_TABS} chosen={pick} onChoose={way.onChoose}>
       {pick === "prompt"
         ? files.map((file) => <Snippet key={file.name} label={file.name} code={file.code} fill={files.length === 1} />)
         : shown.map((step, i) => <Snippet key={step.title} label={`${i + 1}. ${step.title}`} code={step.code} />)}
+    </Panel>
+  );
+}
+
+/** One tab of a `FilesPanel`: a file, or a way to install. */
+export interface FileTab {
+  id: string;
+  label: string;
+  files: CodeFile[];
+}
+
+/**
+ * Code that is not written once per framework: a tab for each of an example's files, or for each `way` to install it.
+ * The AI prompt's tab has the id `prompt`, as Build with AI looks for it.
+ */
+export function FilesPanel({ label, tabs, way }: { label: string; tabs: readonly FileTab[]; way?: InstallWay }) {
+  const [picked, setPicked] = useState(tabs[0].id);
+  const shown = tabs.find((tab) => tab.id === (way?.chosen ?? picked)) ?? tabs[0];
+  return (
+    <Panel label={label} tabs={tabs} chosen={shown.id} onChoose={way?.onChoose ?? setPicked}>
+      {shown.files.map((file) => (
+        <Snippet key={file.name} label={file.name} code={file.code} fill={shown.files.length === 1} />
+      ))}
     </Panel>
   );
 }
@@ -260,5 +317,25 @@ function IconButton({ onClick, label, fullscreen = false, children }: { onClick:
     >
       {children}
     </button>
+  );
+}
+
+const footerControl =
+  "inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink";
+
+/** A button or a link in a card's footer, drawn alike. */
+export function FooterButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className={footerControl}>
+      {children}
+    </button>
+  );
+}
+
+export function FooterLink({ href, className, title, children }: { href: string; className?: string; title?: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" title={title} className={cn(footerControl, className)}>
+      {children}
+    </a>
   );
 }

@@ -39,7 +39,7 @@ export interface ChartMeta {
   tall?: boolean;
   /** Builder module loaded only when the demo opens, which keeps its data and geometry out of the main bundle. */
   family?: "stock" | "creative" | "globe" | "hierarchy" | "voronoi" | "shapes" | "market" | "heatmaps" | "pictorial";
-  /** FusionCharts type the demo is built from when it shows a chart FusionCharts has no type for; ends "About this chart". */
+  /** FusionCharts type the demo is built from when it shows a chart FusionCharts has no type for; ends the description on its page. */
   builtFrom?: string;
   /** Width over height the chart keeps at every size, for drawings that distort when stretched. */
   ratio?: number;

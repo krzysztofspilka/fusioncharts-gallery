@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { REAL_SOURCES as AIRLINE_OCC } from "@/components/dashboards/AirlineOcc.real";
 import { PORT_SOURCES as CONTAINER_TERMINAL } from "@/components/dashboards/ContainerTerminal.data";
+import { SOURCES as CRYPTO_TRADING } from "@/components/dashboards/CryptoTrading.real";
 import { SOURCES as EARTHQUAKE_WATCH } from "@/components/dashboards/EarthquakeWatch.real";
 import { SOURCES as ELECTION_NIGHT } from "@/components/dashboards/ElectionNight.real";
 import { SOURCES as GRID_CONTROL } from "@/components/dashboards/GridControl.real";
@@ -11,6 +12,7 @@ import { SOURCES as MATCH_DAY } from "@/components/dashboards/MatchDay.real";
 import { REAL_SOURCES as METRO_CONTROL } from "@/components/dashboards/MetroControl.data";
 import { SOURCES as NUCLEAR_PLANT } from "@/components/dashboards/NuclearPlant.real";
 import { SOURCES as OFFSHORE_WIND } from "@/components/dashboards/OffshoreWind.real";
+import { SOURCES as PHARMA_PIPELINE } from "@/components/dashboards/PharmaPipeline.real";
 import { SOURCES as RANK_RACE } from "@/components/dashboards/RankRace.real";
 import { SOURCES as RETIREMENT_ODDS } from "@/components/dashboards/RetirementOdds.real";
 import { SOURCES as SECURITY_OPS } from "@/components/dashboards/SecurityOps.real";
@@ -27,6 +29,7 @@ import { siteOf, type Source } from "@/lib/real-data";
 const SOURCES: Record<string, readonly Source[]> = {
   "airline-occ": AIRLINE_OCC,
   "container-terminal": Object.values(CONTAINER_TERMINAL),
+  "crypto-trading": CRYPTO_TRADING,
   "earthquake-watch": Object.values(EARTHQUAKE_WATCH),
   "election-night": ELECTION_NIGHT,
   "grid-control": GRID_CONTROL,
@@ -37,6 +40,7 @@ const SOURCES: Record<string, readonly Source[]> = {
   "metro-control": METRO_CONTROL,
   "nuclear-plant": NUCLEAR_PLANT,
   "offshore-wind": OFFSHORE_WIND,
+  "pharma-pipeline": PHARMA_PIPELINE,
   "rank-race": RANK_RACE,
   "retirement-odds": RETIREMENT_ODDS,
   "security-ops": SECURITY_OPS,
