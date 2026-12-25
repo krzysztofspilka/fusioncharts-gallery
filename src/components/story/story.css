@@ -120,13 +120,15 @@ html:has(.story) {
 }
 /*
  * A browser with no graphics card to use, such as a headless one, draws the page in software, and Chromium then gets
- * this canvas wrong: the site's top bar covers the stage's first 64 px, and the rows it covers are left out at the
- * foot of the picture instead of the top, so a flat black strip lies under the line being read. A filter that changes
- * nothing has the canvas drawn whole into a layer of its own, which is then cut at the right end. The stage sets this
- * only where WebGL itself runs in software, so a real graphics card pays nothing for it.
+ * this canvas wrong: the site's top bar covers the stage's first rows, and the browser leaves the rows it covers out
+ * at the foot of the picture instead of the top, so a flat black strip lies under the line being read. It only skips
+ * what something solid covers. So the top bar is made a thousandth clear, which no eye can see, and the canvas under
+ * it is drawn whole. A layer of the canvas's own, by a filter that changes nothing, cures this on a Mac and not on
+ * Linux; the top bar's way holds on both. The stage sets this only where WebGL itself runs in software, so a real
+ * graphics card pays nothing for it.
  */
-.story[data-gl="software"] .story-canvas {
-  filter: brightness(1);
+body:has(.story[data-gl="software"]) .brand-header {
+  opacity: 0.999;
 }
 
 /*

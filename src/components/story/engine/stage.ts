@@ -125,7 +125,7 @@ export class Stage {
   frames = 0;
   /**
    * True where WebGL has no graphics card to run on and draws in software. The browser then composites the page in
-   * software too, where the canvas needs the care story.css gives it.
+   * software too, and cuts a canvas that something covers at the wrong end: story.css sees to that.
    */
   readonly software: boolean;
   /** Where the line to the Moon starts and where the Moon was last drawn, in CSS pixels, for the page's labels. */

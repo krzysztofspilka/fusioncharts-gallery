@@ -509,19 +509,21 @@ test("a phone's address bar never moves the scene: the stage fills the large vie
     );
   if (lit) return;
   // A dark foot says little by itself, so the failure names what this browser draws with, whether the stage took it
-  // for software, and what the foot reads with the canvas's layer taken away, forced on, and made in other ways.
+  // for software, and what the foot reads when the top bar or the canvas is drawn another way. With the top bar gone
+  // nothing covers the canvas: a lit foot there means the browser cuts a covered canvas at the wrong end, and a dark
+  // one means the scene itself was not drawn. The other ways are cures that hold in some browsers and not in others.
   const drawnWith = await page.evaluate(() => {
     const gl = document.createElement("canvas").getContext("webgl");
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
     return { stage: document.querySelector<HTMLElement>(".story")?.dataset.gl ?? "not software", renderer: gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "unknown" };
   });
   const ways: Record<string, string> = {
-    "no layer": ".story-canvas { filter: none !important; }",
-    "filter forced": ".story-canvas { filter: brightness(1) !important; }",
-    "filter on the stage": ".story-canvas { filter: none !important; } .story-stage { filter: brightness(1) !important; }",
-    opacity: ".story-canvas { filter: none !important; opacity: 0.999 !important; }",
-    "will-change": ".story-canvas { filter: none !important; will-change: transform !important; }",
-    "no top bar": ".story-canvas { filter: none !important; } header { display: none !important; }",
+    "top bar gone": ".brand-header { display: none !important; }",
+    "top bar hidden": ".brand-header { visibility: hidden !important; }",
+    "top bar half clear": ".brand-header { opacity: 0.5 !important; }",
+    "top bar solid": ".brand-header { opacity: 1 !important; }",
+    "canvas masked": ".brand-header { opacity: 1 !important; } .story-canvas { mask-image: linear-gradient(#000, #000); }",
+    "canvas with a shadow": ".brand-header { opacity: 1 !important; } .story-canvas { filter: drop-shadow(0 0 0 transparent); }",
   };
   const reads: Record<string, number> = { "as shipped": Math.round(light) };
   for (const [name, css] of Object.entries(ways)) {
@@ -531,7 +533,7 @@ test("a phone's address bar never moves the scene: the stage fills the large vie
     for (let i = 0; i < 10 && last !== (reads[name] = Math.round(await footLight())); i++) last = reads[name];
     await tag.evaluate((el) => (el as Element).remove());
   }
-  expect(light, `The foot of the screen is dark. Drawn with ${JSON.stringify(drawnWith)}; foot light by layer: ${JSON.stringify(reads)}`).toBeGreaterThan(40);
+  expect(light, `The foot of the screen is dark. Drawn with ${JSON.stringify(drawnWith)}; foot light, out of 255: ${JSON.stringify(reads)}`).toBeGreaterThan(40);
 });
 
 test("the Markdown twin carries the whole story, its data, its quotations and its licences", async ({ request }) => {
