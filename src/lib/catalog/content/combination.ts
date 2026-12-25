@@ -178,7 +178,7 @@ export const combinationContent: Record<string, ChartContent> = {
         "Data: additive series in two or more stack groups per category, plus a smooth measure",
         "Energy: generation by source for two years, with demand curve",
         "Sales: stacks by region and year, with average price",
-        "Operations: output stacks by plan and actual, with utilisation",
+        "Operations: output stacks by plan and actual, with utilization",
         "Finance: cost stacks by year and department, with inflation rate",
       ],
     },

@@ -1,0 +1,45 @@
+---
+import type { Pack } from "@/lib/catalog";
+
+/**
+ * Goes on every page that draws FusionCharts, just above its charts. It does two things for them:
+ * - starts loading FusionCharts and the page's packs as the page opens, well before the islands that draw with them
+ *   have hydrated, so the charts arrive seconds sooner on a slow connection (see `warm` in `lib/fusion`). In a build,
+ *   the hint it leaves also gets the page a preload link for FusionCharts itself (see `lib/chart-preload`);
+ * - says that the charts need JavaScript, where it is off.
+ *
+ * Pages with no chart leave it out, and load none of this.
+ */
+interface Props {
+  /** The FusionCharts packs the page's charts draw with. */
+  packs: readonly Pack[];
+  /** The map definition the page opens with, when it draws a map. */
+  map?: string | null;
+  /**
+   * The address parameter that can name another map, as `map` does in the Map explorer. An address that carries it
+   * loads no map early: the island checks the name first.
+   */
+  mapParam?: string;
+}
+
+const { packs, map = null, mapParam } = Astro.props;
+---
+
+<noscript>
+  <p class="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-6 text-muted">
+    This page draws its charts and maps with JavaScript. Turn it on in your browser to see them.
+  </p>
+</noscript>
+<span hidden data-warm-charts={packs.join(" ")} data-warm-map={map} data-warm-map-param={mapParam}></span>
+
+<script>
+  import type { Pack } from "@/lib/catalog";
+  import { warm } from "@/lib/fusion";
+
+  const hint = document.querySelector<HTMLElement>("[data-warm-charts]");
+  if (hint) {
+    const { warmCharts = "", warmMap, warmMapParam } = hint.dataset;
+    const other = warmMapParam ? new URLSearchParams(window.location.search).get(warmMapParam) : null;
+    warm(warmCharts.split(" ").filter(Boolean) as Pack[], other ? null : warmMap || null);
+  }
+</script>

@@ -133,7 +133,7 @@ export interface Credit {
  */
 export const BUILT_WITH: { software: Credit[]; data: Credit[] } = {
   software: [
-    { name: "FusionCharts", role: "The charts", licence: "Commercial licence; this site runs the trial, so its notice shows", url: "https://www.fusioncharts.com/buy" },
+    { name: "FusionCharts", role: "The charts", licence: "Commercial license; this site runs the trial, so its notice shows", url: "https://www.fusioncharts.com/buy" },
     { name: "react-fusioncharts", role: "FusionCharts in React", licence: "MIT", url: "https://github.com/fusioncharts/react-fusioncharts-component" },
     { name: "Astro", role: "The site", licence: "MIT", url: "https://astro.build" },
     { name: "React", role: "The story's interface", licence: "MIT", url: "https://react.dev" },

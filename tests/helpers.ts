@@ -47,6 +47,16 @@ export async function hydrated(page: Page) {
   await page.evaluate(() => new Promise((done) => requestIdleCallback(done, { timeout: 5_000 })));
 }
 
+/**
+ * Opens the command menu with its shortcut. The menu hydrates when the browser is idle, after the islands `hydrated`
+ * waits for, so a key pressed too early reaches nobody: wait for the menu's island first.
+ */
+export async function openCommandMenu(page: Page) {
+  await expect(page.locator('astro-island[component-export="CommandMenu"]:not([ssr])')).toHaveCount(1, { timeout: 30_000 });
+  await page.keyboard.press("Control+k");
+  await expect(page.getByLabel("Command menu search")).toBeVisible();
+}
+
 /** Opens a page of the site, by its address in `lib/routes` or an href helper, and waits for it to hydrate. */
 export async function visit(page: Page, path: string) {
   await page.goto(withBase(path));

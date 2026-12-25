@@ -169,7 +169,7 @@ export const LINE_AREA = {
       caption: "Moonlight in December 2026, full on Christmas Eve",
       source: ["NASA JPL", "timeanddate.com"],
       xAxis: "Day of December 2026",
-      yAxis: "Moon's disc lit",
+      yAxis: "Moon's disk lit",
       suffix: "%",
       range: { min: 0, max: 100, steps: 4 },
     },
@@ -178,7 +178,7 @@ export const LINE_AREA = {
       categories: Array.from({ length: 31 }, (_, i) => String(i + 1)),
       series: [
         {
-          name: "Disc lit",
+          name: "Disk lit",
           values: [
             52.9, 42.1, 32.0, 22.8, 15.0, 8.6, 4.0, 1.2, 0.2, 1.0, 3.5, 7.7, 13.5, 20.5, 28.7, 37.9, 47.7, 57.9, 68.2, 77.9, 86.6, 93.5, 98.1, 99.9, 98.6, 94.3, 87.6, 78.9,
             69.0, 58.5, 48.0,
@@ -221,7 +221,7 @@ export const LINE_AREA = {
   },
   "stepped-line": {
     copy: {
-      caption: "Pole vault records, one centimetre at a time",
+      caption: "Pole vault records, one centimeter at a time",
       source: ["World Athletics", "Olympedia"],
       xAxis: "Year (record at year end)",
       yAxis: "Height",

@@ -460,7 +460,7 @@ export const RADIO: RadioItem[] = (() => {
     { id: "twenty", t: SCENARIO_FROM, status: "watch", title: "20 km to go", detail: `The breakaway leads by ${gapText(PELOTON(TWENTY_TO_GO))}. The final climb starts in Luchon.` },
     { id: "final", t: at(162.8), status: "watch", title: "Final climb: Superbagnères", detail: "18.5 km at 6.3 %. The peloton's pacers move to the front." },
     { id: "caught", t: T_CAUGHT, status: "watch", title: "Chasers caught", detail: `The peloton swallows the counter-attack ${(STAGE_KM - CHASE_CAUGHT).toFixed(1)} km from the line.` },
-    { id: "absorbed", t: T_ABSORBED, status: "critical", title: "Breakaway caught 3 km from the line", detail: "The gap reaches zero. The favourites have the stage to themselves." },
+    { id: "absorbed", t: T_ABSORBED, status: "critical", title: "Breakaway caught 3 km from the line", detail: "The gap reaches zero. The favorites have the stage to themselves." },
     { id: "win", t: T_WIN, status: "normal", title: `${WINNER.name} wins at Superbagnères`, detail: `${TEAMS[WINNER.team].name} take the queen stage in ${clock(T_WIN)}.` },
     { id: "last", t: T_LAST, status: "normal", title: "Gruppetto finishes", detail: `${gapText(T_LAST - T_WIN)} down, inside the ${gapText(TIME_CUT)} time cut.` },
   ];

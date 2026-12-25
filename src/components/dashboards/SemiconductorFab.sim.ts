@@ -189,7 +189,7 @@ export type ToolState = "run" | "idle" | "eng" | "pm" | "down";
 export const STATE_LABEL: Record<ToolState, string> = { run: "Productive", idle: "Standby", eng: "Engineering", pm: "Scheduled down", down: "Unscheduled down" };
 
 export type Sig = "random" | "edge" | "centre" | "ring";
-export const SIG_LABEL: Record<Sig, string> = { random: "Random", edge: "Edge ring", centre: "Centre", ring: "Mid ring" };
+export const SIG_LABEL: Record<Sig, string> = { random: "Random", edge: "Edge ring", centre: "Center", ring: "Mid ring" };
 const SIG_LOSS: Record<Sig, number> = { random: 0, edge: 18, centre: 12, ring: 11 };
 
 interface Episode {

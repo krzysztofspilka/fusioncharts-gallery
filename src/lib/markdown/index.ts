@@ -1,6 +1,7 @@
 import { loadAllBuilders } from "@/lib/builders";
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { COMPARISON_TWINS } from "@/lib/comparisons/markdown";
+import { CONNECTOR_TWINS } from "@/lib/connectors/markdown";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
@@ -22,6 +23,7 @@ const SINGLE: Record<string, (site: MarkdownSite) => string> = {
   [ROUTES.dashboards]: dashboardsTwin,
   [ROUTES.themeEditor]: themeEditorTwin,
   [ROUTES.solutions]: solutionsTwin,
+  ...CONNECTOR_TWINS,
   ...COMPARISON_TWINS,
 };
 

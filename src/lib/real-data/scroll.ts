@@ -72,7 +72,7 @@ export const SCROLL = {
         { name: "Mars", values: [360.6, 358.7, 355.9, 353.2, 350.3, 347.2, 343.3, 340, 335.9, 332, 326.7, 321.7, 315.1, 308.4, 298.8, 289.6, 276.8, 264.7, 249.1, 234.1, 214.3, 196.8, 176.2, 157.9] },
       ],
     },
-    note: "M km means million kilometres, from Earth's centre to the planet's at midnight UT. Venus comes closest on 25 October, at 40.8 M km.",
+    note: "M km means million kilometers, from Earth's center to the planet's at midnight UT. Venus comes closest on 25 October, at 40.8 M km.",
     sources: [
       {
         name: "NASA JPL Horizons: Venus from Earth, 2026",
@@ -129,7 +129,7 @@ export const SCROLL = {
       ],
       detail: {
         head: "Name",
-        values: ["Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon", "Sodium", "Magnesium", "Aluminium", "Silicon", "Phosphorus", "Sulfur", "Chlorine", "Argon", "Potassium", "Calcium", "Scandium", "Titanium", "Vanadium", "Chromium", "Manganese", "Iron", "Cobalt", "Nickel", "Copper", "Zinc", "Gallium", "Germanium", "Arsenic", "Selenium", "Bromine", "Krypton"],
+        values: ["Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon", "Sodium", "Magnesium", "Aluminum", "Silicon", "Phosphorus", "Sulfur", "Chlorine", "Argon", "Potassium", "Calcium", "Scandium", "Titanium", "Vanadium", "Chromium", "Manganese", "Iron", "Cobalt", "Nickel", "Copper", "Zinc", "Gallium", "Germanium", "Arsenic", "Selenium", "Bromine", "Krypton"],
       },
     },
     note: "Each column adds up to the element's atomic number. Chromium and copper move an electron from the fourth shell into the third.",

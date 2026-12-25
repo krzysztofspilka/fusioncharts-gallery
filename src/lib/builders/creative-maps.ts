@@ -188,5 +188,7 @@ export const diverging: Builder = (ctx) => {
       ["State", "Change"],
       [...states].sort((a, b) => b.change - a.change).map((s) => [s.name, `${s.change > 0 ? "+" : ""}${s.change}%`]),
     ),
+    // The states are real and the rents are not, so the line under the chart says so.
+    source: "Simulated data: sample rent changes by state",
   };
 };

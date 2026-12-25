@@ -600,7 +600,7 @@ function updateTrack(r: Race) {
     if (r.script) {
       // Cold tyres on the restart: driver A locks up into the first braking zone.
       r.lockUntil = r.t + 30;
-      note(r, "watch", `${DRIVERS[OURS[0]].short} locks the front left`, "Restart on cold tyres, flat spot risk", { car: OURS[0] });
+      note(r, "watch", `${DRIVERS[OURS[0]].short} locks the front left`, "Restart on cold tires, flat spot risk", { car: OURS[0] });
     }
     return;
   }
@@ -730,7 +730,7 @@ function crossBoundary(r: Race, c: Car, k: number, tc: number, rand: () => numbe
       c.d = k;
       if (r.finishedAt === null) {
         r.finishedAt = tc;
-        note(r, "normal", "Chequered flag", `${DRIVERS[c.i].name} wins the ${RACE_NAME}`);
+        note(r, "normal", "Checkered flag", `${DRIVERS[c.i].name} wins the ${RACE_NAME}`);
       }
       return;
     }
@@ -913,9 +913,9 @@ function teamStep(r: Race, tc: TeamCar, rand: () => number) {
   if (tc.tyreHold >= 3) {
     const v = tc.tyre[tyreNow.index];
     const where = `${CORNER_NAME[Math.floor(tyreNow.index / 3)]} ${["inner", "middle", "outer"][tyreNow.index % 3]}`;
-    if (tyreNow.status === "normal") note(r, "normal", `${who} tyres back in window`, `${COMPOUNDS[compound].name} ${lo} to ${hi} °C`, { car: c.i });
+    if (tyreNow.status === "normal") note(r, "normal", `${who} tires back in window`, `${COMPOUNDS[compound].name} ${lo} to ${hi} °C`, { car: c.i });
     else if (RANK[tyreNow.status] > RANK[tc.tyreStatus])
-      note(r, tyreNow.status, `${who} tyres ${v < lo ? "below" : "above"} window`, `${where[0].toUpperCase()}${where.slice(1)} ${Math.round(v)} °C, window ${lo} to ${hi} °C`, { car: c.i });
+      note(r, tyreNow.status, `${who} tires ${v < lo ? "below" : "above"} window`, `${where[0].toUpperCase()}${where.slice(1)} ${Math.round(v)} °C, window ${lo} to ${hi} °C`, { car: c.i });
     tc.tyreStatus = tyreNow.status;
     tc.tyreHold = 0;
   }

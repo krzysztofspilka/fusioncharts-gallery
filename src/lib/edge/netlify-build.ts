@@ -1,23 +1,32 @@
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdirSync, readFileSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { indexingStatus } from "../discovery/indexing";
-import { cspHash, inlineCode, withScriptHashes } from "./csp";
+import { hashedHeaders, withSiteHeader } from "./csp";
+import { CLOSED_ROBOTS } from "./markdown";
 
-/** More distinct inline scripts than this means one changes from page to page, and the policy would grow too long. */
-const MAX_HASHES = 40;
-
-async function htmlFiles(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
-  return entries.filter((entry) => entry.isFile() && entry.name.endsWith(".html")).map((entry) => join(entry.parentPath, entry.name));
+/** Every page of the build, read one at a time: its path in the build and its HTML. */
+function* builtPages(root: string) {
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+    const file = join(entry.parentPath, entry.name);
+    yield { path: file.slice(root.length), html: readFileSync(file, "utf8") };
+  }
 }
 
 /**
  * What the build adds for Netlify, which reads `_redirects` and `_headers` from the output folder:
  * - `/_redirects`, a real 301 for every old address, from `netlify-redirects.ts`;
  * - a log line on whether the build may be indexed, and a warning when indexing was asked for but refused;
- * - after the build, hashes of every inline script in `_headers`, so the policy drops `'unsafe-inline'` for scripts.
+ * - after the build, on a build that isn't indexable, an `X-Robots-Tag` header for every address in `_headers`, so
+ *   files with no robots tag of their own, and the Markdown twins, stay out of search too;
+ * - then hashes of every inline script in `_headers`, so the policy drops `'unsafe-inline'` for scripts.
+ *
+ * When the hashes can't replace `'unsafe-inline'`, or the build has no `_headers` at all, the build warns. A production
+ * build on Netlify (`CONTEXT` is `production`) stops instead, so the site never goes live with a weaker policy, and
+ * the one that is live stays as it is.
  */
 export function netlifyBuild(): AstroIntegration {
   return {
@@ -30,34 +39,24 @@ export function netlifyBuild(): AstroIntegration {
         const { enabled, problem } = indexingStatus();
         if (problem) logger.warn(problem);
         else if (enabled) logger.info(`Indexing is on, for ${process.env.SITE_URL}.`);
-        else logger.info("Indexing is off: robots.txt turns every crawler away and every page says noindex.");
+        else logger.info("Indexing is off: robots.txt turns every crawler away, every page says noindex and _headers sends X-Robots-Tag with every file.");
       },
       "astro:build:done": async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
         const headersPath = join(root, "_headers");
-        const headers = await readFile(headersPath, "utf8").catch(() => null);
-        if (headers === null) return logger.warn("No _headers in the build, so its scripts were not hashed.");
+        const refuse = (problem: string) => {
+          if (process.env.CONTEXT === "production") throw new Error(`${problem} A production build stops here, so the live site keeps its policy.`);
+          logger.warn(problem);
+        };
+        const source = await readFile(headersPath, "utf8").catch(() => null);
+        if (source === null) return refuse("No _headers in the build, so it sends no security headers and its scripts were not hashed.");
 
-        const hashes = new Set<string>();
-        const withHandlers: string[] = [];
-        for (const file of await htmlFiles(root)) {
-          const { scripts, handlers } = inlineCode(await readFile(file, "utf8"));
-          for (const script of scripts) hashes.add(cspHash(script));
-          if (handlers.length) withHandlers.push(`${file.slice(root.length)} (${[...new Set(handlers)].join(", ")})`);
-        }
-        const keep = "script-src keeps 'unsafe-inline' in _headers";
-        if (withHandlers.length) {
-          return logger.warn(`${keep}: inline event handlers, which a hash can't allow, are in ${withHandlers.slice(0, 5).join("; ")}.`);
-        }
-        if (hashes.size > MAX_HASHES) {
-          return logger.warn(`${keep}: the pages hold ${hashes.size} different inline scripts. One probably differs from page to page.`);
-        }
-        try {
-          await writeFile(headersPath, withScriptHashes(headers, [...hashes].sort()));
-          logger.info(`script-src lists ${hashes.size} inline script hashes in _headers, in place of 'unsafe-inline'.`);
-        } catch (error) {
-          logger.warn(`${keep}: ${(error as Error).message}`);
-        }
+        // A build that isn't indexable says so with every file, not only in each page's robots tag.
+        const headers = indexingStatus().enabled ? source : withSiteHeader(source, "X-Robots-Tag", CLOSED_ROBOTS);
+        const hashed = hashedHeaders(headers, builtPages(root));
+        await writeFile(headersPath, "problem" in hashed ? headers : hashed.headers);
+        if ("problem" in hashed) return refuse(`script-src keeps 'unsafe-inline' in _headers: ${hashed.problem}`);
+        logger.info(`script-src lists ${hashed.hashes} inline script hashes in _headers, in place of 'unsafe-inline'.`);
       },
     },
   };

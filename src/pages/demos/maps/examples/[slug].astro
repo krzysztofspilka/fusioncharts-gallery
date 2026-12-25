@@ -1,8 +1,10 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { ChartFrame } from "@/components/charts/ChartFrame";
+import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
 import { MapExamplePage } from "@/components/map-demos/MapExamplePage";
 import { MapDemoView } from "@/components/map-demos/MapDemoView";
+import { getChart, mapAlias } from "@/lib/catalog";
 import { getMapDemo, isMapChartDemo, MAP_EXAMPLES } from "@/lib/map-demos";
 
 export function getStaticPaths() {
@@ -12,10 +14,13 @@ export function getStaticPaths() {
 const { slug } = Astro.params;
 const item = getMapDemo(slug);
 if (!item) throw new Error(`No map example "${slug}"`);
+// A map chart names its map in the catalog. The other examples pick theirs as they run, so only their packs load early.
+const chart = isMapChartDemo(slug) ? getChart(slug) : undefined;
 ---
 
 <SiteLayout title={`${item.title} map example`} description={item.tagline}>
   <MapExamplePage slug={slug}>
+    <ChartsOnPage packs={item.packs} map={chart ? mapAlias(chart) : null} />
     {isMapChartDemo(slug) ? <ChartFrame client:load slug={slug} /> : <MapDemoView client:load slug={slug} />}
   </MapExamplePage>
 </SiteLayout>

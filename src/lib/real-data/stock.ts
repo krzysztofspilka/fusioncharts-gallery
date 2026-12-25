@@ -54,7 +54,7 @@ const DATA = {
   "market-map": {
     copy: { caption: "Dollar index currencies: weight and change in 2026", source: ["Federal Reserve", "ECB"], suffix: "%" },
     data: { first: "2026-01-02" },
-    note: "Each tile is sized by the currency's weight in the Fed's broad dollar index for 2026. Its colour is the change in its value in US dollars since 2 January, from the Fed's noon buying rates. The ECB's reference rates confirm every day within 2.7%. Taiwan's dollar is left out, because the ECB does not publish it.",
+    note: "Each tile is sized by the currency's weight in the Fed's broad dollar index for 2026. Its color is the change in its value in US dollars since 2 January, from the Fed's noon buying rates. The ECB's reference rates confirm every day within 2.7%. Taiwan's dollar is left out, because the ECB does not publish it.",
     sources: [...FX_SOURCES, WEIGHTS_SOURCE],
   },
   "monthly-returns-heat-map": {
@@ -117,7 +117,7 @@ const DATA = {
     note: `${DAILY} Each box is one yen, and a column turns after a move of three boxes.`,
     sources: FX_SOURCES,
   },
-  "impulse-candles": weeklyYen("The dollar in yen, weekly, coloured by trend and momentum", `${WEEKLY} The colours are worked out from these candles.`, "2025-07-07"),
+  "impulse-candles": weeklyYen("The dollar in yen, weekly, colored by trend and momentum", `${WEEKLY} The colors are worked out from these candles.`, "2025-07-07"),
   "moving-average-ribbon": weeklyYen("The dollar in yen, weekly, with eight averages", `${WEEKLY} The averages are worked out from the weekly closes.`),
   "pivot-points": weeklyYen("The dollar in yen, weekly, with monthly pivot levels", `${WEEKLY} Each month's levels come from the weeks that started in the month before.`),
   "adx-trend-strength": weeklyYen("The dollar in yen, weekly, with its trend strength"),

@@ -143,7 +143,7 @@ export const timeFinanceContent: Record<string, ChartContent> = {
   },
   "stacked-waterfall": {
     description:
-      "A stacked waterfall follows money in and out, step by step, and splits each step into its parts. Here revenue rises from zero and spending brings it back down. Each block floats where the last one ended, and the grey column shows where the year finished.",
+      "A stacked waterfall follows money in and out, step by step, and splits each step into its parts. Here revenue rises from zero and spending brings it back down. Each block floats where the last one ended, and the gray column shows where the year finished.",
     bestFor: {
       intro: "Use it when a plain waterfall hides what makes up each step.",
       points: [

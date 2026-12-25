@@ -252,7 +252,7 @@ export default function EuropePower() {
       <Panel
         title={`${scale.label} by country`}
         subtitle={lead !== null ? `Forecast for ${hourLabel(viewHour)}` : `${hourLabel(viewHour)} CET`}
-        aside={<Segmented label="Colour countries by" options={(["carbon", "renewables", "price"] as Layer[]).map((v) => ({ value: v, label: LAYER_LABEL[v] }))} value={layer} onChange={setLayer} />}
+        aside={<Segmented label="Color countries by" options={(["carbon", "renewables", "price"] as Layer[]).map((v) => ({ value: v, label: LAYER_LABEL[v] }))} value={layer} onChange={setLayer} />}
         bodyClassName="gap-3"
       >
         <div className="relative">
@@ -465,7 +465,7 @@ function CountryPanel({
         </div>
       </div>
       <div>
-        <h4 className="text-xs font-medium text-muted">{selected ? "Exports and imports by neighbour, MW" : "Net exports by country, MW"}</h4>
+        <h4 className="text-xs font-medium text-muted">{selected ? "Exports and imports by neighbor, MW" : "Net exports by country, MW"}</h4>
         <p className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] text-dim">
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-sm" style={{ backgroundColor: accent }} aria-hidden="true" />
@@ -479,7 +479,7 @@ function CountryPanel({
         <LiveChart
           packs={CHART_PACKS}
           type="bar2d"
-          label={selected ? `Bar chart of ${name}'s exports and imports with each neighbour. Click a bar to select that neighbour.` : "Bar chart of the largest net exporters and importers. Click a bar to select the country."}
+          label={selected ? `Bar chart of ${name}'s exports and imports with each neighbor. Click a bar to select that neighbor.` : "Bar chart of the largest net exporters and importers. Click a bar to select the country."}
           className="h-[240px] w-full"
           version={version}
           interactive

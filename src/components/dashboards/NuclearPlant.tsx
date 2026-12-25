@@ -51,7 +51,7 @@ const INDICATORS: Indicator[] = [
   {
     id: "ind-pzrp",
     ticks: 6,
-    title: "Pressuriser pressure",
+    title: "Pressurizer pressure",
     unit: "MPa",
     digits: 2,
     min: 7,
@@ -137,7 +137,7 @@ const MARGINS = INDICATORS.slice(1);
 const TREND_LABELS: Record<string, string> = {
   power: "Live trend of reactor power and turbine output",
   primary: "Live trend of primary coolant temperatures",
-  pzr: "Live trend of pressuriser pressure and level",
+  pzr: "Live trend of pressurizer pressure and level",
   sg: "Live trend of steam generator levels",
 };
 
@@ -310,7 +310,7 @@ export default function NuclearPlant() {
         <Kpi label="Reactor power" value={flux(plant.power)} unit="%" note={plant.tripped ? "Tripped, decaying" : undefined} tone={plant.tripped ? 1 : powerTone(plant)} mode={mode} />
         <Kpi label="Generator" value={fmt(plant.mwe)} unit="MWe" note={plant.breaker ? undefined : "Breaker open"} tone={plant.breaker ? 0 : 2} mode={mode} />
         <Kpi label="Tavg" value={plant.tavg.toFixed(1)} unit="°C" note={`Tref ${plant.tref.toFixed(1)} °C`} tone={tavgTone} mode={mode} />
-        <Kpi label="Pressuriser pressure" value={plant.pzrP.toFixed(2)} unit="MPa" tone={INDICATORS[0].tone(plant)} mode={mode} />
+        <Kpi label="Pressurizer pressure" value={plant.pzrP.toFixed(2)} unit="MPa" tone={INDICATORS[0].tone(plant)} mode={mode} />
       </KpiStrip>
 
       {/* Columns follow the dashboard's own width: three side by side need about 960 px. */}
@@ -390,7 +390,7 @@ export default function NuclearPlant() {
           {trend(specs.primary, "h-60")}
         </Panel>
         <Panel
-          title="Pressuriser"
+          title="Pressurizer"
           simulated
           aside={<Reading label="Safety injection" value={fmt(plant.siFlow)} unit="m³/h" tone={plant.si ? 1 : 0} mode={mode} />}
         >
@@ -435,15 +435,15 @@ export default function NuclearPlant() {
 
       <Panel
         title="Unit history"
-        subtitle={`${REAL_UNIT} daily power, refuelling outages shaded`}
-        aside={<Reading label="Last refuelling" value={String(LAST_OUTAGE.days)} unit="days" mode={mode} />}
+        subtitle={`${REAL_UNIT} daily power, refueling outages shaded`}
+        aside={<Reading label="Last refueling" value={String(LAST_OUTAGE.days)} unit="days" mode={mode} />}
       >
         <Stage
           key={narrow ? "narrow" : "wide"}
           ready={ready}
           mode={mode}
           type="msarea"
-          label={`Area chart of ${REAL_UNIT}'s real percent power every day of 2025 and 2026, with its two refuelling outages shaded`}
+          label={`Area chart of ${REAL_UNIT}'s real percent power every day of 2025 and 2026, with its two refueling outages shaded`}
           className="h-60"
           name={`history-${narrow ? "n" : "w"}`}
           build={() => ({ source: historySource(mode, narrow), tick: 0, key: "history" })}

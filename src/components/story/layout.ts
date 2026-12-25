@@ -43,9 +43,10 @@ export const MOON = { distance: 384_400 / 6_371, radius: 1_737.4 / 6_371 };
 /**
  * Where the Earth sits when the Moon is drawn at its true distance, which way the Moon lies, and what share of the
  * screen the gap spans. On wide screens the Earth stays on the right, where the chapter's globe was, and the Moon lies
- * to its left; on narrow ones the Earth stays low and the Moon lies above. The camera barely has to travel.
+ * to its left; on narrow ones the Earth stays low and the Moon lies above. The camera barely has to travel. The narrow
+ * Earth sits clear of the line of words at the foot of the screen, which is three rows deep on a short phone.
  */
 export const LUNAR: Record<"wide" | "narrow", { earth: Point; towards: Point; span: number }> = {
   wide: { earth: [0.925, 0.72], towards: [-1, 0], span: 0.84 },
-  narrow: { earth: [0.5, 0.84], towards: [0, -1], span: 0.62 },
+  narrow: { earth: [0.5, 0.78], towards: [0, -1], span: 0.58 },
 };

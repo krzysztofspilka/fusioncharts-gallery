@@ -34,13 +34,17 @@ function schedule(): void {
 function fire(): void {
   timer = null;
   const t = now();
-  for (const s of [...subscribers]) {
-    if (!subscribers.has(s) || t + 1 < s.due) continue;
-    // Never run a subscriber twice in one wake-up: skip ticks that a slow frame missed.
-    s.due = t - s.due > s.period ? t + s.period : s.due + s.period;
-    s.run();
+  try {
+    for (const s of [...subscribers]) {
+      if (!subscribers.has(s) || t + 1 < s.due) continue;
+      // Never run a subscriber twice in one wake-up: skip ticks that a slow frame missed.
+      s.due = t - s.due > s.period ? t + s.period : s.due + s.period;
+      s.run();
+    }
+  } finally {
+    // A subscriber that throws must not stop the clock for the others: those it cut off are still due, and run next.
+    schedule();
   }
-  schedule();
 }
 
 function onVisibility(): void {

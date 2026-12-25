@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { LoadFailed } from "@/components/ErrorBoundary";
 import { FusionRender } from "@/components/FusionRender";
-import { CONTROL, StatusBadge, StatusIcon, statusText, useChartsReady, type Status } from "@/components/dashboards/kit";
+import { CONTROL, StatusBadge, StatusIcon, statusText, useChartsReady, useMapReady, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
@@ -248,7 +249,7 @@ export function CropMap({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const ready = useChartsReady(MAP_PACKS, MAP_ALIAS);
+  const map = useMapReady(MAP_PACKS, MAP_ALIAS);
 
   useEffect(() => {
     const el = box.current;
@@ -262,7 +263,9 @@ export function CropMap({
   const height = scale ? Math.round(win.h * scale) : 0;
   return (
     <div ref={box} role="group" aria-label={label} className="relative w-full overflow-hidden rounded-xl bg-surface2/40" style={{ height: height || 300 }}>
-      {ready && scale > 0 && (
+      {/* The map comes from the CDN. When that fails, its own box says so and offers another try. */}
+      {map.failed && <LoadFailed what="map" onRetry={map.retry} />}
+      {map.ready && scale > 0 && (
         <div className="absolute" style={{ left: -win.x0 * scale, top: -win.y0 * scale, width: BASE_W * scale, height: BASE_H * scale }}>
           <MapInner width={Math.round(BASE_W * scale)} height={Math.round(BASE_H * scale)} build={build} onReady={onReady} events={events} />
           <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 ${BASE_W} ${BASE_H}`} aria-hidden="true">

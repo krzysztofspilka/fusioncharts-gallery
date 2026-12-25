@@ -18,12 +18,16 @@ export interface NavLink {
   href: string;
 }
 
+/**
+ * Each product's own page on fusioncharts.com, by the address it answers at. The older /time/, /grid/, /maps/ and
+ * /gantts/ only redirect to these.
+ */
 const NAV_PRODUCTS: NavLink[] = [
-  { label: "Charts", href: `${FC}/charts/` },
-  { label: "Time", href: `${FC}/time/` },
-  { label: "Grid", href: `${FC}/grid/` },
-  { label: "Maps", href: `${FC}/maps/` },
-  { label: "Gantts", href: `${FC}/gantts/` },
+  { label: "Charts", href: `${FC}/charts` },
+  { label: "Time", href: `${FC}/fusiontime` },
+  { label: "Grid", href: `${FC}/fusiongrid` },
+  { label: "Maps", href: `${FC}/fusionmaps` },
+  { label: "Gantts", href: `${FC}/charts/gantt-charts` },
 ];
 
 /** FusionDev AI, shown in the site as "AI Builder". */
@@ -48,7 +52,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Documentation", href: `${FC}/dev/` },
       { label: "Integrations", href: `${FC}/integrations/` },
       { label: "Pricing", href: CART_URL },
-      { label: "POC", href: `${FC}/fusioncharts-poc/` },
     ],
   },
   {

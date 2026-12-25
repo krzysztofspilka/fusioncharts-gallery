@@ -30,9 +30,15 @@ export interface Profile {
 
 let data: Promise<Data> | null = null;
 
-/** The profiles, loaded once. */
+/** The profiles, loaded once. A load that fails is forgotten, so the next call tries again. */
 export function loadProfiles(): Promise<Data> {
-  data ??= import("@/lib/map-profiles.json").then((m) => m.default as unknown as Data);
+  data ??= import("@/lib/map-profiles.json").then(
+    (m) => m.default as unknown as Data,
+    (error: unknown) => {
+      data = null;
+      throw error;
+    },
+  );
   return data;
 }
 

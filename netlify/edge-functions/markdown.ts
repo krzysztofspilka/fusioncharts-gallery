@@ -11,13 +11,14 @@
  * Declared inline below. If it ever fails, Netlify skips it and serves
  * the request as if it weren't there.
  */
-import { asMarkdown, markdownTwinPath, pageOfTwin, prefersMarkdown, sameOriginUrl } from "../../src/lib/edge/markdown.ts";
+import { asMarkdown, asNegotiated, markdownTwinPath, pageOfTwin, prefersMarkdown, sameOriginUrl } from "../../src/lib/edge/markdown.ts";
 
 interface Context {
   next(): Promise<Response>;
 }
 
 export default async function markdown(request: Request, context: Context): Promise<Response | undefined> {
+  // It assumes the site is served from the root of its domain: under a sub-path (SITE_BASE), `pageOfTwin` and `markdownTwinPath` would need that base.
   const url = new URL(request.url);
 
   if (url.pathname.endsWith(".md")) {
@@ -45,17 +46,44 @@ export default async function markdown(request: Request, context: Context): Prom
   const response = await fetch(target, { method: request.method, headers, redirect: "manual" });
   if (!response.ok) return undefined;
 
-  const negotiated = new Headers(response.headers);
-  negotiated.set("Vary", "Accept");
-  negotiated.set("Content-Location", twin);
-  // The twin's noindex is for the .md address. This answer is at the page's own address, which stays indexable.
-  negotiated.delete("X-Robots-Tag");
-  return new Response(response.body, { status: response.status, headers: negotiated });
+  // The answer is at the page's own address, so the twin's noindex goes. A build that isn't indexable keeps its own.
+  return asNegotiated(response, twin);
 }
 
 export const config = {
   path: "/*",
-  // Files that never have a twin and never ask for one: the bundles, tile pictures, data and other static files.
-  excludedPath: ["/_astro/*", "/thumbs/*", "/data/*", "/*.js", "/*.css", "/*.svg", "/*.png", "/*.json", "/*.txt", "/*.xml", "/*.ico"],
+  // Where the function never runs: files that have no twin and never ask for one. A page's address has no extension,
+  // and a twin's ends in .md, so every other extension is a static file. A new kind of file in public/ needs a pattern
+  // here, and tests/unit/edge.test.ts says so.
+  excludedPath: [
+    // Folders of bundles, fonts, tile pictures, data, share pictures and logos.
+    "/_astro/*",
+    "/thumbs/*",
+    "/data/*",
+    "/og/*",
+    "/brand/*",
+    // Code and styles.
+    "/*.js",
+    "/*.css",
+    // Pictures and fonts.
+    "/*.svg",
+    "/*.png",
+    "/*.jpg",
+    "/*.jpeg",
+    "/*.gif",
+    "/*.webp",
+    "/*.avif",
+    "/*.ico",
+    "/*.woff",
+    "/*.woff2",
+    // Data and text files, the sample feed included.
+    "/*.json",
+    "/*.txt",
+    "/*.xml",
+    "/*.webmanifest",
+    "/*.gz",
+    // A page asked for by its file name: it has no twin under that name.
+    "/*.html",
+  ],
   onError: "bypass",
 };

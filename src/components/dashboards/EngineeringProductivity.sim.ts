@@ -106,7 +106,7 @@ const GROUP_DEFS: { name: string; langs: number[]; teams: TeamDef[] }[] = [
       { name: "Design system", slug: "ds", comps: [[10, 0.6], [4, 0.4]] },
       { name: "Offline sync", slug: "sync", comps: [[4, 0.7], [9, 0.3]] },
       { name: "Notifications", slug: "notify", comps: [[6, 0.8], [4, 0.2]] },
-      { name: "Localisation", slug: "l10n", comps: [[10, 0.5], [4, 0.5]] },
+      { name: "Localization", slug: "l10n", comps: [[10, 0.5], [4, 0.5]] },
       { name: "Accessibility", slug: "a11y", comps: [[10, 0.5], [4, 0.5]] },
     ],
   },
@@ -769,7 +769,7 @@ export function createSim(opts: { seed?: number; epochMs?: number; endT?: number
   if (story) {
     events.push({ day: today, kind: "rollout", label: "Payments starts a coding agent pilot", team: PAYMENTS });
     const opened = (today + 15) * 24 + 14;
-    vulns.push({ id: "v-story", team: PAYMENTS, repo: 2, title: "Unsafe deserialisation in the webhook parser, from an unreviewed agent PR", opened, fixed: (today + 30) * 24 + 11 });
+    vulns.push({ id: "v-story", team: PAYMENTS, repo: 2, title: "Unsafe deserialization in the webhook parser, from an unreviewed agent PR", opened, fixed: (today + 30) * 24 + 11 });
   }
   if (opts.firstRun) {
     const team = TEAMS.findIndex((x) => x.name === "Identity");

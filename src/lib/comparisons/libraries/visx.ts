@@ -127,7 +127,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "15 KB min+gzip",
-      note: "The @visx/shape 4.0.0 package, measured by bundlejs; each visx package installs on its own.",
+      note: "The @visx/shape package, measured by bundlejs; each visx package installs on its own.",
       sources: [{ name: "bundlejs: @visx/shape size", url: "https://bundlejs.com/?q=@visx/shape" }, README],
     },
     hosting: {

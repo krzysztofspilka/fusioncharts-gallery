@@ -1,6 +1,7 @@
 import { CONTROL } from "@/components/dashboards/kit";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
+import { useScrollsSideways } from "@/lib/use-scrolls-sideways";
 import {
   budgetEbitda,
   budgetGross,
@@ -136,8 +137,10 @@ export function PnlTable({ mode, now, budgetBase, before, periodLabel }: { mode:
     { label: "EBITDA", actual: ebitda(now), budget: budgetEbitda(budgetBase), prior: ebitda(before), cost: false, strong: true },
   ];
   const head = "px-3 py-2.5 text-[13px] font-normal text-muted";
+  // On a phone the table is wider than its panel and scrolls sideways, which the keyboard has to reach too.
+  const [scroller, scrolls] = useScrollsSideways<HTMLDivElement>();
   return (
-    <div className="overflow-x-auto">
+    <div ref={scroller} className="overflow-x-auto" {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": "Profit and loss, scrolls sideways" } : {})}>
       <table className="w-full min-w-[560px] border-collapse text-sm">
         <caption className="sr-only">Profit and loss for {periodLabel}</caption>
         <thead>

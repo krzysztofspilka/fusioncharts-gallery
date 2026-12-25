@@ -122,6 +122,13 @@ export function MapStage({
   const [layers, setLayers] = useState<Layer[]>([]);
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // A failure belongs to one visit to a map. A move to another map forgets it, so the way back loads the map afresh
+  // and shows it opening, not the old notice over a map that has since drawn.
+  const [visited, setVisited] = useState(alias);
+  if (visited !== alias) {
+    setVisited(alias);
+    setFailed(null);
+  }
 
   useEffect(() => {
     const w = window as unknown as Record<string, unknown>;

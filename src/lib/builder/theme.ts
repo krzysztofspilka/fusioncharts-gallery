@@ -1,3 +1,4 @@
+import { apiReferenceUrl } from "@/lib/api-reference";
 import { CDN } from "@/lib/cdn";
 import { DOCS_URL } from "@/lib/site";
 import { FONTS, paletteFor, type Density, type Mode, type Theme } from "@/lib/builder/presets";
@@ -126,7 +127,18 @@ function hoverShade(hex: string, dark: boolean): string {
   return hslToHex({ ...hsl, l: dark ? Math.min(88, hsl.l + 10) : Math.max(12, hsl.l - 9) });
 }
 
-export function dataSourceFor(type: BuilderType, data: BuilderData, chart: Record<string, string>, title: string): Record<string, unknown> {
+/**
+ * A chart's data source in the editor's sample data, with `chart` as its attributes. The grid lines a chart sets itself
+ * are worked out from `settings`, the theme's own attributes: the preview passes them as `chart`, and exported code,
+ * whose chart names only the theme, passes them apart.
+ */
+export function dataSourceFor(
+  type: BuilderType,
+  data: BuilderData,
+  chart: Record<string, string>,
+  title: string,
+  settings: Record<string, string> = chart,
+): Record<string, unknown> {
   const head = { ...chart, caption: title };
   const dark = isHex(chart.bgColor ?? "") && hexToHsl(chart.bgColor).l < 50;
   const palette = (chart.paletteColors ?? "").split(",").filter(Boolean);
@@ -141,11 +153,11 @@ export function dataSourceFor(type: BuilderType, data: BuilderData, chart: Recor
   // One vertical line between each pair of categories. A bar chart lies on its side: its value lines run up the
   // screen and its category lines across, so the two grid switches swap to keep meaning what they show.
   const between = String(Math.max(1, data.categories.length - 1));
-  const vertical = (chart.numVDivLines ?? "0") !== "0";
-  const horizontal = (chart.divLineAlpha ?? "0") !== "0";
+  const vertical = (settings.numVDivLines ?? "0") !== "0";
+  const horizontal = (settings.divLineAlpha ?? "0") !== "0";
   const grid =
     type === "bar"
-      ? { divLineAlpha: vertical ? (chart.vDivLineAlpha ?? "0") : "0", numVDivLines: horizontal ? between : "0" }
+      ? { divLineAlpha: vertical ? (settings.vDivLineAlpha ?? "0") : "0", numVDivLines: horizontal ? between : "0" }
       : { numVDivLines: vertical ? between : "0" };
   return {
     chart: { ...head, ...grid },
@@ -246,13 +258,17 @@ function themeObject(input: ExportInput, id: string): string {
   ].join("\n");
 }
 
+/**
+ * The exported chart names the theme and nothing else, but for the grid lines it sets itself, which win over the
+ * theme's: they come from the theme's settings, as in the preview.
+ */
 function exportDataSource(input: ExportInput) {
-  return dataSourceFor(input.type, input.data, { theme: input.name }, input.title);
+  return dataSourceFor(input.type, input.data, { theme: input.name }, input.title, themeAttrs(input.theme, input.mode));
 }
 
 /** Theme attributes worth a line in the AI prompt, with what each one does. */
 const THEME_NOTES: [string, string][] = [
-  ["paletteColors", "The series colours, in order."],
+  ["paletteColors", "The series colors, in order."],
   ["bgColor", "The chart background."],
   ["baseFont", "The font for all text."],
   ["baseFontSize", "The size of most text, in pixels."],
@@ -289,7 +305,7 @@ function themePrompt(input: ExportInput, id: string, pack: PackRef, alias: strin
       "- Attributes a chart sets itself win over the theme.",
     ],
     ["## What it sets", "", ...THEME_NOTES.filter(([key]) => key in attrs).map(([key, note]) => `- \`${key}\` is ${JSON.stringify(attrs[key])}. ${note}`)],
-    ["## References", "", `- API reference: https://www.fusioncharts.com/dev/chart-attributes/${alias}`, `- Docs: ${DOCS_URL}`],
+    ["## References", "", `- API reference: ${apiReferenceUrl(alias)}`, `- Docs: ${DOCS_URL}`],
     taskAndRules("Apply this theme to the charts in [my app], built with [framework]."),
   ];
   return sections.map((s) => s.join("\n")).join("\n\n");

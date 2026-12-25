@@ -674,7 +674,7 @@ function breakdown(w: Sim, day: Day, leg: number, tail: number) {
     const a = chain[first + 1];
     const b = chain[first + 2];
     if (first >= 0 && a !== undefined && b !== undefined && NET.org[a] === NET.dst[b] && cancel(w, day, a) && cancel(w, day, b)) {
-      note(w, "watch", `2 flights cancelled for ship ${ship}`, `${flightName(a)} and ${flightName(b)} dropped while it is stuck at ${where}`, NET.hub[a]);
+      note(w, "watch", `2 flights canceled for ship ${ship}`, `${flightName(a)} and ${flightName(b)} dropped while it is stuck at ${where}`, NET.hub[a]);
     }
   }
 }
@@ -841,7 +841,7 @@ function stormCancellations(w: Sim, sc: Scenario) {
     cancel(w, day, p.b);
     n += 2;
   }
-  note(w, "watch", `OCC cancelled ${n} flights at ${HUB_CODES[h]}`, "Short hops cancelled early to match the reduced arrival rate", h);
+  note(w, "watch", `OCC canceled ${n} flights at ${HUB_CODES[h]}`, "Short hops canceled early to match the reduced arrival rate", h);
 }
 
 function scenarioScript(w: Sim) {

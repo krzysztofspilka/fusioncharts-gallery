@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-100, 45] }, "properties": { "id": "NA", "name": "North America", "stores": 82, "staff": 640, "customers": 12400 } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-58, -15] }, "properties": { "id": "SA", "name": "South America", "stores": 34, "staff": 210, "customers": 5300 } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [15, 50] }, "properties": { "id": "EU", "name": "Europe", "stores": 64, "staff": 580, "customers": 10900 } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [20, 5] }, "properties": { "id": "AF", "name": "Africa", "stores": 21, "staff": 150, "customers": 3100 } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [95, 40] }, "properties": { "id": "AS", "name": "Asia", "stores": 93, "staff": 720, "customers": 15800 } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [134, -25] }, "properties": { "id": "AU", "name": "Australia", "stores": 48, "staff": 330, "customers": 6200 } }
+  ]
+}

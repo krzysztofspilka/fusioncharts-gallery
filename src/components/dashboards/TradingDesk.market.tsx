@@ -79,13 +79,13 @@ export const SectorMap = memo(function SectorMap({ symbol, mode, narrow, onPick 
   );
 
   return (
-    <Panel title="Market map" subtitle="Coloured by today's move against a usual day" className="h-full">
+    <Panel title="Market map" subtitle="Colored by today's move against a usual day" className="h-full">
       {/* The treemap keeps an empty band for its drill-down toolbar and the root title. Neither is used here, so it is cropped. */}
       <div {...hover} className="overflow-hidden">
         <LiveChart
           packs={TREE}
           type="treemap"
-          label="Treemap of the desk's instruments grouped by asset class and coloured by today's move against a usual day. Select a tile to open that instrument"
+          label="Treemap of the desk's instruments grouped by asset class and colored by today's move against a usual day. Select a tile to open that instrument"
           className="-mt-[64px] h-[440px] sm:h-[400px]"
           version="map"
           build={build}

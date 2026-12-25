@@ -51,7 +51,7 @@ export const PowerMap = memo(function PowerMap({ view, narrow, onSelect }: { vie
   }, []);
 
   const fit = width > 0 ? fitWindow(width, narrow) : null;
-  const label = `Map of Europe coloured by ${SCALES[view.layer].label.toLowerCase()}, with an icon for each country's largest power source and arrows for power flowing between countries`;
+  const label = `Map of Europe colored by ${SCALES[view.layer].label.toLowerCase()}, with an icon for each country's largest power source and arrows for power flowing between countries`;
 
   return (
     <div ref={box} className="relative w-full overflow-hidden rounded-xl" style={{ height: fit?.height ?? (narrow ? 330 : 640) }} role="group" aria-label={label}>

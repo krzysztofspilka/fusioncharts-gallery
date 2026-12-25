@@ -251,7 +251,7 @@ export const VolPanel = memo(function VolPanel({ symbol, mode, narrow }: { symbo
   return (
     <Panel
       title="Option volatility"
-      subtitle={`${security(symbol).label}, model smile on real realised vol`}
+      subtitle={`${security(symbol).label}, model smile on real realized vol`}
       className="h-full"
       aside={<StatusBadge status={inverted ? "watch" : "normal"} label={inverted ? "Inverted" : "Upward"} />}
     >
@@ -259,7 +259,7 @@ export const VolPanel = memo(function VolPanel({ symbol, mode, narrow }: { symbo
         <LiveChart
           packs={CHARTS}
           type="msspline"
-          label={`Model volatility smile for ${security(symbol).label} at one, three and six months, by strike as a share of spot, set from real realised volatility`}
+          label={`Model volatility smile for ${security(symbol).label} at one, three and six months, by strike as a share of spot, set from real realized volatility`}
           className="h-[260px]"
           version={`${mode}-${narrow ? "n" : "w"}-${symbol}`}
           build={build}

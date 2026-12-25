@@ -3,7 +3,7 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const gaugesContent: Record<string, ChartContent> = {
   "angular-gauge": {
     description:
-      "An angular gauge places a single value on a dial split into coloured bands, reading like a speedometer. At a glance you see not just the number but the band it falls in. This one shows the top speed of the fastest object ever built, a probe that flew closer to the Sun than any before it.",
+      "An angular gauge places a single value on a dial split into colored bands, reading like a speedometer. At a glance you see not just the number but the band it falls in. This one shows the top speed of the fastest object ever built, a probe that flew closer to the Sun than any before it.",
     bestFor: {
       intro: "Best when one number matters most and the reader needs to see at once whether it sits in a healthy range.",
       points: [
@@ -17,11 +17,11 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "linear-gauge": {
     description:
-      "A linear gauge places a single value on a horizontal track split into coloured bands, reading like a progress meter. It makes a compact tile for dashboards where vertical space is tight. Here the track measures the longest non-stop flight of any bird, made by a young bar-tailed godwit in 2022.",
+      "A linear gauge places a single value on a horizontal track split into colored bands, reading like a progress meter. It makes a compact tile for dashboards where vertical space is tight. Here the track measures the longest non-stop flight of any bird, made by a young bar-tailed godwit in 2022.",
     bestFor: {
       intro: "Suits dashboards where a KPI has to fit a narrow strip but still show its status against thresholds.",
       points: [
-        "Data: one value on a fixed scale with coloured threshold ranges",
+        "Data: one value on a fixed scale with colored threshold ranges",
         "Finance: budget consumed against spending limits",
         "IT: disk usage in a compact tile",
         "Sales: quota progress in a table row or sidebar card",
@@ -39,7 +39,7 @@ export const gaugesContent: Record<string, ChartContent> = {
         "Fundraising: money raised towards a campaign goal",
         "Facilities: room or equipment temperature readings",
         "Sales: attainment against the quarterly target",
-        "Operations: utilisation of a team",
+        "Operations: utilization of a team",
       ],
     },
   },
@@ -51,7 +51,7 @@ export const gaugesContent: Record<string, ChartContent> = {
       points: [
         "Data: one measure with a target and two or three qualitative ranges",
         "Sales: quota attainment by rep or region",
-        "Finance: budget versus actual by cost centre",
+        "Finance: budget versus actual by cost center",
         "Support: SLA attainment against agreed targets",
         "Dashboards: stacked KPI rows that share one scale",
       ],
@@ -73,11 +73,11 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "horizontal-led": {
     description:
-      "A horizontal LED gauge shows one value as a row of small segments, lit from left to right up to the current value, much like a signal meter. The segments are coloured by range, so each zone shows its status at once. This one shows the planetary Kp index during the storm of May 2024, when it reached the top of its scale.",
+      "A horizontal LED gauge shows one value as a row of small segments, lit from left to right up to the current value, much like a signal meter. The segments are colored by range, so each zone shows its status at once. This one shows the planetary Kp index during the storm of May 2024, when it reached the top of its scale.",
     bestFor: {
       intro: "Best for monitoring screens where a single level has to be read from across a room.",
       points: [
-        "Data: one value on a fixed scale with colour-coded ranges",
+        "Data: one value on a fixed scale with color-coded ranges",
         "IT: CPU load in a monitoring panel",
         "Audio and media: signal or volume level meters",
         "Manufacturing: line speed or machine load on a control screen",
@@ -87,11 +87,11 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "vertical-led": {
     description:
-      "A vertical LED gauge shows one value as a column of small segments that light up from the bottom, like a level meter on a mixing desk. Segments are coloured by range, so each zone shows its status at once. Here the segments rise like a tide gauge, to the largest tidal range in the world. For a smooth fill rather than steps, use a thermometer or cylinder.",
+      "A vertical LED gauge shows one value as a column of small segments that light up from the bottom, like a level meter on a mixing desk. Segments are colored by range, so each zone shows its status at once. Here the segments rise like a tide gauge, to the largest tidal range in the world. For a smooth fill rather than steps, use a thermometer or cylinder.",
     bestFor: {
       intro: "Useful for level-style metrics in narrow spaces, where the reader wants status first and the exact figure second.",
       points: [
-        "Data: one value on a fixed scale with colour-coded ranges",
+        "Data: one value on a fixed scale with color-coded ranges",
         "Energy: battery charge or grid load",
         "Logistics: stock or tank level at a site",
         "Audio and media: peak level meters",
@@ -115,7 +115,7 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "sparkline": {
     description:
-      "A sparkline is a word-sized line chart with no axes or legend, just the shape of a trend, sized to sit inline beside a number. FusionCharts marks the key points with coloured anchors and prints their values, so a single tile shows where the series started and ended, plus its peak and trough. This one tracks the count of Iberian lynx in the wild from 2020 to 2025.",
+      "A sparkline is a word-sized line chart with no axes or legend, just the shape of a trend, sized to sit inline beside a number. FusionCharts marks the key points with colored anchors and prints their values, so a single tile shows where the series started and ended, plus its peak and trough. This one tracks the count of Iberian lynx in the wild from 2020 to 2025.",
     bestFor: {
       intro: "Best where many trends must be scanned together, each squeezed beside a figure in a table or KPI tile.",
       points: [
@@ -129,14 +129,14 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "spark-column": {
     description:
-      "A spark column is the bar-chart cousin of the sparkline: a row of tiny columns with no axes or legend, sized to sit inline. Each column shows one period's value, and FusionCharts colours the highest and lowest columns so peaks and troughs jump out. It suits counts where each period matters more than a smooth trend. This one counts orbital launch attempts each year from 2014 to 2025.",
+      "A spark column is the bar-chart cousin of the sparkline: a row of tiny columns with no axes or legend, sized to sit inline. Each column shows one period's value, and FusionCharts colors the highest and lowest columns so peaks and troughs jump out. It suits counts where each period matters more than a smooth trend. This one counts orbital launch attempts each year from 2014 to 2025.",
     bestFor: {
       intro: "Suits short series of discrete period counts, where each period matters more than the overall trend line.",
       points: [
         "Data: a short series of counts or totals per period",
         "Retail: daily orders per store",
         "Marketing: weekly signups per campaign",
-        "Contact centre: calls per hour across a shift",
+        "Contact center: calls per hour across a shift",
         "Manufacturing: units produced per shift",
       ],
     },
@@ -157,7 +157,7 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "multi-needle-gauge": {
     description:
-      "A multi-needle gauge puts several values on the same dial. Needles of different width and colour set the values apart, and coloured bands show what each stretch of the scale means. Here the needles are the last two land speed records. The newer one, set in 1997, was the first faster than sound.",
+      "A multi-needle gauge puts several values on the same dial. Needles of different width and color set the values apart, and colored bands show what each stretch of the scale means. Here the needles are the last two land speed records. The newer one, set in 1997, was the first faster than sound.",
     bestFor: {
       intro: "Use it for two or three related values that share one scale.",
       points: [
@@ -171,7 +171,7 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "pictogram": {
     description:
-      "A pictogram repeats an icon and colors some of them to show a share. Four people out of forty feels more real than 10%, which makes this chart useful when the audience is not used to reading data. Here the coloured icons are the left-handed.",
+      "A pictogram repeats an icon and colors some of them to show a share. Four people out of forty feels more real than 10%, which makes this chart useful when the audience is not used to reading data. Here the colored icons are the left-handed.",
     bestFor: {
       intro: "Use it for one simple message aimed at a general audience.",
       points: [
@@ -199,7 +199,7 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "compass": {
     description:
-      "This compass is an angular gauge that runs a full circle. The red needle points to the midsummer sunrise at Stonehenge, and the grey one to the midwinter sunset opposite it. The same chart could follow live data from a phone or a vehicle.",
+      "This compass is an angular gauge that runs a full circle. The red needle points to the midsummer sunrise at Stonehenge, and the gray one to the midwinter sunset opposite it. The same chart could follow live data from a phone or a vehicle.",
     bestFor: {
       intro: "Use it to show one heading or wind direction.",
       points: [

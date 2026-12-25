@@ -81,6 +81,8 @@ The sources section and the Markdown twin list every library, font and dataset w
 - **The opening globe** turns at 0.1 radians a second, by elapsed time, so it stays smooth at the capped frame rate; it does not turn under reduced motion.
 - **Charts.** A chart draws in once and holds still. Its mist thins over 3 s. Where a chapter's lines each name one item of its chart (`focus` in `copy.ts`), the chart lights that item and dims the rest, so the words and the picture always say the same thing.
 - **Reduced motion.** Nothing moves on its own. The scene still follows the scroll, and charts appear drawn.
+- **Narrow screens.** Below 1024 px the picture sits high and the words low. The director brings each screen's line of words in and out with the scroll, in the same frame as the scene, so the words and the globe move as one however fast the thumb goes. A line lights and rises a little as it arrives. It rests at the foot of the screen and fades there, so it is never seen anywhere else and stays clear of the chart. With reduced motion the lines still light with the scroll, and nothing rises. Wide screens keep their lines in the flow of the page.
+- **A phone's address bar.** The canvas fills the large viewport, and the scene is placed and timed by the small one. So the bar sliding away never moves the story.
 
 ## Performance
 
@@ -153,5 +155,9 @@ To add a screen: add it to a chapter's `screens` in `copy.ts` with a new scene k
 - that the wheel scrolls over a chart;
 - the idle draw rate;
 - reduced motion and the pause control;
+- on a narrow screen, that a line comes in with the scroll, in step with the globe;
+- on a narrow screen with reduced motion, that the lines still light with the scroll, and nothing rises;
+- on three phone sizes, that a line is only ever seen at the foot of the screen, clear of the chart;
+- that a phone's address bar never moves the scene;
 - the Markdown twin;
 - axe under both site themes.

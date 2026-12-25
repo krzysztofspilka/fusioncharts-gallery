@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { COMPARISON_ORDER, DYNAMIC_PATH } from "@/lib/comparisons/paths";
+import { COMPARISON_ORDER, comparisonHref, DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { ROW_GROUPS, ROWS } from "@/lib/comparisons/rows";
 import { ROUTES } from "@/lib/routes";
 import { collectErrors, hydrated, visit, withBase } from "./helpers";
@@ -194,6 +194,29 @@ test("Dynamic Comparison adds and removes libraries, and keeps them in the addre
   await hydrated(page);
   await expect(dynamicHeads(page)).toHaveCount(2);
   await expect(dynamicHeads(page).nth(1)).toHaveAttribute("data-column", "plotly");
+});
+
+test("Dynamic Comparison keeps the focus on a remove button as libraries go, then on Add library", async ({ page }) => {
+  await visit(page, `${DYNAMIC_PATH}?with=highcharts,echarts,d3`);
+  await expect(dynamicHeads(page)).toHaveCount(4);
+  const remove = (library: string) => page.getByRole("button", { name: new RegExp(`^Remove ${library}`) });
+  // The library after the one removed takes the focus; after the last, the one before; then the button that adds one.
+  await remove("Highcharts").focus();
+  await page.keyboard.press("Enter");
+  await expect(remove("Apache ECharts")).toBeFocused();
+  await remove("D3").focus();
+  await page.keyboard.press("Enter");
+  await expect(remove("Apache ECharts")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dynamicHeads(page)).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Add library" })).toBeFocused();
+});
+
+test("a comparison with a long package name still fits a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await visit(page, comparisonHref("google-charts"));
+  await expect(page.getByText("@types/google.visualization").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test("Dynamic Comparison scrolls sideways once the libraries don't fit, keeping FusionCharts and the add button in view", async ({ page }) => {

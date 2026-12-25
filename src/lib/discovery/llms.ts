@@ -1,6 +1,9 @@
 import { chartHref, groupsIn } from "@/lib/catalog";
 import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
-import { COMPARISON_ORDER, DYNAMIC_PATH } from "@/lib/comparisons/paths";
+import { RIVALS } from "@/lib/comparisons";
+import { comparisonTitle } from "@/lib/comparisons/pages";
+import { COMPARISON_ORDER, comparisonHref, DYNAMIC_PATH } from "@/lib/comparisons/paths";
+import { CONNECTOR_PAGES, connectorHref } from "@/lib/connectors/pages";
 import { LATEST_CDN } from "@/lib/ai-prompt";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { MAPS } from "@/lib/map-tree";
@@ -43,17 +46,17 @@ export function siteSummary(): { summary: string; about: string; notes: string[]
       `${fmt(c.stock)} stock and market demos, ${fmt(c.maps)} maps with ${fmt(c.mapExamples)} advanced map examples, ` +
       `${fmt(c.dashboards)} live dashboards and two browser tools. Every page has a Markdown copy at its own address plus \`.md\`.`,
     about:
-      "FusionCharts draws interactive charts, gauges, maps and time series in the browser from one JSON configuration, " +
-      "the `dataSource`. It works in plain JavaScript and HTML, and in React, Angular, Svelte and other frameworks. " +
-      "This site is FusionCharts' own demo catalog. Every demo runs the real library, and its Markdown copy holds what " +
-      "the page explains, the data behind the chart, and the code that draws it.",
+      "FusionCharts draws interactive charts and maps in the browser from one JSON configuration, the `dataSource`. " +
+      "Gauges and time series work the same way. It runs in plain JavaScript, and in frameworks such as React. " +
+      "This site is FusionCharts' own demo catalog. Every demo runs the real library. Its Markdown copy holds what " +
+      "the page explains. It also holds the chart's data and the code that draws it.",
     notes: [
       `Use the latest FusionCharts. Install \`fusioncharts\` from npm, or load \`${LATEST_CDN}/fusioncharts.js\` from the FusionCharts CDN.`,
       "A chart's `type` is its FusionCharts alias, such as `column2d`. Each demo's Markdown names it, with the modules to register.",
       "The world and usa maps ship in `fusioncharts`. Every other map comes from the `fusionmaps` package or the CDN.",
       "Demos that list sources draw real data, each dataset confirmed by at least two independent pages. The rest draw sample data.",
       "Many dashboards replay real open data, and the rest are simulated. Most map examples are simulated.",
-      "Charts show a FusionCharts trial watermark until a licence key is set.",
+      "Charts show a FusionCharts trial watermark until a license key is set.",
       `The FusionCharts documentation is at ${DOCS_URL}.`,
     ],
   };
@@ -116,6 +119,9 @@ export function llmsTxt(url: UrlOf): string {
     item(url, "Solutions", ROUTES.solutions, "How teams in twelve industries use FusionCharts, with dashboards to try"),
     item(url, "Comparisons", ROUTES.comparisons, `FusionCharts beside ${fmt(COMPARISON_ORDER.length - 1)} popular chart libraries, fact by fact, with sources`),
     item(url, "Dynamic Comparison", DYNAMIC_PATH, "Every library's short answers in one place, row by row"),
+    ...RIVALS.map((library) => item(url, comparisonTitle(library), comparisonHref(library.slug), `${library.tagline}, beside FusionCharts fact by fact`)),
+    item(url, "Connectors", ROUTES.connectors, "Create charts from data, whatever the source: every connector, with who does the work"),
+    ...CONNECTOR_PAGES.map((page) => item(url, `Connector: ${page.item.name}`, connectorHref(page.slug), `${page.item.how}, with a live demo and the code that matters`)),
     item(url, "Home", ROUTES.home, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
     `- [FusionCharts documentation](${DOCS_URL}): Guides, chart attributes and API reference`,
     "",

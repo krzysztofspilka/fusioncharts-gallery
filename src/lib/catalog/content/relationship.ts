@@ -3,9 +3,9 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const relationshipContent: Record<string, ChartContent> = {
   "heat-map": {
     description:
-      "A heat map shows a value as colour across a grid of two categories, so patterns that a table of numbers would bury stand out. This one counts the chemical elements by periodic-table block and by the era they were found. The 1800s found 50 of the 118, more than any other era.",
+      "A heat map shows a value as color across a grid of two categories, so patterns that a table of numbers would bury stand out. This one counts the chemical elements by periodic-table block and by the era they were found. The 1800s found 50 of the 118, more than any other era.",
     bestFor: {
-      intro: "Best for dense grids where position gives context and colour reveals patterns and gaps at a glance.",
+      intro: "Best for dense grids where position gives context and color reveals patterns and gaps at a glance.",
       points: [
         "Data: a value for every combination of two categories, such as a matrix",
         "Web: traffic by day of week and hour",
@@ -17,7 +17,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "advanced-heat-map": {
     description:
-      "This heat map shows solar power's share of electricity in 25 countries from 2010 to 2024, one row each. Colour follows a log scale, so 0.01% and 10% are both easy to tell apart. Countries are sorted by the year solar first gave them 1% of their power, so the take-off runs down the grid as a diagonal. Two sources agree on every cell. A dashed line marks the Paris Agreement.",
+      "This heat map shows solar power's share of electricity in 25 countries from 2010 to 2024, one row each. Color follows a log scale, so 0.01% and 10% are both easy to tell apart. Countries are sorted by the year solar first gave them 1% of their power, so the take-off runs down the grid as a diagonal. Two sources agree on every cell. A dashed line marks the Paris Agreement.",
     bestFor: {
       intro: "Best for showing one change spread across many groups over the years.",
       points: [
@@ -45,7 +45,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "sunburst": {
     description:
-      "A sunburst chart shows a hierarchy as concentric rings, with the root at the centre and each outer ring a deeper level. The angle of each segment shows its share of its parent, so you can read proportion and structure together. Here the 206 bones of an adult skeleton split into two groups, then into regions of the body. Use it for two to four levels; for exact comparisons, a tree map or bar chart is easier to read.",
+      "A sunburst chart shows a hierarchy as concentric rings, with the root at the center and each outer ring a deeper level. The angle of each segment shows its share of its parent, so you can read proportion and structure together. Here the 206 bones of an adult skeleton split into two groups, then into regions of the body. Use it for two to four levels; for exact comparisons, a tree map or bar chart is easier to read.",
     bestFor: {
       intro: "Best for showing how a whole divides across several levels. Structure and proportion appear in a single view.",
       points: [
@@ -87,7 +87,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "chord-diagram": {
     description:
-      "A chord diagram arranges entities around a circle and joins them with ribbons. Ribbon width shows the volume between two entities in each direction, so you can see how strongly each pair is connected. Here the ribbons carry the electricity the Nordic countries traded in 2025, and Sweden sends far more to each neighbour than it takes back. For one-way flows through stages, a Sankey diagram is usually clearer.",
+      "A chord diagram arranges entities around a circle and joins them with ribbons. Ribbon width shows the volume between two entities in each direction, so you can see how strongly each pair is connected. Here the ribbons carry the electricity the Nordic countries traded in 2025, and Sweden sends far more to each neighbor than it takes back. For one-way flows through stages, a Sankey diagram is usually clearer.",
     bestFor: {
       intro: "Best for showing how strongly a set of entities connect to each other, when flows run in both directions.",
       points: [
@@ -101,7 +101,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "radar": {
     description:
-      "A radar chart, or spider chart, plots several measures on axes that radiate from a centre, so each series forms a shape you can compare at a glance. Here each axis is one decathlon event, and each ring adds 100 points, from 600 at the centre. The two shapes are the last two world records. Each event's name takes the colour of the athlete who scored more there: Eaton won the four races and the long jump, Mayer the three throws and both vertical jumps.",
+      "A radar chart, or spider chart, plots several measures on axes that radiate from a center, so each series forms a shape you can compare at a glance. Here each axis is one decathlon event, and each ring adds 100 points, from 600 at the center. The two shapes are the last two world records. Each event's name takes the color of the athlete who scored more there: Eaton won the four races and the long jump, Mayer the three throws and both vertical jumps.",
     bestFor: {
       intro: "Best for comparing the overall profile of items across several attributes that share a scale.",
       points: [
@@ -129,7 +129,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "calendar-heat-map": {
     description:
-      "A calendar heat map gives each day its own cell, with weeks as columns and weekdays as rows. Colour shows the value, so weekly rhythms and unusual days show up at a glance, even across half a year. This one shows US births per day in the second half of 2003. They dip every weekend, and further on holidays such as Christmas Day.",
+      "A calendar heat map gives each day its own cell, with weeks as columns and weekdays as rows. Color shows the value, so weekly rhythms and unusual days show up at a glance, even across half a year. This one shows US births per day in the second half of 2003. They dip every weekend, and further on holidays such as Christmas Day.",
     bestFor: {
       intro: "Use it for daily data when the day of the week matters as much as the trend.",
       points: [
@@ -143,7 +143,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "correlation-matrix": {
     description:
-      "A correlation matrix compares every measure with every other one. Colour runs from one end of the scale at -1, through white at 0, to the other end at +1, so strong links stand out in both directions. Each cell also prints its value. Here the measures are four body measurements of 342 penguins from the Palmer Archipelago in Antarctica.",
+      "A correlation matrix compares every measure with every other one. Color runs from one end of the scale at -1, through white at 0, to the other end at +1, so strong links stand out in both directions. Each cell also prints its value. Here the measures are four body measurements of 342 penguins from the Palmer Archipelago in Antarctica.",
     bestFor: {
       intro: "Use it early in an analysis to find the pairs worth a closer look.",
       points: [
@@ -199,7 +199,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "risk-matrix": {
     description:
-      "A risk matrix places one category on each axis and colours each cell by its level. Each cell belongs to a named category, so the legend reads in words and not in numbers. Here the axes are a space mission's target and its type. Each cell gives the planetary protection category that applies, from no rules to the strictest.",
+      "A risk matrix places one category on each axis and colors each cell by its level. Each cell belongs to a named category, so the legend reads in words and not in numbers. Here the axes are a space mission's target and its type. Each cell gives the planetary protection category that applies, from no rules to the strictest.",
     bestFor: {
       intro: "Use it to agree which risks need action first.",
       points: [

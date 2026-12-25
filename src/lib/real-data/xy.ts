@@ -542,7 +542,7 @@ export const XY_RUNS: Readonly<Record<string, Real<Runs>>> = {
   "box-plot": {
     copy: { caption: "Darwin's maize: crossed plants grew taller", source: ["Darwin (1876)", "HistData (R)"], xAxis: "How the seed was produced", yAxis: "Height", suffix: " in", range: { min: 10, max: 25, steps: 3 } },
     data: {
-      categories: ["Cross-fertilised", "Self-fertilised"],
+      categories: ["Cross-fertilized", "Self-fertilized"],
       runs: [
         [23.5, 12, 21, 22, 19.125, 21.5, 22.125, 20.375, 18.25, 21.625, 23.25, 21, 22.125, 23, 12],
         [17.375, 20.375, 20, 20, 18.375, 18.625, 18.625, 15.25, 16.5, 18, 16.25, 18, 12.75, 15.5, 18],

@@ -11,7 +11,7 @@ export const interactiveContent: Record<string, ChartContent> = {
         "Finance: what-if budget by department or quarter",
         "Sales: forecast input by region or product",
         "Operations: capacity or staffing plans by shift",
-        "Product: scoring or prioritising features by dragging bars",
+        "Product: scoring or prioritizing features by dragging bars",
       ],
     },
   },
@@ -49,10 +49,10 @@ export const interactiveContent: Record<string, ChartContent> = {
     bestFor: {
       intro: "Useful for diagrams of connected things, where the reader benefits from rearranging nodes to follow the links.",
       points: [
-        "Data: a set of nodes with labelled connections between them",
+        "Data: a set of nodes with labeled connections between them",
         "IT: network or system architecture diagrams",
         "Business: process flows and dependency maps",
-        "HR: organisation or reporting structure",
+        "HR: organization or reporting structure",
         "Supply chain: links between suppliers and plants",
       ],
     },

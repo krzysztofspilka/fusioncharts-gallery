@@ -260,7 +260,7 @@ export function mapSource(input: MapInput): object {
       id: ps.id,
       value,
       ...own(value),
-      tooltext: `<b>${ps.name}</b><br>${scale.label} ${fmtLayer(layerValue(v, layer), layer)}<br><span style="opacity:.72">Mostly supplied by its neighbours</span>`,
+      tooltext: `<b>${ps.name}</b><br>${scale.label} ${fmtLayer(layerValue(v, layer), layer)}<br><span style="opacity:.72">Mostly supplied by its neighbors</span>`,
     });
   }
   for (const o of OUTSIDE) data.push({ id: o.id, tooltext: `<b>${o.name}</b><br><span style="opacity:.72">Outside this model</span>`, showHoverEffect: "0" });

@@ -2,9 +2,10 @@ import { memo, useEffect, useRef, useState } from "react";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
 import { cn } from "@/lib/cn";
+import { LoadFailed } from "@/components/ErrorBoundary";
 import { FusionRender } from "@/components/FusionRender";
 import { withChartText } from "./chartText";
-import { useChartsReady } from "./hooks";
+import { useMapReady } from "./hooks";
 
 export interface LiveChartProps {
   packs: Pack[];
@@ -35,8 +36,10 @@ export interface LiveChartProps {
  */
 export const LiveChart = memo(
   function LiveChart({ version = "", ...props }: LiveChartProps) {
-    const ready = useChartsReady(props.packs, props.map ?? null);
-    if (!ready) return <div className={cn("animate-pulse rounded-xl bg-surface2", props.className)} aria-hidden="true" />;
+    const load = useMapReady(props.packs, props.map ?? null);
+    // A map the CDN can't serve leaves a notice in this box, with another try, and the dashboard around it carries on.
+    if (load.failed) return <LoadFailed what="map" onRetry={load.retry} className={cn("rounded-xl bg-surface2", props.className)} />;
+    if (!load.ready) return <div className={cn("animate-pulse rounded-xl bg-surface2", props.className)} aria-hidden="true" />;
     return <Mounted key={version} {...props} />;
   },
   (a, b) => a.version === b.version && a.className === b.className && a.label === b.label && a.type === b.type,

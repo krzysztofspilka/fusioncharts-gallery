@@ -119,7 +119,7 @@ export const isotypeChart: Builder = (ctx) => {
         ].join("\n"),
         fields: { annotations: ANNOTATIONS_CODE },
       },
-      alt: `Rows of ten person icons, one row for each measure, filled in colour to the share of the world's people it covers. The rows run from ${fmt(shares[0])} for "${measures[0]}" down to ${fmt(shares[last])} for "${measures[last]}".`,
+      alt: `Rows of ten person icons, one row for each measure, filled in color to the share of the world's people it covers. The rows run from ${fmt(shares[0])} for "${measures[0]}" down to ${fmt(shares[last])} for "${measures[last]}".`,
     },
     table: table(
       `${set.copy.caption}: the share of people with each measure.`,

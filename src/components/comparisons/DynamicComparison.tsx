@@ -205,6 +205,24 @@ export function DynamicComparison() {
     [slugs],
   );
 
+  // A column's own button removes it, and the button goes with it. The focus then moves to the button that takes its
+  // place: the next library's, or the one before it, or Add library when none is left ("" here; null moves nothing).
+  const focusAfter = useRef<string | null>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const remove = (slug: string) => {
+    const shown = picked.map((library) => library.slug);
+    const at = shown.indexOf(slug);
+    focusAfter.current = shown[at + 1] ?? shown[at - 1] ?? "";
+    toggle(slug);
+  };
+  useEffect(() => {
+    const next = focusAfter.current;
+    if (next === null) return;
+    focusAfter.current = null;
+    const target = next ? scroller.current?.querySelector<HTMLElement>(`[data-remove="${next}"]`) : addButton.current;
+    target?.focus();
+  }, [slugs]);
+
   const openPicker = (e: React.MouseEvent<HTMLElement>) => {
     opener.current = e.currentTarget;
     dialog.current?.showModal();
@@ -300,7 +318,8 @@ export function DynamicComparison() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => toggle(library.slug)}
+                        data-remove={library.slug}
+                        onClick={() => remove(library.slug)}
                         aria-label={`Remove ${library.name}`}
                         title={`Remove ${library.name}`}
                         className="grid size-8 shrink-0 place-items-center rounded-lg text-dim transition hover:bg-surface2 hover:text-ink pointer-coarse:size-10"
@@ -313,6 +332,7 @@ export function DynamicComparison() {
                 <th scope="col" className={cn(head, addCol, "z-30 bg-surface align-middle")}>
                   <span className="sr-only">Add a library</span>
                   <button
+                    ref={addButton}
                     type="button"
                     onClick={openPicker}
                     aria-haspopup="dialog"

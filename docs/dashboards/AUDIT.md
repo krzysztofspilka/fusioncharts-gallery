@@ -1,5 +1,7 @@
 # Dashboard audit
 
+**Status:** a historical work brief, not a to-do list. It records the dashboards as they stood on 23 December 2026, before they were reworked, so its line numbers and measurements describe that day's files. `tests/dashboards.spec.ts` holds the contract today.
+
 A brief for each of the 30 dashboards, against [DESIGN.md](./DESIGN.md). Read the contract first. Measured on
 23 December 2026 at 1440×900 in the dark theme, after the shared changes below.
 

@@ -490,7 +490,7 @@ export default function SkiResort() {
               packs={POWER}
               type="dragnode"
               interactive
-              label={`Piste map of ${RESORT} with all ${LIFTS.length} lifts drawn between their stations and coloured by state, and wind arrows at the summit stations. Click a lift for its card`}
+              label={`Piste map of ${RESORT} with all ${LIFTS.length} lifts drawn between their stations and colored by state, and wind arrows at the summit stations. Click a lift for its card`}
               className="absolute inset-0 [&_.fc-canvas]:bg-transparent!"
               version="map"
               build={() => mapSource(view, mapOpts)}
@@ -580,7 +580,7 @@ export default function SkiResort() {
             onReady={keep("heat")}
             events={heatEvents}
           />
-          <Keys label="Queue colours" className="mt-2">
+          <Keys label="Queue colors" className="mt-2">
             {HEAT_BANDS.map((b, i) => (
               <Key key={b.label} color={heatColor(mode, i)} label={b.label} />
             ))}

@@ -481,7 +481,7 @@ export default function AirTraffic() {
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <Segmented
-              label="Country colour"
+              label="Country color"
               options={[
                 { value: "flights", label: "Flights" },
                 { value: "delay", label: "Delay" },

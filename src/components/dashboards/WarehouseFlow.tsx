@@ -222,7 +222,7 @@ export default function WarehouseFlow() {
           title="Goods flow"
           subtitle="Units per hour, rolling 30 min"
           aside={
-            <ul className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Flow colours">
+            <ul className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Flow colors">
               <Key className={TONE_DOT.warn} label="At risk" />
               <Key className={TONE_DOT.bad} label="Constraint" />
             </ul>
@@ -239,7 +239,7 @@ export default function WarehouseFlow() {
 
         <Panel className="xl:col-span-5" title="Outbound waves">
           {stage("waves", "stackedbar2d", "Stacked bar chart of wave progress by status for the next five carrier cut-offs", "h-[210px]", () => wavesSource(sim, proj, mode))}
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Wave status colours">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Wave status colors">
             <Key color={SERIES.ship[mode]} label="Loaded" />
             <Key color={SERIES.packed[mode]} label="Packed" />
             <Key color={SERIES.pick[mode]} label="Picked" />
@@ -276,7 +276,7 @@ export default function WarehouseFlow() {
 
         <Panel
           className="xl:col-span-7"
-          title="Labour"
+          title="Labor"
           subtitle="Assigned against needed"
           aside={
             <div className="flex flex-wrap justify-end gap-2">
@@ -297,7 +297,7 @@ export default function WarehouseFlow() {
         >
           {stage("labour", "mscombi2d", "Column chart of associates assigned per area with markers for associates needed", "h-[210px]", () => labourSource(sim, need, mode, staff, compact))}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Labour chart key">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Labor chart key">
               <Key color={SERIES.ink[mode]} label="Needed" diamond />
               <Key className={TONE_DOT.warn} label="Short" />
             </ul>
@@ -355,7 +355,7 @@ export default function WarehouseFlow() {
               <Key key={b.key} color={heatColor(mode, b.key)} label={b.max > 200 ? `Over ${b.min}%` : `${b.min}–${b.max}%`} />
             ))}
           </ul>
-          <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Load by zone. Pick a zone to highlight it in Labour">
+          <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Load by zone. Pick a zone to highlight it in Labor">
             {ZONES.map((z, zi) => {
               const load = sim.load[zi];
               const t = band(load, 100, 115);
@@ -365,7 +365,7 @@ export default function WarehouseFlow() {
                   <button
                     type="button"
                     aria-pressed={on}
-                    title={`${fmtInt(sim.openPicks[zi])} open picks. Highlight in Labour`}
+                    title={`${fmtInt(sim.openPicks[zi])} open picks. Highlight in Labor`}
                     onClick={() => pickFocus(z.area)}
                     className={cn(CONTROL, "w-full justify-center", on && PRESSED)}
                   >

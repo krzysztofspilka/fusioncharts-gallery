@@ -11,7 +11,8 @@ import { useCodeFramework } from "@/lib/code-framework";
 import { DOCS_URL } from "@/lib/site";
 import { FusionChart } from "@/components/charts/FusionChart";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { CodePanel, FrameToolbar, InstallPanel, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { CodePanel, framePanel, framePanelId, FrameToolbar, InstallPanel, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { useScrollsSideways } from "@/lib/use-scrolls-sideways";
 import type { ChartMode } from "@/lib/skins";
 import { ExternalIcon } from "@/components/Icon";
 import { ErrorBoundary, LoadFailed } from "@/components/ErrorBoundary";
@@ -122,7 +123,12 @@ export function ChartFrame({ slug }: { slug: string }) {
   const seed = 0;
 
   const exit = useCallback(() => setFull(false), []);
-  useFullscreen(full, exit);
+  const card = useRef<HTMLElement>(null);
+  useFullscreen(full, exit, card);
+  // Ties the toolbar's tabs to their panels.
+  const cardId = useId();
+  // A chart that keeps its width on a narrow screen scrolls sideways in its box, which the keyboard then has to reach.
+  const [scroller, overflows] = useScrollsSideways<HTMLDivElement>();
 
   // Stock and creative demos load their builders when the page opens; everything built here waits for them.
   // A lazy family may be loaded in the build but not yet in the page, so it counts as ready only after hydration.
@@ -157,7 +163,12 @@ export function ChartFrame({ slug }: { slug: string }) {
   const measureRoom = useCallback((el: HTMLDivElement | null) => {
     observer.current?.disconnect();
     if (!el) return;
-    observer.current = new ResizeObserver(([entry]) => setRoom(Math.floor(entry.contentRect.width)));
+    // The preview has no width while the Code or Install tab hides it. That is not its room: the last width stands,
+    // so the chart comes back as it was, not drawn for a phone first.
+    observer.current = new ResizeObserver(([entry]) => {
+      const width = Math.floor(entry.contentRect.width);
+      if (width > 0) setRoom(width);
+    });
     observer.current.observe(el);
   }, []);
 
@@ -209,15 +220,24 @@ export function ChartFrame({ slug }: { slug: string }) {
     if (src) openInStackBlitz(src, framework);
   }
 
+  // What the chart is to a screen reader. A chart that failed loses the name, as the notice and its Reload button
+  // inside an image would be out of reach.
+  const chartLabel = meta.custom ? `${meta.title}, custom drawing` : meta.grid ? `${meta.title}, ${meta.type} charts` : `${meta.title}, interactive ${meta.type} chart`;
+  // The box scrolls only where it is set to and the chart in it is wider than it is right now.
+  const scrolls = scroll && overflows;
+  // A box that scrolls takes the focus, and an image can't hold anything that does: the image is then the chart inside it.
+  const imageInside = scrolls && !meta.grid && !drawFailed;
+
   return (
     <section
+      ref={card}
       className={cn(
         full
           ? "fixed inset-0 z-50 flex flex-col bg-surface"
           : "flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]",
       )}
     >
-      <FrameToolbar label="Chart view" tab={tab} onTab={setTab} title={meta.title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} liveSlot />
+      <FrameToolbar id={cardId} label="Chart view" tab={tab} onTab={setTab} title={meta.title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} liveSlot />
 
       {/*
        * The preview takes the chart theme's surface and colours, so a dark chart never sits on a light card's white. The
@@ -230,6 +250,8 @@ export function ChartFrame({ slug }: { slug: string }) {
         style={{ colorScheme: tab === "preview" ? mode : site }}
       >
         <div
+          // The Preview tab's panel. The box stays while another tab covers it, as it gives the card its height.
+          {...(tab === "preview" ? framePanel(cardId, "preview") : { id: framePanelId(cardId, "preview") })}
           className={cn(
             "relative w-full",
             full
@@ -266,32 +288,29 @@ export function ChartFrame({ slug }: { slug: string }) {
         >
           <div
             ref={measureRoom}
-            // A grid of charts is a group, so the name of each chart in it reaches screen readers. A chart that failed
-            // loses its image name, as the notice and its Reload button inside an image would be out of reach.
-            role={meta.grid ? "group" : drawFailed ? undefined : "img"}
-            aria-label={
-              drawFailed && !meta.grid
-                ? undefined
-                : meta.custom
-                  ? `${meta.title}, custom drawing`
-                  : meta.grid
-                    ? `${meta.title}, ${meta.type} charts`
-                    : `${meta.title}, interactive ${meta.type} chart`
-            }
+            // A grid of charts is a group, so the name of each chart in it reaches screen readers.
+            role={meta.grid ? "group" : drawFailed || imageInside ? undefined : "img"}
+            aria-label={meta.grid || !(drawFailed || imageInside) ? chartLabel : undefined}
             hidden={tab !== "preview"}
             className={cn("absolute inset-0 p-5 sm:p-8", drawn || needs ? "max-sm:px-2 max-sm:py-4" : null, tab === "preview" ? "flex flex-col" : null)}
           >
             {/* The chart keeps its place in the tree when a title comes or goes, so FusionCharts does not draw it twice. */}
             {tab === "preview" && title && <ChartTitle caption={title.caption} subtitle={title.subtitle} />}
             {tab === "preview" && (
-              <div className={cn("relative min-h-0 flex-1", scroll ? "overflow-x-auto" : null)} style={full && meta.ratio ? { containerType: "size" } : undefined}>
+              <div
+                ref={scroller}
+                // Only while the chart is wider than its box: the arrow keys then scroll it, as a swipe does.
+                {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": `${meta.title}, scrolls sideways` } : {})}
+                className={cn("relative min-h-0 flex-1", scroll ? "overflow-x-auto" : null)}
+                style={full && meta.ratio ? { containerType: "size" } : undefined}
+              >
                 {full && meta.ratio && !title ? (
                   // Fullscreen keeps the shape the chart has in the card (the box less its 32px padding): the largest that fits.
                   <div
                     className="mx-auto"
                     style={{ width: `min(100cqw, ${cardShape(meta.ratio)} * 100cqh)`, height: `min(100cqh, 100cqw / ${cardShape(meta.ratio)})` }}
                   >
-                    <ChartBody slug={slug} mode={mode} seed={seed} phone={phone} width={needs} zoom={zoom} onFailed={chartFailed} />
+                    <ChartBody slug={slug} mode={mode} seed={seed} phone={phone} width={needs} zoom={zoom} image={imageInside ? chartLabel : undefined} onFailed={chartFailed} />
                   </div>
                 ) : (
                   <ChartBody
@@ -303,6 +322,7 @@ export function ChartFrame({ slug }: { slug: string }) {
                     frame={frame}
                     width={zoom || scroll ? needs : undefined}
                     zoom={zoom}
+                    image={imageInside ? chartLabel : undefined}
                     onFailed={chartFailed}
                   />
                 )}
@@ -313,10 +333,10 @@ export function ChartFrame({ slug }: { slug: string }) {
         {source && <p className="px-4 pb-3 text-center text-xs text-muted">{source}</p>}
         {/* Code and Install cover the whole card width at the preview's height, even when a chart with fixed proportions
             draws narrower than the card. */}
-        <div hidden={tab !== "code"} className="absolute inset-0 bg-surface2">
+        <div {...framePanel(cardId, "code")} hidden={tab !== "code"} className="absolute inset-0 bg-surface2">
           {tab === "code" && (ready ? <ChartCode slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
         </div>
-        <div hidden={tab !== "install"} className="absolute inset-0 bg-surface2">
+        <div {...framePanel(cardId, "install")} hidden={tab !== "install"} className="absolute inset-0 bg-surface2">
           {tab === "install" && (ready ? <ChartInstall slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
         </div>
       </div>
@@ -352,7 +372,8 @@ export function ChartFrame({ slug }: { slug: string }) {
 
 /**
  * The chart inside the frame: in a compact box, or at `width`, either zoomed out by `zoom` to fit or scrolling sideways.
- * A `bare` chart leaves its title to `ChartTitle`; `phone` says the frame is a phone's.
+ * A `bare` chart leaves its title to `ChartTitle`; `phone` says the frame is a phone's. `image` names the chart as one
+ * image here, where the frame can't: inside a box that scrolls and so takes the focus.
  */
 function ChartBody(props: {
   slug: string;
@@ -363,9 +384,11 @@ function ChartBody(props: {
   zoom?: number | null;
   bare?: boolean;
   phone: boolean;
+  image?: string;
   onFailed: () => void;
 }) {
-  const { slug, mode, seed, frame, width, zoom, bare = false, phone, onFailed } = props;
+  const { slug, mode, seed, frame, width, zoom, bare = false, phone, image, onFailed } = props;
+  const named = image ? ({ role: "img", "aria-label": image } as const) : {};
   const chart = (
     <ErrorBoundary onError={onFailed}>
       <FusionChart slug={slug} mode={mode} seed={seed} bare={bare} phone={phone} zoomed={Boolean(zoom)} onFailed={onFailed} />
@@ -373,7 +396,7 @@ function ChartBody(props: {
   );
   if (frame) {
     return (
-      <div className="flex h-full w-full items-center justify-center">
+      <div {...named} className="flex h-full w-full items-center justify-center">
         <div className={cn("relative", frame)}>{chart}</div>
       </div>
     );
@@ -383,7 +406,7 @@ function ChartBody(props: {
   // charts, which find the point nearest the pointer, show no tooltips. A scrolling chart keeps its width.
   if (width && zoom) {
     return (
-      <div className="relative h-full">
+      <div {...named} className="relative h-full">
         <div className="absolute left-0 top-0 origin-top-left" style={{ width, height: `calc(100% / ${zoom})`, transform: `scale(${zoom})` }}>
           {chart}
         </div>
@@ -391,7 +414,7 @@ function ChartBody(props: {
     );
   }
   return (
-    <div className="h-full" style={width ? { minWidth: width } : undefined}>
+    <div {...named} className="h-full" style={width ? { minWidth: width } : undefined}>
       {chart}
     </div>
   );

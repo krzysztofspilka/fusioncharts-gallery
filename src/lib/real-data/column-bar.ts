@@ -533,7 +533,7 @@ export const COLUMN_BAR = {
         { name: "Southern sky", values: [8, 21, 70, 187, 566, 1768] },
       ],
     },
-    note: "Counts come from Hipparcos, split at the celestial equator. The Yale catalogue agrees within 4 stars in every bar except the faintest, where the two differ by 3% at most.",
+    note: "Counts come from Hipparcos, split at the celestial equator. The Yale catalog agrees within 4 stars in every bar except the faintest, where the two differ by 3% at most.",
     sources: [
       { name: "ESA: the Hipparcos and Tycho catalogues", url: "https://www.cosmos.esa.int/web/hipparcos/catalogues" },
       { name: "Yale: the Bright Star Catalogue, 5th edition (V/50) at VizieR", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V/50" },
@@ -719,7 +719,7 @@ export const COLUMN_BAR = {
       series: [
         { name: "Oxygen", values: [null, 47.07, 53.58, 53.26, 50.4] },
         { name: "Silicon", values: [null, null, 31.35, 46.74, null] },
-        { name: "Aluminium", values: [null, 52.93, 10.04, null, 42.5] },
+        { name: "Aluminum", values: [null, 52.93, 10.04, null, 42.5] },
         { name: "Beryllium", values: [null, null, 5.03, null, 7.1] },
         { name: "Carbon", values: [100, null, null, null, null] },
       ],

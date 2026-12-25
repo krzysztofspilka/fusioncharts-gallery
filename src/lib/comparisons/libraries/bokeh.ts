@@ -138,7 +138,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "6.7 MB wheel",
-      note: "PyPI lists one wheel for every platform, 6.7 MB for version 3.10.2.",
+      note: "PyPI lists one wheel that serves every platform.",
       sources: [PYPI],
     },
     hosting: {

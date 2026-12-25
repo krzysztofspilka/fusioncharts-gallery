@@ -122,7 +122,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "195 KB min+gzip",
-      note: "The @mui/x-charts 9.20.0 main entry, measured by bundlejs with the React and Material UI code it uses.",
+      note: "The @mui/x-charts main entry, measured by bundlejs with the React and Material UI code it uses.",
       sources: [{ name: "bundlejs: @mui/x-charts size", url: "https://bundlejs.com/?q=@mui/x-charts" }, NPM],
     },
     hosting: {

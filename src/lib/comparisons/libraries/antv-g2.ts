@@ -137,7 +137,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "Not documented",
-      note: "bundlejs could not build the whole @antv/g2 5.4.9 package, and G2 supports tree shaking to ship only the marks you use.",
+      note: "bundlejs could not build the whole @antv/g2 package, and G2 supports tree shaking to ship only the marks you use.",
       sources: [
         { name: "bundlejs: @antv/g2 size", url: "https://bundlejs.com/?q=@antv/g2" },
         { name: "G2 docs: new version features", url: `${DOCS}/manual/whats-new/new-version-features/` },

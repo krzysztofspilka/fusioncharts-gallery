@@ -1,6 +1,7 @@
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { chartPreload } from "./src/lib/chart-preload";
 import { netlifyBuild } from "./src/lib/edge/netlify-build";
 
 /**
@@ -21,8 +22,9 @@ export default defineConfig({
   build: { format: "file" },
   // Pages load as the pointer rests on a link, so moving between demos feels as quick as a single-page app.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  // `netlifyBuild` adds Netlify's _redirects and hashes the inline scripts for the policy in _headers.
-  integrations: [react(), netlifyBuild()],
+  // `netlifyBuild` adds Netlify's _redirects and hashes the inline scripts for the policy in _headers. `chartPreload`
+  // gives each built chart page preload links for FusionCharts.
+  integrations: [react(), netlifyBuild(), chartPreload()],
   vite: {
     plugins: [tailwindcss()],
     // Dev only: the pages load these FusionCharts modules lazily, so Vite would find them one by one on first visits,

@@ -147,7 +147,7 @@ export const pictorialStacked: Builder = (ctx) => {
         ].join("\n"),
         fields: { annotations: ANNOTATIONS_CODE },
       },
-      alt: `Two human figures filled with coloured bands, one for each element in the body. By weight, oxygen is the largest band at ${weight.shares[0]}%. Counted atom by atom, hydrogen is the largest at ${atoms.shares[2]}%, and oxygen falls to ${atoms.shares[0]}%.`,
+      alt: `Two human figures filled with colored bands, one for each element in the body. By weight, oxygen is the largest band at ${weight.shares[0]}%. Counted atom by atom, hydrogen is the largest at ${atoms.shares[2]}%, and oxygen falls to ${atoms.shares[0]}%.`,
     },
     table: table(
       `${set.copy.caption}.`,

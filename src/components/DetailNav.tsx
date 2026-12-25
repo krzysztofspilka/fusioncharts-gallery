@@ -12,9 +12,12 @@ export interface Crumb {
 /** The query parameter that opens the Charts or Stock gallery on one group, as the group's breadcrumb does. */
 export const GROUP_PARAM = "group";
 
-/** Links read as links, underlined, and calm: in the muted text colour until hovered. */
+/**
+ * Links read as links, underlined, and calm: in the muted text colour until hovered. Under a finger they are as tall as
+ * the site's other small links, 40 px; with a mouse they keep the height of their line.
+ */
 const CRUMB_LINK =
-  "rounded-sm text-muted underline decoration-line-strong decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-current";
+  "rounded-sm text-muted underline decoration-line-strong decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-current pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center";
 
 /** The trail above a detail page's heading, ending with the page itself. */
 export function Crumbs({ trail, current }: { trail: Crumb[]; current: string }) {

@@ -46,6 +46,8 @@ const bubbleMap: Builder = (ctx) => {
       },
     },
     table: table("Monthly active users by city.", ["City", "Monthly active users"], CITIES.map((c, i) => [c.label, `${num(d.cityUsers[i])}K`])),
+    // The cities are real and the user counts are not, so the line under the chart says so.
+    source: "Simulated data: sample user counts for four cities",
   };
 };
 

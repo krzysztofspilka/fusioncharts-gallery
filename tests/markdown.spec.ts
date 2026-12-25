@@ -23,6 +23,7 @@ const SAMPLE: { path: string; table?: boolean }[] = [
   { path: ROUTES.dashboards },
   { path: ROUTES.themeEditor, table: true },
   { path: ROUTES.solutions },
+  { path: ROUTES.connectors, table: true },
   { path: chartHref(CHARTS[0]), table: true },
   { path: chartHref(groupsIn("stock")[0].items[0]), table: true },
   { path: mapDemoHref(MAP_DEMOS[0].slug) },

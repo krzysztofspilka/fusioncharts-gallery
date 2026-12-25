@@ -146,7 +146,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "539 KB min+gzip",
-      note: "The @progress/kendo-angular-charts 27.0.0 main entry, measured by bundlejs with the Angular code it uses.",
+      note: "The @progress/kendo-angular-charts main entry, measured by bundlejs with the Angular code it uses.",
       sources: [{ name: "bundlejs: @progress/kendo-angular-charts size", url: "https://bundlejs.com/?q=@progress/kendo-angular-charts" }, NPM_NG],
     },
     hosting: {

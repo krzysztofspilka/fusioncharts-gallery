@@ -7,9 +7,9 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | # | Finding | Status | Next step |
 | --- | --- | --- | --- |
 | 1 | Everything a crawler needs is built, and the site has no password of its own, so crawlers and answer engines can read it | Done | None. To keep a test copy private, turn on Netlify's password protection |
-| 2 | Every page has a Markdown twin at its own address plus `.md`, 329 in all. Each page links to its twin from its `<head>` | Done | None |
-| 3 | `llms.txt` lists every twin, section by section, and the home page links to it. `llms-full.txt` holds the key pages in one file, about 760 kB | Done | None |
-| 4 | Netlify's production builds ask for indexing with `SITE_INDEXING=on`. It takes effect once `SITE_URL` is an https address on a public host. Then `robots.txt` lets every crawler in, and names 23 AI crawlers so each finds its own rule. Every other build stays closed, deploy previews included | Done in code | Set `SITE_URL` once the domain is chosen. Until then the live site stays closed, and the build log warns |
+| 2 | Every page has a Markdown twin at its own address plus `.md`, 379 in all. Each page links to its twin from its `<head>` | Done | None |
+| 3 | `llms.txt` lists every twin, section by section, and the home page links to it. `llms-full.txt` holds the key pages in one file, about 1.2 MB | Done | None |
+| 4 | Netlify's production builds ask for indexing with `SITE_INDEXING=on`. It takes effect once `SITE_URL` is an https address on the site's own domain, never a Netlify address. Then `robots.txt` lets every crawler in, and names 23 AI crawlers so each finds its own rule. Every other build stays closed, deploy previews included | Done in code | Set `SITE_URL` once the domain is chosen. Until then the live site stays closed, and the build log warns |
 | 5 | Chart pages hold their data table in the HTML, so the numbers reach readers without JavaScript. Interactive pages, such as dashboards, draw most of what they show in the browser. Their twins carry it instead | Done | None |
 | 6 | Every chart demo and map example has an AI prompt tab beside its code in six frameworks. The Theme Editor exports its theme the same way | Done | None |
 | 7 | `AGENTS.md` is the one brief for every coding agent. `CLAUDE.md` imports it, Copilot Chat is pointed to it, and seven skills hold the project's conventions | Done | None |
@@ -31,11 +31,11 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | Item | Status | Why it matters | Where it lives |
 | --- | --- | --- | --- |
 | `llms.txt` | Done | A guide to the site for language models, in the [llmstxt.org](https://llmstxt.org) format. One line per page, each linking to its Markdown twin | `src/pages/llms.txt.ts`, `src/lib/discovery/llms.ts` |
-| `llms-full.txt` | Done | The key pages in one file, for an assistant that loads a whole site at once. At about 760 kB it is too large for some tools, which can follow `llms.txt` instead | `src/pages/llms-full.txt.ts`, `src/lib/discovery/llms.ts` |
-| Markdown twins | Done, 329 pages | A chart demo's twin is about 11 kB. Its HTML page is about 500 kB, nine tenths of it the sidebar's list of every demo. The twin holds everything the page explains, plus the code and the AI prompt | `src/lib/markdown/`, the `*.md.ts` endpoints in `src/pages/` |
+| `llms-full.txt` | Done | The key pages in one file, for an assistant that loads a whole site at once. At about 1.2 MB it is too large for some tools, which can follow `llms.txt` instead | `src/pages/llms-full.txt.ts`, `src/lib/discovery/llms.ts` |
+| Markdown twins | Done, 379 pages | A chart demo's twin is about 11 kB. Its HTML page is about 170 kB, most of it the sidebar's list of every demo. The twin holds everything the page explains, plus the code and the AI prompt | `src/lib/markdown/`, the `*.md.ts` endpoints in `src/pages/` |
 | `rel="alternate"` links | Done | An agent on any page finds its twin without guessing. The home page also links to `llms.txt` | `src/components/site/page-head.ts`, `src/layouts/SiteLayout.astro` |
 | Robots policy for AI crawlers | Done, switched by `SITE_INDEXING` and `SITE_URL` | Open only on a production build at the public address, and closed everywhere else, so a stray copy never competes with fusioncharts.com | `src/lib/discovery/robots.ts`, `src/lib/discovery/indexing.ts`, `netlify.toml` |
-| Sitemap | Done, 329 addresses | Every page a crawler should read, and nothing else. Redirect pages and tile pictures stay out | `src/pages/sitemap.xml.ts` |
+| Sitemap | Done, 379 addresses | Every page a crawler should read, and nothing else. Redirect pages and tile pictures stay out | `src/pages/sitemap.xml.ts` |
 | Canonical links | Done | One address per page. On Netlify an old address answers with a 301 to its new page. The redirect page kept for other hosts points to the new page and carries `noindex` | `page-head.ts`, `src/pages/[...legacy].astro` |
 | Structured data | Done | JSON-LD on every page, with breadcrumbs. A demo also describes its code, and a dataset that cites its sources | `src/lib/discovery/structured-data.ts` |
 | Titles and descriptions | Done | Every page has its own title of 50 to 60 characters and description of 120 to 160, so search results show them whole | `src/components/site/page-head.ts`, `seo.ts` |
@@ -50,7 +50,7 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | `CLAUDE.md` | Done | Imports `AGENTS.md` with `@AGENTS.md`, and adds notes only Claude Code needs | `CLAUDE.md` |
 | Skills | Done, seven | The project's conventions as files any agent can read. Claude Code loads each one when a task matches it | `.claude/skills/*/SKILL.md` |
 | Copilot instructions | Done | Copilot Chat outside VS Code reads only this file, so it points to `AGENTS.md` and repeats the hardest rules | `.github/copilot-instructions.md` |
-| Tests | Done | Unit tests cover the AI prompt, the twins' addresses, the discovery files and the edge function: 69 tests, all passing. Browser specs check that every twin and every link in them resolves, and that each page's head agrees with robots.txt. Every snippet is compiled | `tests/unit/`, `tests/discovery.spec.ts`, `tests/markdown.spec.ts` |
+| Tests | Done | Unit tests cover the AI prompt, the twins' addresses, the discovery files and the Markdown edge function: 77 tests, all passing. Browser specs check that every twin and every link in them resolves, and that each page's head agrees with robots.txt. Every snippet is compiled | `tests/unit/`, `tests/discovery.spec.ts`, `tests/markdown.spec.ts` |
 | Content negotiation | Done, on Netlify only | An agent that asks for `text/markdown` at a page's own address gets its twin, with `Vary: Accept` | `netlify/edge-functions/markdown.ts`, `src/lib/edge/markdown.ts` |
 | Data licensing and attribution | Done | Real data comes only from open sources, each named on its chart. The research files record each source's terms | `docs/real-world-data/` |
 | Licence for the site's code samples | Gap | An assistant can't tell whether a snippet may go into a product | Not decided |
@@ -78,7 +78,7 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 
 ## Configured but off
 
-**Indexing on other builds.** `SITE_INDEXING` is unset on a laptop and in CI, so `robots.txt` turns every crawler away and every page says `noindex, nofollow`. `netlify.toml` sets it to `on` for production builds only. Even there it waits for `SITE_URL` to hold an https address on a public host, and the build log warns until it does. Netlify's deploy previews and branch deploys are never indexable. Why: a copy of the site anywhere else must never compete with fusioncharts.com in search.
+**Indexing on other builds.** `SITE_INDEXING` is unset on a laptop and in CI, so `robots.txt` turns every crawler away and every page says `noindex, nofollow`. `netlify.toml` sets it to `on` for production builds only. Even there it waits for `SITE_URL` to hold an https address on the site's own domain, and the build log warns until it does. A Netlify address is refused. Netlify's deploy previews and branch deploys are never indexable. A build that isn't indexable also sends `X-Robots-Tag` with every address, so files that carry no robots tag stay out too. Why: a copy of the site anywhere else must never compete with fusioncharts.com in search.
 
 **Content negotiation on local servers.** `astro dev` and `astro preview` don't run Netlify's edge functions. Locally a `.md` twin is still served as `text/markdown`, but `Accept: text/markdown` at a page's address gets HTML. Why: a static file can't vary by request header, so only the edge can.
 
@@ -156,8 +156,8 @@ The first answers `text/markdown`, with a `Link` header naming the canonical pag
 
   ```bash
   PORT=4321 pnpm exec playwright test tests/discovery.spec.ts tests/markdown.spec.ts --project=chromium
-  PORT=4321 pnpm exec playwright test tests/react-snippets.spec.ts tests/catalog-data.spec.ts --project=chromium
+  PORT=4321 pnpm exec playwright test tests/react-snippets.spec.ts --project=chromium
   ```
 
-  The second line checks every snippet in every framework.
+  The second line compiles the React and TypeScript snippets. `pnpm test:unit` checks every snippet in every framework, in `tests/unit/catalog-data.test.ts`.
 - **Paths in the agent docs:** after moving a file, search `AGENTS.md` and `.claude/skills/` for its old path.

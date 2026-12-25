@@ -1,0 +1,7 @@
+# pnpm's settings for this project. It is one package, so this file lists no packages.
+
+# How old a release must be before pnpm installs it, in minutes: three days. A release that is pulled back soon after
+# it comes out then never reaches an install. Dependabot waits the same three days: see .github/dependabot.yml.
+# Installs from the lockfile, as CI and Netlify run them, are not affected. To take one package sooner, name it in
+# minimumReleaseAgeExclude.
+minimumReleaseAge: 4320

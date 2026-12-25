@@ -177,7 +177,7 @@ export const advancedHeatMap: Builder = (ctx) => {
           annotations: '{ groups: [{ id: "key", items: key }] }',
         },
       },
-      alt: `Heat map of solar power's share of electricity in ${countries.length} countries from ${first} to ${years[years.length - 1]}, on a log colour scale. In ${first} the highest share is ${pct(opening[early])}, in ${countries[early].name}. By ${years[years.length - 1]}, ${over} of the ${countries.length} countries get 1% or more, and ${countries[leader].name} leads with ${pct(latest[leader])}. ${events.length === 1 ? "A dashed line marks" : "Dashed lines mark"} the ${events.map((e) => `${e.label.split(" ").slice(0, 2).join(" ")} in ${e.year}`).join(" and the ")}.`,
+      alt: `Heat map of solar power's share of electricity in ${countries.length} countries from ${first} to ${years[years.length - 1]}, on a log color scale. In ${first} the highest share is ${pct(opening[early])}, in ${countries[early].name}. By ${years[years.length - 1]}, ${over} of the ${countries.length} countries get 1% or more, and ${countries[leader].name} leads with ${pct(latest[leader])}. ${events.length === 1 ? "A dashed line marks" : "Dashed lines mark"} the ${events.map((e) => `${e.label.split(" ").slice(0, 2).join(" ")} in ${e.year}`).join(" and the ")}.`,
     },
     table: table(
       `${set.copy.caption}: each country's share in three years, and the first year solar gave it 1% of its electricity.`,

@@ -157,8 +157,8 @@ test.describe("reactor control room grounds its unit in McGuire 1's real year", 
   test("shows the real unit history and cites the NRC", async ({ page }) => {
     const errors = collectErrors(page);
     await open(page, "nuclear-plant");
-    await expect(page.getByText("McGuire 1 daily power, refuelling outages shaded")).toBeVisible();
-    await expect(page.getByText("Last refuelling")).toBeVisible();
+    await expect(page.getByText("McGuire 1 daily power, refueling outages shaded")).toBeVisible();
+    await expect(page.getByText("Last refueling")).toBeVisible();
     await expect(page.getByRole("img", { name: /McGuire 1's real percent power/ })).toBeVisible();
     await expect(page.getByRole("link", { name: "NRC power reactor status reports" })).toBeVisible();
     await expect(page.getByText(/Unit 1 and its shift are simulated/)).toBeVisible();

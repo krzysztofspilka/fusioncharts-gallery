@@ -7,6 +7,8 @@ These documents explain the site in depth. Read them before a larger change:
 - [`docs/astro/SPEC.md`](docs/astro/SPEC.md) describes the site and the rules it follows.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) is how the team works, from setup to pull requests.
 - [`docs/runbook.md`](docs/runbook.md) covers releases and rollbacks, and the settings that live outside the code.
+- [`docs/data-refresh.md`](docs/data-refresh.md) lists every data script, and how to refresh what it writes.
+- [`docs/legal-review.md`](docs/legal-review.md) records each data source's terms, and the decisions the owner still has to make.
 - [`docs/roadmap.md`](docs/roadmap.md) lists what could come next.
 
 Coding agents also read [`AGENTS.md`](AGENTS.md).
@@ -26,26 +28,27 @@ Pages are grouped by purpose. Demos sit under `/demos` and tools under `/tools`.
 
 | Section | Address | What it is |
 | --- | --- | --- |
-| Home | `/` | A scroll story of humanity told in live charts, from the young Earth to the Pale Blue Dot. Its design contract is [`docs/showcase/STORY.md`](docs/showcase/STORY.md) |
-| Charts | `/demos/charts` and `/demos/charts/<slug>` | 210 demos covering every chart type in the `fusioncharts` package. The last section, Custom, holds 34 charts that FusionCharts has no type for. Each is drawn with annotations or built from another type, and labelled as a custom example |
+| Home | `/` | A scroll story of humanity told in live charts, from the young Earth to the Pale Blue Dot. On a phone each line of words comes in with the scroll, at the foot of the screen. Its design contract is [`docs/showcase/STORY.md`](docs/showcase/STORY.md) |
+| Charts | `/demos/charts` and `/demos/charts/<slug>` | 215 demos covering every chart type in the `fusioncharts` package. The last section, Custom, holds 34 charts that FusionCharts has no type for. Each is drawn with annotations or built from another type, and labelled as a custom example |
 | Stock | `/demos/stock` and `/demos/stock/<slug>` | 63 stock and market demos. Their indicators are worked out in code, with the signals marked |
 | Maps | `/demos/maps` | The way into every map, then tiles for the advanced examples |
 | Map browser | `/demos/maps/browse?map=<alias>` | All 2,154 FusionCharts maps by continent, each with a short wiki. The address follows the map you pick |
-| Map examples | `/demos/maps/examples/<slug>` | 17 advanced examples. Twelve are live screens with the map first. Five are map chart types in the same card as the Charts demos |
+| Map examples | `/demos/maps/examples/<slug>` | 17 advanced examples. Fifteen are live screens with the map first. Two are map chart types in the same card as the Charts demos |
 | Dashboards | `/demos/dashboards` and `/demos/dashboards/<slug>` | 30 complete screens that run live, listed by category. Many replay real open data and name their sources. The rest are simulated |
 | Theme Editor | `/tools/theme-editor` | Build a chart theme and export it as code. Its accessible palettes are checked for contrast, and a share link keeps the state |
 | Solutions | `/solutions` | Twelve industries and how they use charts, with links to fitting dashboards |
-| Comparisons | `/comparisons` and `/comparisons/<library>` | FusionCharts beside other popular charting libraries, fact by fact. Every fact cites the pages that confirm it |
+| Comparisons | `/comparisons` and `/comparisons/<library>` | FusionCharts beside other popular charting libraries, fact by fact. Every fact cites the pages that confirm it. The Dynamic Comparison, at `/comparisons/dynamic`, sets the libraries a reader picks side by side |
+| Connectors | `/connectors` and `/connectors/<slug>` | Create charts from data, whatever the source. Each tile says who does the work. 21 of them open a live page, where a reader tries the connector on sample data. The rest link to the official documentation |
 
 Every old address of the Next.js site still works. `src/lib/redirects.ts` lists them. On Netlify each one answers with a real 301, from the `_redirects` file the build writes. Netlify passes the query on, and the browser keeps the `#fragment`, so map names and Theme Editor share links survive. For other hosts, `src/pages/[...legacy].astro` also writes a small page at each old address that sends the reader on the same way. SPEC.md has the full table of old and new addresses.
 
-Whether search engines and AI crawlers may read the site is decided at build time. `SITE_INDEXING=on` asks for it, and `netlify.toml` sets it for production builds only. It takes effect only when `SITE_URL` is an https address on a public host, so until the domain is set, the live site stays closed and the build log warns. Deploy previews and branch deploys are never indexable. Closed, robots.txt turns every crawler away and every page carries a `noindex` tag. Open, robots.txt allows every crawler and names the AI crawlers. It also lists the sitemap. Either way the site describes itself to agents:
+Whether search engines and AI crawlers may read the site is decided at build time. `SITE_INDEXING=on` asks for it, and `netlify.toml` sets it for production builds only. It takes effect only when `SITE_URL` is an https address on the site's own domain, never a Netlify address. So until the domain is set, the live site stays closed and the build log warns. Deploy previews and branch deploys are never indexable. Closed, robots.txt turns every crawler away and every page carries a `noindex` tag. On Netlify every address then sends an `X-Robots-Tag` header too, so files with no tag of their own stay out as well. Open, robots.txt allows every crawler and names the AI crawlers. It also lists the sitemap. Either way the site describes itself to agents:
 
 | Address | What it is |
 | --- | --- |
 | `/llms.txt` | The llmstxt.org guide for language models: every page, linked by its Markdown twin, with a note each |
 | `/llms-full.txt` | The key pages' Markdown in one file, without code and long tables |
-| `/sitemap.xml` | Every HTML page, dated with the build |
+| `/sitemap.xml` | Every HTML page. It carries no dates, since a build date would say every page had changed |
 | `/robots.txt` | Open or closed, by `SITE_INDEXING` |
 | `<page>.md` | The Markdown twin of a page, such as `/demos/charts/column-chart.md`. The home page's is `/index.md` |
 
@@ -70,18 +73,19 @@ Open http://127.0.0.1:4321.
 | `pnpm typecheck` | `astro check`, which checks the types in every source file |
 | `pnpm lint` | ESLint, with React and Astro rules |
 | `pnpm knip` | Finds unused code and dependencies |
-| `pnpm test:unit` | Vitest unit tests of pure logic, in under a second. `pnpm test:unit:watch` reruns them as you work |
+| `pnpm test:unit` | Vitest unit tests of pure logic, in about ten seconds. `pnpm test:unit:watch` reruns them as you work |
 | `pnpm test:e2e` | Builds the site and runs the Playwright suite on `astro preview`. See [`tests/README.md`](tests/README.md) |
-| `pnpm gen:map-tiles` | Writes the outlines the Maps tiles draw into `src/components/map-demos/art/geo.ts` |
+| `pnpm gen:<name>` | Rewrites a generated data file from its sources. [`docs/data-refresh.md`](docs/data-refresh.md) lists all 24 scripts |
 
-GitHub Actions (`.github/workflows/ci.yml`) checks every pull request, and every push to `develop` and `main`. It runs three jobs. The first runs the fast checks, in this order:
+GitHub Actions (`.github/workflows/ci.yml`) checks every pull request, and every push to `develop` and `main`. It runs two jobs. The first runs the fast checks, in this order:
 
-1. `pnpm audit --prod --audit-level=critical`
-2. `pnpm typecheck`
-3. `pnpm lint`
-4. `pnpm knip`
-5. `pnpm test:unit`
-6. `pnpm build`
+1. `node scripts/third-party-notices.mjs --check`
+2. `pnpm audit --prod --audit-level=critical`
+3. `pnpm typecheck`
+4. `pnpm lint`
+5. `pnpm knip`
+6. `pnpm test:unit`
+7. `pnpm build`
 
 Once they pass, the second job runs `pnpm test:e2e` on desktop Chrome and a Pixel 7, against the same build. Run the same checks before you push.
 
@@ -90,13 +94,17 @@ Once they pass, the second job runs `pnpm test:e2e` on desktop Chrome and a Pixe
 ```text
 astro.config.ts           static output, React and Tailwind; SITE_URL and SITE_BASE place the build
 public/                   files served as they are, such as _headers and the share image
-netlify/edge-functions/   the Markdown twins' content type, which runs only on Netlify
+  data/connectors/        the sample files the live connector pages read
+netlify/edge-functions/   two functions that run only on Netlify: the Markdown twins' content type, and the
+                          sample feed one connector page polls
 src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the home page)
     demos/                one folder per demo section
     tools/                theme-editor.astro
     solutions/            landing pages; today the Solutions gallery
+    comparisons/          the overview, the Dynamic Comparison and one page per library
+    connectors/           the overview, one page per live connector, and feed.txt, the sample feed
     404.astro             the "off the chart" page
     [...legacy].astro     one redirect page per old address
     thumbs/               gallery tile pictures, one SVG per demo and theme, drawn at build time
@@ -116,6 +124,7 @@ src/
     builder/              the Theme Editor
     solutions/            the Solutions tiles
     comparisons/          the parts of the Comparisons pages, such as the side-by-side table
+    connectors/           the Connectors overview's sections and tiles, and the live pages' demos in demos/
     *.tsx                 small parts shared by several sections, such as Link and Icon
   lib/                    plain TypeScript with no markup
     routes.ts             the address of every section, in one place
@@ -132,6 +141,8 @@ src/
     map-demos.ts          the map example catalog
     map-tree.ts           the 2,154 maps as a tree, and map search
     comparisons/          the Comparisons section: one file per library in libraries/, with its facts and sources
+    connectors/           the Connectors catalog: one file per section in data/, with each tile's route and its
+                          documentation link; pages.ts holds the live pages' words and code, samples.ts their data
   styles/global.css       Tailwind, the theme colours and global CSS
 scripts/                  data generators, and third-party-notices.mjs, which writes THIRD-PARTY-NOTICES.md
 tests/                    Playwright specs, and Vitest unit tests in tests/unit
@@ -143,10 +154,11 @@ docs/                     the spec, the runbook and the research behind the demo
 The site is static first. Every page is HTML written at build time, and only the parts with state or events run React in the browser. SPEC.md describes each rule in full. In short:
 
 - **Islands.** A React component with no `client:*` directive renders to HTML and ships no JavaScript. `client:load` is for what a reader uses at once, such as the header. `client:idle` and `client:visible` are for what helps later. `client:only="react"` is for parts the build can't render, such as the Theme Editor.
-- **Charts never run at build time.** FusionCharts reads `document` when imported. It is only ever loaded with `import()` inside `src/lib/fusion.ts`, after an island mounts.
+- **Charts never run at build time.** FusionCharts reads `document` when imported. It is only ever loaded with `import()` inside `src/lib/fusion.ts`, in the browser: when an island mounts, or as a chart page opens, from `ChartsOnPage.astro`.
 - **Hydration matches the HTML.** State that depends on the browser waits behind `useHydrated()` from `src/lib/use-hydrated.ts`.
 - **Full page loads.** There is no client-side router. Each link loads a page, and Astro prefetches it on hover. Sidebar links prefetch on tap instead. State that lasts between pages lives in the address or in `sessionStorage`, such as the collapsed sidebar.
 - **Addresses come from one place.** Section roots are in `ROUTES` in `src/lib/routes.ts`, and each item's address comes from a helper next to its data, such as `chartHref`. React links use `<Link href>`, and Astro files use `withBase()`, so the site works under a sub-path.
+- **The keyboard.** A surface that opens over the page holds keyboard focus until it closes, with the helpers in `src/lib/modal.ts`. A chart card in fullscreen does, and so do the shortcuts sheet and the Theme Editor's code drawer. Single-key shortcuts, such as `t` for the theme, can be switched off in the shortcuts sheet. The choice is kept in localStorage, as `fc-single-keys`.
 - **Metadata through the layout.** Every page uses `SiteLayout` with its own `title` and `description`.
 
 ## Adding a demo
@@ -178,7 +190,7 @@ The map chart examples in `src/lib/catalog/map-charts.ts` use the same builders 
 
 Gallery charts use the nova themes of FusionCharts 4.3, `nova-light` and `nova-dark`. `gallerySkin()` in `src/lib/skins.ts` only fits a chart into its card, and the theme draws the rest. Builders that colour a series or a status themselves read the theme's tokens from the build context, so both modes keep the theme's colours. Dashboards and map examples keep the site skin, `chartSkin()`, which their designs build on.
 
-Some charts need preparation that the reader should see, such as grouping values into ranges. Their builder returns `code` steps, and the Code tab shows that step in place of the finished numbers. `tests/code-tab.spec.ts` runs that code and checks it gives the chart's own data.
+Some charts need preparation that the reader should see, such as grouping values into ranges. Their builder returns `code` steps, and the Code tab shows that step in place of the finished numbers. `tests/unit/code-tab.test.ts` runs that code and checks it gives the chart's own data.
 
 A builder can return more than a config:
 
@@ -230,9 +242,18 @@ Map examples follow the dashboard pattern and use the same kit. Each opens with 
 - **Redraw budget.** A full map redraw repaints every shape. `usePusher` in `kit/maps.ts` sends one frame at a time and keeps only the newest waiting one. It waits at least 800 ms between redraws. The reader's own clicks skip the wait. Faster movement, such as aircraft, is drawn with annotations or an SVG layer over the map.
 - **Latitude and longitude.** FusionMaps has no projection API, so each example fits one to its map. `scaleOf` reads the map's scale after each draw, and annotations are placed in chart pixels with it.
 
+## Adding a connector
+
+The Connectors page is one catalog, `src/lib/connectors/`, with a file per section in `data/`. Add a tile to the group it belongs in: its name, one line on how it meets a chart, its route and its official documentation. The page, its sidebar list and its Markdown twin all read from those files.
+
+- **The route is a claim.** `built-in` and `add-on` say FusionCharts does the work, so their link must be a FusionCharts page that proves it. Everything else is the reader's own code: `browser` only when no secret is needed on the page, `server` otherwise, and `inside` for a host product with a documented slot for outside chart code.
+- **Copy.** At most 80 characters, no full stop, no version numbers and never three items in one sentence. `tests/unit/connectors.test.ts` holds these rules.
+- **Leave out** products that are shut down, and anything whose route you could not confirm on the owner's own pages.
+- **A live page.** A tile with a `page` slug opens `/connectors/<slug>` in place of its documentation, and 21 tiles have one. The slug's words and code are in `src/lib/connectors/pages.ts`, and its demo is mounted in `src/components/connectors/ConnectorDemo.astro`. Its samples are files under `public/data/connectors/`: the pages fetch nothing from another site. [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-live-connector-page) has the steps.
+
 ## Adding a comparison
 
-Each library in the Comparisons section is one file, `src/lib/comparisons/libraries/<slug>.ts`, with a fact and its sources for every row. Add the slug to `COMPARISON_ORDER` in `src/lib/comparisons/paths.ts`. Every page of the section reads from those files, Markdown twins included. [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-comparison) has the steps and the rules for sources.
+Each library in the Comparisons section is one file, `src/lib/comparisons/libraries/<slug>.ts`, with a fact and its sources for every row. Add the slug to `COMPARISON_ORDER` in `src/lib/comparisons/paths.ts`. Every page of the section reads from those files, Markdown twins included. So does the Dynamic Comparison, at `/comparisons/dynamic`, where a reader picks the libraries to set side by side. `pnpm gen:comparison-stats` fills in each library's counted rows, such as its GitHub stars. [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-comparison) has the steps and the rules for sources.
 
 ## Where later work goes
 
@@ -255,7 +276,7 @@ Netlify builds the `develop` branch. `netlify.toml` runs `pnpm typecheck && pnpm
 | --- | --- | --- |
 | `SITE_URL` | `https://www.example.com` | Netlify's `URL` during a Netlify build, otherwise `http://127.0.0.1:4321` |
 | `SITE_BASE` | `/fusion`, for a GitHub Pages project site | `/` |
-| `SITE_INDEXING` | `on`, to let search engines and AI crawlers in | Off: robots.txt says `Disallow: /` and pages say `noindex`. It takes effect only on a production build whose `SITE_URL` is a public https origin |
+| `SITE_INDEXING` | `on`, to let search engines and AI crawlers in | Off: robots.txt says `Disallow: /` and pages say `noindex`. It takes effect only on a production build whose `SITE_URL` is a public https origin on the site's own domain, never a Netlify address |
 | `PUBLIC_FUSIONCHARTS_LICENSE` | The FusionCharts licence key | None: charts carry the FusionCharts trial mark |
 
 [`docs/runbook.md`](docs/runbook.md) says where each one is set and how to roll a release back. It also lists the settings that live only in the Netlify UI.
@@ -264,11 +285,14 @@ A few things to know about hosting:
 
 - **No trailing slashes.** The build writes `/demos/charts` to `dist/demos/charts.html`. The host must serve `/x` from `x.html`. Most static hosts do this out of the box, GitHub Pages included. On nginx, add `try_files $uri $uri.html =404`.
 - **Redirects.** On Netlify every old address answers with a forced 301, from the `dist/_redirects` file the build writes from `src/lib/redirects.ts`, about 430 rules. Most other static hosts can't answer with a real redirect, so each old address is also a small page that moves the reader on.
-- **Security headers.** `public/_headers` sets them on hosts that read the file, such as Netlify and Cloudflare Pages. Its content security policy allows only the site itself and a few named hosts, such as the FusionCharts map CDN. The build replaces `'unsafe-inline'` in `script-src` with a SHA-256 hash of each inline script it wrote, so a script added any other way, a snippet injected from the Netlify UI included, never runs. The file also gives fingerprinted files under `/_astro/` a year's caching. GitHub Pages can't set headers, so the page also sets its referrer policy in a meta tag. The header logo is self-hosted, at `public/brand/fusion-logo.svg`.
+- **Security headers.** `public/_headers` sets them on hosts that read the file, such as Netlify and Cloudflare Pages. The file also gives fingerprinted files under `/_astro/` a year's caching. GitHub Pages can't set headers, so the page also sets its referrer policy in a meta tag. The header logo is self-hosted, at `public/brand/fusion-logo.svg`.
+- **Content security policy.** A page may fetch only from the site itself. Scripts may come only from the site and from the `/fusioncharts/` folder of the FusionCharts CDN, where map files live. `tests/csp.spec.ts` opens one page of each kind under the build's own headers and fails when anything is blocked, so a page that needs another origin fails there.
+- **Inline scripts by hash.** The build replaces `'unsafe-inline'` in `script-src` with a SHA-256 hash of each inline script it wrote, so a script added any other way, a snippet injected from the Netlify UI included, never runs. When the swap can't be made, a production build on Netlify stops, and the live site keeps its policy. Other builds only warn.
 - **A sub-path.** With `SITE_BASE=/fusion`, the whole site works under `/fusion`, redirects included. The test suite runs the same way: see `tests/README.md`.
 - **FusionCharts licence.** Charts show the FusionCharts trial watermark until `PUBLIC_FUSIONCHARTS_LICENSE` holds a licence key at build time. Set it in Netlify's environment variables, never in the repository.
 - **Public site.** The site has no password of its own. To keep a test copy private, turn on Netlify's password protection in the site's settings. Search engines come in only when the indexing rule in the runbook holds.
 - **Markdown twins.** `netlify/edge-functions/markdown.ts` serves each `.md` twin as `text/markdown; charset=utf-8`, with a canonical link to its page. `_headers` can't do this, since a `/*.md` rule may match every path there. The same function answers a request whose `Accept` header asks for `text/markdown` by name with the page's twin, and passes every other request through. Its logic and tests are in `src/lib/edge/markdown.ts` and `tests/unit/edge.test.ts`.
+- **The sample feed.** A second edge function, `netlify/edge-functions/connector-feed.ts`, answers `/connectors/feed.txt` for the connector page "Polling an address". Each answer is a sample reading worked out from the clock, and the function takes no input. The static build holds one frozen reading at that address, so on another host the page's chart draws a flat line.
 
 ## FusionCharts notes
 

@@ -1,5 +1,5 @@
 /**
- * Three record journeys around the world, stop by stop, from the sources listed in `ROUTE_SOURCES`.
+ * Three record journeys around the world, stop by stop, from the sources its entry in `src/lib/map-demos.ts` lists.
  *
  * Times are local, as the sources give them. `utc` is the stop's offset from UTC in hours; Bly's 1889 stops kept local
  * solar time, so hers comes from the longitude. Arrival and departure times drive the animation; the page shows dates,
@@ -55,7 +55,7 @@ const BLY: Stop[] = [
   { id: "aden", name: "Aden", country: "Yemen", lat: 12.8, lon: 45.0, arrive: "1889-12-03 11:00", depart: "1889-12-03 17:00", mode: "ship", by: "Steamship Victoria", fact: "A coaling stop at the mouth of the Red Sea" },
   { id: "colombo", name: "Colombo", country: "Sri Lanka", lat: 6.9, lon: 79.8, arrive: "1889-12-08 09:00", depart: "1889-12-12 13:00", mode: "ship", by: "Steamship Victoria", fact: "Held for days waiting for the steamship Oriental" },
   { id: "penang", name: "Penang", country: "Malaysia", lat: 5.4, lon: 100.3, arrive: "1889-12-16 07:00", depart: "1889-12-16 14:00", mode: "ship", by: "Steamship Oriental", fact: "Six hours ashore" },
-  { id: "singapore", name: "Singapore", country: "Singapore", lat: 1.3, lon: 103.8, arrive: "1889-12-18 05:00", depart: "1889-12-18 19:00", mode: "ship", by: "Steamship Oriental", fact: "Bought a monkey, which travelled home with her" },
+  { id: "singapore", name: "Singapore", country: "Singapore", lat: 1.3, lon: 103.8, arrive: "1889-12-18 05:00", depart: "1889-12-18 19:00", mode: "ship", by: "Steamship Oriental", fact: "Bought a monkey, which traveled home with her" },
   { id: "hong-kong", name: "Hong Kong", country: "China", lat: 22.3, lon: 114.2, arrive: "1889-12-23 07:00", depart: "1889-12-28 14:30", mode: "ship", by: "Steamship Oriental", fact: "Learned that a rival, Elizabeth Bisland, was racing her the other way" },
   { id: "yokohama", name: "Yokohama", country: "Japan", lat: 35.4, lon: 139.6, arrive: "1890-01-03 08:00", depart: "1890-01-07 10:55", mode: "ship", by: "Steamship Oceanic", fact: "Five days in Japan, with visits to Tokyo and Kamakura" },
   { id: "san-francisco", name: "San Francisco", country: "United States", lat: 37.8, lon: -122.4, arrive: "1890-01-21 08:00", depart: "1890-01-21 09:00", mode: "ship", by: "Steamship Oceanic", fact: "A special train waited for her across the bay" },
@@ -85,7 +85,7 @@ const POST: Stop[] = [
   { id: "berlin", name: "Berlin", country: "Germany", lat: 52.5, lon: 13.4, arrive: "1933-07-16 11:55", depart: "1933-07-16 13:55", utc: 1, mode: "plane", by: "Lockheed Vega Winnie Mae", fact: "Nonstop from New York in under 26 hours" },
   { id: "konigsberg", name: "Königsberg", country: "Russia", lat: 54.7, lon: 20.6, arrive: "1933-07-16 19:00", depart: "1933-07-17 09:00", utc: 1, mode: "plane", by: "Winnie Mae", fact: "Bad weather ahead, so he stopped to sleep" },
   { id: "moscow", name: "Moscow", country: "Russia", lat: 55.8, lon: 37.5, arrive: "1933-07-17 15:00", depart: "1933-07-17 17:15", utc: 3, mode: "plane", by: "Winnie Mae", fact: "An unplanned stop to fix the autopilot" },
-  { id: "novosibirsk", name: "Novosibirsk", country: "Russia", lat: 55.0, lon: 82.9, arrive: "1933-07-18 09:30", depart: "1933-07-18 11:55", utc: 6, mode: "plane", by: "Winnie Mae", fact: "The American flier Fay Gillis ran his refuelling" },
+  { id: "novosibirsk", name: "Novosibirsk", country: "Russia", lat: 55.0, lon: 82.9, arrive: "1933-07-18 09:30", depart: "1933-07-18 11:55", utc: 6, mode: "plane", by: "Winnie Mae", fact: "The American flier Fay Gillis ran his refueling" },
   { id: "irkutsk", name: "Irkutsk", country: "Russia", lat: 52.3, lon: 104.3, arrive: "1933-07-18 20:15", depart: "1933-07-19 12:00", utc: 8, mode: "plane", by: "Winnie Mae", fact: "Storms over the mountains held him overnight" },
   { id: "rukhlovo", name: "Rukhlovo", country: "Russia", lat: 54.0, lon: 123.9, arrive: "1933-07-19 20:32", depart: "1933-07-20 05:25", utc: 9, mode: "plane", by: "Winnie Mae", fact: "Forced down by weather onto a poor field" },
   { id: "khabarovsk", name: "Khabarovsk", country: "Russia", lat: 48.5, lon: 135.1, arrive: "1933-07-20 10:45", depart: "1933-07-20 13:58", utc: 10, mode: "plane", by: "Winnie Mae", fact: "New spark plugs before the long hop to Alaska" },

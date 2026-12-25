@@ -1039,14 +1039,14 @@ export default function ContainerTerminal() {
                 packs={POWER}
                 type="heatmap"
                 interactive
-                label={`Heat map of 60 yard blocks by row and number, coloured by how full they are. Overall ${met.util.toFixed(1)} percent. Click a block for its stacks`}
+                label={`Heat map of 60 yard blocks by row and number, colored by how full they are. Overall ${met.util.toFixed(1)} percent. Click a block for its stacks`}
                 className="h-[320px] w-full"
                 version="yard"
                 build={() => yardSource(latest.current.blockVals, latest.current.focusBlock, latest.current.mode, latest.current.narrow)}
                 onReady={keep("yard")}
                 events={yardEvents}
               />
-              <KeyList label="Yard colours">
+              <KeyList label="Yard colors">
                 {YARD_BANDS.map((b, i) => (b.min < YARD_WATCH ? null : <Key key={b.label} color={yardColor(i, mode)} label={b.label} />))}
               </KeyList>
             </div>

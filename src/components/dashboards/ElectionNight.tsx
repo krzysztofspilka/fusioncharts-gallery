@@ -167,7 +167,7 @@ export default function ElectionNight() {
             ref={mapBox}
             className="h-[280px] sm:h-[400px] xl:h-auto xl:min-h-[440px] xl:flex-1"
             role="img"
-            aria-label="Map of the United States coloured by each state's certified winner"
+            aria-label="Map of the United States colored by each state's certified winner"
           >
             {mapHeight > 0 && <UsMap dataSource={mapData} events={mapEvents} height={mapHeight} />}
           </div>

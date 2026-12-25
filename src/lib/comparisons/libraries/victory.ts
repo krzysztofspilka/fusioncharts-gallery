@@ -138,7 +138,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "Not documented",
-      note: "bundlejs could not build the whole victory 38.2.1 package, so no size is given.",
+      note: "bundlejs could not build the whole victory package, so no size is given.",
       sources: [{ name: "bundlejs: victory size", url: "https://bundlejs.com/?q=victory" }, NPM],
     },
     hosting: {

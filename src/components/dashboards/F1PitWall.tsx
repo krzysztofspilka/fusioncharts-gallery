@@ -415,7 +415,7 @@ export default function F1PitWall() {
   const trackStatus = TRACK_STATUS[track];
   const lapText = rLap !== null ? `End of lap ${rLap} of ${LAPS}` : `Lap ${leaderLap} of ${LAPS}`;
   const headline = finished
-    ? "Chequered flag"
+    ? "Checkered flag"
     : track === "sc"
       ? `${lapText}, safety car deployed`
       : track === "vsc"
@@ -462,7 +462,7 @@ export default function F1PitWall() {
         />
         <KpiTile label="Last lap" value={lastLap ? lapClock(lastLap) : "No time"} delta={lastDelta} note={!lastDelta && best ? `PB ${lapClock(best)}` : undefined} spark={k.trend.map((s) => s.last).filter((t) => t < 120)} />
         <KpiTile
-          label="Tyres"
+          label="Tires"
           value={COMPOUNDS[k.compound].name}
           unit={`${k.age} laps`}
           status={tyreStatus}
@@ -669,7 +669,7 @@ export default function F1PitWall() {
 
         <Panel
           className="md:col-span-2 xl:col-span-7"
-          title="Tyre strategy"
+          title="Tire strategy"
           subtitle={replay ? `Stints to lap ${rLap}` : "Stints across 57 laps, predicted stops starred"}
           aside={
             <KeyList label="Compounds">
@@ -685,7 +685,7 @@ export default function F1PitWall() {
           <PixelChart
             packs={GANTT}
             type="gantt"
-            label="Gantt chart of every driver's tyre stints by compound across the 57 laps, with predicted stops"
+            label="Gantt chart of every driver's tire stints by compound across the 57 laps, with predicted stops"
             className="h-[560px] w-full"
             version={ganttKey}
             build={() => ganttSource(race, T, order, focus, rival, replay, mode, narrow)}
@@ -696,7 +696,7 @@ export default function F1PitWall() {
           <LiveChart
             packs={POWER}
             type="heatmap"
-            label="Heat map of each driver's latest sector and lap times, coloured by how each compares with the best"
+            label="Heat map of each driver's latest sector and lap times, colored by how each compares with the best"
             className="h-[528px] w-full"
             build={() => sectorSource(sectors, order, focus, rival, mode, narrow)}
             onChart={() => drop("sectors")}
@@ -711,14 +711,14 @@ export default function F1PitWall() {
 
         <Panel
           className="xl:col-span-6"
-          title="Tyres and brakes"
+          title="Tires and brakes"
           subtitle={`${DRIVERS[focus].code}, ${COMPOUNDS[k.team.c].name.toLowerCase()} window ${COMPOUNDS[k.team.c].window[0]} to ${COMPOUNDS[k.team.c].window[1]} °C`}
           aside={<StatusBadge status={worstOf(race.team[slot].tyreStatus, race.team[slot].brakeStatus)} />}
         >
           <LiveChart
             packs={POWER}
             type="heatmap"
-            label={`Heat map of ${DRIVERS[focus].name}'s tyre surface temperatures across the width of each tyre`}
+            label={`Heat map of ${DRIVERS[focus].name}'s tire surface temperatures across the width of each tire`}
             className="h-[200px] w-full"
             build={() => tyreHeatSource(k.team.tyre, k.team.c, mode, narrow)}
             onChart={() => drop("tyres")}

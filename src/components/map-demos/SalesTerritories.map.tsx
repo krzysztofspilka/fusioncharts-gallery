@@ -180,7 +180,7 @@ export function TerritoryMap({ view, drill, onState, onCounty, onRep, label }: T
           <MapChart
             key={drill}
             alias={SPLIT_MAPS[drill].alias}
-            label={`Map of ${SPLIT_MAPS[drill].name} by county, coloured by territory`}
+            label={`Map of ${SPLIT_MAPS[drill].name} by county, colored by territory`}
             height={height}
             build={() => stateSource(drill, latest.current.view, null)}
             onReady={onStReady}

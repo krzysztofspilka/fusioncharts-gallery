@@ -3,11 +3,12 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import { Breadcrumbs, PrevNext } from "@/components/DetailNav";
 import { ChartFrame } from "@/components/charts/ChartFrame";
+import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
 import { MiniGlyph } from "@/components/MiniGlyph";
 import { CustomBadge } from "@/components/CustomBadge";
 import { ArrowRightIcon, ExternalIcon } from "@/components/Icon";
 import { withBase } from "@/lib/base-path";
-import { chartHref, getChart, related } from "@/lib/catalog";
+import { chartHref, getChart, mapAlias, related } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
 import { buildDemo, loadAllBuilders } from "@/lib/builders";
 
@@ -75,6 +76,7 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
     </div>
 
     <div class="mt-6">
+      <ChartsOnPage packs={meta.packs} map={mapAlias(meta)} />
       <ChartFrame client:load slug={slug} />
     </div>
 

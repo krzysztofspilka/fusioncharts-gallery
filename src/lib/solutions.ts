@@ -67,7 +67,7 @@ export const SOLUTIONS: Solution[] = [
     slug: "education",
     title: "Education",
     description: "Student progress that families can follow from home",
-    useCases: ["Student progress", "Enrolment trends", "Teacher hiring"],
+    useCases: ["Student progress", "Enrollment trends", "Teacher hiring"],
   },
   {
     slug: "healthcare",

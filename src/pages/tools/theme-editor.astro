@@ -2,6 +2,7 @@
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
 import ChartBuilder from "@/components/builder/ChartBuilder";
+import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
 
 // The editor opens from the share link in the address's #fragment, which the build can't see, so it renders only in the browser.
 ---
@@ -10,6 +11,8 @@ import ChartBuilder from "@/components/builder/ChartBuilder";
   <div class={`${PAGE_CONTAINER} py-10`}>
     <PageHeader title="Theme Editor" subtitle="Customize the charts to match your design system" />
     <div class="mt-10">
+      {/* The packs the editor's previews draw with, as `PACKS` in ChartBuilder has them. */}
+      <ChartsOnPage packs={["charts", "powercharts"]} />
       <ChartBuilder client:only="react">
         <div slot="fallback" class="h-[80vh] animate-pulse rounded-xl border border-line bg-surface"></div>
       </ChartBuilder>

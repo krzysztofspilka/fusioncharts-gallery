@@ -126,7 +126,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "283 KB min+gzip",
-      note: "The whole vega-lite 6.5.0 package with the Vega runtime it imports, measured by bundlejs.",
+      note: "The whole vega-lite package with the Vega runtime it imports, measured by bundlejs.",
       sources: [{ name: "bundlejs: vega-lite size", url: "https://bundlejs.com/?q=vega-lite" }],
     },
     hosting: {

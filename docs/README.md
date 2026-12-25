@@ -12,7 +12,7 @@ What each document in this folder is for. Start with the spec. The repository's 
 | Document | What it holds |
 | --- | --- |
 | [`astro/SPEC.md`](astro/SPEC.md) | The spec: what the site is and where its pages live. It also covers how pages are built, and the rules every change follows |
-| [`runbook.md`](runbook.md) | How a release goes out and how to roll one back. It lists the settings that live only in Netlify and on GitHub |
+| [`runbook.md`](runbook.md) | How a release goes out and how to roll one back. It lists the settings that live only in Netlify and on GitHub, and explains the security policy and the rules for dependencies |
 | [`astro/PLAN.md`](astro/PLAN.md) | How the move from Next.js to Astro was split up and what each part delivered. It ends with the follow-ups and their status |
 | [`roadmap.md`](roadmap.md) | What could come next, and ideas that wait for a decision |
 | [`health-check.md`](health-check.md) | Where the codebase stands before hand-over: what is in place and what is left |
@@ -41,4 +41,4 @@ What each document in this folder is for. Start with the spec. The repository's 
 | Document | What it holds |
 | --- | --- |
 | [`dashboards/DESIGN.md`](dashboards/DESIGN.md) | The design contract every dashboard follows: what comes first, spacing and controls |
-| [`dashboards/AUDIT.md`](dashboards/AUDIT.md) | A brief for each of the 30 dashboards against the contract: what to move and what to cut |
+| [`dashboards/AUDIT.md`](dashboards/AUDIT.md) | The work brief behind the dashboards' rework: what each of the 30 had to move and what to cut. A historical record, not a to-do list |

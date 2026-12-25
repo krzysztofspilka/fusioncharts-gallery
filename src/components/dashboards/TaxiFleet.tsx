@@ -587,7 +587,7 @@ export default function TaxiFleet() {
                       packs={CHARTS}
                       type="scatter"
                       interactive
-                      label={`Hexagon map of ${CITY}'s ${ZONES.length} busiest taxi zones coloured by real demand against free cars, with simulated car marks by state. Click a zone for its queue and nearest cars`}
+                      label={`Hexagon map of ${CITY}'s ${ZONES.length} busiest taxi zones colored by real demand against free cars, with simulated car marks by state. Click a zone for its queue and nearest cars`}
                       className="h-full w-full"
                       build={() => {
                         const v = view.current;
@@ -763,7 +763,7 @@ export default function TaxiFleet() {
                   packs={CHARTS}
                   type="bubble"
                   interactive
-                  label="Bubble chart of the 40 busiest drivers by acceptance rate and rating, sized by trips and coloured by safety score. Click a bubble for the shift card"
+                  label="Bubble chart of the 40 busiest drivers by acceptance rate and rating, sized by trips and colored by safety score. Click a bubble for the shift card"
                   className="h-[300px] w-full"
                   version={`${version}-${epoch}`}
                   build={() => qualitySource(view.current.rows, view.current.driver, mode, narrow)}

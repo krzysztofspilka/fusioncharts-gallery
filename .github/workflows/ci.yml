@@ -33,6 +33,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Fails when a production dependency changed and THIRD-PARTY-NOTICES.md was not written again.
+      - run: node scripts/third-party-notices.mjs --check
       # Fails on a critical advisory in anything the site depends on. Dependabot proposes the smaller fixes.
       - run: pnpm audit --prod --audit-level=critical
       - run: pnpm typecheck

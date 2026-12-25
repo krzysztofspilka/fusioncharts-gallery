@@ -130,7 +130,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "304 KB min+gzip",
-      note: "The whole @swimlane/ngx-charts 25.0.4 package, measured by bundlejs.",
+      note: "The whole @swimlane/ngx-charts package, measured by bundlejs.",
       sources: [{ name: "bundlejs: @swimlane/ngx-charts size", url: "https://bundlejs.com/?q=@swimlane/ngx-charts" }, NPM],
     },
     hosting: {

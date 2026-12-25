@@ -1,0 +1,7 @@
+[
+  { "Region": "North", "Sales": 4200, "Orders": 310, "Returns": 24 },
+  { "Region": "South", "Sales": 3100, "Orders": 260, "Returns": 31 },
+  { "Region": "East", "Sales": 5300, "Orders": 420, "Returns": 18 },
+  { "Region": "West", "Sales": 2800, "Orders": 190, "Returns": 12 },
+  { "Region": "Central", "Sales": 3900, "Orders": 280, "Returns": 27 }
+]

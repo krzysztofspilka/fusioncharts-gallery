@@ -78,6 +78,24 @@ describe("real-time feeds", () => {
     control.stop();
   });
 
+  it("keep ticking when another subscriber of the shared clock throws", async () => {
+    const { subscribeTick } = await import("@/components/dashboards/kit/clock");
+    let thrown = false;
+    // Subscribed first, so it runs first in each wake-up and cuts the feed's own tick off.
+    const stop = subscribeTick(1000, () => {
+      if (thrown) return;
+      thrown = true;
+      throw new Error("a chart that has gone");
+    });
+    const { sent, control } = run(walk);
+    expect(() => vi.advanceTimersByTime(1000)).toThrow("a chart that has gone");
+    // The tick that was cut off comes first, then one each second.
+    vi.advanceTimersByTime(2000);
+    expect(sent).toHaveLength(3);
+    control.stop();
+    stop();
+  });
+
   it("show a clock's time now even while paused", () => {
     const { sent, control } = run({ kind: "clock", intervalMs: 1000 }, true);
     vi.advanceTimersByTime(5000);

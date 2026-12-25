@@ -15,6 +15,8 @@ export interface FrameInput {
   userTilt: number;
   /** The first second and a half: the stars and glows come up from nothing, 0 to 1. */
   intro: number;
+  /** A chart lies over the scene: the Moon and the line out to it step back, 0 to 1. */
+  veil: number;
 }
 
 /** Where things were drawn, in CSS pixels from the stage's top left, for the labels the page lays over them. */
@@ -87,6 +89,10 @@ const geo = (a: number, b: number, t: number) => (a > 0 && b > 0 ? a * Math.pow(
  * particles. It owns its context, its buffers and textures, and draws one frame of a scene on request; the director
  * decides when. The canvas renders at 1 pixel per CSS pixel on desktop and 0.75 on phones: the scene is soft light, and
  * a 2× canvas would cost four times the work for no visible gain.
+ *
+ * The canvas may be taller than the frame the scene is laid out in: on a phone it covers the screen with the browser's
+ * bars away, while the globe and everything else keep the places they have with the bars showing. The extra strip at
+ * the foot shows more of the same sky.
  */
 export class Stage {
   private gl: WebGLRenderingContext;
@@ -107,6 +113,9 @@ export class Stage {
   private dpr = 1;
   private width = 1;
   private height = 1;
+  /** The frame's height in CSS pixels as the director gave it, and in backing pixels. */
+  private frameCss = 0;
+  private frame = 1;
   private narrow = false;
   private clock = 0;
   private last = 0;
@@ -114,6 +123,11 @@ export class Stage {
   private disposed = false;
   /** Frames drawn, for tests and the performance check. */
   frames = 0;
+  /**
+   * True where WebGL has no graphics card to run on and draws in software. The browser then composites the page in
+   * software too, where the canvas needs the care story.css gives it.
+   */
+  readonly software: boolean;
   /** Where the line to the Moon starts and where the Moon was last drawn, in CSS pixels, for the page's labels. */
   marks = { start: [0, 0] as [number, number], moon: [0, 0, 0] as [number, number, number] };
   /** Where the globe was last drawn. */
@@ -125,6 +139,8 @@ export class Stage {
     private phone: boolean,
   ) {
     this.gl = gl;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    this.software = /swiftshader|llvmpipe|softpipe|software/i.test(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "");
     this.sky = link(gl, QUAD_VERT, SKY_FRAG, SKY_UNIFORMS);
     this.points = link(gl, POINTS_VERT, POINTS_FRAG, POINT_UNIFORMS);
     this.quad = gl.createBuffer();
@@ -200,14 +216,19 @@ export class Stage {
     this.last = 0;
   }
 
-  /** Matches the backing store to the canvas's size on screen, at one pixel per CSS pixel or less. */
-  resize() {
+  /**
+   * Matches the backing store to the canvas's size on screen, at one pixel per CSS pixel or less. `frame` is the height
+   * the scene is laid out in, in CSS pixels, measured from the canvas's top; without one it is the canvas's own.
+   */
+  resize(frame = this.frameCss) {
     const cssW = Math.max(1, this.canvas.clientWidth);
     const cssH = Math.max(1, this.canvas.clientHeight);
     this.narrow = cssW < NARROW_BELOW;
     this.dpr = Math.min(window.devicePixelRatio || 1, this.phone ? 0.75 : 1) * this.quality;
     const w = Math.round(cssW * this.dpr);
     const h = Math.round(cssH * this.dpr);
+    this.frameCss = frame;
+    this.frame = frame > 0 && frame < cssH ? Math.round(frame * this.dpr) : h;
     if (w !== this.width || h !== this.height) {
       this.width = w;
       this.height = h;
@@ -241,30 +262,34 @@ export class Stage {
     }
   }
 
-  /** The globe's centre and radius in backing pixels, y up, eased between its own place and the horizon. */
+  /**
+   * The globe's centre and radius in backing pixels, y up, eased between its own place and the horizon. Places are
+   * shares of the frame, measured down from the canvas's top, so a canvas taller than the frame moves nothing.
+   */
   private placement(s: SceneState): [number, number, number] {
     const W = this.width;
-    const H = this.height;
+    const H = this.frame;
+    const top0 = this.height;
     const [x, y, r] = this.narrow ? s.narrow : s.wide;
-    let own: [number, number, number] = [x * W, (1 - y) * H, r * Math.min(W, H)];
+    let own: [number, number, number] = [x * W, top0 - y * H, r * Math.min(W, H)];
     // At true scale the Earth is as small as it must be for the Moon, 60 Earth radii away, to fit on screen.
     if (s.lunar > 0.001) {
       const l = this.narrow ? LUNAR.narrow : LUNAR.wide;
       const span = l.span * (this.narrow ? H : W);
-      const scale: [number, number, number] = [l.earth[0] * W, (1 - l.earth[1]) * H, span / MOON.distance];
+      const scale: [number, number, number] = [l.earth[0] * W, top0 - l.earth[1] * H, span / MOON.distance];
       own = [lerp(own[0], scale[0], s.lunar), lerp(own[1], scale[1], s.lunar), geo(own[2], scale[2], s.lunar)];
     }
     if (s.horizon <= 0.001) return own;
     const R = 0.9 * Math.max(W, H);
     const top = (this.narrow ? HORIZON_TOP.narrow : HORIZON_TOP.wide) * H;
-    const far: [number, number, number] = [0.5 * W, H - (top + R), R];
+    const far: [number, number, number] = [0.5 * W, top0 - (top + R), R];
     const k = s.horizon;
     return [lerp(own[0], far[0], k), lerp(own[1], far[1], k), lerp(own[2], far[2], k)];
   }
 
-  /** A point given as fractions of the stage from the top left, in backing pixels with y up. */
+  /** A point given as fractions of the frame from the top left, in backing pixels with y up. */
   private at(p: readonly [number, number]): [number, number] {
-    return [p[0] * this.width, (1 - p[1]) * this.height];
+    return [p[0] * this.width, this.height - p[1] * this.frame];
   }
 
   render(s: SceneState, input: FrameInput) {
@@ -330,8 +355,9 @@ export class Stage {
     const moonX = gx + moonDir[0] * MOON.distance * gr;
     const moonY = gy + moonDir[1] * MOON.distance * gr;
     const moonR = Math.max(gr * MOON.radius, 1.2 * this.dpr);
-    gl.uniform4f(u.uMoon, moonX, moonY, moonR, s.moon * s.on);
-    gl.uniform4f(u.uLunar, s.trace, s.moon * s.lunar * s.on * (1 - 0.6 * s.dim), 0, 0);
+    const back = 1 - input.veil;
+    gl.uniform4f(u.uMoon, moonX, moonY, moonR, s.moon * s.on * back);
+    gl.uniform4f(u.uLunar, s.trace, s.moon * s.lunar * s.on * (1 - 0.6 * s.dim) * back, 0, 0);
     gl.uniform2f(u.uLunarDir, moonDir[0], moonDir[1]);
     const cssY = (yGl: number) => (H - yGl) / css;
     this.marks.start = [(gx + moonDir[0] * gr) / css, cssY(gy + moonDir[1] * gr)];

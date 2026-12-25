@@ -31,6 +31,8 @@ html:has(.story) {
 .story {
   --story-night: #04030a;
   --story-top: 4rem;
+  /* The height the scene is laid out in: one small viewport, the screen with the browser's bars showing. */
+  --story-frame: 100vh;
   --story-ink: #ece8f8;
   --story-muted: #b9b3d3;
   --story-dim: #8f89ad;
@@ -48,6 +50,12 @@ html:has(.story) {
    * screen past the story's end and cover the footer. Clip keeps sticky positioning working, unlike hidden.
    */
   overflow: clip;
+}
+
+@supports (height: 1svh) {
+  .story {
+    --story-frame: 100svh;
+  }
 }
 
 /* Nothing in the story catches the pointer except words, links, controls and charts, so a drag reaches the globe. */
@@ -79,21 +87,26 @@ html:has(.story) {
  * The stage, pinned for the whole story. Its own background is the first frame painted from CSS: a deep-space gradient,
  * a field of stars and the purple glow, so the page is never a flat colour while the WebGL scene starts. The canvas
  * then fades in over it, from the same composition.
+ *
+ * It is one large viewport tall, the screen with the browser's bars away. A phone hides its address bar as the reader
+ * scrolls, and a stage one small viewport tall would then stop short of the foot of the screen, under the line being
+ * read. Everything in the scene is still placed in the small viewport, the height of `.story-marks`, so nothing moves
+ * when the bar comes or goes; the background's glows are placed in it too.
  */
 .story-stage {
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   margin-bottom: -100vh;
-  margin-bottom: -100svh;
+  margin-bottom: -100lvh;
   z-index: 0;
   overflow: hidden;
   background:
-    radial-gradient(60% 22% at 50% 104%, rgb(120 92 230 / 0.34), transparent 75%),
-    radial-gradient(70% 50% at 50% 40%, rgb(70 40 150 / 0.16), transparent 75%),
+    radial-gradient(60% calc(var(--story-frame) * 0.22) at 50% calc(var(--story-frame) * 1.04), rgb(120 92 230 / 0.34), transparent 75%),
+    radial-gradient(70% calc(var(--story-frame) * 0.5) at 50% calc(var(--story-frame) * 0.4), rgb(70 40 150 / 0.16), transparent 75%),
     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><g fill='%23c9c2ee'><circle cx='194' cy='91' r='0.7' fill-opacity='0.27'/><circle cx='43' cy='322' r='0.5' fill-opacity='0.18'/><circle cx='35' cy='304' r='0.5' fill-opacity='0.16'/><circle cx='260' cy='42' r='0.5' fill-opacity='0.16'/><circle cx='255' cy='496' r='0.5' fill-opacity='0.16'/><circle cx='134' cy='376' r='1.1' fill-opacity='0.50'/><circle cx='346' cy='238' r='1.2' fill-opacity='0.53'/><circle cx='28' cy='515' r='0.5' fill-opacity='0.17'/><circle cx='87' cy='71' r='0.5' fill-opacity='0.17'/><circle cx='490' cy='108' r='0.6' fill-opacity='0.24'/><circle cx='383' cy='223' r='0.6' fill-opacity='0.23'/><circle cx='38' cy='36' r='0.5' fill-opacity='0.16'/><circle cx='408' cy='257' r='0.5' fill-opacity='0.17'/><circle cx='351' cy='272' r='0.5' fill-opacity='0.17'/><circle cx='477' cy='419' r='0.5' fill-opacity='0.17'/><circle cx='345' cy='315' r='1.0' fill-opacity='0.43'/><circle cx='438' cy='173' r='1.2' fill-opacity='0.54'/><circle cx='71' cy='251' r='0.8' fill-opacity='0.33'/><circle cx='91' cy='293' r='0.5' fill-opacity='0.16'/><circle cx='401' cy='459' r='0.6' fill-opacity='0.24'/><circle cx='525' cy='188' r='0.7' fill-opacity='0.29'/><circle cx='357' cy='348' r='0.5' fill-opacity='0.20'/><circle cx='504' cy='567' r='0.5' fill-opacity='0.20'/><circle cx='398' cy='36' r='0.7' fill-opacity='0.30'/><circle cx='388' cy='596' r='0.9' fill-opacity='0.38'/><circle cx='171' cy='231' r='0.7' fill-opacity='0.28'/><circle cx='14' cy='277' r='0.5' fill-opacity='0.16'/><circle cx='70' cy='35' r='0.8' fill-opacity='0.34'/><circle cx='78' cy='149' r='0.5' fill-opacity='0.18'/><circle cx='523' cy='48' r='0.5' fill-opacity='0.20'/><circle cx='330' cy='530' r='0.9' fill-opacity='0.38'/><circle cx='518' cy='167' r='0.5' fill-opacity='0.19'/><circle cx='215' cy='531' r='1.2' fill-opacity='0.51'/><circle cx='91' cy='106' r='0.5' fill-opacity='0.16'/><circle cx='140' cy='291' r='0.6' fill-opacity='0.24'/><circle cx='158' cy='2' r='0.5' fill-opacity='0.19'/><circle cx='222' cy='340' r='1.1' fill-opacity='0.51'/><circle cx='414' cy='309' r='0.6' fill-opacity='0.25'/><circle cx='406' cy='32' r='1.0' fill-opacity='0.45'/><circle cx='468' cy='525' r='0.9' fill-opacity='0.36'/><circle cx='235' cy='239' r='0.5' fill-opacity='0.16'/><circle cx='381' cy='37' r='0.5' fill-opacity='0.16'/><circle cx='125' cy='97' r='0.5' fill-opacity='0.18'/><circle cx='32' cy='0' r='0.5' fill-opacity='0.16'/><circle cx='61' cy='218' r='0.5' fill-opacity='0.16'/><circle cx='525' cy='368' r='0.5' fill-opacity='0.16'/><circle cx='151' cy='208' r='0.5' fill-opacity='0.18'/><circle cx='74' cy='509' r='1.2' fill-opacity='0.55'/><circle cx='280' cy='290' r='0.5' fill-opacity='0.16'/><circle cx='61' cy='206' r='0.5' fill-opacity='0.17'/><circle cx='497' cy='97' r='0.5' fill-opacity='0.16'/><circle cx='571' cy='317' r='0.5' fill-opacity='0.16'/><circle cx='326' cy='16' r='0.6' fill-opacity='0.22'/><circle cx='587' cy='518' r='0.7' fill-opacity='0.29'/><circle cx='157' cy='220' r='0.5' fill-opacity='0.16'/><circle cx='463' cy='320' r='0.8' fill-opacity='0.35'/><circle cx='198' cy='134' r='0.9' fill-opacity='0.37'/><circle cx='591' cy='512' r='0.9' fill-opacity='0.37'/><circle cx='491' cy='444' r='0.5' fill-opacity='0.16'/><circle cx='311' cy='213' r='0.5' fill-opacity='0.16'/><circle cx='17' cy='168' r='0.5' fill-opacity='0.17'/><circle cx='416' cy='574' r='0.5' fill-opacity='0.20'/><circle cx='562' cy='593' r='1.1' fill-opacity='0.51'/><circle cx='219' cy='132' r='0.5' fill-opacity='0.16'/><circle cx='118' cy='123' r='0.6' fill-opacity='0.26'/><circle cx='540' cy='504' r='0.5' fill-opacity='0.20'/><circle cx='392' cy='480' r='0.5' fill-opacity='0.16'/><circle cx='396' cy='546' r='0.8' fill-opacity='0.35'/><circle cx='450' cy='287' r='0.5' fill-opacity='0.16'/><circle cx='473' cy='200' r='0.9' fill-opacity='0.37'/><circle cx='583' cy='238' r='0.5' fill-opacity='0.19'/><circle cx='568' cy='435' r='0.5' fill-opacity='0.16'/><circle cx='76' cy='91' r='1.0' fill-opacity='0.46'/><circle cx='484' cy='88' r='0.9' fill-opacity='0.39'/><circle cx='588' cy='394' r='0.5' fill-opacity='0.18'/><circle cx='329' cy='79' r='0.5' fill-opacity='0.16'/><circle cx='583' cy='390' r='0.6' fill-opacity='0.22'/><circle cx='560' cy='260' r='1.0' fill-opacity='0.42'/><circle cx='496' cy='127' r='0.5' fill-opacity='0.17'/><circle cx='176' cy='144' r='0.6' fill-opacity='0.24'/></g></svg>") 0 0 / 600px 600px,
-    linear-gradient(180deg, #0b0619 0%, #04030a 75%);
+    linear-gradient(180deg, #0b0619 0%, #04030a calc(var(--story-frame) * 0.75));
 }
 .story-canvas {
   display: block;
@@ -105,11 +118,25 @@ html:has(.story) {
 .story[data-live="true"] .story-canvas {
   opacity: 1;
 }
+/*
+ * A browser with no graphics card to use, such as a headless one, draws the page in software, and Chromium then gets
+ * this canvas wrong: the site's top bar covers the stage's first 64 px, and the rows it covers are left out at the
+ * foot of the picture instead of the top, so a flat black strip lies under the line being read. A filter that changes
+ * nothing has the canvas drawn whole into a layer of its own, which is then cut at the right end. The stage sets this
+ * only where WebGL itself runs in software, so a real graphics card pays nothing for it.
+ */
+.story[data-gl="software"] .story-canvas {
+  filter: brightness(1);
+}
 
-/* Labels laid over the scene by the director, beside the things they name. */
+/*
+ * Labels laid over the scene by the director, beside the things they name. Their box is the frame the scene is laid
+ * out in: one small viewport tall, which the director and the stage read.
+ */
 .story-marks {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: var(--story-frame);
   pointer-events: none;
 }
 .story-mark {
@@ -359,16 +386,33 @@ html:has(.story) {
   text-wrap: balance;
   text-shadow: var(--story-shadow);
 }
-/* On narrow screens the line waits at the foot of the screen, under the picture, while its screen passes. */
-.story-step[data-kind="line"] .story-say,
-.story-step[data-kind="chart"] .story-say {
-  position: sticky;
-  bottom: 1.5rem;
-  transition: opacity 400ms ease;
-}
-/* On narrow screens only the line being read shows: the next waits until its screen arrives, the last fades. */
-.story-step:not([data-active="true"]) .story-say {
-  opacity: 0;
+/*
+ * On narrow screens the line waits at the foot of the screen, under the picture, while its screen passes, and only the
+ * line being read shows. The director leads it with the scroll, in the same frame as the scene: it lights and rises
+ * a little as the globe moves to its screen, and fades where it rests, before the end of its screen can carry it up
+ * over the scene's labels and the chart. So the words and the picture arrive together at any speed, and a thumb's
+ * flick cannot leave one behind the other. With motion off the line still lights and fades with the scroll, and the
+ * director leaves the rise at nothing. Until the story's script runs, every line simply shows.
+ */
+@media not all and (min-width: 1024px) {
+  .story-step[data-kind="line"] .story-say,
+  .story-step[data-kind="chart"] .story-say {
+    position: sticky;
+    bottom: 1.5rem;
+  }
+  .story[data-lines="scroll"] .story-say {
+    opacity: var(--story-line, 0);
+    transform: translate3d(0, var(--story-rise, 0), 0);
+    will-change: opacity, transform;
+  }
+  /*
+   * A chart's screen is half as tall again as the phone's, so its line and its picture rest for a while between the
+   * move that brings them and the next: a short screen goes by in one stroke of a thumb.
+   */
+  .story-step[data-kind="chart"] {
+    min-height: 150vh;
+    min-height: 150svh;
+  }
 }
 /*
  * A chapter's last chart screen is taller, so its picture stays pinned for most of another screen's scroll: it is seen
@@ -514,9 +558,6 @@ html:has(.story) {
     max-width: min(30vw, 28rem);
     font-size: clamp(2rem, 2.8vw, 3rem);
   }
-  .story-step:not([data-active="true"]) .story-say {
-    opacity: 1;
-  }
   /* A chart screen's line stays beside its pinned chart for as long as the screen lasts. */
   .story-step[data-kind="chart"] {
     justify-content: flex-start;
@@ -652,7 +693,6 @@ html:has(.story) {
   .story-figure,
   .story-plot,
   .story-mist,
-  .story-say,
   .story-mark {
     transition: none;
   }

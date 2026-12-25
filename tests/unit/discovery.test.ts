@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHARTS, chartHref } from "@/lib/catalog";
+import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { indexingEnabled, indexingStatus, isPublicOrigin } from "@/lib/discovery/indexing";
 import { LLMS_FULL_PATH, llmsTxt } from "@/lib/discovery/llms";
@@ -44,6 +45,16 @@ describe("indexing", () => {
       expect(isPublicOrigin(value), String(value)).toBe(false);
       expect(indexingEnabled({ SITE_INDEXING: "on", SITE_URL: value })).toBe(false);
     }
+  });
+
+  it("refuses a Netlify address as SITE_URL, so canonical links never name one", () => {
+    for (const value of ["https://my-site.netlify.app", "https://deploy-preview-12--my-site.netlify.app", "https://MY-SITE.NETLIFY.APP/", "https://netlify.app"]) {
+      expect(isPublicOrigin(value), value).toBe(false);
+      expect(indexingEnabled({ SITE_INDEXING: "on", SITE_URL: value, CONTEXT: "production" }), value).toBe(false);
+      expect(indexingStatus({ SITE_INDEXING: "on", SITE_URL: value }).problem, value).toMatch(/on its own domain/);
+    }
+    // A name that only looks like one is the site's own.
+    for (const value of ["https://notnetlify.app", "https://netlify.app.example.com"]) expect(isPublicOrigin(value), value).toBe(true);
   });
 
   it("keeps Netlify deploy previews and branch deploys out, and opens production", () => {
@@ -160,6 +171,15 @@ describe("llms.txt", () => {
   it("lists every demo, map example and dashboard by its Markdown twin", () => {
     const pages = [...CHARTS.map((c) => chartHref(c)), ...MAP_EXAMPLES.map((m) => mapDemoHref(m.slug)), ...DASHBOARDS.map((d) => dashboardHref(d.slug))];
     for (const page of pages) expect(body).toContain(`](${url(markdownPathFor(page) ?? page)})`);
+  });
+
+  it("lists every page of the Comparisons section by its Markdown twin, each once", () => {
+    expect(COMPARISON_PAGES.length).toBeGreaterThan(20);
+    for (const page of COMPARISON_PAGES) {
+      const twin = markdownPathFor(page);
+      expect(twin, page).not.toBeNull();
+      expect(body.split(`](${url(twin ?? page)})`), page).toHaveLength(2);
+    }
   });
 
   it("never pins a FusionCharts version", () => {

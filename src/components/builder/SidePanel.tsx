@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { CloseIcon } from "@/components/Icon";
 
-const DESKTOP = "(min-width: 1024px)";
+/** Tailwind's `lg`, in rem as the stylesheet has it, so both follow the reader's font size. */
+const DESKTOP = "(min-width: 64rem)";
 
 /**
  * A sticky side column on desktop. Below `lg` it leaves the page flow so the

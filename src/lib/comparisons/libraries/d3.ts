@@ -120,7 +120,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "96 KB min+gzip",
-      note: "The whole d3 7.9.2 bundle, measured by bundlejs; its modules can also be installed one by one.",
+      note: "The whole d3 bundle, measured by bundlejs; its modules can also be installed one by one.",
       sources: [{ name: "bundlejs: d3 size", url: "https://bundlejs.com/?q=d3" }, GETTING_STARTED],
     },
     hosting: {

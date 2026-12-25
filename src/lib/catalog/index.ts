@@ -15,6 +15,7 @@ import { timeFinance } from "@/lib/catalog/groups/time-finance";
 import { xy } from "@/lib/catalog/groups/xy";
 import type { ChartGroup, ChartMeta } from "@/lib/catalog/types";
 import { MAP_CHARTS } from "@/lib/catalog/map-charts";
+import { apiReferenceUrl } from "@/lib/api-reference";
 import { ROUTES } from "@/lib/routes";
 
 export type { ChartGroup, ChartMeta, Pack } from "@/lib/catalog/types";
@@ -125,10 +126,7 @@ export function docsUrl(chart: ChartMeta, fallback: string): string {
   return drawn(chart) ? ANNOTATION_GUIDE : fallback;
 }
 
+/** The API reference link: the annotation reference for drawn demos, the chart type's attributes for the rest. */
 export function apiUrl(chart: ChartMeta): string {
-  if (drawn(chart)) return ANNOTATION_REFERENCE;
-  const alias = mapAlias(chart);
-  return alias
-    ? "https://www.fusioncharts.com/dev/maps/fusionmaps-attributes"
-    : `https://www.fusioncharts.com/dev/chart-attributes/${chart.type}`;
+  return drawn(chart) ? ANNOTATION_REFERENCE : apiReferenceUrl(chart.type);
 }

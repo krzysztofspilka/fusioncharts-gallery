@@ -899,7 +899,7 @@ export function nextAction(s: Metro, id: ToolId): ToolAction | null {
         : { label: "Hold trains", confirm: "Confirm hold", detail: `Stops every ${line.name} train at its next station` };
     case "power":
       return on
-        ? { label: "Restore power", confirm: "Confirm restore", detail: `Asks power control to re-energise ${tun.code}` }
+        ? { label: "Restore power", confirm: "Confirm restore", detail: `Asks power control to re-energize ${tun.code}` }
         : { label: "Request power-off", confirm: "Confirm power-off", detail: `Isolates traction power in ${tun.code}` };
     case "fans":
       return on ? { label: "Stop fans", confirm: "Confirm stop", detail: `Stops ${tun.fans} fans in ${tun.code}` } : { label: "Start fans", confirm: "Confirm start", detail: `Starts ${tun.fans} fans in ${tun.code}, extract mode` };

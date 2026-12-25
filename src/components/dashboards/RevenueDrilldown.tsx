@@ -295,7 +295,7 @@ export default function RevenueDrilldown() {
 
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
         {bars.map((b) => (
-          <Panel key={b.id} title={b.title} subtitle="Against budget in grey, click to filter">
+          <Panel key={b.id} title={b.title} subtitle="Against budget in gray, click to filter">
             <div role="img" aria-label={b.title} className="h-[280px]">
               <FusionRender key={`${stage}-${b.id}`} packs={PACKS} type="msbar2d" width="100%" height="100%" dataFormat="json" dataSource={b.data} events={b.events} />
             </div>

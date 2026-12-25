@@ -79,7 +79,7 @@ export function PitDetail({ stop, onClose }: { stop: PitStop; onClose: () => voi
       <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Reading label="Stationary" value={stop.still.toFixed(1)} unit="s" status={stop.still > 4 ? "watch" : undefined} />
         <Reading label="Pit loss" value={stop.loss.toFixed(1)} unit="s" note={stop.under === "sc" ? "Under safety car" : stop.under === "vsc" ? "Under VSC" : "Green flag"} />
-        <Reading label="Tyres" value={COMPOUNDS[stop.to].name} note={`From ${COMPOUNDS[stop.from].name.toLowerCase()}`} />
+        <Reading label="Tires" value={COMPOUNDS[stop.to].name} note={`From ${COMPOUNDS[stop.from].name.toLowerCase()}`} />
         <div className="min-w-0">
           <dt className={LABEL}>Positions</dt>
           <dd className="mt-1">

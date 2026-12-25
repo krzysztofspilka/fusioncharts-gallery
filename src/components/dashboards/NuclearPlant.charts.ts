@@ -483,11 +483,11 @@ export function historySource(mode: ChartMode, narrow: boolean) {
     ],
     dataset: [
       {
-        seriesname: "refuelling outage",
+        seriesname: "refueling outage",
         color: c.blue,
         alpha: "45",
         plotBorderAlpha: "0",
-        data: POWER.map((_, i) => (inOutage(i) ? { value: "100", toolText: `${dateText(dayOf(i))}{br}Refuelling outage` } : { value: "" })),
+        data: POWER.map((_, i) => (inOutage(i) ? { value: "100", toolText: `${dateText(dayOf(i))}{br}Refueling outage` } : { value: "" })),
       },
       {
         seriesname: "power",

@@ -487,7 +487,7 @@ export default function EngineeringProductivity() {
           <BandKey
             bands={[...DORA_BANDS].reverse().map((b) => ({ ...b, label: scope.kind === "org" ? `${b.label.slice(0, 1)} ${b.label}` : b.label })).concat(NO_DATA)}
             mode={mode}
-            label="DORA performance colours"
+            label="DORA performance colors"
             className="mt-2"
           />
           {narrow && <Note>Dep is deploys a day. Rec is recovery time. Rew is rework rate</Note>}
@@ -504,7 +504,7 @@ export default function EngineeringProductivity() {
             packs={CHARTS}
             type="bubble"
             interactive
-            label="Bubble chart of each team's AI-assisted share of PRs against PR cycle time. Bubble size is PR volume and colour is change failure rate. Click a bubble for that team's DORA history"
+            label="Bubble chart of each team's AI-assisted share of PRs against PR cycle time. Bubble size is PR volume and color is change failure rate. Click a bubble for that team's DORA history"
             className="h-[300px] w-full"
             version={version}
             build={() => mount("bubble")}
@@ -512,7 +512,7 @@ export default function EngineeringProductivity() {
             onReady={ready("bubble")}
             events={bubbleEvents}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Change failure rate colours">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Change failure rate colors">
             {CFR_BANDS.map((b) => (
               <Key key={b.label} color={b.color[mode]} label={b.label} />
             ))}
@@ -568,7 +568,7 @@ export default function EngineeringProductivity() {
       </div>
 
       <p className="text-[13px] text-muted">
-        {COMPANY} engineering is simulated, and all names and figures are fictional. Magnitudes follow public DORA research for a {fmtInt(ENGINEERS)}-engineer organisation.
+        {COMPANY} engineering is simulated, and all names and figures are fictional. Magnitudes follow public DORA research for a {fmtInt(ENGINEERS)}-engineer organization.
       </p>
     </div>
   );

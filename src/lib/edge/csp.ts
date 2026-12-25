@@ -7,7 +7,12 @@ import { createHash } from "node:crypto";
  * hashes, so a script injected into a page some other way never runs. `netlify-build.ts` calls this after the build.
  *
  * Inline styles stay allowed: FusionCharts draws its charts with them.
+ *
+ * `withSiteHeader`, at the end, is the build's other change to `_headers`: a header for every address.
  */
+
+/** More distinct inline scripts than this means one changes from page to page, and the policy would grow too long. */
+export const MAX_HASHES = 40;
 
 /** Script types a browser runs, or reads under `script-src`. JSON-LD and other data blocks are neither. */
 const EXECUTABLE = /^((text|application)\/(x-)?(javascript|ecmascript)(1\.[0-5])?|text\/(jscript|livescript)|module|importmap|speculationrules)$/;
@@ -77,5 +82,54 @@ export function withScriptHashes(headersFile: string, hashes: readonly string[])
     return `${match[1]}${directives.filter(Boolean).join("; ")}`;
   });
   if (changed === 0) throw new Error("No Content-Security-Policy with a script-src directive was found in _headers.");
+  return lines.join("\n");
+}
+
+/** A page of the build: its path there, for the build log, and its HTML. */
+interface BuiltPage {
+  path: string;
+  html: string;
+}
+
+/**
+ * The `_headers` file for a build, with a hash of every inline script in `pages` in place of `'unsafe-inline'`, and
+ * how many hashes that took. When the swap can't be made, `problem` says why, and the file would have to keep
+ * `'unsafe-inline'`:
+ * - a page has an inline event handler, such as `onload="..."`, which no hash allows;
+ * - the pages hold more than `MAX_HASHES` different scripts;
+ * - the file has no `script-src` to change.
+ */
+export function hashedHeaders(headersFile: string, pages: Iterable<BuiltPage>): { headers: string; hashes: number } | { problem: string } {
+  const hashes = new Set<string>();
+  const withHandlers: string[] = [];
+  for (const { path, html } of pages) {
+    const { scripts, handlers } = inlineCode(html);
+    for (const script of scripts) hashes.add(cspHash(script));
+    if (handlers.length) withHandlers.push(`${path} (${[...new Set(handlers)].join(", ")})`);
+  }
+  if (withHandlers.length) return { problem: `inline event handlers, which a hash can't allow, are in ${withHandlers.slice(0, 5).join("; ")}.` };
+  if (hashes.size > MAX_HASHES) return { problem: `the pages hold ${hashes.size} different inline scripts. One probably differs from page to page.` };
+  try {
+    return { headers: withScriptHashes(headersFile, [...hashes].sort()), hashes: hashes.size };
+  } catch (error) {
+    return { problem: (error as Error).message };
+  }
+}
+
+/**
+ * A `_headers` file whose rule for every address, `/*`, also sends `name: value`. A header of that name already in
+ * the rule is replaced, and a file without the rule gets one.
+ */
+export function withSiteHeader(headersFile: string, name: string, value: string): string {
+  const header = `  ${name}: ${value}`;
+  const lines = headersFile.split("\n");
+  const rule = lines.findIndex((line) => line.trim() === "/*");
+  if (rule === -1) return `${headersFile.replace(/\n*$/, "\n")}\n/*\n${header}\n`;
+  // The rule's headers are the indented lines right under it.
+  let end = rule + 1;
+  while (end < lines.length && /^\s+\S/.test(lines[end])) end++;
+  const same = lines.slice(rule + 1, end).findIndex((line) => line.trim().toLowerCase().startsWith(`${name.toLowerCase()}:`));
+  if (same === -1) lines.splice(rule + 1, 0, header);
+  else lines[rule + 1 + same] = header;
   return lines.join("\n");
 }

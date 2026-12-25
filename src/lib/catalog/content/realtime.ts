@@ -87,7 +87,7 @@ export const realtimeContent: Record<string, ChartContent> = {
   },
   "realtime-angular-gauge": {
     description:
-      "A real-time angular gauge shows one live value on a dial, with coloured bands marking safe and risky ranges. The needle moves as each new value arrives, through the feedData API or a dataStreamURL. It is built for a single metric that must be checked at a glance, where the position in a band matters more than the history. For history, use a real-time line.",
+      "A real-time angular gauge shows one live value on a dial, with colored bands marking safe and risky ranges. The needle moves as each new value arrives, through the feedData API or a dataStreamURL. It is built for a single metric that must be checked at a glance, where the position in a band matters more than the history. For history, use a real-time line.",
     bestFor: {
       intro: "Best for a single live metric where the reader needs to know right now whether it is in a safe range.",
       points: [
@@ -101,7 +101,7 @@ export const realtimeContent: Record<string, ChartContent> = {
   },
   "realtime-linear-gauge": {
     description:
-      "A real-time linear gauge places one live value on a horizontal track split into coloured bands. The pointer moves as new values arrive, through the feedData API or a dataStreamURL. It takes less height than a dial, so it fits dashboards with several live KPIs in a column. Choose it when the current position in a range is the point, not the trend.",
+      "A real-time linear gauge places one live value on a horizontal track split into colored bands. The pointer moves as new values arrive, through the feedData API or a dataStreamURL. It takes less height than a dial, so it fits dashboards with several live KPIs in a column. Choose it when the current position in a range is the point, not the trend.",
     bestFor: {
       intro: "Useful for live KPIs in a compact strip, especially when several need to line up on one dashboard.",
       points: [
@@ -109,7 +109,7 @@ export const realtimeContent: Record<string, ChartContent> = {
         "IT: bandwidth or disk usage across a set of servers",
         "Logistics: live fill level of loading bays or warehouses",
         "Energy: current load per feeder or site",
-        "Operations: live utilisation per team or machine",
+        "Operations: live utilization per team or machine",
       ],
     },
   },
@@ -129,7 +129,7 @@ export const realtimeContent: Record<string, ChartContent> = {
   },
   "realtime-bulb": {
     description:
-      "A real-time bulb is a status light. It takes a live value and shows a colour for the range that value falls in, such as green for fine and red for a fault, with no scale or number to read. Use it where the only question is whether something is fine, and place several in a grid to give a status board across systems or sites.",
+      "A real-time bulb is a status light. It takes a live value and shows a color for the range that value falls in, such as green for fine and red for a fault, with no scale or number to read. Use it where the only question is whether something is fine, and place several in a grid to give a status board across systems or sites.",
     bestFor: {
       intro: "Most useful for status boards, where many systems need a quick fine-or-not check and exact values are secondary.",
       points: [

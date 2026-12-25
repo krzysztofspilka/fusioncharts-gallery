@@ -58,6 +58,24 @@ async function pypi(name) {
   return { week: recent.data.last_week, releases: releaseRate(stable.map(([, files]) => `${files[0].upload_time}Z`)) };
 }
 
+/**
+ * Stops the run before anything is written when a count is not a number: a source has changed the shape of its answer,
+ * or a package or repo has moved. Stars and downloads must be above zero. A release rate of zero is real: it means no
+ * stable release in the window.
+ */
+function check(slug, entry) {
+  const bad = [];
+  const positive = (n) => Number.isFinite(n) && n > 0;
+  if ("stars" in entry && !positive(entry.stars)) bad.push(`stars: ${entry.stars}`);
+  if (entry.downloads && !positive(entry.downloads.count)) bad.push(`downloads of ${entry.downloads.packages.join(" + ")}: ${entry.downloads.count}`);
+  if (entry.releases) {
+    const { perYear, from, to } = entry.releases;
+    if (!Number.isFinite(perYear) || perYear < 0) bad.push(`releases a year of ${entry.releases.package}: ${perYear}`);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from > to) bad.push(`release years of ${entry.releases.package}: ${from} to ${to}`);
+  }
+  if (bad.length) throw new Error(`${slug} has a count that is not a usable number (${bad.join("; ")}). Nothing was written.`);
+}
+
 const stats = {};
 for (const file of readdirSync(LIBRARIES).filter((f) => f.endsWith(".ts")).sort()) {
   const { library } = await import(pathToFileURL(join(LIBRARIES, file)).href);
@@ -73,6 +91,7 @@ for (const file of readdirSync(LIBRARIES).filter((f) => f.endsWith(".ts")).sort(
     entry.downloads = { count: weeks.reduce((a, b) => a + b, 0), registry: "npm", packages: npm };
     entry.releases = { ...(await npmReleases(npm[0])), registry: "npm", package: npm[0] };
   }
+  check(library.slug, entry);
   stats[library.slug] = entry;
   console.log(library.slug.padEnd(16), JSON.stringify(entry));
 }

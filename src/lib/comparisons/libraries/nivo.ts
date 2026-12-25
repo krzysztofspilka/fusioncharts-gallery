@@ -124,7 +124,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "102 KB min+gzip",
-      note: "The whole @nivo/bar 0.99.0 package, measured by bundlejs; each chart type is a separate package.",
+      note: "The whole @nivo/bar package, measured by bundlejs; each chart type is a separate package.",
       sources: [{ name: "bundlejs: @nivo/bar size", url: "https://bundlejs.com/?q=@nivo/bar" }],
     },
     hosting: {

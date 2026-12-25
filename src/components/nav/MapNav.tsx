@@ -101,21 +101,34 @@ export function MapNav({ path, outline }: { path: string; outline: MapOutline })
     });
   }
 
-  // Keeps the current map in view inside the sidebar, without moving the page. The first time is instant, so a page
-  // that opens on a map far down the list doesn't animate there; later picks glide.
+  // Brings the current map into view inside the sidebar, without moving the page, once for each map. Its row joins the
+  // list only when the catalog has loaded and its groups have opened, so this runs again when those change, but a map
+  // already placed stays where the reader scrolled: opening or closing a group never moves the list. The first time
+  // is instant, so a page that opens on a map far down the list doesn't animate there; later picks glide.
   const listRef = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
+  const placedFor = useRef<string | null>(null);
   useEffect(() => {
     const nav = listRef.current?.closest("nav");
-    const item = nav?.querySelector<HTMLElement>("[data-current-map]");
-    if (!nav || !item || nav.clientHeight === 0) return;
-    const box = item.getBoundingClientRect();
-    const frame = nav.getBoundingClientRect();
-    if (box.top < frame.top || box.bottom > frame.bottom) {
-      nav.scrollTo({ top: nav.scrollTop + box.top - frame.top - nav.clientHeight / 3, behavior: placed.current ? "smooth" : "auto" });
-    }
-    placed.current = true;
-  }, [current, open, tree]);
+    if (!nav || placedFor.current === current) return;
+    const place = () => {
+      const item = nav.querySelector<HTMLElement>("[data-current-map]");
+      if (placedFor.current === current || !item || nav.clientHeight === 0) return;
+      const box = item.getBoundingClientRect();
+      const frame = nav.getBoundingClientRect();
+      if (box.top < frame.top || box.bottom > frame.bottom) {
+        nav.scrollTo({ top: nav.scrollTop + box.top - frame.top - nav.clientHeight / 3, behavior: placed.current ? "smooth" : "auto" });
+      }
+      placed.current = true;
+      placedFor.current = current;
+    };
+    place();
+    if (placedFor.current === current || typeof ResizeObserver === "undefined") return;
+    // A collapsed sidebar has no size to measure in, so the list is placed when it shows again.
+    const shown = new ResizeObserver(place);
+    shown.observe(nav);
+    return () => shown.disconnect();
+  }, [current, open, tree, searching]);
 
   const row = (m: MapRow, nested = true, icon = false) => (
     <MapLink key={m[0]} row={m} current={current === m[0]} nested={nested} icon={icon} swaps={onMaps} onClick={pick(m[0])} />

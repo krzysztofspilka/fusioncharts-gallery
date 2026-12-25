@@ -483,7 +483,7 @@ export const PHASE_LABEL: Record<JobPhase, string> = {
   transit: "On the way",
   working: "On the turbine",
   done: "Done",
-  cancelled: "Cancelled, sea state",
+  cancelled: "Canceled, sea state",
   recalled: "Crew recalled",
 };
 
@@ -529,7 +529,7 @@ const PHASE_SHORT: Record<JobPhase, string> = {
   transit: "On way",
   working: "Working",
   done: "Done",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
   recalled: "Recalled",
 };
 
@@ -579,7 +579,7 @@ export function ganttSource(rows: GanttRow[], windows: [number, number][], from:
       return;
     }
     if (phase === "planned" || phase === "risk") bar(job.start, job.end, phaseColor(phase, mode), phase === "risk" ? "75" : "80", PHASE_LABEL[phase]);
-    else if (phase === "cancelled") bar(job.start, job.end, phaseColor("cancelled", mode), "35", "Cancelled, sea state too rough");
+    else if (phase === "cancelled") bar(job.start, job.end, phaseColor("cancelled", mode), "35", "Canceled, sea state too rough");
     else if (phase === "recalled" && recalled !== null) {
       bar(job.start, recalled, phaseColor("working", mode), "90", "Worked");
       bar(recalled, job.end, phaseColor("recalled", mode), "75", "Crew recalled for the sea state");

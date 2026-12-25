@@ -365,7 +365,7 @@ export default function SpaceStation() {
           {passInfo.shown.length ? (
             <>
               <GanttFrame
-                label={`Gantt chart of the next ${passInfo.shown.length} passes of ${info.noun} over ${city.name}, each bar centred on its highest point`}
+                label={`Gantt chart of the next ${passInfo.shown.length} passes of ${info.noun} over ${city.name}, each bar centered on its highest point`}
                 height={ganttHeight}
                 frame={ganttFrame}
                 build={() => passSource(passInfo.shown, passInfo.shifts, city, mode, narrow)}

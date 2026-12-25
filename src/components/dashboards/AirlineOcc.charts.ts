@@ -131,7 +131,7 @@ function legStatus(day: Day, leg: number): LegStatus {
   return late >= 60 ? "critical" : late >= 15 ? "watch" : "normal";
 }
 
-const STATUS_WORD: Record<string, string> = { normal: "On time", watch: "Delayed", critical: "Delayed 60+ min", cancelled: "Cancelled", diverted: "Diverted" };
+const STATUS_WORD: Record<string, string> = { normal: "On time", watch: "Delayed", critical: "Delayed 60+ min", cancelled: "Canceled", diverted: "Diverted" };
 
 export const GANTT_COLORS = {
   normal: (mode: ChartMode) => statusHex("normal", mode),
@@ -719,7 +719,7 @@ export function disruptionSource(v: Float64Array, hub: number | null, mode: Char
     },
     categories: [{ category: HUB_CODES.map((c) => ({ label: c })) }],
     dataset: [
-      { seriesName: "Cancelled", color: SERIES.pink[mode], data: HUBS.map((_, h) => ({ value: String(at(v, h, M_CNX)), alpha: alpha(h) })) },
+      { seriesName: "Canceled", color: SERIES.pink[mode], data: HUBS.map((_, h) => ({ value: String(at(v, h, M_CNX)), alpha: alpha(h) })) },
       { seriesName: "Diverted", color: SERIES.blue[mode], data: HUBS.map((_, h) => ({ value: String(at(v, h, M_DIV)), alpha: alpha(h) })) },
     ],
   };

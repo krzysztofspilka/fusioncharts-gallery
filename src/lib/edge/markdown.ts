@@ -14,6 +14,15 @@ const TEXT_CACHE_CONTROL = "public, max-age=300, must-revalidate";
 
 const MARKDOWN_TYPES = new Set(["text/markdown", "text/x-markdown"]);
 
+/** What a twin tells search engines: leave the `.md` address out, since its page is the one to show. */
+export const TWIN_ROBOTS = "noindex";
+
+/**
+ * What every file of a build that isn't indexable tells them. The build writes it into `_headers` for all addresses
+ * (`netlify-build.ts`). It differs from the twin's own value on purpose, so the two can be told apart.
+ */
+export const CLOSED_ROBOTS = "noindex, nofollow";
+
 interface Range {
   type: string;
   q: number;
@@ -101,12 +110,26 @@ export function pageOfTwin(pathname: string, base = "/"): string {
 /**
  * A twin's response with its content type, caching and canonical page set. The body is left as it is. Search engines
  * are asked to leave the twin itself out of their results: its page is the one to show, as the canonical link says.
+ * When the host already says noindex for the whole site, as a build that isn't indexable does, its value stays.
  */
 export function asMarkdown(response: Response, pageUrl: string): Response {
   const headers = new Headers(response.headers);
   headers.set("Content-Type", MARKDOWN_CONTENT_TYPE);
   headers.set("Cache-Control", TEXT_CACHE_CONTROL);
   headers.set("Link", `<${pageUrl}>; rel="canonical"`);
-  headers.set("X-Robots-Tag", "noindex");
+  if (!/\bnoindex\b/i.test(headers.get("X-Robots-Tag") ?? "")) headers.set("X-Robots-Tag", TWIN_ROBOTS);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+/**
+ * A twin's response as the answer at its page's own address, for a client that asked for Markdown there. The twin's
+ * own noindex goes, since it is for the `.md` address and the page stays indexable. Any other `X-Robots-Tag` is the
+ * site's own, sent with every file of a build that isn't indexable, so it stays and the answer is kept out too.
+ */
+export function asNegotiated(response: Response, twinPath: string): Response {
+  const headers = new Headers(response.headers);
+  headers.set("Vary", "Accept");
+  headers.set("Content-Location", twinPath);
+  if (headers.get("X-Robots-Tag")?.trim().toLowerCase() === TWIN_ROBOTS) headers.delete("X-Robots-Tag");
+  return new Response(response.body, { status: response.status, headers });
 }

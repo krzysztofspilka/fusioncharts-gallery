@@ -1,7 +1,8 @@
 # Security and cache headers for hosts that read this file, such as Netlify and Cloudflare Pages. Others ignore it.
 #
 # The content security policy allows only this site, plus:
-# - cdn.fusioncharts.com, where the map explorer loads map scripts;
+# - the /fusioncharts/ folder of cdn.fusioncharts.com, where map pages load map scripts. They load as scripts, never
+#   with fetch, so connect-src names no outside host;
 # - codepen.io and stackblitz.com, which the Open in CodePen and StackBlitz buttons post a form to.
 # Inline styles stay allowed, because FusionCharts draws with them. Inline scripts are allowed here too, but only until
 # the build replaces 'unsafe-inline' in script-src with a hash of each inline script the pages hold: Astro's islands,
@@ -14,7 +15,7 @@
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.fusioncharts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.fusioncharts.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://codepen.io https://stackblitz.com; frame-ancestors 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.fusioncharts.com/fusioncharts/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://codepen.io https://stackblitz.com; frame-ancestors 'self'; upgrade-insecure-requests
 
 # Astro fingerprints these file names, so a changed file always gets a new address and old ones can be kept a year.
 /_astro/*
@@ -29,10 +30,12 @@
 /og/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
-# Data files and map pictures that demos fetch, and the header logo. They keep their names too.
+# Data files that demos fetch. They keep their names too, and the script that reads one changes with it, so the
+# browser asks every time and never shows an old copy. An unchanged file costs only a short "not modified" answer.
 /data/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
+# Map pictures that demos fetch, and the header logo. They keep their names too.
 /maps/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 

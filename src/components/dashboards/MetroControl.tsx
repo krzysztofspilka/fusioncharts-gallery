@@ -503,7 +503,7 @@ export default function MetroControl() {
                 packs={POWER}
                 type="dragnode"
                 interactive
-                label="Line diagram of four New York City subway lines. Stations are circles joined by track sections. Simulated trains above a line run outbound and trains below run back. Train shape and colour show lateness. Click any marker for its details"
+                label="Line diagram of four New York City subway lines. Stations are circles joined by track sections. Simulated trains above a line run outbound and trains below run back. Train shape and color show lateness. Click any marker for its details"
                 className={cn(heroHeight, "w-full")}
                 version={`hero-${mode}-${narrow}`}
                 build={() => schematicSource(frame, mode, picked, narrow)}
@@ -665,7 +665,7 @@ export default function MetroControl() {
             <LiveChart
               packs={CHARTS}
               type="column2d"
-              label={`Columns of smoke obscuration in each tunnel section against the watch level of ${SMOKE_WATCH} and the alarm level of ${SMOKE_ALARM} per metre`}
+              label={`Columns of smoke obscuration in each tunnel section against the watch level of ${SMOKE_WATCH} and the alarm level of ${SMOKE_ALARM} per meter`}
               className="mt-1 h-[230px] w-full"
               version={`tunnel-smoke-${mode}-${narrow}`}
               build={() => tunnelBarSource("smoke", frame.smoke, TUNNEL_CODES, mode, narrow)}
@@ -795,7 +795,7 @@ export default function MetroControl() {
           />
           <Keys label="Gate flows key" className="mt-2">
             <Key color={SERIES.entries[mode]} label="Entries" />
-            <Key color={SERIES.exits[mode]} label="Exits, modelled" />
+            <Key color={SERIES.exits[mode]} label="Exits, modeled" />
           </Keys>
           {closedEntries.length > 0 && (
             <p className="mt-2 text-[13px] text-muted">

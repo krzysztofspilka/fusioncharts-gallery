@@ -12,11 +12,12 @@ Every number the site shows from the outside world comes from a script in `scrip
 - **`pdftotext`,** from Poppler, for the election script. The container script uses it when it is there, to check its typed figures. On macOS: `brew install poppler`.
 - **Python 3** only for `scripts/real-data-files.sh`, which installs `h5py` and `numpy` into its own work folder.
 - **Work folders.** Scripts that download keep files in a temporary folder by default. Most take a folder as their first argument, or `--cache=<dir>`, or an environment variable, so a rerun skips the downloads.
+- **Fixed windows.** Each script names the days it covers in constants at its top, such as `LAST_DAY`, and drops anything later, so a rerun gives the same file. To move to newer data, change those constants first. The market scripts' Fed address and year loops end in 2026 and need the same change.
 
 ## After a run
 
 1. Read the script's printed checks. A script stops when two publishers disagree beyond their tolerance; never loosen a tolerance to make a run pass.
-2. Look at the diff. A rerun should change the data and its dates only. The header and the `SOURCES` list come from the script's template.
+2. Look at the diff. With the same window, a rerun should change only the day it was read and any figure a publisher has revised. Once a window has moved, the data and its dates change too. The header comes from the script's template.
 3. Run `pnpm test:unit`, then the specs for what changed, such as `PORT=4321 pnpm exec playwright test tests/dashboards-real-energy.spec.ts --project=chromium`.
 4. Update the research file if a figure in its text moved: `docs/real-world-data/` for charts and dashboards.
 
@@ -71,10 +72,20 @@ Cadence says when a refresh makes sense. Most dashboards replay one real day or 
 
 It counts what each file in `src/lib/comparisons/libraries/` names in `packages`. The other facts on those pages are written by hand, each with its sources; check them at least twice a year, licenses and prices first, and update each file's `checked` date.
 
+### Connectors
+
+The Connectors catalog in `src/lib/connectors/data/` is written by hand: no script fills it. Every tile links to official documentation, and a tile that says Built in or Add-on links to the FusionCharts page that proves it. Check the links and the product names at least twice a year, because products are renamed, merged and shut down. Remove a tile whose product has closed.
+
 The dashboards' files are in `src/components/dashboards/`. Each script's header says more: what it checks, its tolerances and its sources' terms. `docs/real-world-data/dashboards.md` says what each dashboard shows.
 
 ## When a source moves or closes
 
-- **A URL changes.** Update it in the script, then in the `SOURCES` list the script writes. `tests/unit/dashboard-sources.test.ts` and `tests/unit/real-data.test.ts` check every list.
+- **A URL changes.** Update it in the script, then in the list that names the sources. `tests/unit/dashboard-sources.test.ts` and `tests/unit/real-data.test.ts` check every list. Where the list lives depends on the data:
+  - most dashboard scripts write it themselves, into the file they generate;
+  - three dashboards keep it by hand, as `SOURCES` in their `X.real.ts`:
+    - Earthquake Simulator;
+    - Election Night;
+    - Taxi Fleet;
+  - chart and Stock demos keep it by hand beside the data, in `src/lib/real-data/`.
 - **A source stops publishing.** Find a second open source that matches, as the `real-world-data` skill describes. If none exists, the dashboard keeps its last good data, which is still real for its date.
 - **Terms change.** Record the new terms in `docs/legal-review.md` before the next run.

@@ -128,7 +128,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "752 KB min+gzip",
-      note: "The whole @syncfusion/ej2-charts 36.1.30 main entry with its dependencies, measured by bundlejs.",
+      note: "The whole @syncfusion/ej2-charts main entry with its dependencies, measured by bundlejs.",
       sources: [{ name: "bundlejs: @syncfusion/ej2-charts size", url: "https://bundlejs.com/?q=@syncfusion/ej2-charts" }, NPM],
     },
     hosting: {

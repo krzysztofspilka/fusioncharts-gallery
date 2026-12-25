@@ -392,7 +392,7 @@ export default function OffshoreWind() {
                   packs={CHARTS}
                   type="scatter"
                   interactive
-                  label="Map of the wind farm. Each turbine is a marker shaped and coloured by its state and sized by its output. Select one for its detail"
+                  label="Map of the wind farm. Each turbine is a marker shaped and colored by its state and sized by its output. Select one for its detail"
                   className="h-[280px] w-full sm:h-[380px]"
                   version={version}
                   build={() => build("map", keys.map, () => mapSource(view, mode, focus, narrow))}

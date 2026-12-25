@@ -27,15 +27,21 @@ function placeLine(kind: string, above: string[]): string {
  */
 export function PlaceProfile({ trail, areas, picked, onClear }: { trail: MapRow[]; areas: number | null; picked: AreaClick | null; onClear: () => void }) {
   const [data, setData] = useState<Profiles | null>(null);
+  const row = trail.at(-1);
+  const alias = row?.[0];
+  // Loaded once. If the load fails, the panel shows what the map itself knows, and the next map tries again.
   useEffect(() => {
+    if (data) return;
     let active = true;
-    loadProfiles().then((d) => active && setData(d));
+    loadProfiles().then(
+      (d) => active && setData(d),
+      () => undefined,
+    );
     return () => {
       active = false;
     };
-  }, []);
+  }, [data, alias]);
 
-  const row = trail.at(-1);
   if (!row) return null;
   const places = trail.slice(1).map((m) => m[1]).reverse();
   const profile: Profile | null = data ? (picked ? areaProfile(data, picked.map, picked.id) : mapProfile(data, row[0])) : null;

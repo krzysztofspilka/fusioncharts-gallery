@@ -759,3 +759,22 @@ g[class^="raphael-group-"][class$="-toolbar"] > g[class$="-button"]:not(:has(> p
     transition-duration: 0.001ms !important;
   }
 }
+
+/*
+ * Forced colours, such as Windows High Contrast. The browser drops box shadows there, and the focus ring is one, so the
+ * ring becomes a real outline in the system's highlight colour, on every element, whatever else a rule says about its
+ * outline. It also paints the header in the reader's own background colour: the logo, white for the dark header,
+ * turns black where that background is a light one.
+ */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .brand-logo {
+    filter: brightness(0);
+  }
+}

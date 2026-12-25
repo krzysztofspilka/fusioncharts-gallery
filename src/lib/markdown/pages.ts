@@ -83,7 +83,7 @@ export function themeEditorTwin(site: MarkdownSite): string {
     [
       section(
         "What it does",
-        "Pick a chart type and a preset, then restyle the chart while it redraws. Edit its data in the grid beside it. Every palette is checked for contrast and for colour-blind readers.",
+        "Pick a chart type and a preset, then restyle the chart while it redraws. Edit its data in the grid beside it. Every palette is checked for contrast and for color-blind readers.",
         "",
         `The Code tab exports the theme with the chart, ready to paste. It has ${count(EXPORT_FRAMEWORKS.length, "tab")}, one of them an AI prompt.`,
         "",
@@ -92,7 +92,7 @@ export function themeEditorTwin(site: MarkdownSite): string {
       section("Chart types", table(["Chart", "FusionCharts type"], CHART_TYPES.map((t) => [inline(t.label), `\`${t.alias}\``]))),
       section("Presets", ...PRESETS.map((p) => `- ${p.name}`)),
       section("Accessible presets", ...ACCESSIBLE_PRESETS.map((p) => `- ${p.name}`)),
-      section("Palette harmonies", "A palette can be generated from one base colour, in one of these harmonies:", "", ...HARMONIES.map((h) => `- ${h.label}`)),
+      section("Palette harmonies", "A palette can be generated from one base color, in one of these harmonies:", "", ...HARMONIES.map((h) => `- ${h.label}`)),
     ],
   );
 }

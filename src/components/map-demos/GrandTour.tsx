@@ -294,7 +294,7 @@ export default function GrandTour() {
         ? { status: "normal", text: grp && !grp.finished ? `${WINNER.name} wins at Superbagnères. The gruppetto has ${(STAGE_KM - grp.km).toFixed(1)} km to go` : `${WINNER.name} wins at Superbagnères` }
         : brk && leadNow !== null
           ? { status: leadStatus, text: `A breakaway of ${brk.riders} leads the peloton by ${gapText(leadNow)}. ${toGo.toFixed(1)} km to go` }
-          : { status: "watch", text: `Breakaway caught. The favourites race for the stage. ${toGo.toFixed(1)} km to go` };
+          : { status: "watch", text: `Breakaway caught. The favorites race for the stage. ${toGo.toFixed(1)} km to go` };
 
   const glide = m.glide && !reduced ? TICK_MS : 0;
   const view = frame ? { x: -frame.left, y: -frame.top, w: boxW, h: frame.height } : null;
@@ -400,11 +400,11 @@ export default function GrandTour() {
             onReady={onSpeedReady}
           />
         </Panel>
-        <Panel title="Gap to the peloton" subtitle="Breakaway advantage, by kilometre" className="lg:col-span-8">
+        <Panel title="Gap to the peloton" subtitle="Breakaway advantage, by kilometer" className="lg:col-span-8">
           <LiveChart
             packs={CHART_PACKS}
             type="msline"
-            label="The breakaway's lead over the peloton at every kilometre so far"
+            label="The breakaway's lead over the peloton at every kilometer so far"
             className="h-[280px] w-full"
             build={() => leadSource(lead, mode, narrow)}
             onReady={leadReady}
@@ -447,12 +447,12 @@ export default function GrandTour() {
             <LiveChart
               packs={CHART_PACKS}
               type="column2d"
-              label={`Gradient of each kilometre of the ${climb.name}`}
+              label={`Gradient of each kilometer of the ${climb.name}`}
               className="h-[220px] w-full"
               build={() => climbSource(climb, head.km, mode, narrow)}
               onReady={climbReady}
             />
-            <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Gradient colours">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Gradient colors">
               {[
                 [2, "Under 4 %"],
                 [5, "4 to 6 %"],

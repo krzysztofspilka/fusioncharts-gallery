@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BY_ALIAS, MAPS, mapOutline, parseMapCatalog, pathOf, REGIONS, searchMaps, TREE, VERSIONS, WORLD } from "@/lib/map-tree";
-import { BROWSE, mapHref } from "@/lib/map-selection";
+import { BROWSE, mapHref, mapInAddress } from "@/lib/map-selection";
 import { drillAreas, trailOf } from "@/lib/map-drill";
 import { rng } from "@/lib/data";
 
@@ -120,6 +120,15 @@ describe("map addresses", () => {
   it("opens the world on the plain browse page and other maps by query", () => {
     expect(mapHref("world")).toBe(BROWSE);
     expect(mapHref("asia")).toBe(`${BROWSE}?map=asia`);
+  });
+
+  it("reads the map from an address in any letter case, and the world from one without a map", () => {
+    expect(mapInAddress("?map=asia")).toBe("asia");
+    expect(mapInAddress("?map=USA")).toBe("usa");
+    expect(mapInAddress("?x=1&map=WorldWithCountries")).toBe("worldwithcountries");
+    expect(mapInAddress("")).toBe("world");
+    expect(mapInAddress("?map=")).toBe("world");
+    expect(BY_ALIAS.has(mapInAddress("?map=USA"))).toBe(true);
   });
 });
 

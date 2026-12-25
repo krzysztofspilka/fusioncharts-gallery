@@ -11,7 +11,8 @@ const PITCH_MARGIN = 12;
 const FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
 const PITCH: Record<ChartMode, { grass: string; line: string; lineAlpha: string; text: string; ink: string; surface: string }> = {
   dark: { grass: "#122019", line: "#ffffff", lineAlpha: "32", text: "#8fb3a0", ink: "#ffffff", surface: "#14161d" },
-  light: { grass: "#eef6f0", line: "#3f7a58", lineAlpha: "42", text: "#4f7a62", ink: "#14161d", surface: "#ffffff" },
+  // The text green is 4.6:1 on the grass, for the 12 px team names.
+  light: { grass: "#eef6f0", line: "#3f7a58", lineAlpha: "42", text: "#4d7760", ink: "#14161d", surface: "#ffffff" },
 };
 
 export function pitchHeight(width: number): number {

@@ -321,7 +321,7 @@ export function MapLegend({ view, by, mode }: { view: "whatif" | "live"; by: Col
             </span>
           ))}
         </span>
-        <span className="sr-only">Colours show estimated shaking, from weak at level three to extreme at level ten</span>
+        <span className="sr-only">Colors show estimated shaking, from weak at level three to extreme at level ten</span>
       </li>
       {view === "live" &&
         classes.map((c) => (

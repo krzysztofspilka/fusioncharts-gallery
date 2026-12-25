@@ -31,7 +31,7 @@ export const xyContent: Record<string, ChartContent> = {
   },
   "zoom-scatter": {
     description:
-      "Zoom Scatter plots two measures as x/y points across several colour-coded series and lets you drag-select any region to zoom in, then reset — built for dense point clouds that a static scatter would smear into an unreadable blob. Each series renders as a separate cluster (here, asteroids grouped by the kind of orbit they follow), so you can spot correlation and outliers while still drilling into a crowded corner of the plot.",
+      "Zoom Scatter plots two measures as x/y points across several color-coded series and lets you drag-select any region to zoom in, then reset — built for dense point clouds that a static scatter would smear into an unreadable blob. Each series renders as a separate cluster (here, asteroids grouped by the kind of orbit they follow), so you can spot correlation and outliers while still drilling into a crowded corner of the plot.",
     bestFor: {
       intro: "Best for dense point clouds with several groups, where users need to zoom into a crowded area to see individual points.",
       points: [
@@ -45,11 +45,11 @@ export const xyContent: Record<string, ChartContent> = {
   },
   "box-plot": {
     description:
-      "A box-and-whisker plot summarises a distribution through its median and quartiles, so you can compare spread and skew across groups, not just averages. Essential for understanding variability, and a better choice than a column chart of averages when outliers matter.",
+      "A box-and-whisker plot summarizes a distribution through its median and quartiles, so you can compare spread and skew across groups, not just averages. Essential for understanding variability, and a better choice than a column chart of averages when outliers matter.",
     bestFor: {
       intro: "Best for comparing how values are spread across groups, including the median and outliers.",
       points: [
-        "Data: many raw values per group, summarised as quartiles and range",
+        "Data: many raw values per group, summarized as quartiles and range",
         "Operations: delivery times by carrier",
         "HR: salary spread by job level",
         "Quality: part measurements by production line",

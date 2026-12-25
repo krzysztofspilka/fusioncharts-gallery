@@ -288,7 +288,7 @@ function Sources({ model }: { model: StoryModel }) {
           ))}
         </div>
         <Credits title="Built with" items={BUILT_WITH.software} />
-        <Credits title="Data licences" items={BUILT_WITH.data} />
+        <Credits title="Data licenses" items={BUILT_WITH.data} />
       </div>
     </details>
   );
@@ -321,6 +321,7 @@ function PauseControl({ paused, onToggle }: { paused: boolean; onToggle: () => v
 export function Story({ model }: { model: StoryModel }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLDivElement>(null);
   const director = useRef<Director | null>(null);
   const reduced = useReducedMotion();
@@ -331,7 +332,7 @@ export function Story({ model }: { model: StoryModel }) {
 
   useEffect(() => {
     if (!root.current || !canvas.current) return;
-    const d = new Director(root.current, canvas.current, setPlace, { handle: handle.current });
+    const d = new Director(root.current, canvas.current, setPlace, { handle: handle.current, frame: frame.current });
     director.current = d;
     // Tests read the stage's frame count. The handle exists only in development, or when the address has `?debug`.
     const debug = import.meta.env.DEV || new URLSearchParams(window.location.search).has("debug");
@@ -409,7 +410,7 @@ export function Story({ model }: { model: StoryModel }) {
       <link rel="preload" href={quoteFont} as="font" type="font/woff2" crossOrigin="anonymous" />
       <div className="story-stage">
         <canvas ref={canvas} className="story-canvas" aria-hidden="true" />
-        <div className="story-marks" aria-hidden="true">
+        <div ref={frame} className="story-marks" aria-hidden="true">
           <span data-mark="moon" className="story-mark">
             Moon
           </span>

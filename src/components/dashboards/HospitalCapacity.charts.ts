@@ -590,7 +590,7 @@ export function orGanttSource(s: Hospital, mode: ChartMode, narrow: boolean, com
           alpha: "100",
           height: "46%",
           topPadding: "44%",
-          label: `Held in theatre ${Math.round(out - c.end)} min waiting for a recovery bay`,
+          label: `Held in surgery ${Math.round(out - c.end)} min waiting for a recovery bay`,
         });
       }
     }

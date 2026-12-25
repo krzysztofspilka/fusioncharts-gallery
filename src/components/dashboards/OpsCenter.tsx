@@ -330,7 +330,7 @@ export default function OpsCenter() {
             packs={POWER}
             type="dragnode"
             interactive
-            label="Dependency map of eight services. Arrows point from a service to the services it calls and take the colour of the service called"
+            label="Dependency map of eight services. Arrows point from a service to the services it calls and take the color of the service called"
             className="h-[320px] w-full sm:h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1"
             version={version}
             build={() => serviceMapSource(latest.current, mode, picked, narrow)}
@@ -510,7 +510,7 @@ export default function OpsCenter() {
           <LiveChart
             packs={POWER}
             type="heatmap"
-            label="Heat map of p95 latency for each service over the last 90 seconds, coloured by how many times slower than normal it is"
+            label="Heat map of p95 latency for each service over the last 90 seconds, colored by how many times slower than normal it is"
             className="h-[280px] w-full"
             version="heat"
             build={() => heatSource(latest.current, mode, narrow)}
@@ -521,7 +521,7 @@ export default function OpsCenter() {
             <span className="h-px flex-1 bg-line" />
             <span>Now</span>
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map colours">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map colors">
             {HEAT_BANDS.map((b, i) => (
               <Key key={b.key} color={heatColor(mode, i)} label={b.label} />
             ))}
@@ -539,7 +539,7 @@ export default function OpsCenter() {
           <div className="relative">
             <MapChart
               map="world"
-              label="World map of the four regions coloured by status, with dashed lines for traffic moved away from a drained region"
+              label="World map of the four regions colored by status, with dashed lines for traffic moved away from a drained region"
               height={MAP_HEIGHT}
               version="map"
               build={() => mapSource(latest.current, mode)}

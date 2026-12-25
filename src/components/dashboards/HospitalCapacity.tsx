@@ -619,7 +619,7 @@ export default function HospitalCapacity() {
           <div className="grid grid-cols-1 gap-3" data-watch="incoming">
             <div>
               <MapChart
-                label={viewMode === "campus" ? `Map of the region with ${ambulances.length} ambulances and ${arrivals.length - ambulances.length} transfers heading to ${HOSPITAL}` : `Map of the region with the ${SITES.length + 1} hospitals of ${SYSTEM}, coloured by how full they are`}
+                label={viewMode === "campus" ? `Map of the region with ${ambulances.length} ambulances and ${arrivals.length - ambulances.length} transfers heading to ${HOSPITAL}` : `Map of the region with the ${SITES.length + 1} hospitals of ${SYSTEM}, colored by how full they are`}
                 height={narrow ? 220 : 320}
                 build={() => mapSource(latest.current, viewMode, mode, narrow)}
                 onReady={(chart) => keep("map", chart, mapKey)}
@@ -659,7 +659,7 @@ export default function HospitalCapacity() {
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               <Reading label="Utilization" value={util.toFixed(0)} unit="%" status={util < 70 ? "watch" : "normal"} note="Target 80%" />
               <Reading label="Recovery holds" value={String(recovery)} status={recovery >= 8 ? "watch" : "normal"} />
-              <Reading label="Cancelled" value={String(view.day.cancelled)} />
+              <Reading label="Canceled" value={String(view.day.cancelled)} />
             </div>
           }
         >

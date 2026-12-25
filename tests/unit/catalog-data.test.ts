@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { beforeAll, describe, expect, it } from "vitest";
 // The lazy builder families, imported up front so the test runner resolves their "@/" paths.
 import "@/lib/builders/stock";
 import "@/lib/builders/creative";
@@ -78,21 +78,23 @@ const groupOf = (slug: string) => GROUPS.find((g) => g.items.some((c) => c.slug 
 /** Everything a reader sees of a demo's data: its config, its FusionTime rows and its data summary. */
 const drawn = (demo: Demo) => JSON.stringify([demo.config.dataSource, demo.config.timeseries?.rows, demo.table.rows]);
 
-test.beforeAll(loadAllBuilders);
-test.describe("catalog data", () => {
-  test("every chart type in the fusioncharts package has a demo", () => {
+beforeAll(loadAllBuilders);
+
+// Each test builds every demo, in under a second on a laptop; the limit leaves room for a slow CI runner.
+describe("catalog data", { timeout: 60_000 }, () => {
+  it("every chart type in the fusioncharts package has a demo", () => {
     const covered = new Set(CHARTS.map((c) => c.type));
     const available = packageChartTypes();
     expect(available.length).toBeGreaterThan(100);
     expect(available.filter((t) => !covered.has(t))).toEqual([]);
   });
 
-  test("slugs are unique and every group has demos", () => {
+  it("slugs are unique and every group has demos", () => {
     expect(new Set(CHARTS.map((c) => c.slug)).size).toBe(CHARTS.length);
     for (const group of GROUPS) expect(group.items.length).toBeGreaterThan(0);
   });
 
-  test("every demo has complete copy", () => {
+  it("every demo has complete copy", () => {
     for (const c of CHARTS) {
       const content = getContent(c.slug);
       expect(content, c.slug).toBeDefined();
@@ -106,7 +108,7 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("every demo builds a config and a data table", () => {
+  it("every demo builds a config and a data table", () => {
     for (const c of CHARTS) {
       for (const mode of ["light", "dark"] as const) {
         const demo = buildDemo(c.slug, mode, 0);
@@ -117,12 +119,13 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("demos show real data: the same for every seed, with a source line and two sources or more", () => {
+  it("demos show real data: the same for every seed, with a source line and two sources or more", () => {
     const cites = (slug: string) => Boolean(buildDemo(slug, "light", 0)?.sources);
     const real = [
       ...demosIn((g) => !g.category).filter((c) => !GENERATED.has(groupOf(c.slug)) || cites(c.slug)),
       ...demosIn((g) => g.id === "stock").filter((c) => !SIMULATED.has(c.slug)),
-      ...demosIn((g) => Boolean(g.category) && g.id !== "stock").filter((c) => cites(c.slug)),
+      // Market & Economy: every demo draws real data, so one that cites nothing fails here.
+      ...demosIn((g) => Boolean(g.category) && g.id !== "stock"),
     ];
     expect(real.length).toBeGreaterThan(0);
     for (const c of real) {
@@ -135,7 +138,7 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("Stock demos with no open source say their data is simulated, and cite nothing", () => {
+  it("Stock demos with no open source say their data is simulated, and cite nothing", () => {
     const stock = new Set(demosIn((g) => g.id === "stock").map((c) => c.slug));
     for (const slug of SIMULATED) {
       expect(stock.has(slug), slug).toBe(true);
@@ -146,14 +149,14 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("demos on generated data change with the seed, so none of it is fixed", () => {
+  it("demos on generated data change with the seed, so none of it is fixed", () => {
     const generated = demosIn((g) => g.category === "stock" || GENERATED.has(g.id)).filter((c) => !buildDemo(c.slug, "light", 0)?.sources);
     for (const c of generated) {
       expect(drawn(buildDemo(c.slug, "light", 3)!), c.slug).not.toBe(drawn(buildDemo(c.slug, "light", 0)!));
     }
   });
 
-  test("every snippet is complete and free of comments", () => {
+  it("every snippet is complete and free of comments", () => {
     for (const c of CHARTS) {
       for (const fw of FRAMEWORKS) {
         const files = codeFiles(c.slug, "light", fw, 0);
@@ -173,7 +176,7 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("real-time demos stream data in their snippets", () => {
+  it("real-time demos stream data in their snippets", () => {
     for (const c of CHARTS.filter((x) => buildDemo(x.slug, "light")?.config.feed)) {
       for (const fw of FRAMEWORKS) {
         expect(codeFiles(c.slug, "light", fw).map((f) => f.code).join("\n"), `${c.slug} ${fw}`).toContain("feedData(nextFeed())");
@@ -181,12 +184,12 @@ test.describe("catalog data", () => {
     }
   });
 
-  test("the Charts page holds no map demos: maps have their own page", () => {
+  it("the Charts page holds no map demos: maps have their own page", () => {
     expect(CHARTS.filter((c) => c.type.startsWith("maps/"))).toEqual([]);
     expect(GROUPS.map((g) => g.id)).not.toContain("maps");
   });
 
-  test("map snippets import maps outside the core package from fusionmaps", () => {
+  it("map snippets import maps outside the core package from fusionmaps", () => {
     expect(snippetFiles(mapSource("france", "France"), "react")[0].code).toContain('from "fusionmaps/maps/es/fusioncharts.france"');
     expect(snippetFiles(mapSource("world", "World"), "react")[0].code).not.toContain("fusionmaps");
   });

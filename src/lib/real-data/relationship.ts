@@ -197,7 +197,7 @@ export const RELATIONSHIP_SHAPES = {
         { label: "Rocky planets", hue: 2, leaves: [{ label: "Mars", value: 2 }, { label: "Earth", value: 1 }] },
       ],
     },
-    note: "Counts are the moons recognised by December 2026. Earth has 1 and Mars has 2, so their tiles are too small for a label.",
+    note: "Counts are the moons recognized by December 2026. Earth has 1 and Mars has 2, so their tiles are too small for a label.",
     sources: [
       { name: "NASA: Jupiter moons", url: "https://science.nasa.gov/jupiter/jupiter-moons/" },
       { name: "NASA: Saturn moons", url: "https://science.nasa.gov/saturn/moons/" },
@@ -481,7 +481,7 @@ export const RELATIONSHIP_SHAPES = {
         { from: "Absorbed", to: "At the surface", value: 163.3 },
       ],
     },
-    note: "Flows are yearly averages over the whole globe, in watts per square metre. About 340 W/m² of sunlight reaches the top of the atmosphere.",
+    note: "Flows are yearly averages over the whole globe, in watts per square meter. About 340 W/m² of sunlight reaches the top of the atmosphere.",
     sources: [
       { name: "NASA CERES: Earth's energy budget poster", url: "https://ceres.larc.nasa.gov/images/Earth-Energy-Budget-Poster.jpg" },
       { name: "Trenberth, Fasullo and Kiehl (2009): Earth's global energy budget", url: "https://www.cgd.ucar.edu/cas/Trenberth/trenberth.papers/TFK_bams09.pdf" },

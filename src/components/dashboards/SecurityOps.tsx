@@ -339,7 +339,7 @@ export default function SecurityOps() {
   /* ------------------------------------------------------------ panels */
 
   const heatLegend = (
-    <KeyList label="Heat map colours">
+    <KeyList label="Heat map colors">
       <Key color={GAP_COLOR[mode]} hatch={HATCH_COLOR[mode]} label="No detection" />
       {HEAT_BANDS.map((b, i) => (
         <Key key={b.label} color={HEAT_COLORS[mode][i]} label={b.label} />
@@ -431,7 +431,7 @@ export default function SecurityOps() {
                   packs={POWER}
                   type="heatmap"
                   interactive
-                  label="Heat map of MITRE ATT&CK tactics as columns and their techniques as cells. Colour shows alerts today. Hatched cells have no detection. Red cells were seen in the selected incident. Select a cell for its detections"
+                  label="Heat map of MITRE ATT&CK tactics as columns and their techniques as cells. Color shows alerts today. Hatched cells have no detection. Red cells were seen in the selected incident. Select a cell for its detections"
                   className="h-[440px] w-full"
                   build={builder("heat")}
                   onChart={drop("heat")}

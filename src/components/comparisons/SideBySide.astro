@@ -6,7 +6,8 @@ import type { Library } from "@/lib/comparisons/types";
 /**
  * FusionCharts and one library over every row, as a table in four groups, each under its own heading row. On phones
  * each row stacks into a card, the row's name on top and the two answers side by side. The explicit roles keep it a
- * table for screen readers once the layout changes.
+ * table for screen readers once the layout changes. A long word with no break in it, such as a package's name, wraps
+ * inside its cell, so the two columns always fit a phone.
  */
 interface Props {
   left: Library;
@@ -52,12 +53,12 @@ const stuck = "shadow-[inset_0_-1px_0_var(--border-strong)] sm:sticky sm:top-16 
             role="row"
             class="border-b border-line align-top transition-colors sm:hover:bg-[color-mix(in_oklab,var(--text)_4%,transparent)] max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:bg-surface max-sm:p-4"
           >
-            <th role="rowheader" scope="row" class="py-3 pr-4 font-semibold text-ink max-sm:col-span-2 max-sm:p-0">
+            <th role="rowheader" scope="row" class="py-3 pr-4 font-semibold text-ink [overflow-wrap:anywhere] max-sm:col-span-2 max-sm:p-0">
               {row.label}
               <span class="mt-0.5 block text-xs font-normal leading-5 text-dim">{row.help}</span>
             </th>
             {columns.map((library) => (
-              <td role="cell" class="px-4 py-3 max-sm:min-w-0 max-sm:p-0">
+              <td role="cell" class="px-4 py-3 [overflow-wrap:anywhere] max-sm:min-w-0 max-sm:p-0">
                 <span aria-hidden="true" class="mb-1 block text-[11px] font-semibold uppercase tracking-[0.1em] text-dim sm:hidden">
                   {library.name}
                 </span>

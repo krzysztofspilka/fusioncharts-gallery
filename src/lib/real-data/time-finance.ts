@@ -272,7 +272,7 @@ export const TIME_FINANCE = {
       everyDays: 1,
       panels: [
         { name: "Distance", title: "Distance", suffix: " km" },
-        { name: "Lit", title: "Disc lit", suffix: "%" },
+        { name: "Lit", title: "Disk lit", suffix: "%" },
         { name: "Declination", title: "Declination", suffix: "°" },
       ],
       distance: [
@@ -320,7 +320,7 @@ export const TIME_FINANCE = {
         -5.91, 1.24, 8.42, 15.13, 20.9, 25.27, 27.92, 28.7,
       ],
     },
-    note: "The top panel is the distance from Earth and the middle one the share of the disc the Sun lights. The bottom one is how far north or south of the sky's equator the Moon stands. Every 18.6 years the Moon's path swings to its widest, so it rises farther north and south than at any other time. It reached 28.72° north on 7 March 2025 and 28.73° south on 22 March, between the daily samples at midnight UTC. The closest full Moon of 2024 was on 17 October.",
+    note: "The top panel is the distance from Earth and the middle one the share of the disk the Sun lights. The bottom one is how far north or south of the sky's equator the Moon stands. Every 18.6 years the Moon's path swings to its widest, so it rises farther north and south than at any other time. It reached 28.72° north on 7 March 2025 and 28.73° south on 22 March, between the daily samples at midnight UTC. The closest full Moon of 2024 was on 17 October.",
     sources: [
       ...MOON,
       { name: "US Naval Observatory: the Moon on 3 October 2024", url: "https://aa.usno.navy.mil/api/rstt/oneday?date=2024-10-03&coords=0,180&tz=12" },
@@ -413,7 +413,7 @@ export const TIME_FINANCE = {
       ] satisfies [string, number, number][],
       lastPerigee: { date: "2026-12-24", distance: 356650 },
     },
-    note: "Each column runs from a perigee, the Moon's closest point, to the apogee after it, centre to centre. The year's closest perigee, 356,650 km on 24 December, has no apogee after it in 2026.",
+    note: "Each column runs from a perigee, the Moon's closest point, to the apogee after it, center to center. The year's closest perigee, 356,650 km on 24 December, has no apogee after it in 2026.",
     sources: [
       { name: "timeanddate.com: the Moon's distance in 2026", url: "https://www.timeanddate.com/astronomy/moon/distance.html?year=2026&n=0" },
       { name: "NASA JPL Horizons", url: "https://ssd.jpl.nasa.gov/api/horizons.api" },
@@ -490,7 +490,7 @@ export const TIME_FINANCE = {
         { label: "X", value: 100 },
       ],
     },
-    note: "X-rays of 0.1 to 0.8 nm, measured every minute by the GOES-16 satellite, in millionths of a watt per square metre. 12,042 of the year's 527,040 minutes were not measured well and are left out. The chart opens with each week's lowest and highest minute, then loads the whole year. The flare's official class is X9.0; NOAA's reprocessed minute reads 894 µW/m².",
+    note: "X-rays of 0.1 to 0.8 nm, measured every minute by the GOES-16 satellite, in millionths of a watt per square meter. 12,042 of the year's 527,040 minutes were not measured well and are left out. The chart opens with each week's lowest and highest minute, then loads the whole year. The flare's official class is X9.0; NOAA's reprocessed minute reads 894 µW/m².",
     sources: [
       { name: "NOAA NCEI: GOES-16 X-ray flux, one-minute averages", url: "https://data.ngdc.noaa.gov/platforms/solar-space-observing-satellites/goes/goes16/l2/data/xrsf-l2-avg1m_science/" },
       { name: "NOAA SWPC: an X9.0 flare on 3 October 2024", url: "https://www.spaceweather.gov/news/another-r3-strong-flare-erupts-region-3842-03-october-2024" },

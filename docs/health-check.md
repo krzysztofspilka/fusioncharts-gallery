@@ -1,6 +1,6 @@
 # Project health check
 
-Where the site and the repository stand on 24 December 2026, before hand-over. Each row says what is in place and what is left.
+Where the site and the repository stand on 25 December 2026, before hand-over. Each row says what is in place and what is left.
 
 The first review looked at the Next.js site on 22 December 2026, before the move to Astro. It is kept in git history: `git show c04b13a:docs/health-check.md`.
 
@@ -8,16 +8,16 @@ The first review looked at the Next.js site on 22 December 2026, before the move
 
 | Area | In place | Left to do |
 | --- | --- | --- |
-| Testing | About 190 Vitest unit tests in `tests/unit` run in seconds. 25 Playwright specs run on desktop Chrome and a Pixel 7 | Unit tests for each family of demo builders |
+| Testing | About 370 Vitest unit tests, in 32 files in `tests/unit`, run in about ten seconds. The real-data and snippet checks are among them, so Netlify's build runs those too. 25 Playwright specs, about 1,150 tests in all, run on desktop Chrome and a Pixel 7 | Unit tests for each family of demo builders |
 | Delivery | CI checks every pull request and every push to `develop` and `main`. It builds once and runs the browser suite on that build. Every action is pinned to a commit SHA. Netlify runs the fast checks before each build | Branch protection on `develop` and `main`. Netlify doesn't wait for CI, so protection is what keeps unchecked code out |
-| Security | A static site, with no cookies and no server code beyond one edge function. A content security policy, with a hash for each inline script. Share links are cleaned before use | The settings that live only in the Netlify UI, listed in the runbook |
-| Dependencies | CI fails on a critical advisory. Dependabot proposes updates every week | `pnpm audit --prod` reports 9 advisories, 2 high and 7 moderate, all in `css-what` and `domutils`. They sit under the SVG optimiser Astro runs while building, and none reach visitors |
-| Licensing | A proprietary [`LICENSE`](../LICENSE). [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md), written by a script, covers everything sent to the browser. The FusionCharts licence key comes from the build environment | Name the legal entity in `LICENSE`. Choose terms for the code samples |
+| Security | A static site, with no cookies and no server code beyond two edge functions. One serves the Markdown twins. The other answers one connector page's sample feed and takes no input. A content security policy, with a hash for each inline script, lets pages fetch only from the site itself. A production build stops if the policy would be weaker, and `tests/csp.spec.ts` tests each build under its own headers. Share links are cleaned before use | The settings that live only in the Netlify UI, listed in the runbook |
+| Dependencies | CI fails on a critical advisory, and when `THIRD-PARTY-NOTICES.md` is out of date. Dependabot proposes updates every week. A release must be three days old before pnpm or Dependabot takes it | `pnpm audit --prod` reports 9 advisories, 2 high and 7 moderate, all in `css-what` and `domutils`. They sit under the SVG optimiser Astro runs while building, and none reach visitors |
+| Licensing | A proprietary [`LICENSE`](../LICENSE). [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md), written by a script, covers everything sent to the browser. The FusionCharts licence key comes from the build environment | Name the legal entity in `LICENSE`. Choose terms for the code samples. Make the six decisions in [`legal-review.md`](legal-review.md). Three are rated high risk, and two of those are on the live site |
 | Observability | Netlify's build log, and the warning when indexing is refused | Error reporting from visitors' browsers, and Core Web Vitals |
 | Architecture | Static pages with React islands. Charts load only in the browser, a family at a time | Group `src/lib/builders` by family, and rename `src/lib/builder` |
 | Repository | One package with one lockfile. Every check covers all of it | Nothing at the moment |
 | Documentation | [`README.md`](../README.md) and [`astro/SPEC.md`](astro/SPEC.md) describe the site. [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`runbook.md`](runbook.md) cover the team's work, and [`AGENTS.md`](../AGENTS.md) briefs coding agents | Keep them in step with the code |
-| Domain and search | The site answers at its Netlify address. Old addresses answer with 301s | The domain decision. Until `SITE_URL` is set, the site stays out of search |
+| Domain and search | The site answers at its Netlify address. Old addresses answer with 301s. Until the domain is set, every address sends `X-Robots-Tag`, and a Netlify address can't open the site to search | The domain decision. Until `SITE_URL` is set, the site stays out of search |
 
 ## What is in good shape
 

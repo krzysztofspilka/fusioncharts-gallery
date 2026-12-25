@@ -1,8 +1,13 @@
 # Netlify builds this site from the develop branch. Astro writes plain static files to dist/, so no Netlify build
 # plugin is involved. Security and cache headers live in public/_headers, which Astro copies into dist/. The build adds
 # dist/_redirects, a 301 for every old address, and hashes of the inline scripts to the policy in dist/_headers
-# (src/lib/edge/netlify-build.ts). One small edge function in netlify/edge-functions runs in front of the files: the
-# Markdown twins.
+# (src/lib/edge/netlify-build.ts). A production build stops if that policy would keep 'unsafe-inline' for scripts.
+#
+# Two small edge functions in netlify/edge-functions run in front of the files:
+# - markdown.ts serves the Markdown twins as text/markdown, and answers a request that asks for Markdown by name;
+# - connector-feed.ts answers /connectors/feed.txt, the sample feed of the Connectors page "Polling an address", with
+#   a reading worked out from the clock. It takes no input. The static build holds one frozen reading at that address,
+#   which Netlify serves if the function ever fails.
 
 [build]
   # A failing type check, lint or unit test stops the deploy, and the site that is live stays as it is.

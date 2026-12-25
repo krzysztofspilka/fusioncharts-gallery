@@ -1,0 +1,24 @@
+{
+  "type": "Topology",
+  "objects": {
+    "regions": {
+      "type": "GeometryCollection",
+      "geometries": [
+        { "type": "Polygon", "arcs": [[0, 2, -2]], "properties": { "name": "Southwest district", "stores": 38, "staff": 210 } },
+        { "type": "Polygon", "arcs": [[3, 4, -2]], "properties": { "name": "Southeast district", "stores": 52, "staff": 340 } },
+        { "type": "Polygon", "arcs": [[5, 6, -5]], "properties": { "name": "Northeast district", "stores": 71, "staff": 460 } },
+        { "type": "Polygon", "arcs": [[7, 2, -7]], "properties": { "name": "Northwest district", "stores": 44, "staff": 290 } }
+      ]
+    }
+  },
+  "arcs": [
+    [[10, 0], [0, 0], [0, 10]],
+    [[10, 0], [10, 10]],
+    [[0, 10], [10, 10]],
+    [[10, 0], [20, 0], [20, 10]],
+    [[20, 10], [10, 10]],
+    [[20, 10], [20, 20], [10, 20]],
+    [[10, 20], [10, 10]],
+    [[10, 20], [0, 20], [0, 10]]
+  ]
+}

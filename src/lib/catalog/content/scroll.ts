@@ -23,8 +23,8 @@ export const scrollContent: Record<string, ChartContent> = {
       points: [
         "Data: a long list of named items with one or more measures",
         "Sales: revenue by customer or account across a large book",
-        "Retail: units sold by product across a big catalogue",
-        "HR: headcount or tenure by team in a large organisation",
+        "Retail: units sold by product across a big catalog",
+        "HR: headcount or tenure by team in a large organization",
         "Support: ticket volume by product area or agent",
       ],
     },
@@ -45,7 +45,7 @@ export const scrollContent: Record<string, ChartContent> = {
   },
   "scroll-area": {
     description:
-      "A scroll area chart draws filled areas across many categories in a plot of fixed width, with a horizontal scrollbar to move along the axis. The fill emphasises volume over time while the scroll keeps long periods readable. It suits long running totals or cumulative measures. For a short period, a standard area chart is simpler.",
+      "A scroll area chart draws filled areas across many categories in a plot of fixed width, with a horizontal scrollbar to move along the axis. The fill emphasizes volume over time while the scroll keeps long periods readable. It suits long running totals or cumulative measures. For a short period, a standard area chart is simpler.",
     bestFor: {
       intro: "Use it for long periods where the filled area conveys volume or accumulation over time.",
       points: [
@@ -79,7 +79,7 @@ export const scrollContent: Record<string, ChartContent> = {
       points: [
         "Data: many categories with a total split into a few parts",
         "Retail: sales by channel for each store in a large estate",
-        "Finance: spend by type for each cost centre",
+        "Finance: spend by type for each cost center",
         "Surveys: response split for each question in a long questionnaire",
         "Logistics: shipment status by depot across a network",
       ],

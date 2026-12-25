@@ -32,7 +32,7 @@ Dashboards show off charts, so charts come first. The full rules are in `docs/da
   - Spread `mapHover(mode)` from `src/lib/map-hover.ts` into the map's attributes.
   - Set no chart-level hover fill.
   - Give each area `...hoverFill(color, mode)`, with `rangeColor` for colour ranges.
-  - An area painted a neutral colour, such as plain land, takes `...areaHover(color, mode, neutrals)` from `src/components/map-demos/hover.ts`. It keeps its own fill under the outline, because a lighter grey reads as "no data".
+  - An area painted a neutral colour, such as plain land, takes the same `hoverFill`. That helper leaves a grey as it is, so the area keeps its own fill under the outline: a lighter grey reads as "no data".
 
   The reference is `src/components/map-demos/AirTraffic.charts.ts`.
 - **Both site themes:** nothing drawn for one theme only.

@@ -4,7 +4,7 @@ import { getChart, mapAlias } from "@/lib/catalog";
 import { buildChart, buildersReady, ensureBuilders } from "@/lib/builders";
 import { clearCaption, isDrawing, isNarrow } from "@/lib/builders/drawing";
 import { loadTheme, makeDataTable, themeOf, useFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
-import { prefersReducedMotion, startFeed, type FeedControl } from "@/lib/realtime";
+import { prefersReducedMotion, startFeed, type FeedControl, type FeedMessage } from "@/lib/realtime";
 import { useHydrated } from "@/lib/use-hydrated";
 import { keepWheelForPage } from "@/lib/wheel";
 import { LiveControls, startValue } from "@/components/charts/LiveControls";
@@ -147,7 +147,12 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
       if (dispose && chartType === "bubble") chart.dispose = () => void window.setTimeout(dispose, 400);
       if (link) chart.configureLink?.(link);
       feedControl.current?.stop();
-      feedControl.current = feed ? startFeed(feed, (message) => chart.feedData(message), { paused: pausedNow.current, box: () => box.current }) : null;
+      // A chart replaced by a new one, as on a change of theme, is disposed before the new one draws and takes over the
+      // feed. A tick in between has no chart to go to.
+      const send = (message: FeedMessage) => {
+        if (!chart.disposed && typeof chart.feedData === "function") chart.feedData(message);
+      };
+      feedControl.current = feed ? startFeed(feed, send, { paused: pausedNow.current, box: () => box.current }) : null;
       liveHandle.current?.stop();
       liveHandle.current = null;
       liveChart.current = chart;

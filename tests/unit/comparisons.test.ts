@@ -30,8 +30,12 @@ describe("comparison data", () => {
       expect(library.logo, library.slug).toBe(`/brand/libraries/${library.slug}.webp`);
       if (library.slug !== FUSIONCHARTS?.slug) expect(existsSync(join(process.cwd(), "public", library.logo)), library.logo).toBe(true);
       expect(library.changelog, library.slug).toMatch(/^https:\/\//);
-      if (library.packages.npm?.length || library.packages.pypi) expect(STATS[library.slug]?.downloads, library.slug).toBeDefined();
-      if (library.packages.github) expect(STATS[library.slug]?.stars, library.slug).toBeGreaterThan(0);
+      // Counts are numbers a page can print: a null or a missing one means the stats script met an answer it didn't expect.
+      if (library.packages.npm?.length || library.packages.pypi) {
+        expect(STATS[library.slug]?.downloads?.count, `${library.slug}: downloads`).toBeGreaterThan(0);
+        expect(STATS[library.slug]?.releases?.perYear, `${library.slug}: releases`).toBeGreaterThanOrEqual(0);
+      }
+      if (library.packages.github) expect(STATS[library.slug]?.stars, `${library.slug}: stars`).toBeGreaterThan(0);
     }
   });
 

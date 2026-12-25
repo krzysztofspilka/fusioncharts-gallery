@@ -347,7 +347,7 @@ function stepShip(s: Ship, orders: Order[], env: Env, lite = false): Ship {
       note("Crew switched to backup CO2 canisters", "info");
     } else if (o.choice === "rest" && !scrubber) {
       rest = true;
-      note("Crew cut exertion, exercise cancelled", "info");
+      note("Crew cut exertion, exercise canceled", "info");
     }
   }
 

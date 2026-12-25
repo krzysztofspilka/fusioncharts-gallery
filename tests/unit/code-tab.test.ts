@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { beforeAll, expect, it } from "vitest";
 // The lazy builder families, imported up front so the test runner resolves their "@/" paths.
 import "@/lib/builders/stock";
 import "@/lib/builders/creative";
@@ -29,7 +29,9 @@ const PACKAGES: Record<string, [string, unknown]> = {
   "d3-voronoi-treemap": ["d3", { ...d3hierarchy, voronoiTreemap }],
 };
 
-test.beforeAll(loadAllBuilders);
+beforeAll(loadAllBuilders);
+
+// Both tests run every demo's snippet, a few seconds each on a laptop; the limit leaves room for a slow CI runner.
 
 /**
  * Demos whose Code tab works values out (indicators, ranges, positions) must print code that gives the chart's data.
@@ -59,7 +61,7 @@ function runSnippet(slug: string, seed: number) {
   return { dataSource, charts, table };
 }
 
-test("demos that calculate their data print code that gives the same data", async () => {
+it("demos that calculate their data print code that gives the same data", { timeout: 60_000 }, async () => {
   const checked = CHARTS.filter((c) => buildChart(c.slug, "light")?.code);
   expect(checked.length).toBeGreaterThan(0);
   for (const c of checked) {
@@ -124,7 +126,7 @@ function runSvelte(slug: string, seed: number) {
   return { ...out, table };
 }
 
-test("every Svelte snippet runs and gives the chart's data and type", async () => {
+it("every Svelte snippet runs and gives the chart's data and type", { timeout: 60_000 }, async () => {
   const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
   for (const c of CHARTS) {
     const config = buildChart(c.slug, "light")!;

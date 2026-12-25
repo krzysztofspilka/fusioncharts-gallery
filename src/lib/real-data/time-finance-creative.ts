@@ -39,9 +39,9 @@ export const TIME_FINANCE_CREATIVE = {
         {
           label: "Other costs",
           parts: [
-            { name: "Defence", value: -916.84 },
+            { name: "Defense", value: -916.84 },
             { name: "Interest", value: -1142.28 },
-            { name: "Other programmes", value: -1890.46 },
+            { name: "Other programs", value: -1890.46 },
           ],
         },
       ],

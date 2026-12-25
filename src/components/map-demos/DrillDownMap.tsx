@@ -174,7 +174,7 @@ export default function DrillDownMap() {
         <div className="relative w-full overflow-hidden rounded-xl" style={{ height, backgroundColor: SEA[mode] }}>
           <MapChart alias={alias} label={label} width="100%" height={height} build={build} onReady={feed.attach} events={events} />
         </div>
-        <p className="mt-2 text-xs text-muted">{continent ? "Click a country for its sites. Back or World returns to the whole map" : "Click a continent to open its countries. A kind of site recolours every level"}</p>
+        <p className="mt-2 text-xs text-muted">{continent ? "Click a country for its sites. Back or World returns to the whole map" : "Click a continent to open its countries. A kind of site recolors every level"}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-xs text-muted" aria-label="Legend">
           <span>Fewer sites</span>
           <span className="h-2.5 w-40 rounded-full" style={{ background: `linear-gradient(90deg, ${RAMP[filter][0][mode]}, ${RAMP[filter][1][mode]})` }} aria-hidden="true" />

@@ -45,7 +45,7 @@ function sourcesSection(model: StoryModel): string[] {
     const q = QUOTES[k];
     return [`- ${q.who}, ${q.work}. ${q.cite} Checked against ${q.sources.map((s) => link(s.name, s.url)).join(" and ")}.`];
   });
-  return section(SOURCES_TITLE, ...chapterLines, heading(3, "Quotations"), "", ...quoteLines, "", heading(3, MADE_TITLE), "", ...MADE_TEXT.flatMap((p) => [p, ""]), heading(3, "Built with"), "", ...creditLines(BUILT_WITH.software), "", heading(3, "Data licences"), "", ...creditLines(BUILT_WITH.data));
+  return section(SOURCES_TITLE, ...chapterLines, heading(3, "Quotations"), "", ...quoteLines, "", heading(3, MADE_TITLE), "", ...MADE_TEXT.flatMap((p) => [p, ""]), heading(3, "Built with"), "", ...creditLines(BUILT_WITH.software), "", heading(3, "Data licenses"), "", ...creditLines(BUILT_WITH.data));
 }
 
 /** The story as Markdown: every chapter's words, each chart's data as tables, every quotation and every source. */

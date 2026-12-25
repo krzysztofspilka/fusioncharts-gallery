@@ -17,15 +17,15 @@ export const pieDonutContent: Record<string, ChartContent> = {
   },
   "donut-chart": {
     description:
-      "The donut chart frees its centre for a headline total or KPI while the ring carries composition. A clean dashboard choice when one number should lead and the breakdown supports it — the main share in the middle, the mix around the edge.",
+      "The donut chart frees its center for a headline total or KPI while the ring carries composition. A clean dashboard choice when one number should lead and the breakdown supports it — the main share in the middle, the mix around the edge.",
     bestFor: {
-      intro: "Use it to show a split into parts with a headline figure in the centre, as in a dashboard tile.",
+      intro: "Use it to show a split into parts with a headline figure in the center, as in a dashboard tile.",
       points: [
         "Data: one measure split into a few parts, with a total or KPI to highlight",
-        "Finance: revenue mix with the total in the centre",
-        "Sales: share of pipeline by stage, with deal count centred",
+        "Finance: revenue mix with the total in the center",
+        "Sales: share of pipeline by stage, with deal count centered",
         "Support: tickets by status, with open count in the middle",
-        "Budgeting: spend by category, with remaining budget centred",
+        "Budgeting: spend by category, with remaining budget centered",
       ],
     },
   },
@@ -39,18 +39,18 @@ export const pieDonutContent: Record<string, ChartContent> = {
         "Marketing: channel share in a campaign review slide",
         "Finance: revenue by segment in a board deck",
         "Sales: market share by region in a presentation",
-        "Education: enrolment by programme in a school report",
+        "Education: enrollment by program in a school report",
       ],
     },
   },
   "donut-3d": {
     description:
-      "A 3D donut chart shows share-of-whole as a ring with depth, freeing the centre for a headline total while the slices carry composition. The added dimension gives dashboards and decks a polished look; reserve it for a small number of slices where relative proportion — not precise value comparison — is the point. Here it splits the salt in a kilogram of seawater into its main parts, with the total in the centre.",
+      "A 3D donut chart shows share-of-whole as a ring with depth, freeing the center for a headline total while the slices carry composition. The added dimension gives dashboards and decks a polished look; reserve it for a small number of slices where relative proportion — not precise value comparison — is the point. Here it splits the salt in a kilogram of seawater into its main parts, with the total in the center.",
     bestFor: {
       intro: "Use it in presentations for a split into a few parts with space for a headline figure. Depth makes slice sizes harder to compare exactly.",
       points: [
         "Data: one measure split into a few parts, with a total to show in the middle",
-        "Finance: revenue mix with the total in the centre of a slide",
+        "Finance: revenue mix with the total in the center of a slide",
         "Marketing: budget split by channel in a review deck",
         "Sales: share of orders by region in a summary",
         "Operations: output share by plant in a management report",
@@ -59,11 +59,11 @@ export const pieDonutContent: Record<string, ChartContent> = {
   },
   "pie-styling": {
     description:
-      "A styling showcase built on the standard 2D pie: the same share-of-whole composition, dressed for a dashboard hero or marketing screenshot. The leading slice is pulled out with a slicing gap and filled with a striped pattern, so it stands out without relying on colour alone. A custom starting angle rotates the layout for balance. Smart labels sit outside the ring on thin leader lines, so even small slices stay legible. None of this changes the chart type or data.",
+      "A styling showcase built on the standard 2D pie: the same share-of-whole composition, dressed for a dashboard hero or marketing screenshot. The leading slice is pulled out with a slicing gap and filled with a striped pattern, so it stands out without relying on color alone. A custom starting angle rotates the layout for balance. Smart labels sit outside the ring on thin leader lines, so even small slices stay legible. None of this changes the chart type or data.",
     bestFor: {
       intro: "Use it when a pie is the hero of a dashboard or marketing page and styling matters as much as the data.",
       points: [
-        "Data: one measure split into a few parts, with one part to emphasise",
+        "Data: one measure split into a few parts, with one part to emphasize",
         "Marketing: share of traffic by source with the leader highlighted",
         "Sales: revenue share by product in a launch summary",
         "Finance: cost split with the largest item pulled out",

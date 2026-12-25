@@ -209,12 +209,12 @@ export default function IconMap() {
             ))}
           </ul>
         </Panel>
-        <Panel title="Years at work" subtitle="Labelled with the year of first light" className="lg:col-span-7">
+        <Panel title="Years at work" subtitle="Labeled with the year of first light" className="lg:col-span-7">
           <div style={{ height: Math.max(220, shown.length * 22 + 60) }}>
             <LiveChart
               packs={CHART_PACKS}
               type="bar2d"
-              label="Years each observatory has been at work, labelled with its year of first light"
+              label="Years each observatory has been at work, labeled with its year of first light"
               className="h-full w-full"
               interactive
               version={kindsKey}

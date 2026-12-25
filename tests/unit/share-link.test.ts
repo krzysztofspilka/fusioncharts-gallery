@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, cleanTheme, decodeState, defaultState, encodeState, DEFAULT_TITLE } from "@/lib/builder/share";
+import { cleanText, cleanTheme, decodeState, defaultState, encodeState, DEFAULT_TITLE, MAX_CATEGORIES, MAX_SERIES } from "@/lib/builder/share";
 import { presetById } from "@/lib/builder/presets";
 import { SAMPLE_DATA } from "@/lib/builder/theme";
 
@@ -18,6 +18,25 @@ describe("Theme Editor share links", () => {
       mode: "dark" as const,
     };
     expect(decodeState(`#s=${encodeState(state)}`, "light")).toEqual(state);
+  });
+
+  it("keeps a palette generated from a colour in both modes, on a preset with a dark palette of its own", () => {
+    for (const presetId of ["nova", "forest", "a11y-universal"]) {
+      const preset = presetById(presetId).theme;
+      expect(preset.darkPalette, presetId).toBeDefined();
+      // What Apply palette does: one palette for both modes.
+      const state = { ...defaultState("dark"), presetId, theme: { ...preset, palette: ["#112233", "#445566"], darkPalette: undefined } };
+      const back = decodeState(`#s=${encodeState(state)}`, "light");
+      expect(back?.theme.palette, presetId).toEqual(["#112233", "#445566"]);
+      expect(back?.theme.darkPalette, presetId).toBeUndefined();
+      expect(back && encodeState(back), presetId).toBe(encodeState(state));
+    }
+  });
+
+  it("keeps a title the reader emptied, and gives a link without a title the default", () => {
+    expect(decodeState(`#s=${encodeState({ ...defaultState("light"), title: "" })}`, "light")?.title).toBe("");
+    expect(decodeState(link({ t: "<>" }), "light")?.title).toBe("");
+    expect(decodeState(link({}), "light")?.title).toBe(DEFAULT_TITLE);
   });
 
   it("keeps a default state short by leaving out what matches the preset", () => {
@@ -67,6 +86,13 @@ describe("Theme Editor share links", () => {
     expect(state?.data.categories).toHaveLength(24);
     expect(state?.data.series).toHaveLength(8);
     expect(state?.data.series.every((s) => s.values.length === 24)).toBe(true);
+  });
+
+  it("keeps every row and series the data grid allows", () => {
+    const categories = Array.from({ length: MAX_CATEGORIES }, (_, i) => `Row ${i + 1}`);
+    const series = Array.from({ length: MAX_SERIES }, (_, i) => ({ name: `Series ${i + 1}`, values: categories.map((_, j) => i + j) }));
+    const state = { ...defaultState("light"), data: { categories, series } };
+    expect(decodeState(`#s=${encodeState(state)}`, "light")?.data).toEqual(state.data);
   });
 
   it("turns missing or non-numeric values into zero and clamps huge ones", () => {

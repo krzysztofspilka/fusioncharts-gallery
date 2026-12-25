@@ -1,25 +1,32 @@
+import { arrowKeys } from "@/lib/arrow-keys";
 import { copyText } from "@/lib/clipboard";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { EXPORT_FRAMEWORKS, exportFiles, type ExportFramework, type ExportInput } from "@/lib/builder/theme";
 import { cn } from "@/lib/cn";
+import { keepTabInside, lockScroll } from "@/lib/modal";
 import { CodeBlock } from "@/components/CodeBlock";
 import { NextNote } from "@/components/NextNote";
 import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon } from "@/components/Icon";
 
+const FRAMEWORK_IDS = EXPORT_FRAMEWORKS.map((f) => f.id);
+
+/**
+ * The theme's code, in a drawer from the right. A native modal dialog: the focus moves into it and stays there, Escape
+ * closes it, and the focus goes back to the button that opened it. `onClose` runs once it has closed, by any route.
+ */
 export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: () => void }) {
   const [fw, setFw] = useState<ExportFramework>("react");
   const [copied, setCopied] = useState<string | null>(null);
   const files = useMemo(() => exportFiles(fw, input), [fw, input]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dialog.current?.close();
+  const id = useId();
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
+    const drawer = dialog.current;
+    if (drawer && !drawer.open) drawer.showModal();
+    return lockScroll();
+  }, []);
 
   async function copy(text: string, key: string) {
     if (await copyText(text)) {
@@ -38,25 +45,42 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end">
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label="Get the code" className="relative flex h-full w-full max-w-2xl flex-col border-l border-line bg-surface shadow-[var(--shadow-raised)]">
+    <dialog
+      ref={dialog}
+      aria-label="Get the code"
+      onClose={onClose}
+      // A press on the backdrop, outside the drawer, closes it.
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      // Tab goes round inside the drawer, not on to the browser's own controls.
+      onKeyDown={(e) => keepTabInside(e, e.currentTarget)}
+      className="my-0 ml-auto mr-0 h-full max-h-none w-full max-w-2xl overflow-hidden border-l border-line bg-surface p-0 text-ink shadow-[var(--shadow-raised)] backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+    >
+      {/* The column is a box inside the dialog: a dialog that sets its own display would show while closed. */}
+      <div className="flex h-full flex-col">
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <h2 className="text-base font-semibold text-ink">Get the code</h2>
             <p className="mt-0.5 text-sm text-muted">Your theme as a reusable file, plus a chart that uses it.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink">
+          <button type="button" onClick={close} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink">
             <CloseIcon size={16} />
           </button>
         </div>
-        <div role="tablist" aria-label="Framework" className="flex flex-wrap gap-1 border-b border-line px-4 py-2">
+        <div
+          role="tablist"
+          aria-label="Framework"
+          onKeyDown={arrowKeys({ kind: "tabs", ids: FRAMEWORK_IDS, chosen: fw, choose: setFw })}
+          className="flex flex-wrap gap-1 border-b border-line px-4 py-2"
+        >
           {EXPORT_FRAMEWORKS.map((f) => (
             <button
               key={f.id}
               type="button"
               role="tab"
+              id={`${id}-tab-${f.id}`}
               aria-selected={fw === f.id}
+              aria-controls={`${id}-panel`}
+              tabIndex={fw === f.id ? 0 : -1}
               onClick={() => setFw(f.id)}
               className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition", fw === f.id ? "bg-surface2 text-ink" : "text-muted hover:text-ink")}
             >
@@ -64,7 +88,7 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
             </button>
           ))}
         </div>
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+        <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${fw}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           {files.map((f) => (
             <figure key={f.name} className="overflow-hidden rounded-lg border border-line">
               <figcaption className="flex items-center justify-between gap-2 border-b border-line bg-surface2 px-3 py-1.5">
@@ -97,6 +121,6 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
           {(fw === "react" || fw === "typescript") && <NextNote />}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

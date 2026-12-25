@@ -283,11 +283,22 @@ export async function loadFusion(packs: Pack[], map?: string | null): Promise<Ch
 }
 
 /**
- * The chart component for `packs` and `map`, loaded on mount and shared by every chart. `failed` holds the error when a
- * part could not load, such as a chunk an older deploy named, so the caller can say so rather than wait forever.
+ * Starts loading FusionCharts with `packs` and, if given, the map `map`, before any chart asks. A page that will draw
+ * charts calls it as it opens (see `components/charts/ChartsOnPage.astro`), so the files travel while the islands that
+ * draw with them are still on their way. It is `loadFusion`'s own work, so the islands share it and nothing loads
+ * twice. A part that fails is left to the chart that needs it, which tries again and says so.
  */
-export function useFusion(packs: Pack[], map: string | null = null): { Chart: ComponentType<FusionRenderProps> | null; failed: unknown } {
-  const key = `${packs.join(",")}|${map ?? ""}`;
+export function warm(packs: Pack[], map?: string | null): void {
+  void loadFusion(packs, map).catch(() => undefined);
+}
+
+/**
+ * The chart component for `packs` and `map`, loaded on mount and shared by every chart. `failed` holds the error when a
+ * part could not load, such as a chunk an older deploy named, so the caller can say so rather than wait forever. A new
+ * `attempt` number forgets the failure and loads again, for a caller that offers another try.
+ */
+export function useFusion(packs: Pack[], map: string | null = null, attempt = 0): { Chart: ComponentType<FusionRenderProps> | null; failed: unknown } {
+  const key = `${packs.join(",")}|${map ?? ""}|${attempt}`;
   const loaded = useLoadedFusion(packs, map);
   const [state, setState] = useState<{ key: string; Chart: ComponentType<FusionRenderProps> | null; failed: unknown }>({ key: "", Chart: null, failed: null });
   useEffect(() => {

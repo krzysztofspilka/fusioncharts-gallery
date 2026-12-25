@@ -216,7 +216,7 @@ const dottedGlobe: Builder = (ctx) => {
           return { stop };
         },
       },
-      alt: `A dark globe showing Europe and Africa, with the land drawn as about ${num(Math.round(facingCount / 50) * 50)} small dots in bands of colour from violet in the north to green in the south. The ${num(COUNT)} dots of the whole globe each stand for the same area, and ${num(DOTS.length)} of them fall on land, close to land's real share of ${Math.round(set.data.landShare)}%. Drag it to turn it.`,
+      alt: `A dark globe showing Europe and Africa, with the land drawn as about ${num(Math.round(facingCount / 50) * 50)} small dots in bands of color from violet in the north to green in the south. The ${num(COUNT)} dots of the whole globe each stand for the same area, and ${num(DOTS.length)} of them fall on land, close to land's real share of ${Math.round(set.data.landShare)}%. Drag it to turn it.`,
       code: { before, fields: { annotations: ANNOTATIONS_CODE }, live: dragCode(["projection.rotate(view);", "bands().forEach(({ id, ...attrs }) => chart.annotations.update(id, attrs));"]) },
     },
     table: landTable(facingCount),
@@ -324,7 +324,7 @@ const globeWithBubbles: Builder = (ctx) => {
       dataSource: drawingSource(ctx, items, copyAttrs(set.copy)),
       packages: GEO_PACKAGES,
       live: turnWithMarkers(BUBBLE_ROTATION, bubbles),
-      alt: `A globe centred on the Middle East with a circle on each of ${museums.length} of the world's most-visited art museums. The circle's area shows visitors in 2025, and its colour shows the region. The ${order[0].name.split(",")[0]} has the largest circle, with ${visitors(order[0].visitors)} visitors. Drag the globe to turn it; circles on the far side are hidden.`,
+      alt: `A globe centered on the Middle East with a circle on each of ${museums.length} of the world's most-visited art museums. The circle's area shows visitors in 2025, and its color shows the region. The ${order[0].name.split(",")[0]} has the largest circle, with ${visitors(order[0].visitors)} visitors. Drag the globe to turn it; circles on the far side are hidden.`,
       code: { before, fields: { annotations: ANNOTATIONS_CODE }, live: markerDragCode("bubbles()") },
     },
     table: table(
@@ -367,7 +367,7 @@ const globeWith3dColumns: Builder = (ctx) => {
   };
   const projection = orthographic(COLUMN_ROTATION);
   const legend: Attrs[] = [
-    text("key", "Height in metres", 610, 130, c.title, { fontsize: "12", bold: "1" }),
+    text("key", "Height in meters", 610, 130, c.title, { fontsize: "12", bold: "1" }),
     ...c.steps.flatMap((fill, k) => [
       { id: `key${k}`, type: "rectangle", x: "610", y: String(146 + k * 26), tox: "628", toy: String(164 + k * 26), fillcolor: fill, color: fill, showborder: "0" },
       text(`keyText${k}`, `${k * STEP_M} to ${k * STEP_M + STEP_M}`, 636, 155 + k * 26, c.label),
@@ -395,7 +395,7 @@ const globeWith3dColumns: Builder = (ctx) => {
     "  });",
     "};",
     "const legend = [",
-    `  { id: "key", type: "text", text: "Height in metres", x: "610", y: "130", fontsize: "12", color: title, align: "left", bold: "1" },`,
+    `  { id: "key", type: "text", text: "Height in meters", x: "610", y: "130", fontsize: "12", color: title, align: "left", bold: "1" },`,
     "  ...steps.flatMap((fill, k) => [",
     `    { id: \`key\${k}\`, type: "rectangle", x: "610", y: String(146 + k * 26), tox: "628", toy: String(164 + k * 26), fillcolor: fill, color: fill, showborder: "0" },`,
     `    { id: \`keyText\${k}\`, type: "text", text: \`\${k * ${STEP_M}} to \${k * ${STEP_M} + ${STEP_M}}\`, x: "636", y: String(155 + k * 26), fontsize: "11", color: label, align: "left" },`,
@@ -415,7 +415,7 @@ const globeWith3dColumns: Builder = (ctx) => {
       dataSource: drawingSource(ctx, items, copyAttrs(set.copy)),
       packages: GEO_PACKAGES,
       live: turnWithMarkers(COLUMN_ROTATION, columns),
-      alt: `A globe centred on the eastern Mediterranean with a column standing on each of ${towers.length} cities. Its length and colour show the height of the city's tallest building. ${tallest.name} has the tallest column, for the ${metres(tallest.value)} ${tallest.building}. Drag the globe to turn it; columns on the far side are hidden.`,
+      alt: `A globe centered on the eastern Mediterranean with a column standing on each of ${towers.length} cities. Its length and color show the height of the city's tallest building. ${tallest.name} has the tallest column, for the ${metres(tallest.value)} ${tallest.building}. Drag the globe to turn it; columns on the far side are hidden.`,
       code: { before, fields: { annotations: ANNOTATIONS_CODE }, live: markerDragCode("columns()") },
     },
     table: table(
@@ -589,7 +589,7 @@ const globeWithFlightArcs: Builder = (ctx) => {
       dataSource: drawingSource(ctx, items, copyAttrs(set.copy)),
       packages: GEO_PACKAGES,
       live: turnWithMarkers(ARC_ROTATION, markers),
-      alt: `A globe over the North Pacific with the ${legs.length} legs of the first flight around the world on solar power alone, flown in ${years.join(" and ")}. Each arc joins one stop to the next, wider for more hours in the air, and its colour shows the year. The longest leg, from ${longest.from} to ${longest.to} in Hawaii, lasted ${durationOf(minutesOf(longest.time))}. Drag the globe to follow the rest of the route; parts of arcs behind the globe are hidden.`,
+      alt: `A globe over the North Pacific with the ${legs.length} legs of the first flight around the world on solar power alone, flown in ${years.join(" and ")}. Each arc joins one stop to the next, wider for more hours in the air, and its color shows the year. The longest leg, from ${longest.from} to ${longest.to} in Hawaii, lasted ${durationOf(minutesOf(longest.time))}. Drag the globe to follow the rest of the route; parts of arcs behind the globe are hidden.`,
       code: { before, fields: { annotations: ANNOTATIONS_CODE }, live: markerDragCode("markers()") },
     },
     table: table(

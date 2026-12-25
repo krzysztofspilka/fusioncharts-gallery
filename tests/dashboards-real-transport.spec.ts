@@ -12,9 +12,6 @@ import { chartsDrawn, collectErrors, ticked, visit } from "./helpers";
 
 type Theme = "dark" | "light";
 
-// The shared dev server reloads the page when other files change, which resets a dashboard mid-test.
-test.describe.configure({ retries: 1 });
-
 /** Opens a dashboard in the given site theme, and waits for its first chart. Dashboards draw charts in the site theme. */
 async function open(page: Page, slug: string, site: Theme = "dark") {
   await page.addInitScript((s) => localStorage.setItem("fc-theme", s), site);

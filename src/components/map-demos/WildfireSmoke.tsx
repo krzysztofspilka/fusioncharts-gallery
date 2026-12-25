@@ -615,7 +615,7 @@ function Dashboard({ m }: { m: Model }) {
                 alias="california"
                 label={
                   view === "CA"
-                    ? "Map of California by county, coloured by air quality index category, with the fire and its evacuation zones"
+                    ? "Map of California by county, colored by air quality index category, with the fire and its evacuation zones"
                     : `Incident map of the ${FIRES[HERO].name}. The perimeter shows completed line and uncontrolled edge, with divisions, evacuation zones and units on the fire.`
                 }
                 height={view === "CA" ? mapH : incH}
@@ -633,7 +633,7 @@ function Dashboard({ m }: { m: Model }) {
               <div key={code} data-map={`state-${code}`} className={cn("absolute inset-0 bg-surface", view !== code && "invisible")} aria-hidden={view !== code ? true : undefined}>
                 <MapChart
                   alias={STATES[code].alias}
-                  label={`Map of ${STATES[code].name} by county, coloured by air quality index category`}
+                  label={`Map of ${STATES[code].name} by county, colored by air quality index category`}
                   height={mapH}
                   // Modelled states draw their full frame first: a blank first draw puts the county labels at NaN.
                   build={() => (isDetail(code) ? stateSource({ ...latestFrame.current(null), view: code }) : blankStateSource(mode, narrow))}

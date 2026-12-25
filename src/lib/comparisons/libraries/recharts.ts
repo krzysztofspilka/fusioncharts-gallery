@@ -128,7 +128,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "Not documented",
-      note: "bundlejs could not build the whole recharts 3.11.3 package, so no size is given.",
+      note: "bundlejs could not build the whole recharts package, so no size is given.",
       sources: [{ name: "bundlejs: recharts size", url: "https://bundlejs.com/?q=recharts" }, NPM],
     },
     hosting: {

@@ -372,7 +372,7 @@ export const profile: Builder = (ctx) => {
       },
     },
     table: table(
-      `Simulated volume traded near each price, by rising and falling days. Full-colour rows are the value area, which holds ${p.share}% of the volume.`,
+      `Simulated volume traded near each price, by rising and falling days. Full-color rows are the value area, which holds ${p.share}% of the volume.`,
       ["Price range", "Up days (M)", "Down days (M)", "Value area"],
       p.labels.map((l, i) => [l, p.up[i].toFixed(2), p.down[i].toFixed(2), p.inValue[i] ? "Yes" : "No"]),
     ),

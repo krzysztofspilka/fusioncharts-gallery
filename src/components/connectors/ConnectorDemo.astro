@@ -1,0 +1,51 @@
+---
+import { DiskDemo } from "@/components/connectors/demos/DiskDemo";
+import { FileTableDemo } from "@/components/connectors/demos/FileTableDemo";
+import { GeoJsonDemo } from "@/components/connectors/demos/GeoJsonDemo";
+import { HtmlTableDemo } from "@/components/connectors/demos/HtmlTableDemo";
+import { InlineDemo } from "@/components/connectors/demos/InlineDemo";
+import { JsonpDemo } from "@/components/connectors/demos/JsonpDemo";
+import { LiveRowsDemo } from "@/components/connectors/demos/LiveRowsDemo";
+import { MapDemo } from "@/components/connectors/demos/MapDemo";
+import { ODataDemo } from "@/components/connectors/demos/ODataDemo";
+import { PasteDemo } from "@/components/connectors/demos/PasteDemo";
+import { PollingDemo } from "@/components/connectors/demos/PollingDemo";
+import { PushDemo } from "@/components/connectors/demos/PushDemo";
+import { TableDemo } from "@/components/connectors/demos/TableDemo";
+import { TextTableDemo } from "@/components/connectors/demos/TextTableDemo";
+import { TopoJsonDemo } from "@/components/connectors/demos/TopoJsonDemo";
+import { UrlDemo } from "@/components/connectors/demos/UrlDemo";
+import type { DemoKind } from "@/lib/connectors/pages";
+
+/**
+ * The live demo of a connector page, by its kind. Each is its own island, so a page loads only the code of its own
+ * demo. The charts draw in the browser; the build writes the controls and an empty chart box.
+ */
+interface Props {
+  kind: DemoKind;
+}
+
+const { kind } = Astro.props;
+---
+
+{kind === "json" && <InlineDemo client:load format="json" />}
+{kind === "xml" && <InlineDemo client:load format="xml" />}
+{kind === "jsonurl" && <UrlDemo client:load format="jsonurl" />}
+{kind === "xmlurl" && <UrlDemo client:load format="xmlurl" />}
+{kind === "map" && <MapDemo client:load />}
+{kind === "table" && <TableDemo client:load />}
+{kind === "polling" && <PollingDemo client:load />}
+{kind === "push" && <PushDemo client:load />}
+{kind === "live-rows" && <LiveRowsDemo client:load />}
+{kind === "csv" && <TextTableDemo client:load format="csv" />}
+{kind === "records" && <TextTableDemo client:load format="records" />}
+{kind === "jsonp" && <JsonpDemo client:load />}
+{kind === "html-table" && <HtmlTableDemo client:load />}
+{kind === "geojson" && <GeoJsonDemo client:load />}
+{kind === "topojson" && <TopoJsonDemo client:load />}
+{kind === "server-csv" && <FileTableDemo client:load source="server-csv" />}
+{kind === "server-json" && <FileTableDemo client:load source="server-json" />}
+{kind === "sheet" && <FileTableDemo client:load source="sheet" />}
+{kind === "disk" && <DiskDemo client:load />}
+{kind === "paste" && <PasteDemo client:load />}
+{kind === "odata" && <ODataDemo client:load />}

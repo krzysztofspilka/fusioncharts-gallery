@@ -21,7 +21,13 @@ interface IndexingStatus {
 
 const LOOPBACK = /^(localhost|.+\.localhost|127(\.\d+){3}|0\.0\.0\.0|\[::1?\])$/i;
 
-/** True for an https origin on a public host name: no path, query or fragment, and never localhost. */
+/** A Netlify address, such as my-site.netlify.app or a deploy preview's. It names the host, never the site's own domain. */
+const NETLIFY_HOST = /(^|\.)netlify\.app$/i;
+
+/**
+ * True for an https origin on the site's own public host name: no path, query or fragment, never localhost and never a
+ * Netlify address.
+ */
 export function isPublicOrigin(value: string | undefined): boolean {
   if (!value) return false;
   let url: URL;
@@ -34,6 +40,7 @@ export function isPublicOrigin(value: string | undefined): boolean {
     url.protocol === "https:" &&
     url.hostname.includes(".") &&
     !LOOPBACK.test(url.hostname) &&
+    !NETLIFY_HOST.test(url.hostname) &&
     !url.username &&
     !url.password &&
     url.pathname === "/" &&
@@ -52,7 +59,7 @@ export function indexingStatus(env: IndexingEnv = process.env): IndexingStatus {
     const value = env.SITE_URL ? `SITE_URL "${env.SITE_URL}" is not` : "SITE_URL is not set to";
     return {
       enabled: false,
-      problem: `SITE_INDEXING is on, but ${value} the site's public https origin, such as https://www.example.com. Every page says noindex until it is.`,
+      problem: `SITE_INDEXING is on, but ${value} the site's public https origin on its own domain, such as https://www.example.com. Every page says noindex until it is.`,
     };
   }
   return { enabled: true, problem: null };

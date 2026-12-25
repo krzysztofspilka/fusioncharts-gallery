@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { arrowKeys } from "@/lib/arrow-keys";
 import { cn } from "@/lib/cn";
 import { ChevronDownIcon } from "@/components/Icon";
 
@@ -111,13 +112,20 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col rounded-lg border border-line bg-surface2 p-0.5">
+    // One Tab stop, on the option chosen; the arrow keys choose the option beside it, as in any group of radio buttons.
+    <div
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={arrowKeys({ kind: "radios", ids: options.map((o) => o.id), chosen: value, choose: onChange })}
+      className="grid auto-cols-fr grid-flow-col rounded-lg border border-line bg-surface2 p-0.5"
+    >
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           role="radio"
           aria-checked={value === o.id}
+          tabIndex={value === o.id ? 0 : -1}
           onClick={() => onChange(o.id)}
           className={cn(
             "rounded-md px-2 py-1 text-xs font-medium transition",

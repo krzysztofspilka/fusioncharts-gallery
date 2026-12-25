@@ -282,7 +282,7 @@ export default function DroughtMonitor() {
   const labelFor = useCallback(
     (v: View) =>
       v === "US"
-        ? "Map of the United States. States are shaded by the share of their area in severe drought or worse, or by how much of it changed. Circles are major reservoirs, sized by capacity and labelled with how full they are"
+        ? "Map of the United States. States are shaded by the share of their area in severe drought or worse, or by how much of it changed. Circles are major reservoirs, sized by capacity and labeled with how full they are"
         : `Map of ${STATE_BY_CODE[v].name} by county, shaded by drought category or by how many categories each county moved`,
     [],
   );

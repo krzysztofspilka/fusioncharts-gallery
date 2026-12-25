@@ -12,6 +12,8 @@ import { ROUTES } from "@/lib/routes";
 import { FUSIONCHARTS, getLibrary } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
 import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
+import { CONNECTORS_TITLE } from "@/lib/connectors";
+import { connectorPageSeo, getConnectorPage } from "@/lib/connectors/pages";
 import { LOGO_URL, pageTitle, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
 import { SOLUTIONS } from "@/lib/solutions";
 import { demoShareImage, SHARE_IMAGES, type ShareImage } from "@/lib/discovery/share-images";
@@ -87,13 +89,17 @@ const FIXED: Record<string, { title: string; extras: string[] }> = {
     extras: ["Each industry links to the dashboards that show its work best.", "Every dashboard runs live in your browser."],
   },
   [ROUTES.comparisons]: { title: fitTitle("FusionCharts vs popular chart libraries", []), extras: [] },
+  [ROUTES.connectors]: {
+    title: fitTitle("Connectors: get your data into FusionCharts", []),
+    extras: ["Each connector says where the code runs, with a live page to try or a link to its documentation.", "Find a source by name in the list."],
+  },
   [DYNAMIC_PATH]: {
     title: fitTitle("Dynamic Comparison", [": chart libraries head to head", ": compare chart libraries", ""]),
     extras: ["The table grows to the right as you add libraries.", "Share a comparison by its address."],
   },
 };
 
-const COLLECTIONS = new Set<string>([ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.comparisons]);
+const COLLECTIONS = new Set<string>([ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.comparisons, ROUTES.connectors]);
 const TOOLS = new Set<string>([ROUTES.themeEditor, DYNAMIC_PATH]);
 
 /** The Code tab's languages and the frameworks it has snippets for, read from its own list so the two never drift. */
@@ -219,6 +225,11 @@ async function itemSeo(path: string, title: string | undefined, description: str
       image: SHARE_IMAGES.home,
     };
   }
+  const connectorSlug = slugAfter(path, ROUTES.connectors);
+  if (connectorSlug) {
+    const page = getConnectorPage(connectorSlug);
+    return page ? { ...connectorPageSeo(page), image: SHARE_IMAGES.home } : null;
+  }
   return null;
 }
 
@@ -264,6 +275,7 @@ export async function pageHead({ path, title, description, site, base }: PageInp
   const exampleSlug = slugAfter(path, ROUTES.mapExamples);
   const dashboardSlug = slugAfter(path, ROUTES.dashboards);
   const comparisonSlug = slugAfter(path, ROUTES.comparisons);
+  const connectorSlug = slugAfter(path, ROUTES.connectors);
 
   if (path === ROUTES.home) {
     schema = {
@@ -312,6 +324,10 @@ export async function pageHead({ path, title, description, site, base }: PageInp
   } else if (comparisonSlug) {
     const library = getLibrary(comparisonSlug);
     if (library) schema = { kind: "page", ...common, crumbs: crumbs([{ label: "Comparisons", href: ROUTES.comparisons }], comparisonTitle(library)) };
+  } else if (connectorSlug) {
+    // As src/pages/connectors/[slug].astro shows it: the catalog, then the connector.
+    const page = getConnectorPage(connectorSlug);
+    if (page) schema = { kind: "page", ...common, crumbs: crumbs([{ label: CONNECTORS_TITLE, href: ROUTES.connectors }], page.item.name) };
   }
 
   // A single demo, map example or dashboard is an article; the map explorer, like the galleries, is a website.

@@ -4,7 +4,9 @@ function legacyCopy(text: string): boolean {
   area.setAttribute("readonly", "");
   area.style.position = "fixed";
   area.style.opacity = "0";
-  document.body.appendChild(area);
+  // While a modal dialog is open the rest of the page is inert, and text there can't be selected: the field goes in the dialog.
+  const host = [...document.querySelectorAll("dialog[open]")].at(-1) ?? document.body;
+  host.appendChild(area);
   area.select();
   let ok = false;
   try {

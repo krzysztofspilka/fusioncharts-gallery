@@ -259,7 +259,7 @@ export default function SalesTerritories() {
   const progress = scenarioProgress(m);
 
   const mapLabel = [
-    `Map of the United States coloured by ${metrics.reps} sales territories`,
+    `Map of the United States colored by ${metrics.reps} sales territories`,
     `${ACCOUNTS.length} key accounts sized by revenue`,
     "Dashed lines run from each rep to their farthest account",
     `Balance score ${metrics.score} of 100`,

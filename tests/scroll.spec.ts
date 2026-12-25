@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { chartHref } from "@/lib/catalog";
 import { visit } from "./helpers";
 
 // A time series zooms on the wheel and would hold the page still. The wheel over it must scroll the page.
 test("the wheel scrolls the page over a time series chart", async ({ page, isMobile }) => {
   test.skip(isMobile, "Phones scroll by touch, which the chart never captures.");
   await page.setViewportSize({ width: 1280, height: 600 });
-  await visit(page, "/demos/stock/cumulative-profit-and-loss");
+  await visit(page, chartHref({ slug: "cumulative-profit-and-loss" }));
   const area = page.locator("[data-chart-area]");
   await expect(area.locator("svg").first()).toBeVisible({ timeout: 30_000 });
   await area.evaluate((el) => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 40));

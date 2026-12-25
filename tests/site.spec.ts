@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { chartHref, neighbors } from "@/lib/catalog";
+import { chartHref, groupsIn, neighbors } from "@/lib/catalog";
+import { CDN } from "@/lib/cdn";
 import { ROUTES } from "@/lib/routes";
-import { CHART_SVG, collectErrors, hydrated, linkTo, visit, withBase } from "./helpers";
+import { CHART_SVG, chartsDrawn, collectErrors, hydrated, linkTo, openCommandMenu, visit, withBase } from "./helpers";
 
 /** A demo's address, by its slug. */
 const demo = (slug: string) => chartHref({ slug });
@@ -85,7 +86,7 @@ test("header has the site sections in order, the AI Builder link and no trial bu
     await expect(ai).toHaveAttribute("target", "_blank");
     await expect(ai).toHaveAttribute("title", "FusionDev AI");
     const names = await header.getByRole("navigation", { name: "Primary" }).getByRole("link").allTextContents();
-    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Comparisons", "Editor", "AI Builder"]);
+    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Comparisons", "Connectors", "Editor", "AI Builder"]);
   }
 });
 
@@ -136,7 +137,8 @@ test("install tab shows numbered steps for each package manager", async ({ page 
   await page.getByRole("tab", { name: "pnpm" }).click();
   await expect(page.getByText("pnpm add fusioncharts react-fusioncharts")).toBeVisible();
   await page.getByRole("tab", { name: "CDN" }).click();
-  await expect(page.locator("figure pre:visible").first()).toContainText("cdn.fusioncharts.com/fusioncharts/4.3.0");
+  // The version in the address is the one `src/lib/cdn.ts` names, which a unit test ties to the installed package.
+  await expect(page.locator("figure pre:visible").first()).toContainText(`${CDN}/`);
   await expect(nextStep).toHaveCount(0);
 });
 
@@ -146,6 +148,33 @@ test("chart is whole again after a visit to another tab", async ({ page }) => {
   await page.getByRole("tab", { name: "Install" }).click();
   await page.getByRole("tab", { name: "Preview" }).click();
   await expect.poll(() => page.locator(`${CHART_SVG} rect`).count(), { timeout: 30_000 }).toBeGreaterThan(12);
+});
+
+test("a chart that needs room comes back from the Code tab as it was, drawn once", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
+  await visit(page, demo("sankey-diagram"));
+  const boxes = page.locator("[data-chart-area] .fusioncharts-container");
+  await expect(boxes.locator("svg").first()).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("tab", { name: "Code", exact: true }).click();
+  await expect(boxes).toHaveCount(0);
+  // Every chart the preview mounts from here on, and whether it ever gets the title a phone puts above the chart: the
+  // hidden preview has no width, which must not read as a phone's.
+  await page.evaluate(() => {
+    const seen = { charts: new Set<string>(), title: false };
+    (window as unknown as { previewSeen: typeof seen }).previewSeen = seen;
+    const area = document.querySelector("[data-chart-area]")!;
+    new MutationObserver(() => {
+      for (const box of area.querySelectorAll(".fusioncharts-container")) seen.charts.add(box.id);
+      if (area.querySelector('[role="img"] > div > p')) seen.title = true;
+    }).observe(area, { childList: true, subtree: true });
+  });
+  await page.getByRole("tab", { name: "Preview", exact: true }).click();
+  await chartsDrawn(page);
+  const seen = await page.evaluate(() => {
+    const { charts, title } = (window as unknown as { previewSeen: { charts: Set<string>; title: boolean } }).previewSeen;
+    return { charts: charts.size, title };
+  });
+  expect(seen).toEqual({ charts: 1, title: false });
 });
 
 test("previous and next navigate between demos", async ({ page }) => {
@@ -215,10 +244,41 @@ test("the sidebar list keeps its scroll position on the next page", async ({ pag
   expect(await list.evaluate((nav) => nav.scrollTop)).toBeLessThanOrEqual(scrolled + 2);
 });
 
+test("the sidebar list shows the current page's row where the browser blocks storage", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get() {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+    });
+  });
+  // The last demo in the list, far below the fold.
+  const last = groupsIn("charts").at(-1)!.items.at(-1)!;
+  await visit(page, chartHref(last));
+  await expect(page.getByRole("complementary", { name: "Charts" }).locator('a[aria-current="page"]')).toBeInViewport();
+});
+
+test("the menu button opens the sidebar when a larger default font keeps the phone layout on a wide window", async ({ page, context, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
+  // The browser's own default font size, as a reader sets it. The stylesheet's breakpoints are in rem, so at 20 px
+  // a 1100 px window is still below `lg`.
+  const session = await context.newCDPSession(page);
+  await session.send("Page.setFontSizes", { fontSizes: { standard: 20 } });
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await visit(page, demo("column-chart"));
+  const open = page.getByRole("button", { name: "Open chart menu" });
+  await expect(open).toBeVisible();
+  await open.click();
+  await expect(page.getByRole("dialog", { name: "Charts menu" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+});
+
 test("command menu jumps to a chart", async ({ page }) => {
   await visit(page, ROUTES.charts);
   await expect(page.getByLabel("Search the chart gallery")).toBeVisible();
-  await page.keyboard.press("Control+k");
+  await openCommandMenu(page);
   await page.getByLabel("Command menu search").fill("donut chart");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/demos\/charts\/donut-chart$/);
@@ -232,7 +292,177 @@ test("keyboard shortcuts navigate and show help", async ({ page }) => {
   // The next demo is a new page: its shortcuts listen once it has hydrated.
   await hydrated(page);
   await page.keyboard.press("?");
-  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+  const help = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(help).toBeVisible();
+  // A modal dialog: the focus is in it, and Escape closes it.
+  await expect(help).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(help).toHaveCount(0);
+});
+
+test("the / key focuses the search box on screen, the page's own when the sidebar is out of sight", async ({ page, viewport }) => {
+  await visit(page, ROUTES.charts);
+  const heading = page.getByRole("heading", { name: "Charts", exact: true, level: 1 });
+  if ((viewport?.width ?? 0) >= 1024) {
+    // Beside the page, the sidebar's box comes first. Collapsed, it is out of reach.
+    await heading.click();
+    await page.keyboard.press("/");
+    await expect(page.getByLabel("Search charts", { exact: true })).toBeFocused();
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  }
+  await heading.click();
+  await page.keyboard.press("/");
+  await expect(page.getByLabel("Search the chart gallery")).toBeFocused();
+});
+
+test("fullscreen keeps the keyboard inside the card, and Escape gives the focus back", async ({ page }) => {
+  await visit(page, demo("column-chart"));
+  await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
+  const card = page.locator("section", { has: page.getByRole("tablist", { name: "Chart view" }) });
+  const drawn = await card.locator(".fusioncharts-container").getAttribute("id");
+  const open = card.getByRole("button", { name: "Fullscreen", exact: true });
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(card).toHaveCSS("position", "fixed");
+  await expect(card.getByRole("button", { name: "Exit fullscreen" })).toBeFocused();
+  // The rest of the page is out of reach, and Tab goes round inside the card, both ways.
+  await expect(page.locator("footer")).toHaveAttribute("inert", "");
+  for (const key of [...Array<string>(10).fill("Tab"), ...Array<string>(6).fill("Shift+Tab")]) {
+    await page.keyboard.press(key);
+    expect(await card.evaluate((el) => el.contains(document.activeElement)), key).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(card).not.toHaveCSS("position", "fixed");
+  await expect(open).toBeFocused();
+  await expect(page.locator("footer")).not.toHaveAttribute("inert");
+  // The same chart all along: the card kept its place in the page.
+  await expect(card.locator(".fusioncharts-container")).toHaveAttribute("id", drawn ?? "");
+});
+
+test("the card's tabs follow the arrow keys, with one Tab stop and a panel each", async ({ page }) => {
+  await visit(page, demo("column-chart"));
+  const tabs = page.getByRole("tablist", { name: "Chart view" });
+  const tab = (name: string) => tabs.getByRole("tab", { name, exact: true });
+  await tab("Preview").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tab("Code")).toBeFocused();
+  await expect(tab("Code")).toHaveAttribute("aria-selected", "true");
+  // The tab names its panel, which holds the code.
+  const panel = page.locator(`[id="${await tab("Code").getAttribute("aria-controls")}"]`);
+  await expect(panel).toHaveRole("tabpanel");
+  await expect(panel).toHaveAttribute("aria-labelledby", (await tab("Code").getAttribute("id")) ?? "");
+  await expect(panel.locator("pre").first()).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(tab("Install")).toBeFocused();
+  // Round the ends, and back.
+  await page.keyboard.press("ArrowRight");
+  await expect(tab("Preview")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(tab("Install")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(tab("Preview")).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
+
+  // The frameworks of the Code tab are tabs of the same kind.
+  await tab("Code").click();
+  const frameworks = page.getByRole("tablist", { name: "Framework" });
+  await frameworks.getByRole("tab", { name: "React", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(frameworks.getByRole("tab", { name: "TypeScript", exact: true })).toBeFocused();
+  await expect(page.getByText("fusioncharts.d.ts", { exact: true })).toBeVisible();
+  await expect(frameworks.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
+});
+
+test("single-key shortcuts leave controls alone, and the sheet turns them off", async ({ page }) => {
+  await visit(page, demo("column-chart"));
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const before = await theme();
+  // On a tab a key is the tab's own.
+  await page.getByRole("tab", { name: "Preview", exact: true }).focus();
+  await page.keyboard.press("t");
+  expect(await theme()).toBe(before);
+  // On a button the shortcuts answer: `?` opens the sheet, with its switch.
+  const button = page.getByRole("button", { name: "Fullscreen", exact: true });
+  await button.focus();
+  await page.keyboard.press("?");
+  const help = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  const keys = help.getByRole("switch", { name: "Single-key shortcuts" });
+  await expect(keys).toHaveAttribute("aria-checked", "true");
+  await keys.click();
+  await expect(keys).toHaveAttribute("aria-checked", "false");
+  await page.keyboard.press("Escape");
+  await expect(help).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await page.keyboard.press("t");
+  expect(await theme()).toBe(before);
+
+  // The choice is kept for the next page, and the command menu still opens the sheet.
+  await page.reload();
+  await hydrated(page);
+  await openCommandMenu(page);
+  await page.getByLabel("Command menu search").fill("keyboard shortcuts");
+  await expect(page.getByRole("option", { name: /Keyboard shortcuts/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(keys).toHaveAttribute("aria-checked", "false");
+  await keys.click();
+  await expect(keys).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await expect(help).toHaveCount(0);
+  await button.focus();
+  await page.keyboard.press("t");
+  await expect.poll(theme).not.toBe(before);
+});
+
+test("the top bar fits the narrowest phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await visit(page, demo("column-chart"));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const toggle = await page.getByRole("button", { name: /switch to (light|dark) theme/i }).boundingBox();
+  expect((toggle?.x ?? 0) + (toggle?.width ?? 0)).toBeLessThanOrEqual(320);
+  expect(toggle?.width).toBeGreaterThanOrEqual(36);
+});
+
+test("the wheel scrolls the command menu's list, not the page behind it", async ({ page, isMobile }) => {
+  test.skip(isMobile, "mouse wheel");
+  await visit(page, ROUTES.charts);
+  await page.mouse.move(640, 500);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const before = await page.evaluate(() => window.scrollY);
+  await openCommandMenu(page);
+  const list = page.getByRole("listbox", { name: "Results" });
+  await expect(list.getByRole("option").nth(20)).toBeAttached();
+  // First over the backdrop, then over the list: once the list has moved, the first turn of the wheel has been dealt with.
+  await page.mouse.move(20, 600);
+  await page.mouse.wheel(0, 400);
+  const box = await list.boundingBox();
+  await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+});
+
+test("breadcrumb links are a comfortable height under a finger", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch layout");
+  await visit(page, demo("column-chart"));
+  const heights = await page
+    .getByRole("navigation", { name: "Breadcrumb" })
+    .getByRole("link")
+    .evaluateAll((links) => links.map((a) => a.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThan(0);
+  for (const height of heights) expect(height).toBeGreaterThanOrEqual(40);
+});
+
+test("the focus ring is a real outline in forced colours, and the logo keeps its contrast", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  await visit(page, ROUTES.charts);
+  // Box shadows, which draw the ring otherwise, are dropped in forced colours.
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => getComputedStyle(document.activeElement ?? document.body).outlineStyle)).toBe("solid");
+  await page.getByLabel("Search the chart gallery").focus();
+  await expect(page.getByLabel("Search the chart gallery")).toHaveCSS("outline-style", "solid");
+  // The header takes the reader's own background, a light one here, so the white logo turns black.
+  await expect(page.locator("header img")).toHaveCSS("filter", "brightness(0)");
 });
 
 test("theme toggle switches the site without errors, and the chart keeps its own theme", async ({ page }) => {

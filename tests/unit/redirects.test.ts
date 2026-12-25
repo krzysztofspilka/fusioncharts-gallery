@@ -3,7 +3,15 @@ import { REDIRECTS } from "@/lib/redirects";
 import { GET, netlifyRedirects } from "@/lib/edge/netlify-redirects";
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
+import { isSitePage } from "@/lib/discovery/pages";
 import { isWithin, ROUTES } from "@/lib/routes";
+import {
+  NEXTJS_CHART_SLUGS,
+  NEXTJS_DASHBOARD_ROOTS,
+  NEXTJS_DASHBOARD_SLUGS,
+  NEXTJS_MAP_EXAMPLE_SLUGS,
+  NEXTJS_PAGES,
+} from "./fixtures/nextjs-addresses";
 
 const NEW_ROOTS = ["/demos", "/tools", ROUTES.solutions];
 
@@ -55,6 +63,42 @@ describe("redirects from old addresses", () => {
     const to = new Map(REDIRECTS.map((r) => [r.from, r.to]));
     expect(to.get("/tools/lens")).toBe(ROUTES.themeEditor);
     expect(to.get("/lens")).toBe(ROUTES.themeEditor);
+  });
+});
+
+/**
+ * The test above reads today's catalogs, as the redirect list does, so it can't see a demo that was renamed or removed.
+ * This one reads the addresses the Next.js site had, frozen in a fixture.
+ */
+describe("addresses the Next.js site answered", () => {
+  const to = new Map(REDIRECTS.map((r) => [r.from, r.to]));
+  /** The old address has a rule, and the rule ends on a page the site has today. */
+  const lands = (from: string) => {
+    const target = to.get(from);
+    expect(target, `${from} has no redirect`).toBeDefined();
+    expect(isSitePage((target ?? "").split("?")[0]), `${from} -> ${target}`).toBe(true);
+  };
+
+  it("holds the lists as they were frozen", () => {
+    expect(NEXTJS_CHART_SLUGS).toHaveLength(142);
+    expect(NEXTJS_DASHBOARD_SLUGS).toHaveLength(31);
+    expect(NEXTJS_MAP_EXAMPLE_SLUGS).toHaveLength(12);
+  });
+
+  it("still lands every chart demo on a page", () => {
+    for (const slug of NEXTJS_CHART_SLUGS) lands(`/c/${slug}`);
+  });
+
+  it("still lands every dashboard on a page, from each root the section has had", () => {
+    for (const root of NEXTJS_DASHBOARD_ROOTS) {
+      lands(root);
+      for (const slug of NEXTJS_DASHBOARD_SLUGS) lands(`${root}/${slug}`);
+    }
+  });
+
+  it("still lands every map example and every moved page on a page", () => {
+    for (const slug of NEXTJS_MAP_EXAMPLE_SLUGS) lands(`/maps/examples/${slug}`);
+    for (const page of NEXTJS_PAGES) lands(page);
   });
 });
 

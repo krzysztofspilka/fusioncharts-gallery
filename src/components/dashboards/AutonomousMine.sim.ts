@@ -311,7 +311,7 @@ function kindAt(route: Route, d: number): "ramp" | "road" {
 export type Sensor = "eng" | "tyre" | "vib";
 export const SENSORS: { key: Sensor; label: string; unit: string }[] = [
   { key: "eng", label: "Engine temp", unit: "°C" },
-  { key: "tyre", label: "Tyre pressure", unit: "psi" },
+  { key: "tyre", label: "Tire pressure", unit: "psi" },
   { key: "vib", label: "Vibration", unit: "mm/s" },
 ];
 

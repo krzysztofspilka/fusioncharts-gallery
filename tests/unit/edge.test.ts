@@ -1,6 +1,11 @@
+import { readdirSync } from "node:fs";
+import { URLPattern } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { asMarkdown, markdownTwinPath, MARKDOWN_CONTENT_TYPE, pageOfTwin, prefersMarkdown, sameOriginUrl } from "@/lib/edge/markdown";
-import markdown from "../../netlify/edge-functions/markdown";
+import { SITE_PAGES } from "@/lib/discovery/pages";
+import { asMarkdown, asNegotiated, CLOSED_ROBOTS, markdownTwinPath, MARKDOWN_CONTENT_TYPE, pageOfTwin, prefersMarkdown, sameOriginUrl, TWIN_ROBOTS } from "@/lib/edge/markdown";
+import { MARKDOWN_PAGES, markdownPathFor } from "@/lib/markdown/paths";
+import { REDIRECTS } from "@/lib/redirects";
+import markdown, { config } from "../../netlify/edge-functions/markdown";
 
 /** A stand-in credential, so the forwarding test never needs a real one. */
 const DUMMY = "correct horse battery staple";
@@ -73,6 +78,34 @@ describe("Markdown twins: negotiation", () => {
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
     expect(await response.text()).toBe("# Hi");
   });
+
+  it("tells a twin's own noindex from the one a build that isn't indexable sends with every file", () => {
+    expect(TWIN_ROBOTS).toBe("noindex");
+    expect(CLOSED_ROBOTS).toMatch(/\bnoindex\b/);
+    expect(CLOSED_ROBOTS).not.toBe(TWIN_ROBOTS);
+  });
+
+  it("keeps the site's own X-Robots-Tag on a twin, and still says noindex when the host's value doesn't", () => {
+    const from = (value: string) => asMarkdown(new Response("# Hi", { headers: { "X-Robots-Tag": value } }), "https://demo.example.com/x").headers.get("X-Robots-Tag");
+    expect(from(CLOSED_ROBOTS)).toBe(CLOSED_ROBOTS);
+    expect(from("max-snippet:50")).toBe(TWIN_ROBOTS);
+  });
+
+  it("answers at the page's address without the twin's noindex, but with the site's own", async () => {
+    const twin = (robots?: string) => new Response("# Charts", { headers: { "Content-Type": MARKDOWN_CONTENT_TYPE, ...(robots ? { "X-Robots-Tag": robots } : {}) } });
+    const open = asNegotiated(twin(TWIN_ROBOTS), "/demos/charts.md");
+    expect(open.headers.get("X-Robots-Tag")).toBeNull();
+    expect(open.headers.get("Vary")).toBe("Accept");
+    expect(open.headers.get("Content-Location")).toBe("/demos/charts.md");
+    expect(open.headers.get("Content-Type")).toBe(MARKDOWN_CONTENT_TYPE);
+    expect(await open.text()).toBe("# Charts");
+    expect(asNegotiated(twin(" NoIndex "), "/demos/charts.md").headers.get("X-Robots-Tag")).toBeNull();
+    expect(asNegotiated(twin(), "/demos/charts.md").headers.get("X-Robots-Tag")).toBeNull();
+    // A build that isn't indexable: the header it sends with every file stays on the answer.
+    expect(asNegotiated(twin(CLOSED_ROBOTS), "/demos/charts.md").headers.get("X-Robots-Tag")).toBe(CLOSED_ROBOTS);
+    // Two headers, the host's and the twin's, read as one list.
+    expect(asNegotiated(twin(`${TWIN_ROBOTS}, ${CLOSED_ROBOTS}`), "/demos/charts.md").headers.get("X-Robots-Tag")).toBe(`${TWIN_ROBOTS}, ${CLOSED_ROBOTS}`);
+  });
 });
 
 describe("Markdown twins: the edge function", () => {
@@ -131,6 +164,19 @@ describe("Markdown twins: the edge function", () => {
     expect(response?.headers.get("X-Robots-Tag")).toBeNull();
   });
 
+  it("keeps a build that isn't indexable out of search, at the twin's address and at the page's", async () => {
+    // What the host sends for the twin's file on such a build: the header the build wrote into _headers for every address.
+    const file = () => new Response("# Charts", { headers: { "Content-Type": "text/markdown", "X-Robots-Tag": CLOSED_ROBOTS } });
+    const twin = await markdown(new Request("https://demo.example.com/demos/charts.md"), context(file()));
+    expect(twin?.headers.get("X-Robots-Tag")).toBe(CLOSED_ROBOTS);
+    // The page's address asks for the twin through the function's own .md branch, so it gets that same answer.
+    vi.stubGlobal("fetch", vi.fn(async () => twin!));
+    const response = await markdown(new Request("https://demo.example.com/demos/charts", { headers: { accept: "text/markdown" } }), context());
+    expect(await response?.text()).toBe("# Charts");
+    expect(response?.headers.get("X-Robots-Tag")).toBe(CLOSED_ROBOTS);
+    expect(response?.headers.get("Vary")).toBe("Accept");
+  });
+
   it("never sends a visitor's credentials or cookies to another site", async () => {
     const fetcher = vi.fn(async () => new Response("# Stolen"));
     vi.stubGlobal("fetch", fetcher);
@@ -159,6 +205,61 @@ describe("Markdown twins: the edge function", () => {
     vi.stubGlobal("fetch", fetcher);
     const request = new Request("https://demo.example.com/demos/charts", { method: "POST", headers: { accept: "text/markdown" } });
     expect(await markdown(request, context())).toBeUndefined();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
+
+describe("Markdown twins: where the edge function runs", () => {
+  /** True when Netlify never calls the function for `path`: its patterns are read as `URLPattern` path names. */
+  const skipped = (path: string) => config.excludedPath.some((pattern) => new URLPattern({ pathname: pattern }).test({ pathname: path }));
+
+  /** Every file in public/, as the address the build serves it at. */
+  const publicFiles = readdirSync(new URL("../../public", import.meta.url), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => `${entry.parentPath.replace(/\\/g, "/").replace(/^.*\/public/, "")}/${entry.name}`);
+  /** Files nobody asks for: Netlify reads `_headers` and never serves it, and `.nojekyll` is for GitHub Pages. */
+  const NEVER_REQUESTED = new Set(["/_headers", "/.nojekyll"]);
+  /** One of each kind of file the build itself writes. */
+  const BUILT = [
+    "/_astro/page.DMLrO-SQ.js",
+    "/_astro/SiteLayout.Bq1x2f3a.css",
+    "/_astro/inter-latin-400-normal.C38fXH4l.woff2",
+    "/_astro/inter-latin-400-normal.CyCys3Eg.woff",
+    "/thumbs/dark/column-chart.svg",
+    "/og/demos/column-chart.png",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/connectors/feed.txt",
+    "/demos/charts.html",
+    "/404.html",
+  ];
+  const staticFiles = [...publicFiles.filter((path) => !NEVER_REQUESTED.has(path)), ...BUILT];
+
+  it("runs for every page, every twin and every old address", () => {
+    expect(SITE_PAGES.length).toBeGreaterThan(300);
+    for (const page of SITE_PAGES) expect(skipped(page), page).toBe(false);
+    for (const page of MARKDOWN_PAGES) expect(skipped(markdownPathFor(page)!), page).toBe(false);
+    for (const { from } of REDIRECTS) expect(skipped(from), from).toBe(false);
+    // A page's address with a trailing slash, and an address that doesn't exist.
+    for (const path of ["/demos/charts/", "/nope", "/nope.md"]) expect(skipped(path), path).toBe(false);
+  });
+
+  it("skips every static file the site sends out", () => {
+    expect(publicFiles.length).toBeGreaterThan(30);
+    for (const file of staticFiles) expect(skipped(file), file).toBe(true);
+  });
+
+  it("skips only files it would have passed through anyway", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    for (const file of staticFiles) {
+      expect(file.endsWith(".md"), file).toBe(false);
+      expect(markdownTwinPath(file), file).toBeNull();
+      // Even a client that asks for Markdown gets the file itself.
+      expect(await markdown(new Request(`https://demo.example.com${file}`, { headers: { accept: "text/markdown" } }), { next: vi.fn() }), file).toBeUndefined();
+    }
     expect(fetcher).not.toHaveBeenCalled();
   });
 });

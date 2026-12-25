@@ -472,7 +472,7 @@ export default function SocialMonitoring() {
           <LiveChart
             packs={TREE}
             type="treemap"
-            label="Treemap of topics sized by mentions in the last 15 minutes and coloured by the change in net sentiment over the last hour. Click a tile to filter the board"
+            label="Treemap of topics sized by mentions in the last 15 minutes and colored by the change in net sentiment over the last hour. Click a tile to filter the board"
             className="h-[340px] w-full"
             version="tree"
             interactive

@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import { LoadFailed } from "@/components/ErrorBoundary";
 import { FusionRender } from "@/components/FusionRender";
-import { CONTROL, StatusBadge, StatusIcon, statusText, TONE_TEXT, useChartsReady, type Status } from "@/components/dashboards/kit";
+import { CONTROL, StatusBadge, StatusIcon, statusText, TONE_TEXT, useChartsReady, useMapReady, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
@@ -27,8 +28,16 @@ const MAP_PACKS: Pack[] = ["maps"];
  */
 export const MapChart = memo(
   function MapChart({ label, height, build, onReady }: { label: string; height: number; build: () => object; onReady: (chart: FusionChartInstance) => void }) {
-    const ready = useChartsReady(MAP_PACKS, MAP_ALIAS);
-    if (!ready) return <div className="animate-pulse rounded-xl bg-surface2" style={{ height }} aria-hidden="true" />;
+    const map = useMapReady(MAP_PACKS, MAP_ALIAS);
+    // The map comes from the CDN. When that fails, its own box says so and offers another try.
+    if (map.failed) {
+      return (
+        <div style={{ height }}>
+          <LoadFailed what="map" onRetry={map.retry} className="rounded-xl bg-surface2" />
+        </div>
+      );
+    }
+    if (!map.ready) return <div className="animate-pulse rounded-xl bg-surface2" style={{ height }} aria-hidden="true" />;
     return <MountedMap label={label} height={height} build={build} onReady={onReady} />;
   },
   (a, b) => a.height === b.height && a.label === b.label,
@@ -514,7 +523,7 @@ export function SeasonBar({
 
 export function HeatLegend({ stops }: { stops: { code: string; label: string }[] }) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Colour key, share of staffed beds full">
+    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Color key, share of staffed beds full">
       {stops.map((s) => (
         <Key key={s.label} color={s.code} label={s.label} />
       ))}

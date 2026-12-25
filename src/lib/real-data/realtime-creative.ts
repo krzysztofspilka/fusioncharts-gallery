@@ -63,7 +63,7 @@ export const REALTIME_CREATIVE = {
         { body: "Comet Hale–Bopp", text: "Closest to the Sun on 1 April 1997" },
       ],
     } satisfies Orbits,
-    note: "Positions on 1 January each year, seen from the centre of the Sun; the chart moves in straight steps between them. Negative speeds mean the body is heading towards the Sun. Bubble size is the time one orbit takes, from 33 years to about 2,400.",
+    note: "Positions on 1 January each year, seen from the center of the Sun; the chart moves in straight steps between them. Negative speeds mean the body is heading towards the Sun. Bubble size is the time one orbit takes, from 33 years to about 2,400.",
     sources: [
       {
         name: "NASA JPL Horizons: Halley's Comet from the Sun, 1980 to 2030",

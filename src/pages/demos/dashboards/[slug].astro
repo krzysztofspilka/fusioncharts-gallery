@@ -1,8 +1,9 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
+import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
 import { DashboardPage, dashboardMetadata } from "@/components/dashboards/DashboardPage";
 import { DashboardView } from "@/components/dashboards/registry";
-import { DASHBOARDS } from "@/lib/dashboards";
+import { DASHBOARDS, getDashboard } from "@/lib/dashboards";
 
 export function getStaticPaths() {
   return DASHBOARDS.map((dashboard) => ({ params: { slug: dashboard.slug } }));
@@ -15,6 +16,7 @@ if (!meta) throw new Error(`No dashboard for "${slug}"`);
 
 <SiteLayout title={meta.title} description={meta.description}>
   <DashboardPage slug={slug}>
+    <ChartsOnPage packs={getDashboard(slug)?.packs ?? []} />
     <DashboardView client:load slug={slug} />
   </DashboardPage>
 </SiteLayout>

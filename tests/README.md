@@ -1,6 +1,6 @@
 # Tests
 
-There are two layers. Unit tests check pure logic in Node with Vitest, in under a second. Browser tests run with Playwright against the built site.
+There are two layers. Unit tests check pure logic in Node with Vitest, in about ten seconds. Browser tests run with Playwright against the built site.
 
 ## Unit tests
 
@@ -11,24 +11,35 @@ pnpm test:unit:watch   # while you work
 
 | File | What it covers |
 | --- | --- |
-| `unit/redirects.test.ts` | The list of old addresses and the Netlify `_redirects` file. Each address has one rule, and each lands on a page of the new site in one step |
+| `unit/redirects.test.ts` | The list of old addresses and the Netlify `_redirects` file. Each address has one rule, and each lands on a page of the new site in one step. Every address the Next.js site had, frozen in `unit/fixtures/nextjs-addresses.ts`, still has its rule |
 | `unit/navigation.test.ts` | Which section and sidebar a page belongs to, and Prev and Next. Every demo has its own slug and one category |
 | `unit/maps.test.ts` | The map tree and map search. Map addresses and the seeded sample data |
-| `unit/share-link.test.ts` | Theme Editor share links. A good link round-trips, and a bad one is cleaned or refused |
-| `unit/realtime-feed.test.ts` | Real-time demo feeds pause when the tab is hidden, the chart is off screen or the reader pauses them, and start paused under reduced motion |
-| `unit/editor-theme.test.ts` | Theme Editor settings, and the colour and contrast checks behind them |
+| `unit/share-link.test.ts` | Theme Editor share links. A good link round-trips, with every row the data grid allows and a palette applied in either mode, and a bad one is cleaned or refused |
+| `unit/realtime-feed.test.ts` | Real-time demo feeds pause when the tab is hidden, the chart is off screen or the reader pauses them, and start paused under reduced motion. The shared clock keeps ticking when a subscriber throws |
+| `unit/editor-theme.test.ts` | Theme Editor settings, the grid lines its exported code draws, and the colour and contrast checks behind them |
 | `unit/thumbnails.test.ts` | Gallery tile colours match the site theme in `src/styles/global.css` |
 | `unit/markdown.test.ts` | Markdown twins. Every page in the catalogs has one. Each twin has front matter and a single H1, with no HTML |
 | `unit/discovery.test.ts` | robots.txt in both `SITE_INDEXING` modes, the sitemap, llms.txt and llms-full.txt, and the JSON-LD of each kind of page against schema.org's types |
-| `unit/edge.test.ts` | The Netlify edge function for the Markdown twins: content type, `Accept` negotiation, and forwarding credentials to the twin |
-| `unit/edge-csp.test.ts` | The inline-script hashes that replace `'unsafe-inline'` in the content security policy in `_headers` |
+| `unit/edge.test.ts` | The Netlify edge function for the Markdown twins. It sets the content type and answers `Accept` negotiation, and never sends a visitor's credentials to another site. It runs for every page and twin, and skips every static file in `public/`. A build that isn't indexable stays out of search at both addresses |
+| `unit/edge-csp.test.ts` | What the build does to `_headers`. Hashes replace `'unsafe-inline'` in the content security policy, and a build that isn't indexable gets `X-Robots-Tag` for every address. The policy names no outside host to fetch from. A production build that would keep `'unsafe-inline'` stops |
 | `unit/ai-prompt.test.ts` | The AI prompt tab on demos and maps, and the Theme Editor's prompt |
 | `unit/real-data.test.ts` | Every real-data module: its series, sources and copy helpers |
 | `unit/dashboard-sources.test.ts` | The dashboards that replay real data, and the sources they name |
-| `unit/map-examples.test.ts` | Map example models, such as the route map's journey times, and hover on the newer examples |
+| `unit/map-examples.test.ts` | Map example models, such as the route map's journey times, and hover on the newer examples. An example on real facts names sources on two sites, and every other one says it is simulated |
 | `unit/drawing-caption.test.ts` | Custom drawings keep clear of their caption at every card size |
 | `unit/story-numbers.test.ts` | The home page story's scales and figures |
 | `unit/comparisons.test.ts` | The Comparisons section: each library's facts and sources, and its pages in the sitemap and the Markdown twins |
+| `unit/connectors.test.ts` | The Connectors catalog, its live pages and their Markdown twins. Every tile has short copy and a documentation link. A tile that says FusionCharts does the work proves it with FusionCharts' own page. Each live page has its words, its code and sample files of this site, and the rows a page parses itself are read right. The sample feed gives the same answer from the Astro endpoint and from the second edge function |
+| `unit/catalog-data.test.ts` | The catalog covers every chart type, and every builder and snippet is whole. Real demos ignore the seed and cite two sources or more, and simulated ones say so |
+| `unit/code-tab.test.ts` | Demos that work out their data in the Code tab print code that gives the chart's own data. Every Svelte snippet runs too |
+| `unit/stock.test.ts` | The Stock & Trading builders. Each demo builds its config and table, and the indicator maths matches the code printed beside it |
+| `unit/math.test.ts` | The shared number helpers in `src/lib/math.ts`, such as `clamp` and the seeded normal draw |
+| `unit/projections.test.ts` | Map projections. Places land where they should on the Europe and world maps, and distances and the sun's position are right |
+| `unit/og-text.test.ts` | Share pictures draw their text as outlines, in the right place and size |
+| `unit/versions.test.ts` | The FusionCharts CDN address names the version of `fusioncharts` that is installed |
+| `unit/us-spelling.test.ts` | The site's copy is in US spelling. It reads the strings a reader sees in the source, the Astro files and the map wiki, and fails on a UK spelling. Its header lists what it leaves alone, such as source names and code |
+| `unit/api-reference.test.ts` | Each demo's API reference link goes to an attributes page the FusionCharts docs have. It uses no network: `unit/fixtures/docs-attribute-pages.ts` holds the docs' list |
+| `unit/chart-preload.test.ts` | The build gives a page with a chart one preload link for FusionCharts, under the site's base path, and no other page |
 | `unit/thumbs-cartesian.test.ts`, `unit/thumb-shapes.test.ts`, `unit/thumbnail-shapes.test.ts` | Gallery tile drawings: axes, number formats and the shapes of special chart types |
 
 Unit tests import from `src/lib` freely, through the `@/` alias in `vitest.config.mts`. New pure logic gets a unit test here first. Keep Playwright for what needs a page, such as rendering and layout.
@@ -47,23 +58,29 @@ PORT=4321 pnpm test:e2e tests/site.spec.ts --project=chromium
 
 The dev server is slower, because it compiles each page on its first visit. It suits a quick check while you work. Run the full suite on the build before you push.
 
-There are two projects. `chromium` is desktop Chrome at 1280 by 720, and `mobile` is a Pixel 7. The long sweeps, such as every demo page, run on desktop only. So do the checks that run in Node. CI runs both projects.
+There are two projects. `chromium` is desktop Chrome at 1280 by 720, and `mobile` is a Pixel 7. The long sweeps, such as every demo page, run on desktop only. So do the checks that run in Node, and the check of the security headers. CI runs both projects.
 
 | File | What it covers | Projects |
 | --- | --- | --- |
-| `site.spec.ts` | The home page and the Charts gallery. A demo page's tabs and keyboard shortcuts. The sidebar keeps its state between pages. The site's frame and the 404 page | desktop and mobile |
+| `site.spec.ts` | The home page and the Charts gallery. A demo page's tabs and keyboard shortcuts, which the shortcuts sheet can switch off. Fullscreen keeps the keyboard inside the card. The sidebar keeps its state between pages. The site's frame and the 404 page | desktop and mobile |
 | `redirects.spec.ts` | Every old address has a redirect page. One address of each kind lands on its new page in one step, with its query and `#fragment`. A Theme Editor share link keeps its state, and the move works without JavaScript | desktop |
 | `demos.spec.ts` | Every Charts and Stock demo draws real chart shapes and its data summary, with no console errors | desktop |
-| `catalog-data.spec.ts` | The catalog covers every chart type, and every builder and snippet is whole. Runs in Node | desktop |
-| `code-tab.spec.ts` | Demos that work out their data in the Code tab print code that gives the chart's own data. Runs in Node | desktop |
 | `react-snippets.spec.ts` | React and TypeScript snippets import paths that exist and compile under strict TypeScript. Runs in Node | desktop |
-| `tools.spec.ts` | The Map explorer, with clicks down from the world and back, and the Theme Editor, on both layouts | desktop and mobile |
+| `chart-card.spec.ts` | The chart card. Drag demos drag for real and reset. The theme menu keeps its choice, and breadcrumbs lead back to the gallery | desktop and mobile |
+| `scroll.spec.ts` | The mouse wheel scrolls the page over a time series chart | desktop |
+| `tools.spec.ts` | The Map explorer, with clicks down from the world and back, and the Theme Editor, on both layouts. The editor's code drawer opens as a dialog that takes the focus | desktop and mobile |
 | `dashboards.spec.ts` | The Dashboards gallery and every dashboard. Old dashboard links and the shared clock | desktop and mobile |
+| `dashboards-real-*.spec.ts` | The dashboards that replay real data, in six files by field, such as `dashboards-real-energy.spec.ts`. Each labels what is real and what is simulated, and names its sources. Every control answers a real click | desktop and mobile |
 | `map-demos.spec.ts` | The Maps overview and every map example, each with its map first | desktop and mobile |
 | `solutions.spec.ts` | The Solutions page and its dashboard links | desktop and mobile |
+| `comparisons.spec.ts` | The Comparisons section, from its overview to one comparison with its sources. The Dynamic Comparison adds and removes libraries, and keeps them in the address | desktop and mobile |
+| `connectors.spec.ts` | The Connectors page: every tile, its link, and the sidebar that lists and finds them. Then each live page: its parts, and its demo answering real typing, picks, a pasted range and a file | desktop and mobile |
 | `accessibility.spec.ts` | axe checks in both site themes on one page per template, the phone panels when open, and the command menu as a combobox | desktop and mobile |
 | `discovery.spec.ts` | llms.txt and every link in it, robots.txt agrees with the pages' robots tag, the sitemap is valid XML and every page in it answers. One page of each kind has its canonical, its Markdown twin and JSON-LD that matches its breadcrumbs. Runs with JavaScript off | desktop |
 | `markdown.spec.ts` | One Markdown twin of each kind is served as Markdown and matches its page's description. Its links lead to real pages, and demo pages link to their twin. Runs in Node | desktop |
+| `seo.spec.ts` | What search engines and link previews read, with JavaScript off, from each page's head to its headings. Every page in the sitemap names itself as canonical | desktop |
+| `showcase.spec.ts` | The home page's scroll story. Every chapter's chart draws, and the scene follows the scroll. Reduced motion and the pause control stop it. On a narrow screen each line comes in with the scroll and stays at the foot of the screen, and a phone's address bar never moves the scene | desktop and mobile |
+| `csp.spec.ts` | The build under its own security headers, from `dist/_headers`. One page of each kind works with nothing blocked. A script injected into a page is refused, and so is a fetch from another site. It needs the build, so it skips on the dev server | desktop |
 | `snippets.spec.ts` | Every demo's standalone HTML snippet, run against the FusionCharts CDN | desktop, opt-in |
 
 The snippet check needs internet access and takes a few minutes, so it only runs when asked:
@@ -72,7 +89,11 @@ The snippet check needs internet access and takes a few minutes, so it only runs
 CHECK_SNIPPETS=1 pnpm test:e2e tests/snippets.spec.ts --project=chromium
 ```
 
-`react-snippets.spec.ts` compiles its snippets in the test output folder, and TypeScript finds `react` by walking up to the repo's `node_modules`. Keep that folder inside the repo: don't move it elsewhere with `--output`.
+`csp.spec.ts` checks the built policy, which the dev server and `astro preview` never send by themselves. Run it with no `PORT` set, so Playwright builds the site and serves that build: `pnpm test:e2e tests/csp.spec.ts --project=chromium`. In CI it fails if the server is not serving `dist/`.
+
+Maps other than `world` and `usa` load from the FusionCharts CDN, in the tests as on the site. So `map-demos.spec.ts` and `tools.spec.ts` need internet access too, and a slow CDN shows up there first.
+
+`react-snippets.spec.ts` runs in Node, but it stays a Playwright spec. It compiles every snippet under strict TypeScript, which takes far longer than a unit test should, and it writes the snippets into Playwright's output folder. TypeScript finds `react` by walking up from there to the repo's `node_modules`. Keep that folder inside the repo: don't move it elsewhere with `--output`.
 
 ## Writing a spec
 
@@ -87,6 +108,8 @@ CHECK_SNIPPETS=1 pnpm test:e2e tests/snippets.spec.ts --project=chromium
 | `withBase(path)` | Adds the base path to an address you open or look for in an `href` |
 | `linkTo(path)` | A CSS selector for links to a page |
 | `collectErrors(page)` | Gathers console errors and page errors, to check at the end |
+| `chartsDrawn(page)` | Waits until every chart on the page has loaded and drawn, so the layout is final |
+| `ticked(page)` | Waits for a live dashboard or map to move on by one step |
 
 **Wait for hydration.** Each page arrives as finished HTML, and its React islands hydrate afterwards, often after the `load` event. A click or a key press before then does nothing. `visit()` waits for three things in turn:
 

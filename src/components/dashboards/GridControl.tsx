@@ -540,7 +540,7 @@ export default function GridControl() {
             packs={POWER}
             type="dragnode"
             interactive
-            label={`Single-line diagram of the ${level} kV network. Substations are boxes. Circuits are links coloured by loading, with arrows in the direction of power flow. Open breakers are dashed. Click a substation or a circuit for its details`}
+            label={`Single-line diagram of the ${level} kV network. Substations are boxes. Circuits are links colored by loading, with arrows in the direction of power flow. Open breakers are dashed. Click a substation or a circuit for its details`}
             className="h-[440px] w-full sm:h-[520px] xl:h-auto xl:min-h-[560px] xl:flex-1"
             version={version}
             build={() => networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, false)}
@@ -674,7 +674,7 @@ export default function GridControl() {
             onReady={keep("heat")}
             events={heatEvents}
           />
-          <Keys label="Heat map colours" className="mt-2">
+          <Keys label="Heat map colors" className="mt-2">
             {HEAT_BANDS.map((b, i) => (i < 3 ? null : <Key key={b.label} color={heatColor(mode, i)} label={b.label} />))}
           </Keys>
           <div className="mt-3 flex items-center gap-4 border-t border-line pt-3">

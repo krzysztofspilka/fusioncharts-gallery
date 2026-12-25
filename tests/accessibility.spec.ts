@@ -1,19 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { chartHref } from "@/lib/catalog";
+import { comparisonHref, DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { dashboardHref } from "@/lib/dashboards";
 import { mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
-import { visit, withBase } from "./helpers";
+import { openCommandMenu, visit } from "./helpers";
 
 /** One page of each template, and whether it draws FusionCharts, which axe should only check once they have drawn. */
 const PAGES: { path: string; charts?: boolean }[] = [
   { path: ROUTES.home },
   { path: ROUTES.charts },
-  ...["column-chart", "pie-chart", "realtime-line"].map((slug) => ({ path: chartHref({ slug }), charts: true })),
+  // A Gantt chart and an org chart keep their width on a phone and scroll sideways in their card.
+  ...["column-chart", "pie-chart", "realtime-line", "gantt", "org-chart"].map((slug) => ({ path: chartHref({ slug }), charts: true })),
   { path: chartHref({ slug: "stock-chart-with-volume" }), charts: true },
   { path: ROUTES.dashboards },
-  ...["trading-desk", "retirement-odds", "ops-center", "earthquake-watch", "social-monitoring", "mars-mission", "payments-fraud"].map((slug) => ({
+  ...["trading-desk", "retirement-odds", "ops-center", "earthquake-watch", "social-monitoring", "mars-mission", "payments-fraud", "revenue-drilldown", "grid-control", "match-day"].map((slug) => ({
     path: dashboardHref(slug),
     charts: true,
   })),
@@ -23,6 +25,9 @@ const PAGES: { path: string; charts?: boolean }[] = [
   { path: ROUTES.solutions },
   { path: ROUTES.themeEditor, charts: true },
   { path: ROUTES.comparisons },
+  { path: comparisonHref("highcharts") },
+  { path: DYNAMIC_PATH },
+  { path: ROUTES.connectors },
   { path: "/this-page-does-not-exist" },
 ];
 
@@ -48,10 +53,6 @@ for (const theme of THEMES) {
 
     for (const { path, charts } of PAGES) {
       test(`no serious accessibility violations on ${path}`, async ({ page }) => {
-        if (path === ROUTES.comparisons) {
-          const response = await page.request.get(withBase(path));
-          test.skip(response.status() === 404, "the Comparisons section is not built yet");
-        }
         await visit(page, path);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         if (charts) await page.locator("main .fc-canvas svg").first().waitFor({ timeout: 30_000 });
@@ -61,7 +62,7 @@ for (const theme of THEMES) {
 
     test("no serious accessibility violations with the command menu open", async ({ page }) => {
       await visit(page, ROUTES.charts);
-      await page.keyboard.press("Control+k");
+      await openCommandMenu(page);
       const menu = page.getByRole("dialog", { name: "Command menu" });
       await expect(menu.getByRole("combobox", { name: "Command menu search" })).toBeFocused();
       await expect(menu.getByRole("option").first()).toBeVisible();
@@ -93,7 +94,7 @@ test.describe("command menu", () => {
     await visit(page, ROUTES.charts);
     const search = page.getByLabel("Search the chart gallery");
     await search.focus();
-    await page.keyboard.press("Control+k");
+    await openCommandMenu(page);
     const menu = page.getByRole("dialog", { name: "Command menu" });
     const box = menu.getByRole("combobox", { name: "Command menu search" });
     await expect(box).toBeFocused();

@@ -81,8 +81,8 @@ describe("the AI prompt tab", () => {
     const gotchas = (slug: string) => sections(aiPromptFor(slug, "light")).Gotchas;
     expect(gotchas("drag-column")).toContain("top edge");
     expect(gotchas("time-series")).toContain("`DataStore`");
-    expect(sections(aiPromptFor("realtime-angular-gauge", "light")).Behaviour).toContain("chart.feedData(nextFeed())");
-    expect(sections(aiPromptFor("half-a-million-points", "light")).Behaviour).toContain("fetch(");
+    expect(sections(aiPromptFor("realtime-angular-gauge", "light")).Behavior).toContain("chart.feedData(nextFeed())");
+    expect(sections(aiPromptFor("half-a-million-points", "light")).Behavior).toContain("fetch(");
     expect(sections(aiPromptFor("half-a-million-points", "light")).Data).toMatch(/loads the full series from `\/data\/[^`]+`/);
     expect(sections(aiPromptFor("globe-with-bubbles", "light")).Setup).toContain("`d3-geo`");
   });
@@ -93,7 +93,7 @@ describe("the AI prompt tab", () => {
     expect(parts.Setup).toContain("`fusionmaps/maps/fusioncharts.france`");
     expect(parts.Setup).toContain("Install `fusionmaps` as well");
     expect(parts.Gotchas).toContain("definition file");
-    expect(parts.References).toContain("https://www.fusioncharts.com/dev/maps/fusionmaps-attributes");
+    expect(parts.References).toContain("https://www.fusioncharts.com/dev/maps/attribute-reference");
     expect(JSON.parse(jsonBlocks(parts.Data)[0])).toEqual(mapSource("france", "France").config.dataSource);
     expect(snippetFiles(mapSource("france", "France"), "prompt")[0].code).toBe(prompt);
   });

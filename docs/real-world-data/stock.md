@@ -72,7 +72,7 @@ Status is one of these:
 | `multi-timeframe-view` | The dollar in yen by week, month and quarter | Fed H.10, ECB | Real, grouped from daily rates. Goes back to 2023 for 16 quarters |
 | `pitchfork` | A pitchfork from three weekly turning points | Fed H.10, ECB | Real, weekly |
 
-Totals: 42 real, 11 simulated. `SIMULATED` in `tests/catalog-data.spec.ts` lists the 11, and the test checks the other 42 as real.
+Totals: 42 real, 11 simulated. `SIMULATED` in `tests/unit/catalog-data.test.ts` lists the 11, and the test checks the other 42 as real.
 
 `anchored-vwap` was meant to be intraday in the brief. Its builder is daily and needs volume, so it stays simulated with the other volume demos.
 

@@ -399,10 +399,10 @@ export function step(prev: Plant): Plant {
   if (!p.tripped) {
     let cause: string | null = null;
     if (p.turbineTripped && prev.load > 50) cause = "Turbine trip above P-9";
-    else if (prev.pzrP < LIMITS.pzrPLowTrip) cause = "Pressuriser pressure low";
+    else if (prev.pzrP < LIMITS.pzrPLowTrip) cause = "Pressurizer pressure low";
     else if (prev.power > LIMITS.powerTrip) cause = "Power range high flux";
     else if (Math.min(...prev.sg) < LIMITS.sgLowLow) cause = "SG low-low level";
-    else if (prev.pzrL > LIMITS.pzrLHighTrip) cause = "Pressuriser level high";
+    else if (prev.pzrL > LIMITS.pzrLHighTrip) cause = "Pressurizer level high";
     if (cause) {
       p.tripped = true;
       p.tripAt = p.tick * DT;
@@ -512,8 +512,8 @@ const ALARMS: AlarmDef[] = [
   { id: "msl-rad", priority: 1, tag: "RM-MSL-C", text: "Main steam line radiation high", when: (p) => p.rad > LIMITS.radHigh, value: (p) => `${f1(p.rad)} µSv/h` },
   { id: "sg-hh", priority: 1, tag: "SG-L-HH", text: "SG level high-high", when: (p) => Math.max(...p.sg) > LIMITS.sgHighHigh, value: (p) => worstSg(p, true) },
   { id: "turb-trip", priority: 1, tag: "TG-TRIP", text: "Turbine trip", when: (p) => p.turbineTripped, value: () => "Stop valves shut" },
-  { id: "pzr-p-lo", priority: 2, tag: "PZR-P-LO", text: "Pressuriser pressure low", when: (p) => p.pzrP < LIMITS.pzrPLow, value: (p) => `${f2(p.pzrP)} MPa` },
-  { id: "pzr-l-dev", priority: 2, tag: "PZR-L-DEV", text: "Pressuriser level below program", when: (p) => p.pzrL < p.pzrProg - 5, value: (p) => `${f1(p.pzrL)}%` },
+  { id: "pzr-p-lo", priority: 2, tag: "PZR-P-LO", text: "Pressurizer pressure low", when: (p) => p.pzrP < LIMITS.pzrPLow, value: (p) => `${f2(p.pzrP)} MPa` },
+  { id: "pzr-l-dev", priority: 2, tag: "PZR-L-DEV", text: "Pressurizer level below program", when: (p) => p.pzrL < p.pzrProg - 5, value: (p) => `${f1(p.pzrL)}%` },
   { id: "sg-ll", priority: 2, tag: "SG-L-LL", text: "SG level low-low", when: (p) => Math.min(...p.sg) < LIMITS.sgLowLow, value: (p) => worstSg(p, false) },
   { id: "cae-rad", priority: 2, tag: "RM-CAE", text: "Condenser air ejector radiation", when: (p) => p.rad > LIMITS.radAlert, value: (p) => `${f1(p.rad)} µSv/h` },
   { id: "subcool", priority: 2, tag: "RCS-SUBC", text: "Subcooling margin low", when: (p) => p.subcool < LIMITS.subcoolLow, value: (p) => `${f1(p.subcool)} °C` },
@@ -586,7 +586,7 @@ export function safetyFunctions(p: Plant): Csf[] {
     key: "inv",
     name: "Inventory",
     state: p.pzrL < LIMITS.letdownIso || p.pzrL > LIMITS.pzrLHighTrip ? "yellow" : "sat",
-    detail: `Pressuriser ${p.pzrL.toFixed(0)}%`,
+    detail: `Pressurizer ${p.pzrL.toFixed(0)}%`,
   };
   return [subcrit, cooling, heat, integrity, containment, inventory];
 }

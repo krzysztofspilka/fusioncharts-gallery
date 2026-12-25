@@ -49,6 +49,44 @@ async function readTo(page: Page, selector: string, middle = false) {
   }
 }
 
+/** A screen's line and the globe, as they stand at one place in the scroll. */
+interface Drawn {
+  y: number;
+  /** The line's opacity, and how far below its place it sits, in pixels. */
+  lit: number;
+  rise: number;
+  /** The globe's radius on screen, in pixels. */
+  globe: number;
+}
+
+/**
+ * The line and the globe once the stage has drawn the reader's place and nothing is still changing: the scroll, the
+ * globe and the line's style all hold for three frames in a row. A line that fades on a timer is still changing, so it
+ * is read only once it has finished.
+ */
+const settled = (page: Page, line: string) =>
+  page.evaluate(
+    (selector) =>
+      new Promise<Drawn>((done) => {
+        const line = document.querySelector<HTMLElement>(selector);
+        const globe = document.querySelector<HTMLElement>(".story-globe");
+        if (!line || !globe) throw new Error("No line or globe");
+        let last = "";
+        let same = 0;
+        const read = () => {
+          const style = getComputedStyle(line);
+          const now = `${scrollY} ${globe.dataset.view} ${style.opacity} ${style.transform}`;
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same < 3) return void requestAnimationFrame(read);
+          const rise = style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42;
+          done({ y: scrollY, lit: Number(style.opacity), rise, globe: Number((globe.dataset.view ?? "").split(",")[2]) });
+        };
+        requestAnimationFrame(read);
+      }),
+    line,
+  );
+
 test("the story opens on a quotation and draws every chapter's chart without errors", async ({ page }) => {
   test.slow();
   const errors = collectErrors(page);
@@ -227,6 +265,222 @@ test("the pause control is hidden until a keyboard reaches it, and stops all mot
   await expect(page.locator(".story")).toHaveAttribute("data-motion", "on");
 });
 
+/** Whether the page shows the story's wide layout, where every line sits in the flow of the page. */
+const isWide = (page: Page) => page.evaluate(() => matchMedia("(min-width: 1024px)").matches);
+
+/**
+ * Reads the Moon's screen in by thumb, on a narrow screen: a long camera move brings that screen in. It starts with
+ * the chapter's opener at the top of the screen, where the scene rests on the opener's globe, and drags on in short
+ * strokes until the Moon's screen is in the middle of the phone's. Each stroke is a real touch scroll, and each place
+ * is read once the stage has drawn it. Returns the line and the globe at every place, and where the reading ended.
+ */
+async function thumbToTheMoon(page: Page) {
+  const step = '#reach [data-step="0"]';
+  const line = `${step} .story-say`;
+  await readTo(page, "#reach .story-opener");
+  const end = await page.locator(step).evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return box.top + scrollY + box.height / 2 - innerHeight / 2;
+  });
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+  expect(viewport.height).toBeGreaterThan(0);
+  const touch = await page.context().newCDPSession(page);
+  const samples = [await settled(page, line)];
+  for (let i = 0; i < 60 && samples[samples.length - 1].y < end; i++) {
+    await touch.send("Input.synthesizeScrollGesture", {
+      x: Math.round(viewport.width / 2),
+      y: Math.round(viewport.height * 0.7),
+      yDistance: -Math.round(viewport.height * 0.07),
+      speed: 800,
+      gestureSourceType: "touch",
+      preventFling: true,
+    });
+    samples.push(await settled(page, line));
+  }
+  expect(samples[samples.length - 1].y).toBeGreaterThanOrEqual(end);
+  return samples;
+}
+
+test("on a narrow screen a line comes in with the scroll, in step with the globe", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await visit(page, DEBUG);
+  test.skip((await frames(page)) === null, "No WebGL here");
+  const story = page.locator(".story");
+  if (await isWide(page)) {
+    // Wide screens keep every line in the flow of the page, lit, and it scrolls into place beside the picture.
+    expect(await story.getAttribute("data-lines")).toBeNull();
+    for (const line of await page.locator(".story-say").all()) await expect(line).toHaveCSS("opacity", "1");
+    return;
+  }
+  await expect(story).toHaveAttribute("data-lines", "scroll");
+
+  const samples = await thumbToTheMoon(page);
+  const first = samples[0];
+  const last = samples[samples.length - 1];
+  // Before the move the line is not there; after it the line is lit and in its place, and the camera has pulled back.
+  expect(first.lit).toBe(0);
+  expect(last.lit).toBe(1);
+  expect(last.rise).toBe(0);
+  expect(first.globe).toBeGreaterThan(last.globe * 4);
+
+  // How far the globe has come, 0 to 1. Its size changes in proportion, so the logarithm measures the way.
+  const way = (s: Drawn) => Math.log(s.globe / first.globe) / Math.log(last.globe / first.globe);
+  // They start together: while the globe rests, no line; once the line shows, the globe is moving.
+  for (const s of samples.filter((s) => way(s) <= 0.001)) expect(s.lit).toBeLessThanOrEqual(0.05);
+  for (const s of samples.filter((s) => s.lit > 0.05)) expect(way(s)).toBeGreaterThan(0);
+  // While the globe is on its way, so is the line: showing, and still below its place.
+  const moving = samples.filter((s) => way(s) > 0.02 && way(s) < 0.98);
+  expect(moving.length).toBeGreaterThanOrEqual(4);
+  for (const s of moving) {
+    expect(s.lit).toBeGreaterThan(0);
+    expect(s.rise).toBeGreaterThan(0);
+  }
+  // It follows the scroll, not a timer: at rest part of the way in, it stays part of the way in.
+  const partly = new Set(samples.filter((s) => s.lit > 0.02 && s.lit < 0.98).map((s) => s.lit));
+  expect(partly.size).toBeGreaterThanOrEqual(2);
+  // It only ever comes in on the way down: brighter and higher at every place.
+  for (let i = 1; i < samples.length; i++) {
+    expect(samples[i].lit).toBeGreaterThanOrEqual(samples[i - 1].lit);
+    expect(samples[i].rise).toBeLessThanOrEqual(samples[i - 1].rise);
+  }
+  // They finish together: the line settles as the globe arrives, not before and not after.
+  const settledAt = samples.find((s) => s.rise <= 0.5);
+  const arrivedAt = samples.find((s) => way(s) >= 0.999);
+  expect(settledAt && way(settledAt)).toBeGreaterThanOrEqual(0.98);
+  expect(arrivedAt?.rise).toBeLessThanOrEqual(1);
+  expect(arrivedAt?.lit).toBe(1);
+});
+
+test("with reduced motion a narrow screen's lines still light with the scroll, and nothing rises", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await visit(page, DEBUG);
+  test.skip((await frames(page)) === null, "No WebGL here");
+  const story = page.locator(".story");
+  await expect(story).toHaveAttribute("data-motion", "off");
+  if (await isWide(page)) {
+    expect(await story.getAttribute("data-lines")).toBeNull();
+    for (const line of await page.locator(".story-say").all()) await expect(line).toHaveCSS("opacity", "1");
+    return;
+  }
+  await expect(story).toHaveAttribute("data-lines", "scroll");
+
+  const samples = await thumbToTheMoon(page);
+  // The line is not swapped in at one stroke: it lights with the reader's own scroll, and at rest part of the way in
+  // it stays part of the way in. That is a fade, not motion, so it stays under reduced motion.
+  expect(samples[0].lit).toBe(0);
+  expect(samples[samples.length - 1].lit).toBe(1);
+  const partly = new Set(samples.filter((s) => s.lit > 0.02 && s.lit < 0.98).map((s) => s.lit));
+  expect(partly.size).toBeGreaterThanOrEqual(2);
+  for (let i = 1; i < samples.length; i++) expect(samples[i].lit).toBeGreaterThanOrEqual(samples[i - 1].lit);
+  // Nothing moves the line: it never sits off its place.
+  for (const s of samples) expect(s.rise).toBe(0);
+});
+
+test("on a phone a line is only ever seen at the foot of the screen, clear of the chart", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await visit(page, PATH);
+  test.skip(await isWide(page), "Wide screens keep their lines in the flow of the page, beside the chart");
+  // Three phones: a short one, a tall one and a narrow one, where the lines wrap onto more rows.
+  for (const size of [
+    { width: 390, height: 664 },
+    { width: 390, height: 844 },
+    { width: 360, height: 640 },
+  ]) {
+    await page.setViewportSize(size);
+    await visit(page, PATH);
+    // Both charts are drawn first, so each has a box to keep clear of.
+    for (const chapter of ["earth", "reach"]) {
+      await readTo(page, `#${chapter} [data-kind="chart"]`, true);
+      await expect(page.locator(`#${chapter} .story-plot svg`).first()).toBeVisible({ timeout: 20_000 });
+    }
+    await readTo(page, "#opening");
+    // Read the whole story a twelfth of a screen at a time. At every place, each line that can be seen is at its
+    // resting place at the foot of the screen or still coming up to it from below, never above it, and it does not
+    // touch the box of a chart that can be seen.
+    const found = await page.evaluate(async () => {
+      const frame = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+      const end = (document.querySelector("#coda")?.getBoundingClientRect().top ?? 0) + scrollY;
+      const lines = [...document.querySelectorAll<HTMLElement>(".story-say")];
+      const wrong: string[] = [];
+      let seen = 0;
+      for (let y = 0; y < end; y += innerHeight / 12) {
+        scrollTo(0, y);
+        await frame();
+        for (const line of lines) {
+          const style = getComputedStyle(line);
+          if (Number(style.opacity) <= 0.05) continue;
+          seen++;
+          const box = line.getBoundingClientRect();
+          const rest = innerHeight - parseFloat(style.bottom) - box.height;
+          const at = `${line.textContent?.slice(0, 24)} at ${Math.round(scrollY)}, opacity ${style.opacity}`;
+          if (box.top < rest - 1) wrong.push(`${Math.round(rest - box.top)} px above the foot: ${at}`);
+          const figure = line.closest(".story-scrolly")?.querySelector<HTMLElement>(".story-figure");
+          const plot = figure?.querySelector(".story-plot")?.getBoundingClientRect();
+          if (figure && plot && Number(getComputedStyle(figure).opacity) > 0.05 && box.top < plot.bottom && box.bottom > plot.top) wrong.push(`over the chart: ${at}`);
+        }
+      }
+      return { wrong, seen };
+    });
+    expect(found.wrong, `${size.width} by ${size.height}`).toEqual([]);
+    // Every line was seen on the way, many times over.
+    expect(found.seen).toBeGreaterThan(20);
+  }
+});
+
+test("a phone's address bar never moves the scene: the stage fills the large viewport, the scene keeps to the small one", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await visit(page, DEBUG);
+  test.skip((await frames(page)) === null, "No WebGL here");
+  // Where the globe's centre is drawn, in pixels from the top of the stage.
+  const globeY = () => page.locator(".story-globe").evaluate((el) => Number((el.dataset.view ?? "").split(",")[1]));
+  await expect.poll(globeY).toBeGreaterThan(0);
+  const before = await globeY();
+  const height = await page.evaluate(() => innerHeight);
+  const covers = () => page.locator(".story-canvas").evaluate((el) => el.getBoundingClientRect().bottom >= innerHeight);
+  expect(await covers()).toBe(true);
+  // No test browser hides an address bar, so the small viewport is made 80 px shorter than the screen here, as it is on
+  // a phone whose bar has slid away. The scene is placed in the small viewport: it moves up in proportion, as if the
+  // screen were that much shorter, while the canvas still reaches the foot of the screen.
+  const bar = 80;
+  await page.addStyleTag({ content: `.story-marks { height: calc(100svh - ${bar}px) !important; }` });
+  await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+  await expect.poll(async () => Math.abs((await globeY()) - (before * (height - bar)) / height)).toBeLessThanOrEqual(1);
+  expect(await covers()).toBe(true);
+
+  // The scene is painted all the way down, as the reader sees it. The canvas's own pixels cannot show this: a browser
+  // drawing the page in software has left the canvas's last rows off the screen while the canvas itself was whole, a
+  // dark strip with a hard edge under the line being read. So this looks at the screen: with the words and the chart
+  // out of the way, on the screen whose scene has the Earth's bright horizon at the foot, the last rows are lit. It
+  // takes a picture of the whole screen, since one cut to the strip alone is drawn another way and shows no fault.
+  await readTo(page, '#earth [data-step="1"]', true);
+  await page.addStyleTag({ content: ".story-say, .story-figure { visibility: hidden !important; }" });
+  const footLight = async () => {
+    const screen = await page.screenshot();
+    return page.evaluate(
+      async ([png, share]) => {
+        const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))], { type: "image/png" }));
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("No 2D canvas");
+        context.drawImage(bitmap, 0, 0);
+        const rows = Math.max(1, Math.round(bitmap.height * share));
+        const { data } = context.getImageData(0, bitmap.height - rows, bitmap.width, rows);
+        let sum = 0;
+        for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2];
+        return sum / ((data.length / 4) * 3);
+      },
+      [screen.toString("base64"), 12 / height] as const,
+    );
+  };
+  // Out of 255, over the last 12 px of the screen. The horizon reads about 95; the strip left unpainted read about 10.
+  await expect.poll(footLight, { timeout: 15_000 }).toBeGreaterThan(40);
+});
+
 test("the Markdown twin carries the whole story, its data, its quotations and its licences", async ({ request }) => {
   const response = await request.get(withBase("/index.md"));
   expect(response.status()).toBe(200);
@@ -241,7 +495,7 @@ test("the Markdown twin carries the whole story, its data, its quotations and it
   }
   expect(body).toContain(QUOTES.paleblue.text);
   expect(body).toContain("### Built with");
-  expect(body).toContain("### Data licences");
+  expect(body).toContain("### Data licenses");
   expect(body).not.toContain("Machines learn");
 });
 

@@ -1,0 +1,7 @@
+<chart caption="Sample visits by source" xAxisName="Source" yAxisName="Visits">
+  <set label="Search" value="620" />
+  <set label="Direct" value="410" />
+  <set label="Email" value="280" />
+  <set label="Social" value="190" />
+  <set label="Referral" value="150" />
+</chart>

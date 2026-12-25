@@ -88,10 +88,11 @@ const LOG_STATUS: Record<LogEntry["level"], Status> = { info: "normal", watch: "
 export default function HurricaneTracker() {
   const { mode } = useTheme();
   const narrow = useNarrow();
-  const xl = useMediaQuery("(min-width: 1280px)");
-  const wide = useMediaQuery("(min-width: 1536px)");
-  const sm = useMediaQuery("(min-width: 640px)");
-  const lg = useMediaQuery("(min-width: 1024px)");
+  // Tailwind's breakpoints, in rem as the stylesheet has them, so the map's height changes where the layout does.
+  const xl = useMediaQuery("(min-width: 80rem)");
+  const wide = useMediaQuery("(min-width: 96rem)");
+  const sm = useMediaQuery("(min-width: 40rem)");
+  const lg = useMediaQuery("(min-width: 64rem)");
   const [h, setH] = useState(advisoryHour(START_ADVISORY));
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState<Speed>(10);
@@ -164,8 +165,8 @@ export default function HurricaneTracker() {
   const headline = dissipating ? `${STORM} is dissipating over land` : `${strengthText(adv.fix.wind)} ${STORM}`;
   const mapLabel = (v: View) =>
     v === "US"
-      ? `Map of the United States with ${STORM}'s past track, forecast track and cone from advisory ${n}. States are coloured by their highest watch or warning, and the coast by each stretch.`
-      : `Map of ${STATES[v].name} counties coloured by watch or warning, with ${STORM}'s forecast cone from advisory ${n}`;
+      ? `Map of the United States with ${STORM}'s past track, forecast track and cone from advisory ${n}. States are colored by their highest watch or warning, and the coast by each stretch.`
+      : `Map of ${STATES[v].name} counties colored by watch or warning, with ${STORM}'s forecast cone from advisory ${n}`;
 
   const nextAdv = n < ADVISORIES ? clockText(advisoryHour(n + 1), true) : null;
   const landfallKpi = landed
@@ -182,7 +183,7 @@ export default function HurricaneTracker() {
           view === "US"
             ? dissipating
               ? "The last advisories carry no forecast cone"
-              : "Click a coloured state for its counties"
+              : "Click a colored state for its counties"
             : `Watches and warnings from advisory ${n}`
         }
         className="xl:col-span-8"
@@ -284,7 +285,7 @@ export default function HurricaneTracker() {
           value={fmtPeople(Object.values(adv.conePeople).reduce((s, v) => s + v, 0))}
           unit="people"
           spark={series.map((a) => Object.values(a.conePeople).reduce((s, v) => s + v, 0))}
-          note="Five states modelled"
+          note="Five states modeled"
         />
         <KpiTile label="Landfall" value={landfallKpi.value} note={landfallKpi.note} status={adv.landfall && !landed ? "watch" : undefined} />
       </dl>

@@ -1,3 +1,4 @@
+import { inertOthers } from "@/lib/modal";
 import { OPEN_SIDEBAR } from "@/lib/site";
 import { COLLAPSED, COLLAPSED_KEY, listKey } from "@/components/nav/sidebar-state";
 
@@ -23,20 +24,6 @@ function setCollapsed(collapsed: boolean) {
   }
 }
 
-/** Makes everything on the page but `keep` unreachable while the phone menu is open. Returns what it changed. */
-function inertOthers(keep: Element[]): HTMLElement[] {
-  const changed: HTMLElement[] = [];
-  for (let node: Element | null = keep[0]; node && node !== document.body; node = node.parentElement) {
-    for (const sibling of node.parentElement?.children ?? []) {
-      if (sibling === node || keep.includes(sibling) || !(sibling instanceof HTMLElement) || sibling.inert) continue;
-      if (sibling instanceof HTMLScriptElement || sibling instanceof HTMLStyleElement) continue;
-      sibling.inert = true;
-      changed.push(sibling);
-    }
-  }
-  return changed;
-}
-
 export function initSidebar() {
   const aside = document.querySelector<HTMLElement>("aside[data-sidebar]");
   const panel = aside?.querySelector<HTMLElement>("[data-sidebar-panel]");
@@ -47,7 +34,9 @@ export function initSidebar() {
   const collapseButton = aside.querySelector<HTMLElement>("[data-sidebar-collapse]");
   const expandButton = document.querySelector<HTMLElement>("[data-sidebar-expand]");
   const closeButton = aside.querySelector<HTMLElement>("[data-sidebar-close]");
-  const desktop = window.matchMedia("(min-width: 1024px)");
+  // Tailwind's `lg`, in rem as the stylesheet has it: with a larger default font the phone layout lasts to a wider
+  // window, and a width in pixels here would call that desktop and leave the menu button dead.
+  const desktop = window.matchMedia("(min-width: 64rem)");
 
   // The desktop panel collapses to a single button, and the choice holds on the next page. Focus follows the button.
   collapseButton?.addEventListener("click", () => {

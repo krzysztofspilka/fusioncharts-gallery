@@ -375,7 +375,7 @@ const Builder = memo(function Builder({
         >
           {phase === "running" ? "Running" : phase === "done" ? "Run again" : "Run scenario"}
         </button>
-        <button type="button" onClick={onClear} disabled={!sc} title="Remove the epicentre" className={cn(CONTROL, "h-12 justify-center")}>
+        <button type="button" onClick={onClear} disabled={!sc} title="Remove the epicenter" className={cn(CONTROL, "h-12 justify-center")}>
           Clear
         </button>
       </div>
@@ -516,7 +516,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
   const strong = impact ? impact.people.slice(6).reduce((a, n) => a + n, 0) : 0;
   const peak = sc ? level(Math.max(...CITIES.map((c) => mmiAtPoint(sc, c)))) : 0;
   const status: Status = peak >= 8 ? "critical" : peak >= 6 ? "watch" : "normal";
-  const title = sc ? `M${sc.mag.toFixed(1)} ${sc.fault ? `on the ${sc.fault}` : "away from mapped faults"}` : "Drop an epicentre to start";
+  const title = sc ? `M${sc.mag.toFixed(1)} ${sc.fault ? `on the ${sc.fault}` : "away from mapped faults"}` : "Drop an epicenter to start";
   const detail = preset ? `${preset.year} ${preset.label} quake, model estimate` : "Model estimate, not a forecast";
   const alert = sc ? alertSeconds(sc.depth) : 0;
 
@@ -544,13 +544,13 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
       </KpiStrip>
 
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
-        <Panel className="xl:col-span-8" title="Epicentre map">
+        <Panel className="xl:col-span-8" title="Epicenter map">
           <QuakeMap
             mode={mode}
             narrow={narrow}
             version={`${mode}-${narrow}`}
             shades={shades}
-            label={sc ? `Map of California with the ${sc.fault ?? "scenario"} rupture and estimated shaking zones for an M${sc.mag.toFixed(1)} quake. Click to move the epicentre.` : "Map of California with its major faults. Click to drop an epicentre."}
+            label={sc ? `Map of California with the ${sc.fault ?? "scenario"} rupture and estimated shaking zones for an M${sc.mag.toFixed(1)} quake. Click to move the epicenter.` : "Map of California with its major faults. Click to drop an epicenter."}
             overlay={overlay}
             onPoint={onPoint}
             cardSide="left"
@@ -562,7 +562,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
                 <p className="text-xs text-muted sm:text-[13px]">{t >= alert ? `Alert at ${alert.toFixed(0)} s` : "Waiting for stations"}</p>
               </div>
             )}
-            {!sc && <p className="pointer-events-none absolute top-3 left-3 rounded-lg border border-line bg-surface/95 px-3 py-2 text-sm text-ink">Click the map to drop an epicentre</p>}
+            {!sc && <p className="pointer-events-none absolute top-3 left-3 rounded-lg border border-line bg-surface/95 px-3 py-2 text-sm text-ink">Click the map to drop an epicenter</p>}
           </QuakeMap>
           <MapLegend view="whatif" by="age" mode={mode} />
         </Panel>
@@ -583,7 +583,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
               build={() => peopleSource(impact, mode, narrow)}
               dataKey={`${dataKey}|${chartVersion}`}
             />
-            {!impact && <Empty>Drop an epicentre to see who would feel it</Empty>}
+            {!impact && <Empty>Drop an epicenter to see who would feel it</Empty>}
           </div>
         </Panel>
         <Panel title="Warning time by city" subtitle={impact ? `Alert at ${impact.alert.toFixed(0)} s` : undefined}>
@@ -596,7 +596,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
               build={() => warningSource(impact, mode, narrow)}
               dataKey={`${dataKey}|${chartVersion}`}
             />
-            {!impact && <Empty>Drop an epicentre to see warning times</Empty>}
+            {!impact && <Empty>Drop an epicenter to see warning times</Empty>}
           </div>
         </Panel>
         <Panel title="Wave arrival">
@@ -609,7 +609,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
               build={() => arrivalSource(sc, impact, mode, narrow)}
               dataKey={`${dataKey}|${chartVersion}`}
             />
-            {!impact && <Empty>Drop an epicentre to see the waves</Empty>}
+            {!impact && <Empty>Drop an epicenter to see the waves</Empty>}
           </div>
           <ChartKey
             items={[

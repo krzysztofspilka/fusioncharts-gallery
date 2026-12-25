@@ -243,6 +243,9 @@ export const DemandChart = memo(function DemandChart({
 
 // ---------------------------------------------------------------- top loaded circuits
 
+/** The word "Limit" beside the dashed line, in the line's red: a shade deeper on white, where small type needs 4.5:1. */
+const limitInk = (mode: ChartMode) => (mode === "dark" ? toneHex("bad", mode) : "#d83548");
+
 /** A transformer's hot-spot temperature as an upright bar from 0 to 150 °C, with its limit dashed. */
 export function HotSpotBar({ value, status, name, mode }: { value: number; status: Status; name: string; mode: ChartMode }) {
   const MAX = 150;
@@ -259,7 +262,7 @@ export function HotSpotBar({ value, status, name, mode }: { value: number; statu
             {t} °C
           </span>
         ))}
-        <span className="absolute left-0 translate-y-1/2 font-sans text-xs font-medium" style={{ bottom: at(SGT_LIMIT), color: toneHex("bad", mode) }}>
+        <span className="absolute left-0 translate-y-1/2 font-sans text-xs font-medium" style={{ bottom: at(SGT_LIMIT), color: limitInk(mode) }}>
           Limit
         </span>
       </div>

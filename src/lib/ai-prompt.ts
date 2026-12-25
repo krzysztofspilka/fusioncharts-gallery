@@ -48,7 +48,7 @@ const CHART_NOTES: Record<string, string> = {
   formatnumberscale: "Turns big numbers into short ones with K or M when on.",
   decimals: "The decimal places values keep.",
   forcedecimals: "Keeps trailing zeros, so every value has the same decimals.",
-  palettecolors: "The series colours, in order.",
+  palettecolors: "The series colors, in order.",
   plottooltext: "The tooltip. Macros such as `$label` and `$value` fill in for each point.",
   showvalues: "Shows or hides the value labels on the plot.",
   showlegend: "Shows or hides the legend.",
@@ -62,9 +62,9 @@ const CHART_NOTES: Record<string, string> = {
   labeldisplay: "How long category labels fit, such as wrapped or rotated.",
   showpercentvalues: "Labels show percentages instead of values.",
   showpercentintooltip: "Tooltips show percentages instead of values.",
-  usedataplotcolorforlabels: "Labels take the colour of their slice or plot.",
-  nullentitycolor: "The colour of areas with no data.",
-  entityfillhovercolor: "The colour an area takes under the pointer.",
+  usedataplotcolorforlabels: "Labels take the color of their slice or plot.",
+  nullentitycolor: "The color of areas with no data.",
+  entityfillhovercolor: "The color an area takes under the pointer.",
   showlabels: "Shows or hides the labels.",
   centerlabel: "The text in the middle of the chart.",
   defaultcenterlabel: "The text in the middle of the chart before anything is picked.",
@@ -78,7 +78,7 @@ const SOURCE_NOTES: Record<string, string> = {
   annotations: "Shapes and text drawn on top of the chart.",
   trendlines: "Reference lines across the plot.",
   vtrendlines: "Reference bands down the plot.",
-  colorrange: "Bands that turn values into colours.",
+  colorrange: "Bands that turn values into colors.",
   linkeddata: "The charts that items open when clicked.",
   lineset: "Lines drawn over the stacked columns.",
   connectors: "The links between nodes.",
@@ -182,7 +182,7 @@ function fetchNote(config: ChartConfig): string[] {
   return [
     "",
     `The example draws these rows first. Once the chart has rendered, it loads the full series from \`${url}\` on the demo site.`,
-    "Host that file yourself, or load your own data the same way. The steps are under Behaviour.",
+    "Host that file yourself, or load your own data the same way. The steps are under Behavior.",
   ];
 }
 
@@ -215,7 +215,7 @@ function keySettings(p: PromptInput): string[] {
     }
     const items = (source.data as Record<string, unknown>[] | undefined) ?? [];
     const own = (key: string) => Array.isArray(items) && items.some((d) => d && typeof d === "object" && key in d);
-    if (own("color")) out.push("- Each data item sets its own `color`, so the colours carry meaning.");
+    if (own("color")) out.push("- Each data item sets its own `color`, so the colors carry meaning.");
     if (own("toolText")) out.push("- Each data item sets its own `toolText`, so every tooltip tells its own story.");
   }
   if (p.config.alt) out.push(`- Screen readers get this description: "${p.config.alt}"`);
@@ -228,7 +228,7 @@ function behaviourSection(p: PromptInput): string[] {
   const { feed, link } = p.config;
   const live = p.config.code?.live;
   if (!feed && !link && !live) return [];
-  const lines = ["## Behaviour", ""];
+  const lines = ["## Behavior", ""];
   if (feed) {
     lines.push(
       `- The chart takes live data. Every ${feed.intervalMs} ms, call \`chart.feedData(nextFeed())\`.`,

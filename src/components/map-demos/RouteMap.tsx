@@ -306,7 +306,7 @@ export default function RouteMap() {
             </ol>
           </Panel>
         ) : (
-          <Panel title={`Day ${day}`} subtitle="Where each traveller is" className="lg:col-span-5">
+          <Panel title={`Day ${day}`} subtitle="Where each traveler is" className="lg:col-span-5">
             <ul className="space-y-2">
               {JOURNEYS.map((j) => (
                 <li key={j.id}>
@@ -326,14 +326,14 @@ export default function RouteMap() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-muted">Pick a traveller for their stops and what happened at each</p>
+            <p className="mt-3 text-xs text-muted">Pick a traveler for their stops and what happened at each</p>
           </Panel>
         )}
         <Panel title="Distance along the route" subtitle="By the end of each day" className="lg:col-span-7">
           <LiveChart
             packs={CHART_PACKS}
             type="msline"
-            label="Distance each traveller had covered by the end of each day"
+            label="Distance each traveler had covered by the end of each day"
             className="h-[300px] w-full"
             build={() => progressSource(shown, hours, mode, narrow)}
             onReady={progress.attach}

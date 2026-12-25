@@ -27,6 +27,7 @@ const SAMPLES: { name: string; path: string }[] = [
   { name: "dashboard", path: dashboardHref("trading-desk") },
   { name: "Theme Editor", path: ROUTES.themeEditor },
   { name: "Solutions", path: ROUTES.solutions },
+  { name: "Connectors", path: ROUTES.connectors },
 ];
 
 const decode = (text: string): string =>

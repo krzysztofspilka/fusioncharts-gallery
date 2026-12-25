@@ -53,7 +53,7 @@ export function Lineup({ mode, match, minute, selected, onSelect }: { mode: Char
       <div className={`pointer-events-none absolute left-2 top-1/2 h-[59%] w-[15.7%] -translate-y-1/2 border border-l-0 ${line}`} />
       <div className={`pointer-events-none absolute right-2 top-1/2 h-[59%] w-[15.7%] -translate-y-1/2 border border-r-0 ${line}`} />
       {match.teams.map((team, side) => (
-        <span key={team.short} className={`absolute top-2 hidden px-3 py-1.5 text-[12px] font-medium sm:block ${dark ? "text-[#8fb3a0]" : "text-[#4f7a62]"} ${side === 0 ? "left-2" : "right-2"}`}>
+        <span key={team.short} className={`absolute top-2 hidden px-3 py-1.5 text-[12px] font-medium sm:block ${dark ? "text-[#8fb3a0]" : "text-[#4d7760]"} ${side === 0 ? "left-2" : "right-2"}`}>
           {team.short}
           {team.players.filter((p) => onPitch(p, minute)).length < 11 ? ", 10 men" : ""}
         </span>
@@ -142,7 +142,7 @@ export function CompareList({ stats }: { stats: [TeamStats, TeamStats] }) {
   );
 }
 
-const WHERE: Record<string, string> = { "6": "from close range", C: "from the centre of the box", L: "from the left of the box", R: "from the right of the box", O: "from outside the box" };
+const WHERE: Record<string, string> = { "6": "from close range", C: "from the center of the box", L: "from the left of the box", R: "from the right of the box", O: "from outside the box" };
 
 function eventText(e: TimelineEvent, match: Match): { title: string; detail: string } {
   const name = (id?: string) => (id ? match.players[id].name : "");

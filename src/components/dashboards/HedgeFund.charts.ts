@@ -272,7 +272,7 @@ export function utilSource(lims: Limit[], mode: ChartMode) {
       label: LIMIT_SHORT[l.id] ?? l.label,
       value: (l.util * 100).toFixed(0),
       color: l.status === "ok" ? C.bench[mode] : statusColor(mode, l.status),
-      toolText: `<b>${l.label}</b>{br}${l.note}{br}${l.value.toFixed(l.digits)}${l.unit} of ${l.limit}${l.unit} limit{br}Utilisation <b>${(l.util * 100).toFixed(0)}%</b>`,
+      toolText: `<b>${l.label}</b>{br}${l.note}{br}${l.value.toFixed(l.digits)}${l.unit} of ${l.limit}${l.unit} limit{br}Utilization <b>${(l.util * 100).toFixed(0)}%</b>`,
     })),
     trendlines: [
       {

@@ -84,7 +84,7 @@ export const realtime: ChartGroup = {
       title: "Real-time Bulb",
       type: "bulb",
       packs: ["widgets"],
-      blurb: "A single light that changes colour with a live value",
+      blurb: "A single light that changes color with a live value",
       tags: ["real-time", "bulb", "status", "indicator", "live"],
     },
     {

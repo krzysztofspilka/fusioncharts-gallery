@@ -126,7 +126,7 @@ const pixelMap: Builder = (ctx) => {
       type: ctx.meta.type,
       dataSource: drawingSource(ctx, items, copyAttrs(set.copy)),
       packages: GEO_PACKAGES,
-      alt: `A world map made of ${num(LAND_CELLS.length)} small squares, one for each grid cell that falls on land, coloured by hours of daylight on the June solstice of 2026. Days are shortest in the south, in teal, and longest in the far north, in pink, where ${num(midnightSun)} squares have the midnight sun.`,
+      alt: `A world map made of ${num(LAND_CELLS.length)} small squares, one for each grid cell that falls on land, colored by hours of daylight on the June solstice of 2026. Days are shortest in the south, in teal, and longest in the far north, in pink, where ${num(midnightSun)} squares have the midnight sun.`,
       code: { before, fields: { annotations: ANNOTATIONS_CODE } },
     },
     table: table(

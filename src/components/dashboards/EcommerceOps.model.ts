@@ -94,7 +94,7 @@ export const BRANDS: Brand[] = [
     share: 0.23,
     catalog: 4700,
     products: ["Aero Runner", "Court Classic", "Trail Grip", "Cloud Slip-on", "Retro 88", "Daily Trainer", "Studio Low", "Marathon Pro", "Canvas Hi", "Knit Racer", "Skate Mid", "Recovery Slide"],
-    variants: ["White", "Black", "Grey"],
+    variants: ["White", "Black", "Gray"],
   },
   {
     id: "voltaro",

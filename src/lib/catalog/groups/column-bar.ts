@@ -139,7 +139,7 @@ export const columnBar: ChartGroup = {
       type: "pareto2d",
       packs: ["charts"],
       blurb: "Bars plus a cumulative-% line (80/20)",
-      tags: ["pareto", "80/20", "cumulative", "prioritisation", "quality"],
+      tags: ["pareto", "80/20", "cumulative", "prioritization", "quality"],
     },
     {
       slug: "pareto-3d",
@@ -147,7 +147,7 @@ export const columnBar: ChartGroup = {
       type: "pareto3d",
       packs: ["charts"],
       blurb: "Sorted bars and a cumulative-% line, with depth",
-      tags: ["3D", "pareto", "80/20", "cumulative", "prioritisation"],
+      tags: ["3D", "pareto", "80/20", "cumulative", "prioritization"],
     },
     {
       slug: "log-column",

@@ -1,0 +1,13 @@
+{
+  "@odata.context": "https://services.example.com/odata/$metadata#Products",
+  "value": [
+    { "Name": "Desk lamp", "UnitsSold": 412, "Rating": 4.6, "Category": "Lighting" },
+    { "Name": "Notebook", "UnitsSold": 388, "Rating": 4.2, "Category": "Paper" },
+    { "Name": "Standing desk", "UnitsSold": 120, "Rating": 4.8, "Category": "Furniture" },
+    { "Name": "Monitor arm", "UnitsSold": 264, "Rating": 4.4, "Category": "Furniture" },
+    { "Name": "Cable tray", "UnitsSold": 97, "Rating": 3.7, "Category": "Furniture" },
+    { "Name": "Desk mat", "UnitsSold": 305, "Rating": 4.1, "Category": "Accessories" },
+    { "Name": "Pen set", "UnitsSold": 231, "Rating": 3.9, "Category": "Paper" },
+    { "Name": "Floor lamp", "UnitsSold": 158, "Rating": 4.5, "Category": "Lighting" }
+  ]
+}

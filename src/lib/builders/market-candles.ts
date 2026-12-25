@@ -347,8 +347,8 @@ const impulseCandles: Builder = (ctx) => {
       },
     },
     table: table(
-      `Weekly candles from the week of ${set.data.first} with the colour each one gets (first 8 of ${shown.length} weeks).`,
-      ["Week of", "Open", "Close", "13-week average", "Colour"],
+      `Weekly candles from the week of ${set.data.first} with the color each one gets (first 8 of ${shown.length} weeks).`,
+      ["Week of", "Open", "Close", "13-week average", "Color"],
       firstRows(shown).map((d, k) => [d[0], d[1].toFixed(2), d[4].toFixed(2), trend[from + k].toFixed(2), ["Green", "Red", "Blue"][states[k]]]),
     ),
     ...cited(set),

@@ -102,7 +102,7 @@ const REACH = { ocean: [0.08, 0.16, 0.5] as Vec3, land: [0.5, 0.62, 0.95] as Vec
  * The Earth small and the Moon at its true distance and size. Its own place matches where the stage puts the Earth at
  * true scale (`LUNAR` in layout.ts), so easing into and out of it never swells the globe on the way.
  */
-const TRUE_SCALE = { on: 1, sunOn: 1, sunLon: 70, tilt: 12, lon: -40, dots: 0, lunar: 1, moon: 1, stars: 0.6, nebula: 0.2, mist: 0.3, wide: [0.925, 0.72, 0.022] as Vec3, narrow: [0.5, 0.84, 0.023] as Vec3 };
+const TRUE_SCALE = { on: 1, sunOn: 1, sunLon: 70, tilt: 12, lon: -40, dots: 0, lunar: 1, moon: 1, stars: 0.6, nebula: 0.2, mist: 0.3, wide: [0.925, 0.72, 0.022] as Vec3, narrow: [0.5, 0.78, 0.023] as Vec3 };
 
 /** The Pale Blue Dot: the Earth a few pixels across, in one soft band of sunlight on a dark field. */
 const DOT = {

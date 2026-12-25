@@ -127,7 +127,7 @@ export const hollow: Builder = (ctx) => {
     },
     table: table(
       `Weekly candles, with how each one is drawn (first 8 of ${shown.length} weeks).`,
-      ["Week of", ...OHLC, "Body", "Colour"],
+      ["Week of", ...OHLC, "Body", "Color"],
       firstRows(shown).map((row, i) => [...priceCells(row as Bar), Number(row[4]) >= Number(row[1]) ? "Hollow" : "Filled", Number(row[4]) >= Number(all[start + i - 1][4]) ? "Green" : "Red"]),
     ),
     ...cited(set),

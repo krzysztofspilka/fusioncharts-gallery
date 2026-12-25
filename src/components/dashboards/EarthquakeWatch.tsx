@@ -188,10 +188,10 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
-          title="Epicentre map"
+          title="Epicenter map"
           aside={
             <Segmented
-              label="Colour quakes by"
+              label="Color quakes by"
               value={by}
               onChange={setBy}
               options={[
@@ -243,7 +243,7 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
         <LiveChart
           packs={TRACE_PACKS}
           type="realtimeline"
-          label="Modelled seismograph traces at four stations. Bursts show the waves of each replayed quake arriving, first the P wave and then the stronger S wave."
+          label="Modeled seismograph traces at four stations. Bursts show the waves of each replayed quake arriving, first the P wave and then the stronger S wave."
           className="h-[240px] w-full"
           version={chartVersion}
           build={() => traceSource(s.trace, mode)}
@@ -257,7 +257,7 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
           <LiveChart
             packs={CHART_PACKS}
             type="column2d"
-            label="Column chart of real earthquakes per hour of the day so far, coloured by the largest quake in each hour"
+            label="Column chart of real earthquakes per hour of the day so far, colored by the largest quake in each hour"
             className="h-[240px] w-full"
             version={chartVersion}
             build={() => hourlySource(hours, hour, mode, narrow)}
@@ -287,7 +287,7 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
 
       <Footnote>
         Real data: quakes from <Source href={COMCAT_URL}>USGS ComCat</Source>, faults from <Source href={FAULTS_URL}>USGS</Source> and <Source href={CGS_URL}>CGS</Source>.
-        Seismograph traces and shaking rings are modelled.
+        Seismograph traces and shaking rings are modeled.
       </Footnote>
     </>
   );

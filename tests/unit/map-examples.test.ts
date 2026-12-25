@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { continentSource, worldSource } from "@/components/map-demos/DrillDownMap.charts";
 import { mapSource as iconSource } from "@/components/map-demos/IconMap.charts";
 import { mapSource as routeSource } from "@/components/map-demos/RouteMap.charts";
 import { MAX_DAYS, MODELS, pathRuns, positionAt } from "@/components/map-demos/RouteMap.model";
+import { buildDemo, loadAllBuilders } from "@/lib/builders";
+import { MAP_CHART_DEMOS, MAP_DEMOS, MAP_EXAMPLES } from "@/lib/map-demos";
+import { siteOf } from "@/lib/real-data";
 
 const hm = (d: number, h: number, m: number) => d * 24 + h + m / 60;
 
@@ -55,6 +58,46 @@ describe("hover on the new map examples", () => {
       followsHoverRule(iconSource({ kinds: new Set(["optical", "radio", "waves"]), selected: null, mode, narrow: false, s: 0.5 }) as never);
       followsHoverRule(worldSource("all", mode, false) as never);
       followsHoverRule(continentSource("europe", "natural", null, mode) as never);
+    }
+  });
+});
+
+/**
+ * The real-data rule on the Maps page. An example either rests on real facts and names the pages that confirm them, or
+ * it is simulated and says so where a reader meets it: in its own copy, or on the line under a map chart.
+ */
+describe("what each map example says about its data", () => {
+  beforeAll(loadAllBuilders);
+
+  it("confirms an example built on real facts on at least two different sites, each page linked once", () => {
+    const real = MAP_EXAMPLES.filter((d) => d.sources);
+    expect(real.length).toBeGreaterThan(0);
+    for (const d of real) {
+      const sources = d.sources ?? [];
+      expect(sources.length, d.slug).toBeGreaterThanOrEqual(2);
+      expect(new Set(sources.map((s) => s.url)).size, d.slug).toBe(sources.length);
+      for (const s of sources) {
+        expect(s.url, d.slug).toMatch(/^https:\/\/[^\s]+$/);
+        expect(s.name.trim(), d.slug).not.toBe("");
+      }
+      expect(new Set(sources.map((s) => siteOf(s.url))).size, d.slug).toBeGreaterThanOrEqual(2);
+      expect(d.note?.trim(), d.slug).toBeTruthy();
+    }
+  });
+
+  it("says simulated or fictional in the copy of every live example that names no sources", () => {
+    for (const d of MAP_DEMOS.filter((d) => !d.sources)) {
+      const copy = [d.tagline, d.summary, ...d.about].join(" ");
+      expect(copy, d.slug).toMatch(/\b(simulat(ed|ion|es)|fictional)\b/i);
+    }
+  });
+
+  it("prints a Simulated data line under every map chart that names no sources", () => {
+    for (const d of MAP_CHART_DEMOS.filter((d) => !d.sources)) {
+      const demo = buildDemo(d.slug, "light", 0);
+      expect(demo, d.slug).not.toBeNull();
+      expect(demo?.sources, d.slug).toBeUndefined();
+      expect(demo?.source, d.slug).toMatch(/^Simulated data: \S/);
     }
   });
 });

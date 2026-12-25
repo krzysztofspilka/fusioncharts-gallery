@@ -16,7 +16,8 @@ export const sidebarInitScript = `(function(){try{if(sessionStorage.getItem('${C
 
 /**
  * Runs inline right after the sidebar's markup, before the page paints: the list opens where the reader left it, and
- * if the current page's row is out of sight, the list moves so it shows a third of the way down.
+ * if the current page's row is out of sight, the list moves so it shows a third of the way down. The two steps fail
+ * apart: a browser that blocks storage throws on the first, and the list still moves to the current page's row.
  */
 export const sidebarListScript = (section: string) =>
-  `(function(){try{var n=document.querySelector('aside[data-sidebar] nav');if(!n)return;var v=sessionStorage.getItem('${listKey(section)}');if(v)n.scrollTop=+v;var a=n.querySelector('[aria-current="page"]');if(!a||!n.clientHeight)return;var b=a.getBoundingClientRect(),f=n.getBoundingClientRect();if(b.top<f.top||b.bottom>f.bottom)n.scrollTop+=b.top-f.top-n.clientHeight/3;}catch(e){}})();`;
+  `(function(){var n=document.querySelector('aside[data-sidebar] nav');if(!n)return;try{var v=sessionStorage.getItem('${listKey(section)}');if(v)n.scrollTop=+v;}catch(e){}try{var a=n.querySelector('[aria-current="page"]');if(!a||!n.clientHeight)return;var b=a.getBoundingClientRect(),f=n.getBoundingClientRect();if(b.top<f.top||b.bottom>f.bottom)n.scrollTop+=b.top-f.top-n.clientHeight/3;}catch(e){}})();`;

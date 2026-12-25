@@ -171,7 +171,7 @@ export const projectContent: Record<string, ChartContent> = {
   },
   "network-waterfall": {
     description:
-      "Each bar is one file or request, placed at the moment it started. Its colours split the time into phases, from connecting to downloading. Long bars and late starts show where a page loses time.",
+      "Each bar is one file or request, placed at the moment it started. Its colors split the time into phases, from connecting to downloading. Long bars and late starts show where a page loses time.",
     bestFor: {
       intro: "Use it to find slow or blocked steps in a sequence.",
       points: [

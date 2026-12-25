@@ -449,7 +449,7 @@ export function climbSource(place: Place, headKm: number, mode: ChartMode, narro
         value: g.toFixed(1),
         color: gradientColor(g, mode),
         alpha: climbed ? "100" : "45",
-        toolText: `Kilometre ${i + 1} of ${Math.ceil(c.length)}{br}${g.toFixed(1)} %, to ${fmt(altitudeAt(Math.min(place.km, from + 1)))} m{br}${climbed ? "Climbed by the head of the race" : "Still to climb"}`,
+        toolText: `Kilometer ${i + 1} of ${Math.ceil(c.length)}{br}${g.toFixed(1)} %, to ${fmt(altitudeAt(Math.min(place.km, from + 1)))} m{br}${climbed ? "Climbed by the head of the race" : "Still to climb"}`,
       };
     }),
   };

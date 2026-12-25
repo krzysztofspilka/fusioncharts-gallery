@@ -191,8 +191,9 @@ test.describe("page heads", () => {
     await expect(page.locator('link[rel="alternate"][type="text/plain"][title="llms.txt"]')).toHaveAttribute("href", withBase("/llms.txt"));
   });
 
-  test("the 404 page has no canonical and no structured data", async ({ page }) => {
+  test("the 404 page says so in its title, and has no canonical and no structured data", async ({ page }) => {
     await page.goto(withBase("/no-such-page"));
+    await expect(page).toHaveTitle("Page not found | FusionCharts");
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });

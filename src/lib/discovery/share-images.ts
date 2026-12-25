@@ -18,7 +18,7 @@ const SIZE = { width: 1200, height: 630 } as const;
 const still = (name: string, alt: string): ShareImage => ({ path: `/og/${name}.jpg`, ...SIZE, type: "image/jpeg", alt });
 
 export const SHARE_IMAGES = {
-  home: still("home", "FusionCharts 4.3 above Hans Rosling's words on numbers, over a starry sky and the rising Earth"),
+  home: still("home", "The FusionCharts name above Hans Rosling's words on numbers, over a starry sky and the rising Earth"),
   charts: still("charts", "A wall of live FusionCharts chart demos"),
   stock: still("stock", "A wall of FusionCharts stock and trading charts"),
   maps: still("maps", "A wall of FusionCharts map examples"),

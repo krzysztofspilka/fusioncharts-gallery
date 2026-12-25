@@ -436,7 +436,7 @@ export default function MarsMission() {
               <p className={`mb-2 flex h-8 items-center pointer-coarse:h-10 ${LABEL}`}>Drive per sol and odometer</p>
               <LiveChart
                 type="mscombidy2d"
-                label="Column chart of metres Perseverance drove on each sol, with its odometer in kilometres as a line and a marker where it passed marathon distance"
+                label="Column chart of meters Perseverance drove on each sol, with its odometer in kilometers as a line and a marker where it passed marathon distance"
                 className="h-[240px] w-full"
                 {...chart("drives", () => drivesSource(jz.sol, mode, narrow), String(jz.sol))}
               />

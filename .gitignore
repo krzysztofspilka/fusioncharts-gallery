@@ -11,6 +11,8 @@ coverage
 !.env.example
 /output
 /tmp
+# The Netlify CLI's own folder, with the site's id and its local build output.
+.netlify
 # Claude Code's local settings stay private; the project's skills are shared with the repo.
 .claude/*
 !.claude/skills/

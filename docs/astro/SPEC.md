@@ -6,7 +6,8 @@ Since then:
 
 - the home page has become a scroll story that ends at the Pale Blue Dot, described in [`../showcase/STORY.md`](../showcase/STORY.md);
 - a Comparisons section sets FusionCharts beside other charting libraries, at `/comparisons`;
-- Netlify serves the site from `develop`, with real 301 redirects and a content security policy, as [`../runbook.md`](../runbook.md) describes.
+- a Connectors page shows how to create charts from data, whatever the source, at `/connectors`. 21 of its connectors have a live page at `/connectors/<slug>`, where a reader tries one on sample data;
+- Netlify serves the site from `develop`, with real 301 redirects and a content security policy. Two small edge functions run there, and [`../runbook.md`](../runbook.md) describes both.
 
 This site becomes the base of the new fusion.com. Later phases add the rest, such as docs and forms. The blog stays on WordPress, outside this site.
 
@@ -73,6 +74,7 @@ Pages are grouped by what they are for. Demos sit under `/demos` and tools under
 | Theme Editor | `/theme-editor` | `/tools/theme-editor` |
 | Solutions | `/solutions` | `/solutions` |
 | Comparisons, added after phase 1 | none | `/comparisons` and `/comparisons/<library>` |
+| Connectors, added after phase 1 | none | `/connectors` and `/connectors/<slug>` |
 | Draft | `/draft` | removed on 23 December 2026; its notes are in `docs/roadmap.md` |
 | Gallery tile pictures | `/thumbs/<mode>/<slug>.svg` | unchanged |
 
@@ -96,13 +98,15 @@ Older addresses that the Next.js site already redirected keep working and now go
 ```text
 astro.config.ts           static output, React, Tailwind, SITE_URL and SITE_BASE
 public/                   files served as they are, such as _headers and the share image
-netlify/edge-functions/   the Markdown twins' content type, on Netlify only
+netlify/edge-functions/   on Netlify only: the Markdown twins' content type, and one connector page's sample feed
 src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the new home page)
     demos/                product demos, one folder per section
     tools/                tools that run in the browser
     solutions/            landing pages (today /solutions)
+    comparisons/          the Comparisons overview, the Dynamic Comparison and one page per library
+    connectors/           the Connectors overview and one page per live connector
     404.astro             the "off the chart" page
     [...legacy].astro     one redirect page per old address
     thumbs/               gallery tile pictures, drawn at build time
@@ -116,6 +120,7 @@ src/
     dashboards/           the 30 dashboards and their shared kit
     builder/              the Theme Editor
     comparisons/          the Comparisons pages' parts
+    connectors/           the Connectors overview's parts, and the live pages' demos
     showcase/             the page and tile shared by dashboards and map examples
     solutions/            the Solutions gallery
     *.tsx                 small building blocks shared by several sections, such as Link and Icon
@@ -144,7 +149,7 @@ docs/                     this spec, the plan's record and the health check
 | `client:idle` or `client:visible` | Parts that only help later, or sit below the fold | Hover prefetch on tiles, a copy button far down the page |
 | `client:only="react"` with a `slot="fallback"` | Parts that can't render at build time | The Theme Editor |
 
-**Charts never run at build time.** FusionCharts reads `document` when imported. It is only ever loaded with `import()` inside `src/lib/fusion.ts`, after an island mounts. Keep it that way: no static import of `fusioncharts` or `react-fusioncharts` anywhere.
+**Charts never run at build time.** FusionCharts reads `document` when imported. It is only ever loaded with `import()` inside `src/lib/fusion.ts`, in the browser: when an island mounts, or as a chart page opens, from `ChartsOnPage.astro`. Keep it that way: no static import of `fusioncharts` or `react-fusioncharts` anywhere.
 
 **Hydration must match the HTML.** An island's first render in the browser must match what the build wrote. The build may know things the page doesn't yet, such as a builder family it has loaded. `useHydrated()` in `src/lib/use-hydrated.ts` is false during the build and hydration, and true after. Use it whenever state depends on the browser.
 

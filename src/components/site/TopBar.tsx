@@ -14,6 +14,7 @@ const SITE_SECTIONS: (NavLink & { isNew?: boolean })[] = [
   { label: "Maps", href: ROUTES.maps },
   { label: "Dashboards", href: ROUTES.dashboards },
   { label: "Comparisons", href: ROUTES.comparisons },
+  { label: "Connectors", href: ROUTES.connectors },
   // Solutions stays live at its address, but is out of the menu for now.
   { label: "Editor", href: ROUTES.themeEditor },
 ];
@@ -24,19 +25,21 @@ export function TopBar({ path, showNav }: { path: string; showNav: boolean }) {
 
   return (
     <header className="brand-header sticky top-0 z-30 text-white">
-      <div className="flex h-16 items-center gap-6 px-4 sm:px-6">
-        <div className="flex shrink-0 items-center gap-2">
+      {/* On the narrowest phones, 320 px wide, the bar has less room than its parts ask for: the gaps close up and the
+          logo gives way, scaled down whole, so the page never scrolls sideways and the theme button stays in view. */}
+      <div className="flex h-16 items-center gap-3 px-4 sm:gap-6 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 sm:shrink-0">
           {showNav && (
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(OPEN_SIDEBAR))}
               aria-label="Open chart menu"
-              className="grid h-9 w-9 place-items-center rounded-lg text-white/90 hover:bg-white/10 lg:hidden"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white/90 hover:bg-white/10 lg:hidden"
             >
               <MenuIcon size={20} />
             </button>
           )}
-          <Link href={ROUTES.home} className="flex items-center" aria-label="FusionCharts home">
+          <Link href={ROUTES.home} className="flex min-w-0 items-center" aria-label="FusionCharts home">
             <BrandLogo />
           </Link>
         </div>
@@ -120,7 +123,7 @@ function BrandLogo() {
       height={26}
       fetchPriority="high"
       onError={() => setFailed(true)}
-      className="h-[26px] w-auto brightness-0 invert"
+      className="brand-logo h-[26px] w-auto min-w-0 max-w-full object-contain object-left brightness-0 invert"
     />
   );
 }

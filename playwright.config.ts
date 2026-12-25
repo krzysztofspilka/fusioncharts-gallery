@@ -40,8 +40,9 @@ export default defineConfig({
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      // Whole file names: checks that run in Node, every demo page and the redirects need no second, phone-sized run.
-      testIgnore: [/unit\//, /\/(catalog-data|code-tab|demos|discovery|react-snippets|redirects|snippets)\.spec\.ts$/],
+      // Whole file names: checks that run in Node, every demo page, the redirects and the security headers need no
+      // second, phone-sized run.
+      testIgnore: [/unit\//, /\/(csp|demos|discovery|react-snippets|redirects|snippets)\.spec\.ts$/],
     },
   ],
 });

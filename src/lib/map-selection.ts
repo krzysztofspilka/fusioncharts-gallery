@@ -9,7 +9,13 @@ import { ROUTES } from "@/lib/routes";
 const DEFAULT_MAP = "world";
 const CHANGE = "fc:map-change";
 
-const current = () => new URLSearchParams(window.location.search).get("map") ?? DEFAULT_MAP;
+/**
+ * The map an address asks for: its `map` parameter, or the world without one. Every map's name is lower case, so the
+ * parameter is read that way and ?map=USA opens the same map as ?map=usa.
+ */
+export const mapInAddress = (search: string) => new URLSearchParams(search).get("map")?.trim().toLowerCase() || DEFAULT_MAP;
+
+const current = () => mapInAddress(window.location.search);
 
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGE, onChange);

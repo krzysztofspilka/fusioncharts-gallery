@@ -127,7 +127,7 @@ const choroplethGlobe: Real<RenewableShares> = {
       Ukraine: [null, 18.2], Vanuatu: [null, 22.7],
     },
   },
-  note: "Only countries that Ember and IRENA put in the same step are coloured, with Ember's share. Costa Rica uses IRENA's figure, as Ember's looks out of date.",
+  note: "Only countries that Ember and IRENA put in the same step are colored, with Ember's share. Costa Rica uses IRENA's figure, as Ember's looks out of date.",
   sources: [
     { name: "Ember: Yearly electricity data", url: "https://ember-energy.org/data/yearly-electricity-data/" },
     { name: "Ember: Global yearly generation file", url: "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv" },
@@ -255,7 +255,7 @@ const bubbles: Real<{ regions: readonly Museum["region"][]; museums: readonly Mu
 };
 
 const columns: Real<{ towers: readonly Tower[] }> = {
-  copy: { caption: "The tallest building in 13 cities, in metres", source: ["CTBUH", "Skyscraper Museum"], suffix: " m" },
+  copy: { caption: "The tallest building in 13 cities, in meters", source: ["CTBUH", "Skyscraper Museum"], suffix: " m" },
   data: {
     towers: [
       { city: "Dubai", building: "Burj Khalifa", lon: 55.27, lat: 25.2, height: 828 },
@@ -273,7 +273,7 @@ const columns: Real<{ towers: readonly Tower[] }> = {
       { city: "Lagos", building: null, lon: 3.39, lat: 6.45, height: 160 },
     ],
   },
-  note: "Heights run to the architectural top, which counts spires but not antennas. Buildings named after a company are labelled by city only.",
+  note: "Heights run to the architectural top, which counts spires but not antennas. Buildings named after a company are labeled by city only.",
   sources: [
     { name: "CTBUH: Burj Khalifa", url: "https://www.skyscrapercenter.com/building/burj-khalifa/3" },
     { name: "Guinness World Records: Burj Khalifa", url: "https://www.guinnessworldrecords.com/records/hall-of-fame/burj-khalifa-tallest-building-in-the-world" },
@@ -360,7 +360,7 @@ const pixelMap: Real<Daylight> = {
       { name: "Tromsø", lat: 69.6, dayLength: "24 h" },
     ],
   },
-  note: "Day length counts refraction and the size of the sun's disc, as the almanacs do. That is why the 12-hour line falls just south of the equator.",
+  note: "Day length counts refraction and the size of the sun's disk, as the almanacs do. That is why the 12-hour line falls just south of the equator.",
   sources: [
     NOAA_FORMULAS,
     { name: "University of Bristol: The length of days", url: "https://bristol.ac.uk/media-library/sites/engineering/engineering-mathematics/documents/modelling/student/daylength.pdf" },

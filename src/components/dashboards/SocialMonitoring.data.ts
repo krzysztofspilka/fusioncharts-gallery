@@ -88,7 +88,7 @@ export const TOPICS: TopicDef[] = [
   t("Holidays", 0.7, [0.46, 0.48, 0.06]),
   t("Travel with dogs", 0.7, [0.44, 0.5, 0.06]),
   t("Safety", 0.6, [0.22, 0.5, 0.28]),
-  t("Batch 4417 rumour", 0, [0.04, 0.24, 0.72]),
+  t("Batch 4417 rumor", 0, [0.04, 0.24, 0.72]),
   t("Recall", 0, [0.06, 0.32, 0.62]),
 ];
 
@@ -182,7 +182,7 @@ const flat = BASE_COUNTRIES;
 
 export const KINDS: Record<KindId, KindDef> = {
   rumour: {
-    cause: "Batch 4417 rumour",
+    cause: "Batch 4417 rumor",
     tone: "bad",
     topics: [
       [TOPIC.rumour, 0.5],
@@ -205,7 +205,7 @@ export const KINDS: Record<KindId, KindDef> = {
       p(2, "Throwing out our Hearthound bag until they say something"),
       p(1, "Has anyone checked the batch code on their Hearthound bag?"),
       p(2, "Why is nobody at Hearthound answering about batch 4417?"),
-      p(1, "Is there an actual recall or is this just a rumour?"),
+      p(1, "Is there an actual recall or is this just a rumor?"),
       p(2, "Our vet has had three calls about Hearthound today"),
       p(0, "Fed Hearthound for six years and never had a problem"),
       p(1, "Looking for the official word on batch 4417 before I panic"),
@@ -321,5 +321,5 @@ export const STATEMENT_POSTS: PostTemplate[] = [
   p(1, "Hearthound posted the lab results for batch 4417"),
 ];
 
-export const HANDLE_A = ["sunny", "trail", "muddy", "city", "salt", "maple", "north", "lazy", "tiny", "good", "biscuit", "harbour", "paper", "slow", "bright", "fox", "meadow", "pebble"];
+export const HANDLE_A = ["sunny", "trail", "muddy", "city", "salt", "maple", "north", "lazy", "tiny", "good", "biscuit", "harbor", "paper", "slow", "bright", "fox", "meadow", "pebble"];
 export const HANDLE_B = ["paws", "walks", "pup", "collie", "spaniel", "terrier", "lab", "beagle", "pack", "tails", "barks", "kennel", "fetch", "rover", "hound", "zoomies"];

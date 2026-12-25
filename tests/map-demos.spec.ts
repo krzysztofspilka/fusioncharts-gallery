@@ -95,7 +95,9 @@ test("map tile art stays still until its tile is hovered", async ({ page }) => {
   await visit(page, ROUTES.maps);
   const animating = (el: Element) => [...el.querySelectorAll("svg, svg *")].some((n) => n.getAnimations().length > 0);
   // Every tile, the Map explorer's included, has art and is still while nobody points at it.
-  await expect(page.locator("main a.dash-tile svg")).toHaveCount(MAP_DEMOS.length + MAP_CHART_DEMOS.length + 1);
+  const tiles = page.locator("main a.dash-tile");
+  await expect(tiles).toHaveCount(MAP_DEMOS.length + MAP_CHART_DEMOS.length + 1);
+  expect(await tiles.evaluateAll((all) => all.every((el) => el.querySelector("svg")))).toBe(true);
   await expect.poll(() => page.locator("main a.dash-tile").evaluateAll((tiles) => tiles.filter((el) => [...el.querySelectorAll("svg, svg *")].some((n) => n.getAnimations().length > 0)).length)).toBe(0);
   const tile = page.locator(`main ${linkTo(mapDemoHref("air-traffic"))}`);
   await expect(tile).toBeVisible();
@@ -157,6 +159,9 @@ test("the drill-down map opens a continent, then a country, and comes back", asy
   const errors = collectErrors(page);
   await visit(page, mapDemoHref("drill-down-map"));
   await expect(page.locator("main .fusioncharts-container svg").first()).toBeVisible({ timeout: 45_000 });
+  // The first drawing on the page may be a bar chart, with the world map still on its first draw. A map replaced
+  // inside that draw finishes it off the page, and FusionCharts then logs a NaN position for each of its labels.
+  await chartsDrawn(page);
   const trail = page.getByRole("navigation", { name: "Map level" });
   // The panel beside the map lists the continents; the site's sidebar has its own Europe.
   await page.getByRole("region", { name: "The world" }).getByRole("button", { name: "Europe", exact: true }).click();

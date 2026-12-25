@@ -125,7 +125,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "Not documented",
-      note: "bundlejs could not build the whole plotly.js-dist-min 4.4.0 package, and Plotly also publishes smaller partial bundles.",
+      note: "bundlejs could not build the whole plotly.js-dist-min package, and Plotly also publishes smaller partial bundles.",
       sources: [
         { name: "bundlejs: plotly.js-dist-min size", url: "https://bundlejs.com/?q=plotly.js-dist-min" },
         { name: "GitHub: plotly.js bundles", url: "https://github.com/plotly/plotly.js/blob/main/dist/README.md" },

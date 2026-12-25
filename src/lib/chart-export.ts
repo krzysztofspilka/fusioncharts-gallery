@@ -1,3 +1,4 @@
+import { apiReferenceUrl } from "@/lib/api-reference";
 import { apiUrl, docsUrl, getChart, mapAlias, type ChartMeta, type Pack } from "@/lib/catalog";
 import { buildChart, type ChartConfig } from "@/lib/builders";
 import type { ChartGrid, Package } from "@/lib/builders/shared";
@@ -603,10 +604,7 @@ function htmlFile(m: Model): string {
 }
 
 /** The links for a source that brings none, such as a map the Map explorer draws. */
-const defaultLinks = (type: string) => ({
-  api: type.startsWith("maps/") ? "https://www.fusioncharts.com/dev/maps/fusionmaps-attributes" : `https://www.fusioncharts.com/dev/chart-attributes/${type}`,
-  docs: DOCS_URL,
-});
+const defaultLinks = (type: string) => ({ api: apiReferenceUrl(type), docs: DOCS_URL });
 
 function promptFile(m: Model): string {
   return promptMarkdown({

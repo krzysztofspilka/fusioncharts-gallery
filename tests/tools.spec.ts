@@ -1,4 +1,5 @@
 import { expect, test, type Page, type ViewportSize } from "@playwright/test";
+import { MAX_CATEGORIES, MAX_SERIES } from "@/lib/builder/share";
 import { ROUTES } from "@/lib/routes";
 import { collectErrors, hydrated, visit, withBase } from "./helpers";
 
@@ -96,6 +97,55 @@ test("map explorer navigates by continent with versions under each country", asy
   await expect(nav.getByRole("link", { name: "France Departments", exact: true })).toHaveCount(0);
   await nav.getByRole("button", { name: /Show maps inside France/ }).click();
   await expect(nav.getByRole("link", { name: "France Departments", exact: true })).toBeVisible();
+});
+
+test("opening a group in the Maps list leaves the list where the reader scrolled it", async ({ page, viewport }) => {
+  await visit(page, ROUTES.allMaps);
+  await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
+  const nav = page.getByRole("navigation", { name: "Maps" });
+  await openMapList(page, viewport);
+  await nav.getByRole("button", { name: "Europe", exact: true }).click();
+  // Spain is far down Europe's countries, so the map on screen, the world at the top of the list, is out of sight.
+  const show = nav.getByRole("button", { name: /Show maps inside Spain/ });
+  await show.scrollIntoViewIfNeeded();
+  const before = await nav.evaluate((list) => list.scrollTop);
+  expect(before).toBeGreaterThan(200);
+  await show.click();
+  await expect(nav.getByRole("button", { name: /Hide maps inside Spain/ })).toBeVisible();
+  // The list glides when it moves, so its place is read once it has stood still for a few frames.
+  const after = await nav.evaluate(
+    (list) =>
+      new Promise<number>((done) => {
+        let last = list.scrollTop;
+        let still = 0;
+        const look = () => {
+          still = list.scrollTop === last ? still + 1 : 0;
+          last = list.scrollTop;
+          if (still >= 12) done(last);
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
+  expect(Math.abs(after - before)).toBeLessThanOrEqual(2);
+  await expect(nav.getByRole("button", { name: /Hide maps inside Spain/ })).toBeInViewport();
+});
+
+test("a map that failed to load drops its notice once it has loaded", async ({ page }) => {
+  let blocked = true;
+  await page.route(/cdn\.fusioncharts\.com\/.*fusioncharts\.europe\.js/, (route) => (blocked ? route.abort() : route.continue()));
+  await visit(page, ROUTES.allMaps);
+  await shows(page, "World");
+  const notice = page.getByText("The map of Europe did not load");
+  await page.getByRole("region", { name: "Inside World" }).getByRole("link", { name: "Europe", exact: true }).click();
+  await expect(notice).toBeVisible({ timeout: 30_000 });
+  // Back to the world, then to Europe again, which loads this time.
+  blocked = false;
+  await page.goBack();
+  await shows(page, "World");
+  await page.getByRole("region", { name: "Inside World" }).getByRole("link", { name: "Europe", exact: true }).click();
+  await shows(page, "Europe");
+  await expect(notice).toHaveCount(0);
 });
 
 /**
@@ -257,9 +307,12 @@ test("chart builder applies a preset and exports code for every framework", asyn
   await expect.poll(() => page.locator("main .fc-canvas svg rect[fill='#faf6ee'], main .fc-canvas svg rect[fill='#231f1a']").count(), { timeout: 10_000 }).toBeGreaterThan(0);
   if (narrow(viewport)) await page.getByRole("button", { name: "Close panel" }).click();
   await page.getByRole("radio", { name: "Pie" }).click();
-  await page.getByRole("button", { name: "Get code" }).first().click();
+  const getCode = page.getByRole("button", { name: "Get code" }).first();
+  await getCode.click();
   const drawer = page.getByRole("dialog", { name: "Get the code" });
   await expect(drawer.getByText(/my-paper(-dark)?\.theme\.js/)).toBeVisible();
+  // A modal dialog: the focus moves into it.
+  await expect(drawer.getByRole("button", { name: "Close", exact: true })).toBeFocused();
   await expect(drawer.locator("pre").first()).toContainText('type: "theme"');
   for (const tab of ["React", "TypeScript", "Angular", "Svelte", "JavaScript", "HTML", "AI prompt"]) {
     await drawer.getByRole("tab", { name: tab, exact: true }).click();
@@ -278,7 +331,121 @@ test("chart builder applies a preset and exports code for every framework", asyn
   await expect(drawer.locator("pre").nth(1)).toContainText("const ReactFC = ReactFusionCharts.default || ReactFusionCharts;");
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
+  await expect(getCode).toBeFocused();
   expect(errors).toEqual([]);
+});
+
+/** What the editor's address holds: the state behind `#s=`, as text. */
+const sharedState = (page: Page) => page.evaluate(() => atob(location.hash.slice(3).replace(/-/g, "+").replace(/_/g, "/")));
+
+test("chart builder exports the grid lines its preview draws", async ({ page, viewport }) => {
+  await visit(page, ROUTES.themeEditor);
+  await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
+  await openControls(page, viewport);
+  // Terminal draws vertical grid lines, which a chart has to ask for by their number.
+  await page.getByRole("button", { name: "Terminal", exact: true }).click();
+  if (narrow(viewport)) await page.getByRole("button", { name: "Close panel" }).click();
+  await page.getByRole("button", { name: "Get code" }).first().click();
+  const drawer = page.getByRole("dialog", { name: "Get the code" });
+  await drawer.getByRole("tab", { name: "JavaScript", exact: true }).click();
+  const main = drawer.locator("figure").filter({ has: page.locator("figcaption", { hasText: /^main\.js/ }) }).locator("pre");
+  await expect(main).toContainText('"numVDivLines": "5"');
+});
+
+test("a palette applied in dark mode is still there after a reload", async ({ page, viewport }) => {
+  await visit(page, ROUTES.themeEditor);
+  await page.getByLabel("Preview theme").selectOption("dark");
+  await openControls(page, viewport);
+  const first = page.getByLabel("Series color 1");
+  const preset = await first.inputValue();
+  await page.getByRole("button", { name: "Apply palette" }).click();
+  await expect(first).not.toHaveValue(preset);
+  const applied = await first.inputValue();
+  // The address holds the theme: the preset's dark palette is taken away, not left to come back.
+  await expect.poll(() => sharedState(page)).toContain('"darkPalette":null');
+  await page.reload();
+  await hydrated(page);
+  await expect(page.getByLabel("Preview theme")).toHaveValue("dark");
+  await expect(first).toHaveValue(applied);
+});
+
+test("chart builder reads a share link opened in the tab it is already in", async ({ page }) => {
+  await visit(page, ROUTES.themeEditor);
+  const title = page.getByLabel("Chart title");
+  await title.fill("First title");
+  await expect.poll(() => sharedState(page)).toContain("First title");
+  const link = page.url();
+  await title.fill("Second title");
+  await expect.poll(() => sharedState(page)).toContain("Second title");
+  // Only the fragment differs, so the page doesn't load again.
+  await page.goto(link);
+  await expect(title).toHaveValue("First title");
+});
+
+test("chart builder's data grid stops where a share link does, and a reload keeps it all", async ({ page }) => {
+  await visit(page, ROUTES.themeEditor);
+  const addSeries = page.getByRole("button", { name: "Add series" });
+  const addRow = page.getByRole("button", { name: "Add row" });
+  const series = page.getByLabel(/^Series \d+ name$/);
+  const rows = page.getByLabel(/^Category \d+$/);
+  for (let n = await series.count(); n < MAX_SERIES; n++) await addSeries.click();
+  await expect(addSeries).toBeDisabled();
+  for (let n = await rows.count(); n < MAX_CATEGORIES; n++) await addRow.click();
+  await expect(addRow).toBeDisabled();
+  await expect(series).toHaveCount(MAX_SERIES);
+  await expect(rows).toHaveCount(MAX_CATEGORIES);
+  // An emptied title stays empty too.
+  await page.getByLabel("Chart title").fill("");
+  await expect.poll(() => sharedState(page)).toContain('"t":""');
+  await expect.poll(() => sharedState(page)).toContain(`Row ${MAX_CATEGORIES}`);
+  await page.reload();
+  await hydrated(page);
+  await expect(series).toHaveCount(MAX_SERIES);
+  await expect(rows).toHaveCount(MAX_CATEGORIES);
+  await expect(page.getByLabel("Chart title")).toHaveValue("");
+});
+
+test("chart builder's radio groups and code tabs follow the arrow keys", async ({ page, viewport }) => {
+  await visit(page, ROUTES.themeEditor);
+  await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
+  // Chart type: the arrows move the choice, round the ends, and the group is one Tab stop.
+  const types = page.getByRole("radiogroup", { name: "Chart type" });
+  const type = (name: string) => types.getByRole("radio", { name, exact: true });
+  await type("Column").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(type("Bar")).toBeFocused();
+  await expect(type("Bar")).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
+  await expect(type("Radar")).toBeChecked();
+  await expect(types.locator('[role="radio"][tabindex="0"]')).toHaveCount(1);
+
+  await openControls(page, viewport);
+  const styles = page.getByRole("radiogroup", { name: "Style collection" });
+  await styles.getByRole("radio", { name: "Styles", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(styles.getByRole("radio", { name: "Accessible", exact: true })).toBeChecked();
+  await expect(page.getByRole("button", { name: /^Universal/ })).toBeVisible();
+  await expect(styles.locator('[role="radio"][tabindex="0"]')).toHaveCount(1);
+  if (narrow(viewport)) await page.getByRole("button", { name: "Close panel" }).click();
+
+  // The drawer's frameworks are tabs: End goes to the last, whose panel holds the prompt.
+  await page.getByRole("button", { name: "Get code" }).first().click();
+  const drawer = page.getByRole("dialog", { name: "Get the code" });
+  const frameworks = drawer.getByRole("tablist", { name: "Framework" });
+  await frameworks.getByRole("tab", { name: "React", exact: true }).focus();
+  await page.keyboard.press("End");
+  const prompt = frameworks.getByRole("tab", { name: "AI prompt", exact: true });
+  await expect(prompt).toBeFocused();
+  await expect(prompt).toHaveAttribute("aria-selected", "true");
+  await expect(drawer.getByRole("tabpanel", { name: "AI prompt" })).toContainText("# Apply the");
+  await expect(frameworks.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+
+  // Every header cell of the data table has a name, the column of remove buttons included.
+  const unnamed = await page.locator('section[aria-labelledby="builder-data"] thead th').evaluateAll((cells) => cells.filter((th) => !th.textContent?.trim() && !th.querySelector("input")).length);
+  expect(unnamed).toBe(0);
 });
 
 test("chart builder offers accessible styles without badges or condition notes", async ({ page, viewport }) => {

@@ -127,7 +127,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "75 KB min+gzip",
-      note: "The whole chart.js 4.6.3 package, measured by bundlejs; it is tree-shakeable, so registering only what you use can cut it.",
+      note: "The whole chart.js package, measured by bundlejs; it is tree-shakeable, so registering only what you use can cut it.",
       sources: [
         { name: "bundlejs: chart.js size", url: "https://bundlejs.com/?q=chart.js" },
         { name: "Chart.js docs: integration", url: "https://www.chartjs.org/docs/latest/getting-started/integration.html" },

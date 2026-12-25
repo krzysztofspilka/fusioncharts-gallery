@@ -477,7 +477,7 @@ export default function GpuCluster() {
                 onReady={ready("hall")}
                 events={hallEvents}
               />
-              <BandKey bands={HALL_BANDS[hallView]} mode={mode} label="Hall map colours" extra="! Past alert line" />
+              <BandKey bands={HALL_BANDS[hallView]} mode={mode} label="Hall map colors" extra="! Past alert line" />
             </div>
             <RackDetail rack={shownRack} cell={racks[shownRack]} nodes={nodes} onRack={setRack} />
           </div>
@@ -649,14 +649,14 @@ export default function GpuCluster() {
           <LiveChart
             packs={POWER}
             type="heatmap"
-            label="Heat map of 120 leaf and spine switches coloured by the load on their busiest link or by link errors"
+            label="Heat map of 120 leaf and spine switches colored by the load on their busiest link or by link errors"
             className="h-[300px] w-full"
             version="fabric"
             build={() => build("fabric", fabricKey, () => fabricSource(fabricView, fabricAt(sim, viewT), mode, narrow))}
             onChart={drop("fabric")}
             onReady={ready("fabric")}
           />
-          <BandKey bands={FABRIC_BANDS[fabricView]} mode={mode} label="Fabric colours" />
+          <BandKey bands={FABRIC_BANDS[fabricView]} mode={mode} label="Fabric colors" />
         </Panel>
       </div>
       <p className="text-[13px] text-muted">

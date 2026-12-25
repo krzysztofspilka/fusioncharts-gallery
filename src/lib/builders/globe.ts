@@ -303,7 +303,7 @@ const choroplethGlobe: Builder = (ctx) => {
       dataSource: drawingSource(ctx, items, copyAttrs(SET.copy)),
       packages: GEO_PACKAGES,
       live: spinLive(),
-      alt: `A globe with each country shaded by the share of its electricity that came from renewables in ${SET.data.year}, in five steps from pale cyan for under 20% to pink for 80% or more. Only countries that Ember and IRENA put in the same step are coloured. Europe and Africa face you at the start, and the rest are grey. Drag it to turn it. It spins slowly unless the Spin switch is off.`,
+      alt: `A globe with each country shaded by the share of its electricity that came from renewables in ${SET.data.year}, in five steps from pale cyan for under 20% to pink for 80% or more. Only countries that Ember and IRENA put in the same step are colored. Europe and Africa face you at the start, and the rest are gray. Drag it to turn it. It spins slowly unless the Spin switch is off.`,
       code: { before: [CHOROPLETH_CODE(c), "", LEGEND_CODE, "", ITEMS_CODE].join("\n"), fields: { annotations: ANNOTATIONS_CODE }, live: SPIN_CODE },
     },
     table: shareTable(),

@@ -1,9 +1,10 @@
 import { copyText } from "@/lib/clipboard";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ACCESSIBLE_PRESETS, FONTS, paletteFor, PRESETS, presetById, type Density, type LegendPosition, type Mode, type Preset, type Theme } from "@/lib/builder/presets";
-import { decodeState, defaultState, encodeState, loadSavedState, saveState, type EditorState } from "@/lib/builder/share";
+import { decodeState, defaultState, encodeState, loadSavedState, MAX_TEXT, saveState, type EditorState } from "@/lib/builder/share";
 import { generatePalette, HARMONIES, isHex, type Harmony } from "@/lib/builder/palette";
 import { aliasFor, CHART_TYPES, dataSourceFor, themeAttrs, themeName, type BuilderType, type ExportInput, unusedSettings } from "@/lib/builder/theme";
+import { arrowKeys } from "@/lib/arrow-keys";
 import { cn } from "@/lib/cn";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
@@ -27,6 +28,7 @@ function initialState(siteMode: Mode): State {
 }
 
 const COMPANIONS: BuilderType[] = ["line", "column", "doughnut", "area", "bar"];
+const TYPE_IDS = CHART_TYPES.map((t) => t.id);
 
 export default function ChartBuilder() {
   const { mode: siteMode } = useTheme();
@@ -62,6 +64,19 @@ export default function ChartBuilder() {
     window.history.replaceState(null, "", url);
     saveState(state);
   }, [state]);
+
+  // A share link opened in a tab that already shows the editor changes only the address's fragment, so the page
+  // doesn't load again: the editor reads the link here. Its own writes above replace the address without this event.
+  useEffect(() => {
+    const onHash = () => {
+      const linked = decodeState(window.location.hash, siteMode);
+      if (!linked) return;
+      setState(linked);
+      setStyleTab(presetById(linked.presetId).vision ? "accessible" : "styles");
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [siteMode]);
 
   const setTheme = (patch: Partial<Theme>) => setState((s) => ({ ...s, theme: { ...s.theme, ...patch } }));
   /** The side panel's reset: undo your tweaks to the chosen preset. */
@@ -141,9 +156,9 @@ export default function ChartBuilder() {
           <div className="border-b border-line p-4">
             <Label>Generate from a color</Label>
             <div className="mt-2.5 flex items-center gap-2">
-              <input type="color" aria-label="Brand colour" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
+              <input type="color" aria-label="Brand color" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
               <input
-                aria-label="Brand colour hex"
+                aria-label="Brand color hex"
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface2 px-2.5 font-mono text-sm uppercase text-ink"
@@ -176,13 +191,13 @@ export default function ChartBuilder() {
             </button>
           </div>
 
-          <Section title="Colours" defaultOpen>
+          <Section title="Colors" defaultOpen>
             <div className="grid grid-cols-8 gap-1.5">
               {palette.map((c, i) => (
                 <input
                   key={i}
                   type="color"
-                  aria-label={`Series colour ${i + 1}`}
+                  aria-label={`Series color ${i + 1}`}
                   value={c}
                   onChange={(e) => setPalette(palette.map((p, j) => (j === i ? e.target.value : p)))}
                   className="h-8 w-full cursor-pointer rounded border border-line bg-transparent p-0"
@@ -263,6 +278,7 @@ export default function ChartBuilder() {
           <input
             aria-label="Chart title"
             value={title}
+            maxLength={MAX_TEXT}
             onChange={(e) => setState((s) => ({ ...s, title: e.target.value }))}
             className="h-9 min-w-40 flex-1 rounded-lg border border-transparent bg-transparent px-2.5 text-sm font-medium text-ink hover:border-line focus:border-line-strong"
           />
@@ -341,6 +357,8 @@ export default function ChartBuilder() {
         <div
           role="radiogroup"
           aria-label="Chart type"
+          // One Tab stop, on the type chosen; the arrow keys choose the type beside it.
+          onKeyDown={arrowKeys({ kind: "radios", ids: TYPE_IDS, chosen: type, choose: (id) => setState((s) => ({ ...s, type: id })) })}
           className="grid grid-cols-4 gap-1 sm:grid-cols-6 xl:grid-cols-[repeat(var(--types),minmax(0,1fr))]"
           style={{ "--types": CHART_TYPES.length } as CSSProperties}
         >
@@ -350,6 +368,7 @@ export default function ChartBuilder() {
               type="button"
               role="radio"
               aria-checked={type === t.id}
+              tabIndex={type === t.id ? 0 : -1}
               onClick={() => setState((s) => ({ ...s, type: t.id }))}
               className={cn(
                 "flex min-w-0 flex-col items-center justify-start gap-1 rounded-lg border px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition",

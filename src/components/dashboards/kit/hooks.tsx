@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { Pack } from "@/lib/catalog";
+import { isBundledMap } from "@/lib/cdn";
 import { useFusion } from "@/lib/fusion";
 import { subscribeTick } from "./clock";
 
@@ -93,9 +94,9 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
-/** Phone-width layout, below Tailwind's `sm` breakpoint. */
+/** Phone-width layout, below Tailwind's `sm` breakpoint. In rem, as the stylesheet has it, so both follow the reader's font size. */
 export function useNarrow(): boolean {
-  return useMediaQuery("(max-width: 639px)");
+  return useMediaQuery("(width < 40rem)");
 }
 
 export function useReducedMotion(): boolean {
@@ -124,4 +125,17 @@ export function useChartsReady(packs: Pack[], map: string | null = null): boolea
   const { Chart, failed } = useFusion(packs, map);
   if (failed) throw failed;
   return Chart !== null;
+}
+
+/**
+ * As `useChartsReady`, for a panel that may draw a map from the FusionCharts CDN. That is another host, which a
+ * network can block or lose, so such a map that can't load is not the dashboard's failure: `failed` tells the panel to
+ * say so, with `retry` to load the map again, and the rest of the dashboard carries on. Anything else that fails
+ * still throws: a chunk of the site's own that is missing means a stale page, which a reload mends.
+ */
+export function useMapReady(packs: Pack[], map: string | null): { ready: boolean; failed: boolean; retry: () => void } {
+  const [attempt, setAttempt] = useState(0);
+  const { Chart, failed } = useFusion(packs, map, attempt);
+  if (failed && (!map || isBundledMap(map))) throw failed;
+  return { ready: Chart !== null, failed: Chart === null && Boolean(failed), retry: () => setAttempt((n) => n + 1) };
 }

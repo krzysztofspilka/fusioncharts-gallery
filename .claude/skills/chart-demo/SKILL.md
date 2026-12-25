@@ -26,9 +26,9 @@ A demo is one catalog entry, one builder and one content entry. The page around 
 ## Rules
 
 - **Code tab snippets** must be valid JavaScript and strict TypeScript at once, with no comments, and must reproduce the chart exactly.
-  - `tests/code-tab.spec.ts` compares them with the chart.
+  - `tests/unit/code-tab.test.ts` compares them with the chart.
   - `tests/react-snippets.spec.ts` compiles the React and TypeScript files and checks the Svelte ones.
-  - `tests/catalog-data.spec.ts` checks every tab of every demo is complete.
+  - `tests/unit/catalog-data.test.ts` checks every tab of every demo is complete.
   - `tests/unit/ai-prompt.test.ts` checks the AI prompt.
 - **The AI prompt** comes from the same model as the code, so a chart change reaches it by itself. Don't write a prompt by hand for one demo.
 - **Charts are colourful:** never one colour for a whole chart; a single series takes the palette per point.
@@ -46,7 +46,7 @@ A demo is one catalog entry, one builder and one content entry. The page around 
 Run `pnpm typecheck`, `pnpm lint`, `pnpm knip` and `pnpm test:unit`, then:
 
 ```bash
-PORT=4321 pnpm exec playwright test tests/demos.spec.ts tests/code-tab.spec.ts tests/react-snippets.spec.ts tests/catalog-data.spec.ts --project=chromium
+PORT=4321 pnpm exec playwright test tests/demos.spec.ts tests/react-snippets.spec.ts --project=chromium
 ```
 
 Then follow the `verify-ui` skill, and refresh the gallery tile with the `gallery-tiles` skill.

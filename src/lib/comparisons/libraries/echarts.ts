@@ -132,7 +132,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "387 KB min+gzip",
-      note: "The whole echarts 6.1.0 package, measured by bundlejs; importing only the charts you use can cut it.",
+      note: "The whole echarts package, measured by bundlejs; importing only the charts you use can cut it.",
       sources: [{ name: "bundlejs: echarts size", url: "https://bundlejs.com/?q=echarts" }, IMPORT],
     },
     hosting: {

@@ -2,8 +2,8 @@
  * Which points of the dotted globe and the pixel map are on land, worked out ahead of time. Testing them against the
  * world-atlas land with d3-geo's geoContains took 1.8 seconds for the dots and 2.8 seconds for the grid in Chrome, and
  * still 0.2 and 0.6 seconds with the bounding-box check the Code tab prints. Each hex digit holds four points, the first
- * in its highest bit. The Code tab prints the calculation itself, and tests/code-tab.spec.ts checks that both give the
- * same shapes, so after a change to the points, run that calculation again and paste its result here.
+ * in its highest bit. The Code tab prints the calculation itself, and tests/unit/code-tab.test.ts checks that both give
+ * the same shapes, so after a change to the points, run that calculation again and paste its result here.
  */
 
 /** 5,000 points spread evenly over the sphere (a Fibonacci lattice), for Dotted Globe. */

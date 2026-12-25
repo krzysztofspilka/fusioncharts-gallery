@@ -710,7 +710,7 @@ export default function AirlineOcc() {
             <FixedChart
               packs={GANTT}
               type="gantt"
-              label={`Gantt chart of ${gantt.rows.filter((r) => !r.group).length} aircraft based at ${HUB_CODES[focusHub]}, one row per ship, with flights coloured by status from ${clock(gw.from)} to ${clock(gw.to)}`}
+              label={`Gantt chart of ${gantt.rows.filter((r) => !r.group).length} aircraft based at ${HUB_CODES[focusHub]}, one row per ship, with flights colored by status from ${clock(gw.from)} to ${clock(gw.to)}`}
               height={ganttHeight}
               frame={`${ganttVersion}|${range}|${sel?.d}-${sel?.leg}|${target}|${view.rev}|${gw.from}|${ganttStamp}|${view.origin}`}
               build={() => ganttSource(view, gantt.rows, gw, mode, narrow, sel, target)}
@@ -728,7 +728,7 @@ export default function AirlineOcc() {
           <KeyList label="Gantt key">
             <Key color={GANTT_COLORS.watch(mode)} label="15 to 59 min late" />
             <Key color={GANTT_COLORS.critical(mode)} label="60+ min late or diverted" />
-            <Key color={GANTT_COLORS.cancelled(mode)} label="Cancelled" alpha={0.5} />
+            <Key color={GANTT_COLORS.cancelled(mode)} label="Canceled" alpha={0.5} />
             <Key color={GANTT_COLORS.planned(mode)} label="Planned times" />
           </KeyList>
           <SwapBar
@@ -763,7 +763,7 @@ export default function AirlineOcc() {
           <OnScreen name="map" onSeen={seen}>
             <CropMap
               win={mapWin}
-              label={`World map of eight US hubs coloured by average departure delay, with ${flights.length} simulated airborne flights. Click a hub to filter the dashboard`}
+              label={`World map of eight US hubs colored by average departure delay, with ${flights.length} simulated airborne flights. Click a hub to filter the dashboard`}
               build={() => mapSource(latest.current.nowHubs, mode, latest.current.hub)}
               onReady={(chart) => {
                 slots.current.map = { chart, struct: mode, data: "", at: 0, busy: false, born: performance.now() };
@@ -845,7 +845,7 @@ export default function AirlineOcc() {
               onReady={keep("crew")}
             />
           </OnScreen>
-          <KeyList label="Heat map colours">
+          <KeyList label="Heat map colors">
             {CREW_BANDS.slice(0, 2).map((b, i) => (
               <Key key={b.key} color={CREW_FILL[mode][i]} label={b.label} />
             ))}
@@ -908,10 +908,10 @@ export default function AirlineOcc() {
 
         <Panel className="xl:col-span-6" title="Disruption" subtitle={`Per hub, ${win.label.toLowerCase()}`} value={fmtInt(at(winSums, NETWORK, M_CNX) + at(winSums, NETWORK, M_DIV))} unit="flights">
           <OnScreen name="disr" onSeen={seen}>
-            <LiveChart packs={CHARTS} type="stackedcolumn2d" label="Stacked columns of cancelled and diverted flights for each hub" className="h-[240px] w-full" version={version} build={() => disruptionSource(latest.current.winSums, latest.current.hub, mode)} onReady={keep("disr")} />
+            <LiveChart packs={CHARTS} type="stackedcolumn2d" label="Stacked columns of canceled and diverted flights for each hub" className="h-[240px] w-full" version={version} build={() => disruptionSource(latest.current.winSums, latest.current.hub, mode)} onReady={keep("disr")} />
           </OnScreen>
           <KeyList>
-            <Key color={SERIES.pink[mode]} label="Cancelled" />
+            <Key color={SERIES.pink[mode]} label="Canceled" />
             <Key color={SERIES.blue[mode]} label="Diverted" />
           </KeyList>
         </Panel>

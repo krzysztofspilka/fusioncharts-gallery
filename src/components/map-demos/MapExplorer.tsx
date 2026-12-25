@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { loadMapWiki, type MapWiki } from "@/lib/map-wiki";
 import { drillAreas, trailOf } from "@/lib/map-drill";
@@ -8,7 +8,7 @@ import { OPEN_SIDEBAR } from "@/lib/site";
 import { ThemeScope } from "@/components/theme";
 import { SearchIcon } from "@/components/Icon";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { FrameToolbar, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { framePanel, FrameToolbar, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
 import { MapStage, type AreaClick } from "./MapExplorer.map";
 import { AboutMap, AreaList, MapKey, MapSource, RelatedMaps, Trail } from "./MapExplorer.parts";
 import { retirePin, WorldPin } from "./MapExplorer.pin";
@@ -33,7 +33,8 @@ export function MapExplorer() {
   const [tab, setTab] = useState<FrameTab>("preview");
   const [full, setFull] = useState(false);
   const exit = useCallback(() => setFull(false), []);
-  useFullscreen(full, exit);
+  // Ties the toolbar's tabs to their panels.
+  const cardId = useId();
 
   const [picked, setPicked] = useState<AreaClick | null>(null);
   // An area picked on a map belongs to that visit: a new map, by any route, starts with its own profile.
@@ -48,6 +49,7 @@ export function MapExplorer() {
 
   const heading = useRef<HTMLSpanElement>(null);
   const card = useRef<HTMLElement>(null);
+  useFullscreen(full, exit, card);
   const stage = useRef<HTMLDivElement>(null);
   const focusOnOpen = useRef(false);
 
@@ -95,10 +97,11 @@ export function MapExplorer() {
         aria-label="Map explorer"
         className={cn(full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "scroll-mt-20 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]")}
       >
-        <FrameToolbar label="Map view" tab={tab} onTab={setTab} title={name} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
+        <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={setTab} title={name} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
         <div className={cn("relative", full && "flex min-h-0 flex-1 flex-col")}>
           {/* The explorer stays on behind the code, so the map and the reader's place in it are kept. */}
           <div
+            {...framePanel(cardId, "preview")}
             data-chart-area
             data-theme={mode}
             style={{ colorScheme: mode }}
@@ -136,7 +139,7 @@ export function MapExplorer() {
             </ThemeScope>
           </div>
           {tab !== "preview" && (
-            <div data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
+            <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
               <MapSource row={row} mode={mode} tab={tab} />
             </div>
           )}

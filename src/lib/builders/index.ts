@@ -54,16 +54,25 @@ export function buildersReady(meta: ChartMeta | undefined): boolean {
   return !meta?.family || loaded.has(meta.family);
 }
 
-/** Loads the builder module of a lazy family; resolves at once for every other demo. */
+/**
+ * Loads the builder module of a lazy family; resolves at once for every other demo. A load that fails is forgotten,
+ * so the next call tries again.
+ */
 export function ensureBuilders(meta: ChartMeta | undefined): Promise<void> {
   const family = meta?.family;
   if (!family || loaded.has(family)) return Promise.resolve();
   let pending = loading.get(family);
   if (!pending) {
-    pending = FAMILIES[family]().then((mod) => {
-      Object.assign(VARIANTS, mod.variants);
-      loaded.add(family);
-    });
+    pending = FAMILIES[family]().then(
+      (mod) => {
+        Object.assign(VARIANTS, mod.variants);
+        loaded.add(family);
+      },
+      (error: unknown) => {
+        loading.delete(family);
+        throw error;
+      },
+    );
     loading.set(family, pending);
   }
   return pending;

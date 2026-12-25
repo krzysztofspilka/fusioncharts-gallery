@@ -53,7 +53,7 @@ export const renkoChart: Builder = (ctx) => {
           plotSpacePercent: "0",
           showSum: "0",
           showLegend: "0",
-          xAxisName: "Bricks, labelled with the month of the first brick in it",
+          xAxisName: "Bricks, labeled with the month of the first brick in it",
           yAxisMinValue: str(bottom - BRICK),
           showPlotBorder: "1",
           plotBorderColor: surface(ctx.mode),

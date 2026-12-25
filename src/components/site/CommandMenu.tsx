@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { goTo } from "@/lib/base-path";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/cn";
+import { keepTabInside, lockScroll } from "@/lib/modal";
+import { SHOW_SHORTCUTS } from "@/components/site/shortcut-keys";
 import { useTheme } from "@/components/theme";
 import { ArrowRightIcon, CommandIcon, SearchIcon } from "@/components/Icon";
 import { CustomBadge } from "@/components/CustomBadge";
@@ -11,12 +13,19 @@ type Item = ({ kind: "page" } & PageResult) | { kind: "action"; id: string; labe
 
 type Search = (query: string) => PageResult[];
 
-/** The page search, loaded once, the first time the menu opens. */
+/**
+ * The page search, loaded once, the first time the menu opens. A load that fails, such as a chunk an older deploy
+ * named, is forgotten, so the next opening tries again.
+ */
 let searchModule: Promise<Search> | null = null;
-const loadSearch = () => (searchModule ??= import("@/components/site/command-search").then((m) => m.searchPages));
-
-/** Everything a Tab press can land on inside the dialog. */
-const TABBABLE = 'input, button, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
+const loadSearch = () =>
+  (searchModule ??= import("@/components/site/command-search").then(
+    (m) => m.searchPages,
+    (error: unknown) => {
+      searchModule = null;
+      throw error;
+    },
+  ));
 
 /**
  * The command menu, opened with Cmd+K or Ctrl+K: a search box over a list of pages and actions, in the ARIA combobox
@@ -29,7 +38,6 @@ export function CommandMenu() {
   const [active, setActive] = useState(0);
   const [search, setSearch] = useState<{ run: Search } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const id = useId();
   const listId = `${id}-list`;
@@ -40,7 +48,11 @@ export function CommandMenu() {
     setQuery("");
     setActive(0);
     setOpen(true);
-    void loadSearch().then((run) => setSearch({ run }));
+    // Without the page search the menu still lists its actions.
+    void loadSearch().then(
+      (run) => setSearch({ run }),
+      () => undefined,
+    );
   }, []);
 
   const close = useCallback(() => {
@@ -71,16 +83,24 @@ export function CommandMenu() {
     if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
+  // The page behind stays put while the menu is open: the wheel scrolls the list of results and nothing else.
+  useEffect(() => {
+    if (open) return lockScroll();
+  }, [open]);
+
   const actions = useMemo<Item[]>(
     () => [
       { kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle },
       { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => goTo(ROUTES.charts) },
       { kind: "action", id: "dashboards", label: "Open Dashboards", hint: "Page", run: () => goTo(ROUTES.dashboards) },
       { kind: "action", id: "comparisons", label: "Open Comparisons", hint: "Page", run: () => goTo(ROUTES.comparisons) },
+      { kind: "action", id: "connectors", label: "Open Connectors", hint: "Page", run: () => goTo(ROUTES.connectors) },
       { kind: "action", id: "maps", label: "Open Maps", hint: "Page", run: () => goTo(ROUTES.maps) },
       { kind: "action", id: "stock", label: "Open Stock", hint: "Page", run: () => goTo(ROUTES.stock) },
       { kind: "action", id: "builder", label: "Open Editor", hint: "Page", run: () => goTo(ROUTES.themeEditor) },
       { kind: "action", id: "solutions", label: "Open Solutions", hint: "Page", run: () => goTo(ROUTES.solutions) },
+      // The sheet also turns the single-key shortcuts on and off, so it has a way in that needs none of them.
+      { kind: "action", id: "shortcuts", label: "Keyboard shortcuts", hint: "Action", run: () => window.dispatchEvent(new Event(SHOW_SHORTCUTS)) },
     ],
     [mode, toggle],
   );
@@ -126,25 +146,18 @@ export function CommandMenu() {
       }
       // Enter before the page search has loaded picks from the whole list once it has.
       const at = Math.max(0, activeIndex);
-      void loadSearch().then((run) => {
-        const list = itemsFor(run, query);
-        if (list.length) choose(list[Math.min(at, list.length - 1)]);
-      });
+      void loadSearch().then(
+        (run) => {
+          const list = itemsFor(run, query);
+          if (list.length) choose(list[Math.min(at, list.length - 1)]);
+        },
+        () => undefined,
+      );
     }
   };
 
   // Tab and Shift+Tab stay inside the dialog.
-  const trapFocus = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "Tab" || !dialogRef.current) return;
-    const stops = [...dialogRef.current.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !el.hasAttribute("disabled"));
-    if (!stops.length) return;
-    const first = stops[0];
-    const last = stops[stops.length - 1];
-    if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
-      e.preventDefault();
-      (e.shiftKey ? last : first).focus();
-    }
-  };
+  const trapFocus = (e: React.KeyboardEvent<HTMLDivElement>) => keepTabInside(e, e.currentTarget);
 
   const empty = search ? "No results" : "Loading";
   const status = items.length ? `${items.length} ${items.length === 1 ? "result" : "results"}` : empty;
@@ -153,7 +166,6 @@ export function CommandMenu() {
     <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]">
       <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={close} aria-hidden="true" />
       <div
-        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Command menu"
@@ -187,7 +199,7 @@ export function CommandMenu() {
           {status}
         </p>
         {/* Options take the pointer too, but never the focus, which stays in the search box. */}
-        <ul id={listId} role="listbox" aria-label="Results" onMouseDown={(e) => e.preventDefault()} className="max-h-[50vh] overflow-y-auto p-1.5 empty:hidden">
+        <ul id={listId} role="listbox" aria-label="Results" onMouseDown={(e) => e.preventDefault()} className="max-h-[50vh] overflow-y-auto overscroll-contain p-1.5 empty:hidden">
           {items.map((item, i) => (
             <li
               key={`${item.kind}-${item.id}`}

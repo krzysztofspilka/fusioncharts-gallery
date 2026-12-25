@@ -39,7 +39,7 @@ export const PIE_DONUT: Readonly<Record<string, Real<Slices>>> = {
       slices: [
         { label: "Oxygen", value: 46.6 },
         { label: "Silicon", value: 27.7 },
-        { label: "Aluminium", value: 8.1 },
+        { label: "Aluminum", value: 8.1 },
         { label: "Iron", value: 5 },
         { label: "All other elements", value: 12.6 },
       ],
@@ -85,7 +85,7 @@ export const PIE_DONUT: Readonly<Record<string, Real<Slices>>> = {
       ],
       hues: [7, 3, 5],
     },
-    note: "The book's own catalogue lists 35 plays. Troilus and Cressida arrived too late for it and is printed with the tragedies.",
+    note: "The book's own catalog lists 35 plays. Troilus and Cressida arrived too late for it and is printed with the tragedies.",
     sources: [
       { name: "Folger Shakespeare Library: what is a First Folio?", url: "https://www.folger.edu/what-is-a-first-folio" },
       { name: "Bodleian Libraries: the catalogue page of its First Folio", url: "https://iiif.bodleian.ox.ac.uk/iiif/image/080d4764-d50b-4fac-bedc-dbe0dd4315c4/full/800,/0/default.jpg" },
@@ -140,13 +140,13 @@ export const PIE_DONUT: Readonly<Record<string, Real<Slices>>> = {
     data: {
       measure: "People",
       slices: [
-        { label: "Travelled to the Moon", value: 28 },
+        { label: "Traveled to the Moon", value: 28 },
         { label: "Walked on the Moon", value: 12 },
         { label: "Rode the lunar rover", value: 6 },
       ],
       hues: [3, 1, 0],
     },
-    note: "The first stage counts people, not trips: three Apollo astronauts went twice. The Artemis II crew added four travellers in April 2026.",
+    note: "The first stage counts people, not trips: three Apollo astronauts went twice. The Artemis II crew added four travelers in April 2026.",
     sources: [
       { name: "NASA: the Moon walkers", url: "https://science.nasa.gov/moon/moon-walkers" },
       { name: "Scientific American: the Artemis II crew", url: "https://www.scientificamerican.com/article/nasa-announces-the-astronaut-crew-for-artemis-ii-lunar-flyby/" },
@@ -168,7 +168,7 @@ export const PIE_DONUT: Readonly<Record<string, Real<Slices>>> = {
       ],
       hues: [2, 5, 7, 0],
     },
-    note: "Howard Odum measured these flows at Silver Springs in the 1950s, per square metre each year. Only about one calorie in a thousand that plants capture reaches the top fish.",
+    note: "Howard Odum measured these flows at Silver Springs in the 1950s, per square meter each year. Only about one calorie in a thousand that plants capture reaches the top fish.",
     sources: [
       { name: "OpenStax Biology: energy flow through ecosystems", url: "https://openstax.org/books/biology-2e/pages/46-2-energy-flow-through-ecosystems" },
       { name: "SJRWMD: fifty years of Silver Springs ecology", url: "https://aws.sjrwmd.com/SJRWMD/publications/SJ2007-SP4.pdf" },

@@ -19,9 +19,12 @@ export interface EditorState {
 
 export const DEFAULT_TITLE = "Quarterly sales";
 
-const MAX_TEXT = 60;
-const MAX_CATEGORIES = 24;
-const MAX_SERIES = 8;
+/** The most a link carries: the editor's own fields and its data grid stop at the same limits, so a reload loses nothing. */
+export const MAX_TEXT = 60;
+export const MAX_CATEGORIES = 24;
+export const MAX_SERIES = 8;
+/** The largest value a chart takes, above or below zero. */
+export const MAX_VALUE = 1e9;
 const MAX_COLOURS = 12;
 const LEGENDS: LegendPosition[] = ["bottom", "right", "top", "none"];
 const DENSITIES: Density[] = ["compact", "default", "comfortable"];
@@ -32,7 +35,8 @@ interface Shared {
   y?: BuilderType;
   t?: string;
   d?: BuilderData;
-  h?: Partial<Theme>;
+  /** The theme settings that differ from the preset's. A setting the theme no longer has, such as a dark palette, is null. */
+  h?: Record<string, unknown>;
 }
 
 /** A fresh editor: the default theme on the sample chart, in the given mode. */
@@ -55,9 +59,12 @@ function fromBase64Url(value: string): string {
 /** The part of a share link after `#s=`. */
 export function encodeState(state: EditorState): string {
   const preset = presetById(state.presetId).theme;
+  // JSON leaves out a setting that is undefined, which would hand it back to the preset: null says it was taken away.
   const diff = Object.fromEntries(
-    Object.entries(state.theme).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(preset[k as keyof Theme])),
-  ) as Partial<Theme>;
+    Object.entries(state.theme)
+      .filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(preset[k as keyof Theme]))
+      .map(([k, v]) => [k, v ?? null]),
+  );
   const shared: Shared = {
     p: state.presetId,
     m: state.mode,
@@ -99,7 +106,7 @@ function cleanData(value: unknown): BuilderData | undefined {
     if (!s || typeof s !== "object") return [];
     const { name, values } = s as { name?: unknown; values?: unknown };
     if (!Array.isArray(values)) return [];
-    return [{ name: cleanText(name) ?? `Series ${i + 1}`, values: categories.map((_, j) => number(values[j], -1e9, 1e9) ?? 0) }];
+    return [{ name: cleanText(name) ?? `Series ${i + 1}`, values: categories.map((_, j) => number(values[j], -MAX_VALUE, MAX_VALUE) ?? 0) }];
   });
   return categories.length > 0 && series.length > 0 ? { categories, series } : undefined;
 }
@@ -113,6 +120,8 @@ export function cleanTheme(value: unknown): Partial<Theme> {
   if (palette) out.palette = palette;
   const darkPalette = colours(raw.darkPalette);
   if (darkPalette) out.darkPalette = darkPalette;
+  // A palette generated from a colour serves both modes, so the preset's dark palette is taken away.
+  else if (raw.darkPalette === null) out.darkPalette = undefined;
   if (raw.surfaces && typeof raw.surfaces === "object") {
     const surfaces = raw.surfaces as Record<string, unknown>;
     const surface = (mode: Mode) => {
@@ -181,7 +190,8 @@ export function decodeState(hash: string, siteMode: Mode): EditorState | null {
     theme: { ...preset.theme, ...cleanTheme(shared.h) },
     type: CHART_TYPES.some((t) => t.id === shared.y) ? (shared.y as BuilderType) : "column",
     data: cleanData(shared.d) ?? SAMPLE_DATA,
-    title: cleanText(shared.t) ?? DEFAULT_TITLE,
+    // A title the reader emptied stays empty; only a link without one gets the default.
+    title: typeof shared.t === "string" ? (cleanText(shared.t) ?? "") : DEFAULT_TITLE,
     mode: shared.m === "light" || shared.m === "dark" ? shared.m : siteMode,
   };
 }

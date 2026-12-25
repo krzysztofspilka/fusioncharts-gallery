@@ -139,7 +139,7 @@ export const library: LibraryEntry = {
     },
     size: {
       value: "9 to 11 MB per wheel",
-      note: "PyPI has a wheel for each platform, and those for version 3.11.2 range from 9.0 to 11.0 MB.",
+      note: "PyPI has a wheel for each platform, and they range from 9.0 to 11.0 MB.",
       sources: [PYPI],
     },
     hosting: {

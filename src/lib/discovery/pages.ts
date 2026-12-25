@@ -1,5 +1,6 @@
 import { chartHref, groupsIn } from "@/lib/catalog";
 import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
+import { CONNECTOR_PAGE_PATHS } from "@/lib/connectors/pages";
 import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
@@ -23,6 +24,8 @@ export const SITE_PAGES: readonly string[] = [
   ...COMPARISON_PAGES,
   ROUTES.themeEditor,
   ROUTES.solutions,
+  ROUTES.connectors,
+  ...CONNECTOR_PAGE_PATHS,
 ];
 
 const PAGES = new Set(SITE_PAGES);

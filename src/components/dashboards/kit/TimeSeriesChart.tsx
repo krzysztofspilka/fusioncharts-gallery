@@ -64,9 +64,12 @@ export const TimeSeriesChart = memo(
         const ds = withTimeText(built);
         const current = live.current;
         if (current && current.key === mountKey && alive(current.chart)) {
-          if (performance.now() - current.busy < DRAW_BUDGET_MS) current.pending = ds;
+          // `busy` is 0 while no draw is in flight. Without that check, 0 read as "a draw began at 0 ms", so in a
+          // page's first seconds new data was parked with no draw to release it, then drawn late, over newer data.
+          if (current.busy && performance.now() - current.busy < DRAW_BUDGET_MS) current.pending = ds;
           else {
             current.busy = performance.now();
+            current.pending = null;
             current.chart.setJSONData(ds);
           }
         } else

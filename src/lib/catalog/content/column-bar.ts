@@ -24,7 +24,7 @@ export const columnBarContent: Record<string, ChartContent> = {
         "Data: one measure across categories with long names, often sorted by value",
         "Surveys: share of respondents choosing each answer option",
         "Sales: top ten customers or products by revenue",
-        "Finance: spend by cost centre, ranked highest to lowest",
+        "Finance: spend by cost center, ranked highest to lowest",
         "Sport: leaderboard scores by player or team",
       ],
     },
@@ -87,7 +87,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "stacked-grouped-column": {
     description:
-      "A multi-series stacked column combines grouping and stacking in one frame: each category holds several side-by-side clusters, and every cluster bar is itself a stack of sub-series. Here each nation has one bar for each of two Paralympic Games, and each bar stacks its medals by colour. Group comparison and bar composition read at once. The data is a dataset-of-datasets: each group nests its own stacked series.",
+      "A multi-series stacked column combines grouping and stacking in one frame: each category holds several side-by-side clusters, and every cluster bar is itself a stack of sub-series. Here each nation has one bar for each of two Paralympic Games, and each bar stacks its medals by color. Group comparison and bar composition read at once. The data is a dataset-of-datasets: each group nests its own stacked series.",
     bestFor: {
       intro: "Use it when each category holds several groups and each group is itself a breakdown. Grouping and composition then appear in one chart.",
       points: [
@@ -151,7 +151,7 @@ export const columnBarContent: Record<string, ChartContent> = {
         "Sales: revenue by region for a board slide",
         "Marketing: campaign results by channel in a review deck",
         "Retail: category sales for an executive summary",
-        "Education: enrolment by programme in an open-day display",
+        "Education: enrollment by program in an open-day display",
       ],
     },
   },
@@ -164,7 +164,7 @@ export const columnBarContent: Record<string, ChartContent> = {
         "Data: one measure across a few categories with fairly long names",
         "Sales: top regions by revenue in an executive slide",
         "Surveys: most common answers shown in a report cover page",
-        "Finance: largest cost centres in a summary deck",
+        "Finance: largest cost centers in a summary deck",
         "Sport: team rankings for a media graphic",
       ],
     },
@@ -227,7 +227,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "pareto": {
     description:
-      "A Pareto chart pairs descending bars with a cumulative-percentage line, making the 80/20 rule visible: the few categories that drive most of the total. The go-to view for root-cause and prioritisation work.",
+      "A Pareto chart pairs descending bars with a cumulative-percentage line, making the 80/20 rule visible: the few categories that drive most of the total. The go-to view for root-cause and prioritization work.",
     bestFor: {
       intro: "Use it to find the few causes that account for most of the effect, when you need to decide where to focus effort first.",
       points: [
@@ -297,7 +297,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "negative-columns": {
     description:
-      "A column chart with both positive and negative values renders each bar from a shared zero baseline — gains rise above it, losses drop below — so the direction and magnitude of change read instantly. Per-point colour reinforces the sign: warm above zero and cool below, as the planets' temperatures read here. Forcing the axis to include zero keeps the baseline visible and the comparison honest. It is the natural view for any signed metric, such as a temperature or a change from last year.",
+      "A column chart with both positive and negative values renders each bar from a shared zero baseline — gains rise above it, losses drop below — so the direction and magnitude of change read instantly. Per-point color reinforces the sign: warm above zero and cool below, as the planets' temperatures read here. Forcing the axis to include zero keeps the baseline visible and the comparison honest. It is the natural view for any signed metric, such as a temperature or a change from last year.",
     bestFor: {
       intro: "Use it for signed measures where direction matters as much as size. Gains and losses are then clear against a zero baseline.",
       points: [
@@ -325,7 +325,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "data-labels": {
     description:
-      "This column chart turns on data labels so the exact value is printed on every bar, removing the need to read heights against the axis. The labels sit inside the top of each column in bold white type, which reads cleanly on the coloured fills in both light and dark themes. Number scaling is off, so every length prints in full. Use it whenever precise figures matter as much as the visual comparison — such as a board deck or any chart that doubles as a data table.",
+      "This column chart turns on data labels so the exact value is printed on every bar, removing the need to read heights against the axis. The labels sit inside the top of each column in bold white type, which reads cleanly on the colored fills in both light and dark themes. Number scaling is off, so every length prints in full. Use it whenever precise figures matter as much as the visual comparison — such as a board deck or any chart that doubles as a data table.",
     bestFor: {
       intro: "Use it when readers need exact figures as well as the visual comparison, such as in a deck or a chart that doubles as a table.",
       points: [
@@ -437,7 +437,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "lollipop-chart": {
     description:
-      "A lollipop chart replaces each column with a thin stem and a dot. The value sits at the dot, which draws the eye to the end of the stem. With many high values it looks much lighter than a wall of solid columns. Here the foggiest month at Milan's city airport, December, takes a second colour.",
+      "A lollipop chart replaces each column with a thin stem and a dot. The value sits at the dot, which draws the eye to the end of the stem. With many high values it looks much lighter than a wall of solid columns. Here the foggiest month at Milan's city airport, December, takes a second color.",
     bestFor: {
       intro: "Use it when many similar values would make a column chart feel heavy.",
       points: [

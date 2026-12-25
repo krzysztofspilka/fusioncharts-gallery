@@ -17,7 +17,7 @@ This folder holds the research, one Markdown file per group, and this file expla
 | Relationship, Gauges & KPI, Interactive | `relationship-gauges-interactive.md`, and the appendix of `custom.md` for Advanced Heat Map | `relationship.ts`, `gauges.ts`, `interactive.ts`, `gauges-creative.ts` for the clock and compass, `relationship-heatmaps.ts` for Advanced Heat Map | Done |
 | Real-time, Time & Finance, Project | `realtime-time-project.md` | `realtime.ts`, `time-finance.ts` and `project.ts`, and a `-creative.ts` module for each group's creative demos. Two long series load from `public/data`, built by `scripts/real-data-files.sh` | Done |
 | Market & Economy, on the Stock page | `market.md` | `market-breadth.ts` and `market-economy.ts`, loaded with the `market` family. `pnpm gen:market-data` writes their data blocks from the sources | Done |
-| Stock & Trading, on the Stock page | `stock.md` | `stock.ts` for the captions and sources, and `markets-shared.ts` for the prices, which `pnpm gen:stock-data` writes. The demos in `SIMULATED` in `tests/catalog-data.spec.ts` stay simulated | Done |
+| Stock & Trading, on the Stock page | `stock.md` | `stock.ts` for the captions and sources, and `markets-shared.ts` for the prices, which `pnpm gen:stock-data` writes. The demos in `SIMULATED` in `tests/unit/catalog-data.test.ts` stay simulated | Done |
 | Dashboards with real data | `dashboards.md` | Each dashboard's `X.real.ts` exports `SOURCES`, and a script in `scripts/` writes its data. `docs/data-refresh.md` lists the scripts | Done |
 
 ## The parts
@@ -29,9 +29,10 @@ This folder holds the research, one Markdown file per group, and this file expla
 | `src/lib/real-data/index.ts` | The registry of eager groups, and the helpers builders call |
 | `src/lib/builders/*.ts` | The builders, which turn a dataset into a FusionCharts config, a data summary and a list of sources |
 | `src/components/charts/ChartDemoPage.astro` | The demo page. It lists the sources under the chart |
-| `tests/catalog-data.spec.ts` | Checks real demos ignore the seed and cite sources, and generated demos still change with it |
+| `tests/unit/catalog-data.test.ts` | Checks real demos ignore the seed and cite sources, and generated demos still change with it |
 | `tests/unit/real-data.test.ts` | Checks every data module: captions, source names, URLs and series lengths. Each dataset's sources must sit on two different sites |
 | `tests/unit/dashboard-sources.test.ts` | Checks every real-data dashboard names two sources or more, on two different sites |
+| `tests/unit/map-examples.test.ts` | Checks a map example on real facts names sources on two different sites, and every other one says it is simulated |
 
 ## A dataset
 
@@ -157,7 +158,7 @@ Custom drawings are annotation shapes on a hidden scatter chart. `copyAttrs` wor
 
 ### Code tab
 
-The Code tab prints the real data. A builder with `code` steps prints the real arrays and works out the rest. The steps must produce exactly the config the chart draws, which `tests/code-tab.spec.ts` checks. The snippet stays valid JavaScript and strict TypeScript, with no comments: an arrow function's parameter needs a type the compiler can infer, so inline small helpers instead of declaring `(i) => …`.
+The Code tab prints the real data. A builder with `code` steps prints the real arrays and works out the rest. The steps must produce exactly the config the chart draws, which `tests/unit/code-tab.test.ts` checks. The snippet stays valid JavaScript and strict TypeScript, with no comments: an arrow function's parameter needs a type the compiler can infer, so inline small helpers instead of declaring `(i) => …`.
 
 ## Seeds
 
@@ -165,13 +166,13 @@ Every page shows seed 0, and the Shuffle button is gone. Real data ignores the s
 
 ## Tests
 
-`tests/catalog-data.spec.ts` has three tests for this:
+`tests/unit/catalog-data.test.ts` has three tests for this:
 
-- **Real demos** render the same data for any seed. Each has "Source:" in its chart and in its JavaScript snippet, and at least two sources. Every Charts demo is checked, every Stock & Trading demo outside `SIMULATED`, and any other Stock demo that cites sources.
+- **Real demos** render the same data for any seed. Each has "Source:" in its chart and in its JavaScript snippet, and at least two sources. Every Charts demo is checked, and every Stock demo outside `SIMULATED`, so a Market & Economy demo that cites nothing fails.
 - **Simulated Stock demos** print "Simulated data:" in the chart, and cite nothing.
-- **Generated demos** change with the seed. That covers the Stock demos that cite no sources.
+- **Generated demos** change with the seed. That covers the simulated Stock demos.
 
-Two lists in that spec say which demos are not on real data:
+Two lists in that file say which demos are not on real data:
 
 - `GENERATED` lists the Charts groups still on generated data. It is empty now: every Charts group is done. A group that ever moves back over demo by demo goes in it until its last demo lands.
 - `SIMULATED` lists the Stock & Trading demos with no open source behind them. Remove a slug when its demo moves onto real data.
@@ -225,12 +226,12 @@ Only the simulated Stock demos keep "invented" or "simulated" in their copy, bec
 6. Update the copy that describes the old data:
    - the page copy in `src/lib/catalog/content/`. Search the whole folder for the slug, because a few demos keep their copy in another group's file, as the pictogram does in `gauges.ts`;
    - the `blurb` and `tags` in `src/lib/catalog/groups/<group>.ts`, where they name the old data rather than the chart type.
-7. Remove the group's id from `GENERATED` in `tests/catalog-data.spec.ts` when the whole group is done.
+7. Remove the group's id from `GENERATED` in `tests/unit/catalog-data.test.ts` when the whole group is done.
 8. Run the checks:
 
    ```bash
    pnpm typecheck && pnpm lint && pnpm knip && pnpm test:unit
-   PORT=4321 pnpm exec playwright test tests/catalog-data.spec.ts tests/code-tab.spec.ts tests/react-snippets.spec.ts --project=chromium
+   PORT=4321 pnpm exec playwright test tests/react-snippets.spec.ts --project=chromium
    PORT=4321 pnpm exec playwright test tests/demos.spec.ts --project=chromium --grep "<slug>|<slug> renders"
    ```
 

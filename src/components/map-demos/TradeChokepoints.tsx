@@ -343,9 +343,9 @@ export default function TradeChokepoints() {
         subtitle="Click a chokepoint to select it"
         aside={
           <div className="flex flex-col items-start gap-1">
-            <span className={LABEL}>Colour countries by</span>
+            <span className={LABEL}>Color countries by</span>
             <Segmented
-              label="Colour countries by"
+              label="Color countries by"
               value={layer}
               onChange={setLayer}
               options={[
@@ -360,7 +360,7 @@ export default function TradeChokepoints() {
           {width > 0 && (
             <div className="absolute left-0" style={{ top: -mf.top, width: mf.chartW, height: mf.chartH }}>
               <MapChart
-                label="World map of shipping lanes through eight chokepoints. Countries are shaded by the share of their seaborne trade through the selected chokepoint. Circles grow with ships a day and take a status colour."
+                label="World map of shipping lanes through eight chokepoints. Countries are shaded by the share of their seaborne trade through the selected chokepoint. Circles grow with ships a day and take a status color."
                 width={mf.chartW}
                 height={mf.chartH}
                 build={() => frame.current.build()}

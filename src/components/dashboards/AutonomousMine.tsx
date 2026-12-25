@@ -375,7 +375,7 @@ export default function AutonomousMine() {
                 packs={CHARTS}
                 type="scatter"
                 interactive
-                label={`Site map of the ${MINES[pit].name} pit with its haul roads. Every autonomous truck is shaped and coloured by its state. Click a truck or shovel for details`}
+                label={`Site map of the ${MINES[pit].name} pit with its haul roads. Every autonomous truck is shaped and colored by its state. Click a truck or shovel for details`}
                 className="h-[280px] w-full sm:h-[400px]"
                 version={base}
                 build={drawMap}
@@ -519,7 +519,7 @@ export default function AutonomousMine() {
           subtitle={site === null ? `${health.length} trucks with the highest readings` : `${MINES[site].name} trucks`}
           aside={<span className="text-[13px] text-muted">Click a cell to open its truck</span>}
         >
-          <Keys label="Health colour key" className="mb-2">
+          <Keys label="Health color key" className="mb-2">
             {heatKey(mode).map((k) => (
               <Key key={k.label} color={k.color} label={k.label} />
             ))}
@@ -528,7 +528,7 @@ export default function AutonomousMine() {
             packs={POWER}
             type="heatmap"
             interactive
-            label="Heat map of three sensor readings for each truck, coloured from normal to critical. Click a cell to open the truck"
+            label="Heat map of three sensor readings for each truck, colored from normal to critical. Click a cell to open the truck"
             className="h-[214px] w-full"
             version="health"
             build={() => healthSource(sim, health, mode)}

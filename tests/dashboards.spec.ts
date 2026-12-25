@@ -15,7 +15,7 @@ const PRIMARY_PANEL: Record<string, string | null> = {
   "hedge-fund": "NAV vs benchmark",
   "payments-fraud": "Transactions and approval rate",
   "ops-center": "Service map",
-  "earthquake-watch": "Epicentre map",
+  "earthquake-watch": "Epicenter map",
   "mars-mission": "Crew vitals",
   "nuclear-plant": "Plant state polygon",
   "warehouse-flow": "Goods flow",
@@ -195,6 +195,32 @@ test("a dashboard's category crumb opens the gallery filtered to that category",
   await expect(page).toHaveURL(/\/demos\/dashboards$/);
   await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(DASHBOARDS.length);
 });
+
+// These dashboards draw one map from the FusionCharts CDN: another host, which a network can block or lose.
+for (const slug of ["hospital-capacity", "container-terminal", "earthquake-watch"]) {
+  test(`${slug}: a map the CDN can't serve says so in its own panel, and loads on another try`, async ({ page }) => {
+    let blocked = true;
+    await page.route("https://cdn.fusioncharts.com/**", (route) => (blocked ? route.abort() : route.continue()));
+    const mapDrawn = () =>
+      page.evaluate(() => {
+        const fc = (window as unknown as { FusionCharts?: { items: Record<string, { args?: { type?: string }; hasRendered?: () => boolean }> } }).FusionCharts;
+        return Object.values(fc?.items ?? {}).some((chart) => String(chart.args?.type ?? "").startsWith("maps/") && chart.hasRendered?.() === true);
+      });
+
+    await visit(page, dashboardHref(slug));
+    const notice = page.locator("main").getByRole("alert").filter({ hasText: "This map couldn’t load." });
+    await expect(notice).toBeVisible({ timeout: 30_000 });
+    // The rest of the dashboard carries on: its charts draw, and the notice for a whole dashboard stays away.
+    await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    await expect(page.getByText("This dashboard couldn’t load.")).toHaveCount(0);
+    expect(await mapDrawn()).toBe(false);
+
+    blocked = false;
+    await notice.getByRole("button", { name: "Try again" }).click();
+    await expect.poll(mapDrawn, { timeout: 30_000 }).toBe(true);
+    await expect(notice).toHaveCount(0);
+  });
+}
 
 test("moving between dashboards in one tab leaves no errors behind", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop only, to keep the suite fast");

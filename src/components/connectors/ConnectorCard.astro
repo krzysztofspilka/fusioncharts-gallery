@@ -1,0 +1,66 @@
+---
+import { ArrowRightIcon, ExternalIcon } from "@/components/Icon";
+import { withBase } from "@/lib/base-path";
+import { externalRel } from "@/lib/comparisons/links";
+import { routeLine } from "@/lib/connectors";
+import { connectorHref } from "@/lib/connectors/pages";
+import type { Connector } from "@/lib/connectors/types";
+
+/**
+ * One connector, drawn as the site's link tiles are: its name, a line on how it meets a chart, and its route in small
+ * text. The whole tile is one link's target. A connector with a live page of its own opens that page, as any link
+ * inside the site does. Every other one opens its official documentation in a new tab, and a guide written for
+ * FusionCharts, where one exists, is a second link above it.
+ */
+interface Props {
+  item: Connector;
+  /** The tile's anchor, which the sidebar's rows link to. */
+  id: string;
+}
+
+const { item, id } = Astro.props;
+const name = "block text-sm font-semibold text-ink after:absolute after:inset-0 after:rounded-xl";
+---
+
+<li
+  id={id}
+  data-connector
+  class="group relative flex h-full scroll-mt-24 gap-3 rounded-xl border border-line bg-surface px-4 py-3 transition hover:border-line-strong hover:bg-surface2 target:border-line-strong target:bg-surface2"
+>
+  <span class="min-w-0 flex-1">
+    {
+      item.page ? (
+        <a href={withBase(connectorHref(item.page))} class={name}>
+          {item.name}
+          <span class="sr-only">, live page</span>
+        </a>
+      ) : (
+        <a href={item.docs} target="_blank" rel={externalRel(item.docs)} class={name}>
+          {item.name}
+          <span class="sr-only"> documentation</span>
+        </a>
+      )
+    }
+    <span class="mt-0.5 block text-xs leading-5 text-muted">{item.how}</span>
+    <span class="mt-1.5 block text-xs leading-5 text-dim">{routeLine(item)}</span>
+    {
+      item.guide && (
+        <a
+          href={item.guide}
+          target="_blank"
+          rel={externalRel(item.guide)}
+          class="relative z-10 mt-1 inline-flex min-h-8 items-center text-xs text-dim underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current pointer-coarse:min-h-10"
+        >
+          FusionCharts guide<span class="sr-only"> for {item.name}</span>
+        </a>
+      )
+    }
+  </span>
+  {
+    item.page ? (
+      <ArrowRightIcon size={15} className="mt-0.5 shrink-0 text-dim transition group-hover:translate-x-0.5 group-hover:text-ink" />
+    ) : (
+      <ExternalIcon size={13} className="mt-1 shrink-0 text-dim" />
+    )
+  }
+</li>
