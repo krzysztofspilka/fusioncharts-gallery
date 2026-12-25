@@ -33,24 +33,24 @@ export function linkTo(path: string): string {
 }
 
 /**
- * Waits until the page's islands that hydrate at once have hydrated, so a click or a key reaches React. The `load`
- * event can come first, since islands load their code with `import()`. Every link loads a full page, so call this
- * again after a click that opens one.
+ * Waits until the page's islands have hydrated, so a click or a key reaches React: those that hydrate at once, and
+ * those that wait for the browser to be idle, such as the command menu and the keyboard shortcuts. The `load` event
+ * can come first, since islands load their code with `import()`. Every link loads a full page, so call this again
+ * after a click that opens one. Islands that wait to be scrolled into view are not waited for.
  *
  * Three steps, in order. The new page loads: its address shows before it has even read its islands. Astro drops each
- * island's `ssr` attribute as React starts to hydrate it. React then finishes in later tasks, and only then do effects
- * add listeners, such as the command menu's Ctrl+K, so the last step waits for the browser to have nothing left to run.
+ * island's `ssr` attribute as React starts to hydrate it; an idle island's code is only fetched once the browser is
+ * idle, so on a slow machine that comes well after the rest. React then finishes in later tasks, and only then do
+ * effects add listeners, such as the command menu's Ctrl+K, so the last step waits for the browser to have nothing
+ * left to run.
  */
 export async function hydrated(page: Page) {
   await page.waitForLoadState();
-  await expect(page.locator('astro-island[ssr]:is([client="load"], [client="only"])')).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator('astro-island[ssr]:is([client="load"], [client="only"], [client="idle"])')).toHaveCount(0, { timeout: 30_000 });
   await page.evaluate(() => new Promise((done) => requestIdleCallback(done, { timeout: 5_000 })));
 }
 
-/**
- * Opens the command menu with its shortcut. The menu hydrates when the browser is idle, after the islands `hydrated`
- * waits for, so a key pressed too early reaches nobody: wait for the menu's island first.
- */
+/** Opens the command menu with its shortcut, on a page that has hydrated, and waits for its search box. */
 export async function openCommandMenu(page: Page) {
   await expect(page.locator('astro-island[component-export="CommandMenu"]:not([ssr])')).toHaveCount(1, { timeout: 30_000 });
   await page.keyboard.press("Control+k");

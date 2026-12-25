@@ -273,6 +273,10 @@ const isWide = (page: Page) => page.evaluate(() => matchMedia("(min-width: 1024p
  * the chapter's opener at the top of the screen, where the scene rests on the opener's globe, and drags on in short
  * strokes until the Moon's screen is in the middle of the phone's. Each stroke is a real touch scroll, and each place
  * is read once the stage has drawn it. Returns the line and the globe at every place, and where the reading ended.
+ *
+ * Not every test browser delivers a synthesized touch: headless Chromium on Linux, which CI runs, takes the gesture
+ * and scrolls nothing. Where the first stroke moves nothing, every stroke is made with the wheel instead: the same
+ * distance, and still a scroll the browser makes itself, not a jump from a script.
  */
 async function thumbToTheMoon(page: Page) {
   const step = '#reach [data-step="0"]';
@@ -285,17 +289,34 @@ async function thumbToTheMoon(page: Page) {
   const viewport = page.viewportSize() ?? { width: 0, height: 0 };
   expect(viewport.height).toBeGreaterThan(0);
   const touch = await page.context().newCDPSession(page);
-  const samples = [await settled(page, line)];
-  for (let i = 0; i < 60 && samples[samples.length - 1].y < end; i++) {
-    await touch.send("Input.synthesizeScrollGesture", {
+  const stroke = Math.round(viewport.height * 0.07);
+  const byThumb = () =>
+    touch.send("Input.synthesizeScrollGesture", {
       x: Math.round(viewport.width / 2),
       y: Math.round(viewport.height * 0.7),
-      yDistance: -Math.round(viewport.height * 0.07),
+      yDistance: -stroke,
       speed: 800,
       gestureSourceType: "touch",
       preventFling: true,
     });
-    samples.push(await settled(page, line));
+  // The wheel's scroll comes after the call returns, so wait for the page to have moved before it is read.
+  const byWheel = async (from: number) => {
+    await page.mouse.wheel(0, stroke);
+    await page.waitForFunction((y) => scrollY !== y, from);
+  };
+  let wheel = false;
+  const samples = [await settled(page, line)];
+  for (let i = 0; i < 60 && samples[samples.length - 1].y < end; i++) {
+    const from = samples[samples.length - 1].y;
+    if (wheel) await byWheel(from);
+    else await byThumb();
+    let next = await settled(page, line);
+    if (i === 0 && next.y === from) {
+      wheel = true;
+      await byWheel(from);
+      next = await settled(page, line);
+    }
+    samples.push(next);
   }
   expect(samples[samples.length - 1].y).toBeGreaterThanOrEqual(end);
   return samples;
@@ -477,8 +498,40 @@ test("a phone's address bar never moves the scene: the stage fills the large vie
       [screen.toString("base64"), 12 / height] as const,
     );
   };
-  // Out of 255, over the last 12 px of the screen. The horizon reads about 95; the strip left unpainted read about 10.
-  await expect.poll(footLight, { timeout: 15_000 }).toBeGreaterThan(40);
+  // Out of 255, over the last 12 px of the screen. The horizon reads about 95; the strip left unpainted reads 0 to 10.
+  let light = 0;
+  const lit = await expect
+    .poll(async () => (light = await footLight()), { timeout: 15_000 })
+    .toBeGreaterThan(40)
+    .then(
+      () => true,
+      () => false,
+    );
+  if (lit) return;
+  // A dark foot says little by itself, so the failure names what this browser draws with, whether the stage took it
+  // for software, and what the foot reads with the canvas's layer taken away, forced on, and made in other ways.
+  const drawnWith = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    return { stage: document.querySelector<HTMLElement>(".story")?.dataset.gl ?? "not software", renderer: gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "unknown" };
+  });
+  const ways: Record<string, string> = {
+    "no layer": ".story-canvas { filter: none !important; }",
+    "filter forced": ".story-canvas { filter: brightness(1) !important; }",
+    "filter on the stage": ".story-canvas { filter: none !important; } .story-stage { filter: brightness(1) !important; }",
+    opacity: ".story-canvas { filter: none !important; opacity: 0.999 !important; }",
+    "will-change": ".story-canvas { filter: none !important; will-change: transform !important; }",
+    "no top bar": ".story-canvas { filter: none !important; } header { display: none !important; }",
+  };
+  const reads: Record<string, number> = { "as shipped": Math.round(light) };
+  for (const [name, css] of Object.entries(ways)) {
+    const tag = await page.addStyleTag({ content: css });
+    // Read until two readings agree: a style that fades in is not read part of the way.
+    let last = -1;
+    for (let i = 0; i < 10 && last !== (reads[name] = Math.round(await footLight())); i++) last = reads[name];
+    await tag.evaluate((el) => (el as Element).remove());
+  }
+  expect(light, `The foot of the screen is dark. Drawn with ${JSON.stringify(drawnWith)}; foot light by layer: ${JSON.stringify(reads)}`).toBeGreaterThan(40);
 });
 
 test("the Markdown twin carries the whole story, its data, its quotations and its licences", async ({ request }) => {
