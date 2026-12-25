@@ -31,7 +31,7 @@ pnpm test:unit:watch   # while you work
 | `unit/story-numbers.test.ts` | The home page story's scales and figures |
 | `unit/comparisons.test.ts` | The Comparisons section: each library's facts and sources, and its pages in the sitemap and the Markdown twins |
 | `unit/data-sources.test.ts` | The Data sources catalog, its pages and their Markdown twins. Every tile has short copy and a documentation link. A tile that says FusionCharts does the work proves it with FusionCharts' own page. Each page has its words, its code in every framework and sample files of this site, and the rows a page parses itself are read right. The sample feed gives the same answer from the Astro endpoint and from the second edge function |
-| `unit/integrations.test.ts` | The Integrations catalog: short copy, a page and a Markdown twin for each. The code its pages show exists, the example projects share the same chart files, and the figures match the confirmed data |
+| `unit/integrations.test.ts` | The Integrations catalog: short copy, a page and a Markdown twin for each. The code its pages show exists, the example projects share the same chart files, and the figures match the confirmed data, in the Python and DuckDB projects too |
 | `unit/catalog-data.test.ts` | The catalog covers every chart type, and every builder and snippet is whole. Real demos ignore the seed and cite two sources or more, and simulated ones say so |
 | `unit/code-tab.test.ts` | Demos that work out their data in the Code tab print code that gives the chart's own data. Every Svelte snippet runs too |
 | `unit/stock.test.ts` | The Stock & Trading builders. Each demo builds its config and table, and the indicator maths matches the code printed beside it |

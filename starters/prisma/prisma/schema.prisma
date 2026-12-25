@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Region {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  countries Country[]
+}
+
+model Country {
+  id       Int      @id @default(autoincrement())
+  name     String   @unique
+  region   Region   @relation(fields: [regionId], references: [id])
+  regionId Int
+  output   Output[]
+}
+
+/// Solar electricity one country made in one year, in terawatt-hours.
+model Output {
+  country   Country @relation(fields: [countryId], references: [id])
+  countryId Int
+  year      Int
+  twh       Float
+
+  @@id([countryId, year])
+}

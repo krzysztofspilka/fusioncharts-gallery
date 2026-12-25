@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Solar electricity",
+    "slug": "fusioncharts-expo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android", "web"],
+    "web": { "bundler": "metro" }
+  }
+}

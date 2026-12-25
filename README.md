@@ -39,7 +39,7 @@ Pages are grouped by purpose. Demos sit under `/demos` and tools under `/tools`.
 | Solutions | `/solutions` | Twelve industries and how they use charts, with links to fitting dashboards |
 | Comparisons | `/comparisons` and `/comparisons/<library>` | FusionCharts beside other popular charting libraries, fact by fact. Every fact cites the pages that confirm it. The Dynamic Comparison, at `/comparisons/dynamic`, sets the libraries a reader picks side by side |
 | Data sources | `/data-sources` and `/data-sources/<slug>` | Create charts from data, whatever the source. Each of the 21 data sources has a live page, where a reader tries it on sample data and takes its code |
-| Integrations | `/integrations` and `/integrations/<tool>` | FusionCharts with the tools frontend teams already use. Most integrations run live on their page, and the rest show an example project from `starters/` |
+| Integrations | `/integrations` and `/integrations/<tool>` | FusionCharts with the tools teams already use, from frameworks to databases. Most integrations run live on their page, and the rest show an example project from `starters/` |
 
 Every old address of the Next.js site still works. `src/lib/redirects.ts` lists them. On Netlify each one answers with a real 301, from the `_redirects` file the build writes. Netlify passes the query on, and the browser keeps the `#fragment`, so map names and Theme Editor share links survive. For other hosts, `src/pages/[...legacy].astro` also writes a small page at each old address that sends the reader on the same way. SPEC.md has the full table of old and new addresses.
 

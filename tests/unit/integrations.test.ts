@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { LAST_YEAR, SOLAR, YEARS } from "@/components/integrations/demos/data/solar";
 import { SITE_PAGES } from "@/lib/discovery/pages";
 import { REALTIME_CREATIVE } from "@/lib/real-data/realtime-creative";
+import { TIME_FINANCE } from "@/lib/real-data/time-finance";
 import { INTEGRATION_GROUPS, INTEGRATION_PATHS, INTEGRATIONS, INTEGRATIONS_TAGLINE, getIntegration, integrationData, integrationNeighbours } from "@/lib/integrations";
 import { integrationAbout } from "@/lib/integrations/about";
 import { integrationCode, sharedCode } from "@/lib/integrations/code";
@@ -220,6 +221,20 @@ describe("the integrations' data", () => {
     expect(YEARS[0]).toBe(race.first);
     expect(LAST_YEAR).toBe(race.last);
     expect(SOLAR.map(({ name, twh }) => ({ name, values: twh }))).toEqual(race.items);
+  });
+
+  it("is the same in the Python project, which keeps it as JSON", () => {
+    expect(JSON.parse(read("starters/sqlalchemy/app/solar.json"))).toEqual({ years: YEARS, countries: SOLAR.map(({ name, twh }) => ({ name, twh })) });
+  });
+
+  it("gives DuckDB the confirmed length of every day", () => {
+    const { file, days, first, last, shortest, longest } = TIME_FINANCE["large-time-series"].data;
+    const [head, ...rows] = read("starters/duckdb/data/day-length.csv").trim().split("\n");
+    expect(head).toBe("day,ms");
+    expect(rows).toHaveLength(days);
+    expect([rows[0].split(",")[0], rows.at(-1)!.split(",")[0]]).toEqual([first, last]);
+    for (const { date, value } of [shortest, longest]) expect(rows).toContain(`${date},${value}`);
+    expect(rows.map((row) => Number(row.split(",")[1]))).toEqual(json(file).values);
   });
 
   it("has a file for each country and for each integration that names one", () => {

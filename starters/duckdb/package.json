@@ -1,0 +1,28 @@
+{
+  "name": "fusioncharts-duckdb",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:api": "node --watch server/main.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "tsc && vite build --config web/vite.config.ts",
+    "start": "node server/main.ts"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "^2.0.1-r.1",
+    "@hono/node-server": "^2.0.0",
+    "fusioncharts": "^4.2.3",
+    "hono": "^5.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import type { CodeFile } from "@/lib/chart-export";
 import { REALTIME_CREATIVE } from "@/lib/real-data/realtime-creative";
+import { TIME_FINANCE } from "@/lib/real-data/time-finance";
 import type { Source } from "@/lib/real-data/types";
 import type { Integration } from "@/lib/integrations/types";
 
@@ -27,8 +28,8 @@ export function integrationCode(integration: Integration): CodeFile[] {
   return integration.files.map((name) => ({ name, code: read(pathOf(integration, name)) }));
 }
 
-/** The shared files, as a project names its own copies. */
-const COPIES = /(^|\/)(Chart\.(tsx|vue|svelte)|chart-theme\.ts|draw-chart\.ts|solar\.ts|tokens\.css)$/;
+/** The shared files, as a project names its own copies, and the one hook that asks a project's server. */
+const COPIES = /(^|\/)(Chart\.(tsx|vue|svelte)|chart-theme\.ts|draw-chart\.ts|solar\.ts|tokens\.css|use-api\.ts)$/;
 
 /**
  * What an integration's own files build on, so a page holds everything a reader needs to run it. A live demo gets the
@@ -61,9 +62,9 @@ export function sharedCode(integration: Integration): CodeFile[] {
   return SHARED_FILES.filter((name) => found.has(name)).map((name) => ({ name, code: found.get(name)! }));
 }
 
-/** Who the solar figures come from, each name with its page. The savings form works out its own numbers. */
+/** Who the figures come from, each name with its page. DuckDB reads the length of every day, the savings form works out its own numbers, and the rest use the solar figures. */
 export function dataSources(integration: Integration): Source[] {
   if (integration.slug === "react-hook-form") return [];
-  const { copy, sources } = REALTIME_CREATIVE["bar-chart-race"];
-  return copy.source.map((name) => ({ name, url: sources.find((source) => source.name.startsWith(name))!.url }));
+  const { copy, sources } = integration.slug === "duckdb" ? TIME_FINANCE["large-time-series"] : REALTIME_CREATIVE["bar-chart-race"];
+  return copy.source.map((name) => ({ name, url: (sources.find((source) => source.name.startsWith(name)) ?? sources.find((source) => source.name.includes(name)))!.url }));
 }

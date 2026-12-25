@@ -1,0 +1,32 @@
+{
+  "name": "fusioncharts-prisma",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:api": "node --watch server/main.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "postinstall": "prisma generate",
+    "seed": "prisma db push && node server/seed.ts",
+    "build": "tsc && vite build --config web/vite.config.ts",
+    "start": "node server/main.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.0.0",
+    "@prisma/adapter-libsql": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "fusioncharts": "^4.2.3",
+    "hono": "^5.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prisma": "^7.10.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

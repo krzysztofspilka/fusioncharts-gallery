@@ -4,7 +4,7 @@ import type { IntegrationGroup } from "@/lib/integrations/types";
 export const LAYOUT: IntegrationGroup = {
   id: "layout",
   title: "Layout",
-  tint: "amber",
+  tint: "orange",
   items: [
     {
       slug: "dnd-kit",

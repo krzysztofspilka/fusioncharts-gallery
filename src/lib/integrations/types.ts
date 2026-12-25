@@ -1,7 +1,7 @@
 import type { Pack } from "@/lib/catalog/types";
 import type { Tint } from "@/lib/tint";
 
-/** The Integrations catalog: FusionCharts used together with tools that frontend teams already have. */
+/** The Integrations catalog: FusionCharts used together with tools that teams already have. */
 
 export interface Integration {
   /** The page's address under /integrations, and the name of its demo or project folder. */

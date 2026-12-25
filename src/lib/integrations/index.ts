@@ -1,4 +1,5 @@
 import { AI } from "@/lib/integrations/groups/ai";
+import { DATABASES } from "@/lib/integrations/groups/databases";
 import { FRAMEWORKS } from "@/lib/integrations/groups/frameworks";
 import { LAYOUT } from "@/lib/integrations/groups/layout";
 import { POPULAR } from "@/lib/integrations/groups/popular";
@@ -15,7 +16,7 @@ export const INTEGRATIONS_TAGLINE = "FusionCharts with the tools you already use
 export const INTEGRATIONS_DESCRIPTION = `${INTEGRATIONS_TAGLINE}.`;
 
 /** Every group in page order. */
-export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [POPULAR, FRAMEWORKS, STYLING, STATE, LAYOUT, AI, QUALITY];
+export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [POPULAR, FRAMEWORKS, DATABASES, STYLING, STATE, LAYOUT, AI, QUALITY];
 
 export const INTEGRATIONS: readonly Integration[] = INTEGRATION_GROUPS.flatMap((group) => group.items);
 

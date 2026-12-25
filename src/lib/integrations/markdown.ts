@@ -39,7 +39,7 @@ export function integrationsTwin(site: MarkdownSite): string {
   );
 }
 
-const LANGUAGES: Record<string, string> = { ts: "ts", tsx: "tsx", vue: "vue", svelte: "svelte", astro: "astro", css: "css" };
+const LANGUAGES: Record<string, string> = { ts: "ts", tsx: "tsx", vue: "vue", svelte: "svelte", astro: "astro", css: "css", html: "html", py: "python", prisma: "prisma" };
 
 const codeBlocks = (files: CodeFile[]) => files.flatMap(({ name, code }) => ["", `\`${name}\`:`, "", fence(LANGUAGES[name.split(".").pop() ?? ""] ?? "text", code)]);
 

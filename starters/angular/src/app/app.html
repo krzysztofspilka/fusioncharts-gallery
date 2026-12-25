@@ -1,0 +1,11 @@
+<main>
+  <h1>Solar shares of eight countries</h1>
+  <div class="card">
+    <p>
+      <label>
+        Year <input type="range" [min]="first" [max]="last" [value]="year()" (input)="setYear($event)" /> {{ year() }}
+      </label>
+    </p>
+    <fusion-chart type="doughnut2d" [height]="410" [source]="source()" [label]="'Shares of solar electricity in eight countries in ' + year()" (selected)="pick($event)" />
+  </div>
+</main>
