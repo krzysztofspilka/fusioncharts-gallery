@@ -1,10 +1,13 @@
 import { chartHref, groupsIn } from "@/lib/catalog";
 import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
+import { DOC_PATHS } from "@/lib/docs/paths";
 import { DATA_SOURCE_PAGE_PATHS } from "@/lib/data-sources/pages";
+import { DATA_STORY_PATHS } from "@/lib/data-stories";
 import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { INTEGRATION_PATHS } from "@/lib/integrations";
 import { ROUTES } from "@/lib/routes";
+import { WEBSITE_PAGES } from "@/lib/website/pages";
 
 /**
  * Every HTML page of the site, in the order a reader meets them: the home page, each section's overview and its
@@ -12,7 +15,8 @@ import { ROUTES } from "@/lib/routes";
  * the 404 page and the gallery tile pictures stay out. Paths leave out the base path, as in `lib/routes`.
  */
 export const SITE_PAGES: readonly string[] = [
-  ROUTES.home,
+  ...WEBSITE_PAGES.map((page) => page.path),
+  ROUTES.story,
   ROUTES.charts,
   ...groupsIn("charts").flatMap((group) => group.items.map((chart) => chartHref(chart))),
   ROUTES.stock,
@@ -25,10 +29,13 @@ export const SITE_PAGES: readonly string[] = [
   ...COMPARISON_PAGES,
   ROUTES.themeEditor,
   ROUTES.solutions,
+  ROUTES.dataStories,
+  ...DATA_STORY_PATHS,
   ROUTES.dataSources,
   ...DATA_SOURCE_PAGE_PATHS,
   ROUTES.integrations,
   ...INTEGRATION_PATHS,
+  ...DOC_PATHS,
 ];
 
 const PAGES = new Set(SITE_PAGES);

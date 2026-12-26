@@ -20,6 +20,9 @@ importers:
       '@angular/platform-browser':
         specifier: ^22.3.0
         version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
+      angular-fusioncharts:
+        specifier: ^5.0.0
+        version: 5.0.0(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(fusioncharts@4.3.0)
       fusioncharts:
         specifier: ^4.2.3
         version: 4.3.0
@@ -1310,6 +1313,13 @@ packages:
 
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
+
+  angular-fusioncharts@5.0.0:
+    resolution: {integrity: sha512-vdlB08YPgMGbnCTmuQzQ6xa8aw6ZHRZdDY6gefKL3NDAi1Nopwc/Ba0tuqzQD0h3//XYqcTh5fbcNwVO992HaA==}
+    engines: {node: ^20.19 || ^22.12 || ^24 || ^26}
+    peerDependencies:
+      '@angular/core': ^20.0.0 || ^21.0.0 || ^22.0.0
+      fusioncharts: ^3.0.0 || ^4.0.0
 
   ansi-escapes@7.3.0:
     resolution: {integrity: sha512-BvU8nYgGQBxcmMuEeUEmNTvrMVjJNSH7RgW24vXexN4Ven6qCvy4TntnvlnwnMLTVlcRQQdbRY8NKnaIoeWDNg==}
@@ -3203,6 +3213,12 @@ snapshots:
       fast-uri: 3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
+
+  angular-fusioncharts@5.0.0(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(fusioncharts@4.3.0):
+    dependencies:
+      '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      fusioncharts: 4.3.0
+      tslib: 2.9.1
 
   ansi-escapes@7.3.0:
     dependencies:

@@ -16,6 +16,8 @@ import { xy } from "@/lib/catalog/groups/xy";
 import type { ChartGroup, ChartMeta } from "@/lib/catalog/types";
 import { MAP_CHARTS } from "@/lib/catalog/map-charts";
 import { apiReferenceUrl } from "@/lib/api-reference";
+import { guideHref } from "@/lib/docs/guides";
+import { docHref, DOCS_ROOT } from "@/lib/docs/outline";
 import { ROUTES } from "@/lib/routes";
 
 export type { ChartGroup, ChartMeta, Pack } from "@/lib/catalog/types";
@@ -121,12 +123,15 @@ const drawn = (chart: ChartMeta) => chart.custom && !chart.builtFrom;
 const ANNOTATION_REFERENCE = "https://www.fusioncharts.com/dev/chart-guide/chart-configurations/annotations/annotation-references";
 const ANNOTATION_GUIDE = "https://www.fusioncharts.com/dev/chart-guide/chart-configurations/annotations/introduction-to-annotations";
 
-/** The Docs link: the annotation guide for drawn demos, the general docs for the rest. */
+/** A demo's guide in this site's docs: the one on annotations for drawn demos, the chart type's own for the rest. */
+export const docsHref = (chart: ChartMeta): string => (drawn(chart) ? docHref("customization", "annotations") : guideHref(chart.type)) ?? DOCS_ROOT;
+
+/** The docs address for code people take away: the annotation guide for drawn demos, the general docs for the rest. */
 export function docsUrl(chart: ChartMeta, fallback: string): string {
   return drawn(chart) ? ANNOTATION_GUIDE : fallback;
 }
 
-/** The API reference link: the annotation reference for drawn demos, the chart type's attributes for the rest. */
+/** The API reference for code people take away: the annotation reference for drawn demos, the chart type's attributes for the rest. */
 export function apiUrl(chart: ChartMeta): string {
   return drawn(chart) ? ANNOTATION_REFERENCE : apiReferenceUrl(chart.type);
 }

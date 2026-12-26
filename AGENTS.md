@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository. It follows the [ag
 
 ## The project
 
-The FusionCharts website, built with Astro. Today it holds about 320 live demos and 21 live data source pages. The Theme Editor, a tool that runs in the browser, sits beside them. It is the base of the new fusion.com: later phases add docs and forms, and the blog stays on WordPress.
+The whole of fusioncharts.com, built with Astro: the website, the docs, about 320 live demos and the tools that run in the browser. The blog stays on WordPress.
 
 Every page is static HTML written at build time. Only the parts with state or events run React in the browser, as islands. There is no server code, apart from two small Netlify edge functions.
 
@@ -66,9 +66,17 @@ CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up
 | Dashboards | `src/components/dashboards/`: `X.tsx`, `X.sim.ts` and `X.charts.ts` per dashboard, the shared engine in `kit/`, the catalog in `src/lib/dashboards.ts` |
 | Theme Editor | `src/components/builder/` and `src/lib/builder/`. Not to be confused with `src/lib/builders/` |
 | Solutions | `src/components/solutions/` and `src/lib/solutions.ts` |
+| The menu in the header and the footer | `src/lib/menu.ts`. The header itself is `src/components/site/Header.astro` |
+| The docs, at `/docs` | The text is in `src/content/docs/<section>/<page>.md`, and [`docs/writing-docs.md`](docs/writing-docs.md) says how to write it. `src/lib/docs/outline.ts` is the table of contents, and `nav.ts` places each page in a product and a tab. The bar, the pages and the example card are in `src/components/docs/` |
+| The API reference | `src/lib/docs/reference/`: `settings.json` for every setting of every chart type, `api.json` for methods, events and properties. Look settings up with `node scripts/docs/settings.mjs` |
+| Addresses of the old fusioncharts.com | `src/lib/redirects/`, one list for each kind of page |
+| The scroll story, at `/story` | `src/components/story/`, with its design contract in `docs/showcase/STORY.md` |
+| The website, from Home at `/` to Pricing | Its words are in `src/lib/website/`, one file per page, and `docs/website-claims.md` has the source of each claim. The parts are in `src/components/website/`. Its font is Hanken Grotesk |
+| The AI Builder, at `/ai/builder` | `src/components/website/Builder.tsx`. Its answers are plain code in `src/lib/ask/`, with no language model. `known.ts` has the questions it answers with published figures |
+| The assistants a prompt opens in | `src/lib/ai-assistants.ts`, with the longest prompt each link takes |
 | Comparisons, at `/comparisons` | `src/lib/comparisons/`, with one file per library in `libraries/` and their order in `paths.ts`. The pages and their parts sit in the `comparisons/` folders of `src/pages/` and `src/components/`. The Dynamic Comparison, at `/comparisons/dynamic`, reads the same files. `pnpm gen:comparison-stats` writes the counted rows into `stats.gen.ts` |
 | Data sources, at `/data-sources` | `src/lib/data-sources/`. `groups.ts` holds the overview's tiles, and the section's words are in `index.ts`. The pages sit in `src/pages/data-sources/`, their parts in `src/components/data-sources/`, and the sidebar list in `src/components/nav/DataSourceNav.tsx` |
-| Integrations, at `/integrations` | `src/lib/integrations/`, with the demos in `src/components/integrations/demos/` and the example projects in `starters/`. Pages show those files as they are, so edit the file and not a copy. The sidebar list is `src/components/nav/IntegrationNav.tsx` |
+| Integrations, at `/integrations` | `src/lib/integrations/`, with the demos in `src/components/integrations/demos/` and the example projects in `starters/`. Pages show those files as they are, so edit the file and not a copy. `pnpm gen:integration-demos` builds the projects into `public/integrations/live/`, so never edit that folder by hand. The sidebar list is `src/components/nav/IntegrationNav.tsx` |
 | A data source's page, at `/data-sources/<slug>` | A tile's `page` field in `groups.ts` names the slug. Its words are in `src/lib/data-sources/pages.ts`, its code in `sources.ts`, and its demo in `src/components/data-sources/demos/`. The card around the demo is `DataSourceFrame.tsx`, on the shared `src/components/charts/ExampleFrame.tsx`. Sample data is in `src/lib/data-sources/samples.ts` and `public/data/sources/`. [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-data-source) has the steps |
 | Colours and global CSS | `src/styles/global.css`, and the theme store in `src/components/theme.tsx` |
 | Markdown twins of pages | `src/lib/markdown/`, served by the `*.md.ts` endpoints in `src/pages/`. `MARKDOWN_PAGES` in `src/lib/markdown/paths.ts` lists them |
@@ -97,7 +105,7 @@ CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up
 - **Real data.** Charts demos and the Market & Economy demos draw real open data, each number confirmed by two independent sources and cited on the chart. Stock & Trading demos use real prices where open data exists. Many dashboards replay real open data, named in the `data` field of their catalog entry. Everything else is simulated and says so. Use open sources only. The `real-world-data` skill has the rules, and what is off limits.
 - **Code snippets.** Every Code tab must be valid JavaScript and strict TypeScript at once, carry no comments and reproduce the chart exactly. The tests compile and compare them. Change snippet generation only when the task needs it.
 - **Colour.** Never draw a whole chart in one colour: a single series takes the palette per point. Components use the theme tokens, such as `bg-surface` and `text-ink`, never raw hex. A hovered map area keeps its own colour with an outline, never a grey fill.
-- **Themes.** The site theme is light or dark, set by `data-theme` on `<html>` and kept in localStorage `fc-theme`. Each chart card has its own theme menu, with Nova Dark as the default. Everything must work in both site themes and both chart themes.
+- **Themes.** The demos and docs are light, dark or Auto, which is the default and follows the device. The choice is set by `data-theme` on `<html>` and kept in localStorage `fc-theme`. Each chart card has its own theme menu, with Auto as the default too. The website's pages, such as Home and Pricing, are always light. Everything must work in both site themes and both chart themes.
 - **Accessibility.** One `h1` per page, through `PageHeader`. Native elements first. Control borders and selected states reach 3:1 contrast. Focus rings show. Hit targets are at least 32 px, or 40 px on touch. Chart data stays in an HTML table under the chart. A surface that opens over the page holds keyboard focus until it closes, with the helpers in `src/lib/modal.ts`: fullscreen and the shortcuts sheet do, and so does the Theme Editor's code drawer. Single-key shortcuts can be switched off in the shortcuts sheet, which keeps the choice in localStorage `fc-single-keys`. `tests/accessibility.spec.ts` runs axe on the main pages.
 
 ## Working beside other agents
@@ -113,7 +121,7 @@ Several agents often work in this folder at once.
 ## Security
 
 - **No secrets in the repository.** `.env*` files are ignored, and nothing secret is ever written in a file, a commit or a message.
-- **A static site.** No cookies, and no server code beyond two edge functions. One serves the Markdown twins. The other answers `/data-sources/feed.txt` with a sample reading worked out from the clock: it takes no input, and the static build holds one frozen reading at that address. Nothing is fetched from outside the site at runtime, except FusionCharts maps from its CDN, and Weglot once a reader uses the language menu. Data scripts fetch their sources only when someone runs them.
+- **A static site.** No cookies, and no server code beyond two edge functions. One serves the Markdown twins. The other answers `/data-sources/feed.txt` with a sample reading worked out from the clock: it takes no input, and the static build holds one frozen reading at that address. Nothing is fetched from outside the site at runtime, except FusionCharts maps from its CDN. Data scripts fetch their sources only when someone runs them.
 - **Content security policy** in `public/_headers`. A page may fetch only from the site itself. Scripts may come only from the site and from the `/fusioncharts/` folder of the FusionCharts CDN. `tests/csp.spec.ts` opens one page of each kind under the build's own headers, and fails when the policy blocks anything, so a page that needs another origin fails there. A new outside host needs a change to the policy: ask first.
 - **Inline scripts by hash.** The build swaps `'unsafe-inline'` in `script-src` for a hash of each inline script it wrote (`src/lib/edge/csp.ts`), so the scripts the build writes run, and anything injected later is blocked. An inline event handler, such as `onload`, can't be hashed. A production build on Netlify stops when the swap can't be made, so the live site keeps its policy.
 - **Share links are untrusted input.** `src/lib/builder/share.ts` accepts only known settings. From text it strips `<`, `>` and any `&` that could start a character reference, because FusionCharts shows labels in HTML tooltips.
@@ -131,7 +139,6 @@ These environment variables shape a build:
 | `SITE_BASE` | A sub-path to serve the site under, such as `/fusion` |
 | `SITE_INDEXING` | `on` opens `robots.txt` to every crawler and drops the `noindex` tag, but only on a production build whose `SITE_URL` is a public https origin on the site's own domain, never a Netlify address. Anything else keeps the site out, and sends `X-Robots-Tag` with every address |
 | `PUBLIC_FUSIONCHARTS_LICENSE` | The FusionCharts licence key. Without it, charts carry the trial mark. It lives in Netlify's settings, never in the repository |
-| `PUBLIC_WEGLOT_API_KEY` | Weglot's public project key. It turns on the language menu (`src/lib/weglot.ts`) and adds Weglot to the security policy. Without it a build has neither |
 
 [`docs/runbook.md`](docs/runbook.md) covers releases and rollbacks. It also lists the settings that live only in the Netlify UI.
 

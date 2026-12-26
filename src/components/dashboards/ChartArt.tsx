@@ -436,8 +436,8 @@ export default function ChartArt() {
   };
 
   return (
-    <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-      <figure className="min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+    <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <figure className="min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-5">
         <div
           ref={stageRef}
           role="img"
@@ -453,13 +453,13 @@ export default function ChartArt() {
         </div>
         <figcaption className="mx-auto mt-4 flex max-w-[720px] flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <span className="text-base font-medium text-ink">{title(spec)}</span>
-          <span className="text-[13px] tabular-nums text-muted">
+          <span className="text-note tabular-nums text-muted">
             {stats.points.toLocaleString("en-US")} points, redraw {stats.redraw} ms
           </span>
         </figcaption>
       </figure>
 
-      <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-label="Artwork controls">
+      <aside className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-4 sm:p-5" aria-label="Artwork controls">
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing} title={playing ? "Stop the slow turn" : "Turn the figure again"} className={cn(CONTROL, "w-full justify-center")}>
             {playing ? "Pause" : "Play"}

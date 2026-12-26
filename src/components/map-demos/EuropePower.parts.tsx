@@ -302,7 +302,7 @@ export function MapLegend({ layer, selected, forecast, turned, mode, className }
   const gradient = scale.stops.map(([v, c]) => `${c} ${(((v - scale.min) / span) * 100).toFixed(1)}%`).join(", ");
   const ticks = layer === "carbon" ? [0, 200, 400, 600, 900] : layer === "renewables" ? [0, 25, 50, 75, 100] : [0, 50, 100, 150, 200];
   return (
-    <div className={cn("rounded-lg border border-line bg-surface/90 px-3 py-2 text-[11px] text-muted backdrop-blur", className)}>
+    <div className={cn("rounded-lg border border-line bg-surface/90 px-3 py-2 text-2xs text-muted backdrop-blur", className)}>
       <p className="font-medium text-ink">
         {scale.label}, {scale.unit}
       </p>
@@ -354,11 +354,11 @@ export function EventList({ events, onSelect, className }: { events: GridEvent[]
         const body = (
           <>
             <span className="flex items-center justify-between gap-2">
-              <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em]", statusText(e.level))}>
+              <span className={cn("inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.1em]", statusText(e.level))}>
                 <StatusIcon status={e.level} className="size-3" />
                 {STATUS_LABEL[e.level]}
               </span>
-              <span className="font-mono text-[11px] tabular-nums text-dim">{clockLabel(e.h)}</span>
+              <span className="font-mono text-2xs tabular-nums text-dim">{clockLabel(e.h)}</span>
             </span>
             <span className="mt-1 block text-sm font-medium text-ink">{e.title}</span>
             <span className="mt-0.5 block text-xs leading-5 text-muted">{e.detail}</span>
@@ -388,7 +388,7 @@ export function EventList({ events, onSelect, className }: { events: GridEvent[]
 export function Metric({ label, value, unit, className }: { label: string; value: string; unit?: string; className?: string }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <p className="truncate font-mono text-[11px] uppercase tracking-[0.12em] text-dim">{label}</p>
+      <p className="truncate text-xs text-muted">{label}</p>
       <p className="mt-0.5 truncate text-xl font-light tabular-nums tracking-tight text-ink">
         {value}
         {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}

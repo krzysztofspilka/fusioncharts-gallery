@@ -1,0 +1,49 @@
+---
+import Button from "@/components/website/Button.astro";
+import Pattern from "@/components/website/Pattern.astro";
+import { CheckIcon } from "@/components/Icon";
+import { withBase } from "@/lib/base-path";
+import { getChart } from "@/lib/catalog";
+import { thumbnailPath } from "@/lib/routes";
+import type { Pattern as Kind, Tone } from "@/lib/website/tones";
+import type { Part } from "@/lib/website/types";
+
+/** One statement beside one picture, on a sheet of its own color. The words change sides from one to the next. */
+interface Props {
+  part: Extract<Part, { kind: "feature" }>;
+  tone: Tone;
+  pattern?: Kind;
+  /** The words stand on the right. */
+  flip?: boolean;
+}
+const { part, tone, pattern } = Astro.props;
+const { id, heading, text, link, picture } = part;
+/** The globe stands in the middle, under its words. */
+const globe = "shape" in picture && picture.shape === "globe";
+const flip = Astro.props.flip && !globe;
+---
+
+<section {id} class:list={["web-feature", flip && "web-feature-flip", globe && "web-feature-globe"]} data-tone={tone} aria-labelledby={`${id}-heading`}>
+  <div class="web-sheet">
+    {pattern && "chart" in picture && <Pattern kind={pattern} />}
+    <div class="web-sheet-words">
+      <h2 id={`${id}-heading`} class="web-heading">{heading}</h2>
+      <p class="web-lead">{text}</p>
+      {link && <Button action={link} look="quiet" class="mt-7" />}
+    </div>
+    <div class="web-sheet-picture">
+      {
+        "chart" in picture ? (
+          <figure class="web-shot">
+            {picture.ask && <p class="web-asked">{picture.ask}</p>}
+            <img src={withBase(thumbnailPath("light", picture.chart))} alt={getChart(picture.chart)!.title} width="640" height="360" loading="lazy" decoding="async" />
+          </figure>
+        ) : "shape" in picture ? (
+          <img class="web-shape" data-shape-name={picture.shape} src={withBase(`/home/shapes/${picture.shape}.webp`)} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <ul class="web-stack">{picture.papers.map((paper) => <li><CheckIcon size={18} />{paper}</li>)}</ul>
+        )
+      }
+    </div>
+  </div>
+</section>

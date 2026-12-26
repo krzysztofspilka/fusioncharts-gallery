@@ -19,7 +19,7 @@ export const semiDonut: Builder = (ctx) => {
   const total = values.reduce((sum, v) => sum + v, 0).toFixed(2);
   const share = values.map((v) => ((100 * v) / Number(total)).toFixed(1));
   const center = [
-    { id: "total", type: "text", text: centre.value, x: "$canvasCenterX", y: "$canvasCenterY - 38", fontSize: "26", bold: "1", color: ctx.ink.text },
+    { id: "total", type: "text", text: centre.value, x: "$canvasCenterX", y: "$canvasCenterY - 34", fontSize: "22", bold: "1", color: ctx.ink.text },
     { id: "caption", type: "text", text: centre.caption, x: "$canvasCenterX", y: "$canvasCenterY - 12", fontSize: "13", color: ctx.ink.subtext },
   ];
   return {
@@ -50,10 +50,11 @@ export const semiDonut: Builder = (ctx) => {
             label,
             value: String(values[i]),
             color: colors[i],
-            displayValue: `${label}, ${values[i]}${unit}`,
+            // The center names the unit, which leaves the ring more room on a phone.
+            displayValue: `${label}, ${values[i]}`,
             toolText: `<b>${label}</b><br/>${values[i]}${unit}, ${share[i]}% of the year`,
           })),
-          { label: " ", value: total, alpha: "0", borderAlpha: "0", displayValue: " ", toolText: `<b>${centre.caption}</b><br/>${total}${unit}` },
+          { label: " ", value: total, alpha: "0", borderAlpha: "0", showLabel: "0", showValue: "0", toolText: `<b>${centre.caption}</b><br/>${total}${unit}` },
         ],
         annotations: { groups: [{ items: center }] },
       },
@@ -65,7 +66,7 @@ export const semiDonut: Builder = (ctx) => {
           "const total = days.reduce((sum, v) => sum + v, 0).toFixed(2);",
           "const share = days.map((v) => ((100 * v) / Number(total)).toFixed(1));",
           "const center = [",
-          `  { id: "total", type: "text", text: ${json(centre.value)}, x: "$canvasCenterX", y: "$canvasCenterY - 38", fontSize: "26", bold: "1", color: ${json(ctx.ink.text)} },`,
+          `  { id: "total", type: "text", text: ${json(centre.value)}, x: "$canvasCenterX", y: "$canvasCenterY - 34", fontSize: "22", bold: "1", color: ${json(ctx.ink.text)} },`,
           `  { id: "caption", type: "text", text: ${json(centre.caption)}, x: "$canvasCenterX", y: "$canvasCenterY - 12", fontSize: "13", color: ${json(ctx.ink.subtext)} },`,
           "];",
         ].join("\n"),
@@ -76,10 +77,10 @@ export const semiDonut: Builder = (ctx) => {
             "      label,",
             "      value: String(days[i]),",
             "      color: colors[i],",
-            `      displayValue: \`\${label}, \${days[i]}${unit}\`,`,
+            `      displayValue: \`\${label}, \${days[i]}\`,`,
             `      toolText: \`<b>\${label}</b><br/>\${days[i]}${unit}, \${share[i]}% of the year\`,`,
             "    })),",
-            `    { label: " ", value: total, alpha: "0", borderAlpha: "0", displayValue: " ", toolText: \`<b>${centre.caption}</b><br/>\${total}${unit}\` },`,
+            `    { label: " ", value: total, alpha: "0", borderAlpha: "0", showLabel: "0", showValue: "0", toolText: \`<b>${centre.caption}</b><br/>\${total}${unit}\` },`,
             "  ]",
           ].join("\n"),
           annotations: "{ groups: [{ items: center }] }",

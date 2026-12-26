@@ -1,0 +1,21 @@
+---
+import { withBase } from "@/lib/base-path";
+import { liveHref, type LiveBuild } from "@/lib/integrations/live";
+
+/** An example project, running. Its page is in a frame of its own, so each framework keeps its own version and styles. */
+interface Props {
+  slug: string;
+  name: string;
+  build: LiveBuild;
+}
+const { slug, name, build } = Astro.props;
+---
+
+{/* `frame.js` inside the demo then sets the exact height. */}
+<iframe
+  data-live-project={slug}
+  src={withBase(liveHref(slug))}
+  title={`${name} demo`}
+  loading="lazy"
+  style={`--phone: ${build.heights.phone}px; --wide: ${build.heights.wide}px`}
+  class="block h-(--phone) w-full sm:h-(--wide)"></iframe>

@@ -47,29 +47,27 @@ export function Crumbs({ trail, current }: { trail: Crumb[]; current: string }) 
   );
 }
 
-const STEP = "inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm text-muted transition hover:border-line-strong hover:text-ink";
+const STEP = "pop-button";
 
-export function PrevNextLinks({ prev, next }: { prev?: Neighbour; next?: Neighbour }) {
+/** `tight` is for a row shared with a page's heading: arrows alone, whose names show on hover. */
+export function PrevNextLinks({ prev, next, tight = false }: { prev?: Neighbour; next?: Neighbour; tight?: boolean }) {
+  const name = tight ? "sr-only" : "hidden max-w-[15rem] truncate sm:inline";
   return (
     <div className="flex items-center gap-2">
       {prev ? (
-        <Link href={prev.href} rel="prev" className={STEP}>
+        <Link href={prev.href} rel="prev" title={tight ? prev.title : undefined} className={STEP}>
           <ChevronLeftIcon size={15} />
-          <span className="hidden max-w-[10rem] truncate sm:inline">{prev.title}</span>
-          <span className="sm:hidden">Prev</span>
+          <span className={name}>{prev.title}</span>
+          {!tight && <span className="sm:hidden">Prev</span>}
         </Link>
-      ) : (
-        <span />
-      )}
+      ) : null}
       {next ? (
-        <Link href={next.href} rel="next" className={STEP}>
-          <span className="hidden max-w-[10rem] truncate sm:inline">{next.title}</span>
-          <span className="sm:hidden">Next</span>
+        <Link href={next.href} rel="next" title={tight ? next.title : undefined} className={STEP}>
+          <span className={name}>{next.title}</span>
+          {!tight && <span className="sm:hidden">Next</span>}
           <ChevronRightIcon size={15} />
         </Link>
-      ) : (
-        <span />
-      )}
+      ) : null}
     </div>
   );
 }

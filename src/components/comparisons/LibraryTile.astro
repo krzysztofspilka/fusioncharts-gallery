@@ -23,10 +23,10 @@ const { library, own = false } = Astro.props;
   data-library-tile={own ? undefined : library.slug}
   data-own-tile={own ? "" : undefined}
   class:list={[
-    "group flex h-full flex-col items-center rounded-xl border px-4 py-6 text-center transition-colors",
+    "pop-tile group flex h-full flex-col items-center px-4 py-6 text-center",
     own
-      ? "border-[color-mix(in_oklab,var(--brand)_45%,var(--border))] bg-[color-mix(in_oklab,var(--brand)_12%,var(--surface))] hover:bg-[color-mix(in_oklab,var(--brand)_18%,var(--surface))]"
-      : "border-line bg-surface hover:border-line-strong hover:bg-surface2/60",
+      ? "library-own"
+      : undefined,
   ]}
 >
   <span
@@ -43,6 +43,6 @@ const { library, own = false } = Astro.props;
       )
     }
   </span>
-  <h3 class="mt-4 text-base font-semibold text-ink">{library.name}</h3>
+  <h3 class="mt-4 text-base font-bold text-ink">{library.name}</h3>
   <p class="mt-1 text-sm leading-5 text-muted">{library.tagline}</p>
 </a>

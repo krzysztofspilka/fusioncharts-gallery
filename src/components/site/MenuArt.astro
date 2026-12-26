@@ -1,0 +1,48 @@
+---
+import "@/components/site/menu-art.css";
+
+/** The drawings in the menu's blocks of color. They draw themselves as their panel opens. */
+interface Props {
+  art: "suite" | "prompt" | "desk";
+}
+const { art } = Astro.props;
+---
+
+<svg class="menu-art" data-art={art} viewBox="0 0 240 150" fill="none" aria-hidden="true">
+  {art === "suite" && (
+    <>
+      <g class="card" style="--i:0;--turn:-8deg"><rect x="8" y="42" width="92" height="84" rx="10" fill="#fff" stroke="#1e0f3c" stroke-width="2.5" />
+        <rect class="grow" style="--i:4" x="24" y="88" width="13" height="26" rx="2.5" fill="#7127ea" /><rect class="grow" style="--i:5" x="47" y="58" width="13" height="56" rx="2.5" fill="#e0479e" /><rect class="grow" style="--i:6" x="70" y="72" width="13" height="42" rx="2.5" fill="#ffb84a" />
+      </g>
+      <g class="card" style="--i:1;--turn:7deg"><rect x="142" y="36" width="90" height="84" rx="10" fill="#a5efd1" stroke="#1e0f3c" stroke-width="2.5" />
+        <path class="draw" pathLength="1" d="M154 100c14-4 14-26 26-22s12 8 20-6 10-14 20-18" stroke="#1e0f3c" stroke-width="4" stroke-linecap="round" />
+      </g>
+      <g class="card" style="--i:2;--turn:-2deg"><rect x="78" y="14" width="86" height="92" rx="10" fill="#ffd84a" stroke="#1e0f3c" stroke-width="2.5" />
+        <g stroke-width="15"><path class="draw" pathLength="1" d="M121 38a22 22 0 1 1-19 33" stroke="#7127ea" /><path d="M100.5 67.5A22 22 0 0 1 116 38.6" stroke="#fff" /></g>
+      </g>
+    </>
+  )}
+  {art === "prompt" && (
+    <>
+      <g class="card" style="--i:0;--turn:0deg">
+        <path d="M22 8h166a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H50L34 70V56H22a12 12 0 0 1-12-12V20A12 12 0 0 1 22 8Z" fill="#fff" stroke="#1e0f3c" stroke-width="2.5" stroke-linejoin="round" />
+        <text x="24" y="37.5" fill="#1e0f3c" font-size="14.5" font-weight="700">Sales by month, please</text>
+      </g>
+      <g class="card" style="--i:3;--turn:0deg"><rect x="68" y="72" width="162" height="74" rx="12" fill="#1e0f3c" />
+        {[26, 38, 32, 46, 42, 56].map((h, i) => <rect class="grow" style={`--i:${i + 6}`} x={82 + i * 23.5} y={138 - h} width="15" height={h} rx="2.5" fill={["#a77bff", "#4aa3ff", "#28d9a0", "#ffd84a", "#ff8a63", "#ff7ac0"][i]} />)}
+      </g>
+    </>
+  )}
+  {art === "desk" && (
+    <>
+      <g class="card" style="--i:0;--turn:0deg">
+        <path d="M22 10h128a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12H48L32 78V64H22a12 12 0 0 1-12-12V22a12 12 0 0 1 12-12Z" fill="#fff" />
+        <path d="M28 30h102M28 45h66" stroke="#1e0f3c" stroke-width="6" stroke-linecap="round" />
+      </g>
+      <g class="card" style="--i:3;--turn:0deg">
+        <path d="M92 78h126a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12h-8v14l-16-14H92a12 12 0 0 1-12-12V90a12 12 0 0 1 12-12Z" fill="#ff9fd0" />
+        <path class="draw" pathLength="1" d="m98 103 9 9 16-18" stroke="#1e0f3c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><path d="M138 103h70" stroke="#1e0f3c" stroke-width="6" stroke-linecap="round" />
+      </g>
+    </>
+  )}
+</svg>

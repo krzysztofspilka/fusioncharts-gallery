@@ -1,4 +1,5 @@
 function legacyCopy(text: string): boolean {
+  const focused = document.activeElement;
   const area = document.createElement("textarea");
   area.value = text;
   area.setAttribute("readonly", "");
@@ -15,6 +16,7 @@ function legacyCopy(text: string): boolean {
     ok = false;
   }
   area.remove();
+  if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
   return ok;
 }
 
@@ -25,4 +27,9 @@ export async function copyText(text: string): Promise<boolean> {
   } catch {
     return legacyCopy(text);
   }
+}
+
+/** Copies at once, for a click that also opens another tab: a page in the background may not use the clipboard any more. */
+export async function copyBeforeLeaving(text: string): Promise<boolean> {
+  return legacyCopy(text) || copyText(text);
 }

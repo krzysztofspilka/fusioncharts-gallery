@@ -13,14 +13,14 @@ import { ROUTES } from "@/lib/routes";
 <a
   href={withBase(ROUTES.dashboards)}
   data-dashboards-tile
-  class="dash-tile group relative flex flex-col items-stretch gap-5 overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:gap-8 sm:p-6"
+  class="pop-tile dash-tile group relative flex flex-col items-stretch gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6"
 >
   {/* A soft wash of the brand colour behind the art. */}
   <span
     aria-hidden="true"
     class="pointer-events-none absolute -left-16 -top-24 size-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_22%,transparent),transparent)]"
   ></span>
-  <span aria-hidden="true" class="relative grid aspect-[16/9] w-full shrink-0 place-items-center overflow-hidden rounded-xl bg-[#0c0b14] p-3 sm:w-72">
+  <span aria-hidden="true" class="relative grid aspect-[16/9] w-full shrink-0 place-items-center overflow-hidden rounded-xl art-panel p-3 sm:w-72">
     <span class="h-full w-full opacity-85 transition duration-1000 ease-out group-hover:scale-[1.04] group-hover:opacity-100">
       <DashboardArt slug="trading-desk" className="h-full w-full" />
     </span>
@@ -29,7 +29,7 @@ import { ROUTES } from "@/lib/routes";
     <span class="block text-xl font-semibold text-ink">See charts in action</span>
     <span class="mt-1 block max-w-xl text-sm leading-6 text-muted">Live dashboards where these charts work together, from trading desks to Mars missions.</span>
   </span>
-  <span class="relative inline-flex items-center gap-2 self-start rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition group-hover:bg-brand/90 sm:self-center">
+  <span class="pop-button pop-button-solid relative self-start sm:self-center">
     View dashboards
     <ArrowRightIcon size={15} className="transition group-hover:translate-x-0.5" />
   </span>

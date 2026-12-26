@@ -10,7 +10,7 @@ import { DOWN, px, units, UP } from "@/components/dashboards/TradingDesk.theme";
 const LADDER = 6;
 
 const bookKey = (d: Desk) => (d.book ? `${d.epoch}|${d.book.symbol}|${d.book.printId}|${d.book.bid}|${d.book.ask}` : "");
-const HEAD = "grid px-2 text-[13px] text-muted";
+const HEAD = "grid px-2 text-note text-muted";
 
 export const Ladder = memo(function Ladder() {
   const book = useDeskRead((d) => d.book, 1000, bookKey);
@@ -36,7 +36,7 @@ export const Ladder = memo(function Ladder() {
           <span aria-hidden="true">{book.lastSide === "buy" ? "▲ " : "▼ "}</span>
           {px(s, book.last)}
         </span>
-        <span className="text-[13px] text-muted tabular-nums">
+        <span className="text-note text-muted tabular-nums">
           Spread {spread} {spread === 1 ? "tick" : "ticks"}
         </span>
       </div>
@@ -51,7 +51,7 @@ export const Ladder = memo(function Ladder() {
 
 const LadderRow = memo(function LadderRow({ price, digits, size, max, side }: { price: number; digits: number; size: number; max: number; side: "bid" | "ask" }) {
   return (
-    <li className="relative grid h-7 grid-cols-2 items-center px-2 font-mono text-[13px] tabular-nums">
+    <li className="relative grid h-7 grid-cols-2 items-center px-2 font-mono text-note tabular-nums">
       <span
         aria-hidden="true"
         className={cn(

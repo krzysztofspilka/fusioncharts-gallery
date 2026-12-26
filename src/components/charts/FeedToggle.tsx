@@ -11,7 +11,7 @@ export function FeedToggle({ paused, onToggle, inline = false }: { paused: boole
       onClick={onToggle}
       data-feed-toggle
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-lg border border-control-line bg-control px-2.5 text-xs font-medium text-ink transition hover:border-muted hover:bg-control-hover pointer-coarse:h-10",
+        "pop-button",
         !inline && "absolute right-2 top-2 z-10",
       )}
     >

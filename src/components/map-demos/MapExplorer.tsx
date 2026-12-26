@@ -95,7 +95,7 @@ export function MapExplorer() {
       <section
         ref={card}
         aria-label="Map explorer"
-        className={cn(full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "scroll-mt-20 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]")}
+        className={cn(full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "pop-card scroll-mt-20 overflow-hidden")}
       >
         <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={setTab} way={way} title={name} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
         <div className={cn("relative", full && "flex min-h-0 flex-1 flex-col")}>
@@ -103,6 +103,7 @@ export function MapExplorer() {
           <div
             {...framePanel(cardId, "preview")}
             data-chart-area
+            suppressHydrationWarning
             data-theme={mode}
             style={{ colorScheme: mode }}
             aria-hidden={tab !== "preview" || undefined}

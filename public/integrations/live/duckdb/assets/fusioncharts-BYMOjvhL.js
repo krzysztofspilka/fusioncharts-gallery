@@ -1,0 +1,1 @@
+import{t as e}from"./index-Bs6q41tf.js";var t=e(((e,t)=>{t.exports=globalThis.FusionCharts}));export default t();

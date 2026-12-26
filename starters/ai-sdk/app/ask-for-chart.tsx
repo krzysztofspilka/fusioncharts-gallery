@@ -18,8 +18,10 @@ const start: State = {
   spec: { type: "mscolumn2d", title: `Solar electricity in ${LAST_YEAR}`, countries: SOLAR.map(({ name }) => name), years: [LAST_YEAR] },
 };
 
+const SAMPLES = ["Which country made the most in 2020?", "How much do Germany, Spain and France make together?", "How did solar grow in Spain and Italy since 2018?"];
+
 async function ask(before: State, form: FormData): Promise<State> {
-  const question = String(form.get("question"));
+  const question = String(form.get("sample") ?? form.get("question"));
   try {
     const response = await fetch("/api/chart", { method: "POST", body: JSON.stringify({ question }) });
     const answer = await response.json();
@@ -38,6 +40,11 @@ export function AskForChart({ maxLength }: { maxLength: number }) {
       <form action={submit} className={styles.form}>
         <input key={question} name="question" aria-label="Your question" defaultValue={question} maxLength={maxLength} required />
         <button disabled={pending}>{pending ? "Asking" : "Draw it"}</button>
+        {SAMPLES.map((sample) => (
+          <button key={sample} name="sample" value={sample} className={styles.sample} disabled={pending} formNoValidate>
+            {sample}
+          </button>
+        ))}
       </form>
       <p role="status">{message}</p>
       <div className="card" aria-busy={pending}>

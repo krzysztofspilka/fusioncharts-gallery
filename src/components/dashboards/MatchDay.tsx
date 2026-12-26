@@ -46,9 +46,9 @@ function prefersReducedMotion(): boolean {
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="truncate text-[13px] text-muted">{label}</span>
+      <span className="truncate text-note text-muted">{label}</span>
       <span className="truncate text-2xl font-light tabular-nums text-ink">{value}</span>
-      {sub && <span className="truncate text-[13px] text-muted">{sub}</span>}
+      {sub && <span className="truncate text-note text-muted">{sub}</span>}
     </div>
   );
 }
@@ -121,19 +121,19 @@ export default function MatchDay() {
   const team = match.teams[player.side];
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      <section className="rounded-2xl border border-line bg-surface" aria-label="Scoreboard">
+    <div className="flex flex-col gap-4 sm:gap-6">
+      <section className="rounded-xl border border-line bg-surface" aria-label="Scoreboard">
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-3 sm:gap-6 sm:px-5">
           {([0, 1] as Side[]).map((side) => {
             const goals = scorers(match, side, minute);
             return (
               <div key={side} className={`flex min-w-0 items-center gap-3 ${side === 1 ? "order-3 flex-row-reverse text-right" : ""}`}>
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg text-[13px] font-semibold" style={{ background: SIDE_COLOR[side], color: SIDE_INK[side] }}>
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg text-note font-semibold" style={{ background: SIDE_COLOR[side], color: SIDE_INK[side] }}>
                   {match.teams[side].short}
                 </span>
                 <div className="hidden min-w-0 sm:block">
                   <p className="truncate text-base font-semibold text-ink">{match.teams[side].name}</p>
-                  {goals.length > 0 && <p className="truncate text-[13px] text-muted">{goals.join(", ")}</p>}
+                  {goals.length > 0 && <p className="truncate text-note text-muted">{goals.join(", ")}</p>}
                 </div>
               </div>
             );
@@ -151,7 +151,7 @@ export default function MatchDay() {
           </div>
         </div>
         {score[0] + score[1] > 0 && (
-          <div className="grid grid-cols-2 gap-3 px-4 pb-3 text-[13px] text-muted sm:hidden">
+          <div className="grid grid-cols-2 gap-3 px-4 pb-3 text-note text-muted sm:hidden">
             {([0, 1] as Side[]).map((side) => (
               <p key={side} className={`truncate ${side === 1 ? "text-right" : ""}`}>
                 {scorers(match, side, minute).join(", ")}
@@ -189,8 +189,8 @@ export default function MatchDay() {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title="Live player ratings" subtitle="Real line-ups, simulated ratings" aside={<p className="text-[13px] text-muted">Click a player for the spotlight</p>}>
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Panel title="Live player ratings" subtitle="Real line-ups, simulated ratings" aside={<p className="text-note text-muted">Click a player for the spotlight</p>}>
           <Lineup mode={mode} match={match} minute={minute} selected={selected} onSelect={setSelected} />
         </Panel>
 
@@ -201,7 +201,7 @@ export default function MatchDay() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-semibold text-ink">{player.name}</p>
-              <p className="truncate text-[13px] text-muted">{minute < player.on ? `On the bench until ${minuteLabel(player.on)}` : `${pStats.minutes}' played`}</p>
+              <p className="truncate text-note text-muted">{minute < player.on ? `On the bench until ${minuteLabel(player.on)}` : `${pStats.minutes}' played`}</p>
             </div>
             <RatingBadge value={rating} large />
           </div>
@@ -218,7 +218,7 @@ export default function MatchDay() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <Panel
           title="Passing network"
           simulated
@@ -240,7 +240,7 @@ export default function MatchDay() {
         title="Attack momentum"
         subtitle="From real shots and corners"
         aside={
-          <p className="flex gap-3 text-[13px] text-muted">
+          <p className="flex gap-3 text-note text-muted">
             {([0, 1] as Side[]).map((side) => (
               <span key={side} className="inline-flex items-center gap-1.5">
                 <span style={{ color: SIDE_COLOR[side] }} aria-hidden>
@@ -258,12 +258,12 @@ export default function MatchDay() {
         </div>
       </Panel>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <Panel
           title="Top stats"
           subtitle="Official totals at full time"
           aside={
-            <p className="flex gap-3 text-[13px] text-muted">
+            <p className="flex gap-3 text-note text-muted">
               {([0, 1] as Side[]).map((side) => (
                 <span key={side} className="inline-flex items-center gap-1.5">
                   <span className="size-2.5 rounded-sm" style={{ background: SIDE_COLOR[side] }} aria-hidden />
@@ -280,7 +280,7 @@ export default function MatchDay() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real data, the 2026 World Cup final, Spain 1–0 Argentina after extra time. Player detail and shot positions are simulated. Sources:{" "}
         {SOURCES.map((s, i) => (
           <span key={s.url}>

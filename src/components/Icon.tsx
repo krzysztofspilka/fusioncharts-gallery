@@ -42,6 +42,14 @@ export const MoonIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** Half light, half dark: the theme that follows the device. */
+export const AutoThemeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+  </Svg>
+);
+
 export const CodeIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="m16 18 4-6-4-6M8 6l-4 6 4 6M14 4l-4 16" />
@@ -146,6 +154,12 @@ export const ArrowRightIcon = (p: IconProps) => (
   </Svg>
 );
 
+
+export const ArrowUpIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Svg>
+);
 
 export const TerminalIcon = (p: IconProps) => (
   <Svg {...p}>

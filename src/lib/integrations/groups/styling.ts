@@ -58,6 +58,7 @@ export const STYLING: IntegrationGroup = {
       kind: "project",
       docs: "https://github.com/pacocoursey/next-themes",
       install: `npx create-next-app@latest my-app\ncd my-app\n${ADD} next-themes`,
+      try: "Switch the theme.",
       steps: ["next-themes puts a class on the page, and your colors change with it.", "The chart sees that change and takes the new colors. `SolarChart.tsx` has no theme code at all."],
       files: ["app/SolarChart.tsx", "app/ThemeSwitch.tsx", "app/layout.tsx"],
     },

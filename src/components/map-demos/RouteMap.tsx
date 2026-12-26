@@ -197,7 +197,7 @@ export default function RouteMap() {
             </div>
           )}
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-2 sm:gap-3 sm:p-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-2 sm:gap-3 sm:p-3">
           <button type="button" onClick={playPause} className={CONTROL} aria-pressed={!playing}>
             <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
               {playing ? (
@@ -298,7 +298,7 @@ export default function RouteMap() {
                       )}
                     >
                       {s.name}
-                      <span className="font-mono text-[10px] tabular-nums text-dim">{s.day}</span>
+                      <span className="font-mono text-[11px] tabular-nums text-dim">{s.day}</span>
                     </button>
                   </li>
                 );

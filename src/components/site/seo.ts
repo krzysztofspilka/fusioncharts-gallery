@@ -4,22 +4,22 @@
  * the snippet without being cut. Pure functions, so tests/seo.spec.ts and unit tests can check them without a page.
  */
 
-/** The brand every title ends with. */
-const TITLE_BRAND = " | FusionCharts";
+/** The brand every title begins with. */
+const TITLE_BRAND = "FusionCharts | ";
 const TITLE_MAX = 60;
 const DESCRIPTION_MIN = 120;
 const DESCRIPTION_MAX = 160;
 
 /**
- * The longest title that fits: the base, then the first of `qualifiers` that keeps the whole within 60 characters,
- * then the brand. A base already too long for any qualifier keeps only the brand.
+ * The longest title that fits: the brand, the base, then the first of `qualifiers` that keeps the whole within 60
+ * characters. A base already too long for any qualifier goes without.
  */
 export function fitTitle(base: string, qualifiers: readonly string[]): string {
   for (const qualifier of qualifiers) {
-    const title = `${base}${qualifier}${TITLE_BRAND}`;
+    const title = `${TITLE_BRAND}${base}${qualifier}`;
     if (title.length <= TITLE_MAX) return title;
   }
-  return `${base}${TITLE_BRAND}`;
+  return `${TITLE_BRAND}${base}`;
 }
 
 /** A sentence that ends with a full stop, as a description needs between its parts. */

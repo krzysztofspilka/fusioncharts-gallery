@@ -6,7 +6,7 @@ import type { FusionChartInstance } from "@/lib/fusion";
 import { CONTROL, StatusBadge, StatusIcon, statusText, TONE_DOT, type Status } from "@/components/dashboards/kit";
 import { COMPOUNDS, DRIVERS, type Compound, type PitStop } from "@/components/dashboards/F1PitWall.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 
 const TIME_PACKS: Pack[] = ["timeseries"];
 
@@ -183,7 +183,7 @@ export function GapBullet({ gap, max }: { gap: number; max: number }) {
         <span className="absolute inset-y-[3px] left-0 rounded-r-sm bg-ink/90" style={{ width: at(v) }} />
         <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: at(1) }} />
       </div>
-      <div className="relative mt-0.5 h-3 font-mono text-[10px] text-dim">
+      <div className="relative mt-0.5 h-3 font-mono text-[11px] text-dim">
         {[0, 2, 4, 6, 8, 10].filter((t) => t <= max).map((t) => (
           <span key={t} className={cn("absolute", t === 0 ? "left-0" : t === max ? "right-0" : "-translate-x-1/2")} style={t === 0 || t === max ? undefined : { left: at(t) }}>
             {t} s
@@ -202,7 +202,7 @@ export function BatteryBar({ soc, status, label }: { soc: number; status: Status
       <div className="relative w-8 overflow-hidden rounded-md border border-line bg-surface2">
         <div className={cn("absolute inset-x-0 bottom-0 transition-[height] duration-700", TONE_DOT[STATUS_TONE[status]])} style={{ height: `${pct}%` }} />
       </div>
-      <div className="flex flex-col justify-between py-0.5 font-mono text-[10px] text-dim" aria-hidden="true">
+      <div className="flex flex-col justify-between py-0.5 font-mono text-[11px] text-dim" aria-hidden="true">
         <span>100%</span>
         <span>50%</span>
         <span>0%</span>

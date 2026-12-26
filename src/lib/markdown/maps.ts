@@ -4,7 +4,8 @@ import { mapHref } from "@/lib/map-selection";
 import { BY_ALIAS, MAPS, TREE, WORLD, type MapRow } from "@/lib/map-tree";
 import { ROUTES } from "@/lib/routes";
 import { chartFacts, chartSections } from "@/lib/markdown/charts";
-import { count, heading, inline, itemLine, link, section, table, twin, type MarkdownSite } from "@/lib/markdown/format";
+import { behindIt } from "@/lib/markdown/behind-it";
+import { count, heading, itemLine, link, section, table, twin, type MarkdownSite } from "@/lib/markdown/format";
 
 /** The Markdown twins of the Maps section: the overview, the Map explorer and each map example. */
 
@@ -68,7 +69,7 @@ export function mapExampleTwin(slug: string, site: MarkdownSite): string {
   const notes = chart
     ? [section("About this example", item.about.join("\n\n"))]
     : [section("About this example", shows), ...(use.length ? [section("How to interact", use.join("\n\n"))] : [])];
-  const elements = section("What matters most", ...item.elements.map((e) => `- **${inline(e.name)}.** ${e.text}`));
+  const elements = behindIt(item, site);
   const code = chart
     ? chartSections(slug, site)
     : [

@@ -1,0 +1,16 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Closing from "@/components/website/Closing.astro";
+import Frame from "@/components/website/Frame.astro";
+import Part from "@/components/website/Part.astro";
+import Plans from "@/components/website/Plans.astro";
+import { PRICING } from "@/lib/website/pricing";
+---
+
+<SiteLayout title={PRICING.title} description={PRICING.description}>
+  <Frame shapes={false}>
+    <Plans />
+    <Part part={PRICING.questions} ground="soft" pattern="columns" />
+    <Closing {...PRICING.closing} />
+  </Frame>
+</SiteLayout>

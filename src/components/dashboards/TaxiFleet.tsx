@@ -537,7 +537,7 @@ export default function TaxiFleet() {
   const utilTone = sim.util < 35 || sim.util > 72 ? "warn" : null;
 
   return (
-    <div ref={root} className="flex flex-col gap-4 sm:gap-5">
+    <div ref={root} className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Fleet status" status={status.status} title={status.title} detail={status.detail} meta={status.meta}>
         <TimeControl value={range} onChange={changeRange} />
         <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stop} label="Play concert surge" />
@@ -571,7 +571,7 @@ export default function TaxiFleet() {
         })}
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title={`${CITY} supply and demand`}
@@ -612,7 +612,7 @@ export default function TaxiFleet() {
                     onChange={(e) => setZone(Number(e.target.value))}
                     aria-label="Zone"
                     title="Pick a zone, or click one on the map"
-                    className={cn(CONTROL, "w-full min-w-0 max-w-[16rem] text-[15px] font-semibold")}
+                    className={cn(CONTROL, "w-full min-w-0 max-w-[16rem] text-[0.9375rem] font-semibold")}
                   >
                     {ZONE_OPTIONS}
                   </select>
@@ -634,7 +634,7 @@ export default function TaxiFleet() {
           </div>
         </Panel>
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:col-span-4 xl:flex xl:flex-col">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:col-span-4 xl:flex xl:flex-col">
           <Panel className="xl:flex-1" title="Alerts">
             <div className="max-h-[440px] overflow-y-auto pr-1 xl:max-h-[420px]" tabIndex={0} role="region" aria-label="Alert list">
               <AlertRail alerts={alerts} onSelect={onAlert} empty="All zones balanced" />
@@ -668,7 +668,7 @@ export default function TaxiFleet() {
           title="Trips against a usual Saturday"
           subtitle={range === "1h" ? "Real trips every 15 min, last hour and next" : "Real trips every 15 min since midnight"}
           aside={
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
               <Key color={C.demand[mode]} label="This 15 min" value={fmtInt(currentQuarter(sim).requests)} />
               <Key color={C.forecast[mode]} shape="dash" label="Usual Saturday" value={fmtInt(forecastAhead(sim, 1)[0].forecast)} />
             </ul>
@@ -725,7 +725,7 @@ export default function TaxiFleet() {
             onChart={() => drop("mix")}
             onReady={(chart) => keep("mix", chart)}
           />
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Cars by state now">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Cars by state now">
             {CAR_KEYS.map((key, i) => (
               <Key key={key} color={C[key][mode]} label={CAR_LABELS[i]} value={fmtInt(mix[i])} />
             ))}
@@ -737,7 +737,7 @@ export default function TaxiFleet() {
           title="JFK taxi rank"
           subtitle="Last 6 hours"
           aside={
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
               <Key color={C.waiting[mode]} shape="line" label="Taxis waiting" value={fmtInt(currentQuarter(sim).waiting)} />
               <Key color={C.pax[mode]} shape="line" label="Real pickups" value={fmtInt(currentQuarter(sim).pax)} />
             </ul>
@@ -817,7 +817,7 @@ export default function TaxiFleet() {
                       {ACCOUNTS[a]}
                       {a === VIP && <span className="ml-1.5 rounded border border-line px-1 text-xs font-normal text-muted">VIP</span>}
                     </p>
-                    <p className={cn("flex items-center gap-1 text-[13px] tabular-nums", st === "normal" ? "text-muted" : statusText(st))}>
+                    <p className={cn("flex items-center gap-1 text-note tabular-nums", st === "normal" ? "text-muted" : statusText(st))}>
                       {st !== "normal" && <StatusIcon status={st} className="size-3.5" />}
                       {(Math.floor(pct * 10) / 10).toFixed(1)}%{st === "watch" ? ", Watch" : ""}
                     </p>
@@ -829,7 +829,7 @@ export default function TaxiFleet() {
           </ul>
         </Panel>
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real yellow-taxi trips from Saturday {DAY_LABEL}. Cabs and drivers are simulated. Sources:{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {SOURCES[0].name}

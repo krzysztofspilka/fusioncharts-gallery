@@ -1,0 +1,58 @@
+@page "/"
+@page "/{scale:regex(^log$)}"
+
+<PageTitle>Eight countries, two scales</PageTitle>
+
+<main>
+  <h1>Eight countries, two scales</h1>
+  <div class="card">
+    <nav aria-label="Scale">
+      <a href="" aria-current="@(IsLog ? null : "page")">Even steps</a>
+      <a href="log" aria-current="@(IsLog ? "page" : null)">Steps of ten</a>
+    </nav>
+    <FusionChart Type="@(IsLog ? "logmsline" : "msline")" Source="Source" Label="Solar electricity by country, year by year" />
+  </div>
+</main>
+
+@code {
+    [Parameter] public string? Scale { get; set; }
+
+    private bool IsLog => Scale == "log";
+
+    // Brazil made next to nothing in 2014, and a scale in steps of ten has no place for zero.
+    private static readonly ILookup<int, Output> Years = Output.All.Where(row => row.Year > 2014).ToLookup(row => row.Year);
+
+    private static readonly object Source = new
+    {
+        chart = new
+        {
+            theme = "fusion",
+            bgColor = "var(--card)",
+            canvasBgColor = "var(--card)",
+            baseFont = "system-ui, sans-serif",
+            baseFontColor = "var(--muted-foreground)",
+            toolTipBgColor = "var(--popover)",
+            toolTipColor = "var(--popover-foreground)",
+            toolTipBorderColor = "var(--border)",
+            divLineColor = "var(--border)",
+            legendItemFont = "system-ui, sans-serif",
+            legendItemFontColor = "var(--foreground)",
+            legendItemFontSize = "11",
+            legendIconAlpha = "100",
+            legendIconScale = "0.8",
+            numberSuffix = " TWh",
+            lineThickness = "3",
+            drawAnchors = "0",
+            showValues = "0",
+            plotToolText = "<b>$seriesName</b><br>$dataValue in $label",
+        },
+        categories = new[] { new { category = Years.Select(year => new { label = $"{year.Key}" }) } },
+        dataset = Output.All.GroupBy(row => row.Country).Select((country, i) => new
+        {
+            seriesName = country.Key,
+            color = $"var(--chart-{i + 1})",
+            anchorBgColor = $"var(--chart-{i + 1})",
+            data = country.Where(row => Years.Contains(row.Year)).Select(row => new { value = row.Twh }),
+        }),
+    };
+}

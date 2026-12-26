@@ -135,7 +135,7 @@ export default function CryptoTrading() {
 
   const shown = `${mode}|${narrow}`;
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         label="Practice account status"
         status={mood === "rising" || mood === "falling" ? "watch" : "normal"}
@@ -161,7 +161,7 @@ export default function CryptoTrading() {
         <KpiTile label="Cash to spend" value={usd(cash, 0)} note={sim.cash - cash > 0.005 ? `${usd(sim.cash - cash, 0)} set aside` : "None set aside"} />
       </KpiGrid>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_330px]">
         <Slot>
           <Panel
             title={`${c.name} price`}
@@ -169,7 +169,7 @@ export default function CryptoTrading() {
             aside={
               <p className="text-right">
                 <span className="block text-[1.75rem] font-medium leading-none tabular-nums tracking-tight text-ink">{coinPrice(coin, price)}</span>
-                <span className={cn("mt-1 block text-[13px] leading-5 tabular-nums", GAIN(dayMove(coin, sim.slot)))}>{signedPct(dayMove(coin, sim.slot))} today</span>
+                <span className={cn("mt-1 block text-note leading-5 tabular-nums", GAIN(dayMove(coin, sim.slot)))}>{signedPct(dayMove(coin, sim.slot))} today</span>
               </p>
             }
           >
@@ -187,7 +187,7 @@ export default function CryptoTrading() {
         </Slot>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Slot className="xl:col-span-7">
           <Panel title="Your gain or loss today" subtitle="Dollars, every quarter hour" simulated value={signedUsd(gain)} tone={gain < 0 ? "bad" : "ok"}>
             <Pushed
@@ -218,7 +218,7 @@ export default function CryptoTrading() {
         </Slot>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Slot className="xl:col-span-4">
           <Panel title="What you hold" subtitle="Pick a coin to see it everywhere" simulated>
             <Pushed
@@ -261,7 +261,7 @@ export default function CryptoTrading() {
         </Slot>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <Slot>
           <Panel title="Room to trade" subtitle="Click a price to wait for it">
             <Pushed
@@ -316,7 +316,7 @@ export default function CryptoTrading() {
         </Slot>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Slot className="xl:col-span-7">
           <Panel title="Coins since midnight" subtitle="Click a line to switch to it">
             <Pushed
@@ -347,7 +347,7 @@ export default function CryptoTrading() {
         </Slot>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Prices and trades are real, from {DAY_NAME}, 2026, on the public Ethereum ledger. Bitcoin and gold trade there as tokens, each backed one for one. Your account and its 1% fee are simulated, and price impact is estimated from the depth the market had that day. Sources:{" "}
         {SOURCES.map((s, i) => (
           <span key={s.url}>
@@ -367,7 +367,7 @@ function Traded({ sim, coin }: { sim: Sim; coin: CoinId }) {
   const from = Math.floor(sim.slot / CANDLE) * CANDLE;
   const total = tradesIn(coin, from, sim.slot).reduce((sum, t) => sum + t.usd, 0);
   return (
-    <p className="text-right text-[13px] leading-5 text-muted">
+    <p className="text-right text-note leading-5 text-muted">
       <span className="block text-base font-medium tabular-nums text-ink">{usd(total, 0)}</span>
       traded since {clockAt(from)}
     </p>
@@ -387,11 +387,11 @@ function Holdings({ sim, coin, onPick }: { sim: Sim; coin: CoinId; onPick: (coin
               <CoinDot coin={x.id} mode={mode} />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium leading-5 text-ink">{x.name}</span>
-                <span className="block text-[13px] leading-[18px] tabular-nums text-muted">{coinsText(x.id, sim.held[x.id])}</span>
+                <span className="block text-note leading-[18px] tabular-nums text-muted">{coinsText(x.id, sim.held[x.id])}</span>
               </span>
               <span className="text-right tabular-nums">
                 <span className="block leading-5 text-ink">{usd(worth)}</span>
-                <span className={cn("block text-[13px] leading-[18px]", GAIN(gain))}>{signedUsd(gain, 2)}</span>
+                <span className={cn("block text-note leading-[18px]", GAIN(gain))}>{signedUsd(gain, 2)}</span>
               </span>
             </button>
           </li>

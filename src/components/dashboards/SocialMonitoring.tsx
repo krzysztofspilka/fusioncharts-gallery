@@ -335,7 +335,7 @@ export default function SocialMonitoring() {
   const replayLabel = replay ? `${clockLabel(cur.t)}, ${sim.samples.length - 1 - at} min ago` : "";
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         status={status}
         title={headline}
@@ -377,7 +377,7 @@ export default function SocialMonitoring() {
         <KpiTile label="Reach, 24 h" value={fmtCompact(reach)} delta={delta(reachHour, reachPrior, "% in 1 h", null)} spark={spark((s) => s.reach)} />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Mention stream"
@@ -410,7 +410,7 @@ export default function SocialMonitoring() {
             ))}
             <Key color={mode === "dark" ? "#9098aa" : "#5a6175"} label="Expected range" line={range !== "live"} dashed square={range === "live"} />
           </Keys>
-          {filter && range === "24h" && <p className="mt-2 text-[13px] text-muted">The 24 h view shows all mentions. The filter applies to the last two hours</p>}
+          {filter && range === "24h" && <p className="mt-2 text-note text-muted">The 24 h view shows all mentions. The filter applies to the last two hours</p>}
         </Panel>
 
         <Panel className="md:col-span-2 xl:col-span-4" title="Alerts" bodyClassName="min-h-0">
@@ -468,7 +468,7 @@ export default function SocialMonitoring() {
           </ul>
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-7" title="Trending topics" subtitle="Last 15 min" aside={<span className="text-[13px] text-muted">Click a tile to filter</span>}>
+        <Panel className="md:col-span-2 xl:col-span-7" title="Trending topics" subtitle="Last 15 min" aside={<span className="text-note text-muted">Click a tile to filter</span>}>
           <LiveChart
             packs={TREE}
             type="treemap"
@@ -499,7 +499,7 @@ export default function SocialMonitoring() {
           />
         </Panel>
 
-        <Panel className="md:col-span-2 xl:col-span-12" title="Conversation flow" subtitle="Last 15 min" aside={<span className="text-[13px] text-muted">Click a band to filter</span>}>
+        <Panel className="md:col-span-2 xl:col-span-12" title="Conversation flow" subtitle="Last 15 min" aside={<span className="text-note text-muted">Click a band to filter</span>}>
           <LiveChart
             packs={POWER}
             type="sankey"
@@ -514,7 +514,7 @@ export default function SocialMonitoring() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Simulated: {BRAND} and its rivals are fictional brands, at {clockLabel(replay ? cur.t : sim.t)}
         {replay ? " in replay" : ", where 1 s is 1 min"}.
       </p>

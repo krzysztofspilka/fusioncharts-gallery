@@ -5,8 +5,9 @@ import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sidebarInitScript, sidebarListScript } from "@/components/nav/sidebar-state";
 import { themeInitScript } from "@/components/theme";
+import { chartThemeInitScript } from "@/components/charts/ChartTheme";
 import { mapScriptUrl } from "@/lib/cdn";
-import { cspHash, hashedHeaders, inlineCode, MAX_HASHES, withScriptHashes, withSiteHeader, withWeglot } from "@/lib/edge/csp";
+import { cspHash, hashedHeaders, inlineCode, MAX_HASHES, withScriptHashes, withSiteHeader } from "@/lib/edge/csp";
 import { CLOSED_ROBOTS } from "@/lib/edge/markdown";
 import { netlifyBuild } from "@/lib/edge/netlify-build";
 
@@ -82,14 +83,6 @@ describe("CSP: the hosts the policy names", () => {
     for (const map of ["europe", "worldwithcountries"]) expect(mapScriptUrl(map).startsWith(outside[0]), map).toBe(true);
   });
 
-  it("lets a build with a Weglot key reach Weglot, and changes nothing else", () => {
-    const out = withWeglot(HEADERS);
-    expect(directive(out, "script-src")).toBe(`${directive(HEADERS, "script-src")} https://cdn.weglot.com/weglot.min.js`);
-    expect(directive(out, "connect-src")).toBe("connect-src 'self' https://cdn.weglot.com/projects-settings/ https://api.weglot.com https://cdn-api-weglot.com");
-    const others = (file: string) => policy(file).split("; ").filter((d) => !/^(script|connect)-src /.test(d));
-    expect(others(out)).toEqual(others(HEADERS));
-  });
-
   it("lets pages fetch from this site only", () => {
     expect(directive(HEADERS, "connect-src")).toBe("connect-src 'self'");
   });
@@ -98,7 +91,7 @@ describe("CSP: the hosts the policy names", () => {
 /** A page as the build writes one: the site's own inline scripts, a data block, and scripts loaded by address. */
 const page = (section: string) =>
   [
-    `<!doctype html><html><head><script>${themeInitScript + sidebarInitScript}</script>`,
+    `<!doctype html><html><head><script>${themeInitScript + chartThemeInitScript + sidebarInitScript}</script>`,
     '<script type="application/ld+json">{"@type":"WebPage"}</script>',
     '<script type="module" src="/_astro/page.js"></script></head>',
     `<body><aside data-sidebar><nav></nav></aside><script>${sidebarListScript(section)}</script>`,

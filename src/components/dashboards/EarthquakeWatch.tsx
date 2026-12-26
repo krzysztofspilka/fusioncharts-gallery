@@ -185,7 +185,7 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
         <Kpi label="Felt reports" value={fmtCompact(feltReports(s))} />
       </KpiStrip>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Epicenter map"
@@ -252,7 +252,7 @@ function LiveView({ mode, narrow, switcher }: { mode: ChartMode; narrow: boolean
         <StationLegend peaks={s.peaks} mode={mode} />
       </Panel>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel className="xl:col-span-7" title="Quakes per hour" subtitle="Pacific time">
           <LiveChart
             packs={CHART_PACKS}
@@ -308,5 +308,5 @@ export default function EarthquakeWatch() {
       ]}
     />
   );
-  return <div className="flex flex-col gap-4 sm:gap-5">{view === "whatif" ? <ScenarioView mode={mode} narrow={narrow} switcher={switcher} /> : <LiveView mode={mode} narrow={narrow} switcher={switcher} />}</div>;
+  return <div className="flex flex-col gap-4 sm:gap-6">{view === "whatif" ? <ScenarioView mode={mode} narrow={narrow} switcher={switcher} /> : <LiveView mode={mode} narrow={narrow} switcher={switcher} />}</div>;
 }

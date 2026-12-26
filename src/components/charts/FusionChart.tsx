@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType }
 import { createPortal } from "react-dom";
 import { getChart, mapAlias } from "@/lib/catalog";
 import { buildChart, buildersReady, ensureBuilders } from "@/lib/builders";
+import { recolor, type ChartColors } from "@/lib/builders/recolor";
 import { clearCaption, isDrawing, isNarrow } from "@/lib/builders/drawing";
 import { loadTheme, makeDataTable, themeOf, useFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { prefersReducedMotion, startFeed, type FeedControl, type FeedMessage } from "@/lib/realtime";
@@ -18,10 +19,11 @@ const SKELETON_BARS = ["h-12", "h-20", "h-16", "h-28", "h-20", "h-32", "h-16"];
 /**
  * A chart for the page, in the chart theme's `mode`. A `bare` one leaves out its caption and source line, which the
  * frame shows above it instead. On a `phone`, and when the frame `zoomed` it out to fit, it changes a few settings for
- * the small screen (see `onPhone`).
+ * the small screen (see `onPhone`). `colors` take the place of the palette, color by color,
+ * and `changes` replace parts of the demo's dataSource, settings of `chart` one by one.
  */
-export function FusionChart(props: { slug: string; mode: ChartMode; seed?: number; bare?: boolean; phone?: boolean; zoomed?: boolean; onFailed?: () => void }) {
-  const { slug, mode, seed = 0, bare = false, phone = false, zoomed = false, onFailed } = props;
+export function FusionChart(props: { slug: string; mode: ChartMode; seed?: number; bare?: boolean; phone?: boolean; zoomed?: boolean; colors?: ChartColors; changes?: Record<string, Record<string, unknown>>; onFailed?: () => void }) {
+  const { slug, mode, seed = 0, bare = false, phone = false, zoomed = false, colors, changes, onFailed } = props;
   const meta = getChart(slug);
   const map = meta ? mapAlias(meta) : null;
 
@@ -49,28 +51,35 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
     pausedNow.current = paused;
     feedControl.current?.setPaused(paused);
   }, [paused]);
-  const [ready, setReady] = useState(() => !meta?.family || (hydrated && buildersReady(meta)));
+  // A new object each time the builders had to load, so the chart is built again when an open page loads them twice, as
+  // it does when their code changes under it.
+  const [ready, setReady] = useState<object | null>(() => (!meta?.family || (hydrated && buildersReady(meta)) ? {} : null));
+  const had = buildersReady(meta);
   useEffect(() => {
     let active = true;
     ensureBuilders(meta).then(
-      () => active && setReady(true),
+      () => active && setReady((now) => (had && now ? now : {})),
       () => active && setFailed(true),
     );
     return () => {
       active = false;
     };
-  }, [meta]);
-  const config = useMemo(() => (ready ? buildChart(slug, mode, seed) : null), [ready, slug, mode, seed]);
+  }, [meta, had]);
+  const config = useMemo(() => {
+    const built = ready ? buildChart(slug, mode, seed) : null;
+    return built && colors ? recolor(built, mode, colors) : built;
+  }, [ready, slug, mode, seed, colors]);
   const plain = useMemo(() => {
-    if (!config || (!bare && !phone && !zoomed)) return config?.dataSource;
+    if (!config || (!bare && !phone && !zoomed && !changes)) return config?.dataSource;
     // The frame scales a zoomed chart with a CSS transform, which FusionCharts undoes on the pointer's position when told.
     const chart = {
       ...(config.dataSource.chart as Record<string, unknown>),
       ...(bare ? { caption: "", subCaption: "" } : {}),
       ...(zoomed ? { applyCSSTransform: "1" } : {}),
+      ...changes?.chart,
     };
-    return { ...config.dataSource, chart: phone && !isDrawing(config.dataSource) ? onPhone(chart, config.type, zoomed) : chart };
-  }, [bare, phone, zoomed, config]);
+    return { ...config.dataSource, ...changes, chart: phone && !isDrawing(config.dataSource) ? onPhone(chart, config.type, zoomed) : chart };
+  }, [bare, phone, zoomed, changes, config]);
 
   // The chart's theme loads beside FusionCharts rather than after it.
   const theme = themeOf(plain);
@@ -118,7 +127,8 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
       observer.current?.disconnect();
       if (settle.current) clearTimeout(settle.current);
       if (!el || !pixelWidth) return;
-      setBoxWidth(Math.round(el.getBoundingClientRect().width));
+      // The width before any scaling, which is also what the observer reports.
+      setBoxWidth(el.offsetWidth);
       observer.current = new ResizeObserver(([entry]) => {
         if (settle.current) clearTimeout(settle.current);
         settle.current = setTimeout(() => setBoxWidth(Math.round(entry.contentRect.width)), 150);
@@ -180,12 +190,12 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
   }, [broken, onFailed]);
 
   if (broken) return <LoadFailed />;
-  if (meta && !ready) return <ChartSkeleton />;
+  if (meta && (!ready || (!config && !buildersReady(meta)))) return <ChartSkeleton />;
   if (!meta || !config) return <Diagnostic>This chart isn’t available.</Diagnostic>;
 
   const dataSource = config.timeseries
     ? tsTable && tsTable.key === config.timeseries
-      ? { ...config.dataSource, data: tsTable.table }
+      ? { ...plain, data: tsTable.table }
       : null
     : plain;
 
@@ -212,7 +222,7 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
       <ReactFC
         // A new seed remounts the chart rather than updating it in place. In-place updates compare the old and new data in
         // depth, which freezes on a large data table, and they throw inside bar charts once the Code tab has been opened.
-        key={`${slug}-${mode}-${seed}${pixelWidth ? `-${boxWidth}` : ""}`}
+        key={`${slug}-${mode}-${seed}-${colors?.palette[0] ?? ""}${pixelWidth ? `-${boxWidth}` : ""}`}
         type={config.type}
         width={pixelWidth && boxWidth ? String(boxWidth) : "100%"}
         height="100%"
@@ -242,18 +252,24 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
 /** Room, in pixels, under a chart on a phone for the trial notice FusionCharts prints in its bottom-left corner. */
 const NOTICE_ROOM = 24;
 
+const PIES = new Set(["pie2d", "pie3d", "doughnut2d", "doughnut3d"]);
+
 /**
  * Chart settings on a phone. A chart's bottom row, such as a legend that wraps or axis labels, would run into the trial
  * notice, so the chart keeps a margin over it. A Sankey diagram zoomed out to fit gets a larger legend and, when its
  * nodes stand in columns with room between them, larger node labels, so they stay legible once the frame shrinks them.
- * A vertical one prints its labels inside its nodes, which have no more room.
+ * A vertical one prints its labels inside its nodes, which have no more room. The labels beside a pie would leave it a
+ * third of the width, so a pie with a legend, which names every slice and its share, goes without them.
  */
 function onPhone(chart: Record<string, unknown>, type: string, zoomed: boolean): Record<string, unknown> {
-  const margin = Math.max(Number(chart.chartBottomMargin ?? 0), NOTICE_ROOM);
+  const own = Number(chart.chartBottomMargin ?? 0);
+  // A half ring sets a margin below zero to hide its empty half, which leaves the notice its room.
+  const margin = own < 0 ? own : Math.max(own, NOTICE_ROOM);
   const sankey = zoomed && type === "sankey";
   return {
     ...chart,
     chartBottomMargin: String(margin),
+    ...(PIES.has(type) && chart.showLegend !== "0" ? { showLabels: "0", showValues: "0" } : {}),
     ...(sankey ? { legendItemFontSize: "14" } : {}),
     ...(sankey && chart.orientation !== "vertical" ? { nodeLabelFontSize: "13" } : {}),
   };

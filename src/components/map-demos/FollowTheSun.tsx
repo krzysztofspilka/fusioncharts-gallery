@@ -193,7 +193,7 @@ export default function FollowTheSun() {
           <dl className="mt-2 grid grid-cols-3 gap-2 border-t border-line pt-3">
             {COUNTS.map(({ phase, label, of }) => (
               <div key={phase} className="min-w-0">
-                <dt className="flex items-center gap-1.5 text-[11px] text-muted">
+                <dt className="flex items-center gap-1.5 text-2xs text-muted">
                   <PhaseIcon phase={phase} />
                   {label}
                 </dt>

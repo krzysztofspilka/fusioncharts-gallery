@@ -42,6 +42,7 @@ export const relationship: ChartGroup = {
       packs: ["powercharts"],
       blurb: "Concentric rings for a multi-level hierarchy",
       tags: ["hierarchy", "radial", "part-to-whole", "drill-down", "nested"],
+      minWidth: 440,
     },
     {
       slug: "sankey-diagram",
@@ -88,6 +89,7 @@ export const relationship: ChartGroup = {
       packs: ["charts"],
       blurb: "Two-dimensional part-to-whole",
       tags: ["marimekko", "mekko", "two-dimensional", "market share"],
+      minWidth: 400,
     },
     {
       slug: "calendar-heat-map",

@@ -39,8 +39,8 @@ export const moneyFlow = daily({
   volume: true,
   simulated: { why: "volume", caption: "Simulated prices with their money flow" },
   columns: [
-    ["Rising days", "upVolume"],
-    ["Falling days", "downVolume"],
+    ["Up", "upVolume"],
+    ["Down", "downVolume"],
     ["A/D", "ad"],
     ["Buying", "buying"],
     ["Selling", "selling"],
@@ -100,14 +100,15 @@ export const moneyFlow = daily({
       "const markers = [...crosses, ...diverging];",
     ].join("\n"),
   },
-  dataSource: (ctx, shown) =>
+  dataSource: (ctx, shown, c) =>
     stockSource(ctx, [ctx.tone.gain, ctx.tone.loss, ctx.palette[1], ctx.tone.gain, ctx.tone.loss], { multiCanvas: true, canvasHeightProportion: "3:1:1:1" }, {
       xAxis: SIM_AXIS,
       yAxis: [
         { title: "Price", format: { prefix: "$" }, min: floorOf(shown.map((r) => r[3])), plot: { type: "ohlc", name: "Price", value: { open: "Open", high: "High", low: "Low", close: "Close" } } },
-        { title: "Volume", plot: [columnIn("Rising days"), columnIn("Falling days")] },
-        { title: "A/D (M)", plot: [lineIn("A/D")] },
-        { title: "CMF", plot: [{ type: "area", name: "Buying", value: "Buying" }, { type: "area", name: "Selling", value: "Selling" }], referenceline: [{ label: "Zero", value: 0 }] },
+        { title: "Volume", plot: [columnIn("Up"), columnIn("Down")] },
+        { title: "A/D", format: { suffix: "M" }, plot: [lineIn("A/D")] },
+        // Room over the highest value for its pin.
+        { title: "CMF", max: round(Math.max(...c.cmf.map(Number)) + 0.25), plot: [{ type: "area", name: "Buying", value: "Buying" }, { type: "area", name: "Selling", value: "Selling" }], referenceline: [{ label: "Zero", value: 0 }] },
       ],
     }),
   summary: (shown, c) =>
@@ -354,8 +355,8 @@ export const profile: Builder = (ctx) => {
         chart: chart(ctx, { ...simCaption("Simulated volume traded at each price"), xAxisName: "Price", yAxisName: "Volume (millions)", plotSpacePercent: "12", plotToolText: "<b>$seriesName</b> near $label<br/>$dataValue million" }),
         categories: [{ category: p.labels.map((label) => ({ label })) }],
         dataset: [
-          { seriesname: "Up days", color: ctx.tone.gain, data: cells(p.up) },
-          { seriesname: "Down days", color: ctx.tone.loss, data: cells(p.down) },
+          { seriesname: "Up", color: ctx.tone.gain, data: cells(p.up) },
+          { seriesname: "Down", color: ctx.tone.loss, data: cells(p.down) },
         ],
       },
       code: {
@@ -364,8 +365,8 @@ export const profile: Builder = (ctx) => {
           categories: "[{ category: labels.map((label) => ({ label })) }]",
           dataset: [
             "[",
-            `    { seriesname: "Up days", color: "${ctx.tone.gain}", data: rows.map((i) => ({ value: up[i].toFixed(2), ...(i >= lo && i <= hi ? {} : { alpha: "35" }) })) },`,
-            `    { seriesname: "Down days", color: "${ctx.tone.loss}", data: rows.map((i) => ({ value: down[i].toFixed(2), ...(i >= lo && i <= hi ? {} : { alpha: "35" }) })) },`,
+            `    { seriesname: "Up", color: "${ctx.tone.gain}", data: rows.map((i) => ({ value: up[i].toFixed(2), ...(i >= lo && i <= hi ? {} : { alpha: "35" }) })) },`,
+            `    { seriesname: "Down", color: "${ctx.tone.loss}", data: rows.map((i) => ({ value: down[i].toFixed(2), ...(i >= lo && i <= hi ? {} : { alpha: "35" }) })) },`,
             "  ]",
           ].join("\n"),
         },

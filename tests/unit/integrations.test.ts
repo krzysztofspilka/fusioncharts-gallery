@@ -9,12 +9,15 @@ import { TIME_FINANCE } from "@/lib/real-data/time-finance";
 import { INTEGRATION_GROUPS, INTEGRATION_PATHS, INTEGRATIONS, INTEGRATIONS_TAGLINE, getIntegration, integrationData, integrationNeighbours } from "@/lib/integrations";
 import { integrationAbout } from "@/lib/integrations/about";
 import { integrationCode, sharedCode } from "@/lib/integrations/code";
-import { installWith, RUNNER_NAMES } from "@/lib/integrations/install";
+import { installWith, RUNNER_NAMES, runnersFor } from "@/lib/integrations/install";
+import { liveBuild, liveHref } from "@/lib/integrations/live";
+import { underBase } from "@/lib/integrations/live-base";
 import { INTEGRATION_TWINS } from "@/lib/integrations/markdown";
 import { packOf } from "@/lib/integrations/packs";
 import { PLAYGROUNDS, PLAYGROUNDS_TAGLINE } from "@/lib/integrations/playgrounds";
 import { MARKDOWN_PAGES } from "@/lib/markdown/paths";
 import { ROUTES } from "@/lib/routes";
+import { starterHash } from "../../scripts/lib/starter-hash.mjs";
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -41,7 +44,7 @@ describe("the integrations catalog", () => {
       expect(line, line).toMatch(/^[A-Z]/);
     }
     for (const integration of INTEGRATIONS) {
-      const prose = [...integration.steps, ...(integration.try ? [integration.try] : []), ...(integration.note ? [integration.note] : [])];
+      const prose = [...integration.steps, integration.try, ...(integration.note ? [integration.note] : [])];
       expect(integration.steps.length, integration.slug).toBeGreaterThanOrEqual(2);
       for (const text of prose) {
         expect(text, integration.slug).toMatch(/\.$/);
@@ -86,6 +89,8 @@ describe("the integrations catalog", () => {
     expect(installWith("pnpm", next)).toMatch(/^pnpm dlx create-next-app@latest my-app\ncd my-app\npnpm add /);
     expect(installWith("yarn", getIntegration("vite")!.install)).toMatch(/^yarn create vite my-app --template react-ts\ncd my-app\nyarn add /);
     expect(installWith("pnpm", getIntegration("vite")!.install)).toMatch(/^pnpm create vite@latest my-app --template react-ts\n/);
+    expect(runnersFor(next)).toEqual(RUNNER_NAMES);
+    expect(runnersFor(getIntegration("django")!.install)).toEqual(["Terminal"]);
     for (const { slug, install } of INTEGRATIONS) {
       for (const runner of RUNNER_NAMES.filter((name) => name !== "npm")) {
         const lines = installWith(runner, install).split("\n");
@@ -95,11 +100,12 @@ describe("the integrations catalog", () => {
     }
   });
 
-  it("gives a live integration something to try, and a tool its documentation", () => {
+  it("gives each integration something to try, and its documentation", () => {
     for (const integration of INTEGRATIONS) {
-      expect(!!integration.try, integration.slug).toBe(integration.kind === "live");
+      expect(integration.try.length, integration.slug).toBeGreaterThan(10);
       expect(integration.docs, integration.slug).toMatch(/^https:\/\//);
-      expect(integration.install, integration.slug).toContain("fusioncharts");
+      // A page without a build step takes FusionCharts with a script tag.
+      expect([integration.install, ...integrationCode(integration).map(({ code }) => code)].join("\n"), integration.slug).toMatch(/\bfusioncharts\b(?!\/)/);
     }
   });
 
@@ -111,27 +117,29 @@ describe("the integrations catalog", () => {
 });
 
 describe("the playgrounds", () => {
-  const files = readdirSync(join(root, "starters/playgrounds"), { recursive: true, encoding: "utf8" }).filter((file) => /\.\w+$/.test(file));
+  const files = readdirSync(join(root, "starters/playgrounds"));
+  const example = (file: string) => read(join("starters/playgrounds", file));
 
-  it("has a picture and an example for each service", () => {
-    expect(PLAYGROUNDS.map(({ id }) => id).sort()).toEqual([...new Set(files.map((file) => file.split("/")[0]))].sort());
-    for (const { id, line } of PLAYGROUNDS) {
-      expect(existsSync(join(root, `public/integrations/playgrounds/${id}.webp`)), id).toBe(true);
-      expect(line.length, line).toBeLessThanOrEqual(40);
-    }
-    for (const text of [PLAYGROUNDS_TAGLINE, ...PLAYGROUNDS.map(({ line }) => line)]) expect(text, text).toMatch(/^[A-Z][^·]*[^.]$/);
+  it("has a logo for each service", () => {
+    for (const { id } of PLAYGROUNDS) expect(existsSync(join(root, `public/brand/playgrounds/${id}.webp`)), id).toBe(true);
+    expect(PLAYGROUNDS_TAGLINE).toMatch(/^[A-Z][^·]*[^.]$/);
   });
 
-  it("sends every file of an example", () => {
+  it("sends every service the same example", () => {
+    expect(files.sort()).toEqual(["index.html", "index.ts", "style.css"]);
+    // Each service takes the page in its own way. The script below its imports, the style and the page's body are the same.
+    const parts = [example("index.ts").replace(/^import .*\n\n/, ""), example("style.css"), ...example("index.html").match(/<div .*/g)!];
     for (const { id, opens } of PLAYGROUNDS) {
-      if (!("fields" in opens)) continue;
-      const sent = Object.values(opens.fields).join("\n");
-      // CodeSandbox takes one compressed field. The rest take the files as they are.
-      const text = id === "codesandbox" ? lz.decompressFromBase64(opens.fields.parameters.replaceAll("-", "+").replaceAll("_", "/")) : sent;
-      for (const file of files.filter((name) => name.startsWith(`${id}/`))) {
-        const code = read(join("starters/playgrounds", file));
-        expect(text.includes(code) || text.includes(JSON.stringify(code).slice(1, -1)), file).toBe(true);
-      }
+      const packed = "href" in opens ? new URL(opens.href).searchParams.get("prompt")! : opens.fields.parameters;
+      const sent =
+        id === "replit"
+          ? lz.decompressFromEncodedURIComponent(packed)
+          : id === "codesandbox"
+            ? lz.decompressFromBase64(packed.replaceAll("-", "+").replaceAll("_", "/"))
+            : "fields" in opens
+              ? Object.values(opens.fields).join("\n")
+              : "";
+      for (const part of parts) expect(sent.includes(part) || sent.includes(JSON.stringify(part).slice(1, -1)), `${id}: ${part.slice(0, 40)}`).toBe(true);
     }
   });
 
@@ -142,9 +150,9 @@ describe("the playgrounds", () => {
 
   it("draws the confirmed solar figures", () => {
     const known = new Map(SOLAR.map(({ name, twh }) => [name, twh]));
-    for (const file of files.filter((name) => /\.(js|ts)$/.test(name))) {
-      for (const [, quoted, plain, list] of read(join("starters/playgrounds", file)).matchAll(/^\s+(?:"([^"]+)"|(\w+)): \[([\d., ]+)\],$/gm)) expect(JSON.parse(`[${list}]`), `${file}: ${quoted ?? plain}`).toEqual(known.get(quoted ?? plain));
-    }
+    const rows = [...example("index.ts").matchAll(/^\s+(\w+): \[([\d., ]+)\],$/gm)];
+    expect(rows).toHaveLength(5);
+    for (const [, name, list] of rows) expect(JSON.parse(`[${list}]`), name).toEqual(known.get(name));
   });
 });
 
@@ -196,8 +204,7 @@ describe("the integrations' code", () => {
         // Nuxt's store has the same file name as the data it reads.
         for (const file of files.filter((path) => path.split("/").pop() === name && !path.includes("/stores/"))) expect(read(join("starters", slug, file)), `${slug}/${file}`).toBe(code);
       }
-      expect(files.some((file) => file.endsWith("draw-chart.ts")), slug).toBe(true);
-      expect(files, slug).toContain("package.json");
+      expect(files.some((file) => /^(package\.json|pyproject\.toml|index\.html|public\/index\.php|pom\.xml|Gemfile|Solar\.csproj)$/.test(file)), slug).toBe(true);
     }
   });
 
@@ -209,8 +216,35 @@ describe("the integrations' code", () => {
     }
   });
 
-  it("has a light and a dark picture of every example project", () => {
-    for (const { slug } of PROJECTS) for (const mode of ["light", "dark"]) expect(existsSync(join(root, `public/integrations/${slug}-${mode}.webp`)), `${slug}-${mode}`).toBe(true);
+  it("runs every example project on its page, built from the files as they are now", () => {
+    expect(readdirSync(join(root, "starters")).filter((name) => name !== "playgrounds" && !name.startsWith(".")).sort()).toEqual(PROJECTS.map(({ slug }) => slug).sort());
+    for (const { slug } of PROJECTS) {
+      expect(existsSync(join(root, "public", liveHref(slug).split("?")[0])), slug).toBe(true);
+      expect(liveBuild(slug)?.sources, `starters/${slug} has changed. Run: pnpm gen:integration-demos ${slug}`).toBe(starterHash(join(root, "starters", slug)));
+    }
+  });
+
+  it("keeps the demos to files of this site, with one FusionCharts for all of them", () => {
+    for (const { slug } of PROJECTS) {
+      const pages = readdirSync(join(root, "public/integrations/live", slug), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".html"));
+      for (const file of pages) {
+        const html = read(join("public/integrations/live", slug, file));
+        expect(html, `${slug}/${file}`).toContain("/frame.js");
+        // The integration's page is the one to find in a search.
+        expect(html, `${slug}/${file}`).toContain('<meta name="robots" content="noindex">');
+        // The security policy allows no script inside a page, and none from another site.
+        for (const [tag, attributes, code] of html.matchAll(/<script\b((?:"[^"]*"|[^">])*)>([\s\S]*?)<\/script>/g)) if (!/type="application\/(ld\+)?json"/.test(attributes)) expect(code.trim(), `${slug}/${file}: ${tag.slice(0, 80)}`).toBe("");
+        expect(html, `${slug}/${file}`).not.toMatch(/<(script|link)\b[^>]*\s(src|href)="(https?:)?\/\//);
+      }
+    }
+  });
+});
+
+describe("a site under a sub-path", () => {
+  it("moves the full addresses in the demos, and no others", () => {
+    expect(underBase('src="/integrations/live/nuxt/a.js"', "/fusion")).toBe('src="/fusion/integrations/live/nuxt/a.js"');
+    expect(underBase("basepath:`integrations/live/tanstack-start`", "/fusion")).toBe("basepath:`fusion/integrations/live/tanstack-start`");
+    for (const text of ['src="./../frame.js"', "../integrations/live/vue/", "https://example.com/integrations/live/vue/"]) expect(underBase(text, "/fusion")).toBe(text);
   });
 });
 
@@ -221,6 +255,15 @@ describe("the integrations' data", () => {
     expect(YEARS[0]).toBe(race.first);
     expect(LAST_YEAR).toBe(race.last);
     expect(SOLAR.map(({ name, twh }) => ({ name, values: twh }))).toEqual(race.items);
+  });
+
+  it("is the same in the projects that keep it as CSV", () => {
+    expect(read("starters/php/solar.csv").trim().split("\n")).toEqual([["country", ...YEARS].join(), ...SOLAR.map(({ name, twh }) => [name, ...twh].join())]);
+    const rows = SOLAR.flatMap(({ name, twh }) => twh.map((value, i) => [name, YEARS[i], value].join()));
+    for (const file of ["aspnet/solar.csv", "blazor/solar.csv", "java/src/main/resources/solar.csv", "rails/db/solar.csv"]) {
+      const lines = read(join("starters", file)).trim().split("\n").slice(1).map((line) => line.split(","));
+      expect(lines.map(([country, , year, twh]) => [country, year, twh].join()), file).toEqual(rows);
+    }
   });
 
   it("is the same in the Python project, which keeps it as JSON", () => {

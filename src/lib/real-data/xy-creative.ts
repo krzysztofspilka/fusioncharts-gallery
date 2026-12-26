@@ -172,7 +172,7 @@ export const XY_CREATIVE = {
       ],
       split: { x: 2.7, y: 37 },
       quarters: ["More vitamin C", "More of both", "Less of both", "More fiber"],
-      span: { x: [-1, 7], y: [0, 250] },
+      span: { x: [-0.5, 7], y: [0, 250] },
     },
     note: "Values are per 100 g of raw fruit, and the lines cross at the median of each measure. Australia's food database puts every fruit in the same quarter.",
     sources: [

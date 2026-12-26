@@ -22,7 +22,7 @@ import { cn } from "@/lib/cn";
 import type { FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 
-const LABEL = "text-[13px] leading-5 text-muted";
+const LABEL = "text-note leading-5 text-muted";
 /** Text that says no: an order refused, a price already passed. */
 const BAD = "text-[#bb1f35] dark:text-[#ff5d6c]";
 export const GAIN = (n: number) => (n > 0 ? "text-[#0f7a47] dark:text-[#3dd68c]" : n < 0 ? BAD : "text-muted");
@@ -40,7 +40,7 @@ export function Key({ color, label, line = false }: { color: string; label: stri
 
 export function KeyList({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label={label}>
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label={label}>
       {children}
     </ul>
   );
@@ -357,7 +357,7 @@ export function Ticket({ sim, coin, form, onForm, onPlace, onCancel }: { sim: Si
 function OrderList({ sim, onCancel }: { sim: Sim; onCancel: (id: number) => void }) {
   const last = sim.fills[0];
   return (
-    <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-[13px] leading-5" aria-label="Your orders">
+    <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-note leading-5" aria-label="Your orders">
       {sim.orders.map((o) => (
         <li key={o.id} className="flex items-center justify-between gap-2">
           <span className="min-w-0 text-ink">
@@ -416,7 +416,7 @@ export function AlertsPanel({ sim, coin, mode, onAdd, onRemove, onPick }: { sim:
         </button>
       </form>
       {refused && (
-        <p role="alert" className={cn("mt-1.5 text-[13px]", BAD)}>
+        <p role="alert" className={cn("mt-1.5 text-note", BAD)}>
           Enter a price first
         </p>
       )}
@@ -430,7 +430,7 @@ export function AlertsPanel({ sim, coin, mode, onAdd, onRemove, onPick }: { sim:
                 <span className="block text-sm font-medium text-ink">
                   {coinOf(a.coin).name} at {coinPrice(a.coin, a.price)}
                 </span>
-                <span className={cn("block text-[13px] leading-5", a.reached === null ? "text-muted" : "font-medium text-ink")}>
+                <span className={cn("block text-note leading-5", a.reached === null ? "text-muted" : "font-medium text-ink")}>
                   {a.reached === null ? `Waiting, ${signedPct(a.price / priceAt(a.coin, sim.slot) - 1)} from here` : `Reached at ${clockAt(a.reached)}`}
                 </span>
               </span>

@@ -142,7 +142,7 @@ export default function IconMap() {
               >
                 <KindIcon kind={kind} mode={mode} dim={!on} />
                 {narrow ? KIND_SHORT[kind] : KIND_NAME[kind]}
-                <span className="font-mono text-[11px] tabular-nums text-dim">{count}</span>
+                <span className="font-mono text-2xs tabular-nums text-dim">{count}</span>
               </button>
             );
           })}

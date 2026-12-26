@@ -32,7 +32,7 @@ export const toStatus = (l: Level): Status => l;
 
 export function KeyList({ children, label = "Chart key", className }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <ul className={cn("mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
+    <ul className={cn("mt-3 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -71,7 +71,7 @@ export function Reading({ label, value, unit, status, note, color }: { label: st
   const st = status && status !== "normal" ? toStatus(status) : null;
   return (
     <div className="min-w-0">
-      <dt className="flex items-center gap-1.5 text-[13px] text-muted">
+      <dt className="flex items-center gap-1.5 text-note text-muted">
         {color && <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />}
         {label}
       </dt>
@@ -80,7 +80,7 @@ export function Reading({ label, value, unit, status, note, color }: { label: st
         {value}
         {unit && <span className="ml-0.5 text-sm text-muted">{unit}</span>}
       </dd>
-      {note && <dd className="mt-0.5 truncate text-[13px] text-muted">{note}</dd>}
+      {note && <dd className="mt-0.5 truncate text-note text-muted">{note}</dd>}
     </div>
   );
 }
@@ -369,7 +369,7 @@ export function BayPlan({ call, cranes, mode }: { call: Call; cranes: { i: numbe
           const range = `${String(edges[g] * 2 + 1).padStart(2, "0")}–${String((edges[g + 1] - 1) * 2 + 1).padStart(2, "0")}`;
           return (
             <div key={g} className="mb-1.5 min-w-0 border-t-2 pt-1" style={{ gridColumn: `${edges[g] + 1} / ${edges[g + 1] + 1}`, borderColor: crew.length ? teal : "var(--border-strong)" }}>
-              <p className="flex items-baseline justify-between gap-1 px-0.5 text-[13px] leading-5">
+              <p className="flex items-baseline justify-between gap-1 px-0.5 text-note leading-5">
                 <span className={cn("truncate", crew.length ? "text-ink" : "text-muted")}>{crew.length ? crew.map((c) => c.q.id).join(" ") : "No crane"}</span>
                 <span className="hidden shrink-0 tabular-nums text-muted sm:inline">{range}</span>
               </p>
@@ -387,7 +387,7 @@ export function BayPlan({ call, cranes, mode }: { call: Call; cranes: { i: numbe
           </span>
         ))}
       </div>
-      <p className="mt-1.5 flex justify-between text-[13px] text-muted">
+      <p className="mt-1.5 flex justify-between text-note text-muted">
         <span>Bow</span>
         <span>Stern</span>
       </p>
@@ -441,7 +441,7 @@ export function ReberthBar({
               <StatusBadge status={status} label={test.blocked ? "Not possible" : test.ok ? "Clear" : "Clashes"} />
               {quayText(test.sec, test.len)}, {when(test.from, s.t)} to {when(test.to, s.t)}
             </p>
-            <p className="mt-1 text-[13px] text-muted">
+            <p className="mt-1 text-note text-muted">
               {test.blocked
                 ? test.blocked
                 : test.ok
@@ -487,12 +487,12 @@ export function BlockDetail({
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-[15px] font-semibold text-ink">Block {blockName(index)}</p>
-          <p className="text-[13px] text-muted">{kind} stacks</p>
+          <p className="text-[0.9375rem] font-semibold text-ink">Block {blockName(index)}</p>
+          <p className="text-note text-muted">{kind} stacks</p>
         </div>
         <StatusBadge status={toStatus(level)} label={`${util.toFixed(1)}% full`} />
       </div>
-      <p className="mt-3 text-[13px] text-muted">Boxes high, by bay and row</p>
+      <p className="mt-3 text-note text-muted">Boxes high, by bay and row</p>
       <div className="mt-1.5 grid gap-[2px]" style={{ gridTemplateColumns: `repeat(${grid.length}, minmax(0, 1fr))` }} role="img" aria-label={`Stack heights in block ${blockName(index)}, 12 bays by 6 rows, up to 5 high`}>
         {grid.map((bay, b) => (
           <div key={b} className="grid gap-[2px]">
@@ -506,7 +506,7 @@ export function BlockDetail({
       </div>
       {kind === "Reefer" ? (
         <>
-          <p className="mt-3 text-[13px] text-muted">Reefers in this block</p>
+          <p className="mt-3 text-note text-muted">Reefers in this block</p>
           <ul className="mt-1 divide-y divide-line text-sm" aria-label={`Reefers in block ${blockName(index)}`}>
             {reefers.slice(0, 4).map((r) => {
               const lvl: Level = r.kind !== "ok" && r.dev > REEFER_DEV ? "watch" : "normal";
@@ -524,7 +524,7 @@ export function BlockDetail({
           </ul>
         </>
       ) : (
-        <p className="mt-3 text-[13px] text-muted">No reefer plugs here. Reefers stand in row R.</p>
+        <p className="mt-3 text-note text-muted">No reefer plugs here. Reefers stand in row R.</p>
       )}
     </div>
   );

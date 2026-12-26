@@ -753,13 +753,13 @@ export default function ContainerTerminal() {
   };
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Terminal status" status={toStatus(headline.status)} title={headline.title} detail={headline.detail} meta={`${dateLabel(t)} ${clock(t)}`}>
         <TimeControl value={range} onChange={changeRange} />
         <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_SECONDS} onPlay={play} onStop={stopPlay} label="Play late arrival" />
       </StatusBar>
       {range === "replay" && replay && (
-        <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+        <section aria-label="Replay" className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
           <PlayPause running={replay.on} onToggle={() => setReplay((r) => (r ? { ...r, on: !r.on } : r))} />
           <label htmlFor="port-replay" className="sr-only">
             Replay position
@@ -775,7 +775,7 @@ export default function ContainerTerminal() {
             className="h-2 w-full min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
             aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
           />
-          <span className="shrink-0 text-[13px] tabular-nums text-muted">
+          <span className="shrink-0 text-note tabular-nums text-muted">
             {when(view.t, sim.t)} of {clock(sim.t)}
           </span>
         </section>
@@ -869,10 +869,10 @@ export default function ContainerTerminal() {
             <div className="mt-4 grid gap-x-6 gap-y-5 border-t border-line pt-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-[15px] font-semibold text-ink">{focusCall.vessel}</p>
+                  <p className="text-[0.9375rem] font-semibold text-ink">{focusCall.vessel}</p>
                   {focusStatus && focusStatus.level !== "normal" && <StatusBadge status={toStatus(focusStatus.level)} label={focusStatus.word} />}
                 </div>
-                <p className="mt-0.5 text-[13px] text-muted">
+                <p className="mt-0.5 text-note text-muted">
                   {LINES[focusCall.line].name}, {fmtInt(focusCall.teu)} TEU
                 </p>
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
@@ -892,7 +892,7 @@ export default function ContainerTerminal() {
                 </dl>
               </div>
               <div className="min-w-0">
-                <p className="mb-2 text-[13px] text-muted">Bay plan progress</p>
+                <p className="mb-2 text-note text-muted">Bay plan progress</p>
                 <BayPlan call={focusCall} cranes={focusCranes} mode={mode} />
               </div>
               <div className="lg:col-span-2">
@@ -1004,7 +1004,7 @@ export default function ContainerTerminal() {
             })}
           </ul>
           <div className="mt-3 border-t border-line pt-3">
-            <p className="text-[13px] text-muted">QC{String(focusCrane + 1).padStart(2, "0")} over time</p>
+            <p className="text-note text-muted">QC{String(focusCrane + 1).padStart(2, "0")} over time</p>
             <LiveChart
               packs={WIDGETS}
               type="realtimeline"
@@ -1105,7 +1105,7 @@ export default function ContainerTerminal() {
             build={() => gateBoxSource(gate, mode, narrow)}
             onReady={keep("gateBox")}
           />
-          <p className="mt-4 text-[13px] text-muted">Arrived in their slot</p>
+          <p className="mt-4 text-note text-muted">Arrived in their slot</p>
           <LiveChart
             packs={CHARTS}
             type="column2d"
@@ -1117,7 +1117,7 @@ export default function ContainerTerminal() {
           />
         </Panel>
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Rotterdam&rsquo;s container volumes per quarter are real. {TERMINAL} is fictional and simulated. Sources:{" "}
         <a href={PORT_SOURCES.port.url} target="_blank" rel="noreferrer" className={SOURCE_LINK}>
           {PORT_SOURCES.port.name}

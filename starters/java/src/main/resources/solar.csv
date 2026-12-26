@@ -1,0 +1,89 @@
+country,region,year,twh
+China,Asia,2014,23.5
+China,Asia,2015,39.5
+China,Asia,2016,66.5
+China,Asia,2017,117.8
+China,Asia,2018,176.9
+China,Asia,2019,224
+China,Asia,2020,261.1
+China,Asia,2021,327
+China,Asia,2022,427.3
+China,Asia,2023,584.2
+China,Asia,2024,839
+United States,Americas,2014,28.9
+United States,Americas,2015,39
+United States,Americas,2016,54.9
+United States,Americas,2017,77.3
+United States,Americas,2018,93.4
+United States,Americas,2019,106.9
+United States,Americas,2020,130.7
+United States,Americas,2021,164.4
+United States,Americas,2022,205.1
+United States,Americas,2023,238.9
+United States,Americas,2024,303.8
+Japan,Asia,2014,23.5
+Japan,Asia,2015,34.5
+Japan,Asia,2016,43.3
+Japan,Asia,2017,53.5
+Japan,Asia,2018,61.2
+Japan,Asia,2019,67.4
+Japan,Asia,2020,75.7
+Japan,Asia,2021,84.2
+Japan,Asia,2022,91.1
+Japan,Asia,2023,96.4
+Japan,Asia,2024,96.8
+Germany,Europe,2014,35.5
+Germany,Europe,2015,38.1
+Germany,Europe,2016,37.6
+Germany,Europe,2017,38.8
+Germany,Europe,2018,44.3
+Germany,Europe,2019,45.2
+Germany,Europe,2020,49.5
+Germany,Europe,2021,49.3
+Germany,Europe,2022,60.3
+Germany,Europe,2023,63.9
+Germany,Europe,2024,74.1
+Brazil,Americas,2014,0
+Brazil,Americas,2015,0.1
+Brazil,Americas,2016,0.1
+Brazil,Americas,2017,0.8
+Brazil,Americas,2018,3.5
+Brazil,Americas,2019,6.7
+Brazil,Americas,2020,10.7
+Brazil,Americas,2021,16.8
+Brazil,Americas,2022,30.1
+Brazil,Americas,2023,50.6
+Brazil,Americas,2024,70.7
+Spain,Europe,2014,13.7
+Spain,Europe,2015,13.9
+Spain,Europe,2016,13.6
+Spain,Europe,2017,14.4
+Spain,Europe,2018,12.7
+Spain,Europe,2019,15.1
+Spain,Europe,2020,20.7
+Spain,Europe,2021,27.1
+Spain,Europe,2022,35.7
+Spain,Europe,2023,48.6
+Spain,Europe,2024,58.3
+Italy,Europe,2014,22.3
+Italy,Europe,2015,22.9
+Italy,Europe,2016,22.1
+Italy,Europe,2017,24.4
+Italy,Europe,2018,22.7
+Italy,Europe,2019,23.7
+Italy,Europe,2020,24.9
+Italy,Europe,2021,25
+Italy,Europe,2022,28.1
+Italy,Europe,2023,30.7
+Italy,Europe,2024,36
+France,Europe,2014,6.4
+France,Europe,2015,7.8
+France,Europe,2016,8.7
+France,Europe,2017,8.9
+France,Europe,2018,11.2
+France,Europe,2019,12
+France,Europe,2020,13.1
+France,Europe,2021,15.3
+France,Europe,2022,19.3
+France,Europe,2023,22.6
+France,Europe,2024,25.1

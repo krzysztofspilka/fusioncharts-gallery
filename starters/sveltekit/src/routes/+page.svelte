@@ -22,7 +22,6 @@
   <div class="card">
     <Chart type="bar2d" height={380} label="Solar electricity by country in {data.year}" source={{ chart: { caption: `Solar electricity in ${data.year}`, numberSuffix: " TWh" }, data: data.rows }} />
   </div>
-  <p>Source: Ember, checked against IRENA</p>
 </main>
 
 <style>

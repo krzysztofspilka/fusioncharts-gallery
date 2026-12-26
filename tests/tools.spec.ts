@@ -9,8 +9,8 @@ async function openMapList(page: Page, viewport: ViewportSize | null) {
   if (narrow(viewport)) await page.getByRole("button", { name: /^Browse maps/ }).click();
 }
 
-/** The map search in the sidebar on screen: desktop and the phone menu each have one, and only one shows. */
-const mapSearch = (page: Page) => page.getByLabel("Search maps").filter({ visible: true });
+/** The search in the sidebar on screen: desktop and the phone menu each have one, and only one shows. */
+const mapSearch = (page: Page) => page.getByLabel("Search demos").filter({ visible: true });
 
 async function openControls(page: Page, viewport: ViewportSize | null) {
   if (narrow(viewport)) await page.getByRole("button", { name: "Customize", exact: true }).click();
@@ -24,7 +24,7 @@ test("former map demo pages open their map in the explorer, and the address foll
   await expect(page.getByRole("heading", { name: "Asia", level: 2 }).first()).toBeVisible();
   await openMapList(page, viewport);
   await mapSearch(page).fill("france");
-  await page.getByRole("navigation", { name: "Maps" }).getByRole("link", { name: "France", exact: true }).click();
+  await page.getByRole("navigation", { name: "Demos" }).getByRole("link", { name: "France", exact: true }).click();
   await expect(page).toHaveURL(/\/demos\/maps\/browse\?map=france$/);
   await expect(page.getByRole("heading", { name: "France", level: 2 }).first()).toBeVisible();
   expect(errors).toEqual([]);
@@ -34,7 +34,7 @@ test("map explorer searches and renders a map from the CDN", async ({ page, view
   const errors = collectErrors(page);
   await visit(page, ROUTES.allMaps);
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
-  const nav = page.getByRole("navigation", { name: "Maps" });
+  const nav = page.getByRole("navigation", { name: "Demos" });
   await openMapList(page, viewport);
   await mapSearch(page).fill("bavaria");
   await nav.getByRole("link", { name: "Bavaria", exact: true }).click();
@@ -65,7 +65,7 @@ test("map explorer prints the map on screen with ES imports, and the Next.js ste
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
   await openMapList(page, viewport);
   await mapSearch(page).fill("france");
-  await page.getByRole("navigation", { name: "Maps" }).getByRole("link", { name: "France", exact: true }).click();
+  await page.getByRole("navigation", { name: "Demos" }).getByRole("link", { name: "France", exact: true }).click();
   await expect(page.locator("#map-title")).toHaveText("France");
   await page.getByRole("tab", { name: "Code", exact: true }).click();
   const code = page.locator("main pre").first();
@@ -83,7 +83,7 @@ test("map explorer prints the map on screen with ES imports, and the Next.js ste
 test("map explorer navigates by continent with versions under each country", async ({ page, viewport }) => {
   await visit(page, ROUTES.allMaps);
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
-  const nav = page.getByRole("navigation", { name: "Maps" });
+  const nav = page.getByRole("navigation", { name: "Demos" });
   await openMapList(page, viewport);
   await expect(nav.getByRole("link", { name: "World", exact: true })).toBeVisible();
   for (const continent of ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"]) {
@@ -102,18 +102,19 @@ test("map explorer navigates by continent with versions under each country", asy
 test("opening a group in the Maps list leaves the list where the reader scrolled it", async ({ page, viewport }) => {
   await visit(page, ROUTES.allMaps);
   await expect(page.locator("main .fc-canvas svg").first()).toBeVisible({ timeout: 30_000 });
-  const nav = page.getByRole("navigation", { name: "Maps" });
+  const nav = page.getByRole("navigation", { name: "Demos" });
   await openMapList(page, viewport);
   await nav.getByRole("button", { name: "Europe", exact: true }).click();
   // Spain is far down Europe's countries, so the map on screen, the world at the top of the list, is out of sight.
   const show = nav.getByRole("button", { name: /Show maps inside Spain/ });
   await show.scrollIntoViewIfNeeded();
-  const before = await nav.evaluate((list) => list.scrollTop);
+  const fold = nav.locator('[data-scroll="maps"]');
+  const before = await fold.evaluate((list) => list.scrollTop);
   expect(before).toBeGreaterThan(200);
   await show.click();
   await expect(nav.getByRole("button", { name: /Hide maps inside Spain/ })).toBeVisible();
   // The list glides when it moves, so its place is read once it has stood still for a few frames.
-  const after = await nav.evaluate(
+  const after = await fold.evaluate(
     (list) =>
       new Promise<number>((done) => {
         let last = list.scrollTop;
@@ -516,8 +517,8 @@ test("on mobile the map explorer shows the map first and lists maps in the site 
   const box = await page.getByRole("img", { name: /^Map of / }).boundingBox();
   expect(box ? box.y + box.height : Infinity).toBeLessThan(viewport?.height ?? 0);
 
-  const nav = page.getByRole("navigation", { name: "Maps" });
-  const drawer = page.getByRole("dialog", { name: "Maps menu" });
+  const nav = page.getByRole("navigation", { name: "Demos" });
+  const drawer = page.getByRole("dialog", { name: "Demos menu" });
   const open = page.getByRole("button", { name: /^Browse maps/ });
   await expect(nav).toBeHidden();
 
@@ -530,7 +531,7 @@ test("on mobile the map explorer shows the map first and lists maps in the site 
   await expect(open).toBeFocused();
 
   await open.click();
-  await drawer.getByLabel("Search maps").fill("japan");
+  await drawer.getByLabel("Search demos").fill("japan");
   await nav.getByRole("link", { name: "Japan", exact: true }).click();
   await expect(drawer).toHaveCount(0);
   await expect(nav).toBeHidden();
@@ -549,6 +550,6 @@ test("on desktop the builder keeps its side column and Maps lists maps in the si
   expect((left?.x ?? 0) + (left?.width ?? 0)).toBeLessThanOrEqual(right?.x ?? 0);
 
   await visit(page, ROUTES.allMaps);
-  await expect(page.getByRole("complementary", { name: "Maps" }).getByRole("navigation", { name: "Maps" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Demos" }).getByRole("navigation", { name: "Demos" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Browse maps/ })).toBeHidden();
 });

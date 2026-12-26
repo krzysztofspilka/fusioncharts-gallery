@@ -1,0 +1,40 @@
+---
+/**
+ * Company marks in two rows that drift past each other. Each file is cropped to its mark, so a mark's size comes from
+ * its shape: a wide word is drawn low and a round badge tall, and they all look as large.
+ */
+interface Props {
+  names: readonly string[];
+  /** One row in place of two. */
+  single?: boolean;
+  /** How tall a square mark is, in rem. */
+  size?: number;
+}
+const { names, single, size: square = 2.7 } = Astro.props;
+const files = import.meta.glob<string>("./logos/*.svg", { query: "?raw", import: "default", eager: true });
+const marks = names.map((name) => {
+  const id = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const [, box, path] = files[`./logos/${id}.svg`].match(/viewBox="([^"]+)".* d="([^"]+)"/)!;
+  const [, , width, height] = box.split(" ").map(Number);
+  const tall = square / Math.sqrt(width / height);
+  return { name, id: `mark-${id}`, box, path, size: `width:${((tall * width) / height).toFixed(2)}rem;height:${tall.toFixed(2)}rem` };
+});
+const half = Math.ceil(marks.length / (single ? 1 : 2));
+const rows = [marks.slice(0, half), marks.slice(half)].filter((row) => row.length);
+---
+
+<div class="web-brands">
+  {
+    rows.map((row) => (
+      <div class="web-brands-row">
+        <ul>
+          {row.map(({ name, id, box, path, size }) => <li><svg id={id} viewBox={box} style={size} role="img" aria-label={name}><path id={`${id}-path`} d={path} /></svg></li>)}
+        </ul>
+        {/* The same row again, so it never runs out. */}
+        <ul aria-hidden="true">
+          {row.map(({ id, box, size }) => <li><svg viewBox={box} style={size}><use href={`#${id}-path`} /></svg></li>)}
+        </ul>
+      </div>
+    ))
+  }
+</div>

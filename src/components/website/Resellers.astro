@@ -1,0 +1,82 @@
+---
+import { ExternalIcon, SearchIcon } from "@/components/Icon";
+import { RESELLER_REGIONS, RESELLERS } from "@/lib/website/resellers";
+
+/**
+ * Every reseller, by region and country, with a box that narrows the list. The box needs the script, so it stays hidden
+ * without it, and the whole list is there to read. A search that finds nothing shows those that sell worldwide.
+ */
+const levelOf = (level: string) => (level ? `${level} reseller` : "");
+/** Short names people type for a country, besides its own. */
+const ALSO: Record<string, string> = { "United States": "USA America", "United Kingdom": "UK England Britain" };
+const plain = (...words: string[]) => words.join(" ").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+---
+
+<section id="resellers" class="web-part" data-ground="soft" aria-labelledby="resellers-heading">
+  <div class="shell" data-resellers data-none={RESELLERS.none}>
+    <div class="web-head">
+      <h2 id="resellers-heading" class="web-heading">{RESELLERS.heading}</h2>
+      <search class="web-find" hidden>
+        <SearchIcon size={20} />
+        <input type="search" aria-label={RESELLERS.search} placeholder={RESELLERS.search} autocomplete="off" spellcheck="false" />
+      </search>
+      <p role="status" class="web-found"></p>
+    </div>
+    <div class="web-narrow">
+      {
+        RESELLER_REGIONS.map((region) => (
+          <div class="web-region" data-group>
+            <h3>{region.name}</h3>
+            {region.countries.map((country) => (
+              <div class="web-country" data-group>
+                <h4>{country.name}</h4>
+                <ul>
+                  {country.resellers.map(({ name, level, address, website }) => (
+                    <li data-words={plain(name, address, country.name, ALSO[country.name] ?? "", region.name, levelOf(level))}>
+                      {website ? (
+                        <a href={website} target="_blank" rel="noopener">
+                          {name}
+                          <ExternalIcon size={15} />
+                          <span class="sr-only">(opens in a new tab)</span>
+                        </a>
+                      ) : (
+                        <strong>{name}</strong>
+                      )}
+                      {address && <span>{address}</span>}
+                      {level && <span class="web-level">{levelOf(level)}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-resellers]")!;
+  const box = root.querySelector<HTMLElement>(".web-find")!;
+  const input = box.querySelector("input")!;
+  const found = root.querySelector<HTMLElement>('[role="status"]')!;
+  const rows = [...root.querySelectorAll<HTMLElement>("[data-words]")];
+  // Countries come before the regions around them, so a region sees which of its countries are left.
+  const groups = [...root.querySelectorAll<HTMLElement>("[data-group]")].reverse();
+  const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+  const narrow = () => {
+    const words = plain(input.value).split(/\s+/).filter(Boolean);
+    const matches = rows.filter((row) => words.every((word) => row.dataset.words!.includes(word)));
+    const shown = new Set(matches.length ? matches : rows.filter((row) => row.dataset.words!.includes("worldwide reseller")));
+    for (const row of rows) row.hidden = !shown.has(row);
+    for (const group of groups) group.hidden = !group.querySelector("[data-words]:not([hidden])");
+    const { length } = matches;
+    found.textContent = !words.length ? "" : length ? `${length} ${length === 1 ? "reseller" : "resellers"}` : root.dataset.none!;
+  };
+  input.addEventListener("input", narrow);
+  box.hidden = false;
+  // A browser keeps what was typed when the reader comes back to the page.
+  narrow();
+</script>

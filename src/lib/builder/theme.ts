@@ -5,7 +5,7 @@ import { FONTS, paletteFor, type Density, type Mode, type Theme } from "@/lib/bu
 import { hexToHsl, hslToHex, isHex } from "@/lib/builder/palette";
 import { REACT_FC_GUARD, REACT_FC_IMPORT, typeDeclarations } from "@/lib/react-snippet";
 import { SVELTE_FC_IMPORT, svelteScript } from "@/lib/svelte-snippet";
-import { LATEST_CDN, taskAndRules } from "@/lib/ai-prompt";
+import { dataJson, LATEST_CDN, rulesSection, taskSection } from "@/lib/ai-prompt";
 
 export type BuilderType = "column" | "bar" | "line" | "area" | "stacked" | "combo" | "pie" | "doughnut";
 
@@ -279,7 +279,11 @@ function themePrompt(input: ExportInput, id: string, pack: PackRef, alias: strin
   const attrs = themeAttrs(input.theme, input.mode);
   const label = CHART_TYPES.find((t) => t.id === input.type)?.label ?? "Column";
   const sections = [
-    [`# Apply the "${input.name}" FusionCharts theme`, "", "Paste this into your AI coding assistant to use the theme you built in the Theme Editor."],
+    [`# Apply the "${input.name}" FusionCharts theme`],
+    taskSection(
+      "Add this theme to my charts now. Everything you need is in this message, so start right away.",
+      "If you can see my project, register the theme there and set it on every chart. If not, give me one HTML page that draws the sample chart below in this theme.",
+    ),
     ["## What to build", "", `A FusionCharts theme named \`${input.name}\`, for the ${input.mode} mode. Show it on a ${label.toLowerCase()} chart, type alias \`${alias}\`.`],
     [
       "## Setup",
@@ -296,8 +300,9 @@ function themePrompt(input: ExportInput, id: string, pack: PackRef, alias: strin
       "- Attributes a chart sets itself win over the theme.",
     ],
     ["## What it sets", "", ...THEME_NOTES.filter(([key]) => key in attrs).map(([key, note]) => `- \`${key}\` is ${JSON.stringify(attrs[key])}. ${note}`)],
+    ["## Sample chart", "", `A \`${alias}\` chart to try the theme on:`, "", "```json", dataJson(exportDataSource(input)), "```"],
     ["## References", "", `- API reference: ${apiReferenceUrl(alias)}`, `- Docs: ${DOCS_URL}`],
-    taskAndRules("Apply this theme to the charts in [my app], built with [framework]."),
+    rulesSection(),
   ];
   return sections.map((s) => s.join("\n")).join("\n\n");
 }

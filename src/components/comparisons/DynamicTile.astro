@@ -15,7 +15,7 @@ const faces = [FUSIONCHARTS, ...DYNAMIC_DEFAULT.map((slug) => getLibrary(slug))]
 <a
   href={withBase(DYNAMIC_PATH)}
   data-dynamic-tile
-  class="group relative flex flex-col items-start gap-5 overflow-hidden rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:gap-8 sm:p-7"
+  class="pop-tile group relative flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-7"
 >
   {/* A soft wash of the brand colour behind the logos. */}
   <span
@@ -45,7 +45,7 @@ const faces = [FUSIONCHARTS, ...DYNAMIC_DEFAULT.map((slug) => getLibrary(slug))]
     <span class="block text-xl font-semibold text-ink">{DYNAMIC_TITLE}</span>
     <span class="mt-1 block max-w-xl text-sm leading-6 text-muted">{DYNAMIC_PITCH}</span>
   </span>
-  <span class="relative inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition group-hover:bg-brand/90">
+  <span class="pop-button pop-button-solid relative">
     Start comparing
     <ArrowRightIcon size={15} className="transition group-hover:translate-x-0.5" />
   </span>

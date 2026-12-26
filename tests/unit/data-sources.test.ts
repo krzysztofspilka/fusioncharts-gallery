@@ -51,6 +51,7 @@ import { labelColumns, numberColumns, parseDelimited, pointsOf, pointsSource, re
 import { ROUTE_INFO, type Route } from "@/lib/data-sources/types";
 import { SITE_PAGES, isSitePage } from "@/lib/discovery/pages";
 import { llmsTxt } from "@/lib/discovery/llms";
+import { docsPage } from "@/lib/redirects/docs-page";
 import { FEED_CONTENT_TYPE, FEED_PATH, FEED_SERIES, feedReading, feedResponse, feedValues } from "@/lib/edge/sample-feed";
 import { markdownFor } from "@/lib/markdown";
 import { MARKDOWN_PAGES, markdownPathFor } from "@/lib/markdown/paths";
@@ -330,7 +331,7 @@ describe("data source pages", () => {
       const { title, description } = dataSourcePageSeo(page);
       expect(title.length, title).toBeGreaterThanOrEqual(50);
       expect(title.length, title).toBeLessThanOrEqual(60);
-      expect(title.startsWith(`${page.item.name}:`), title).toBe(true);
+      expect(title.startsWith(`FusionCharts | ${page.item.name}:`), title).toBe(true);
       expect(description.length, description).toBeGreaterThanOrEqual(120);
       expect(description.length, description).toBeLessThanOrEqual(160);
       titles.add(title);
@@ -826,7 +827,8 @@ describe("data sources Markdown twin", () => {
       expect(text).toContain(`\nurl: "https://example.test${path}"\n`);
       expect(text).toContain(`\n# ${page.item.name}\n\n${page.item.how}.\n`);
       expect(text).toContain(`- Live page: [${page.item.name}](https://example.test${path})`);
-      expect(text).toContain(`- [Read docs](${page.item.docs})`);
+      const docs = docsPage(page.item.docs);
+      expect(text).toContain(`- [Read docs](${docs.startsWith("/") ? `https://example.test${docs}.md` : docs})`);
       expect(text).not.toContain("- Route:");
       expect(headings(text)).toEqual([ABOUT_TITLE, STEPS_TITLE, "Code", "Try it", "Sample data", "More data sources"]);
       const { subject, pair, brings, chart } = page.about;

@@ -468,7 +468,7 @@ export default function SalesTerritories() {
                     <span className="size-2.5 shrink-0 rounded-[3px]" style={{ backgroundColor: TERRITORIES[s.t].fill[mode] }} aria-hidden="true" />
                     {TERRITORIES[s.t].name}
                   </p>
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
+                  <p className="mt-0.5 flex items-center gap-1 text-2xs text-muted">
                     <StatusIcon status={bandStatus(s.band)} className="size-3" />
                     <span className="tabular-nums">{s.units.length ? fmtM(s.potential) : ""}</span> {bandText(s.off, s.band).toLowerCase()}
                   </p>
@@ -533,7 +533,7 @@ export default function SalesTerritories() {
             mode={mode}
             states={(s) =>
               stateCodes(s, plan.owner).map(({ code, part }) => (
-                <span key={code} className={cn("inline-block rounded px-1 py-px font-mono text-[11px]", part ? "border border-dashed border-line-strong text-muted" : "bg-surface2 text-ink")} title={stateName(code)}>
+                <span key={code} className={cn("inline-block rounded px-1 py-px font-mono text-2xs", part ? "border border-dashed border-line-strong text-muted" : "bg-surface2 text-ink")} title={stateName(code)}>
                   {code}
                   {part && <span className="sr-only"> (part)</span>}
                 </span>

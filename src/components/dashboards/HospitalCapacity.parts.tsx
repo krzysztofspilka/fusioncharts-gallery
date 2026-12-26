@@ -17,7 +17,7 @@ import {
   type UnitStat,
 } from "@/components/dashboards/HospitalCapacity.sim";
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -188,7 +188,7 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
         {value}
         {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
       </p>
-      {note && <p className="mt-0.5 truncate text-[13px] text-muted">{note}</p>}
+      {note && <p className="mt-0.5 truncate text-note text-muted">{note}</p>}
     </div>
   );
 }
@@ -260,7 +260,7 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-base font-semibold text-ink">{def.name}</p>
-          <p className="text-[13px] text-muted">
+          <p className="text-note text-muted">
             {SERVICE_LABEL[def.svc]}, {LEVEL_LABEL[def.lvl].toLowerCase()}
           </p>
         </div>
@@ -272,7 +272,7 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
           <StatusBadge status={status} className="mt-1" label={status === "critical" ? "Full" : status === "watch" ? "Nearly full" : "Has room"} />
         </div>
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Beds by state">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-note text-muted" aria-label="Beds by state">
         {counts.map(([s, n]) => (
           <li key={s} className="flex items-center gap-1.5">
             <BedGlyph state={s} />
@@ -309,7 +309,7 @@ export function BedGrid({ unit, stat, beds, now, status }: { unit: number; stat:
           );
         })}
       </ul>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-note text-muted">
         <li className="flex items-center gap-1.5">
           <svg viewBox="0 0 10 10" className={cn("size-2.5", TONE_TEXT.ok)} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
             <path d="M2 5h6M5.5 2.5 8 5 5.5 7.5" />
@@ -335,7 +335,7 @@ export function SiteCard({ name, beds, kpi, status }: { name: string; beds: numb
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-base font-semibold text-ink">{name}</p>
-          <p className="text-[13px] text-muted">{beds} staffed beds</p>
+          <p className="text-note text-muted">{beds} staffed beds</p>
         </div>
         <div className="text-right">
           <p className={cn("text-2xl font-light tabular-nums leading-none tracking-tight", status === "normal" ? "text-ink" : statusText(status))}>
@@ -383,12 +383,12 @@ export function SurgePrompt({
 }) {
   if (active)
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <StatusIcon status="normal" className="mt-0.5 size-4" />
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink">Surge plan active since {since}</p>
-            <p className="text-[13px] text-muted">{by === "auto" ? "Opened by the command center. " : ""}Surge beds are open and discharges are being pulled forward</p>
+            <p className="text-note text-muted">{by === "auto" ? "Opened by the command center. " : ""}Surge beds are open and discharges are being pulled forward</p>
           </div>
         </div>
         {!scenario && (
@@ -406,7 +406,7 @@ export function SurgePrompt({
           <p className={cn("text-sm font-semibold", statusText("critical"))}>
             Forecast {peak.toFixed(0)}% at {peakAt}
           </p>
-          <p className="text-[13px] text-muted">The surge plan opens 24 surge beds and pulls discharges forward</p>
+          <p className="text-note text-muted">The surge plan opens 24 surge beds and pulls discharges forward</p>
         </div>
       </div>
       <button
@@ -439,7 +439,7 @@ export function ReplayBar({
   onSeek: (index: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -523,7 +523,7 @@ export function SeasonBar({
 
 export function HeatLegend({ stops }: { stops: { code: string; label: string }[] }) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Color key, share of staffed beds full">
+    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label="Color key, share of staffed beds full">
       {stops.map((s) => (
         <Key key={s.label} color={s.code} label={s.label} />
       ))}

@@ -60,6 +60,8 @@ const KEPT = [
   // A product in CISA's catalog, and a star catalog's own title.
   "CentreStack",
   "Bright Star Catalogue",
+  // The address of an old docs page.
+  "colouring-based-on-data-range",
 ];
 
 const ROOT = process.cwd();

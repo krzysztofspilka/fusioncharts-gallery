@@ -1,0 +1,10 @@
+---
+import Page from "@/components/website/Page.astro";
+import { STORIES, STORY_WEBSITE } from "@/lib/website/stories";
+
+/** One customer's story, such as /customers/paessler. */
+export const getStaticPaths = () => STORIES.map(({ slug }, i) => ({ params: { slug }, props: { page: STORY_WEBSITE[i] } }));
+const { page } = Astro.props;
+---
+
+<Page page={page} />

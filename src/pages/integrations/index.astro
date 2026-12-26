@@ -10,7 +10,7 @@ import { tintStyle } from "@/lib/tint";
 ---
 
 <SiteLayout title={INTEGRATIONS_TITLE} description={INTEGRATIONS_DESCRIPTION}>
-  <div class={`${SIDEBAR_PAGE} py-10`}>
+  <div class={`${SIDEBAR_PAGE} page-room`}>
     <PageHeader title={INTEGRATIONS_TITLE} subtitle={INTEGRATIONS_TAGLINE} />
 
     <div class="mt-5">
@@ -24,10 +24,10 @@ import { tintStyle } from "@/lib/tint";
     {
       INTEGRATION_GROUPS.map((group) => (
         <section id={group.id} aria-labelledby={`${group.id}-title`} class="mt-10 scroll-mt-24">
-          <h2 id={`${group.id}-title`} class="text-sm font-semibold text-ink">
+          <h2 id={`${group.id}-title`} class="pop-heading">
             {group.title}
           </h2>
-          <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {group.items.map((integration) => (
               <IntegrationCard integration={integration} tint={tintStyle(group.tint)} />
             ))}

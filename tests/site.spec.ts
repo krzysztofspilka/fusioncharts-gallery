@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { chartHref, groupsIn, neighbors } from "@/lib/catalog";
 import { CDN } from "@/lib/cdn";
+import { linksOf, MENU } from "@/lib/menu";
 import { ROUTES } from "@/lib/routes";
+import { DEMOS, SECTION_HOME } from "@/lib/sections";
 import { CHART_SVG, chartsDrawn, collectErrors, hydrated, linkTo, openCommandMenu, visit, withBase } from "./helpers";
 
 /** A demo's address, by its slug. */
@@ -13,17 +15,16 @@ test("robots.txt disallows all crawlers", async ({ request }) => {
   expect(body).toMatch(/Disallow:\s*\//i);
 });
 
-test("home page has one main heading, the header and the footer, and no sidebar", async ({ page }) => {
+test("the story has one main heading, the header and the footer, and no sidebar", async ({ page }) => {
   const errors = collectErrors(page);
-  await visit(page, ROUTES.home);
-  // The home page is the story; its title is the story's copy, so the test asks for one main heading, not its words.
+  await visit(page, ROUTES.story);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "FusionCharts home" })).toBeVisible();
   await expect(page.locator("footer")).toBeVisible();
   await expect(page.locator("aside")).toHaveCount(0);
-  await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Open chart menu" })).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Open the .* list$/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -82,20 +83,25 @@ test("gallery search matches titles and tags, not group labels", async ({ page }
   await expect(page.locator("main").getByText(/no charts match/i)).toBeVisible();
 });
 
-test("header has the site sections in order, the AI Builder link and no trial button", async ({ page, viewport }) => {
+test("the menu opens each group of pages with a click, and Escape closes it", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1024, "desktop menu");
   await visit(page, ROUTES.charts);
-  const header = page.locator("header").first();
-  await expect(page.getByRole("link", { name: "Start free trial" })).toHaveCount(0);
-  await expect(header.getByText(/deploy/i)).toHaveCount(0);
-  await expect(page.locator('a[href*="vercel.com"]')).toHaveCount(0);
-  await expect(page.getByText("Create with AI")).toHaveCount(0);
-  if ((viewport?.width ?? 0) >= 1024) {
-    const ai = header.getByRole("link", { name: /AI Builder/ });
-    await expect(ai).toHaveAttribute("target", "_blank");
-    await expect(ai).toHaveAttribute("title", "FusionDev AI");
-    const names = await header.getByRole("navigation", { name: "Primary" }).getByRole("link").allTextContents();
-    expect(names.map((n) => n.trim())).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Comparisons", "Data sources", "Integrations", "Editor", "AI Builder"]);
+  const menu = page.getByRole("navigation", { name: "Primary" });
+  await expect(menu.locator(":scope > ul > li > :is(button, a)")).toHaveText(MENU.map((item) => item.label));
+  for (const item of MENU) {
+    if ("href" in item) {
+      await expect(menu.getByRole("link", { name: item.label, exact: true })).toHaveAttribute("href", withBase(item.href));
+      continue;
+    }
+    const button = menu.getByRole("button", { name: item.label, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    for (const { label } of linksOf(item)) await expect(menu.getByRole("link", { name: new RegExp(`^${label}`) }).first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(button).toBeFocused();
   }
+  await expect(page.getByRole("banner").getByRole("link", { name: "Try for free" })).toBeVisible();
 });
 
 test("logo loads and returns to the home page", async ({ page }) => {
@@ -193,16 +199,42 @@ test("previous and next navigate between demos", async ({ page }) => {
 
 test("sidebar search filters the catalog", async ({ page, viewport }) => {
   await visit(page, demo("column-chart"));
-  if ((viewport?.width ?? 0) < 1024) await page.getByRole("button", { name: "Open chart menu" }).click();
-  const search = page.locator('input[placeholder="Search chart or tag"]:visible');
+  if ((viewport?.width ?? 0) < 1024) await page.getByRole("button", { name: "Open the Demos list" }).click();
+  const search = page.getByLabel("Search demos").filter({ visible: true });
   await search.fill("pie");
   await expect(page.locator(`${linkTo(demo("pie-chart"))}:visible`)).toBeVisible();
   await expect(page.locator(`${linkTo(demo("sankey-diagram"))}:visible`)).toHaveCount(0);
 });
 
+test("every demo section shares one sidebar, with its own fold open and its overview first", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
+  const nav = page.getByRole("complementary", { name: "Demos" }).getByRole("navigation", { name: "Demos" });
+  for (const { section, label } of DEMOS) {
+    await visit(page, SECTION_HOME[section].href);
+    const open = nav.locator("details[open]");
+    await expect(open).toHaveCount(1);
+    await expect(open.locator("summary")).toHaveText(label);
+    await expect(open.getByRole("link").first()).toHaveText("Overview");
+    await expect(open.getByRole("link").first()).toHaveAttribute("aria-current", "page");
+  }
+  // Another fold opens in its place.
+  await nav.locator("summary", { hasText: "FusionStock" }).click();
+  await expect(nav.locator("details[open] summary")).toHaveText("FusionStock");
+  await nav.locator("details[open]").getByRole("link", { name: "Overview" }).click();
+  await expect(page).toHaveURL(new RegExp(`${ROUTES.stock}$`));
+
+  // One search looks through all of them, maps included, and leaves the folds as they were.
+  const search = page.getByLabel("Search demos").filter({ visible: true });
+  await search.fill("liechtenstein");
+  await expect(nav.getByRole("link", { name: "Liechtenstein", exact: true })).toBeVisible();
+  await expect(nav.locator("summary", { hasText: "FusionStock" })).toBeHidden();
+  await search.fill("");
+  await expect(nav.locator("details[open] summary")).toHaveText("FusionStock");
+});
+
 test("a collapsed sidebar stays collapsed on the next page, and an expanded one stays open", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
-  const sidebar = page.getByRole("complementary", { name: "Charts" });
+  const sidebar = page.getByRole("complementary", { name: "Demos" });
   const expand = page.getByRole("button", { name: "Expand sidebar" });
   await visit(page, demo("column-chart"));
   await expect(sidebar).toBeVisible();
@@ -227,7 +259,7 @@ test("a collapsed sidebar stays collapsed on the next page, and an expanded one 
 
 test("the sidebar list keeps its scroll position on the next page", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
-  const list = page.getByRole("complementary", { name: "Charts" }).getByRole("navigation", { name: "Chart catalog" });
+  const list = page.getByRole("complementary", { name: "Demos" }).locator('[data-scroll="charts"]');
   await visit(page, demo("column-chart"));
   await expect(list).toBeVisible();
   const scrolled = await list.evaluate((nav) => {
@@ -238,10 +270,12 @@ test("the sidebar list keeps its scroll position on the next page", async ({ pag
   // A link already in view, so the click itself doesn't scroll the list.
   const href = await list.evaluate((nav) => {
     const box = nav.getBoundingClientRect();
+    // The fold's name stays on top of the list, over the rows that pass under it.
+    const top = box.top + nav.querySelector("summary")!.offsetHeight;
     const here = location.pathname;
     const link = [...nav.querySelectorAll("a")].find((a) => {
       const r = a.getBoundingClientRect();
-      return r.top >= box.top && r.bottom <= box.bottom && a.pathname !== here;
+      return r.top >= top && r.bottom <= box.bottom && a.pathname !== here;
     });
     return link?.getAttribute("href") ?? null;
   });
@@ -264,7 +298,7 @@ test("the sidebar list shows the current page's row where the browser blocks sto
   // The last demo in the list, far below the fold.
   const last = groupsIn("charts").at(-1)!.items.at(-1)!;
   await visit(page, chartHref(last));
-  await expect(page.getByRole("complementary", { name: "Charts" }).locator('a[aria-current="page"]')).toBeInViewport();
+  await expect(page.getByRole("complementary", { name: "Demos" }).locator('a[aria-current="page"]')).toBeInViewport();
 });
 
 test("the menu button opens the sidebar when a larger default font keeps the phone layout on a wide window", async ({ page, context, viewport }) => {
@@ -275,10 +309,10 @@ test("the menu button opens the sidebar when a larger default font keeps the pho
   await session.send("Page.setFontSizes", { fontSizes: { standard: 20 } });
   await page.setViewportSize({ width: 1100, height: 800 });
   await visit(page, demo("column-chart"));
-  const open = page.getByRole("button", { name: "Open chart menu" });
+  const open = page.getByRole("button", { name: "Open the Demos list" });
   await expect(open).toBeVisible();
   await open.click();
-  await expect(page.getByRole("dialog", { name: "Charts menu" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Demos menu" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
 });
@@ -315,7 +349,7 @@ test("the / key focuses the search box on screen, the page's own when the sideba
     // Beside the page, the sidebar's box comes first. Collapsed, it is out of reach.
     await heading.click();
     await page.keyboard.press("/");
-    await expect(page.getByLabel("Search charts", { exact: true })).toBeFocused();
+    await expect(page.getByLabel("Search demos", { exact: true })).toBeFocused();
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
   }
   await heading.click();
@@ -425,7 +459,7 @@ test("the top bar fits the narrowest phones", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await visit(page, demo("column-chart"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  const toggle = await page.getByRole("button", { name: /switch to (light|dark) theme/i }).boundingBox();
+  const toggle = await page.getByRole("combobox", { name: "Theme", exact: true }).boundingBox();
   expect((toggle?.x ?? 0) + (toggle?.width ?? 0)).toBeLessThanOrEqual(320);
   expect(toggle?.width).toBeGreaterThanOrEqual(36);
 });
@@ -473,17 +507,42 @@ test("the focus ring is a real outline in forced colours, and the logo keeps its
   await expect(page.locator("header img")).toHaveCSS("filter", "brightness(0)");
 });
 
-test("theme toggle switches the site without errors, and the chart keeps its own theme", async ({ page }) => {
+test("the theme follows the device until the reader picks one, and charts follow it", async ({ page }) => {
   const errors = collectErrors(page);
+  const html = page.locator("html");
+  const area = page.locator("[data-chart-area]");
+  const theme = page.getByRole("combobox", { name: "Theme", exact: true });
+  await page.emulateMedia({ colorScheme: "light" });
   await visit(page, demo("column-chart"));
   await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
-  const before = await page.evaluate(() => document.documentElement.dataset.theme);
-  await page.getByRole("button", { name: /switch to (light|dark) theme/i }).click();
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
-  // Charts are drawn in Nova Dark until the card's Chart theme menu says otherwise (see chart-card.spec.ts).
-  await expect(page.locator("[data-chart-area]")).toHaveAttribute("data-theme", "dark");
+  await expect(theme).toHaveValue("auto");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(area).toHaveAttribute("data-theme", "light");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(area).toHaveAttribute("data-theme", "dark");
+
+  await theme.selectOption("light");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(theme).toHaveValue("light");
+  await expect(html).toHaveAttribute("data-theme", "light");
   await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
   expect(errors).toEqual([]);
+});
+
+test("the website stays light on a device set to dark", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("fc-theme", "dark"));
+  await visit(page, ROUTES.home);
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.waitForTimeout(500);
+  await page.keyboard.press("t");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveAttribute("data-theme", "light");
 });
 
 test("unknown pages show the 404 page", async ({ page }) => {
@@ -494,7 +553,7 @@ test("unknown pages show the 404 page", async ({ page }) => {
 });
 
 test("footer renders real links and copyright", async ({ page }) => {
-  await visit(page, ROUTES.home);
+  await visit(page, ROUTES.story);
   const footer = page.locator("footer");
   await expect(footer.locator('a[href="https://www.ideracorp.com/legal/fusioncharts"]')).toBeVisible();
   await expect(footer.getByText(/An Idera, Inc\. Company/)).toBeVisible();

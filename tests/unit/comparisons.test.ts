@@ -1,12 +1,17 @@
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FUSIONCHARTS, KINDS, LIBRARIES, RIVALS, rivalsOf } from "@/lib/comparisons";
-import { comparisonDescription, siteOf, sourcesOf } from "@/lib/comparisons/pages";
+import { siteOf } from "@/lib/comparisons/links";
+import { comparisonDescription, sourcesOf } from "@/lib/comparisons/pages";
 import { DYNAMIC_DEFAULT, parseDynamic } from "@/lib/comparisons/dynamic";
 import { COMPARISON_PAGES, DYNAMIC_PATH, comparisonHref } from "@/lib/comparisons/paths";
 import { ROW_GROUPS, ROWS, rowsOf } from "@/lib/comparisons/rows";
 import { STATS } from "@/lib/comparisons/stats.gen";
+import { widgetOf } from "@/lib/comparisons/widgets";
+import made from "@/lib/comparisons/made.json";
+import { LAST_YEAR, solarIn } from "@/components/integrations/demos/data/solar";
 import { SITE_PAGES } from "@/lib/discovery/pages";
 import { MARKDOWN_PAGES } from "@/lib/markdown/paths";
 import { ROUTES } from "@/lib/routes";
@@ -97,6 +102,56 @@ describe("comparison data", () => {
     for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     const keys = new Set(ROWS.map((row) => row.key));
     expect(keys.size).toBe(ROWS.length);
+  });
+});
+
+describe("the two charts on each comparison", () => {
+  const file = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+  const halves = RIVALS.flatMap((library) => widgetOf(library).map((half) => ({ ...half, slug: library.slug })));
+
+  it("puts FusionCharts first, then the library", () => {
+    for (const library of RIVALS) expect(widgetOf(library).map((half) => half.name)).toEqual(["FusionCharts", library.name]);
+  });
+
+  it("draws the same five countries with the same numbers, as Ember has them for 2024", () => {
+    expect(LAST_YEAR).toBe(2024);
+    const countries = ["Japan", "Germany", "Brazil", "Spain", "Italy"];
+    const values = countries.map((name) => String(solarIn(name).twh.at(-1)));
+    for (const { code, file: name } of halves) {
+      expect(code.match(/Japan|Germany|Brazil|Spain|Italy/g), name).toEqual(countries);
+      expect(code.match(new RegExp(`(?<![\\w.#])(?:${values.map((v) => v.replace(".", "\\.")).join("|")})(?![\\w.])`, "g")), name).toEqual(values);
+    }
+  });
+
+  it("shows code without comments", () => {
+    for (const { code, file: name } of halves) expect(code, name).not.toMatch(/\/\*|(^|\s)\/\/|^\s*#/m);
+  });
+
+  it("runs the very file it shows, or a picture or bundle made from it", () => {
+    const drawings = file("src/components/comparisons/drawings.ts");
+    const hashes: Record<string, string> = made;
+    for (const { slug, preview, file: name } of halves) {
+      if (preview.kind === "none") continue;
+      if (name in hashes) {
+        expect(hashes[name], `${name} changed: run pnpm gen:comparison-demos`).toBe(createHash("sha256").update(file(`src/lib/comparisons/code/${name}`)).digest("hex"));
+        const files = preview.kind === "picture" ? [`${slug}-light.webp`, `${slug}-dark.webp`] : [`${slug}.js`, `${slug}-licenses.txt`];
+        for (const f of files) expect(existsSync(join(process.cwd(), "public/comparisons", f)), f).toBe(true);
+      } else {
+        expect(preview.kind, slug).toBe("live");
+        expect(drawings, name).toContain(`import("@/lib/comparisons/code/${name}")`);
+      }
+    }
+  });
+
+  it("draws no chart of the libraries whose licenses don't cover a page like this, and never installs them", () => {
+    const undrawn = halves.filter((half) => half.preview.kind === "none");
+    expect(undrawn.map((half) => half.slug)).toEqual(["highcharts", "apexcharts", "syncfusion", "kendo-ui"]);
+    const { dependencies, devDependencies } = JSON.parse(file("package.json"));
+    for (const name of Object.keys({ ...dependencies, ...devDependencies })) expect(name).not.toMatch(/highcharts|apexcharts|syncfusion|kendo|progress/);
+  });
+
+  it("ships amCharts' license beside its files, as the license asks", () => {
+    expect(file("public/comparisons/amcharts-license.txt")).toBe(file("node_modules/@amcharts/amcharts5/LICENSE"));
   });
 });
 

@@ -41,7 +41,7 @@ export function Key({ color, label, shape = "square", value, stroke }: { color: 
 export function MapLegend({ mode, showCars }: { mode: ChartMode; showCars: boolean }) {
   const flagged = ZONE_STEPS.filter((s) => s.status !== "normal");
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted @[36rem]:flex-col @[36rem]:items-start" aria-label="Map key">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-note text-muted @[36rem]:flex-col @[36rem]:items-start" aria-label="Map key">
       {flagged.map((s) => (
         <li key={s.label} className={cn("inline-flex items-center gap-1.5", statusText(s.status))}>
           <Mark color={zoneColor(s.upTo === Infinity ? 99 : s.upTo - 0.01, mode)} shape="hex" />
@@ -110,7 +110,7 @@ export function ZoneCard({
       </div>
 
       <section aria-labelledby={`${id}-q`}>
-        <h4 id={`${id}-q`} className="flex items-baseline justify-between gap-2 text-[13px] text-muted">
+        <h4 id={`${id}-q`} className="flex items-baseline justify-between gap-2 text-note text-muted">
           Open requests <span className="text-sm tabular-nums text-ink">{fmtInt(queue.total)}</span>
         </h4>
         {queue.items.length === 0 ? (
@@ -134,7 +134,7 @@ export function ZoneCard({
       </section>
 
       <section aria-labelledby={`${id}-n`}>
-        <h4 id={`${id}-n`} className="text-[13px] text-muted">
+        <h4 id={`${id}-n`} className="text-note text-muted">
           Nearest free cars
         </h4>
         {near.length === 0 ? (
@@ -185,7 +185,7 @@ export function ZoneCard({
         >
           Send {moveN} cars
         </button>
-        {moved && <p className="mt-2 text-[13px] text-muted">{moved}</p>}
+        {moved && <p className="mt-2 text-note text-muted">{moved}</p>}
       </section>
     </div>
   );
@@ -196,7 +196,7 @@ const STATUS_WORD: Record<Status, string> = { normal: "Normal", watch: "Watch", 
 function RealStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] text-muted">{label}</dt>
+      <dt className="text-note text-muted">{label}</dt>
       <dd className="text-base tabular-nums text-ink">{value}</dd>
     </div>
   );
@@ -215,8 +215,8 @@ export function ShiftCard({ shift, onClose }: { shift: Shift; onClose: () => voi
     <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-line p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-ink">{shift.name}</p>
-          <p className="text-[13px] text-muted">
+          <p className="text-[0.9375rem] font-semibold text-ink">{shift.name}</p>
+          <p className="text-note text-muted">
             {shift.state} in {shift.zone}
           </p>
         </div>
@@ -228,7 +228,7 @@ export function ShiftCard({ shift, onClose }: { shift: Shift; onClose: () => voi
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
         {rows.map(([k, v]) => (
           <div key={k} className="min-w-0">
-            <dt className="truncate text-[13px] text-muted">{k}</dt>
+            <dt className="truncate text-note text-muted">{k}</dt>
             <dd className="text-base tabular-nums text-ink">{v}</dd>
           </div>
         ))}
@@ -240,7 +240,7 @@ export function ShiftCard({ shift, onClose }: { shift: Shift; onClose: () => voi
 /** The bubble colours that need attention, and what a bubble's size means. */
 export function SafetyKey({ mode }: { mode: ChartMode }) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Bubble key">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Bubble key">
       {SAFETY_BANDS.map((b) => (
         <li key={b.label} className={cn("inline-flex items-center gap-1.5", statusText(b.status))}>
           <Mark color={b.status === "watch" ? (mode === "dark" ? "#f5a623" : "#e08e0b") : mode === "dark" ? "#ff5d6c" : "#e5384c"} shape="circle" />
@@ -257,7 +257,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
   const ago = Math.max(0, Math.round((to - cursor) / MIN));
   const atEnd = to - cursor < 30;
   return (
-    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -282,7 +282,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
         aria-valuetext={`${clock(cursor)}, ${ago} minutes before the live feed paused`}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <p className="shrink-0 text-[13px] tabular-nums text-muted">
+      <p className="shrink-0 text-note tabular-nums text-muted">
         {clock(cursor)}
         <span className="ml-2 text-dim">{atEnd ? "Latest" : `${ago} min earlier`}</span>
       </p>

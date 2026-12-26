@@ -2,9 +2,9 @@ import { MAX_CATEGORIES, MAX_SERIES, MAX_TEXT, MAX_VALUE } from "@/lib/builder/s
 import type { BuilderData } from "@/lib/builder/theme";
 import { CloseIcon } from "@/components/Icon";
 
-const cell = "h-8 w-full min-w-20 rounded-md border border-transparent bg-transparent px-2 text-sm text-ink hover:border-line focus:border-line-strong focus:bg-surface";
+const cell = "h-10 w-full min-w-20 rounded-md border border-transparent bg-transparent px-2 text-sm text-ink hover:border-line focus:border-line-strong focus:bg-surface";
 const add =
-  "rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-muted";
+  "pop-button";
 
 /**
  * The chart's data as a table to edit. It holds as many rows, series and characters as a share link carries, and no
@@ -50,13 +50,13 @@ export function DataGrid({ data, onChange }: { data: BuilderData; onChange: (dat
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-line">
-              <th className="px-1 py-1.5 font-mono text-[11px] font-normal uppercase tracking-[0.12em] text-dim">Category</th>
+              <th className="px-1 py-1.5 text-note font-semibold text-ink">Category</th>
               {data.series.map((s, si) => (
                 <th key={si} className="px-1 py-1.5">
                   <div className="flex items-center gap-1">
                     <input aria-label={`Series ${si + 1} name`} value={s.name} maxLength={MAX_TEXT} onChange={(e) => setSeriesName(si, e.target.value)} className={`${cell} font-medium`} />
                     <button type="button" aria-label={`Remove ${s.name}`} onClick={() => removeSeries(si)} className="grid h-6 w-6 shrink-0 place-items-center rounded text-dim hover:text-ink">
-                      <CloseIcon size={12} />
+                      <CloseIcon size={16} />
                     </button>
                   </div>
                 </th>
@@ -86,7 +86,7 @@ export function DataGrid({ data, onChange }: { data: BuilderData; onChange: (dat
                 ))}
                 <td className="px-1">
                   <button type="button" aria-label={`Remove ${c}`} onClick={() => removeRow(ci)} className="grid h-6 w-6 place-items-center rounded text-dim hover:text-ink">
-                    <CloseIcon size={12} />
+                    <CloseIcon size={16} />
                   </button>
                 </td>
               </tr>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Chart } from "./chart/Chart";
 import { useApi } from "./use-api";
+import { usePhone } from "./use-phone";
 
 /** The answer of /api/growth, as `Growth` describes it in app/main.py. */
 interface Growth {
@@ -12,6 +13,7 @@ interface Growth {
 export function App() {
   const [since, setSince] = useState(2018);
   const growth = useApi<Growth[]>(`/api/growth?since=${since}`);
+  const phone = usePhone();
 
   return (
     <main>
@@ -35,7 +37,7 @@ export function App() {
                 categories: [{ category: growth.map(({ name }) => ({ label: name })) }],
                 dataset: [
                   { seriesname: "Made in 2024", data: growth.map(({ twh }, i) => ({ value: twh, color: colors[i % colors.length] })) },
-                  { seriesname: `Times the output of ${since}`, parentYAxis: "S", renderAs: "line", lineThickness: "0", color: colors[4], anchorRadius: "7", anchorBgColor: colors[4], showValues: "1", data: growth.map(({ times }) => ({ value: times })) },
+                  { seriesname: `Times the output of ${since}`, parentYAxis: "S", renderAs: "line", lineThickness: "0", color: colors[4], anchorRadius: "7", anchorBgColor: colors[4], showValues: phone ? "0" : "1", data: growth.map(({ times }) => ({ value: times })) },
                 ],
               };
             }}

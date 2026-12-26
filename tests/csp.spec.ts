@@ -1,15 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type FrameLocator, type Page } from "@playwright/test";
 import { CHARTS, categoryOf, chartHref } from "@/lib/catalog";
 import { CDN, mapScriptUrl } from "@/lib/cdn";
 import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { dashboardHref } from "@/lib/dashboards";
 import { mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
+import { integrationHref } from "@/lib/integrations";
 import { PLAYGROUNDS } from "@/lib/integrations/playgrounds";
 import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
+import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { chartsDrawn, collectErrors, visit, withBase } from "./helpers";
 
 /**
@@ -142,11 +144,14 @@ interface Checked {
   cdn?: string | true;
   /** The page starts a web worker from the site's own bundle. */
   worker?: boolean;
+  /** The page runs an example project in a frame, or in the last of these frames when one holds the next. */
+  frames?: string[];
 }
 
 /** One page of each kind the site has. */
 const PAGES: Checked[] = [
-  { name: "the home page", path: ROUTES.home },
+  { name: "the story", path: ROUTES.story },
+  ...WEBSITE_PAGES.map(({ name, path }) => ({ name: `the ${name} page of the website`, path, charts: path === ROUTES.home || path === ROUTES.ai })),
   { name: "a chart demo", path: chartHref({ slug: "column-chart" }), charts: true },
   { name: "a stock demo", path: chartHref(STOCK), charts: true },
   { name: "a map example whose map comes from the FusionCharts CDN", path: mapDemoHref("air-traffic"), charts: true, cdn: true },
@@ -159,10 +164,17 @@ const PAGES: Checked[] = [
   { name: "Integrations", path: ROUTES.integrations },
   // The savings form checks its fields with Zod, which must not build code from text.
   { name: "the savings form", path: `${ROUTES.integrations}/react-hook-form`, charts: true },
+  // Each framework starts its pages in its own way, and Storybook shows its charts one frame further in.
+  ...["ai-sdk", "angular", "nextjs", "nuxt", "sveltekit"].map((slug) => ({ name: `the ${slug} project`, path: integrationHref(slug), frames: ["iframe[data-live-project]"] })),
+  { name: "the storybook project", path: integrationHref("storybook"), frames: ["iframe[data-live-project]", "#storybook-preview-iframe"] },
   { name: "a data source page", path: dataSourceHref("jsonp"), charts: true },
+  // Its examples hold functions, which the build compiles because the policy lets no page build code from text.
+  { name: "a docs page", path: "/docs/getting-started/quick-start", charts: true },
+  { name: "a docs page with a grid", path: "/docs/fusiongrid/overview" },
+  { name: "the docs' search of every setting", path: "/docs/api/settings" },
 ];
 
-for (const { name, path, charts, cdn, worker } of PAGES) {
+for (const { name, path, charts, cdn, worker, frames } of PAGES) {
   test(`${name} works under the built headers, with nothing blocked`, async ({ page, baseURL }) => {
     const watch = await underBuiltHeaders(page, baseURL!);
     const requested: string[] = [];
@@ -171,7 +183,11 @@ for (const { name, path, charts, cdn, worker } of PAGES) {
     page.on("worker", (started) => workers.push(started.url()));
 
     await visit(page, path);
+    // On the website and in the docs a chart loads when the reader gets near it.
+    const late = page.locator(':is(.web, .doc) astro-island[client="visible"] > *').first();
+    if (charts && (await late.count())) await late.scrollIntoViewIfNeeded();
     if (charts) await chartsDrawn(page);
+    else if (frames) await expect(frames.reduce<Page | FrameLocator>((outer, frame) => outer.frameLocator(frame), page).locator(".fusioncharts-container svg").first()).toBeVisible();
     else await page.waitForLoadState("networkidle");
 
     // The page really used what the policy has a rule for, so the rule was put to the test.

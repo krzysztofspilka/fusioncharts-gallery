@@ -156,7 +156,7 @@ export default function PaymentsFraud() {
   const acquirerStatuses = ACQUIRERS.map((_, i) => acquirerStatus(net, i));
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar status={STATUS_OF[status.tone]} title={status.title} detail={status.detail} label="Network status">
         <Segmented label="Scenario" options={SCENARIOS} value={net.scenario} onChange={(v) => setNet((s) => setScenario(s, v))} />
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
@@ -169,7 +169,7 @@ export default function PaymentsFraud() {
         <Kpi label="Good customers declined" value={fmtInt(w.goodPerMin)} unit="/ min" tone={goodTone(w.goodPct)} note={`Target under ${TARGET.goodPct}%`} />
       </KpiStrip>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Transactions and approval rate"
@@ -217,7 +217,7 @@ export default function PaymentsFraud() {
             onChart={() => drop("score")}
             onReady={(chart) => keep("score", chart)}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={C.genuine[mode]} label="Genuine" />
             <Key color={C.fraud[mode]} label="Fraud" />
           </ul>
@@ -237,7 +237,7 @@ export default function PaymentsFraud() {
             onReady={(chart) => keep("tradeoff", chart)}
             events={tradeoffEvents}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={C.good[mode]} label="Good customers declined a minute" />
             <Key color={C.fraud[mode]} label="Share of fraud stopped" />
           </ul>
@@ -254,7 +254,7 @@ export default function PaymentsFraud() {
             onChart={() => drop("declines")}
             onReady={(chart) => keep("declines", chart)}
           />
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted" aria-label="Decline reasons">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-note text-muted" aria-label="Decline reasons">
             {REASONS.map((r, i) => (
               <Key key={r} color={REASON_COLORS[mode][i]} label={r} />
             ))}
@@ -282,7 +282,7 @@ export default function PaymentsFraud() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">The {NETWORK} is fictional. Every payment on this screen is simulated.</p>
+      <p className="text-note text-muted">The {NETWORK} is fictional. Every payment on this screen is simulated.</p>
     </div>
   );
 }

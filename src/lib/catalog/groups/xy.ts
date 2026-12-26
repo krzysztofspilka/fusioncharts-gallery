@@ -43,6 +43,7 @@ export const xy: ChartGroup = {
       packs: ["powercharts"],
       blurb: "Point estimates with confidence-interval whiskers",
       tags: ["error bar", "confidence interval", "measurement", "uncertainty", "statistics"],
+      minWidth: 460,
     },
     {
       slug: "error-line",
@@ -59,6 +60,7 @@ export const xy: ChartGroup = {
       packs: ["powercharts"],
       blurb: "Scatter points with horizontal and vertical error bars",
       tags: ["error scatter", "uncertainty", "x-y", "error bars", "statistics"],
+      phoneAspect: "3/4",
     },
     {
       slug: "scatter-with-regression-line",

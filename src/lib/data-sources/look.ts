@@ -11,7 +11,7 @@ type Attrs = Record<string, string>;
 /**
  * Settings of the gallery skin that a demo leaves alone. The caption belongs to the sample data. `exportEnabled` must
  * not be named at all: FusionCharts fetches Excel export for any chart that names it, and the site drops the setting
- * only from JSON objects (`leaveOutExportOff` in `lib/fusion`), which an XML string or a fetched file never is.
+ * only from JSON objects (`guardChartData` in `lib/fusion`), which an XML string or a fetched file never is.
  */
 const LEFT_OUT = new Set(["caption", "captionFontSize", "subCaption", "exportEnabled"]);
 

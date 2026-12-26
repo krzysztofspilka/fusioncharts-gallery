@@ -1,0 +1,111 @@
+---
+import "@/components/docs/docs.css";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { Crumbs } from "@/components/DetailNav";
+import CopyPage from "@/components/docs/CopyPage.astro";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/Icon";
+import { SIDEBAR_PAGE } from "@/components/PageHeader";
+import { withBase } from "@/lib/base-path";
+import { docNeighbours, docTrail } from "@/lib/docs/nav";
+import type { Heading } from "@/lib/docs/render";
+
+/**
+ * The frame of a docs page: where it is, its title, the text in the slot, and beside it the page's headings. `path` is the page's address
+ * without the base path.
+ */
+interface Props {
+  path: string;
+  title: string;
+  description: string;
+  headings: Heading[];
+}
+
+const { path, title, description, headings } = Astro.props;
+const { prev, next } = docNeighbours(path);
+const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const STEP = "pop-tile group flex min-w-0 flex-1 items-center gap-3 px-4 py-3.5";
+---
+
+<SiteLayout title={title} description={description}>
+  <div class={`${SIDEBAR_PAGE} page-room xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12`}>
+    <div class="mx-auto w-full max-w-[52rem] xl:mx-0">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <Crumbs trail={docTrail(path)} current={title} />
+        <CopyPage path={path} />
+      </div>
+      <header class="mt-7">
+        <h1 class="pop-title text-ink">{title}</h1>
+        <p class="mt-3 text-pretty text-lg text-muted">{description}</p>
+      </header>
+      {
+        toc.length > 1 && (
+          <details class="mt-6 rounded-xl border border-line bg-surface px-4 py-2.5 xl:hidden">
+            <summary class="cursor-pointer text-sm font-semibold text-ink">On this page</summary>
+            <ul class="mt-2 space-y-1 pb-1">
+              {toc.filter(({ depth }) => depth === 2).map(({ id, text }) => (
+                <li>
+                  <a href={`#${id}`} class="block py-1 text-[0.9375rem] text-muted hover:text-ink">
+                    {text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
+      <article class="doc mt-9">
+        <slot />
+      </article>
+      {
+        (prev || next) && (
+          <nav aria-label="More pages" class="mt-16 flex flex-col gap-3 sm:flex-row">
+            {prev && (
+              <a href={withBase(prev.path)} rel="prev" class={STEP}>
+                <ChevronLeftIcon size={18} className="shrink-0 text-dim" />
+                <span class="min-w-0">
+                  <span class="block text-note text-muted">Previous</span>
+                  <span class="block truncate font-semibold text-ink">{prev.label}</span>
+                </span>
+              </a>
+            )}
+            {next && (
+              <a href={withBase(next.path)} rel="next" class={`${STEP} justify-end text-right`}>
+                <span class="min-w-0">
+                  <span class="block text-note text-muted">Next</span>
+                  <span class="block truncate font-semibold text-ink">{next.label}</span>
+                </span>
+                <ChevronRightIcon size={18} className="shrink-0 text-dim" />
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </div>
+
+    {
+      toc.length > 1 && (
+        <aside class="hidden xl:block" aria-label="About this page">
+          <nav aria-label="On this page" data-toc class="sticky top-[calc(var(--below-bar)+1.5rem)] max-h-[calc(100vh-var(--below-bar)-3rem)] overflow-y-auto">
+            <p class="text-note font-semibold text-ink">On this page</p>
+            <ul class="mt-2.5 border-l border-line">
+              {toc.map(({ depth, id, text }) => (
+                <li>
+                  <a
+                    href={`#${id}`}
+                    class:list={["-ml-px block border-l-2 border-transparent py-1 text-sm leading-5 text-muted transition hover:text-ink aria-[current]:border-brand aria-[current]:font-medium aria-[current]:text-brand", depth === 3 ? "pl-7" : "pl-4"]}
+                  >
+                    {text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )
+    }
+  </div>
+</SiteLayout>
+
+<script>
+  import "@/components/docs/docs";
+</script>

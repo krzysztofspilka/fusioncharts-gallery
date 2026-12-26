@@ -4,6 +4,7 @@ import { MAP_EXAMPLES } from "@/lib/map-demos";
 import { MAPS } from "@/lib/map-tree";
 import { ROUTES } from "@/lib/routes";
 import { SITE_DESCRIPTION } from "@/lib/site";
+import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { SOLUTIONS, solutionDashboards } from "@/lib/solutions";
 import { ACCESSIBLE_PRESETS, PRESETS } from "@/lib/builder/presets";
 import { HARMONIES } from "@/lib/builder/palette";
@@ -62,6 +63,7 @@ export function homeGuide(site: MarkdownSite): string {
     { title: "Map explorer", path: ROUTES.allMaps, text: `All ${count(MAPS.length, "map")}, from the world down to regions` },
     { title: "Theme Editor", path: ROUTES.themeEditor, text: "Style a chart and export a ready-to-use theme" },
     { title: "Solutions", path: ROUTES.solutions, text: `How teams in ${SOLUTIONS.length} industries use FusionCharts` },
+    ...WEBSITE_PAGES.map(({ name, path, line }) => ({ title: name, path, text: line })),
   ];
   const first = CHARTS[0];
   return [
@@ -87,7 +89,7 @@ export function themeEditorTwin(site: MarkdownSite): string {
     [
       section(
         "What it does",
-        "Pick a chart type and a preset, then restyle the chart while it redraws. Edit its data in the grid beside it. Every palette is checked for contrast and for color-blind readers.",
+        "Pick a chart type and a preset, then restyle the chart while it redraws. Edit its data in the grid beside it. Its accessible presets are tested for contrast and for color-blind readers.",
         "",
         `The Code tab exports the theme with the chart, ready to paste. It has ${count(EXPORT_FRAMEWORKS.length, "tab")}, one of them an AI prompt.`,
         "",

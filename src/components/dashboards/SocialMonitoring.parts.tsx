@@ -21,7 +21,7 @@ export function Key({ color, label, line, dashed, square }: { color: string; lab
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul aria-label={label} className={cn("flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted", className)}>
+    <ul aria-label={label} className={cn("flex flex-wrap gap-x-5 gap-y-1 text-note text-muted", className)}>
       {children}
     </ul>
   );
@@ -29,14 +29,14 @@ export function Keys({ label, children, className }: { label: string; children: 
 
 function Chip({ tone, children }: { tone: Tone | null; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[13px] font-medium", tone ? cn(TONE_SOFT[tone], TONE_TEXT[tone]) : "bg-surface2 text-muted")}>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-note font-medium", tone ? cn(TONE_SOFT[tone], TONE_TEXT[tone]) : "bg-surface2 text-muted")}>
       {children}
     </span>
   );
 }
 
 export function Unfiltered() {
-  return <span className="rounded-md border border-line px-1.5 py-0.5 text-[13px] text-muted">All mentions</span>;
+  return <span className="rounded-md border border-line px-1.5 py-0.5 text-note text-muted">All mentions</span>;
 }
 
 /* Board filter. */
@@ -151,7 +151,7 @@ export function ResponseBody({
           <p className="mt-2 flex items-center gap-2 text-sm text-ink">
             <StatusIcon status={crisis.paused ? "watch" : "normal"} />
             {crisis.paused ? "Scheduled posts paused" : "Scheduled posts running"}
-            {crisis.held > 0 && <span className="text-[13px] text-muted">{crisis.held} held</span>}
+            {crisis.held > 0 && <span className="text-note text-muted">{crisis.held} held</span>}
           </p>
         </div>
       ) : (
@@ -165,7 +165,7 @@ export function ResponseBody({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Chip tone={spike.open ? (spike.tone === "ok" ? "info" : spike.tone) : null}>{spike.phase}</Chip>
-            <span className="text-[13px] tabular-nums text-muted">Since {clockLabel(spike.start)}</span>
+            <span className="text-note tabular-nums text-muted">Since {clockLabel(spike.start)}</span>
           </div>
           <p className="mt-1.5 text-base font-semibold tracking-tight text-ink">{spike.cause}</p>
           <dl className="mt-2 grid grid-cols-3 gap-3">
@@ -202,7 +202,7 @@ export function ResponseBody({
           Show top 20 posts
         </button>
       </div>
-      <ul className="space-y-0.5 text-[13px] text-muted" aria-label="Response status">
+      <ul className="space-y-0.5 text-note text-muted" aria-label="Response status">
         <li>{responders} responders on shift</li>
         {statement && (
           <li className={statement.saved ? TONE_TEXT.ok : undefined}>
@@ -218,7 +218,7 @@ export function ResponseBody({
 function Stat({ label, value, unit, tone }: { label: string; value: string; unit?: string; tone?: Tone | null }) {
   return (
     <div className="min-w-0">
-      <dt className="truncate text-[13px] text-muted">{label}</dt>
+      <dt className="truncate text-note text-muted">{label}</dt>
       <dd className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
         {value}
         {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
@@ -244,14 +244,14 @@ export function PostsDialog({ open, title, posts, onClose }: { open: boolean; ti
       ref={ref}
       onClose={onClose}
       aria-labelledby="sm-posts-title"
-      className="m-auto max-h-[85vh] w-[min(720px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/50"
+      className="m-auto max-h-[85vh] w-[min(720px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface p-0 text-ink backdrop:bg-black/50"
     >
       <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
         <div>
           <h3 id="sm-posts-title" className="text-base font-semibold">
             {title}
           </h3>
-          <p className="mt-0.5 text-[13px] text-muted">The 20 most-shared posts, fictional accounts</p>
+          <p className="mt-0.5 text-note text-muted">The 20 most-shared posts, fictional accounts</p>
         </div>
         <button type="button" onClick={onClose} className={CONTROL}>
           Close
@@ -260,14 +260,14 @@ export function PostsDialog({ open, title, posts, onClose }: { open: boolean; ti
       <ol className="max-h-[65vh] overflow-y-auto px-5 py-2" tabIndex={0} aria-label="Posts, most shared first">
         {posts.map((p, i) => (
           <li key={i} className="flex gap-3 border-b border-line py-2.5 last:border-0">
-            <span className="w-6 shrink-0 pt-0.5 text-right text-[13px] tabular-nums text-muted">{i + 1}</span>
+            <span className="w-6 shrink-0 pt-0.5 text-right text-note tabular-nums text-muted">{i + 1}</span>
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-note">
                 <span className="font-medium text-ink">{p.handle}</span>
                 <span className="text-muted">{PLATFORMS[p.platform]}</span>
               </p>
               <p className="mt-0.5 text-sm leading-snug text-ink">{p.text}</p>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-note text-muted">
                 <Chip tone={SENTIMENT_TONE[p.s]}>{SENTIMENTS[p.s]}</Chip>
                 <span className="tabular-nums">{fmtInt(p.shares)} shares</span>
               </p>
@@ -285,7 +285,7 @@ export function CareHead({ channel, value, target, waiting, status }: { channel:
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <span className="text-sm font-medium text-ink">{channel}</span>
-      <span className="flex items-center gap-2 text-[13px]">
+      <span className="flex items-center gap-2 text-note">
         <span className={cn("tabular-nums", status === "normal" ? "text-muted" : statusText(status))}>
           {value} min against {target}
         </span>

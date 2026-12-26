@@ -52,7 +52,7 @@ const LAYOUT_PENDING = new Set<string>([
 const STILL = new Set(["revenue-drilldown", "retirement-odds", "earthquake-watch", "chart-art"]);
 
 /** The furthest the primary chart's top may sit below the top of the page, at 1440×900 and at 1280×800. */
-const FIRST_CHART_MAX = 520;
+const FIRST_CHART_MAX = 560;
 
 /** Where the primary view's chart starts, in page pixels: its first chart, or its panel's top plus a panel header. */
 function primaryChartTop(page: Page, label: string | null): Promise<number> {
@@ -155,7 +155,7 @@ for (const d of DASHBOARDS) {
     await expect(page.getByRole("heading", { name: d.title, level: 1 })).toBeVisible();
     await expect.poll(() => page.locator("main .fc-canvas svg").count(), { timeout: 30_000 }).toBeGreaterThan(0);
     await expect(page.getByRole("heading", { name: "About this dashboard" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "What matters most" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The charts behind it" })).toBeVisible();
     await expect(page.getByText("How it’s built")).toHaveCount(0);
     await expect(page.locator("main [data-live]")).toHaveAttribute("data-live", "on");
     // Every chart has drawn and the dashboard has run a step, which is when a layout or a simulation would break.

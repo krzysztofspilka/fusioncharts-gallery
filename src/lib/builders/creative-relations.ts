@@ -463,6 +463,8 @@ export const network: Builder = (ctx) => {
           is3D: "0",
           baseFontSize: "10",
           showLegend: "1",
+          // The legend, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "26",
         }),
         dataset: groups.map((group, g) => ({
           seriesname: group,
@@ -477,6 +479,8 @@ export const network: Builder = (ctx) => {
               y: y(p.i),
               radius: String(7 + Math.min(6, Math.floor(degree[p.i] / 2))),
               shape: "circle",
+              // Its name is a label of its own, which would stay behind.
+              allowDrag: "0",
               toolText: `<b>${p.name}</b><br/>${group}<br/>${degree[p.i]} ${degree[p.i] === 1 ? "companion" : "companions"}`,
             })),
         })),
@@ -580,6 +584,7 @@ export const network: Builder = (ctx) => {
             "        y: y(p.i),",
             "        radius: String(7 + Math.min(6, Math.floor(degree[p.i] / 2))),",
             '        shape: "circle",',
+            '        allowDrag: "0",',
             '        toolText: `<b>${p.name}</b><br/>${group}<br/>${degree[p.i]} ${degree[p.i] === 1 ? "companion" : "companions"}`,',
             "      })),",
             "  }))",
@@ -867,7 +872,24 @@ export const arc: Builder = (ctx) => {
 
 /** Plot width over height in the radial tree's frame at full size: the rings are drawn narrower across so they come out round. */
 const TREE_ASPECT = 1.44;
-const RINGS = [0, 0.3, 0.6, 0.9];
+const RINGS = [0, 0.31, 0.62, 0.92];
+/** The middle of the tree and the reach of its largest ring, in axis units: only the lower half has names on the last ring. */
+const [TREE_Y, TREE_REACH] = [55, 52];
+/** Pixels to one axis unit across and down at full size, which turns the width of a name into axis units. */
+const TREE_PIXELS = [5.3, 3.55];
+/** A name sits outside its dot. A dot with branches of its own puts its name in the gap between them, at this angle in degrees. */
+const NAME_ANGLES: Record<string, number> = {
+  "Rocky planets": -20,
+  Earth: 12,
+  "Gas giants": -20,
+  Jupiter: 120,
+  Saturn: 170,
+  "Ice giants": -60,
+  Uranus: -30,
+  Neptune: 250,
+  "Dwarf planets": 220,
+  Pluto: 190,
+};
 
 /** Every end point gets an equal share of the circle; each branch sits in the middle of the share its end points cover. */
 export const radialTree: Builder = (ctx) => {
@@ -903,7 +925,7 @@ export const radialTree: Builder = (ctx) => {
   const places = nodes.map((_, i) => {
     const angle = Math.PI / 2 - (Math.PI * (first[i] + last[i] + 1)) / leaves;
     const r = RINGS[depth[i]];
-    return { angle, x: 50 + (46 / TREE_ASPECT) * r * Math.cos(angle), y: 50 + 46 * r * Math.sin(angle) };
+    return { angle, x: 50 + (TREE_REACH / TREE_ASPECT) * r * Math.cos(angle), y: TREE_Y + TREE_REACH * r * Math.sin(angle) };
   });
   const tips = nodes.map((n, i) => {
     if (n.km) return `<b>${n.name}</b><br/>Moon of ${nodes[n.parent].name}<br/>${n.km.toLocaleString("en-US")} km across`;
@@ -914,6 +936,7 @@ export const radialTree: Builder = (ctx) => {
   const colors = divisions.map((_, n) => ctx.palette[n]);
   const line = { stdThickness: "1.5", color: mix(surface(ctx.mode), ctx.ink.subtext, 0.55), alpha: "100" };
   const sizes = [22, 13, 9, 6];
+  const names = nodes.map((n, i) => (n.name in NAME_ANGLES ? (NAME_ANGLES[n.name] * Math.PI) / 180 : places[i].angle));
   const fmt = unitText(set.copy);
   return {
     config: {
@@ -949,14 +972,16 @@ export const radialTree: Builder = (ctx) => {
         connectors: [{ ...line, connector: nodes.slice(1).map((n, i) => ({ from: String(n.parent), to: String(i + 1), arrowAtStart: "0", arrowAtEnd: "0" })) }],
         labels: {
           label: nodes.map((n, i) => {
-            const out = depth[i] === 3 ? 0.075 : depth[i] === 0 ? 0 : 0.1;
-            const r = RINGS[depth[i]] + out;
+            const words = depth[i] === 1 ? n.name.split(" ") : [n.name];
+            const side = names[i];
+            // Half the name's box and the dot's radius, in pixels; the Sun's name fits inside its dot.
+            const out = i === 0 ? [0, 0] : [Math.max(...words.map((w) => w.length)) * 3.2, words.length * 6.5].map((half) => half + sizes[depth[i]] + 4);
             return {
-              text: n.name,
-              x: (50 + (46 / TREE_ASPECT) * r * Math.cos(places[i].angle)).toFixed(2),
-              y: (50 + 46 * r * Math.sin(places[i].angle) - (depth[i] === 0 ? 7 : 0)).toFixed(2),
+              text: words.join("{br}"),
+              x: (places[i].x + (Math.cos(side) * out[0]) / TREE_PIXELS[0]).toFixed(2),
+              y: (places[i].y + (Math.sin(side) * out[1]) / TREE_PIXELS[1]).toFixed(2),
               fontSize: depth[i] < 2 ? "12" : "11",
-              color: ctx.ink.label,
+              color: i === 0 ? surface(ctx.mode) : ctx.ink.label,
               allowDrag: "0",
             };
           }),
@@ -974,6 +999,11 @@ export const radialTree: Builder = (ctx) => {
           `const rings = ${list(RINGS)};`,
           `const sizes = ${list(sizes)};`,
           `const aspect = ${TREE_ASPECT};`,
+          `const [middle, reach] = [${TREE_Y}, ${TREE_REACH}];`,
+          `const pixels = ${list(TREE_PIXELS)};`,
+          `const sunText = ${json(surface(ctx.mode))};`,
+          // A Map, as strict TypeScript won't index a plain object by any string.
+          `const nameAngles = new Map(Object.entries(${json(NAME_ANGLES)}));`,
           "const isLeaf = nodes.map((_, i) => !nodes.some((n) => n.parent === i));",
           "const leaves = isLeaf.filter(Boolean).length;",
           "const first = nodes.map(() => leaves);",
@@ -1005,7 +1035,11 @@ export const radialTree: Builder = (ctx) => {
           "const places = nodes.map((_, i) => {",
           "  const angle = Math.PI / 2 - (Math.PI * (first[i] + last[i] + 1)) / leaves;",
           "  const r = rings[depth[i]];",
-          "  return { angle, x: 50 + (46 / aspect) * r * Math.cos(angle), y: 50 + 46 * r * Math.sin(angle) };",
+          "  return { angle, x: 50 + (reach / aspect) * r * Math.cos(angle), y: middle + reach * r * Math.sin(angle) };",
+          "});",
+          "const names = nodes.map((n, i) => {",
+          "  const degrees = nameAngles.get(n.name);",
+          "  return degrees === undefined ? places[i].angle : (degrees * Math.PI) / 180;",
           "});",
           "const tips = nodes.map((n, i) => {",
           '  if (n.km) return `<b>${n.name}</b><br/>Moon of ${nodes[n.parent].name}<br/>${n.km.toLocaleString("en-US")} km across`;',
@@ -1034,14 +1068,15 @@ export const radialTree: Builder = (ctx) => {
           labels: [
             "{",
             "    label: nodes.map((n, i) => {",
-            "      const out = depth[i] === 3 ? 0.075 : depth[i] === 0 ? 0 : 0.1;",
-            "      const r = rings[depth[i]] + out;",
+            '      const words = depth[i] === 1 ? n.name.split(" ") : [n.name];',
+            "      const side = names[i];",
+            "      const out = i === 0 ? [0, 0] : [Math.max(...words.map((w) => w.length)) * 3.2, words.length * 6.5].map((half) => half + sizes[depth[i]] + 4);",
             "      return {",
-            "        text: n.name,",
-            "        x: (50 + (46 / aspect) * r * Math.cos(places[i].angle)).toFixed(2),",
-            "        y: (50 + 46 * r * Math.sin(places[i].angle) - (depth[i] === 0 ? 7 : 0)).toFixed(2),",
+            '        text: words.join("{br}"),',
+            "        x: (places[i].x + (Math.cos(side) * out[0]) / pixels[0]).toFixed(2),",
+            "        y: (places[i].y + (Math.sin(side) * out[1]) / pixels[1]).toFixed(2),",
             '        fontSize: depth[i] < 2 ? "12" : "11",',
-            "        color: textColor,",
+            "        color: i === 0 ? sunText : textColor,",
             '        allowDrag: "0",',
             "      };",
             "    }),",

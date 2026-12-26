@@ -17,7 +17,7 @@ function tooltipMinutes(text: string): number[] {
   });
 }
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 /** False once FusionCharts has disposed an instance: dispose strips its methods. */
 export function Key({ color, label, shape = "square", value }: { color: string; label: string; shape?: "square" | "line" | "dash" | "dot"; value?: string }) {
@@ -52,14 +52,14 @@ export function Reading({ label, value, unit, status, note, color }: { label: st
         {value}
         {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
       </p>
-      {note && <p className="mt-0.5 truncate text-[13px] text-muted">{note}</p>}
+      {note && <p className="mt-0.5 truncate text-note text-muted">{note}</p>}
     </div>
   );
 }
 
 export function BandKey({ bands, label }: { bands: { code: string; label: string }[]; label: string }) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label={label}>
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label={label}>
       {bands.map((b) => (
         <Key key={b.label} color={b.code} label={b.label} />
       ))}
@@ -69,7 +69,7 @@ export function BandKey({ bands, label }: { bands: { code: string; label: string
 
 export function ReplayBar({ index, count, playing, time, onToggle, onSeek }: { index: number; count: number; playing: boolean; time: string; onToggle: () => void; onSeek: (index: number) => void }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -177,11 +177,11 @@ export function LotCard({ lot, status, mode }: { lot: LotView; status: Status; m
           {status !== "normal" && <StatusBadge status={status} />}
           {lot.hold && <StatusBadge status="watch" label="On hold" />}
         </p>
-        <p className="text-[13px] text-muted">
+        <p className="text-note text-muted">
           {prod.name}, {dayClock(lot.t)}
         </p>
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Ran on {chamberName(lot.ch)}. Signature {SIG_LABEL[lot.sig].toLowerCase()}
         {lot.hold ? `. On hold since ${clock(lot.hold.t)}, ${/^[A-Z]{2,}/.test(lot.hold.reason) ? lot.hold.reason : lot.hold.reason.toLowerCase()}` : ""}
       </p>
@@ -189,7 +189,7 @@ export function LotCard({ lot, status, mode }: { lot: LotView; status: Status; m
         <Reading label="Lot yield" value={lot.yield.toFixed(1)} unit="%" status={drop > 3 ? "watch" : "normal"} />
         <Reading label="Baseline" value={lot.base.toFixed(1)} unit="%" />
       </div>
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted" aria-label="Test bins">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-note text-muted" aria-label="Test bins">
         {BINS.map((b, i) => (
           <Key key={b} color={BIN_COLORS[mode][i]} label={b} />
         ))}

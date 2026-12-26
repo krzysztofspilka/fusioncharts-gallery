@@ -127,7 +127,7 @@ html:has(.story) {
  * Linux; the top bar's way holds on both. The stage sets this only where WebGL itself runs in software, so a real
  * graphics card pays nothing for it.
  */
-body:has(.story[data-gl="software"]) .brand-header {
+body:has(.story[data-gl="software"]) .bar {
   opacity: 0.999;
 }
 

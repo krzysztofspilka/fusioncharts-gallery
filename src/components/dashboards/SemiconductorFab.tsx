@@ -425,7 +425,7 @@ export default function SemiconductorFab() {
   const progress = scenarioProgress(sim);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Fab status" status={head.status} title={head.title} detail={head.detail} meta={dayClock(view.t)}>
         <TimeControl value={range} onChange={chooseRange} />
         <ScenarioButton playing={scenario} progress={progress} onPlay={play} onStop={stop} label="Play chamber drift" />
@@ -465,7 +465,7 @@ export default function SemiconductorFab() {
         })}
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title={`SPC charts, ${chamberName(primary)}`}
@@ -479,7 +479,7 @@ export default function SemiconductorFab() {
             label={`Three stacked SPC charts, one per measurement, for each lot run on ${chamberName(primary)}. Control limits and rule violations are marked. Click a point to open that lot's wafer maps`}
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
               <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label="Control limits" shape="dash" />
               <Key color={mode === "dark" ? "#f5a623" : "#e08e0b"} label="Rule break" shape="dot" />
             </ul>
@@ -555,7 +555,7 @@ export default function SemiconductorFab() {
               </div>
               <WaferStrip yields={yields} base={lotView.base} selected={waferIndex} onSelect={setWafer} />
               {lotPick && (
-                <button type="button" className="min-h-8 self-start text-[13px] text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLotPick(null)}>
+                <button type="button" className="min-h-8 self-start text-note text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLotPick(null)}>
                   Follow the latest lot on {chamberName(primary)}
                 </button>
               )}
@@ -661,7 +661,7 @@ export default function SemiconductorFab() {
                 Clear range
               </button>
             ) : (
-              <span className="text-[13px] text-muted">Drag across to filter commonality</span>
+              <span className="text-note text-muted">Drag across to filter commonality</span>
             )
           }
         >
@@ -676,7 +676,7 @@ export default function SemiconductorFab() {
             events={trendEvents}
             {...reg("trend")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             {PRODUCTS.map((p, i) => (
               <Key key={p.code} color={PRODUCT_COLORS[mode][i]} label={p.name} shape="line" />
             ))}
@@ -727,11 +727,11 @@ export default function SemiconductorFab() {
                 <p className="text-sm font-medium text-ink">
                   {selectedFlow.from} to {selectedFlow.to}
                 </p>
-                <button type="button" className="min-h-8 px-1 text-[13px] text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLink(null)}>
+                <button type="button" className="min-h-8 px-1 text-note text-muted underline underline-offset-2 hover:text-ink" onClick={() => setLink(null)}>
                   Clear
                 </button>
               </div>
-              <p className="text-[13px] text-muted">{flowLots.length} failing lots. Click one for its wafer maps</p>
+              <p className="text-note text-muted">{flowLots.length} failing lots. Click one for its wafer maps</p>
               <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
                 {flowLots.slice(0, 10).map((l) => (
                   <li key={l.id}>
@@ -744,15 +744,15 @@ export default function SemiconductorFab() {
                   </li>
                 ))}
               </ul>
-              {flowLots.length > 10 && <p className="mt-1 text-[13px] text-muted">{flowLots.length - 10} more on this path</p>}
+              {flowLots.length > 10 && <p className="mt-1 text-note text-muted">{flowLots.length - 10} more on this path</p>}
             </div>
           ) : (
-            <p className="mt-2 text-[13px] text-muted">{common.failing.length} failing lots. Click a band to list them</p>
+            <p className="mt-2 text-note text-muted">{common.failing.length} failing lots. Click a band to list them</p>
           )}
         </Panel>
 
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Simulated: {FAB}, a 300 mm fab of {TOOL_COUNT} tools. {scen && !replaying ? "In the scenario, 1 s is 8 fab minutes" : RANGE_NOTE[range]}.
       </p>
     </div>

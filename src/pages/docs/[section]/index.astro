@@ -1,0 +1,55 @@
+---
+import "@/components/docs/docs.css";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { Crumbs } from "@/components/DetailNav";
+import CopyPage from "@/components/docs/CopyPage.astro";
+import DocTile from "@/components/docs/DocTile.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { CHARTS } from "@/lib/catalog";
+import { describeDoc } from "@/lib/docs/describe";
+import { typesOf } from "@/lib/docs/guides";
+import { sectionTint } from "@/lib/docs/home";
+import { docTrail, landingGroups } from "@/lib/docs/nav";
+import { OUTLINE, sectionHref } from "@/lib/docs/outline";
+import { tileColumns } from "@/lib/docs/tiles";
+
+/** A section's landing page: every page in it, as tiles. The chart types come with a picture. */
+export function getStaticPaths() {
+  return OUTLINE.map(({ slug }) => ({ params: { section: slug } }));
+}
+
+const section = OUTLINE.find(({ slug }) => slug === Astro.params.section)!;
+const path = sectionHref(section.slug);
+const groups = landingGroups(section.slug);
+const tint = sectionTint(section.slug);
+const pictureOf = (address: string) => {
+  const types = typesOf(address);
+  return types.map((type) => CHARTS.find((chart) => chart.type.toLowerCase() === type)?.slug).find(Boolean);
+};
+---
+
+<SiteLayout title={section.label} description={section.about}>
+  <div class={`${SIDEBAR_PAGE} page-room`}>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <Crumbs trail={docTrail(path)} current={section.label} />
+      <CopyPage path={path} />
+    </div>
+    <div class="mt-7"><PageHeader title={section.label} subtitle={section.about} /></div>
+    {
+      groups.map(({ label, pages }) => (
+        <section aria-label={label} class="mt-10">
+          {groups.length > 1 && <h2 class="pop-heading mb-4">{label}</h2>}
+          <ul class="docs-tiles" style={`--columns: ${tileColumns(pages.length)}`}>
+            {pages.map((page) => (
+              <DocTile href={page.path} name={page.label} line={describeDoc(page.path)} tint={tint} picture={pictureOf(page.path)} logo={section.slug === "frameworks" ? page.path.split("/").at(-1) : undefined} />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</SiteLayout>
+
+<script>
+  import "@/components/docs/docs";
+</script>

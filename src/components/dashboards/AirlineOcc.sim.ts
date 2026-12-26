@@ -1310,7 +1310,7 @@ export function alerts(s: Sim, nowHubs: HubNow[], crew: CrewWatch): Alert[] {
     if (!lvl) continue;
     const deps = at(v, h, M_DEP);
     const d0 = deps ? Math.round((at(v, h, M_D0) / deps) * 100) : 0;
-    list.push({ id: `d0-${h}`, level: lvl === 2 ? "critical" : "watch", t: s.t, title: `${HUB_CODES[h]} on-time departures ${d0}%`, detail: `Below ${lvl === 2 ? D15_CRITICAL : D15_WATCH}% over the last 90 min. Average delay ${Math.round(nowHubs[h].delay)} min`, hub: h });
+    list.push({ id: `d0-${h}`, level: lvl === 2 ? "critical" : "watch", t: s.t, title: `${HUB_CODES[h]} on-time departures ${d0}%`, detail: `${d0 < (lvl === 2 ? D15_CRITICAL : D15_WATCH) ? "Below" : "Recovering from below"} ${lvl === 2 ? D15_CRITICAL : D15_WATCH}% over the last 90 min. Average delay ${Math.round(nowHubs[h].delay)} min`, hub: h });
   }
   crew.critical.forEach((n, h) => {
     if (!n) return;

@@ -410,6 +410,7 @@ const items: ChartMeta[] = [
     family: "creative",
     related: ["drag-node", "radial-tree", "org-chart", "chord-diagram", "arc-diagram", "sankey-diagram"],
     builtFrom: "Drag Node",
+    minWidth: 560,
   },
   {
     slug: "radial-tree",

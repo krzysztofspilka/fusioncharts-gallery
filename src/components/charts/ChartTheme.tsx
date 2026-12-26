@@ -9,22 +9,29 @@ export type ChartTheme = ChartMode | "auto";
 const STORAGE_KEY = "fc-chart-theme";
 
 const CHOICES: { value: ChartTheme; label: string }[] = [
-  { value: "dark", label: "Nova Dark" },
-  { value: "light", label: "Nova Light" },
   { value: "auto", label: "Auto" },
+  { value: "light", label: "Nova Light" },
+  { value: "dark", label: "Nova Dark" },
 ];
 
-// Nova Dark is the default on either site theme. The choice is kept for every chart page, and in memory where storage
+// Auto, the default, draws charts in the site's theme. The choice is kept for every chart page, and in memory where storage
 // is blocked.
 let current: ChartTheme | null = null;
 const listeners = new Set<() => void>();
 
+/**
+ * The pages are built with every chart area in Nova Dark. For a reader who sees another theme, this script in the
+ * page's head sets it on each area as the page is read, so a light chart never loads on a dark box. It touches each
+ * area once and leaves it to React after that. It runs after the site theme's own script, which Auto follows.
+ */
+export const chartThemeInitScript = `(function(){try{var c=localStorage.getItem('${STORAGE_KEY}');if(c!=='light'&&c!=='dark')c='auto';var m=c==='auto'?document.documentElement.dataset.theme:c;if(c==='auto'&&m==='dark')return;var seen=new WeakSet();function paint(){document.querySelectorAll('[data-chart-area],[data-chart-theme]').forEach(function(e){if(seen.has(e))return;seen.add(e);if(e.hasAttribute('data-chart-area')){e.dataset.theme=m;e.style.colorScheme=m;}else{e.dataset.chartTheme=m;var s=e.querySelector('select');if(s)s.value=c;}});}var o=new MutationObserver(paint);o.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',function(){paint();o.disconnect();});}catch(e){}})();`;
+
 function stored(): ChartTheme {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value === "light" || value === "auto" ? value : "dark";
+    return value === "light" || value === "dark" ? value : "auto";
   } catch {
-    return "dark";
+    return "auto";
   }
 }
 
@@ -56,22 +63,25 @@ function choose(next: ChartTheme) {
 /** The chart theme the user chose, the mode it draws charts in now (the site's own under Auto) and the site's mode. */
 export function useChartTheme(): { choice: ChartTheme; mode: ChartMode; site: ChartMode; choose: (next: ChartTheme) => void } {
   const { mode: site } = useSiteTheme();
-  const choice = useSyncExternalStore(subscribe, () => (current ??= stored()), () => "dark" as const);
+  const choice = useSyncExternalStore(subscribe, () => (current ??= stored()), () => "auto" as const);
   return { choice, mode: choice === "auto" ? site : choice, site, choose };
 }
 
 /** The chart theme menu in a chart card's toolbar: a native select, drawn like the toolbar's buttons. */
 export function ChartThemePicker({ choice, mode, onChange }: { choice: ChartTheme; mode: ChartMode; onChange: (next: ChartTheme) => void }) {
-  const Glyph = mode === "light" ? SunIcon : MoonIcon;
+  const glyph = "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2";
   return (
-    <div className="relative shrink-0 text-muted transition hover:text-ink">
-      <Glyph size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" />
+    <div data-chart-theme={mode} suppressHydrationWarning className="group/theme relative shrink-0 text-muted transition hover:text-ink">
+      <SunIcon size={19} className={`${glyph} group-data-[chart-theme=dark]/theme:hidden`} />
+      <MoonIcon size={19} className={`${glyph} group-data-[chart-theme=light]/theme:hidden`} />
       <select
         aria-label="Chart theme"
         title="Chart theme"
+        suppressHydrationWarning
         value={choice}
         onChange={(e) => onChange(e.target.value as ChartTheme)}
-        className="h-8 cursor-pointer appearance-none rounded-lg border border-control-line bg-control pl-8 pr-7 text-xs font-medium text-ink transition hover:border-muted hover:bg-control-hover"
+        // In a narrow toolbar only the picture of the theme shows.
+        className="pop-button cursor-pointer appearance-none !pl-10 !pr-9 @max-[30rem]:w-17 @max-[30rem]:text-transparent [&>option]:text-ink"
       >
         {CHOICES.map((c) => (
           <option key={c.value} value={c.value}>
@@ -79,7 +89,7 @@ export function ChartThemePicker({ choice, mode, onChange }: { choice: ChartThem
           </option>
         ))}
       </select>
-      <ChevronDownIcon size={14} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+      <ChevronDownIcon size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
     </div>
   );
 }

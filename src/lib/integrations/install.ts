@@ -10,12 +10,16 @@ const RUNNERS = {
 
 type Runner = keyof typeof RUNNERS;
 export const RUNNER_NAMES = Object.keys(RUNNERS) as Runner[];
+const isRunner = (name: string): name is Runner => name in RUNNERS;
 
 /** Commands of a package the project has installed already, which the others run by name. */
-const INSTALLED = ["astro"];
+const INSTALLED = ["astro", "expo"];
 
-export function installWith(runner: Runner, install: string): string {
-  if (runner === "npm") return install;
+/** The managers to offer. A project with no npm package has commands of its own language, which are the same for everyone. */
+export const runnersFor = (install: string): string[] => (/\bnp[mx] /.test(install) ? RUNNER_NAMES : ["Terminal"]);
+
+export function installWith(runner: string, install: string): string {
+  if (runner === "npm" || !isRunner(runner)) return install;
   const { add, run, create } = RUNNERS[runner];
   return install
     .split("\n")

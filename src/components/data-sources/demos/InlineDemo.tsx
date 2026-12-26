@@ -82,7 +82,7 @@ export function InlineDemo({ format }: { format: "json" | "xml" }) {
             autoCapitalize="off"
             autoCorrect="off"
             rows={sample.split("\n").length + 1}
-            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-[13px] leading-[1.55]", problem && "border-bad hover:border-bad")}
+            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]", problem && "border-bad hover:border-bad")}
           />
           <p id={statusId} role="status" className={cn("min-h-10 text-sm leading-5", problem ? "text-bad" : "text-muted")}>
             {problem ?? `Valid ${name}. The chart shows it.`}

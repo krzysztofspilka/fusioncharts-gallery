@@ -3,141 +3,141 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const scrollContent: Record<string, ChartContent> = {
   "scroll-column": {
     description:
-      "A scroll column chart shows a large number of categories in a plot of fixed width and adds a horizontal scrollbar to move through them. It keeps columns readable instead of squeezing them together. Use it when a standard column chart would crowd its labels, such as long date ranges or many items. For a handful of categories, a plain column chart is simpler.",
+      "When a column chart has too many columns for the screen, let the reader slide through them. The chart shows a comfortable part and keeps the rest behind a scroll bar under the axis. This one has the hours of daylight in Tromsø and Singapore, twice a month for a year. Scroll on, and from 1 June to 15 July the Arctic columns stay at 24 hours, then sink to nothing in December. The catch is that nobody sees the whole year at once. If the overall shape is your point, a line chart fits all of it on one screen.",
     bestFor: {
-      intro: "Use it when there are too many categories for a normal column chart and labels would crowd, such as a long timeline.",
+      intro: "Use it when every column deserves its label and there are more of them than the page can hold.",
       points: [
-        "Data: one or more series across dozens to hundreds of categories",
-        "Finance: daily or monthly revenue over several years",
-        "Retail: sales by SKU or store across a large estate",
-        "IT: daily active users or incidents over a long period",
-        "Operations: hourly output readings across a long run",
+        "Retail: daily sales for a full quarter",
+        "HR: headcount for every branch",
+        "Finance: results of forty or fifty cost centers",
+        "Education: scores for each school in a region",
+        "Web: visits for each day since the launch",
       ],
     },
   },
   "scroll-bar": {
     description:
-      "A scroll bar chart fits many categories into a fixed-height plot and adds a vertical scrollbar to move through them. Horizontal bars keep long labels readable, and the scrolling avoids squeezing the bars. It suits long ranked lists such as products or accounts. For a short list that fits on screen, a standard bar chart is simpler.",
+      "Some lists are just long. This bar chart keeps its height and lets you scroll down the names, so the bars stay thick enough to read. Sort the list, because the reader begins at the top and may never reach the end. The example ranks 24 metals by the temperature at which they melt, with the boiling point next to it. Osmium leads at 3,033 °C. All the way down sits mercury, the only one with a bar below zero, which is why it is liquid in a thermometer. If only the first ten matter, show ten in a plain bar chart and say so in the title.",
     bestFor: {
-      intro: "Use it for long ranked lists that do not fit on screen, with horizontal bars keeping long labels readable.",
+      intro: "It shows a long ranking in full, with every name still readable.",
       points: [
-        "Data: a long list of named items with one or more measures",
-        "Sales: revenue by customer or account across a large book",
-        "Retail: units sold by product across a big catalog",
-        "HR: headcount or tenure by team in a large organization",
-        "Support: ticket volume by product area or agent",
+        "Sales: all your accounts by revenue",
+        "Retail: every product in a category by units sold",
+        "Procurement: suppliers by delivery time",
+        "Healthcare: clinics by waiting time",
+        "Web: pages by number of visits",
       ],
     },
   },
   "scroll-line": {
     description:
-      "A scroll line chart shows one or more lines across many categories in a plot of fixed width, with a horizontal scrollbar to move along the axis. It keeps long trends readable without compressing the points. It is a good fit for long time series such as daily or hourly readings. For short series, a standard line chart is enough.",
+      "Long series get squeezed flat on a normal page. Here the line keeps its proportions and you move along the time axis with a scroll bar. The example follows the distance from Earth to Venus and to Mars, twice a month through 2026. At the start both lines hardly move. Scroll to the end of October, and Venus swings in to about 42 million km, a sixth of where it was in January. That turn is off screen when the chart opens, so mention it in the title. When readers need to zoom in and out as well, a zoom line chart is the better tool.",
     bestFor: {
-      intro: "Use it for long trends where a standard line chart would squeeze the points together.",
+      intro: "It follows a trend over many dates without crowding the points.",
       points: [
-        "Data: one or more series over a long run of ordered points",
-        "Finance: daily closing prices or balances over years",
-        "IoT: sensor readings over many hours or days",
-        "IT: response times or traffic across long periods",
-        "Energy: hourly demand across weeks or months",
+        "IT: hourly load of a server over a week",
+        "Finance: a daily price over a year",
+        "Health: glucose readings over a few weeks",
+        "Energy: power use for each day of a season",
+        "Manufacturing: temperature of a line, shift by shift",
       ],
     },
   },
   "scroll-area": {
     description:
-      "A scroll area chart draws filled areas across many categories in a plot of fixed width, with a horizontal scrollbar to move along the axis. The fill emphasizes volume over time while the scroll keeps long periods readable. It suits long running totals or cumulative measures. For a short period, a standard area chart is simpler.",
+      "A scroll area chart is for amounts with a long history. The filled shapes keep their width per year, and you scroll through the decades. This one starts in 1961 with the countries of the Antarctic Treaty. For the first sixteen years the group that makes the decisions doesn't change at all: twelve members, year after year. Then it grows, and by 2025 both groups have 29. The two areas lie over each other and start from the same floor, so don't add them up by eye. If the total is what you want to show, stack them.",
     bestFor: {
-      intro: "Use it for long periods where the filled area conveys volume or accumulation over time.",
+      intro: "Pick it for an amount that built up over a long stretch of years.",
       points: [
-        "Data: one or more series with a measure that builds up or varies in volume",
-        "Finance: cumulative revenue or cash position across years",
-        "IT: traffic or bandwidth volume over long periods",
-        "Energy: consumption or generation across many months",
-        "Logistics: parcel volumes through the year",
+        "Associations: members since the founding year",
+        "Energy: installed capacity, month by month",
+        "Banking: savings balance over decades",
+        "Web: registered users since the first day",
+        "Environment: protected land, year by year",
       ],
     },
   },
   "scroll-stacked-column": {
     description:
-      "A scroll stacked column chart stacks several series into each column and adds a horizontal scrollbar so many categories fit in a fixed-width plot. You read totals and composition together without crowding the axis. It suits long runs of categories, such as every element from hydrogen to krypton. For few categories, use a standard stacked column.",
+      "Every column is a stack here, and there are many of them, so you scroll. It is for the case where you can't drop a single category. The periodic table is such a case. The example has one column for each of the first 36 elements, stacked by the electrons in each shell. You watch the shells fill up one by one. Potassium is the odd step: it opens the fourth shell although the third is only at 8 of its 18 electrons. Keep the number of parts small, since the colors have to be remembered while you scroll. With fewer than a dozen columns, take the normal stacked chart.",
     bestFor: {
-      intro: "Use it when totals and their makeup must be shown across more categories than a normal stacked column can hold.",
+      intro: "It shows the makeup of many items in a row, with room for all of them.",
       points: [
-        "Data: a few parts per period across many categories or periods",
-        "Finance: revenue by product line per month over several years",
-        "Marketing: leads by channel per week across a long campaign",
-        "Support: tickets by priority per day over a quarter",
-        "Energy: generation by source per month over many years",
+        "Finance: costs by type for every month of three years",
+        "Logistics: shipments by status for each day",
+        "Retail: sales by category for every store",
+        "Support: tickets by priority, week after week",
+        "Healthcare: beds by ward for each hospital",
       ],
     },
   },
   "scroll-stacked-bar": {
     description:
-      "A scroll stacked bar chart splits each horizontal bar into its series and adds a vertical scrollbar, so a long list of categories fits in a fixed-height plot. Totals and composition both stay readable, and long labels have room. It suits long lists such as stores or accounts with a breakdown. For a short list, use a standard stacked bar.",
+      "Think of a stacked bar chart with more rows than fit on the page. The names stay readable on the left, and you scroll down for the rest. The example lists the 25 best nations at the 2024 Olympics in Paris, with their medals by color. The order follows gold, as in the official table. That is why France, with 64 medals in all, stands below Japan with 45. Long lists hide such things well, so tell the reader how the rows are sorted. When people come to look up a single row, give them a table with a search box instead.",
     bestFor: {
-      intro: "Use it for long lists of items where each bar is a breakdown and labels are long.",
+      intro: "It compares both the size and the makeup of many named rows.",
       points: [
-        "Data: many categories with a total split into a few parts",
-        "Retail: sales by channel for each store in a large estate",
-        "Finance: spend by type for each cost center",
-        "Surveys: response split for each question in a long questionnaire",
-        "Logistics: shipment status by depot across a network",
+        "Sales: accounts by revenue, split by product",
+        "HR: departments by headcount, split by contract",
+        "IT: servers by storage, split by file type",
+        "Retail: stores by sales, split by category",
+        "Public sector: districts by budget, split by service",
       ],
     },
   },
   "scroll-stacked-grouped-column": {
     description:
-      "A scroll stacked grouped column chart combines grouping and stacking: each category holds several clusters, and every bar is a stack of sub-series. A horizontal scrollbar lets many categories fit in a fixed-width plot. Use it for long periods where each period has several groups with a breakdown. For few categories, use the non-scrolling version.",
+      "Two or more stacks for each period, and more periods than fit on the screen. It is a dense chart, so give the colors a system. Here blue and orange are two gases that harm the ozone layer, and the pale versions of the same colors come from a second measuring network. That makes the main point easy to check: the pairs are almost the same height, year after year, because two independent teams measured the same air. As you scroll to 2025, both slowly come down. If the two groups agree this well in your data, you could also show just one of them and mention the other.",
     bestFor: {
-      intro: "Use it when many periods each hold several groups, and each group is a breakdown.",
+      intro: "It checks two sources or two groups against each other over a long period, parts included.",
       points: [
-        "Data: groups per category, each split into stacked parts, across many categories",
-        "Sales: new and expansion revenue by region across many months",
-        "Finance: capex and opex by business unit per quarter over years",
-        "Manufacturing: good and rejected output by line across many shifts",
-        "Healthcare: inpatient and outpatient cases by site over many months",
+        "Finance: budget and actual by cost type, month by month",
+        "Labs: results of two instruments, split by substance",
+        "Sales: this year and last by channel, for every week",
+        "Energy: forecast and real output by source",
+        "HR: two sites by contract type, quarter by quarter",
       ],
     },
   },
   "scroll-stacked-grouped-column-line": {
     description:
-      "This scrollable chart adds a line on a secondary y-axis to grouped stacked columns. Columns show grouped breakdowns, and the line tracks a related measure with its own scale, such as a rate or margin. A horizontal scrollbar fits many categories in a fixed-width plot. Use it when a breakdown and a separate measure belong in one view over a long period.",
+      "The columns are the same as in the version without a line: two networks, two gases, 24 years. What's new is the line with its own axis on the right. It does the arithmetic for the reader. The columns shrink so slowly that you hardly notice it from one year to the next, but the line says the total has fallen by 13.8% since 2002. That line goes up while the news is good, because it measures the fall, so name it clearly. A chart like this asks for patience. For a wider audience the line alone is enough. Keep the columns for the people who want proof.",
     bestFor: {
-      intro: "Use it when a grouped breakdown over a long period needs a related rate or ratio shown as a line on its own axis.",
+      intro: "It adds one telling rate to a long and detailed breakdown.",
       points: [
-        "Data: grouped stacked values plus one measure on a different scale",
-        "Finance: revenue breakdown by region with margin percentage as a line",
-        "Manufacturing: output by line with yield rate as a line",
-        "Marketing: spend by channel group with cost per lead as a line",
-        "Support: tickets by team with satisfaction score as a line",
+        "Finance: costs by site and type, with the change since the start",
+        "Retail: sales by region and category, with the margin",
+        "Energy: output by plant and source, with the clean share",
+        "Support: tickets by team and type, with the share solved in time",
+        "Manufacturing: units by line and product, with the reject rate",
       ],
     },
   },
   "scroll-combination": {
     description:
-      "A scroll combination chart mixes columns and lines on one shared y-axis, with a horizontal scrollbar to move across many categories. It lets related measures share a view, such as volume as columns and a target as a line. Use it for long periods that need more than one style. For different units, choose the dual-axis version.",
+      "Columns for the single periods, a line to calm them down, and a scroll bar because there are so many. The example has 216 months of sunshine in Oxford. The columns jump from dark winters to bright summers, and June 1975 is the best of them all with 301 hours. The line is the average of the last twelve months, which takes the seasons out. That pairing works for anything with a strong season. Both series must share the same unit. If you want people to spot a long trend, let them see the line for all years at once, without scrolling.",
     bestFor: {
-      intro: "Use it when a long series mixes different kinds of measures that share a scale, such as results and a target.",
+      intro: "It shows each period as it was and the trend behind it.",
       points: [
-        "Data: several series in the same units, each with its own plot type",
-        "Finance: monthly revenue as columns with a target as a line",
-        "Sales: bookings as columns with a rolling average as a line",
-        "Operations: units produced as columns with capacity as an area",
-        "IT: requests as columns with an error threshold as a line",
+        "Retail: weekly sales with the average of the last year",
+        "Energy: monthly heating use with a yearly average",
+        "Tourism: monthly guests with the trend behind the seasons",
+        "Web: daily visits with a seven-day average",
+        "Agriculture: monthly rain with the long-term mean",
       ],
     },
   },
   "scroll-dual-axis": {
     description:
-      "A scroll dual-axis combination chart mixes columns and lines and adds a secondary y-axis, so measures with different units or scales can share one plot. A horizontal scrollbar moves across many categories. Typical pairs are counts as columns and a rate as a line, such as matches and goals per match. Use it for long periods with two measures; for one scale, the single-axis version is simpler.",
+      "Counts on the left axis, a rate on the right, and a history that is too long for one screen. The example goes through every men's World Cup since 1930. The columns are teams and matches, the line is goals per match. In 1954 there were 5.38 goals in an average game, the most of any tournament. Scroll to 2026 and the columns shoot up to 104 matches, while the rate reaches 2.96, its best since 1970. More games and more goals in each of them don't have to go together, and here you can check. Name both axes well. With only a few periods, use the normal dual-axis chart.",
     bestFor: {
-      intro: "Use it for a long series where two measures use different units or scales and need separate y-axes.",
+      intro: "It shows whether quality kept up while the numbers grew.",
       points: [
-        "Data: series in different units over many categories, such as amounts and rates",
-        "Finance: revenue as columns with margin percentage as a line",
-        "Marketing: spend as columns with conversion rate as a line",
-        "Operations: units produced as columns with defect rate as a line",
-        "Retail: sales as columns with average basket value as a line",
+        "Sport: games played and points per game, season by season",
+        "E-commerce: orders and average basket, week by week",
+        "Support: calls and average length, day by day",
+        "Finance: number of loans and interest rate, by month",
+        "Education: students and pass rate, year by year",
       ],
     },
   },

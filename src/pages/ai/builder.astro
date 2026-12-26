@@ -1,0 +1,23 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { Builder } from "@/components/website/Builder";
+import Frame from "@/components/website/Frame.astro";
+import Still from "@/components/website/Still.astro";
+import { CHARTS, chartHref } from "@/lib/catalog";
+import type { ExampleEntry } from "@/lib/ask/types";
+import { BUILDER } from "@/lib/website/builder";
+
+/** The examples the builder may show in place of made-up numbers. */
+const examples: ExampleEntry[] = CHARTS.map((chart) => [chart.slug, chart.title, chart.blurb, chartHref(chart)]);
+---
+
+<SiteLayout title={BUILDER.title} description={BUILDER.description}>
+  <Frame>
+    <section class="web-builder" data-shape="ribbon" data-side="under" aria-labelledby="title">
+      <Still shape="ribbon" side="under" />
+      <div class="shell px-5 sm:px-6 lg:px-3">
+        <Builder client:load examples={examples} />
+      </div>
+    </section>
+  </Frame>
+</SiteLayout>

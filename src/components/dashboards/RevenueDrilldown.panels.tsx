@@ -21,8 +21,8 @@ import {
 } from "@/components/dashboards/RevenueDrilldown.data";
 import { DOWN, UP } from "@/components/dashboards/RevenueDrilldown.viz";
 
-export const LABEL = "text-[13px] font-medium text-muted";
-export const CARD = "rounded-2xl border border-line bg-surface";
+export const LABEL = "text-note font-medium text-muted";
+export const CARD = "rounded-xl border border-line bg-surface";
 
 /** Text colour for a change. On the light theme it is a shade deeper than the chart colour, for 4.5:1 on tinted rows. */
 function tone(mode: ChartMode, good: boolean): string {
@@ -70,7 +70,7 @@ export function Chips({ filters, onClear }: { filters: Filters; onClear: (dim: D
   if (filters.tier !== null) chips.push({ dim: "tier", label: "Tier", value: TIERS[filters.tier] });
   return (
     <div className={cn("flex flex-wrap items-center gap-2", !chips.length && "hidden")} aria-live="polite">
-      <span className="text-[13px] text-muted">{chips.length ? "Filtered by" : ""}</span>
+      <span className="text-note text-muted">{chips.length ? "Filtered by" : ""}</span>
       {chips.map((c) => (
         <button
           key={c.dim}
@@ -105,9 +105,9 @@ export interface Delta {
 export function KpiCard({ mode, label, value, delta }: { mode: ChartMode; label: string; value: string; delta: Delta }) {
   return (
     <div className="flex min-w-0 flex-col gap-1 bg-surface px-4 py-3.5 sm:px-5">
-      <span className="text-[13px] text-muted">{label}</span>
+      <span className="text-note text-muted">{label}</span>
       <span className="truncate text-[1.75rem] font-medium leading-tight tabular-nums tracking-tight text-ink">{value}</span>
-      <span className="text-[13px] tabular-nums">
+      <span className="text-note tabular-nums">
         <span style={{ color: tone(mode, delta.good) }}>
           {delta.good ? "▲" : "▼"} {delta.text}
         </span>
@@ -136,7 +136,7 @@ export function PnlTable({ mode, now, budgetBase, before, periodLabel }: { mode:
     { label: "General & admin", actual: now.ga, budget: budgetBase.budGa, prior: before.ga, cost: true, strong: false },
     { label: "EBITDA", actual: ebitda(now), budget: budgetEbitda(budgetBase), prior: ebitda(before), cost: false, strong: true },
   ];
-  const head = "px-3 py-2.5 text-[13px] font-normal text-muted";
+  const head = "px-3 py-2.5 text-note font-normal text-muted";
   // On a phone the table is wider than its panel and scrolls sideways, which the keyboard has to reach too.
   const [scroller, scrolls] = useScrollsSideways<HTMLDivElement>();
   return (

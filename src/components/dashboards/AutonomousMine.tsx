@@ -299,7 +299,7 @@ export default function AutonomousMine() {
   const beatAt = sim.script ? sim.script.tick : -1;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         label="Operations status"
         status={replay ? "offline" : worst}
@@ -332,7 +332,7 @@ export default function AutonomousMine() {
         />
       )}
       {(playing || (sim.ended !== null && sim.t - sim.ended < 30)) && (
-        <ol aria-label="Scenario steps" className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-2xl border border-line bg-surface px-4 py-3 text-[13px] sm:px-5">
+        <ol aria-label="Scenario steps" className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl border border-line bg-surface px-4 py-3 text-note sm:px-5">
           {SCENARIO_BEATS.map((b, k) => {
             const next = SCENARIO_BEATS[k + 1]?.tick ?? Infinity;
             const done = !playing || beatAt >= next;
@@ -363,7 +363,7 @@ export default function AutonomousMine() {
         ))}
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title={`Pit map, ${MINES[pit].name}`}
@@ -504,7 +504,7 @@ export default function AutonomousMine() {
                     {fmtDays(days)}
                     <span className="ml-1 text-sm text-muted">days</span>
                   </span>
-                  <span className="text-[13px] text-muted">
+                  <span className="text-note text-muted">
                     {nom.ships} ships due
                   </span>
                 </li>
@@ -517,7 +517,7 @@ export default function AutonomousMine() {
           className="md:col-span-2 xl:col-span-8"
           title="Equipment health"
           subtitle={site === null ? `${health.length} trucks with the highest readings` : `${MINES[site].name} trucks`}
-          aside={<span className="text-[13px] text-muted">Click a cell to open its truck</span>}
+          aside={<span className="text-note text-muted">Click a cell to open its truck</span>}
         >
           <Keys label="Health color key" className="mb-2">
             {heatKey(mode).map((k) => (
@@ -578,7 +578,7 @@ export default function AutonomousMine() {
       <p className="sr-only" aria-live="polite">
         {playing ? `Scenario step ${Math.min(SCENARIO_TICKS, beatAt)} of ${SCENARIO_TICKS}` : ""}
       </p>
-      <p className="text-[13px] text-muted">Simulated: {COMPANY} and its mines, run 30 times faster than real time.</p>
+      <p className="text-note text-muted">Simulated: {COMPANY} and its mines, run 30 times faster than real time.</p>
     </div>
   );
 }

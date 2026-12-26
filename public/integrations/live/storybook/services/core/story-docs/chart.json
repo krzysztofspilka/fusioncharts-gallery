@@ -1,0 +1,151 @@
+{
+  "components": {
+    "chart": {
+      "id": "chart",
+      "name": "SolarChart",
+      "path": "./src/Chart.stories.tsx",
+      "import": "import { Chart } from './Chart';\nimport { LAST_YEAR } from './solar';\nimport { fn } from 'storybook/test';",
+      "stories": {
+        "chart--bars": {
+          "id": "chart--bars",
+          "name": "Bars",
+          "snippet": "const Bars = () => (\n  <Chart year={LAST_YEAR} height={400} onSelect={fn()} type=\"bar2d\" />\n);",
+          "template": [
+            "const Bars = () => (\n  <Chart",
+            {
+              "kind": "attr",
+              "arg": "year",
+              "text": " year={LAST_YEAR}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "height",
+              "text": " height={400}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "onSelect",
+              "text": " onSelect={fn()}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "type",
+              "text": " type=\"bar2d\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "year",
+                "height",
+                "onSelect",
+                "type"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />\n);"
+          ]
+        },
+        "chart--columns": {
+          "id": "chart--columns",
+          "name": "Columns",
+          "snippet": "const Columns = () => (\n  <Chart year={LAST_YEAR} height={400} onSelect={fn()} type=\"column2d\" />\n);",
+          "template": [
+            "const Columns = () => (\n  <Chart",
+            {
+              "kind": "attr",
+              "arg": "year",
+              "text": " year={LAST_YEAR}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "height",
+              "text": " height={400}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "onSelect",
+              "text": " onSelect={fn()}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "type",
+              "text": " type=\"column2d\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "year",
+                "height",
+                "onSelect",
+                "type"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />\n);"
+          ]
+        },
+        "chart--doughnut": {
+          "id": "chart--doughnut",
+          "name": "Doughnut",
+          "snippet": "const Doughnut = () => (\n  <Chart year={LAST_YEAR} height={400} onSelect={fn()} type=\"doughnut2d\" />\n);",
+          "template": [
+            "const Doughnut = () => (\n  <Chart",
+            {
+              "kind": "attr",
+              "arg": "year",
+              "text": " year={LAST_YEAR}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "height",
+              "text": " height={400}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "onSelect",
+              "text": " onSelect={fn()}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "type",
+              "text": " type=\"doughnut2d\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "year",
+                "height",
+                "onSelect",
+                "type"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -49,3 +49,16 @@ export const ROWS: readonly Row[] = [
 
 /** The rows of one group, in order. */
 export const rowsOf = (group: RowGroup): readonly Row[] => ROWS.filter((row) => row.group === group);
+
+/** The row that links to each product's own website. It holds no researched fact, so it isn't one of `ROWS`. */
+interface SiteRow {
+  key: "website";
+  label: string;
+  help: string;
+}
+
+/** What the tables show, top to bottom: each group with its rows, then the products' websites under "Site URL". */
+export const TABLE_GROUPS: readonly { key: string; label: string; rows: readonly (Row | SiteRow)[] }[] = [
+  ...ROW_GROUPS.map(({ key, label }) => ({ key, label, rows: rowsOf(key) })),
+  { key: "site", label: "Site URL", rows: [{ key: "website", label: "Website", help: "The product's own site." }] },
+];

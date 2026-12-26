@@ -1,0 +1,9 @@
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chart {
+  height: 380px;
+}

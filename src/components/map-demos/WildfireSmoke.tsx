@@ -652,7 +652,7 @@ function Dashboard({ m }: { m: Model }) {
         )}
       </Panel>
 
-      <section aria-label="Situation" className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <section aria-label="Situation" className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
             {title}
@@ -727,7 +727,7 @@ function Dashboard({ m }: { m: Model }) {
               return (
                 <li key={d.id} className="flex items-center justify-between gap-2 rounded-lg bg-surface2/60 px-2.5 py-1.5 text-xs">
                   <span className="font-semibold text-ink">Div {d.id}</span>
-                  <span className="truncate text-muted">{d.crews + d.engines + d.dozers} units</span>
+                  <span className="shrink-0 text-muted">{d.crews + d.engines + d.dozers} units</span>
                   <StatusBadge status={status} label={d.done >= 0.95 ? "Lined" : d.done > 0.05 ? `${Math.round(d.done * 100)}% lined` : d.head ? "Head, open" : "Open"} />
                 </li>
               );

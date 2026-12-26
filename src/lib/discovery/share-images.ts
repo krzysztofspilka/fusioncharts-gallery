@@ -19,6 +19,7 @@ const still = (name: string, alt: string): ShareImage => ({ path: `/og/${name}.j
 
 export const SHARE_IMAGES = {
   home: still("home", "The FusionCharts name above Hans Rosling's words on numbers, over a starry sky and the rising Earth"),
+  website: still("website", "The words See the shape of your data, under a ribbon of purple silk"),
   charts: still("charts", "A wall of live FusionCharts chart demos"),
   stock: still("stock", "A wall of FusionCharts stock and trading charts"),
   maps: still("maps", "A wall of FusionCharts map examples"),

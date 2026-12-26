@@ -1,53 +1,63 @@
-import { COPYRIGHT, FOOTER_COLUMNS, SOCIAL_LINKS, type SocialIconName } from "@/lib/site";
+import { COPYRIGHT, LEGAL_LINKS, SOCIAL_LINKS, type SocialIconName } from "@/lib/site";
+import { FOOTER_GROUPS } from "@/lib/menu";
+import { Link } from "@/components/Link";
 
-export function Footer() {
+const LINK = "text-sm text-muted transition hover:text-ink";
+
+/** The site footer: the menu's groups as columns, the same under every page. `bare` keeps only the last row. */
+export function Footer({ bare = false }: { bare?: boolean }) {
   return (
     <footer className="border-t border-line bg-surface">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:grid-cols-5 lg:px-10">
-        {FOOTER_COLUMNS.map((col) => (
-          <div key={col.title}>
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-dim">{col.title}</p>
+      {!bare && <div className="shell grid grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-3">
+        {FOOTER_GROUPS.map((group) => (
+          <div key={group.title}>
+            <p className="text-sm font-semibold text-ink">{group.title}</p>
             <ul className="mt-4 space-y-2.5">
-              {col.links.map((link) => (
+              {group.links.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-muted transition hover:text-ink"
-                  >
-                    {link.label}
-                  </a>
+                  {link.href.startsWith("/") ? (
+                    <Link href={link.href} className={LINK}>
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
           </div>
         ))}
+      </div>}
 
-        <div className="col-span-2 md:col-span-3 lg:col-span-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-dim">Connect</p>
-          <p className="mt-4 text-sm text-muted">Join the FusionCharts community</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {SOCIAL_LINKS.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-line text-muted transition hover:border-line-strong hover:text-ink"
-              >
-                <SocialGlyph name={s.icon} />
+      <div className={bare ? undefined : "border-t border-line"}>
+        <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-5 text-note text-dim sm:px-6 lg:px-3">
+          <div>
+            <p>{COPYRIGHT}</p>
+            <p className="mt-1">Unofficial FusionCharts demo</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {LEGAL_LINKS.map((link) => (
+              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                {link.label}
               </a>
             ))}
+            <div className="flex flex-wrap gap-2">
+              {SOCIAL_LINKS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="pop-small grid h-9 w-9 place-items-center rounded-lg !border-line text-muted hover:!border-ink"
+                >
+                  <SocialGlyph name={s.icon} />
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-      </div>
-
-      <div className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-5 text-xs text-dim sm:px-6 lg:px-10">
-          <p>{COPYRIGHT}</p>
-          <p>Unofficial FusionCharts demo</p>
         </div>
       </div>
     </footer>

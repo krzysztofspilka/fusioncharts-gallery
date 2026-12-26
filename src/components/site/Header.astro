@@ -1,0 +1,152 @@
+---
+import "@/components/site/header.css";
+import { FrameworkLogo } from "@/components/docs/FrameworkLogo";
+import { ArrowRightIcon, ChevronDownIcon, CloseIcon, MenuIcon, PanelLeftIcon } from "@/components/Icon";
+import { Link } from "@/components/Link";
+import MenuArt from "@/components/site/MenuArt.astro";
+import MenuEntry from "@/components/site/MenuEntry.astro";
+import ProductIcon from "@/components/site/ProductIcon.astro";
+import { ThemePicker } from "@/components/site/ThemePicker";
+import { withBase } from "@/lib/base-path";
+import { currentLink, linksOf, MENU, type MenuItem } from "@/lib/menu";
+import { isWithin, ROUTES } from "@/lib/routes";
+import { LOGO_URL } from "@/lib/site";
+
+/**
+ * The bar at the top of every page, and the phone's menu behind it. Over a website page it is clear until the page
+ * moves under it; over the demos and the docs it is a lower bar that stays, with the theme button.
+ * `bare` leaves only the logo and a way to ask, for a page with one goal.
+ */
+interface Props {
+  path: string;
+  look: "website" | "app" | "story";
+  /** The name of the list beside the page, which a button opens on a phone. */
+  list?: string;
+  bare?: boolean;
+}
+const { path, look, list, bare = false } = Astro.props;
+const here = currentLink(path);
+const current = (href: string) => (href === here ? (href === path ? "page" : "true") : undefined);
+const holds = (item: MenuItem) => linksOf(item).some((link) => link.href === here) || (!("href" in item) && item.within?.some((root) => isWithin(path, root)));
+/** What a panel lists on a phone: its cards, then plain lists. The block of color stays on the desktop. */
+const listsOf = (item: MenuItem) => ("href" in item ? [] : [...(item.groups ?? []), ...(item.more ? [{ title: "Company", links: item.more }] : []), ...(item.side.links ? [{ title: "In use", links: [...item.side.links, item.side.link] }] : [])]);
+---
+
+<header class="bar" data-look={look} data-theme={look === "story" ? "dark" : undefined}>
+  <div class="bar-row shell">
+    {list && (
+      <button type="button" class="bar-icon -ml-2 lg:hidden" data-bar-list aria-label={`Open the ${list} list`} title={list}><PanelLeftIcon size={20} /></button>
+    )}
+    <Link href={ROUTES.home} className="bar-logo" aria-label="FusionCharts home">
+      <img src={withBase(LOGO_URL)} alt="" width="205" height="32" fetchpriority="high" />
+    </Link>
+    {bare ? (
+      <div class="bar-end"><Link href={ROUTES.contact} className="bar-button bar-button-quiet">Ask us<span class="max-sm:sr-only">&nbsp;a question</span></Link></div>
+    ) : (
+    <Fragment>
+    <nav class="bar-nav" aria-label="Primary">
+      <ul>
+        {MENU.map((item) => (
+          <li data-drop={"href" in item ? undefined : ""}>
+            {"href" in item ? (
+              <Link href={item.href} className="bar-item" aria-current={current(item.href)}>{item.label}</Link>
+            ) : (
+              <>
+                <button type="button" class="bar-item" aria-expanded="false" aria-controls={`menu-${item.label}`} data-here={holds(item) ? "" : undefined}>
+                  {item.label}
+                  <ChevronDownIcon size={14} />
+                </button>
+                <div class="bar-panel" id={`menu-${item.label}`}>
+                  <div class="bar-box" data-panel={item.label}>
+                    <div class="bar-main">
+                      {item.cards && (
+                        <ul class="bar-cards">
+                          {item.cards.map(({ label, line, href, icon, soon }) => (
+                            <li>
+                              <Link href={href} aria-current={current(href)}>
+                                <ProductIcon icon={icon} />
+                                <span><strong>{label}</strong>{soon ? <small>{line}</small> : <span>{line}</span>}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {item.groups && (
+                        <div class="bar-groups">
+                          {item.groups.map((group) => (
+                            <div>
+                              <p id={`menu-${item.label}-${group.title}`}>{group.title}</p>
+                              <ul aria-labelledby={`menu-${item.label}-${group.title}`}>{group.links.map((link) => <li><MenuEntry {...link} current={current(link.href)} /></li>)}</ul>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {item.more && <ul class="bar-more">{item.more.map((link) => <li><MenuEntry {...link} current={current(link.href)} /></li>)}</ul>}
+                    </div>
+                    <div class="bar-side">
+                      {item.side.art && <MenuArt art={item.side.art} />}
+                      <p>{item.side.title}</p>
+                      {item.side.links && <ul class="bar-side-links">{item.side.links.map((link) => <li><MenuEntry {...link} current={current(link.href)} /></li>)}</ul>}
+                      {item.side.logos && (
+                        <ul class="bar-logos">
+                          {item.side.logos.map(({ label, href, logo }) => <li><Link href={href} title={label} aria-label={label}><FrameworkLogo name={logo} size={26} /></Link></li>)}
+                        </ul>
+                      )}
+                      <Link href={item.side.link.href} className="bar-side-go">{item.side.link.label}<ArrowRightIcon size={18} /></Link>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="bar-end">
+      {look === "app" && <ThemePicker client:load />}
+      {look === "website" && <Link href={ROUTES.contact} className="bar-button bar-button-quiet max-xl:hidden" aria-current={current(ROUTES.contact)}>Contact us</Link>}
+      <Link href={ROUTES.trial} className="bar-button max-sm:hidden">Try for free</Link>
+      <button type="button" class="bar-icon -mr-2 lg:hidden" data-bar-menu aria-haspopup="dialog" aria-label="Open menu"><MenuIcon size={20} /></button>
+    </div>
+    </Fragment>
+    )}
+  </div>
+</header>
+
+{!bare && <dialog class="bar-menu" aria-label="Menu" data-theme={look === "story" ? "dark" : undefined}>
+  <div class="bar-menu-top">
+    <span class="bar-logo"><img src={withBase(LOGO_URL)} alt="FusionCharts" width="205" height="32" /></span>
+    <button type="button" class="bar-icon -mr-2" data-bar-close aria-label="Close menu"><CloseIcon size={20} /></button>
+  </div>
+  <nav aria-label="Menu">
+    {MENU.map((item) =>
+      "href" in item ? (
+        <Link href={item.href} className="bar-menu-link" aria-current={current(item.href)}>{item.label}</Link>
+      ) : (
+        <details name="bar-menu" open={holds(item)}>
+          <summary>{item.label}<ChevronDownIcon size={20} /></summary>
+          {item.cards && (
+            <ul class="bar-menu-cards">
+              {item.cards.map(({ label, line, href, icon, soon }) => (
+                <li><Link href={href} aria-current={current(href)}><ProductIcon icon={icon} /><strong>{label}{soon && <small>{line}</small>}</strong></Link></li>
+              ))}
+            </ul>
+          )}
+          {listsOf(item).map((group) => (
+            <div>
+              <p id={`phone-${item.label}-${group.title}`}>{group.title}</p>
+              <ul aria-labelledby={`phone-${item.label}-${group.title}`}>{group.links.map(({ label, href }) => <li><MenuEntry label={label} href={href} current={current(href)} /></li>)}</ul>
+            </div>
+          ))}
+        </details>
+      ),
+    )}
+  </nav>
+  <Link href={ROUTES.trial} className="bar-button">Try for free</Link>
+</dialog>}
+
+<script>
+  import { initHeader } from "@/components/site/header";
+
+  initHeader();
+</script>

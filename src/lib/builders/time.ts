@@ -33,11 +33,14 @@ const waterfall: Builder = (ctx) => {
           plotFillAlpha: "90",
           showSumAtEnd: "0",
           labelDisplay: "auto",
+          // Names print under the columns, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "28",
         }),
+        // The axis names the unit, so the figures over the columns leave it out and stay clear of each other on a phone.
         data: [
-          { label: first.label, value: str(first.value), color: ctx.palette[3] },
-          ...steps.map((s) => ({ label: s.label, value: str(s.value), color: s.value >= 0 ? ctx.tone.gain : ctx.tone.loss })),
-          { label: last.label, isSum: "1", color: ctx.palette[1] },
+          { label: first.label, value: str(first.value), displayValue: str(first.value), color: ctx.palette[3] },
+          ...steps.map((s) => ({ label: s.label, value: str(s.value), displayValue: str(s.value), color: s.value >= 0 ? ctx.tone.gain : ctx.tone.loss })),
+          { label: last.label, isSum: "1", displayValue: str(Math.round(total * 10) / 10), color: ctx.palette[1] },
         ],
       },
     },
@@ -295,6 +298,8 @@ const multiPanel: Builder = (ctx) => {
           { plot: [{ value: shine.name, type: "area" }], title: shine.title, min: 0, max: 100, format: { suffix: shine.suffix } },
           { plot: [{ value: height.name, type: "column" }], title: height.title, format: { suffix: height.suffix } },
         ],
+        // Each panel's axis names its one series, so a legend would only repeat them and take room from the panels.
+        legend: { enabled: "0" },
       }),
       timeseries: { schema: [DATE, ...panels.map((p) => ({ name: p.name, type: "number" }))], rows },
     },
@@ -881,26 +886,32 @@ const ganttTable: Builder = (ctx) => {
   };
 };
 
-/** The Golden Gate Bridge: the San Francisco side sets the end date, and the Marin side has months to spare. */
+/** Artemis II, colored by the kind of work. The red line is the critical path, and the readiness review beside it has days to spare. */
 const ganttCritical: Builder = (ctx) => {
   const { mode } = ctx;
   const set = PROJECT["gantt-with-critical-path"];
   const { from, to, tasks, links } = set.data;
   const byId = new Map(tasks.map((t) => [t.id, t]));
-  const calm = mix(surface(mode), ctx.ink.subtext, mode === "dark" ? 0.62 : 0.5);
+  const kinds: Record<(typeof tasks)[number]["kind"], { label: string; color: string }> = {
+    pad: { label: "Pad work", color: ctx.palette[3] },
+    test: { label: "Fuel test", color: ctx.palette[2] },
+    repair: { label: "Repair", color: ctx.palette[1] },
+    flight: { label: "Flight", color: ctx.palette[0] },
+    review: { label: "Review", color: mix(surface(mode), ctx.ink.subtext, mode === "dark" ? 0.62 : 0.5) },
+  };
   const slack = mix(surface(mode), ctx.ink.subtext, mode === "dark" ? 0.25 : 0.16);
-  const months = (start: string, end: string) => Math.round(spanDays(start, end) / 30.44);
+  const isDay = (t: (typeof tasks)[number]) => spanDays(t.start, t.end) === 1;
   return {
     config: {
       type: ctx.meta.type,
       dataSource: {
         chart: planChart(ctx, { ...copyAttrs(set.copy), showLegend: "1" }),
-        categories: calendar(ctx, from, to, "quarter"),
+        categories: calendar(ctx, from, to, "week"),
         processes: planProcesses(ctx, tasks.map((t) => t.task), set.copy.category),
         tasks: {
           task: tasks.flatMap((t, i) => [
-            { processid: str(i + 1), id: t.id, label: t.critical ? `${t.task}, on the critical path` : `${t.task}, has slack`, start: t.start, end: t.end, color: t.critical ? ctx.tone.loss : calm },
-            // Slack: how far the task could slip before it held up the cables, and so the end date.
+            { processid: str(i + 1), id: t.id, label: t.critical ? `${t.task}, on the critical path` : `${t.task}, has slack`, start: t.start, end: t.end, color: isDay(t) ? ctx.tone.warn : kinds[t.kind].color },
+            // Slack: how far the task could slip before it held up the rocket, and so the launch.
             ...(t.latestEnd ? [{ processid: str(i + 1), id: `${t.id}-slack`, label: `${t.task}, slack until ${longDay(t.latestEnd)}`, start: t.end, end: t.latestEnd, color: slack, height: "30%", topPadding: "35%" }] : []),
           ]),
         },
@@ -914,16 +925,16 @@ const ganttCritical: Builder = (ctx) => {
         ],
         milestones: {
           milestone: tasks
-            .filter((t) => spanDays(t.start, t.end) === 1)
+            .filter(isDay)
             .map((t) => ({ date: t.start, taskid: t.id, shape: "star", numSides: "5", radius: "9", color: ctx.tone.warn, borderColor: ctx.tone.warn, toolText: `${t.task}, ${longDay(t.start)}` })),
         },
-        legend: { item: [{ label: "Critical path", color: ctx.tone.loss }, { label: "Other work", color: calm }, { label: "Slack", color: slack }] },
+        legend: { item: [{ label: "Critical path", color: ctx.tone.loss }, ...Object.values(kinds), { label: "Slack", color: slack }] },
       },
     },
     table: table(
-      "Building the Golden Gate Bridge. Work on the critical path had no slack: a day lost there moved the opening.",
-      ["Work", "Start", "Finish", "Critical path", "Slack"],
-      tasks.map((t) => [t.task, longDay(t.start), longDay(lastDay(t.end)), t.critical ? "Yes" : "No", t.latestEnd ? `About ${months(t.end, t.latestEnd)} months` : "None"]),
+      "Artemis II in 2026. Steps on the critical path had no slack: a day lost there moved the launch.",
+      ["Step", "Start", "Finish", "Critical path", "Slack"],
+      tasks.map((t) => [t.task, longDay(t.start), longDay(lastDay(t.end)), t.critical ? "Yes" : "No", t.latestEnd ? `${spanDays(t.end, t.latestEnd)} days` : "None"]),
     ),
     ...cited(set),
   };

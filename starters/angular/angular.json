@@ -17,7 +17,8 @@
             "tsConfig": "tsconfig.json",
             "styles": ["src/tokens.css"],
             "outputPath": "dist",
-            "allowedCommonJsDependencies": ["fusioncharts"]
+            "allowedCommonJsDependencies": ["fusioncharts"],
+            "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false }
           }
         },
         "serve": { "builder": "@angular/build:dev-server", "options": { "buildTarget": "solar:build" } }

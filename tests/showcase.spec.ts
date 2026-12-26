@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { BUILT_WITH, CHAPTERS, OPENING, QUOTES, STORY_TITLE } from "@/components/story/copy";
+import { ROUTES } from "@/lib/routes";
 import { collectErrors, visit, withBase } from "./helpers";
 
-const PATH = "/";
+const PATH = ROUTES.story;
 /** The story exposes its stage as `window.__story` only in development or with `?debug`, which the frame counts need. */
-const DEBUG = "/?debug";
+const DEBUG = `${ROUTES.story}?debug`;
 
 /** The frames the story's stage has drawn so far, or null where it has no WebGL. */
 const frames = (page: Page) => page.evaluate(() => (window as unknown as { __story?: { frames: number } }).__story?.frames ?? null);
@@ -518,12 +519,12 @@ test("a phone's address bar never moves the scene: the stage fills the large vie
     return { stage: document.querySelector<HTMLElement>(".story")?.dataset.gl ?? "not software", renderer: gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "unknown" };
   });
   const ways: Record<string, string> = {
-    "top bar gone": ".brand-header { display: none !important; }",
-    "top bar hidden": ".brand-header { visibility: hidden !important; }",
-    "top bar half clear": ".brand-header { opacity: 0.5 !important; }",
-    "top bar solid": ".brand-header { opacity: 1 !important; }",
-    "canvas masked": ".brand-header { opacity: 1 !important; } .story-canvas { mask-image: linear-gradient(#000, #000); }",
-    "canvas with a shadow": ".brand-header { opacity: 1 !important; } .story-canvas { filter: drop-shadow(0 0 0 transparent); }",
+    "top bar gone": ".bar { display: none !important; }",
+    "top bar hidden": ".bar { visibility: hidden !important; }",
+    "top bar half clear": ".bar { opacity: 0.5 !important; }",
+    "top bar solid": ".bar { opacity: 1 !important; }",
+    "canvas masked": ".bar { opacity: 1 !important; } .story-canvas { mask-image: linear-gradient(#000, #000); }",
+    "canvas with a shadow": ".bar { opacity: 1 !important; } .story-canvas { filter: drop-shadow(0 0 0 transparent); }",
   };
   const reads: Record<string, number> = { "as shipped": Math.round(light) };
   for (const [name, css] of Object.entries(ways)) {
@@ -537,7 +538,7 @@ test("a phone's address bar never moves the scene: the stage fills the large vie
 });
 
 test("the Markdown twin carries the whole story, its data, its quotations and its licences", async ({ request }) => {
-  const response = await request.get(withBase("/index.md"));
+  const response = await request.get(withBase("/story.md"));
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/markdown");
   const body = await response.text();

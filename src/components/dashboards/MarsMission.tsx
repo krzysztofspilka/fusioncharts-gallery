@@ -335,7 +335,7 @@ export default function MarsMission() {
   const busy = !canStart(m);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         status={STATUS_OF[head.tone]}
         title={head.title}
@@ -371,7 +371,7 @@ export default function MarsMission() {
 
       {m.scenario !== "nominal" && <Decision m={m} onDecide={choose} outcome={outcome} facts={ask.facts} question={ask.question} />}
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel className="xl:col-span-12" title="Crew vitals" simulated>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Crew">
             {CREW.map((def, i) => (
@@ -419,7 +419,7 @@ export default function MarsMission() {
           value={jz.air === null ? "No reading" : degrees(jz.air)}
           unit={jz.air === null ? undefined : "°C air now"}
         >
-          <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+          <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-7">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <p className={LABEL}>{metric === "air" ? "Air temperature" : "Surface pressure"} by Mars hour, last three sols</p>
@@ -531,7 +531,7 @@ export default function MarsMission() {
         </Panel>
 
         <Panel className="xl:col-span-12" title="Mission timeline" simulated>
-          <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+          <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-5">
               <PhaseStrip day={Math.round(day * 10) / 10} />
             </div>
@@ -543,7 +543,7 @@ export default function MarsMission() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real data: Perseverance weather from the{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {SOURCES[0].name}

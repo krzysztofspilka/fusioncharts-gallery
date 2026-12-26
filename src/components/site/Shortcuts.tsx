@@ -60,9 +60,10 @@ function isShown(el: HTMLElement): boolean {
 
 /**
  * The page's keyboard shortcuts, with a sheet that lists them: a native modal dialog, so the focus stays in it, Escape
- * closes it and the focus goes back where it was. `path` is the current page's address.
+ * closes it and the focus goes back where it was. `path` is the current page's address, and `themed` says whether the
+ * page follows the reader's theme.
  */
-export function Shortcuts({ path }: { path: string }) {
+export function Shortcuts({ path, themed }: { path: string; themed: boolean }) {
   const { toggle } = useTheme();
   const [helpOpen, setHelpOpen] = useState(false);
   const help = useRef<HTMLDialogElement>(null);
@@ -91,6 +92,7 @@ export function Shortcuts({ path }: { path: string }) {
           break;
         }
         case "t":
+          if (!themed) return;
           e.preventDefault();
           toggle();
           break;
@@ -112,7 +114,7 @@ export function Shortcuts({ path }: { path: string }) {
           break;
       }
     },
-    [path, toggle],
+    [path, themed, toggle],
   );
 
   useEffect(() => {
@@ -147,21 +149,21 @@ export function Shortcuts({ path }: { path: string }) {
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       // Tab stays on the sheet's switch, not on to the browser's own controls.
       onKeyDown={(e) => keepTabInside(e, e.currentTarget)}
-      className="m-auto w-[min(24rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[var(--shadow-raised)] backdrop:bg-black/55 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(24rem,calc(100vw-2rem))] max-w-none pop-card overflow-hidden p-0 text-ink backdrop:bg-black/55 backdrop:backdrop-blur-sm"
     >
       <div className="p-5">
-        <h2 id={titleId} className="text-sm font-semibold text-ink">
+        <h2 id={titleId} className="text-lg font-bold text-ink">
           Keyboard shortcuts
         </h2>
         <ul className="mt-4 space-y-2.5">
-          {SHEET.map((row) => (
+          {SHEET.filter((row) => themed || !row.keys.includes("t")).map((row) => (
             <li key={row.label} className={cn("flex items-center justify-between gap-4 text-sm", row.single && !singleKeys && "opacity-50")}>
               <span className="text-muted">{row.label}</span>
               <span className="flex gap-1">
                 {row.keys.map((k) => (
                   <kbd
                     key={k}
-                    className="min-w-6 rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-center font-mono text-xs text-ink"
+                    className="min-w-6 rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-center font-mono text-note text-ink"
                   >
                     {k}
                   </kbd>
@@ -172,7 +174,7 @@ export function Shortcuts({ path }: { path: string }) {
         </ul>
         <div className="mt-4 border-t border-line pt-4">
           <Switch label="Single-key shortcuts" checked={singleKeys} onChange={setSingleKeys} />
-          {!singleKeys && <p className="mt-2 text-xs leading-5 text-dim">Open this sheet from the command menu</p>}
+          {!singleKeys && <p className="mt-2 text-note leading-5 text-dim">Open this sheet from the command menu</p>}
         </div>
       </div>
     </dialog>

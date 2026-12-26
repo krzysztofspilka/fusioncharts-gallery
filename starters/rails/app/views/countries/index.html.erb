@@ -1,0 +1,10 @@
+<main>
+  <h1>Solar electricity since 2014</h1>
+  <nav aria-label="Order">
+    <% Country::ORDERS.each do |order| %>
+      <%= link_to "Most #{order}", ordered_path(order), aria: { current: ("page" if order == @order) } %>
+    <% end %>
+  </nav>
+  <%# Rails draws countries/_country.html.erb once for each country. %>
+  <section class="tiles"><%= render @countries %></section>
+</main>

@@ -1,10 +1,10 @@
-import { apiUrl, categoryOf, chartHref, docsUrl, getChart, groupOf, related, type ChartMeta } from "@/lib/catalog";
+import { categoryOf, chartHref, docsHref, getChart, groupOf, related, type ChartMeta } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
 import { chartQuestion } from "@/lib/catalog/question";
 import { buildDemo, type Demo } from "@/lib/builders";
 import { aiPromptFor, installSteps } from "@/lib/chart-export";
 import { isCandleFeed, isClockFeed, type Feed } from "@/lib/realtime";
-import { DOCS_URL } from "@/lib/site";
+import { settingsPageHref } from "@/lib/docs/guides";
 import {
   compactJson,
   count,
@@ -21,7 +21,7 @@ import {
 
 /**
  * The Markdown twin of a Charts or Stock demo, and the sections a map chart example shares with it. Everything comes
- * from the catalog, the page copy and the demo's own builder, in the Nova Dark theme, as on the page by default.
+ * from the catalog, the page copy and the demo's own builder, in the Nova Dark theme.
  * Builders of lazy families must be loaded first, with `loadAllBuilders()`.
  */
 
@@ -81,7 +81,7 @@ function dataSection(demo: Demo, site: MarkdownSite): string[] {
   const shown = rows.slice(0, TABLE_ROWS);
   const lines = [sentence(inline(caption)), "", table(head.map(inline), shown.map((row) => row.map(inline)))];
   if (rows.length > shown.length) {
-    lines.push("", `Showing the first ${shown.length} of ${count(rows.length, "row")}. The page's Code tab has the full data.`);
+    lines.push("", `Showing the first ${shown.length} of ${count(rows.length, "row")}. The AI prompt below has the full data.`);
   }
   if (demo.config.code?.before) lines.push("", "The example works some of its values out in code. The page's Code tab shows how.");
   const files = dataFiles(demo, site);
@@ -123,7 +123,7 @@ function configSection(demo: Demo): string[] {
   const notes = [
     config.timeseries ? ["FusionTime takes its data as a table: pass `new FusionCharts.DataStore().createDataTable(data, schema)` as `dataSource.data`."] : [],
     shortened
-      ? ["This configuration is long, so each long list keeps its first 3 items and long strings, such as drawing paths, are cut. The page's Code tab has it in full."]
+      ? ["This configuration is long, so each long list keeps its first 3 items and long strings, such as drawing paths, are cut. The AI prompt below has it in full."]
       : [],
     cut.map((c) => `- \`${c.path}\` has ${count(c.count, "item")}.`),
     more ? ["Other lists like these are cut the same way."] : [],
@@ -154,15 +154,15 @@ function javascriptSection(slug: string, demo: Demo): string[] {
 function promptSection(slug: string): string[] {
   const prompt = aiPromptFor(slug, "dark");
   if (!prompt) return [];
-  return section("AI prompt", "Paste this into an AI coding assistant to rebuild the example in your own app.", "", fence("markdown", prompt));
+  return section("AI prompt", "Paste this into an AI coding assistant to rebuild the example in your own app. It holds all of the example's data.", "", fence("markdown", prompt));
 }
 
 function linksSection(meta: ChartMeta, site: MarkdownSite): string[] {
   return section(
     "Links",
     `- ${link("Live demo with code", site.url(chartHref(meta)))}`,
-    `- ${link("API reference", apiUrl(meta))}`,
-    `- ${link("FusionCharts docs", docsUrl(meta, DOCS_URL))}`,
+    `- ${link("Settings", site.url(`${settingsPageHref(meta.type)}.md`))}`,
+    `- ${link("Docs", site.url(`${docsHref(meta)}.md`))}`,
   );
 }
 

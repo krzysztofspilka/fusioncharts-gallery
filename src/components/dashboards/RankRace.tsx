@@ -165,8 +165,8 @@ export default function RankRace() {
   const moment = MOMENTS.filter((m) => m.t <= t + 1e-6).at(-1)?.t ?? 0;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      <section aria-label="Race summary" className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-3">
+    <div className="flex flex-col gap-4 sm:gap-6">
+      <section aria-label="Race summary" className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-3">
         <Kpi label="Leader" value={leader.name} swatch={leader.color} note={`${percent(leader.share)} of receipts`} wide />
         <Kpi
           label="All campaigns"
@@ -177,7 +177,7 @@ export default function RankRace() {
         <Kpi label="Top two" value={percent(top2)} note="Combined share" />
       </section>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title="Bar chart race" subtitle="Net receipts">
           <div role="img" aria-label={`Bar chart race of 2024 presidential campaign receipts, ${snap.label}. ${leader.name} leads.`} className="h-[400px] sm:h-[440px]">
             <LiveChart key={`race-${mode}`} kind="race" mode={mode} t={t} onReady={onReady} />
@@ -214,7 +214,7 @@ export default function RankRace() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title="Share history">
           <div role="img" aria-label={`Each campaign's share of receipts from ${monthLabel(0)} to ${snap.label}`} className="h-[280px] sm:h-[360px]">
             <LiveChart key={`history-${mode}`} kind="history" mode={mode} t={t} onReady={onReady} />
@@ -226,7 +226,7 @@ export default function RankRace() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real data:{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {SOURCES[0].name}
@@ -258,7 +258,7 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
               title={`Jump to ${labelAt(m.t)}`}
               className={`flex min-h-8 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition ${active ? "bg-surface2 text-ink" : ahead ? "text-dim hover:bg-surface2 hover:text-ink" : "text-muted hover:bg-surface2 hover:text-ink"}`}
             >
-              <span className="w-20 shrink-0 text-[13px] text-dim tabular-nums">{labelAt(m.t)}</span>
+              <span className="w-20 shrink-0 text-note text-dim tabular-nums">{labelAt(m.t)}</span>
               {m.color && !hidden ? (
                 <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: m.color }} aria-hidden="true" />
               ) : (
@@ -278,12 +278,12 @@ const MomentList = memo(function MomentList({ current, reached, onSeek }: { curr
 function Kpi({ label, value, note, swatch, tone, wide }: { label: string; value: string; note: string; swatch?: string; tone?: "up" | "down"; wide?: boolean }) {
   return (
     <div className={cn("px-4 py-3.5 shadow-[-1px_0_0_0_var(--border),0_-1px_0_0_var(--border)] sm:px-5 sm:py-4", wide && "col-span-2 sm:col-span-1")}>
-      <p className="text-[13px] text-muted">{label}</p>
+      <p className="text-note text-muted">{label}</p>
       <p className="mt-1 flex items-center gap-2 text-[28px] font-light leading-tight tracking-tight text-ink tabular-nums sm:text-3xl">
         {swatch && <span className="h-3 w-3 shrink-0 rounded-[3px]" style={{ background: swatch }} aria-hidden="true" />}
         {value}
       </p>
-      <p className={cn("mt-0.5 text-[13px] tabular-nums", tone === "up" ? TONE_TEXT.ok : tone === "down" ? TONE_TEXT.bad : "text-muted")}>{note}</p>
+      <p className={cn("mt-0.5 text-note tabular-nums", tone === "up" ? TONE_TEXT.ok : tone === "down" ? TONE_TEXT.bad : "text-muted")}>{note}</p>
     </div>
   );
 }

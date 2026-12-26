@@ -173,7 +173,7 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
               onPointerEnter={() => setActive(i)}
               className={cn("flex cursor-pointer items-baseline gap-3 px-3 py-1.5 text-sm", i === active ? "bg-surface2 text-ink" : "text-muted")}
             >
-              <span className="w-[4.5rem] shrink-0 font-mono text-[13px] font-semibold text-ink">{s.code}</span>
+              <span className="w-[4.5rem] shrink-0 font-mono text-note font-semibold text-ink">{s.code}</span>
               <span className="truncate">{s.label}</span>
             </li>
           ))}
@@ -183,7 +183,7 @@ const CommandBar = memo(function CommandBar({ onCommand }: { onCommand: (c: Comm
         id={`${listId}-status`}
         role="status"
         className={cn(
-          "absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded-md border border-line bg-surface px-2 py-1 text-[13px]",
+          "absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded-md border border-line bg-surface px-2 py-1 text-note",
           message?.ok === false ? "text-[#bb1f35] dark:text-[#ff5d6c]" : "text-muted",
           (!message || list.length > 0) && "sr-only",
         )}

@@ -94,7 +94,7 @@ export const SectorMap = memo(function SectorMap({ symbol, mode, narrow, onPick 
           interactive
         />
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-note text-muted">
         <span className="tabular-nums">Down {MAP_RANGE}× usual</span>
         <span aria-hidden="true" className="h-2 w-28 rounded-sm" style={{ background: `linear-gradient(90deg, ${c.heatLow}, ${c.heatMid}, ${c.heatHigh})` }} />
         <span className="tabular-nums">Up {MAP_RANGE}× usual</span>
@@ -114,10 +114,10 @@ export const DailyCloses = memo(function DailyCloses() {
   const days = Array.from({ length: 7 }, (_, k) => today - 7 + k).filter((d) => d > 0);
   return (
     <Panel title="Daily closes" subtitle="Real, as published" className="h-full">
-      <div className="overflow-x-auto">
-        <table className="w-full font-mono text-[13px] tabular-nums">
+      <div className="overflow-x-auto" role="region" aria-label="Table of daily closes" tabIndex={0}>
+        <table className="w-full font-mono text-note tabular-nums">
           <thead>
-            <tr className="font-sans text-[13px] text-muted">
+            <tr className="font-sans text-note text-muted">
               <th scope="col" className="py-1.5 pl-2 text-left font-normal">
                 Day
               </th>
@@ -163,7 +163,7 @@ export const Calendar = memo(function Calendar() {
   const rows = useDeskRead((d) => d.calendar(), 1000, (d) => `${d.epoch}|${d.decided}|${Math.floor(d.clock / 60)}`, "", 500);
   return (
     <Panel title="Fed decisions" subtitle="This year, target range" className="h-full">
-      <div className="grid grid-cols-[3.8rem_minmax(0,1fr)_6.4rem] gap-1.5 px-2 text-[13px] text-muted">
+      <div className="grid grid-cols-[3.8rem_minmax(0,1fr)_6.4rem] gap-1.5 px-2 text-note text-muted">
         <span>Day</span>
         <span>Decision</span>
         <span className="text-right">Range</span>
@@ -241,7 +241,7 @@ export const YieldCurve = memo(function YieldCurve({ mode, narrow }: { mode: Cha
           onReady={onReady}
         />
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Curve key">
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Curve key">
         <Key color={c.today} label="Today" />
         <Key color={c.month} label="A month ago" dashed />
         <Key color={c.change} label="Change, bp" square />

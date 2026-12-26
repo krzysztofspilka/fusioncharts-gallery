@@ -334,7 +334,7 @@ export default function SongContest() {
           stamp={stamp(step)}
           scenario={{ playing: scenario.playing, progress: scenario.progress, duration: SCENARIO_SECONDS, onPlay: runScenario, onStop: () => stopScenarioAt(tNow), label: "Run the final reveal" }}
         />
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2" role="group" aria-label="Step through the votes">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface p-2" role="group" aria-label="Step through the votes">
           <button type="button" className={CONTROL} onClick={() => stepBy(-1)} disabled={step <= 0}>
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9.5 3.5 5 8l4.5 4.5" />
@@ -350,7 +350,7 @@ export default function SongContest() {
         </div>
       </div>
 
-      <section aria-label="Voting status" className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <section aria-label="Voting status" className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <p className="text-lg font-semibold tracking-tight text-ink">{head.title}</p>
           <p className="text-sm text-muted">{head.detail}</p>
@@ -441,5 +441,5 @@ export default function SongContest() {
 }
 
 function Pill({ children }: { children: ReactNode }) {
-  return <span className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{children}</span>;
+  return <span className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">{children}</span>;
 }

@@ -70,6 +70,8 @@ const angular: Builder = (ctx) => {
           showGaugeBorder: "0",
           pivotRadius: "8",
           pivotFillColor: ctx.ink.text,
+          // The first figure of the scale, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "28",
         }),
         colorRange: { color: dialBands(ctx, data.bands) },
         dials: { dial: [{ value: str(data.value), bgColor: ctx.ink.text, baseWidth: "8", radius: "82%", toolText: reading(set) }] },
@@ -379,6 +381,8 @@ const multiNeedle: Builder = (ctx) => {
           showGaugeBorder: "0",
           pivotRadius: "8",
           pivotFillColor: ctx.ink.text,
+          // The first figure of the scale, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "28",
         }),
         colorRange: { color: dialBands(ctx, data.bands) },
         dials: {

@@ -412,7 +412,7 @@ export default function EcommerceOps() {
   const declinesNow = live ? shop.now.dec.reduce((a, v) => a + v, 0) * orderShare(shop, lens) : (rt.decl[rt.decl.length - 1]?.values.reduce((a, v) => a + v, 0) ?? 0);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar status={head.status} title={head.title} detail={head.detail} label="Live status and controls">
         <Pick label="Brand" value={brand === null ? "" : String(brand)} options={BRAND_OPTIONS} onChange={(v) => setBrand(v === "" ? null : Number(v))} />
         <TimeControl value={range} onChange={changeRange} />
@@ -449,7 +449,7 @@ export default function EcommerceOps() {
         <KpiTile label="Avg order" value={money(k.aov, cur, true)} delta={pctDelta(k.aov, k.aovLy, "")} note="vs last year" />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Sales per minute by brand"
@@ -463,7 +463,7 @@ export default function EcommerceOps() {
             label={`Stacked area chart of sales per minute by brand over the last ${streamMinutes >= 1440 ? "24 hours" : `${streamMinutes} minutes`}, with the same minute last year as a dashed line${crossed !== null ? ", and a marker where GMV crossed the daily target" : ""}`}
             className="h-[300px] w-full sm:h-[360px] xl:h-auto xl:min-h-[360px] xl:flex-1"
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             {shownBrands.map((b) => (
               <Key key={b} color={brandColors[b]} label={BRANDS[b].name} />
             ))}
@@ -488,7 +488,7 @@ export default function EcommerceOps() {
             events={mapEvents}
             pings={pings}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Map key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Map key">
             <Key color={C.teal[mode]} label="Black Friday live" />
             <Key color={C.blue[mode]} label="Before local midnight" />
           </ul>
@@ -505,7 +505,7 @@ export default function EcommerceOps() {
             {...keep("heat")}
             events={heatEvents}
           />
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map key">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Heat map key">
             {HEAT_BANDS.map((b) => (
               <Key key={b.label} color={b.color[mode]} label={b.label} />
             ))}
@@ -537,7 +537,7 @@ export default function EcommerceOps() {
             </ul>
             <div className="mt-4 flex items-baseline justify-between gap-2">
               <p className={LABEL}>Declines a minute by provider</p>
-              <p className="text-[13px] tabular-nums text-muted">{declinesNow < 10 ? declinesNow.toFixed(1) : fmtInt(declinesNow)} now</p>
+              <p className="text-note tabular-nums text-muted">{declinesNow < 10 ? declinesNow.toFixed(1) : fmtInt(declinesNow)} now</p>
             </div>
             <LiveChart
               packs={WIDGETS}
@@ -561,7 +561,7 @@ export default function EcommerceOps() {
             build={buildFor("pareto")}
             {...keep("pareto")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={C.violet[mode]} label="Revenue" />
             <Key color={C.teal[mode]} label="Cumulative share" line />
             <Key status="watch" label="Under 1 day of cover" />
@@ -605,7 +605,7 @@ export default function EcommerceOps() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">{GROUP} is fictional, and every number on this screen is simulated.</p>
+      <p className="text-note text-muted">{GROUP} is fictional, and every number on this screen is simulated.</p>
     </div>
   );
 }

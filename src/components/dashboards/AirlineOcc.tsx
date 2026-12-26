@@ -620,7 +620,7 @@ export default function AirlineOcc() {
   const bands = [...sankey.links.filter((f) => f.key === "miss"), ...sankey.links.filter((f) => f.key !== "miss" && !f.key.endsWith("Other")).sort((x, y) => y.pax - x.pax).slice(0, 5)];
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar status={headline.status} title={headline.title} detail={headline.detail} label="Operations status">
         <HubSelect value={hub} onChange={pickHub} levels={hubLevel} />
         <TimeControl value={range} onChange={changeRange} />
@@ -628,9 +628,9 @@ export default function AirlineOcc() {
       </StatusBar>
 
       {range === "replay" && replay && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+        <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
           <PlayPause running={replayOn} onToggle={() => setReplayOn((r) => !r)} />
-          <label htmlFor="airline-replay" className="shrink-0 text-[13px] text-muted">
+          <label htmlFor="airline-replay" className="shrink-0 text-note text-muted">
             Replay
           </label>
           <input
@@ -647,7 +647,7 @@ export default function AirlineOcc() {
             className="w-full accent-[var(--brand)]"
             aria-valuetext={`${dateLabel(replay.t)} ${clock(replay.t)}`}
           />
-          <span className="shrink-0 text-[13px] tabular-nums text-ink">
+          <span className="shrink-0 text-note tabular-nums text-ink">
             {clock(replay.t)} of {clock(sim.t)}
           </span>
         </div>
@@ -673,7 +673,7 @@ export default function AirlineOcc() {
         <KpiTile label="Pax at risk" value={fmtInt(riskNow)} unit="pax" delta={deltaOf(riskNow, ago("risk"))} spark={sparks.risk} status={riskStatus} note="Simulated" />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-12"
           title="Aircraft rotations"
@@ -787,8 +787,8 @@ export default function AirlineOcc() {
         <Panel className="md:col-span-2 xl:col-span-7" title="Hub on-time performance" subtitle={real ? `${win.label}, all airlines` : win.label}>
           <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
             <span />
-            <span className="text-[13px] text-muted">Departures, {D15_TARGET}% target</span>
-            <span className="text-[13px] text-muted">Arrivals, {A14_TARGET}% target</span>
+            <span className="text-note text-muted">Departures, {D15_TARGET}% target</span>
+            <span className="text-note text-muted">Arrivals, {A14_TARGET}% target</span>
             {HUBS.map((h, i) => {
               const v0 = pct(at(winSums, i, M_D0), at(winSums, i, M_DEP));
               const v14 = pct(at(winSums, i, M_A14), at(winSums, i, M_ARR));
@@ -917,7 +917,7 @@ export default function AirlineOcc() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Hub flights are real, from {REAL_DAY.label}. The airline is simulated. Sources:{" "}
         <a href={REAL_SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {REAL_SOURCES[0].name}

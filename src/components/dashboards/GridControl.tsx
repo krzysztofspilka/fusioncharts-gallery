@@ -465,7 +465,7 @@ export default function GridControl() {
   const netImport = view.links.reduce((a, v) => a + v, 0);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar status={head.status} title={head.title} detail={head.detail} meta={`22 Apr ${clock(view.t)}`} label="Grid status">
         <TimeControl value={range} onChange={changeRange} />
         <ScenarioButton playing={!!grid.sc} progress={grid.sc ? grid.sc.k / SCENARIO_TICKS : 0} duration={SCENARIO_TICKS} onPlay={play} onStop={stop} label="Play scenario" />
@@ -517,7 +517,7 @@ export default function GridControl() {
         />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Network single-line diagram"
@@ -561,7 +561,7 @@ export default function GridControl() {
           )}
         </Panel>
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:col-span-2 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 md:col-span-2 md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
           <Panel
             title="System frequency"
             subtitle={
@@ -734,7 +734,7 @@ export default function GridControl() {
             onReady={keep("links")}
           />
           {linkOut.length > 0 && (
-            <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
+            <p className="mt-2 flex items-center gap-1.5 text-note text-muted">
               <StatusBadge status="offline" label="Tripped" />
               {linkOut[0].name}, {fmt(linkOut[0].cap)} MW
             </p>

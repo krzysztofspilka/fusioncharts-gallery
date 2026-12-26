@@ -144,7 +144,7 @@ export function Sources({ sources, className }: { sources: readonly Source[]; cl
 export function Fact({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <div className="min-w-0 rounded-lg border border-line bg-surface2 px-3 py-2">
-      <dt className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-dim">{label}</dt>
+      <dt className="truncate font-mono text-[11px] uppercase tracking-[0.12em] text-dim">{label}</dt>
       <dd className="mt-0.5 truncate text-base tabular-nums text-ink">
         {value}
         {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}

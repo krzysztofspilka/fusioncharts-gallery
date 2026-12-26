@@ -287,9 +287,16 @@ const QUADRANT_DATASET = [
   '  anchorradius: "6",',
   "  data: items",
   "    .filter((d) => (d.y >= split.y ? 0 : 2) + (d.x >= split.x ? 1 : 0) === q)",
-  "    .map((d) => ({ x: String(d.x), y: String(d.y), displayvalue: d.name, tooltext: `<b>${d.name}</b><br>${d.y} mg vitamin C<br>${d.x} g fiber` })),",
+  "    .map((d) => ({",
+  "      x: String(d.x), y: String(d.y), displayvalue: d.name,",
+  "      ...(labelPadding.has(d.name) ? { valuepadding: labelPadding.get(d.name) } : {}),",
+  "      tooltext: `<b>${d.name}</b><br>${d.y} mg vitamin C<br>${d.x} g fiber`,",
+  "    })),",
   "}))",
 ].join("\n");
+
+/** Names keep clear of the nearest dot, the line between the quarters and a quarter's own name: below zero, a name goes under its dot. */
+const FRUIT_PADDING: Record<string, string> = { Pineapple: "0", Grapes: "12", Blackberries: "-30", Raspberries: "12" };
 
 /** Which quarter an item falls in: 0 top left, 1 top right, 2 bottom left, 3 bottom right. */
 const quarterOf = (d: { x: number; y: number }, split: { x: number; y: number }) => (d.y >= split.y ? 0 : 2) + (d.x >= split.x ? 1 : 0);
@@ -327,7 +334,7 @@ export const quadrantChart: Builder = (ctx) => {
           quadrantLineIsDashed: "1",
           quadrantLabelFontSize: "13",
           showValues: "1",
-          valueFontSize: "12",
+          valueFontSize: "11",
           showLegend: "0",
           drawCrossLine: "0",
         }),
@@ -340,7 +347,13 @@ export const quadrantChart: Builder = (ctx) => {
           anchorradius: "6",
           data: items
             .filter((d) => quarterOf(d, split) === q)
-            .map((d) => ({ x: String(d.x), y: String(d.y), displayvalue: d.name, tooltext: `<b>${d.name}</b><br>${d.y} mg vitamin C<br>${d.x} g fiber` })),
+            .map((d) => ({
+              x: String(d.x),
+              y: String(d.y),
+              displayvalue: d.name,
+              ...(FRUIT_PADDING[d.name] ? { valuepadding: FRUIT_PADDING[d.name] } : {}),
+              tooltext: `<b>${d.name}</b><br>${d.y} mg vitamin C<br>${d.x} g fiber`,
+            })),
         })),
       },
       code: {
@@ -352,6 +365,7 @@ export const quadrantChart: Builder = (ctx) => {
           `const quarters = ${list(quarters)};`,
           `const colors = ${list(colors)};`,
           `const ticks = ${list(ticks)};`,
+          `const labelPadding = new Map(Object.entries(${json(FRUIT_PADDING)}));`,
         ].join("\n"),
         fields: { categories: TICKS, dataset: QUADRANT_DATASET },
       },
@@ -387,11 +401,10 @@ const LABELED_DATASET = [
 ].join("\n");
 
 /**
- * Labels sit 2 px above their points. On a phone the x-axis is narrow, and three would touch a neighbour's: Venus and
- * Uranus put theirs below the point instead (-30 px clears the point and the label's own height), and Neptune lifts its
- * own clear of Saturn's.
+ * Labels sit 2 px above their points, where four would touch a neighbour's: Mercury, Venus and Uranus put theirs below
+ * the point instead (-30 px clears the point and the label's own height), and Neptune lifts its own clear of Saturn's.
  */
-const LABEL_PADDING: Record<string, string> = { Venus: "-30", Uranus: "-30", Neptune: "12" };
+const LABEL_PADDING: Record<string, string> = { Mercury: "-30", Venus: "-30", Uranus: "-30", Neptune: "12" };
 
 /** A dashed line marks a reference value along the x-axis, named under the axis where it crosses. */
 export const scatterWithLabels: Builder = (ctx) => {

@@ -322,7 +322,7 @@ const relativeStrength: Builder = (ctx) => {
     if (k === 0 || ahead(row) === ahead(rows[k - 1]) || next.length < 3 || next.some((r) => ahead(r) !== ahead(row))) return [];
     return [pin("Ratio", String(row[0]), ahead(row) ? "A" : "B", `Week of ${row[0]}: ${ahead(row) ? "the ratio rises above its average, the yen pulls ahead" : "the ratio falls below its average, the yen falls behind"}`)];
   });
-  const names = ["Yen", "Euro", "Ratio", "10-week average", "Even with the euro (100)"];
+  const names = ["Yen", "Euro", "Ratio", "10-week average", "Even"];
   return {
     config: {
       type: ctx.meta.type,
@@ -330,8 +330,8 @@ const relativeStrength: Builder = (ctx) => {
         ...realHeading(ctx),
         xAxis: WEEK_AXIS,
         yAxis: [
-          { title: "Value in dollars, 2 Jan = 100", min: floorOf(rows.map((r) => Number(r[1])), rows.map((r) => Number(r[2]))), plot: [lineIn("Yen"), lineIn("Euro")] },
-          { title: "Yen / euro", min: floorOf(rows.map((r) => Number(r[3])), rows.map((r) => Number(r[4]))), plot: [lineIn("Ratio"), lineIn("10-week average"), levelIn("Even with the euro (100)")] },
+          { title: "Value, 2 Jan = 100", min: floorOf(rows.map((r) => Number(r[1])), rows.map((r) => Number(r[2]))), plot: [lineIn("Yen"), lineIn("Euro")] },
+          { title: "Yen / euro", min: floorOf(rows.map((r) => Number(r[3])), rows.map((r) => Number(r[4]))), plot: [lineIn("Ratio"), lineIn("10-week average"), levelIn("Even")] },
         ],
         datamarker: crossings,
       }),

@@ -1,0 +1,48 @@
+---
+import "@/components/docs/docs.css";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Blocks from "@/components/docs/Blocks.astro";
+import DocTile from "@/components/docs/DocTile.astro";
+import DocsSearchButton from "@/components/docs/DocsSearchButton.astro";
+import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
+import { withBase } from "@/lib/base-path";
+import { DOCS_DESCRIPTION, DOCS_TAGLINE, DOCS_TITLE, HOME_FRAMEWORKS, HOME_GROUPS } from "@/lib/docs/home";
+import { docHref, OUTLINE, sectionHref } from "@/lib/docs/outline";
+import { getDocPage } from "@/lib/docs/pages";
+import { renderDoc } from "@/lib/docs/render";
+import { tileColumns } from "@/lib/docs/tiles";
+
+/** The docs' home: search, the reader's framework, the sections, and one chart to change by hand. */
+const QUICK_START = "getting-started/quick-start";
+const example = renderDoc(getDocPage(docHref("getting-started", "quick-start"))!.markdown, { link: withBase }).blocks.filter((block) => block.kind === "example").slice(0, 1);
+const frameworks = OUTLINE.find(({ slug }) => slug === "frameworks")!.pages;
+---
+
+<SiteLayout title={DOCS_TITLE} description={DOCS_DESCRIPTION}>
+  <div class={`${SIDEBAR_PAGE} page-room`}>
+    <PageHeader title={DOCS_TITLE} subtitle={DOCS_TAGLINE} />
+    <div class="mt-8"><DocsSearchButton /></div>
+    <section aria-labelledby="frameworks" class="mt-10">
+      <h2 id="frameworks" class="pop-heading mb-4">Start with your framework</h2>
+      <ul class="docs-tiles docs-tiles-small" style={`--columns: ${HOME_FRAMEWORKS.length}`}>
+        {HOME_FRAMEWORKS.map((slug) => <DocTile href={docHref("frameworks", slug)} name={frameworks.find((page) => page.slug === slug)!.label} logo={slug} tint="sky" />)}
+      </ul>
+    </section>
+    {
+      HOME_GROUPS.map(({ title, tint, sections }) => (
+        <section aria-label={title} class="mt-10">
+          <h2 class="pop-heading mb-4">{title}</h2>
+          <ul class="docs-tiles" style={`--columns: ${tileColumns(sections.length)}`}>
+            {sections.map((slug) => OUTLINE.find((section) => section.slug === slug)!).map(({ slug, label, about }) => (
+              <DocTile href={sectionHref(slug)} name={label} line={about} tint={tint} />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <section aria-labelledby="try" class="doc mt-14">
+      <h2 id="try" class="!mt-0">Change a number, and the chart follows</h2>
+      <Blocks blocks={example} page={QUICK_START} />
+    </section>
+  </div>
+</SiteLayout>

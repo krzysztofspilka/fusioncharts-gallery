@@ -12,7 +12,7 @@ import { stateProj, toMap } from "./WildfireSmoke.geo";
 import { DIP_SITES } from "./WildfireSmoke.incident";
 import { AQI_CATS } from "./WildfireSmoke.sim";
 
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 export const SELECT =
   "h-9 max-w-full rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
@@ -376,7 +376,7 @@ export function MapLegend({ mode, state, modelled, ages, onAges }: { mode: Chart
               <li key={c.name} className="inline-flex items-center gap-1.5">
                 <Swatch color={AQI_COLOR[mode][k]} />
                 {c.name}
-                <span className="font-mono text-[11px] tabular-nums text-dim">
+                <span className="font-mono text-2xs tabular-nums text-dim">
                   {c.lo}–{c.hi}
                 </span>
               </li>
@@ -387,7 +387,7 @@ export function MapLegend({ mode, state, modelled, ages, onAges }: { mode: Chart
         <div className="min-w-0">
           <p className={LABEL}>People in Unhealthy air or worse, by state</p>
           <div className="mt-1.5 h-2.5 w-64 max-w-full rounded-full" style={{ backgroundImage: `linear-gradient(to right, ${stops})` }} aria-hidden="true" />
-          <div className="mt-1 flex w-64 max-w-full justify-between font-mono text-[11px] tabular-nums text-dim">
+          <div className="mt-1 flex w-64 max-w-full justify-between font-mono text-2xs tabular-nums text-dim">
             {RAMP.map((r) => (
               <span key={r.value}>{r.label}</span>
             ))}
@@ -423,7 +423,7 @@ export function MapLegend({ mode, state, modelled, ages, onAges }: { mode: Chart
             ].map((s) => (
               <span key={s.size} className="inline-flex items-center gap-1">
                 <FlameIcon color={AGE_COLOR.h6[mode]} size={s.size} mode={mode} />
-                <span className="font-mono text-[11px] tabular-nums text-dim">{s.text}</span>
+                <span className="font-mono text-2xs tabular-nums text-dim">{s.text}</span>
               </span>
             ))}
           </span>
@@ -446,7 +446,7 @@ export function MapLegend({ mode, state, modelled, ages, onAges }: { mode: Chart
 }
 
 export function Pill({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.1em] text-dim">{children}</span>;
+  return <span className="inline-flex items-center rounded-md border border-line px-1.5 py-0.5 font-mono text-2xs uppercase tracking-[0.1em] text-dim">{children}</span>;
 }
 
 export function Fact({ label, value, note, className }: { label: string; value: string; note?: string; className?: string }) {
@@ -568,7 +568,7 @@ export function IncidentLegend({ mode, narrow }: { mode: ChartMode; narrow: bool
           Division tags are lettered clockwise from the heel, with the units working each one. Green is lined. Amber is partly lined. Red is open. Aircraft fly in daylight only.
         </p>
       )}
-      <p className="text-[11px] text-dim">Base map: US Census TIGER/Line, USGS</p>
+      <p className="text-2xs text-dim">Base map: US Census TIGER/Line, USGS</p>
     </div>
   );
 }

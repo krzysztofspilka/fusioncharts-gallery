@@ -1,5 +1,5 @@
 import { BRENT_SOURCES, FX_SOURCES, WEIGHTS_SOURCE } from "@/lib/real-data/markets-shared";
-import type { Real, RealCopy } from "@/lib/real-data/types";
+import type { Real, RealCopy, Source } from "@/lib/real-data/types";
 
 /**
  * The Stock & Trading demos that draw open data: their titles, notes and sources. The values come from
@@ -13,6 +13,21 @@ export interface StockData {
 }
 
 const YEN: Pick<RealCopy, "source" | "prefix" | "yAxis"> = { source: ["Federal Reserve", "ECB"], prefix: "¥", yAxis: "Yen per dollar" };
+
+/** Where the news on "Stock Events and Levels" comes from. Two sources confirm each event. */
+const YEN_NEWS: readonly Source[] = [
+  { name: "Ministry of Finance, Japan: yen bought, April to June 2026", url: "https://www.mof.go.jp/english/policy/international_policy/reference/feio/quarter/2026_2Qe.html" },
+  { name: "Ministry of Finance, Japan: yen bought, July to September 2026", url: "https://www.mof.go.jp/english/policy/international_policy/reference/feio/quarter/2026_3Qe.html" },
+  { name: "LSEG: Japan's intervention of 2026, and those before it", url: "https://www.lseg.com/en/insights/ftse-russell/time-for-an-intervention" },
+  { name: "The Nation: Japan's record day", url: "https://www.nationthailand.com/business/banking-finance/40073293" },
+  { name: "S&P Global: The joint intervention of July 2026", url: "https://www.spglobal.com/market-intelligence/en/news-insights/research/2026/08/picture-this-us-japan-yen-intervention-financial-stability" },
+  { name: "Brookings: Tariff turmoil in markets", url: "https://www.brookings.edu/articles/tariff-turmoil-in-markets/" },
+  { name: "Bloomberg: The yen after the US tariffs", url: "https://www.bloomberg.com/news/articles/2025-04-02/yen-outperforms-major-peers-as-trump-tariffs-fuel-haven-bid" },
+  { name: "MUFG: The yen after the party vote of October 2025", url: "https://mufgresearch.com/fx/markets-focus-ldp-leadership-election-yen-weakens-after-takaichis-victory/" },
+  { name: "Fortune: The dollar and the yen after the party vote", url: "https://fortune.com/2025/10/05/dollar-vs-yen-japan-prime-minister-sanae-takaichi-bonds-us-debt-treasury-yield/" },
+  { name: "Al Jazeera: Japan's highest rate since 1995", url: "https://aljazeera.com/economy/2026/12/18/japan-hikes-interest-rates-to-highest-level-since-1995" },
+  { name: "Trading Economics: Japan raises its policy rate", url: "https://tradingeconomics.com/japan/interest-rate/news/511284" },
+];
 
 const WEEKLY =
   "Each candle is one week of the Federal Reserve's noon buying rates in New York. It opens at the week's first rate and closes at its last, and its wick spans the week's range. The ECB's reference rates confirm every day within 2.2%.";
@@ -46,10 +61,12 @@ const DATA = {
     note: "Each line is a currency's value in US dollars at each week's last noon buying rate from the Federal Reserve in New York. The ECB's reference rates confirm every day within 2.2%.",
     sources: FX_SOURCES,
   },
-  "stock-events-and-levels": weeklyYen(
-    "The dollar in yen, weekly, with its highs and lows marked",
-    `${WEEKLY} The flags mark highs and lows in the Fed's rates. The lines are round numbers where the rate turned more than once.`,
-  ),
+  "stock-events-and-levels": {
+    copy: { caption: "The dollar in yen, and the news that moved it", source: ["Federal Reserve", "Japan's Ministry of Finance"], prefix: "¥", yAxis: "Yen per dollar" },
+    data: { first: "2025-01-06" },
+    note: `${WEEKLY} The columns are the yen that Japan's finance ministry bought in the week, which it publishes day by day. It reports none in the other weeks up to 26 November 2026. The flags mark news on the days the sources give.`,
+    sources: [...FX_SOURCES, ...YEN_NEWS],
+  },
   "heikin-ashi": weeklyYen("The dollar in yen as weekly Heikin Ashi candles", `${WEEKLY} Heikin Ashi averages each candle with the one before.`),
   "market-map": {
     copy: { caption: "Dollar index currencies: weight and change in 2026", source: ["Federal Reserve", "ECB"], suffix: "%" },

@@ -1,0 +1,50 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import "@/components/website/trial.css";
+import "@/components/website/trial-split.css";
+import Brands from "@/components/website/Brands.astro";
+import Frame from "@/components/website/Frame.astro";
+import Stars from "@/components/website/Stars.astro";
+import { TrialSplit } from "@/components/website/TrialSplit";
+import { withBase } from "@/lib/base-path";
+import { getChart } from "@/lib/catalog";
+import { thumbnailPath } from "@/lib/routes";
+import { BRANDS, FACTS } from "@/lib/website/proof";
+import { TRIAL_SPLIT } from "@/lib/website/trial";
+
+// A temporary page, to compare with `free-trial.astro`: the whole offer on one screen, and no chart to work with.
+const { heading, line, wall } = TRIAL_SPLIT;
+const ratings = FACTS.filter((fact) => fact.stars);
+// Some pictures are the demo in its dark theme, but none in the column that fades out beside the form.
+const columns = wall.map((slugs, column) => slugs.map((slug, i) => ({ slug, name: getChart(slug)!.title, mode: column === 1 && i % 3 === 0 ? ("dark" as const) : ("light" as const) })));
+---
+
+<SiteLayout title="Try FusionCharts free for 14 days" description={`${line} No credit card.`}>
+  <Frame shapes={false}>
+    <div class="split">
+      <section class="split-start" aria-labelledby="title">
+        <h1 id="title" class="web-title-hero">{heading}</h1>
+        <p class="web-lead">{line}</p>
+        <TrialSplit client:load />
+        <ul class="split-rated">
+          {ratings.map(({ value, stars, name, detail, href }) => <li><a href={href} target="_blank" rel="noopener"><Stars of={stars!} /><strong>{value}</strong> {name}, {detail}</a></li>)}
+        </ul>
+      </section>
+      <div class="split-wall">
+        <div class="split-columns" role="img" aria-label="Pictures of FusionCharts demos">
+          {columns.map((pictures) => (
+            <div class="split-column">
+              {[...pictures, ...pictures].map(({ slug, mode }) => (
+                <img class:list={[mode]} src={withBase(thumbnailPath(mode, slug))} alt="" width="320" height="180" decoding="async" />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <section class="split-brands" aria-labelledby="brands">
+        <h2 id="brands">28,000 companies build with FusionCharts</h2>
+        <Brands names={BRANDS.slice(0, 16)} single />
+      </section>
+    </div>
+  </Frame>
+</SiteLayout>

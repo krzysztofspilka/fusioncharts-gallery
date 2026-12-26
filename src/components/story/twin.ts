@@ -4,7 +4,7 @@ import { heading, inline, link, section, sentence, table, twin, type MarkdownSit
 import { ROUTES } from "@/lib/routes";
 
 /** The story is the home page. */
-const SHOWCASE_PATH = ROUTES.home;
+const SHOWCASE_PATH = ROUTES.story;
 
 function quoteLines(q: Quote): string[] {
   return [`> ${inline(q.text)}`, ">", `> ${q.who}, ${q.work}. ${q.cite}`, ""];
@@ -51,7 +51,7 @@ function sourcesSection(model: StoryModel): string[] {
 /** The story as Markdown: every chapter's words, each chart's data as tables, every quotation and every source. */
 export function showcaseTwin(model: StoryModel, site: MarkdownSite): string {
   return twin(
-    { title: STORY_TITLE, description: STORY_DESCRIPTION, path: SHOWCASE_PATH, type: "home" },
+    { title: STORY_TITLE, description: STORY_DESCRIPTION, path: SHOWCASE_PATH, type: "landing" },
     site,
     [
       `**${OPENING.heading}**`,

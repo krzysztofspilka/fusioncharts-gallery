@@ -11,7 +11,8 @@ pnpm test:unit:watch   # while you work
 
 | File | What it covers |
 | --- | --- |
-| `unit/redirects.test.ts` | The list of old addresses and the Netlify `_redirects` file. Each address has one rule, and each lands on a page of the new site in one step. Every address the Next.js site had, frozen in `unit/fixtures/nextjs-addresses.ts`, still has its rule |
+| `unit/redirects.test.ts` | The list of old addresses and the Netlify `_redirects` file. Each address has one rule, and each lands on a page of the new site in one step. Every address the Next.js site had, frozen in `unit/fixtures/nextjs-addresses.ts`, still has its rule. So does every address of the old fusioncharts.com, frozen in `unit/fixtures/fusioncharts-addresses.txt` |
+| `unit/website-company.test.ts` | Each customer story has its entry in search, and the reseller list holds companies only |
 | `unit/navigation.test.ts` | Which section and sidebar a page belongs to, and Prev and Next. Every demo has its own slug and one category |
 | `unit/maps.test.ts` | The map tree and map search. Map addresses and the seeded sample data |
 | `unit/share-link.test.ts` | Theme Editor share links. A good link round-trips, with every row the data grid allows and a palette applied in either mode, and a bad one is cleaned or refused |
@@ -31,7 +32,7 @@ pnpm test:unit:watch   # while you work
 | `unit/story-numbers.test.ts` | The home page story's scales and figures |
 | `unit/comparisons.test.ts` | The Comparisons section: each library's facts and sources, and its pages in the sitemap and the Markdown twins |
 | `unit/data-sources.test.ts` | The Data sources catalog, its pages and their Markdown twins. Every tile has short copy and a documentation link. A tile that says FusionCharts does the work proves it with FusionCharts' own page. Each page has its words, its code in every framework and sample files of this site, and the rows a page parses itself are read right. The sample feed gives the same answer from the Astro endpoint and from the second edge function |
-| `unit/integrations.test.ts` | The Integrations catalog: short copy, a page and a Markdown twin for each. The code its pages show exists, the example projects share the same chart files, and the figures match the confirmed data, in the Python and DuckDB projects too |
+| `unit/integrations.test.ts` | The Integrations catalog: short copy, a page and a Markdown twin for each. The code its pages show exists, the example projects share the same chart files, no demo is older than its project, and the figures match the confirmed data, in the projects that keep them as CSV or JSON too |
 | `unit/catalog-data.test.ts` | The catalog covers every chart type, and every builder and snippet is whole. Real demos ignore the seed and cite two sources or more, and simulated ones say so |
 | `unit/code-tab.test.ts` | Demos that work out their data in the Code tab print code that gives the chart's own data. Every Svelte snippet runs too |
 | `unit/stock.test.ts` | The Stock & Trading builders. Each demo builds its config and table, and the indicator maths matches the code printed beside it |
@@ -77,7 +78,7 @@ There are two projects. `chromium` is desktop Chrome at 1280 by 720, and `mobile
 | `solutions.spec.ts` | The Solutions page and its dashboard links | desktop and mobile |
 | `comparisons.spec.ts` | The Comparisons section, from its overview to one comparison with its sources. The Dynamic Comparison adds and removes libraries, and keeps them in the address | desktop and mobile |
 | `data-sources.spec.ts` | The Data sources overview: every tile and its link, one color per category, and the sidebar. Then each page: its card, its text, and its demo answering real typing, picks, a pasted range and a file | desktop and mobile |
-| `integrations.spec.ts` | The Integrations section: every tile, then each page. Every live demo draws, and answers a real click with a new drawing. Every example project shows its picture and its files | desktop and mobile |
+| `integrations.spec.ts` | The Integrations section: every tile, then each page. Every demo draws, answers a real click with a new drawing and takes the card's theme | desktop and mobile |
 | `accessibility.spec.ts` | axe checks in both site themes on one page per template, the phone panels when open, and the command menu as a combobox | desktop and mobile |
 | `discovery.spec.ts` | llms.txt and every link in it, robots.txt agrees with the pages' robots tag, the sitemap is valid XML and every page in it answers. One page of each kind has its canonical, its Markdown twin and JSON-LD that matches its breadcrumbs. Runs with JavaScript off | desktop |
 | `markdown.spec.ts` | One Markdown twin of each kind is served as Markdown and matches its page's description. Its links lead to real pages, and demo pages link to their twin. Runs in Node | desktop |

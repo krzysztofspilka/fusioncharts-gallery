@@ -1,0 +1,20 @@
+{
+  "name": "fusioncharts-jquery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "fusioncharts": "^4.2.3",
+    "jquery": "^4.1.0",
+    "jquery-fusioncharts": "^2.0.1"
+  },
+  "devDependencies": {
+    "@types/jquery": "^4.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

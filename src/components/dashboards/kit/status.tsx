@@ -71,7 +71,7 @@ export function StatusBadge({ status, label, className }: { status: Status; labe
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium leading-5",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-note font-medium leading-5",
         tone ? cn(TONE_SOFT[tone], TONE_TEXT[tone]) : "bg-surface2 text-dim",
         className,
       )}
@@ -114,23 +114,23 @@ export function KpiTile({
 }) {
   const deltaTone: Tone | null = delta?.good === undefined || delta.direction === "flat" ? null : delta.good ? "ok" : "bad";
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface px-4 py-2.5">
+    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-surface px-4 py-3 sm:px-5 sm:py-4">
       <dt className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="line-clamp-2 min-w-0 text-[13px] leading-[18px] text-muted">{label}</span>
+        <span className="line-clamp-2 min-w-0 text-note leading-[18px] text-muted">{label}</span>
         {status && status !== "normal" && <StatusBadge status={status} />}
       </dt>
       <dd className={cn("mt-0.5 truncate text-[1.75rem] font-medium leading-[30px] tabular-nums tracking-tight", status && status !== "normal" ? statusText(status) : "text-ink")}>
         {value}
         {unit && <span className="ml-1 text-sm font-normal text-muted">{unit}</span>}
       </dd>
-      <dd className="flex min-h-[18px] flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-[18px]">
+      <dd className="flex min-h-[18px] flex-wrap items-center gap-x-2 gap-y-0.5 text-note leading-[18px]">
         {delta && (
           <span className={cn("inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums", deltaTone ? TONE_TEXT[deltaTone] : "text-muted")}>
             <span aria-hidden="true">{delta.direction === "up" ? "▲" : delta.direction === "down" ? "▼" : "▶"}</span>
             {delta.text}
           </span>
         )}
-        {note && <span className="min-w-0 truncate text-muted">{note}</span>}
+        {note && <span className="min-w-0 text-muted">{note}</span>}
       </dd>
       {spark && (
         <dd className="hidden sm:block">
@@ -174,11 +174,11 @@ export function KpiGrid(props: KpiGridProps) {
   if (props.oneRow) {
     return (
       <div className="@container">
-        <dl className={cn("grid grid-cols-2 gap-3 @[60rem]:gap-4", KPI_ONE_ROW[props.count], className)}>{children}</dl>
+        <dl className={cn("grid grid-cols-2 gap-3 @[60rem]:gap-5", KPI_ONE_ROW[props.count], className)}>{children}</dl>
       </div>
     );
   }
-  return <dl className={cn("grid grid-cols-2 gap-3 lg:gap-4", KPI_COLS[count] ?? "sm:grid-cols-3 lg:grid-cols-4", className)}>{children}</dl>;
+  return <dl className={cn("grid grid-cols-2 gap-3 lg:gap-5", KPI_COLS[count] ?? "sm:grid-cols-3 lg:grid-cols-4", className)}>{children}</dl>;
 }
 
 export interface Alert {
@@ -203,14 +203,14 @@ export function AlertRail({ alerts, empty = "No active alerts", onSelect, classN
         const body = (
           <>
             <span className="flex items-center justify-between gap-2">
-              <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-semibold leading-5", statusText(a.status))}>
+              <span className={cn("inline-flex items-center gap-1.5 text-note font-semibold leading-5", statusText(a.status))}>
                 <StatusIcon status={a.status} />
                 {STATUS_LABEL[a.status]}
               </span>
-              <span className="text-[13px] leading-5 tabular-nums text-muted">{a.time}</span>
+              <span className="text-note leading-5 tabular-nums text-muted">{a.time}</span>
             </span>
             <span className="mt-0.5 block text-sm font-medium text-ink">{a.title}</span>
-            {a.detail && <span className="mt-0.5 block text-[13px] leading-5 text-muted">{a.detail}</span>}
+            {a.detail && <span className="mt-0.5 block text-note leading-5 text-muted">{a.detail}</span>}
           </>
         );
         const frame = cn("block w-full rounded-lg border-l-2 bg-surface2/60 px-3 py-2.5 text-left", STATUS_BORDER[a.status]);
@@ -334,15 +334,15 @@ export function StatusBar({
   className?: string;
 }) {
   return (
-    <section aria-label={label} className={cn("flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:px-5", className)}>
-      <div className="flex min-w-0 flex-1 basis-72 items-center gap-3">
+    <section aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3 sm:px-6 sm:py-4", className)}>
+      <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">
         <StatusIcon status={status} className="size-5" />
         <p className="min-w-0">
           <span className="block truncate text-base font-semibold text-ink" aria-live="polite">
             <span className="sr-only">{STATUS_LABEL[status]}: </span>
             {title}
           </span>
-          {detail && <span className="block truncate text-sm text-muted">{detail}</span>}
+          {detail && <span className="block text-sm text-muted">{detail}</span>}
         </p>
       </div>
       {(meta || children) && (

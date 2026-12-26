@@ -105,6 +105,7 @@ export const project: ChartGroup = {
       blurb: "Phases and milestones on one schedule",
       tags: ["gantt", "summary tasks", "milestones", "dependencies", "schedule"],
       related: ["gantt-with-dependencies", "gantt-with-non-working-days", "gantt-with-progress", "gantt-with-critical-path", "gantt-with-work-breakdown", "serpentine-timeline"],
+      tall: true,
       minWidth: 640,
       aspect: "4/3",
       phoneAspect: "3/5",

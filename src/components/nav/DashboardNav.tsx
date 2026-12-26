@@ -1,6 +1,6 @@
 import { DASHBOARD_CATEGORIES, DASHBOARD_ORDER, DASHBOARD_TINT, dashboardHref, type Dashboard } from "@/lib/dashboards";
 import { ROUTES } from "@/lib/routes";
-import { NavGroup, NavList, NavNoMatch, NavOverview, NavRow, NavSearch } from "@/components/nav/parts";
+import { NavGroup, NavOverview, NavRow } from "@/components/nav/parts";
 import { iconSprite } from "@/components/nav/sprite";
 
 /** A small screen of panels in the category's colour, beside each dashboard in the sidebar. */
@@ -17,7 +17,7 @@ function PanelsGlyph({ tint }: { tint: string }) {
 /** What the filter box looks in, the same fields as `matchesDashboard`. */
 const searchText = (d: Dashboard) => [d.title, d.tagline, d.category, d.summary, d.audience].join("\n").toLowerCase();
 
-/** Every dashboard, grouped by category, for the frame in `Sidebar.astro`. Static HTML: `path` is the current page's address. */
+/** Every dashboard, grouped by category, for its fold in `DemoNav.astro`. Static HTML: `path` is the current page's address. */
 export function DashboardNav({ path }: { path: string }) {
   const sprite = iconSprite("nav-panels", "0 0 24 16");
   const groups = DASHBOARD_CATEGORIES.map((category) => ({
@@ -28,21 +28,17 @@ export function DashboardNav({ path }: { path: string }) {
 
   return (
     <>
-      <NavSearch placeholder="Search dashboards" label="Find a dashboard" />
-      <NavList label="Dashboard list">
-        {sprite.symbols()}
-        <NavOverview href={ROUTES.dashboards} active={path === ROUTES.dashboards} />
-        {groups.map((g) => (
-          <NavGroup key={g.category} label={g.category}>
-            {g.items.map((d) => (
-              <NavRow key={d.slug} href={dashboardHref(d.slug)} active={path === dashboardHref(d.slug)} glyph={g.glyph} search={searchText(d)} warm={d.slug}>
-                {d.title}
-              </NavRow>
-            ))}
-          </NavGroup>
-        ))}
-        <NavNoMatch noun="dashboards" />
-      </NavList>
+      {sprite.symbols()}
+      <NavOverview href={ROUTES.dashboards} active={path === ROUTES.dashboards} />
+      {groups.map((g) => (
+        <NavGroup key={g.category} label={g.category}>
+          {g.items.map((d) => (
+            <NavRow key={d.slug} href={dashboardHref(d.slug)} active={path === dashboardHref(d.slug)} glyph={g.glyph} search={searchText(d)} warm={d.slug}>
+              {d.title}
+            </NavRow>
+          ))}
+        </NavGroup>
+      ))}
     </>
   );
 }

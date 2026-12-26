@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
-import { CheckIcon, CloseIcon, ExternalIcon, PlusIcon, SearchIcon } from "@/components/Icon";
+import { SiteLink } from "@/components/comparisons/SiteLink";
+import { CheckIcon, CloseIcon, PlusIcon, SearchIcon } from "@/components/Icon";
 import { withBase } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
 import { FUSIONCHARTS, KINDS, RIVALS, getLibrary } from "@/lib/comparisons";
-import { externalRel } from "@/lib/comparisons/links";
 import { comparisonHref } from "@/lib/comparisons/paths";
-import { ROW_GROUPS, rowsOf } from "@/lib/comparisons/rows";
+import { TABLE_GROUPS } from "@/lib/comparisons/rows";
 import { DYNAMIC_PARAM, parseDynamic } from "@/lib/comparisons/dynamic";
 import type { Fact, Library } from "@/lib/comparisons/types";
 
@@ -41,14 +41,6 @@ function writeDynamic(slugs: readonly string[]): void {
   window.dispatchEvent(new Event(CHANGE));
 }
 
-const host = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-};
-
 const matches = (library: Library, query: string) => {
   const q = query.trim().toLowerCase();
   return !q || [library.name, library.tagline].join(" ").toLowerCase().includes(q);
@@ -70,27 +62,13 @@ function LogoChip({ library, size = "md" }: { library: Library; size?: "sm" | "m
   );
 }
 
-/** One answer: the short value, its note, and a small link to the page that confirms it. */
+/** One answer: the short value, and its note. */
 function FactView({ fact }: { fact?: Fact }) {
   if (!fact) return <span className="text-dim">Not checked yet</span>;
-  const [source] = fact.sources;
   return (
     <>
       <span className="block font-medium text-ink">{fact.value}</span>
-      {fact.note && <span className="mt-1 block text-[13px] leading-5 text-muted">{fact.note}</span>}
-      {source && (
-        <a
-          href={source.url}
-          target="_blank"
-          rel={externalRel(source.url)}
-          title={source.name}
-          className="mt-1 inline-flex min-h-7 items-center gap-1 text-xs text-dim underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current"
-        >
-          <span className="sr-only">Source: </span>
-          {host(source.url)}
-          <ExternalIcon size={11} className="shrink-0" />
-        </a>
-      )}
+      {fact.note && <span className="mt-1 block text-note leading-5 text-muted">{fact.note}</span>}
     </>
   );
 }
@@ -110,14 +88,14 @@ function Picker({ dialog, picked, onToggle, onClose }: { dialog: RefObject<HTMLD
       }}
       // A press on the backdrop, outside the panel, closes it.
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-      className="m-auto w-[min(34rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[var(--shadow-raised)] backdrop:bg-black/55 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(34rem,calc(100vw-2rem))] max-w-none pop-card overflow-hidden p-0 text-ink backdrop:bg-black/55 backdrop:backdrop-blur-sm"
     >
       <div className="flex max-h-[min(42rem,calc(100dvh-2rem))] flex-col">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-          <h2 id={titleId} className="text-base font-semibold">
+          <h2 id={titleId} className="text-lg font-bold">
             Add libraries
           </h2>
-          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink">
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="pop-small grid size-9 place-items-center rounded-lg text-muted">
             <CloseIcon size={16} />
           </button>
         </div>
@@ -131,14 +109,14 @@ function Picker({ dialog, picked, onToggle, onClose }: { dialog: RefObject<HTMLD
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search libraries"
               aria-label="Search libraries"
-              className="h-10 w-full rounded-lg border border-line bg-surface2 pl-9 pr-3 text-sm text-ink placeholder:text-dim focus:border-line-strong"
+              className="pop-field h-11 w-full pl-9 pr-3 text-sm"
             />
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
           {groups.map((group) => (
             <div key={group.kind} className="mb-2">
-              <h3 className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-dim">{group.label}</h3>
+              <h3 className="px-2 py-1.5 text-note font-bold text-dim">{group.label}</h3>
               <ul className="space-y-0.5">
                 {group.libraries.map((library) => {
                   const on = picked.includes(library.slug);
@@ -153,7 +131,7 @@ function Picker({ dialog, picked, onToggle, onClose }: { dialog: RefObject<HTMLD
                         <LogoChip library={library} size="sm" />
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-medium text-ink">{library.name}</span>
-                          <span className="block truncate text-xs text-muted">{library.tagline}</span>
+                          <span className="block truncate text-note text-muted">{library.tagline}</span>
                         </span>
                         <span
                           aria-hidden="true"
@@ -174,7 +152,7 @@ function Picker({ dialog, picked, onToggle, onClose }: { dialog: RefObject<HTMLD
           <span className="text-sm text-dim" aria-live="polite">
             {picked.length === 0 ? "None picked yet" : `${picked.length} picked`}
           </span>
-          <button type="button" onClick={() => dialog.current?.close()} className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand/90">
+          <button type="button" onClick={() => dialog.current?.close()} className="pop-button pop-button-solid">
             Done
           </button>
         </div>
@@ -296,7 +274,7 @@ export function DynamicComparison() {
                     <LogoChip library={fc} />
                     <span className="min-w-0">
                       <span className="block font-semibold text-ink">{fc.name}</span>
-                      <span className="block text-xs font-normal text-brand">The one to beat</span>
+                      <span className="block text-note font-normal text-brand">The one to beat</span>
                     </span>
                   </div>
                 </th>
@@ -312,7 +290,7 @@ export function DynamicComparison() {
                         >
                           {library.name}
                         </a>
-                        <span className="block truncate text-xs font-normal text-dim" title={library.facts.licence.value}>
+                        <span className="block truncate text-note font-normal text-dim" title={library.facts.licence.value}>
                           {library.facts.licence.value}
                         </span>
                       </span>
@@ -322,7 +300,7 @@ export function DynamicComparison() {
                         onClick={() => remove(library.slug)}
                         aria-label={`Remove ${library.name}`}
                         title={`Remove ${library.name}`}
-                        className="grid size-8 shrink-0 place-items-center rounded-lg text-dim transition hover:bg-surface2 hover:text-ink pointer-coarse:size-10"
+                        className="pop-small grid size-8 shrink-0 place-items-center rounded-lg text-dim pointer-coarse:size-10"
                       >
                         <CloseIcon size={14} />
                       </button>
@@ -344,33 +322,33 @@ export function DynamicComparison() {
                 </th>
               </tr>
             </thead>
-            {ROW_GROUPS.map((group) => (
+            {TABLE_GROUPS.map((group) => (
               <tbody key={group.key} data-row-group={group.key}>
                 <tr>
                   <th scope="rowgroup" colSpan={span - 1} className="border-b border-line bg-[var(--dynamic-band)] p-0 text-left">
-                    <span className="sticky left-0 inline-block px-4 py-3.5 text-sm font-semibold uppercase tracking-[0.1em] text-brand">{group.label}</span>
+                    <span className="sticky left-0 inline-block px-4 py-3.5 text-base font-bold text-brand">{group.label}</span>
                   </th>
                   <td aria-hidden="true" className={cn(addCol, "z-10 border-b bg-[var(--dynamic-band)]")} />
                 </tr>
-                {rowsOf(group.key).flatMap((row) => [
+                {group.rows.flatMap((row) => [
                   // On a phone the row's name gets a line of its own above its answers, as the names column would leave
                   // too little room. Screen readers read the name from the row's own header instead.
                   <tr key={`${row.key}-name`} aria-hidden="true" className="sm:hidden">
                     <td colSpan={span} className="p-0 pt-3">
-                      <span className="sticky left-0 block w-[calc(100vw-4rem)] px-4 text-xs font-semibold text-ink">{row.label}</span>
+                      <span className="sticky left-0 block w-[calc(100vw-4rem)] px-4 text-note font-semibold text-ink">{row.label}</span>
                     </td>
                   </tr>,
                   <tr key={row.key} className="group/row">
                     <th scope="row" className={cn(W_NAME, "z-10 border-b border-r border-line bg-surface px-4 py-3 transition-colors group-hover/row:bg-[var(--dynamic-hover)] text-left align-top font-semibold text-ink max-sm:sr-only sm:sticky sm:left-0")}>
                       {row.label}
-                      <span className="mt-0.5 block text-xs font-normal leading-5 text-dim">{row.help}</span>
+                      <span className="mt-0.5 block text-note font-normal leading-5 text-dim">{row.help}</span>
                     </th>
                     <td className={cn(W_FC, "sticky left-0 z-10 border-b border-r border-line bg-[var(--dynamic-fc)] px-4 py-3 align-top transition-colors group-hover/row:bg-[var(--dynamic-fc-hover)] sm:left-[13rem]")}>
-                      <FactView fact={fc.facts[row.key]} />
+                      {row.key === "website" ? <SiteLink library={fc} /> : <FactView fact={fc.facts[row.key]} />}
                     </td>
                     {picked.map((library) => (
                       <td key={library.slug} className={cn(W_COL, "border-b border-line px-4 py-3 align-top transition-colors group-hover/row:bg-[var(--dynamic-hover)]")}>
-                        <FactView fact={library.facts[row.key]} />
+                        {row.key === "website" ? <SiteLink library={library} /> : <FactView fact={library.facts[row.key]} />}
                       </td>
                     ))}
                     <td aria-hidden="true" className={cn(addCol, "z-10 border-b bg-surface transition-colors group-hover/row:bg-[var(--dynamic-hover)]")} />

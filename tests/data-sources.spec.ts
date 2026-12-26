@@ -24,8 +24,9 @@ import {
 import { dataSourceCode } from "@/lib/data-sources/sources";
 import type { DataSource } from "@/lib/data-sources/types";
 import { FEED_PATH } from "@/lib/edge/sample-feed";
+import { docsPage } from "@/lib/redirects/docs-page";
 import { ROUTES } from "@/lib/routes";
-import { chartsDrawn, collectErrors, hydrated, visit, withBase } from "./helpers";
+import { chartsDrawn, collectErrors, hydrated, openFromMenu, visit, withBase } from "./helpers";
 
 /**
  * The Data sources section: the menu item, the overview, the sidebar and the command menu that find a data source, and
@@ -37,7 +38,7 @@ const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
 
 /** The section's list in the sidebar, opening the drawer first on a phone. */
 async function sidebarList(page: Page) {
-  if (!isDesktop(page)) await page.getByRole("button", { name: /^open .*menu$/i }).click();
+  if (!isDesktop(page)) await page.getByRole("button", { name: /^Open the .* list$/ }).click();
   const list = page.getByRole("navigation", { name: "Data source list" }).filter({ visible: true });
   await expect(list).toBeVisible();
   return list;
@@ -45,18 +46,11 @@ async function sidebarList(page: Page) {
 
 test("the menu item opens the page", async ({ page }) => {
   await visit(page, ROUTES.charts);
-  if (isDesktop(page)) {
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^Data sources/ }).click();
-  } else {
-    await page.getByRole("button", { name: "Site menu" }).click();
-    await page.getByRole("menuitem", { name: /^Data sources/ }).click();
-  }
+  await openFromMenu(page, "Data sources");
   await expect(page).toHaveURL(withBase(ROUTES.dataSources));
   await hydrated(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(DATA_SOURCES_TITLE);
-  if (isDesktop(page)) {
-    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^Data sources/ })).toHaveAttribute("aria-current", "page");
-  }
+  if (isDesktop(page)) await expect(page.getByRole("navigation", { name: "Primary" }).locator("[data-here]")).toHaveText(["Developers"]);
 });
 
 /** The background colors of each group's tiles, as drawn: one list for each `h2` of the page. */
@@ -604,9 +598,9 @@ for (const entry of DATA_SOURCE_PAGES) {
     // The documentation link reads "Read docs", and says where it goes to a screen reader.
     const docs = page.locator("main").getByRole("link", { name: `Read docs for ${item.name}`, exact: true });
     await expect(docs).toHaveText(/^\s*Read docs/);
-    await expect(docs).toHaveAttribute("href", item.docs);
-    await expect(docs).toHaveAttribute("target", "_blank");
-    await expect(docs).toHaveAttribute("rel", /noopener/);
+    // A guide in this site's docs, or the maker's own page for a format FusionCharts didn't make.
+    const guide = docsPage(item.docs);
+    await expect(docs).toHaveAttribute("href", guide.startsWith("/") ? withBase(guide) : guide);
 
     // Previous and next, among the live pages only.
     const { prev, next } = dataSourceNeighbours(entry.slug);

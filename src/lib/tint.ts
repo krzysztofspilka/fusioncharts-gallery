@@ -12,6 +12,7 @@ const TINTS = {
   magenta: "#d946ef",
   teal: "#28d9c5",
   orange: "#ff7a59",
+  green: "#22c55e",
 } as const;
 
 export type Tint = keyof typeof TINTS;

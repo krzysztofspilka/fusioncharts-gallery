@@ -43,7 +43,7 @@ test.describe("llms.txt", () => {
     const lines = (await response.text()).split("\n");
     expect(lines[0]).toMatch(/^# \S/);
     expect(lines[2]).toMatch(/^> \S/);
-    expect(lines.filter((line) => line.startsWith("## ")).map((line) => line.slice(3))).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Tools", "Optional"]);
+    expect(lines.filter((line) => line.startsWith("## ")).map((line) => line.slice(3))).toEqual(["Docs", "Charts", "Stock", "Maps", "Dashboards", "Tools", "Optional"]);
   });
 
   test("every link resolves, and every site link is a Markdown twin or a guide", async ({ request }) => {
@@ -146,6 +146,13 @@ const types = (head: Head) => graph(head).map((node) => node["@type"]);
  */
 const SAMPLES: { name: string; path: string; types: string[]; ogType: string; crumbs: boolean; realData?: boolean }[] = [
   { name: "home", path: ROUTES.home, types: ["WebSite", "WebPage"], ogType: "website", crumbs: false },
+  { name: "story", path: ROUTES.story, types: ["WebSite", "WebPage"], ogType: "article", crumbs: false },
+  { name: "docs home", path: ROUTES.docs, types: ["WebSite", "CollectionPage"], ogType: "website", crumbs: false },
+  { name: "docs section", path: "/docs/charts", types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "article", crumbs: true },
+  { name: "docs guide", path: "/docs/charts/column-and-bar", types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "article", crumbs: true },
+  { name: "docs settings", path: "/docs/api/settings/column2d", types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "article", crumbs: true },
+  { name: "website overview", path: ROUTES.enterprise, types: ["WebSite", "CollectionPage"], ogType: "website", crumbs: false },
+  { name: "website page", path: ROUTES.security, types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "website", crumbs: false },
   { name: "gallery", path: ROUTES.charts, types: ["WebSite", "CollectionPage"], ogType: "website", crumbs: false },
   { name: "chart demo with real data", path: chartHref({ slug: "column-chart" }), types: ["WebSite", "WebPage", "BreadcrumbList", "SoftwareSourceCode"], ogType: "article", crumbs: true, realData: true },
   { name: "stock demo", path: chartHref({ slug: "candlestick" }), types: ["WebSite", "WebPage", "BreadcrumbList", "SoftwareSourceCode"], ogType: "article", crumbs: true },
@@ -193,7 +200,7 @@ test.describe("page heads", () => {
 
   test("the 404 page says so in its title, and has no canonical and no structured data", async ({ page }) => {
     await page.goto(withBase("/no-such-page"));
-    await expect(page).toHaveTitle("Page not found | FusionCharts");
+    await expect(page).toHaveTitle("FusionCharts | Page not found");
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });

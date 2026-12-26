@@ -11,6 +11,8 @@ export interface PromptInput {
   title: string;
   type: string;
   config: ChartConfig;
+  /** Where the data comes from, as the line under the chart says it. */
+  source?: string;
   /** The modules the snippets import, in order: chart packs, the map file and the theme. */
   modules: { name: string; path: string }[];
   packages: Package[];
@@ -25,17 +27,19 @@ export interface PromptInput {
   text?: { format: "xml" | "jsonurl" | "xmlurl"; value: string };
   /** HTML the example's code works with, above the chart. */
   markup?: string;
+  /** The code that works the data out, for an example that has some. */
+  dataCode?: string;
+  /** What the address or the script that the chart reads holds. */
+  also?: { name: string; code: string };
+  /** The scripts a plain HTML page loads, in order. */
+  scripts: string[];
 }
 
 /** The FusionCharts CDN's unversioned address, so a prompt never pins an old release. */
 export const LATEST_CDN = "https://cdn.fusioncharts.com/fusioncharts/latest";
 
-/** Pretty JSON longer than this is shown as its shape: long lists keep their first items. */
-const FULL_DATA_LIMIT = 15_000;
-const SAMPLE_ITEMS = 3;
-const LONG_LIST = 6;
-const LONG_TEXT = 200;
-const TEXT_KEPT = 80;
+/** The longest line that `dataJson` puts a list or an object on. */
+const LINE = 110;
 
 /** Chart attributes worth explaining, by their lower-case name. */
 const CHART_NOTES: Record<string, string> = {
@@ -108,80 +112,67 @@ const TIME_NOTES: Record<string, string> = {
 
 const ATTR_VALUE_LIMIT = 60;
 
-/** A copy of `value` with long lists cut to their first items and long strings to their start, and the lists that were cut. */
-function sample(value: unknown, path: string, cut: { path: string; count: number }[]): unknown {
-  if (Array.isArray(value)) {
-    if (value.length > LONG_LIST) cut.push({ path, count: value.length });
-    const kept = value.length > LONG_LIST ? value.slice(0, SAMPLE_ITEMS) : value;
-    return kept.map((item, i) => sample(item, `${path}[${i}]`, cut));
-  }
-  if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === "chart" && path === "" ? v : sample(v, path ? `${path}.${k}` : k, cut)]));
-  }
-  if (typeof value === "string" && value.length > LONG_TEXT) return `${value.slice(0, TEXT_KEPT)}… (${value.length} characters)`;
-  return value;
-}
-
 const fence = (lang: string, code: string) => ["```" + lang, code, "```"].join("\n");
 
-const pretty = (value: unknown) => JSON.stringify(value, null, 2);
+const isPlain = (value: unknown) => value === null || typeof value !== "object";
 
-/** The data, in full when it is short enough, or its shape with the size of each long list. */
-function jsonOrShape(value: unknown, name: string, intro = `The full \`${name}\`:`): string[] {
-  const full = pretty(value);
-  if (full.length <= FULL_DATA_LIMIT) return [intro, "", fence("json", full)];
-  const cut: { path: string; count: number }[] = [];
-  const shape = sample(value, "", cut);
-  const top = cut.filter((c) => !c.path.includes("["));
+/**
+ * Data as JSON, with each short list or object on a line of its own. It reads as well as indented JSON at about a third of
+ * the length, so a prompt can hold all of an example's data. An assistant that gets a part of it asks for the rest.
+ */
+export function dataJson(value: unknown, indent = ""): string {
+  const flat = JSON.stringify(value) ?? "null";
+  if (isPlain(value) || indent.length + flat.length <= LINE || (Array.isArray(value) && value.every(isPlain))) return flat;
+  const inner = `${indent}  `;
+  const list = Array.isArray(value);
+  const parts = list
+    ? value.map((item) => inner + dataJson(item, inner))
+    : Object.entries(value as object).flatMap(([key, item]) => (item === undefined ? [] : [`${inner}${JSON.stringify(key)}: ${dataJson(item, inner)}`]));
+  return [list ? "[" : "{", parts.join(",\n"), indent + (list ? "]" : "}")].join("\n");
+}
+
+/** What the example draws. An example that works its data out in code gives the code where that is shorter, or where later steps build on it. */
+function drawnData(p: PromptInput): string[] {
+  const { config, dataCode } = p;
+  const { grid, timeseries } = config;
+  const rest = { ...config.dataSource };
+  if (timeseries) delete rest.data;
+  const json = dataJson(grid ? grid.charts : timeseries ? [timeseries.rows, rest] : rest);
+  if (dataCode && (config.code?.live || dataCode.length < json.length)) {
+    const makes = grid ? "`charts`, a list with the name and the `dataSource` of each small chart" : "the whole `dataSource`";
+    return [`This code makes ${makes}. Use it as it is:`, "", fence("js", dataCode)];
+  }
+  if (grid) return ["The full list, with the name and the `dataSource` of each small chart:", "", fence("json", json)];
+  if (!timeseries) return ["The full `dataSource`:", "", fence("json", json)];
   return [
-    `The \`${name}\` is long, so this is its shape. Each long list keeps its first ${SAMPLE_ITEMS} items, and long strings such as drawing paths are cut.`,
+    "The data is a FusionTime table. Its schema:",
     "",
-    fence("json", pretty(shape)),
+    fence("json", dataJson(timeseries.schema)),
     "",
-    ...(top.length ? top.map((c) => `- \`${c.path}\` has ${c.count} items in the example.`) : ["- Several nested lists are cut the same way."]),
+    `All ${timeseries.rows.length} rows:`,
+    "",
+    fence("json", dataJson(timeseries.rows)),
+    "",
+    "The rest of the `dataSource`, without `data`:",
+    "",
+    fence("json", dataJson(rest)),
   ];
 }
 
 function dataSection(p: PromptInput): string[] {
   const { config } = p;
   const lines = ["## Data", ""];
+  const also = p.also ? ["", `\`${p.also.name}\` holds:`, "", fence(p.also.name.match(/\.(json|xml|js)$/)?.[1] ?? "text", p.also.code)] : [];
   if (p.text) {
     const { format, value } = p.text;
-    lines.push(`Set \`dataFormat\` to \`${format}\`. The \`dataSource\` is ${format === "xml" ? "this XML string" : "the address of a file, which the chart fetches itself"}:`, "", fence(format === "xml" ? "xml" : "text", value));
+    lines.push(`Set \`dataFormat\` to \`${format}\`. The \`dataSource\` is ${format === "xml" ? "this XML string" : "the address of a file, which the chart fetches itself"}:`, "", fence(format === "xml" ? "xml" : "text", value), ...also);
     return lines;
   }
   if (p.markup) lines.push("The page holds this HTML, above the chart. The code under Behavior reads it:", "", fence("html", p.markup), "");
-  if (config.grid) {
-    lines.push(
-      `The example draws ${config.grid.charts.length} small \`${p.type}\` charts, one for each item in this list:`,
-      "",
-      ...config.grid.charts.map((c) => `- ${c.name}`),
-      "",
-      ...jsonOrShape(config.grid.charts[0]?.dataSource ?? {}, `dataSource of "${config.grid.charts[0]?.name ?? "the first chart"}"`),
-    );
-    return lines;
-  }
-  if (config.timeseries) {
-    const { schema, rows } = config.timeseries;
-    const rest = { ...config.dataSource };
-    delete rest.data;
-    lines.push(
-      "The data is a FusionTime table. Its schema:",
-      "",
-      fence("json", pretty(schema)),
-      "",
-      `The example has ${rows.length} rows. The first ${Math.min(SAMPLE_ITEMS, rows.length)} rows:`,
-      "",
-      fence("json", pretty(rows.slice(0, SAMPLE_ITEMS))),
-      "",
-      ...jsonOrShape(rest, "dataSource", "The rest of the `dataSource`, without `data`:"),
-      ...fetchNote(config),
-    );
-    return lines;
-  }
+  if (config.grid) lines.push(`The example draws ${config.grid.charts.length} small \`${p.type}\` charts.`, "");
   if (p.drawn) lines.push("The picture is drawn with annotations. The chart data stays empty on purpose.", "");
-  lines.push(...jsonOrShape(config.dataSource, "dataSource"), ...fetchNote(config));
-  if (config.code?.before) lines.push("", "The example works some values out in code before it draws. Recreate them from the data above.");
+  lines.push(...drawnData(p), ...also, ...fetchNote(config));
+  if (p.source?.trim()) lines.push("", `Show this line under the chart: "${p.source.trim()}"`);
   return lines;
 }
 
@@ -217,7 +208,7 @@ function keySettings(p: PromptInput): string[] {
     const chart = (source.chart ?? {}) as Record<string, unknown>;
     for (const [key, value] of Object.entries(chart)) {
       const note = CHART_NOTES[key.toLowerCase()];
-      if (!note) continue;
+      if (!note || value === "") continue;
       const shown = typeof value === "string" && value.length <= ATTR_VALUE_LIMIT ? ` is ${JSON.stringify(value)}` : "";
       out.push(`- \`${key}\`${shown}. ${note}`);
     }
@@ -251,7 +242,7 @@ function behaviourSection(p: PromptInput): string[] {
     );
   }
   if (link) {
-    lines.push("- Items open linked charts. Call `chart.configureLink()` with these settings to style the Back button:", "", fence("json", pretty(link)), "");
+    lines.push("- Items open linked charts. Call `chart.configureLink()` with these settings to style the Back button:", "", fence("json", dataJson(link)), "");
   }
   if (live) {
     lines.push(
@@ -311,6 +302,11 @@ function setupSection(p: PromptInput): string[] {
     ...rest.map((m) => `  - \`${m.path}\` as \`${m.name}\``),
     ...(p.needsFusionMaps ? ["- Install `fusionmaps` as well. The map file above comes from it."] : []),
     ...p.packages.map((pkg) => `- Also install \`${pkg.name}\`. The example imports it as \`${pkg.module.split("\n")[0]}\``),
+    "",
+    "A plain HTML page loads these scripts instead, in this order:",
+    "",
+    fence("html", p.scripts.map((src) => `<script src="${src}"></script>`).join("\n")),
+    ...p.packages.flatMap((pkg) => (pkg.fetch ? ["", `It also fetches \`${pkg.fetch.url}\` as JSON, and calls it \`${pkg.fetch.as}\`.`] : [])),
   ];
   if (theme) {
     const name = theme.path.slice(theme.path.lastIndexOf(".theme.") + ".theme.".length);
@@ -326,25 +322,31 @@ function setupSection(p: PromptInput): string[] {
   return lines;
 }
 
-/** The prompt rules every example shares: the reader's task, then how to do it well. */
-export function taskAndRules(task: string, format = "JSON"): string[] {
-  return [
-    "## Your task",
-    "",
-    task,
-    "",
-    "## Rules",
-    "",
-    `- Use the FusionCharts ${format} data format.`,
-    "- Do not invent attributes. Check each one in the API reference above.",
-    "- Keep it accessible. Keep the caption and the source line, and offer the data as a table too.",
-  ];
-}
+/**
+ * What the assistant should do, first in every prompt. It says to start, and what to do without a project: an assistant
+ * that finds a blank to fill in, such as [my data], stops there and asks.
+ */
+export const taskSection = (...lines: string[]): string[] => ["## Your task", "", ...lines.flatMap((line, i) => (i ? ["", line] : [line]))];
+
+/** How to do it well, last in every prompt. */
+export const rulesSection = (format = "JSON"): string[] => [
+  "## Rules",
+  "",
+  `- Use the FusionCharts ${format} data format.`,
+  "- Do not invent attributes. Check each one in the references above.",
+  "- No license key is needed to try FusionCharts. The chart shows a small trial mark without one.",
+  "- Keep it accessible. Keep the caption and any source line, and offer the data as a table too.",
+];
 
 export function promptMarkdown(p: PromptInput): string {
   const caption = captionOf(p.config);
   const sections = [
-    [`# Rebuild "${p.title}" with FusionCharts`, "", "Paste this into your AI coding assistant to rebuild this example in your own app."],
+    [`# Build "${p.title}" with FusionCharts`],
+    taskSection(
+      "Build this chart now. Everything you need is in this message, so start right away. Don't ask me for data or a framework.",
+      "If you can see my project, add the chart to it, the way the project is built. If not, give me one HTML page that I can open in a browser.",
+      "Use the data below exactly as it is. Once the chart works, tell me in one sentence where to put my own data.",
+    ),
     ["## What to build", "", `A FusionCharts \`${p.type}\` chart${caption ? ` titled "${caption}"` : ""}.`],
     setupSection(p),
     dataSection(p),
@@ -352,7 +354,7 @@ export function promptMarkdown(p: PromptInput): string {
     behaviourSection(p),
     gotchas(p),
     ["## References", "", `- API reference: ${p.links.api}`, `- Docs: ${p.links.docs}`],
-    taskAndRules("Rebuild this chart in [framework]. Then adapt it to [my data].", p.text?.format.startsWith("xml") ? "XML" : "JSON"),
+    rulesSection(p.text?.format.startsWith("xml") ? "XML" : "JSON"),
   ];
   return sections
     .filter((s) => s.length)

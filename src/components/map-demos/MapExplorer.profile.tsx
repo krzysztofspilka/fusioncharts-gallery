@@ -89,7 +89,7 @@ export function PlaceProfile({ trail, areas, picked, onClear }: { trail: MapRow[
         </dl>
       )}
       {profile && (
-        <p className="mt-3 text-[11px] text-dim">
+        <p className="mt-3 text-2xs text-dim">
           Source:{" "}
           <a href={profile.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline decoration-line-strong underline-offset-2 hover:text-ink">
             {profile.source.name}

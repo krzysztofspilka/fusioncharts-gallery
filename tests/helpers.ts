@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { linksOf, MENU } from "@/lib/menu";
 
 export const CHART_SVG = '[data-testid="fc-canvas"] svg';
 
@@ -108,4 +109,21 @@ export async function ticked(page: Page) {
           }, 15_000);
         }),
     );
+}
+
+/** Opens a page from the header, as a reader does: through its group's panel, or through the menu on a phone. */
+export async function openFromMenu(page: Page, label: string) {
+  const { label: group } = MENU.find((item) => linksOf(item).some((link) => link.label === label))!;
+  const link = new RegExp(`^${label}`);
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    const menu = page.getByRole("navigation", { name: "Primary" });
+    await menu.getByRole("button", { name: group, exact: true }).click();
+    await menu.getByRole("link", { name: link }).click();
+    return;
+  }
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  const summary = menu.locator("summary", { hasText: group });
+  if (!(await summary.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await summary.click();
+  await menu.getByRole("link", { name: link }).click();
 }

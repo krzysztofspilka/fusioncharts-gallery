@@ -315,6 +315,9 @@ const errorLine: Builder = (ctx) => {
   };
 };
 
+/** Three planets almost as large as each other: one letter goes above its error bar and two below theirs. */
+const LETTER_PADDING: Record<string, string> = { "TRAPPIST-1 b": "10", "TRAPPIST-1 c": "-36", "TRAPPIST-1 g": "-36" };
+
 /** Points measured in both directions: the error bars show the margin of each measure. Each group has its own colour. */
 const errorScatter: Builder = (ctx) => {
   const { meta } = ctx;
@@ -352,6 +355,7 @@ const errorScatter: Builder = (ctx) => {
             ...margins({ plus: p.xPlus, minus: p.xMinus }, "horizontal"),
             verticalErrorValue: str(p.yError),
             displayValue: p.name.slice(-1),
+            ...(LETTER_PADDING[p.name] ? { valuePadding: LETTER_PADDING[p.name] } : {}),
             toolText: `<b>${p.name}</b><br/>${x}: ${p.x}${units.x} (+${p.xPlus} / −${p.xMinus})<br/>${y}: ${p.y}${units.y} (± ${p.yError})`,
           })),
         })),

@@ -62,8 +62,8 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
             <h2 className="text-base font-semibold text-ink">Get the code</h2>
             <p className="mt-0.5 text-sm text-muted">Your theme as a reusable file, plus a chart that uses it.</p>
           </div>
-          <button type="button" onClick={close} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink">
-            <CloseIcon size={16} />
+          <button type="button" onClick={close} aria-label="Close" className="grid size-11 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink">
+            <CloseIcon size={20} />
           </button>
         </div>
         <div
@@ -82,7 +82,7 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
               aria-controls={`${id}-panel`}
               tabIndex={fw === f.id ? 0 : -1}
               onClick={() => setFw(f.id)}
-              className={cn("rounded-md px-3 py-1.5 text-xs font-medium transition", fw === f.id ? "bg-surface2 text-ink" : "text-muted hover:text-ink")}
+              className={cn("rounded-md px-3 py-1.5 text-note font-medium transition", fw === f.id ? "bg-surface2 text-ink" : "text-muted hover:text-ink")}
             >
               {f.label}
             </button>
@@ -92,13 +92,13 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
           {files.map((f) => (
             <figure key={f.name} className="overflow-hidden rounded-lg border border-line">
               <figcaption className="flex items-center justify-between gap-2 border-b border-line bg-surface2 px-3 py-1.5">
-                <span className="select-none font-mono text-xs text-muted">{f.name}</span>
+                <span className="select-none font-mono text-note text-muted">{f.name}</span>
                 <span className="flex gap-1">
                   <button
                     type="button"
                     onClick={() => download(f.name, f.code)}
                     aria-label={`Download ${f.name}`}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted transition hover:bg-surface hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-note text-muted transition hover:bg-surface hover:text-ink"
                   >
                     <DownloadIcon size={13} /> Download
                   </button>
@@ -106,14 +106,14 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
                     type="button"
                     onClick={() => copy(f.code, f.name)}
                     aria-label={`Copy ${f.name}`}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted transition hover:bg-surface hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-note text-muted transition hover:bg-surface hover:text-ink"
                   >
                     {copied === f.name ? <CheckIcon size={13} className="text-accent" /> : <CopyIcon size={13} />}
                     {copied === f.name ? "Copied" : "Copy"}
                   </button>
                 </span>
               </figcaption>
-              <pre className="max-h-[420px] overflow-auto p-3 text-[12px] leading-[1.55]">
+              <pre className="max-h-[420px] overflow-auto p-3 text-note leading-[1.55]">
                 <CodeBlock code={f.code} />
               </pre>
             </figure>

@@ -1,0 +1,249 @@
+{
+  "ai-sdk": {
+    "sources": "9d9cb85e82b81f72",
+    "heights": {
+      "phone": 887,
+      "wide": 722
+    }
+  },
+  "angular": {
+    "sources": "2ed3e5b1f630a3fb",
+    "heights": {
+      "phone": 614,
+      "wide": 582
+    }
+  },
+  "aspnet": {
+    "sources": "a51822b8af685873",
+    "heights": {
+      "phone": 606,
+      "wide": 606
+    }
+  },
+  "blazor": {
+    "sources": "b136ef570fbd4f9e",
+    "heights": {
+      "phone": 606,
+      "wide": 606
+    }
+  },
+  "django": {
+    "sources": "6a31d378bc875f39",
+    "heights": {
+      "phone": 786,
+      "wide": 606
+    }
+  },
+  "drizzle": {
+    "sources": "c56866ecd6c524fa",
+    "heights": {
+      "phone": 610,
+      "wide": 592
+    }
+  },
+  "duckdb": {
+    "sources": "0595bbd98d1a13ac",
+    "heights": {
+      "phone": 598,
+      "wide": 566
+    }
+  },
+  "ember": {
+    "sources": "1e14c7af7c336894",
+    "heights": {
+      "phone": 637,
+      "wide": 566
+    }
+  },
+  "expo": {
+    "sources": "9c9ed653435565aa",
+    "heights": {
+      "phone": 622,
+      "wide": 579
+    }
+  },
+  "hono": {
+    "sources": "4ff57c33025fac12",
+    "heights": {
+      "phone": 624,
+      "wide": 592
+    }
+  },
+  "ionic": {
+    "sources": "e75e84eb9fd8b58a",
+    "heights": {
+      "phone": 504,
+      "wide": 504
+    }
+  },
+  "java": {
+    "sources": "4df2a59dd9a70825",
+    "heights": {
+      "phone": 632,
+      "wide": 632
+    }
+  },
+  "javascript": {
+    "sources": "e7c84b24cdbdad32",
+    "heights": {
+      "phone": 592,
+      "wide": 592
+    }
+  },
+  "jquery": {
+    "sources": "ec9672a3fd737bfc",
+    "heights": {
+      "phone": 610,
+      "wide": 568
+    }
+  },
+  "nestjs": {
+    "sources": "4785399f5a9df6cf",
+    "heights": {
+      "phone": 624,
+      "wide": 592
+    }
+  },
+  "next-themes": {
+    "sources": "adb2a3268b9c2c4a",
+    "heights": {
+      "phone": 532,
+      "wide": 532
+    }
+  },
+  "nextjs": {
+    "sources": "a33c2e0e2ccbb1f6",
+    "heights": {
+      "phone": 600,
+      "wide": 582
+    }
+  },
+  "nuxt": {
+    "sources": "f257285eecac5953",
+    "heights": {
+      "phone": 940,
+      "wide": 527
+    }
+  },
+  "php": {
+    "sources": "63319a62e63d2086",
+    "heights": {
+      "phone": 677,
+      "wide": 606
+    }
+  },
+  "playwright": {
+    "sources": "2e8ca6c30d26aa52",
+    "heights": {
+      "phone": 981,
+      "wide": 981
+    }
+  },
+  "prisma": {
+    "sources": "762bdfb15f8386d6",
+    "heights": {
+      "phone": 624,
+      "wide": 592
+    }
+  },
+  "rails": {
+    "sources": "6b296070fc0bb7f1",
+    "heights": {
+      "phone": 992,
+      "wide": 562
+    }
+  },
+  "react": {
+    "sources": "8a692b07c8941c4f",
+    "heights": {
+      "phone": 657,
+      "wide": 586
+    }
+  },
+  "react-native": {
+    "sources": "9d078c25cf8acc50",
+    "heights": {
+      "phone": 535,
+      "wide": 535
+    }
+  },
+  "react-router": {
+    "sources": "51f8b0da3e1885da",
+    "start": "countries/Spain/index.html",
+    "heights": {
+      "phone": 615,
+      "wide": 532
+    }
+  },
+  "solidjs": {
+    "sources": "f60b0df224cd7dbf",
+    "heights": {
+      "phone": 586,
+      "wide": 586
+    }
+  },
+  "sqlalchemy": {
+    "sources": "b2c7b7b8d6f77bd7",
+    "heights": {
+      "phone": 624,
+      "wide": 592
+    }
+  },
+  "storybook": {
+    "sources": "7c0e766a1e44758d",
+    "heights": {
+      "phone": 640,
+      "wide": 820
+    }
+  },
+  "svelte": {
+    "sources": "4a3a26f1ec3695aa",
+    "heights": {
+      "phone": 625,
+      "wide": 583
+    }
+  },
+  "sveltekit": {
+    "sources": "4cf1a448d6681407",
+    "heights": {
+      "phone": 686,
+      "wide": 596
+    }
+  },
+  "tanstack-start": {
+    "sources": "2320bff3ac415dea",
+    "start": "index.html?country=China",
+    "heights": {
+      "phone": 615,
+      "wide": 532
+    }
+  },
+  "trpc": {
+    "sources": "a8ac2393a06105fc",
+    "heights": {
+      "phone": 639,
+      "wide": 608
+    }
+  },
+  "typeorm": {
+    "sources": "7a3f4a539addb4f7",
+    "heights": {
+      "phone": 624,
+      "wide": 592
+    }
+  },
+  "vite": {
+    "sources": "2198ec21dad5211f",
+    "heights": {
+      "phone": 532,
+      "wide": 532
+    }
+  },
+  "vue": {
+    "sources": "51c7d83c4066a9fd",
+    "heights": {
+      "phone": 635,
+      "wide": 552
+    }
+  }
+}

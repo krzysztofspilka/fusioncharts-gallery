@@ -63,82 +63,103 @@ export const performance: Builder = (ctx) => {
   };
 };
 
-/** The levels the rate turned at more than once: lines across the chart, so the legend names them. */
-const LEVELS = { support: 143, resistance: 160 };
+/** News that moved the dollar against the yen: the week it fell in, its flag's letter and what its tooltip says. */
+const EVENTS: readonly [week: string, letter: string, text: string][] = [
+  ["2025-03-31", "T", "2 April 2025: the US announces tariffs on its trading partners, and the dollar falls"],
+  ["2025-10-06", "V", "4 October 2025: Sanae Takaichi wins her party's vote to lead Japan, and the yen falls"],
+  ["2026-04-27", "J", "30 April 2026: Japan starts to buy yen with its dollars, for the first time since 2024"],
+  ["2026-07-27", "U", "30 July 2026: Japan buys a record ¥7.98 trillion in one day. The US joins in the day after"],
+  ["2026-12-14", "R", "18 December 2026: the Bank of Japan raises its rate to 1.5%, the highest since 1995"],
+];
+/** What Japan's finance ministry spent on yen, day by day, in trillions of yen. Every other day since 2025 is zero. */
+const BOUGHT: readonly [day: string, trillions: number][] = [
+  ["2026-04-30", 6.2787],
+  ["2026-05-04", 0.7802],
+  ["2026-05-06", 4.6759],
+  ["2026-07-30", 7.9756],
+  ["2026-07-31", 5.5523],
+  ["2026-08-03", 1.8714],
+];
+/** The price the rate came back to again and again, and where Japan stepped in. */
+const LEVEL = 160;
 
-/**
- * Flags for the lowest and highest rate shown, and two levels drawn as lines. Pins mark where the rate first closes a
- * week above the resistance and where it first falls back below it.
- */
+/** Adds up the yen bought in the seven days from each Monday. A week without any is null. */
+const BOUGHT_CODE = [
+  "const table = data.map((row) => {",
+  "  const monday = Date.parse(String(row[0]));",
+  "  const days = bought.filter(([day]) => Date.parse(String(day)) >= monday && Date.parse(String(day)) < monday + 7 * 864e5);",
+  "  const yen = days.reduce((sum, [, trillions]) => sum + Number(trillions), 0);",
+  "  return [...row, days.length ? Number(yen.toFixed(2)) : null];",
+  "});",
+].join("\n");
+
+function boughtIn(monday: string) {
+  const from = Date.parse(monday);
+  const days = BOUGHT.filter(([day]) => Date.parse(day) >= from && Date.parse(day) < from + 7 * 864e5);
+  return days.length ? round(sum(days.map(([, yen]) => yen))) : null;
+}
+
+/** Candles with a flag for each piece of news, a line at a price that mattered, and the yen Japan bought in a panel below. */
 export const eventsAndLevels: Builder = (ctx) => {
   const set = realSet(ctx);
   const shown = WEEKS.slice(WEEKS.findIndex((row) => row[0] === set.data.first)).map((row) => row.slice(0, 5));
-  const rows = shown.map((row) => [...row, LEVELS.resistance, LEVELS.support]);
-  const close = shown.map((row) => Number(row[4]));
-  const lowest = shown.reduce((best, row, i) => (Number(row[3]) < Number(shown[best][3]) ? i : best), 0);
-  const highest = shown.reduce((best, row, i) => (Number(row[2]) > Number(shown[best][2]) ? i : best), 0);
-  const events: [string, string, string][] = [
-    [String(shown[lowest][0]), "L", `The lowest noon rate shown, ¥${Number(shown[lowest][3]).toFixed(2)}, in ${weekText(String(shown[lowest][0]))}`],
-    [String(shown[highest][0]), "H", `The highest noon rate shown, ¥${Number(shown[highest][2]).toFixed(2)}, in ${weekText(String(shown[highest][0]))}`],
-  ];
-  const breakout = close.findIndex((c) => c > LEVELS.resistance);
-  const lost = close.findIndex((c, i) => breakout >= 0 && i > breakout && c < LEVELS.resistance);
-  const flags = events.map(([time, identifier, tooltext]) => ({ value: "Close", time, timeformat: "%Y-%m-%d", type: "flag", identifier, tooltext }));
-  const pins = [
-    ...(breakout < 0 ? [] : [{ value: "Resistance", time: String(shown[breakout][0]), timeformat: "%Y-%m-%d", type: "pin", identifier: "↑", tooltext: "First weekly close above the resistance" }]),
-    ...(lost < 0 ? [] : [{ value: "Resistance", time: String(shown[lost][0]), timeformat: "%Y-%m-%d", type: "pin", identifier: "↓", tooltext: "First weekly close back below the old resistance" }]),
-  ];
+  const rows = shown.map((row) => [...row, boughtIn(String(row[0]))]);
+  const flags = EVENTS.map(([time, identifier, tooltext]) => ({ value: "Close", time, timeformat: "%Y-%m-%d", type: "flag", identifier, tooltext }));
   return {
     config: {
       type: ctx.meta.type,
-      dataSource: stockSource(ctx, [ctx.tone.loss, ctx.tone.gain], { multiCanvas: true }, {
+      dataSource: stockSource(ctx, [ctx.palette[1]], { multiCanvas: true, canvasHeightProportion: "3:1" }, {
         ...realHeading(ctx),
         xAxis: WEEK_AXIS,
-        yAxis: [{ title: "Yen per dollar", format: { prefix: "¥" }, min: floorOf(shown.map((r) => Number(r[3]))), plot: [CANDLES, lineIn("Resistance"), lineIn("Support")] }],
-        datamarker: [...flags, ...pins],
+        yAxis: [
+          {
+            title: "Yen per dollar",
+            format: { prefix: "¥" },
+            min: floorOf(shown.map((r) => Number(r[3]))),
+            plot: [CANDLES],
+            referenceline: [{ value: LEVEL, label: `¥${LEVEL}`, style: { marker: { fill: ctx.tone.warn, stroke: ctx.tone.warn, "stroke-dasharray": "4 4" } } }],
+          },
+          { title: "Bought", format: { prefix: "¥", suffix: "tn" }, min: 0, plot: [columnIn("Yen bought by Japan")] },
+        ],
+        datamarker: flags,
       }),
-      timeseries: { schema: [DATE, ...[...OHLC, "Resistance", "Support"].map((name) => ({ name, type: "number" }))], rows },
+      timeseries: { schema: [DATE, ...[...OHLC, "Yen bought by Japan"].map((name) => ({ name, type: "number" }))], rows },
       code: {
         before: "",
         rows: shown,
         after: [
-          `const resistance = ${LEVELS.resistance};`,
-          `const support = ${LEVELS.support};`,
-          "const table = data.map((row) => [...row, resistance, support]);",
-          "const close = data.map((row) => Number(row[4]));",
-          "const breakout = close.findIndex((c) => c > resistance);",
-          "const lost = close.findIndex((c, i) => breakout >= 0 && i > breakout && c < resistance);",
-          `const flags = ${JSON.stringify(events)}.map(([time, identifier, tooltext]) => ({ value: "Close", time, timeformat: "%Y-%m-%d", type: "flag", identifier, tooltext }));`,
-          "const markers = [",
-          "  ...flags,",
-          '  ...(breakout < 0 ? [] : [{ value: "Resistance", time: String(data[breakout][0]), timeformat: "%Y-%m-%d", type: "pin", identifier: "↑", tooltext: "First weekly close above the resistance" }]),',
-          '  ...(lost < 0 ? [] : [{ value: "Resistance", time: String(data[lost][0]), timeformat: "%Y-%m-%d", type: "pin", identifier: "↓", tooltext: "First weekly close back below the old resistance" }]),',
-          "];",
+          `const bought = ${JSON.stringify(BOUGHT)};`,
+          BOUGHT_CODE,
+          `const events = ${JSON.stringify(EVENTS, null, 2)};`,
+          'const flags = events.map(([time, identifier, tooltext]) => ({ value: "Close", time, timeformat: "%Y-%m-%d", type: "flag", identifier, tooltext }));',
         ].join("\n"),
-        fields: { data: "new FusionCharts.DataStore().createDataTable(table, schema)", datamarker: "markers" },
+        fields: { data: "new FusionCharts.DataStore().createDataTable(table, schema)", datamarker: "flags" },
       },
     },
     table: table(
-      "The highs, lows and levels marked on the chart.",
-      ["Marker", "Week of", "Note"],
+      "The news marked on the chart, and the yen Japan bought.",
+      ["Mark", "Week of", "What happened"],
       [
-        ...events.map(([time, id, text]) => [`Flag ${id}`, time, text]),
-        ...pins.map((p) => [`Pin ${p.identifier}`, p.time, p.tooltext]),
-        ["Line", "", `Resistance at ¥${LEVELS.resistance}`],
-        ["Line", "", `Support at ¥${LEVELS.support}`],
+        ...EVENTS.map(([time, letter, text]) => [`Flag ${letter}`, time, text]),
+        ...rows.flatMap((row) => (row[5] ? [["Column", String(row[0]), `Japan bought ¥${row[5]} trillion`]] : [])),
+        ["Line", "", `¥${LEVEL} per dollar`],
       ],
     ),
     ...cited(set),
   };
 };
 
-/** The currencies of the Fed's broad dollar index that the H.10 and the ECB both publish, by region, with whether the Fed quotes them in dollars per unit. */
-const REGIONS: { region: string; currencies: [string, string, boolean][] }[] = [
-  { region: "Europe", currencies: [["Euro", "EUR", true], ["Pound", "GBP", true], ["Swiss franc", "CHF", false], ["Krona", "SEK", false]] },
+/**
+ * The currencies of the Fed's broad dollar index that the H.10 and the ECB both publish, by region, with whether the Fed
+ * quotes them in dollars per unit and a shorter name for a narrow tile. The tiles are cut in this order, down and across
+ * in turn, which keeps each of them wide enough for its name.
+ */
+const REGIONS: { region: string; currencies: [string, string, boolean, string?][] }[] = [
   { region: "Americas", currencies: [["Peso", "MXN", false], ["Canadian dollar", "CAD", false], ["Real", "BRL", false]] },
+  { region: "Europe", currencies: [["Euro", "EUR", true], ["Krona", "SEK", false], ["Pound", "GBP", true], ["Swiss franc", "CHF", false]] },
   {
     region: "Asia and Pacific",
-    currencies: [["Yuan", "CNY", false], ["Yen", "JPY", false], ["Won", "KRW", false], ["Rupee", "INR", false], ["Singapore dollar", "SGD", false], ["Australian dollar", "AUD", true], ["Ringgit", "MYR", false], ["Baht", "THB", false], ["Hong Kong dollar", "HKD", false]],
+    currencies: [["Yuan", "CNY", false], ["Yen", "JPY", false], ["Won", "KRW", false], ["Singapore dollar", "SGD", false], ["Rupee", "INR", false], ["Ringgit", "MYR", false], ["Baht", "THB", false], ["Australian dollar", "AUD", true], ["Hong Kong dollar", "HKD", false, "HK dollar"]],
   },
 ];
 
@@ -147,13 +168,15 @@ export const marketMap: Builder = (ctx) => {
   const set = realSet(ctx);
   const c = diverging(ctx);
   const sign = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+  // FusionCharts may break a line after a plain minus sign, so a tile gets the hyphen that never breaks.
+  const onOneLine = (text: string) => text.replace("-", "\u2011");
   const parent = ctx.mode === "dark" ? "#2A2F3C" : "#C9CCD6";
   const regions = REGIONS.map(({ region, currencies }) => ({
     region,
-    currencies: currencies.map(([name, code, perUnit]) => {
+    currencies: currencies.map(([name, code, perUnit, short]) => {
       const days = fxDays(code).filter(([date]) => date >= set.data.first);
       const [first, last] = [days[0][1], days[days.length - 1][1]];
-      return { name, code, weight: DOLLAR_WEIGHTS.weights[code], first, last, change: round(((perUnit ? last / first : first / last) - 1) * 100) };
+      return { name, tile: short ?? name, weight: DOLLAR_WEIGHTS.weights[code], first, last, change: round(((perUnit ? last / first : first / last) - 1) * 100) };
     }),
   }));
   const lastDay = fxDays("JPY").slice(-1)[0][0];
@@ -165,7 +188,9 @@ export const marketMap: Builder = (ctx) => {
       dataSource: {
         chart: chart(ctx, {
           ...copyAttrs(set.copy),
-          algorithm: "squarified",
+          algorithm: "sliceanddice",
+          slicingMode: "alternate",
+          labelFontSize: "11",
           showChildLabels: "1",
           showParent: "1",
           horizontalPadding: "1",
@@ -175,6 +200,8 @@ export const marketMap: Builder = (ctx) => {
           labelGlow: "0",
           baseFontColor: ctx.ink.text,
           legendCaption: "Change in value against the US dollar in 2026",
+          // The color scale's figures, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "30",
           plotToolText: "<b>$label</b><br/>Weight in the dollar index: $dataValue<br/>Change against the dollar: $svalue%",
         }),
         data: [
@@ -186,7 +213,7 @@ export const marketMap: Builder = (ctx) => {
               label: r.region,
               fillcolor: parent,
               value: sum(r.currencies.map((x) => x.weight)).toFixed(3),
-              data: r.currencies.map((x) => ({ label: `${x.name} ${sign(x.change)}`, value: str(x.weight), svalue: str(x.change) })),
+              data: r.currencies.map((x) => ({ label: `${x.tile} ${onOneLine(sign(x.change))}`, value: str(x.weight), svalue: str(x.change) })),
             })),
           },
         ],
@@ -233,6 +260,8 @@ export const monthlyReturns: Builder = (ctx) => {
           valueFontColor: ctx.ink.text,
           mapByPercent: "0",
           plotToolText: "<b>$rowLabel $columnLabel</b><br/>$dataValue",
+          // The color scale's figures, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "28",
         }),
         rows: { row: [...years.map((id) => ({ id, label: id })), { id: "Average", label: "Average" }] },
         columns: { column: MONTHS.map((id) => ({ id, label: id })) },

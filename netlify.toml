@@ -3,11 +3,12 @@
 # dist/_redirects, a 301 for every old address, and hashes of the inline scripts to the policy in dist/_headers
 # (src/lib/edge/netlify-build.ts). A production build stops if that policy would keep 'unsafe-inline' for scripts.
 #
-# Two small edge functions in netlify/edge-functions run in front of the files:
+# Three small edge functions in netlify/edge-functions run in front of the files:
 # - markdown.ts serves the Markdown twins as text/markdown, and answers a request that asks for Markdown by name;
 # - sample-feed.ts answers /data-sources/feed.txt, the sample feed of the data source page "Polling an address", with
 #   a reading worked out from the clock. It takes no input. The static build holds one frozen reading at that address,
-#   which Netlify serves if the function ever fails.
+#   which Netlify serves if the function ever fails;
+# - trial.ts takes the sign-ups of the free trial page and passes them on to the address in TRIAL_FORM_URL.
 
 [build]
   # A failing type check, lint or unit test stops the deploy, and the site that is live stays as it is.

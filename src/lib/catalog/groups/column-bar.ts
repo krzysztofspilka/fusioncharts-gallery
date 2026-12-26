@@ -43,6 +43,7 @@ export const columnBar: ChartGroup = {
       packs: ["charts"],
       blurb: "Show part-to-whole and category totals together",
       tags: ["stacked", "part-to-whole", "composition", "totals", "cumulative"],
+      minWidth: 440,
     },
     {
       slug: "stacked-bar",
@@ -181,6 +182,7 @@ export const columnBar: ChartGroup = {
       variant: "negative",
       blurb: "Columns above and below a zero baseline for gains and losses",
       tags: ["negative values", "zero baseline", "profit and loss", "variance", "diverging"],
+      minWidth: 480,
     },
     {
       slug: "population-pyramid",

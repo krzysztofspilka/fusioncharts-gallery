@@ -60,7 +60,7 @@ export function RecordsDemo() {
             autoCapitalize="off"
             autoCorrect="off"
             rows={RECORDS_SAMPLE.split("\n").length + 1}
-            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-[13px] leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
+            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
           />
           <Problem id={statusId}>{reading.problem}</Problem>
           {drawn && (

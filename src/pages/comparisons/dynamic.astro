@@ -12,8 +12,8 @@ import { ROUTES } from "@/lib/routes";
 /** Dynamic Comparison: FusionCharts beside any libraries the reader picks. Wider than the other pages, as its table grows sideways. */
 ---
 
-<SiteLayout title={DYNAMIC_TITLE} description={`${DYNAMIC_PITCH} Every answer links to the page that confirms it.`}>
-  <div class="mx-auto w-full max-w-[100rem] px-4 py-10 sm:px-6 lg:px-10">
+<SiteLayout title={DYNAMIC_TITLE} description={`${DYNAMIC_PITCH} Every answer is checked against a published source.`}>
+  <div class="w-full px-4 py-10 sm:px-6 lg:pl-10 lg:pr-3">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <Crumbs trail={[{ label: COMPARISONS_TITLE, href: ROUTES.comparisons }]} current={DYNAMIC_TITLE} />
       <MarkdownLink path={DYNAMIC_PATH} what="Every library's facts" />

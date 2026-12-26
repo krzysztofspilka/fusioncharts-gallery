@@ -16,7 +16,7 @@ interface Props {
 const { item, tint } = Astro.props;
 ---
 
-<li data-source-tile style={tint} class="tint-tile relative h-full rounded-xl border px-4 py-3 transition">
+<li data-source-tile style={tint} class="pop-tile tint-tile relative h-full px-4 py-3.5">
   <a href={withBase(dataSourceHref(item.page))} class="block text-sm font-semibold text-ink after:absolute after:inset-0 after:rounded-xl">{item.name}</a>
-  <span class="mt-0.5 block text-xs leading-5 text-muted">{item.how}</span>
+  <span class="mt-0.5 block text-note leading-5 text-muted">{item.how}</span>
 </li>

@@ -19,16 +19,16 @@ function SolutionTile({ item, order }: { item: Solution; order: number }) {
   return (
     <li
       style={{ animationDelay: `${Math.min(order, 12) * 90}ms` }}
-      className="dash-enter flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition duration-500 ease-out hover:border-brand/50 hover:shadow-[0_28px_56px_-28px_rgba(109,75,255,0.55)]"
+      className="pop-tile dash-enter flex flex-col overflow-hidden"
     >
       <div className="flex flex-1 flex-col p-4">
-        <h2 className="text-sm font-semibold text-ink">
+        <h2 className="text-lg font-bold text-ink">
           {item.title}
         </h2>
-        <p className="mt-0.5 text-pretty text-xs leading-[1.125rem] text-muted">{item.description}</p>
+        <p className="mt-0.5 text-pretty text-note leading-[1.125rem] text-muted">{item.description}</p>
         <ul aria-label="Use cases" className="mt-3 flex flex-wrap gap-1.5">
           {item.useCases.map((tag) => (
-            <li key={tag} className="rounded-full border border-line bg-surface2 px-2 py-0.5 text-[11px] leading-4 text-muted">
+            <li key={tag} className="rounded-md bg-surface2 px-2 py-0.5 text-note text-muted">
               {tag}
             </li>
           ))}
@@ -40,7 +40,7 @@ function SolutionTile({ item, order }: { item: Solution; order: number }) {
                 <li key={d.slug}>
                   <Link
                     href={dashboardHref(d.slug)}
-                    className="group/link inline-flex min-h-6 items-center gap-1.5 text-xs font-medium text-ink transition-colors hover:text-brand2"
+                    className="group/link inline-flex min-h-6 items-center gap-1.5 text-note font-medium text-ink transition-colors hover:text-brand2"
                   >
                     {d.title}
                     <ArrowRightIcon size={13} className="text-dim transition group-hover/link:translate-x-0.5 group-hover/link:text-brand2" />

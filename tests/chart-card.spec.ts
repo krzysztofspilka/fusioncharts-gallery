@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { chartHref, groupOf } from "@/lib/catalog";
 import { buildChart } from "@/lib/builders";
 import { mapDemoHref } from "@/lib/map-demos";
+import { ASSISTANTS } from "@/lib/ai-assistants";
 import { ROUTES } from "@/lib/routes";
 import { CHART_SVG, collectErrors, linkTo, visit, withBase } from "./helpers";
 
@@ -93,6 +94,8 @@ for (const width of [1280, 390]) {
   test.describe(`drag demos at ${width}px`, () => {
     test.skip(({ isMobile }) => isMobile, "the phone width runs in the desktop project, with a mouse");
     test.use({ viewport: { width, height: 900 } });
+    // The shapes to drag are found by their color, which is the dark theme's.
+    test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem("fc-chart-theme", "dark")));
 
     for (const { slug, hint, grab } of DRAGGABLE) {
       test(`${slug} says what to drag, drags for real and resets`, async ({ page }) => {
@@ -156,7 +159,7 @@ test.describe("chart theme", () => {
   const picker = (page: Page) => page.getByRole("combobox", { name: "Chart theme" });
   const area = (page: Page) => page.locator("[data-chart-area]");
 
-  test("Nova Dark is the default on the light site, and the choice carries to other chart pages", async ({ page }) => {
+  test("a chart follows the site until the reader picks a theme, which carries to other chart pages", async ({ page }) => {
     const errors = collectErrors(page);
     await page.addInitScript(() => {
       if (!sessionStorage.getItem("seeded")) {
@@ -167,8 +170,11 @@ test.describe("chart theme", () => {
     });
     await visit(page, demo("column-chart"));
     await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
-    await expect(picker(page)).toHaveValue("dark");
+    await expect(picker(page)).toHaveValue("auto");
+    await expect(area(page)).toHaveAttribute("data-theme", "light");
+
     // The preview takes the chart's theme inside the light card; the toolbar keeps the site's.
+    await picker(page).selectOption("dark");
     await expect(area(page)).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
@@ -194,11 +200,26 @@ test.describe("chart theme", () => {
     await visit(page, demo("column-chart"));
     await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
     await expect(area(page)).toHaveAttribute("data-theme", "dark");
-    await page.getByRole("button", { name: /switch to light theme/i }).click();
+    await page.getByRole("combobox", { name: "Theme", exact: true }).selectOption("light");
     await expect(area(page)).toHaveAttribute("data-theme", "light");
     await expect(page.locator(CHART_SVG).first()).toBeVisible({ timeout: 30_000 });
     expect(errors).toEqual([]);
   });
+
+  for (const choice of ["light", "auto"]) {
+    test(`a chart in ${choice} loads on a light box, before the page's code runs`, async ({ page }) => {
+      await page.addInitScript((value) => {
+        localStorage.setItem("fc-theme", "light");
+        localStorage.setItem("fc-chart-theme", value);
+      }, choice);
+      // Without its script files, the page stays as it is while a chart loads.
+      await page.route("**/*", (route) => (route.request().resourceType() === "script" ? route.abort() : route.continue()));
+      await page.goto(withBase(demo("column-chart")));
+      await expect(area(page)).toHaveAttribute("data-theme", "light");
+      await expect(area(page)).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      await expect(picker(page)).toHaveValue(choice);
+    });
+  }
 
   test("the keyboard reaches the theme menu and Reset", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard");
@@ -229,6 +250,33 @@ test.describe("Build with AI", () => {
     await page.getByRole("tab", { name: "Preview" }).click();
     await button.click();
     await expect(prompt).toHaveAttribute("aria-selected", "true");
+  });
+
+  for (const path of [demo("drag-column"), ROUTES.allMaps, `${ROUTES.dataSources}/csv`]) {
+    test(`${path} offers the prompt to each assistant, in a new tab`, async ({ page }) => {
+      await visit(page, path);
+      await page.getByRole("button", { name: "Build with AI" }).click();
+      const tiles = page.getByRole("list", { name: "Open the prompt in an AI assistant" }).getByRole("link");
+      await expect(tiles).toHaveText(ASSISTANTS.map(({ name }) => new RegExp(name)));
+      const title = (await page.getByRole("tabpanel", { name: "AI prompt" }).locator("pre").textContent())!.split("\n")[0];
+      for (const tile of await tiles.all()) {
+        await expect(tile).toHaveAttribute("target", "_blank");
+        const { searchParams } = new URL((await tile.getAttribute("href"))!);
+        expect([...searchParams.values()][0]).toContain(title);
+      }
+    });
+  }
+
+  test("a prompt too long for a link is copied, and a line says where to paste it", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await context.route((url) => !["localhost", "127.0.0.1"].includes(url.hostname), (route) => route.fulfill({ contentType: "text/html", body: "" }));
+    await visit(page, demo("zoom-scatter"));
+    await page.getByRole("button", { name: "Build with AI" }).click();
+    const whole = await page.getByRole("tabpanel", { name: "AI prompt" }).locator("pre").textContent();
+    const [opened] = await Promise.all([page.waitForEvent("popup"), page.getByRole("list", { name: "Open the prompt in an AI assistant" }).getByRole("link", { name: "Claude" }).click()]);
+    await opened.close();
+    await expect(page.getByText("This prompt is too long for a link, so it is copied. Paste it into Claude.")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(whole);
   });
 });
 

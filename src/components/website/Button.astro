@@ -1,0 +1,32 @@
+---
+import { Link } from "@/components/Link";
+import { ArrowRightIcon, ExternalIcon } from "@/components/Icon";
+import type { Action } from "@/lib/website/types";
+
+/** A link that leads somewhere: a main button, a quiet one, or plain words with an arrow. An outside address opens a new tab. */
+interface Props {
+  action: Action;
+  look?: "main" | "quiet" | "words";
+  class?: string;
+}
+const { action, look = "main", class: extra } = Astro.props;
+const outside = /^https?:/.test(action.href);
+const classes = [look === "words" ? "web-more" : "web-button", look === "quiet" && "web-button-quiet", extra].filter(Boolean).join(" ");
+---
+
+{
+  outside ? (
+    <a href={action.href} target="_blank" rel="noopener" class={classes}>
+      {action.label}
+      <ExternalIcon size={look === "words" ? 16 : 15} />
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  ) : action.href.startsWith("/") ? (
+    <Link href={action.href} className={classes}>
+      {action.label}
+      {look === "words" && <ArrowRightIcon size={18} />}
+    </Link>
+  ) : (
+    <a href={action.href} class={classes}>{action.label}</a>
+  )
+}

@@ -1,0 +1,10 @@
+---
+/** A short line of text, where words between backticks are code. */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{text.split("`").map((part, i) => (i % 2 ? <code class="text-[0.92em]">{part}</code> : part))}

@@ -15,23 +15,23 @@ function ExplorerTile() {
     <Link
       href={ROUTES.allMaps}
       data-explorer-tile=""
-      className="dash-tile group relative flex flex-col items-stretch gap-5 overflow-hidden rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-line-strong sm:flex-row sm:items-center sm:gap-8 sm:p-6"
+      className="pop-tile dash-tile group relative flex flex-col items-stretch gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6"
     >
       {/* A soft wash of the brand colour behind the art. */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -left-16 -top-24 size-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_22%,transparent),transparent)]"
       />
-      <span className="relative grid aspect-[16/9] w-full shrink-0 place-items-center overflow-hidden rounded-xl bg-[#0c0b14] p-3 sm:w-72">
+      <span className="relative grid aspect-[16/9] w-full shrink-0 place-items-center overflow-hidden rounded-xl art-panel p-3 sm:w-72">
         <span className="h-full w-full opacity-85 transition duration-1000 ease-out group-hover:scale-[1.04] group-hover:opacity-100">
           <MapDemoArt slug={ALL_MAPS_ART} className="h-full w-full" />
         </span>
       </span>
       <span className="relative min-w-0 flex-1">
-        <span className="block text-xl font-semibold text-ink">Map explorer</span>
+        <span className="block pop-heading">Map explorer</span>
         <span className="mt-1 block max-w-xl text-sm leading-6 text-muted">Click from the world down to any region, and take the code for the map you find.</span>
       </span>
-      <span className="relative inline-flex items-center gap-2 self-start rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition group-hover:bg-brand/90 sm:self-center">
+      <span className="relative pop-button pop-button-solid self-start sm:self-center">
         Open the explorer
         <ArrowRightIcon size={15} className="transition group-hover:translate-x-0.5" />
       </span>

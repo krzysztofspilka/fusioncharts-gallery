@@ -18,7 +18,7 @@ import {
   type Vitals,
 } from "@/components/dashboards/MarsMission.sim";
 
-export const LABEL = "text-[13px] text-muted";
+export const LABEL = "text-note text-muted";
 
 /**
  * Status text colours. The kit's light-mode amber and green fall just under 4.5:1 at small sizes,
@@ -33,7 +33,7 @@ const TEXT: Record<Tone, string> = {
 
 /** A small status label, like the kit Badge but with the darker light-mode text above. */
 function Chip({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] font-medium", TONE_SOFT[tone], TEXT[tone])}>{children}</span>;
+  return <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-note font-medium", TONE_SOFT[tone], TEXT[tone])}>{children}</span>;
 }
 
 const STATUS_WORD: Record<Tone, string> = { ok: "Nominal", warn: "Watch", bad: "Alert", info: "Info" };
@@ -50,9 +50,9 @@ export function Reading({ label, value, unit, note, tone }: { label: string; val
       <dt className={LABEL}>{label}</dt>
       <dd className={cn("mt-0.5 text-xl font-light tabular-nums leading-tight", tone ? TEXT[tone] : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
+        {unit && <span className="ml-1 text-note text-muted">{unit}</span>}
       </dd>
-      {note && <dd className={cn("text-[13px]", tone ? TEXT[tone] : "text-muted")}>{note}</dd>}
+      {note && <dd className={cn("text-note", tone ? TEXT[tone] : "text-muted")}>{note}</dd>}
     </div>
   );
 }
@@ -72,7 +72,7 @@ export function Key({ color, label, dashed, line }: { color: string; label: stri
 
 export function KeyList({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-note text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -91,7 +91,7 @@ export function CrewCard({ def, v, status, spark }: { def: CrewDef; v: Vitals; s
   return (
     <li className={cn("flex min-w-0 flex-col rounded-xl border bg-surface p-3 transition-colors", BORDER[status.tone])}>
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[15px] font-semibold text-ink" title={`${def.name}, ${def.role}`}>
+        <p className="truncate text-[0.9375rem] font-semibold text-ink" title={`${def.name}, ${def.role}`}>
           {def.name}
         </p>
         <Chip tone={status.tone}>{STATUS_WORD[status.tone]}</Chip>
@@ -99,11 +99,12 @@ export function CrewCard({ def, v, status, spark }: { def: CrewDef; v: Vitals; s
       <div className="mt-2 flex items-center gap-3">
         <p className="w-[84px] shrink-0 text-[28px] font-light leading-none tabular-nums tracking-tight text-ink">
           {Math.round(v.hr)}
-          <span className="ml-1 text-[13px] text-muted">bpm</span>
+          <span className="ml-1 text-note text-muted">bpm</span>
         </p>
-        <div className="h-10 min-w-0 flex-1">{spark}</div>
+        {/* In pixels: under 40 px FusionCharts prints its trial mark with a broken position. */}
+        <div className="h-[42px] min-w-0 flex-1">{spark}</div>
       </div>
-      <p className={cn("mt-2 truncate text-[13px]", wrong ? TEXT[status.tone] : "text-muted")}>{wrong ? status.reason : activityText(v)}</p>
+      <p className={cn("mt-2 truncate text-note", wrong ? TEXT[status.tone] : "text-muted")}>{wrong ? status.reason : activityText(v)}</p>
     </li>
   );
 }
@@ -132,7 +133,7 @@ export function LightPath({ messages, tick, distance }: { messages: { n: number;
         </svg>
         <span className="text-xs text-muted">Ship</span>
       </div>
-      <p className="absolute inset-x-14 top-2 text-center text-[13px] text-muted">{distance}</p>
+      <p className="absolute inset-x-14 top-2 text-center text-note text-muted">{distance}</p>
       <div className="absolute inset-x-[28px] top-[50px] border-t border-dashed border-line-strong" />
       <div className="absolute inset-x-[28px] top-[90px] border-t border-dashed border-line-strong" />
       <span className="absolute left-14 top-[26px] text-xs text-muted">To ship →</span>
@@ -209,13 +210,13 @@ export function MessageTable({ rows, tick }: { rows: { n: number; msg: Message }
             </td>
             <td className="min-w-0 py-1.5 pr-2">
               <p className="truncate text-ink">{msg.title}</p>
-              <p className="truncate text-[13px] text-muted">
+              <p className="truncate text-note text-muted">
                 {msg.dir === "up" ? "To the ship" : "To Earth"}, sent {clock(msg.sent)}
               </p>
             </td>
             <td className="py-1.5 text-right tabular-nums">
               <span className="block text-ink">{clock(msg.arrive)}</span>
-              <span className="block text-[13px] text-muted">in {span((msg.arrive - tick) * DT)}</span>
+              <span className="block text-note text-muted">in {span((msg.arrive - tick) * DT)}</span>
             </td>
             <td className="py-1.5 text-right tabular-nums text-ink">{clock(msg.reply)}</td>
           </tr>
@@ -230,7 +231,7 @@ export const PhaseStrip = memo(function PhaseStrip({ day }: { day: number }) {
   const next = MILESTONES.filter((ms) => ms.day > day).slice(0, 3);
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-[13px] text-muted">
+      <div className="flex items-baseline justify-between gap-3 text-note text-muted">
         <span>Launch</span>
         <span>Mars orbit, day {ARRIVAL_DAY}</span>
       </div>
@@ -258,7 +259,7 @@ export const PhaseStrip = memo(function PhaseStrip({ day }: { day: number }) {
         {next.map((ms) => (
           <li key={ms.day} className="flex items-baseline justify-between gap-3 text-sm">
             <span className="truncate text-ink">{ms.name}</span>
-            <span className="shrink-0 text-[13px] tabular-nums text-muted">in {(ms.day - day).toFixed(1)} days</span>
+            <span className="shrink-0 text-note tabular-nums text-muted">in {(ms.day - day).toFixed(1)} days</span>
           </li>
         ))}
       </ul>
@@ -271,7 +272,7 @@ export function FlightLog({ entries }: { entries: LogEntry[] }) {
     <ol className="divide-y divide-line" aria-label="Flight log, newest first">
       {entries.map((e, i) => (
         <li key={`${e.tick}-${i}`} className="flex items-start gap-2.5 py-1.5 text-sm">
-          <span className="w-12 shrink-0 text-[13px] tabular-nums text-muted">{clock(e.tick)}</span>
+          <span className="w-12 shrink-0 text-note tabular-nums text-muted">{clock(e.tick)}</span>
           <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", e.tone === "info" ? "bg-line-strong" : TONE_DOT[e.tone])} aria-hidden="true" />
           <span className="min-w-0 flex-1 text-muted">
             <span className="text-ink">{e.text}</span>
@@ -313,7 +314,7 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
           { label: "Seen in telemetry", at: seen, done: m.tick >= seen },
         ];
   return (
-    <section aria-label="Director's decision" className="grid gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+    <section aria-label="Director's decision" className="grid gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       <div className="min-w-0">
         <p className={LABEL}>{outcome ? "Outcome" : m.choice ? "Order in flight" : "Your decision"}</p>
         <p className="mt-1 text-base font-semibold text-ink">{outcome ? "Scenario over" : m.choice ? CHOICE_LABEL[m.choice] : question}</p>
@@ -327,12 +328,12 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
         <ol className="grid grid-cols-3 gap-2 self-start" aria-label="Order progress">
           {steps.map((s) => (
             <li key={s.label} className={cn("rounded-xl border px-3 py-2", s.done ? "border-brand/50 bg-brand/5" : "border-line")}>
-              <p className="flex items-center gap-1.5 text-[13px] font-medium text-ink">
+              <p className="flex items-center gap-1.5 text-note font-medium text-ink">
                 <span className={cn("size-1.5 rounded-full", s.done ? "bg-brand" : "bg-line-strong")} aria-hidden="true" />
                 {s.label}
               </p>
               <p className="mt-0.5 text-sm tabular-nums text-ink">{clock(s.at)}</p>
-              <p className="text-[13px] tabular-nums text-muted">{s.done ? "Done" : `In ${span((s.at - m.tick) * DT)}`}</p>
+              <p className="text-note tabular-nums text-muted">{s.done ? "Done" : `In ${span((s.at - m.tick) * DT)}`}</p>
             </li>
           ))}
         </ol>
@@ -347,7 +348,7 @@ export function Decision({ m, onDecide, outcome, facts, question }: DecisionProp
             >
               <span className="text-sm font-semibold text-ink group-hover:text-brand">{CHOICE_LABEL[p.choice]}</span>
               {OPTION_NOTE[p.choice](p).map((line) => (
-                <span key={line} className="mt-0.5 text-[13px] text-muted">
+                <span key={line} className="mt-0.5 text-note text-muted">
                   {line}
                 </span>
               ))}

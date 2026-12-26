@@ -1,0 +1,7 @@
+---
+import SettingsPage from "@/components/docs/SettingsPage.astro";
+import { settingsHref } from "@/lib/docs/outline";
+import { settingsDescription, settingsTitle } from "@/lib/docs/type-names";
+---
+
+<SettingsPage type="map" path={settingsHref("map")} title={settingsTitle("map")} description={settingsDescription("map")} />

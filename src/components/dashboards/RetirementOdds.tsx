@@ -150,7 +150,7 @@ export default function RetirementOdds() {
   const holds = active.holdsTo >= active.endAge;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         status={STATUS_OF[v.tone]}
         title={`${v.text}, ${pct(active.success)} of markets fund the plan`}
@@ -174,7 +174,7 @@ export default function RetirementOdds() {
       </StatusBar>
 
       {stressed && (
-        <section aria-label="Stress view" className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line px-4 py-3 text-sm sm:px-5", TONE_SOFT.warn)}>
+        <section aria-label="Stress view" className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-line px-4 py-3 text-sm sm:px-5", TONE_SOFT.warn)}>
           <span className={cn("font-semibold", TONE_TEXT.warn)}>Stress view, {scenarioOf(main.active?.scenario ?? scenario).label.toLowerCase()}</span>
           <span className="text-muted">
             Success <span className="font-medium tabular-nums text-ink">{pct(active.success)}</span>{" "}
@@ -193,26 +193,26 @@ export default function RetirementOdds() {
         <Kpi label="Holds until" value={`Age ${active.holdsTo}`} note={holds ? "Even in the worst 10%" : "Worst 10% fall short"} tone={holds ? "ok" : "warn"} />
       </KpiStrip>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
         <Inputs plan={plan} update={update} setRule={setRule} />
 
-        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
           <FanPanel mode={mode} narrow={narrow} main={main} view={view} />
-          <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
             <SuccessPanel mode={mode} narrow={narrow} main={main} floor={plan.spending * FLOOR} />
             <StressPanel stress={results.stress} stale={results.stress?.key !== key} scenario={scenario} onPick={pick} />
           </div>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <IncomePanel mode={mode} narrow={narrow} main={main} view={view} />
         <TornadoPanel mode={mode} narrow={narrow} tornado={results.tornado} stale={results.tornado?.key !== key} />
         <ComparePanel mode={mode} narrow={narrow} a={active} compare={results.compare} stale={results.compare?.key !== key} alt={planB} setAlt={setAlt} view={view} />
         <OutcomesPanel mode={mode} narrow={narrow} main={main} view={view} />
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Model estimate. Stock returns are assumed at {(ASSETS.stocks.mean * 100).toFixed(1)}% a year with a {(ASSETS.stocks.vol * 100).toFixed(0)}% swing;
         bond returns, inflation and the discount rate start from Treasury yields on {AS_OF_LABEL}. Not financial advice.
         <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
@@ -240,7 +240,7 @@ const Inputs = memo(function Inputs({
   setRule: (rule: Rule) => void;
 }) {
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 max-xl:order-last sm:p-5" aria-label="Plan inputs">
+    <aside className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-4 max-xl:order-last sm:p-5" aria-label="Plan inputs">
       {GROUPS.map((g) => (
         <Group key={g.title} title={g.title}>
           {g.controls.map((c) => (
@@ -287,7 +287,7 @@ function Survival({ age, to }: { age: number; to: number }) {
   const men = survival("male", age, to);
   const women = survival("female", age, to);
   return (
-    <p className="text-[13px] leading-relaxed text-muted">
+    <p className="text-note leading-relaxed text-muted">
       Of people aged {age}, {pct(men)} of men and {pct(women)} of women live to {to}
     </p>
   );
@@ -346,8 +346,8 @@ const SuccessPanel = memo(function SuccessPanel({ mode, narrow, main, floor }: {
         label={`Gauge showing a ${value}% chance that spending stays above ${money(floor)} a year${ref ? `, against ${Math.round(ref.success * 100)}% for the base plan` : ""}`}
         className="h-[200px] w-full"
       />
-      {ref && <p className="mt-1 text-center text-[13px] text-muted">The faint needle is the base plan</p>}
-      {o.rule === "guardrails" && <p className="mt-1 text-center text-[13px] text-muted">Guardrails cut spending in {pct(o.cutShare)} of markets</p>}
+      {ref && <p className="mt-1 text-center text-note text-muted">The faint needle is the base plan</p>}
+      {o.rule === "guardrails" && <p className="mt-1 text-center text-note text-muted">Guardrails cut spending in {pct(o.cutShare)} of markets</p>}
       <p className={cn(LABEL, "mt-4")}>Still on track, by age</p>
       <Chart
         key={`track-${mode}-${narrow}`}
@@ -397,7 +397,7 @@ const StressPanel = memo(function StressPanel({
                 </span>
                 <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
                   <span className={cn("text-base font-medium", tone ? TONE_TEXT[tone] : "text-dim")}>{row ? pct(row.success) : "…"}</span>
-                  <span className="w-14 text-right text-[13px] text-muted">{row && base && s.id !== "base" ? points(row.success - base.success) : ""}</span>
+                  <span className="w-14 text-right text-note text-muted">{row && base && s.id !== "base" ? points(row.success - base.success) : ""}</span>
                 </span>
               </button>
             </li>
@@ -459,7 +459,7 @@ const TornadoPanel = memo(function TornadoPanel({ mode, narrow, tornado, stale }
       ) : (
         <Placeholder className="h-[280px]" text="Re-running the plan for each input" />
       )}
-      <p className="mt-2 text-[13px] text-muted">
+      <p className="mt-2 text-note text-muted">
         {top && tornado
           ? `${top.label} matters most. ${top.lowText} gives ${pct(top.low)}. ${top.highText} gives ${pct(top.high)}.`
           : "Each bar re-runs the same markets with one input changed."}
@@ -525,7 +525,7 @@ const ComparePanel = memo(function ComparePanel({
             onChange={(value) => setAlt((prev) => ({ ...prev, spending: value }))}
           />
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] text-muted">Plan B rule</span>
+            <span className="text-note text-muted">Plan B rule</span>
             <Segmented label="Plan B spending rule" options={RULE_OPTIONS} value={alt.rule} onChange={(rule) => setAlt((prev) => ({ ...prev, rule }))} />
           </div>
           <table className="mt-1 w-full text-sm">

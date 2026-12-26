@@ -11,6 +11,7 @@ export const pieDonut: ChartGroup = {
       packs: ["charts"],
       blurb: "Share of a whole across a few slices",
       tags: ["share", "proportion", "part-to-whole", "percentage", "composition"],
+      phoneAspect: "4/5",
     },
     {
       slug: "donut-chart",
@@ -19,6 +20,7 @@ export const pieDonut: ChartGroup = {
       packs: ["charts"],
       blurb: "A pie with a center for a headline figure",
       tags: ["donut", "share", "proportion", "KPI", "composition"],
+      phoneAspect: "4/5",
     },
     {
       slug: "pie-3d",
@@ -54,6 +56,8 @@ export const pieDonut: ChartGroup = {
       packs: ["powercharts"],
       blurb: "Concentric rings showing a hierarchy",
       tags: ["multi-level", "hierarchy", "concentric", "sunburst", "part-to-whole"],
+      minWidth: 480,
+      phoneAspect: "4/5",
     },
     {
       slug: "funnel",
@@ -82,6 +86,7 @@ export const pieDonut: ChartGroup = {
       family: "creative",
       related: ["donut-chart", "pie-chart", "parliament-chart", "angular-gauge", "radial-bar", "pie-styling"],
       builtFrom: "Donut Chart",
+      minWidth: 480,
     },
     {
       slug: "waffle-chart",

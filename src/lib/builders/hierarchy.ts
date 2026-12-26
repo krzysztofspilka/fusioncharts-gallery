@@ -179,8 +179,8 @@ function partitionColors(ctx: BuildContext) {
   return { root: dark ? "#3A3F5C" : "#2F3350", shades, labels };
 }
 
-/** The drawing's top, below the caption, and the height the blocks share. */
-const [PARTITION_TOP, PARTITION_HEIGHT] = [CAPTION_ROOM + 8, 426 - CAPTION_ROOM];
+/** The drawing's top, below the caption, and the height the blocks share, which ends above the trial notice. */
+const [PARTITION_TOP, PARTITION_HEIGHT] = [CAPTION_ROOM + 8, 414 - CAPTION_ROOM];
 /** Blocks thinner than this show their name on hover only, as one line of text would not fit. */
 const THIN = 16;
 

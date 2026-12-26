@@ -65,7 +65,7 @@ export function DashboardGallery() {
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-4 mb-8 bg-bg/90 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div className="sticky top-16 z-20 -mx-4 mb-8 bg-bg/90 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-ml-10 lg:-mr-3 lg:pl-10 lg:pr-3">
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
             <div className="relative w-full max-w-xl">
@@ -76,14 +76,14 @@ export function DashboardGallery() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search dashboards"
                 aria-label="Search dashboards"
-                className="h-13 w-full rounded-xl border border-line bg-surface pl-11 pr-4 text-base text-ink placeholder:text-dim focus:border-line-strong"
+                className="pop-field h-13 w-full pl-11 pr-4 text-base"
               />
             </div>
-            <p className="shrink-0 text-xs text-dim" aria-live="polite">
+            <p className="shrink-0 text-note text-dim" aria-live="polite">
               {filtered ? `${count} dashboard${count === 1 ? "" : "s"}` : ""}
             </p>
           </div>
-          <div role="group" aria-label="Filter by category" className="flex flex-wrap items-center gap-1.5">
+          <div role="group" aria-label="Filter by category" className="-my-1 flex items-center gap-1.5 py-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap">
             <Chip active={category === ALL} onClick={() => chooseCategory(ALL)}>
               All
             </Chip>
@@ -138,7 +138,7 @@ function Chip({ active, onClick, tint, children }: { active: boolean; onClick: (
               color: `color-mix(in srgb, ${color} 45%, var(--text))`,
             }
       }
-      className={cn("inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition", !active && "hover:brightness-125")}
+      className={cn("pop-chip inline-flex shrink-0 items-center px-3 py-1.5 text-note font-semibold")}
     >
       {children}
     </button>

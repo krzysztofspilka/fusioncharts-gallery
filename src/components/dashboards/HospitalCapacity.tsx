@@ -418,7 +418,7 @@ export default function HospitalCapacity() {
   const beforeNoon = view.day.exp ? (view.day.noon / view.day.exp) * 100 : 0;
 
   return (
-    <div ref={root} className="@container flex flex-col gap-4 sm:gap-5">
+    <div ref={root} className="@container flex flex-col gap-4 sm:gap-6">
       <StatusBar status={head.status} title={head.title} detail={`${dateOf(view.t, view.load.base)} ${clockOf(view.t)}. ${head.detail}`} label="Hospital status">
         <span title="Show this hospital, or all six hospitals in the system">
           <Segmented
@@ -473,11 +473,11 @@ export default function HospitalCapacity() {
         })}
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title={viewMode === "campus" ? "Bed census by unit" : "Bed census by hospital"}
-          aside={<span className="text-[13px] text-muted">Click a row to see its beds</span>}
+          aside={<span className="text-note text-muted">Click a row to see its beds</span>}
         >
           <div data-watch="heat">
             <LiveChart
@@ -495,7 +495,7 @@ export default function HospitalCapacity() {
           <HeatLegend stops={HEAT_STOPS[mode]} />
         </Panel>
 
-        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:col-span-4 xl:flex xl:flex-col">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:col-span-4 xl:flex xl:flex-col">
           <Panel
             simulated
             title={viewMode === "campus" ? "Unit beds" : "Hospital detail"}
@@ -553,7 +553,7 @@ export default function HospitalCapacity() {
               onReady={(chart) => keep("season", chart, seasonKey)}
             />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={C.flu[mode]} label="Flu" />
             <Key color={C.covid[mode]} label="COVID-19" />
             <Key color={C.rsv[mode]} label="RSV" />
@@ -581,7 +581,7 @@ export default function HospitalCapacity() {
               label={`Line chart of patients in the hospital over the last day and forecast for the next 72 hours with an 80% range, against ${staffedNow} staffed beds. Peak ${view.forecast.peak.toFixed(0)}% at ${peakAt}`}
             />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={C.census[mode]} label="Census" shape="line" />
             <Key color={C.forecast[mode]} label="Forecast, 80% range" shape="dash" />
             <Key color={C.staffed[mode]} label="Staffed beds" shape="dash" />
@@ -624,7 +624,7 @@ export default function HospitalCapacity() {
                 build={() => mapSource(latest.current, viewMode, mode, narrow)}
                 onReady={(chart) => keep("map", chart, mapKey)}
               />
-              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Map key">
+              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label="Map key">
                 {viewMode === "campus" ? (
                   <>
                     <Key color={C.amb[mode]} label="Ambulance" shape="triangle" />
@@ -664,7 +664,7 @@ export default function HospitalCapacity() {
           }
         >
           <div className="flex flex-col gap-3" data-watch="or">
-            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label="Chart key">
               <Key color={C.sched[mode]} label="Scheduled" />
               <Key color={C.actual[mode]} label="On time" />
               <Key color={C.late[mode]} label="Late" />
@@ -738,13 +738,13 @@ export default function HospitalCapacity() {
                   </li>
                 ))}
               </ul>
-              {pathPatients.length > 10 && <p className="mt-1 text-[13px] text-muted">{pathPatients.length - 10} more on this path</p>}
+              {pathPatients.length > 10 && <p className="mt-1 text-note text-muted">{pathPatients.length - 10} more on this path</p>}
             </div>
           )}
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real data:{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {SOURCES[0].name}

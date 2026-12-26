@@ -1,0 +1,40 @@
+---
+import { FrameworkLogo } from "@/components/docs/FrameworkLogo";
+import PlainLine from "@/components/docs/PlainLine.astro";
+import { withBase } from "@/lib/base-path";
+import { thumbnailPath } from "@/lib/routes";
+import { tintStyle, type Tint } from "@/lib/tint";
+
+/** A page or a section as a tile: a name and a line, with a chart's picture or a framework's logo where it has one. */
+interface Props {
+  href: string;
+  name: string;
+  line?: string;
+  tint: Tint;
+  /** The demo whose picture stands for a chart type. */
+  picture?: string;
+  /** The framework whose logo stands before the name. */
+  logo?: string;
+}
+
+const { href, name, line, tint, picture, logo } = Astro.props;
+const PICTURE = "aspect-[16/9] w-full border-b border-line bg-surface";
+---
+
+<li style={tintStyle(tint)} class="pop-tile tint-tile relative min-w-0 overflow-hidden">
+  {
+    picture && (
+      <>
+        <img src={withBase(thumbnailPath("dark", picture))} alt="" width="160" height="90" loading="lazy" decoding="async" class={`${PICTURE} [[data-theme=light]_&]:hidden`} />
+        <img src={withBase(thumbnailPath("light", picture))} alt="" width="160" height="90" loading="lazy" decoding="async" class={`${PICTURE} hidden [[data-theme=light]_&]:block`} />
+      </>
+    )
+  }
+  <div class="px-5 py-4">
+    <a href={withBase(href)} class="flex items-center gap-2.5 text-base font-semibold text-ink after:absolute after:inset-0 after:rounded-xl">
+      {logo && <FrameworkLogo name={logo} size={20} className="shrink-0" />}
+      {name}
+    </a>
+    {line && <span class="mt-1 block text-sm leading-6 text-muted"><PlainLine text={line} /></span>}
+  </div>
+</li>

@@ -1,0 +1,322 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { Link } from "@/components/Link";
+import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+import { withBase } from "@/lib/base-path";
+import { FUSIONCHARTS, KINDS, RIVALS, rivalsOf } from "@/lib/comparisons";
+import { comparisonHref, COMPARISON_PAGES } from "@/lib/comparisons/paths";
+import { STATS } from "@/lib/comparisons/stats.gen";
+import type { Library } from "@/lib/comparisons/types";
+import { DASHBOARD_CATEGORIES } from "@/lib/dashboards";
+import { DATA_SOURCE_PAGES } from "@/lib/data-sources/pages";
+import { SITE_PAGES } from "@/lib/discovery/pages";
+import { INTEGRATIONS } from "@/lib/integrations";
+import { PLAYGROUNDS } from "@/lib/integrations/playgrounds";
+import { MAP_EXAMPLES } from "@/lib/map-demos";
+import { NUMBERS, shown } from "@/lib/numbers";
+import { PLANS, priceOf } from "@/lib/plans";
+import { BEFORE, MONTHS, PRE_RELEASES, PROJECT, RELEASES, REPO, REPORT_DATE, WRAPPERS, YEAR_DOWNLOADS } from "@/lib/report";
+import { ROUTES } from "@/lib/routes";
+import { DATA_PALETTE } from "@/lib/skins";
+import { SOLUTIONS } from "@/lib/solutions";
+
+/** Temporary: everything a person joining the project needs, on one page. See `lib/report` for how to remove it. */
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const weekly = (library: Library): number => STATS[library.slug]?.downloads?.count ?? -1;
+const count = (n: number | undefined): string => (n === undefined || n < 0 ? "–" : compact.format(n));
+const rate = (n: number | undefined): string => (n === undefined ? "–" : n < 1 ? "<1" : String(Math.round(n)));
+const byDownloads = (a: Library, b: Library) => weekly(b) - weekly(a);
+
+const fusion = FUSIONCHARTS!;
+const place = [...RIVALS, fusion].sort(byDownloads).indexOf(fusion) + 1;
+const groups = KINDS.map(({ kind, label }) => ({ label, libraries: [...rivalsOf(kind)].sort(byDownloads) }));
+const most = Math.max(...MONTHS.map((m) => m.downloads));
+const [trial, ...paid] = PLANS.slice(0, 3);
+
+const top = [
+  { value: RELEASES[0].version, label: "Latest version", note: RELEASES[0].date },
+  { value: `${compact.format(YEAR_DOWNLOADS)}`, label: "npm downloads in a year", note: `${count(weekly(fusion))} a week` },
+  { value: String(NUMBERS.chartTypes), label: "Chart types", note: "Every one has a demo here" },
+  { value: shown(NUMBERS.maps), label: "Maps", note: "World to single regions" },
+];
+
+const product = [
+  ["Made by", fusion.facts.maker.value],
+  ["First released", fusion.facts.since.value],
+  ["License", fusion.facts.licence.value],
+  [trial.name, trial.per!.replace("for ", "")],
+  ...paid.map((plan) => [plan.name, `${priceOf(plan, "annual")} a year, ${plan.points[0].toLowerCase()}`]),
+  ["Download size", fusion.facts.size.value.replace(" main entry", "")],
+  ["Draws with", fusion.facts.rendering.value],
+  ["GitHub", `${REPO.stars} stars, ${REPO.forks} forks`],
+  ["Open issues", String(REPO.issues)],
+];
+
+const site = [
+  { name: "Chart demos", n: NUMBERS.demos, note: `${NUMBERS.stockDemos} of them stock charts`, href: ROUTES.charts },
+  { name: "Custom charts", n: NUMBERS.customDemos, note: "Charts FusionCharts has no type for", href: ROUTES.charts },
+  { name: "World maps", n: NUMBERS.worldMaps, note: "", href: ROUTES.allMaps },
+  { name: "Continent maps", n: NUMBERS.continentMaps, note: "Parts of continents included", href: ROUTES.allMaps },
+  { name: "Country maps", n: NUMBERS.countryMaps, note: "Some countries have several", href: ROUTES.allMaps },
+  { name: "Region maps", n: NUMBERS.regionMaps, note: "Inside 87 countries", href: ROUTES.allMaps },
+  { name: "Map examples", n: MAP_EXAMPLES.length, note: "", href: ROUTES.maps },
+  { name: "Dashboards", n: NUMBERS.dashboards, note: `In ${DASHBOARD_CATEGORIES.length} fields`, href: ROUTES.dashboards },
+  { name: "Data sources", n: DATA_SOURCE_PAGES.length, note: "Such as CSV files", href: ROUTES.dataSources },
+  { name: "Integrations", n: INTEGRATIONS.length, note: "Each one runs live on its page", href: ROUTES.integrations },
+  { name: "Playgrounds", n: PLAYGROUNDS.length, note: "Such as StackBlitz", href: ROUTES.integrations },
+  { name: "Comparisons", n: RIVALS.length, note: "And one page that compares any of them", href: ROUTES.comparisons },
+  { name: "Solutions", n: SOLUTIONS.length, note: "Industries, not in the menu", href: ROUTES.solutions },
+  { name: "Pages in all", n: SITE_PAGES.length, note: "Maps open on one page", href: "/sitemap.xml" },
+];
+
+const CONTENTS = [
+  ["fusioncharts", "FusionCharts"],
+  ["releases", "Releases"],
+  ["competitors", "Competitors"],
+  ["packages", "Packages"],
+  ["site", "This site"],
+  ["project", "The project"],
+];
+const H2 = "pop-heading";
+const H3 = "text-lg font-bold text-ink";
+const TH = "py-2.5 pr-4 text-left font-medium text-muted";
+const TD = "border-t border-line py-2.5 pr-4";
+const NUMBER = "tabular-nums whitespace-nowrap";
+const LINK = "font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-current";
+---
+
+<SiteLayout title="Report" description="FusionCharts and this project in numbers.">
+  <div class={`${PAGE_CONTAINER} page-room`}>
+    <PageHeader title="Report" subtitle={`FusionCharts and this project in numbers, as of ${REPORT_DATE}`} />
+
+    <nav class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="On this page">
+      {CONTENTS.map(([id, name]) => <a href={`#${id}`} class={LINK}>{name}</a>)}
+    </nav>
+
+    <dl class="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
+      {
+        top.map(({ value, label, note }, i) => (
+          <div class="border-t-4 pt-4" style={`border-color:${DATA_PALETTE[i]}`}>
+            <dt class="text-sm text-muted">{label}</dt>
+            <dd class="mt-1 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">{value}</dd>
+            <dd class="mt-2 text-sm text-muted">{note}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <section id="fusioncharts" class="mt-16 scroll-mt-24">
+      <h2 class={H2}>FusionCharts</h2>
+      <div class="mt-6 grid gap-x-16 gap-y-10 lg:grid-cols-2">
+        <div>
+          <dl class="text-sm">
+            {
+              product.map(([name, value]) => (
+                <div class="flex justify-between gap-6 border-t border-line py-2.5">
+                  <dt class="text-muted">{name}</dt>
+                  <dd class="text-right font-medium text-ink">{value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="mt-3 text-sm text-muted">
+            The GitHub repo holds builds only, so its stars say little about use. <Link href={ROUTES.pricing} className={LINK}>All prices</Link>
+          </p>
+        </div>
+        <div>
+          <h3 class={H3}>npm downloads doubled in a year</h3>
+          <ul class="mt-4 grid gap-1.5 text-sm">
+            {
+              MONTHS.map(({ month, downloads }, i) => (
+                <li class="grid grid-cols-[4.75rem_1fr_3.25rem] items-center gap-3">
+                  <span class="text-muted">{month}</span>
+                  <span class="h-4 rounded-sm" style={`width:${((downloads / most) * 100).toFixed(1)}%;background:${DATA_PALETTE[i % DATA_PALETTE.length]}`} aria-hidden="true" />
+                  <span class={`text-right text-ink ${NUMBER}`}>{Math.round(downloads / 1000)}K</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="releases" class="mt-16 scroll-mt-24">
+      <h2 class={H2}>Releases in the last two years</h2>
+      <p class="mt-2 text-muted">{RELEASES.length} stable releases, four of them in 2026, and {PRE_RELEASES} test versions before them. {BEFORE}</p>
+      <ol class="mt-6">
+        {
+          RELEASES.map(({ version, date, points }) => (
+            <li class="grid gap-x-8 gap-y-2 border-t border-line py-4 sm:grid-cols-[12rem_1fr]">
+              <div>
+                <h3 class="text-xl font-extrabold tabular-nums text-ink">{version}</h3>
+                <p class="text-sm text-muted">{date}</p>
+              </div>
+              <ul class="list-disc gap-x-10 pl-5 text-[0.9375rem] leading-7 text-ink lg:columns-2">
+                {points.map((point) => <li>{point}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="competitors" class="mt-16 scroll-mt-24">
+      <h2 class={H2}>{RIVALS.length} competitors</h2>
+      <p class="mt-2 text-muted">FusionCharts is number {place} of {RIVALS.length + 1} by weekly downloads. The counts include automated installs.</p>
+      <div class="mt-6 overflow-x-auto" tabindex="0" role="region" aria-label="Competitors">
+        <table class="w-full min-w-[56rem] text-sm">
+          <thead>
+            <tr>
+              <th scope="col" class={TH}>Library</th>
+              <th scope="col" class={`${TH} text-right`}>Downloads a week</th>
+              <th scope="col" class={`${TH} text-right`}>GitHub stars</th>
+              <th scope="col" class={`${TH} text-right`}>Releases a year</th>
+              <th scope="col" class={`${TH} pl-6`}>Since</th>
+              <th scope="col" class={TH}>Made by</th>
+              <th scope="col" class={TH}>License</th>
+            </tr>
+          </thead>
+          {
+            [{ label: "", libraries: [fusion] }, ...groups].map(({ label, libraries }) => (
+              <tbody>
+                {label && (
+                  <tr>
+                    <th scope="colgroup" colspan="7" class="border-t border-line pb-2 pt-7 text-left text-base font-semibold text-ink">
+                      {label}
+                    </th>
+                  </tr>
+                )}
+                {libraries.map((library) => {
+                  const stats = STATS[library.slug] ?? {};
+                  const own = library === fusion;
+                  const page = comparisonHref(library.slug);
+                  return (
+                    <tr class:list={["text-ink", own && "bg-brand/10 font-semibold"]}>
+                      <th scope="row" class={`${TD} text-left font-semibold`}>
+                        <span class="flex items-center gap-2.5 pl-2">
+                          <img src={withBase(library.logo)} alt="" width="20" height="20" class="size-5 rounded object-contain" loading="lazy" />
+                          {COMPARISON_PAGES.includes(page) && !own ? (
+                            <Link href={page} className="hover:underline">
+                              {library.name}
+                            </Link>
+                          ) : (
+                            library.name
+                          )}
+                        </span>
+                      </th>
+                      <td class={`${TD} ${NUMBER} text-right`}>{count(stats.downloads?.count)}</td>
+                      <td class={`${TD} ${NUMBER} text-right`}>{count(own ? REPO.stars : stats.stars)}</td>
+                      <td class={`${TD} ${NUMBER} text-right`}>{rate(stats.releases?.perYear)}</td>
+                      <td class={`${TD} ${NUMBER} pl-6`}>{library.facts.since.value}</td>
+                      <td class={TD}>{library.facts.maker.value}</td>
+                      <td class={TD}>{library.facts.licence.value}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            ))
+          }
+        </table>
+      </div>
+    </section>
+
+    <div class="mt-16 grid gap-x-16 gap-y-16 lg:grid-cols-2">
+      <section id="packages" class="min-w-0 scroll-mt-24">
+        <h2 class={H2}>FusionCharts packages</h2>
+        <div class="mt-4 overflow-x-auto" tabindex="0" role="region" aria-label="FusionCharts packages">
+          <table class="w-full min-w-[32rem] text-sm">
+            <thead>
+              <tr>
+                <th scope="col" class={TH}>On npm</th>
+                <th scope="col" class={TH}>Latest</th>
+                <th scope="col" class={TH}>Released</th>
+                <th scope="col" class={`${TH} text-right`}>A week</th>
+                <th scope="col" class={`${TH} text-right`}>Stars</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                WRAPPERS.map(({ name, version, date, weekly, stars }) => (
+                  <tr class="text-ink">
+                    <th scope="row" class={`${TD} text-left font-semibold`}>{name}</th>
+                    <td class={`${TD} ${NUMBER}`}>{version}</td>
+                    <td class={`${TD} ${NUMBER}`}>{date}</td>
+                    <td class={`${TD} ${NUMBER} text-right`}>{shown(weekly)}</td>
+                    <td class={`${TD} ${NUMBER} text-right`}>{stars ?? "–"}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="site" class="min-w-0 scroll-mt-24">
+        <h2 class={H2}>This site</h2>
+        <ul class="mt-4 text-sm">
+          {
+            site.map(({ name, n, note, href }) => (
+              <li class="grid grid-cols-[1fr_auto] gap-x-6 border-t border-line py-2.5 sm:grid-cols-[9rem_1fr_auto]">
+                <Link href={href} className="font-semibold text-ink hover:underline">{name}</Link>
+                <span class="text-muted max-sm:order-last max-sm:col-span-2">{note}</span>
+                <span class={`text-right font-semibold text-ink ${NUMBER}`}>{shown(n)}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section id="project" class="mt-16 scroll-mt-24">
+      <h2 class={H2}>The project</h2>
+      <div class="mt-6 grid gap-x-16 gap-y-10 lg:grid-cols-3">
+        <div>
+          <h3 class={H3}>How it works</h3>
+          <dl class="mt-3 text-sm">
+            {
+              PROJECT.facts.map(({ name, value, href }) => (
+                <div class="border-t border-line py-2.5">
+                  <dt class="text-muted">{name}</dt>
+                  <dd class="mt-0.5 font-medium text-ink">{href ? <a href={href} target="_blank" rel="noopener" class={LINK}>{value}</a> : value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        <div>
+          <h3 class={H3}>How it got here</h3>
+          <ol class="mt-3 text-sm">
+            {
+              PROJECT.history.map(({ date, text }) => (
+                <li class="border-t border-line py-2.5">
+                  <span class="text-muted">{date}</span>
+                  <span class="mt-0.5 block font-medium text-ink">{text}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div>
+          <h3 class={H3}>What is next</h3>
+          <ul class="mt-3 text-sm">
+            {
+              PROJECT.next.map(({ text, href }) => (
+                <li class="border-t border-line py-2.5 font-medium text-ink">{href ? <a href={href} target="_blank" rel="noopener" class={LINK}>{text}</a> : text}</li>
+              ))
+            }
+          </ul>
+          <h3 class={`${H3} mt-8`}>Where to read more</h3>
+          <ul class="mt-3 text-sm">
+            {
+              PROJECT.read.map(({ name, href }) => (
+                <li class="border-t border-line py-2.5">
+                  <a href={href} target="_blank" rel="noopener" class={LINK}>{name}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</SiteLayout>

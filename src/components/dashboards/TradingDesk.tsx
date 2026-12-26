@@ -86,10 +86,10 @@ export default function TradingDesk() {
 
   return (
     <DeskContext.Provider value={desk}>
-      <div className="flex flex-col gap-4 sm:gap-5">
+      <div className="flex flex-col gap-4 sm:gap-6">
         <DeskHeader running={running} onToggle={toggle} onCommand={onCommand} />
         <Kpis />
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-flow-dense md:grid-cols-2 xl:grid-flow-row xl:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-flow-dense md:grid-cols-2 xl:grid-flow-row xl:grid-cols-12">
           <Slot id="watch" className="md:col-span-2 xl:col-span-4 min-[1400px]:col-span-3">
             <Watchlist symbol={symbol} onPick={pick} />
           </Slot>
@@ -132,7 +132,7 @@ export default function TradingDesk() {
           </Slot>
         </div>
 
-        <p className="text-[13px] text-muted">
+        <p className="text-note text-muted">
           Real market data, December 2026, replayed at ten times speed. Each day ends on its real close; the path within it, the book and the P&L are
           simulated. No real orders are placed.
           <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1">

@@ -1,0 +1,45 @@
+---
+import { withBase } from "@/lib/base-path";
+import type { ApiField } from "@/lib/docs/api";
+import { renderMarkdown } from "@/lib/docs/render";
+
+/** What a method takes or an event carries, one row each. */
+interface Props {
+  title: string;
+  fields: ApiField[];
+}
+
+const { title, fields } = Astro.props;
+---
+
+<div>
+  <p class="doc-fields-title">{title}</p>
+  <dl class="doc-settings">
+    {
+      fields.map(({ name, type, text, optional, default: fallback, fields: inner }) => (
+        <div>
+          <dt>
+            <code>{name}</code>
+            <p>
+              {type.join(" or ")}
+              {optional && ", optional"}
+            </p>
+          </dt>
+          <dd>
+            <Fragment set:html={renderMarkdown(text, { link: withBase })} />
+            {fallback && <p class="doc-default">Default: {fallback}</p>}
+            {inner && (
+              <ul class="doc-default">
+                {inner.map((field) => (
+                  <li>
+                    <code>{field.name}</code> <Fragment set:html={renderMarkdown(field.text, { link: withBase }).replace(/^<p>|<\/p>$/g, "")} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>

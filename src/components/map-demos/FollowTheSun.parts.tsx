@@ -8,7 +8,7 @@ import type { ChartMode } from "@/lib/skins";
 import { CANDLE_SCHEMA, candleSource, MARKER, movePct, nextLine, NIGHT, PHASE_WORD, STATE_COLOR, STATE_LABEL, SUN } from "./FollowTheSun.charts";
 import { STATE_ORDER, type MarketPhase, type MarketStatus, type SpeedId } from "./FollowTheSun.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.14em] text-dim";
 
 /* ---------------------------------------------------------------- transport */
 
@@ -111,15 +111,15 @@ export const SessionBoard = memo(function SessionBoard({
               )}
             >
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-[13px] font-medium leading-tight text-ink">
+                <span className="flex items-center gap-1.5 text-note font-medium leading-tight text-ink">
                   <PhaseIcon phase={m.phase} />
                   <span className="truncate">{m.ex.city}</span>
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] leading-tight text-muted">
+                <span className="mt-0.5 block truncate text-2xs leading-tight text-muted">
                   <span className={PHASE_TONE[m.phase]}>{PHASE_WORD[m.phase]}</span>, {lower(nextLine(m, t, seconds))}
                 </span>
               </span>
-              <MoveText move={m.move} className="text-[13px]" />
+              <MoveText move={m.move} className="text-note" />
             </button>
           </li>
         );

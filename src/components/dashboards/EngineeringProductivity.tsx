@@ -322,7 +322,7 @@ export default function EngineeringProductivity() {
       const code = pay.lines[0] + pay.lines[1] + pay.lines[2];
       const ai = code > 0 ? Math.round(((pay.lines[1] + pay.lines[2]) / code) * 100) : 0;
       if (storyDay < 4) return { title: "Payments starts a coding agent pilot", detail: "The agent opens its own PRs from today" };
-      if (storyDay < 14) return { title: "Payments ships faster with the agent", detail: `Deploys are up ${up}%, and AI writes ${ai}% of its code` };
+      if (storyDay < 14) return { title: "Payments ships faster with the agent", detail: `${up > 0 ? `Deploys are up ${up}%` : "Deploys hold steady"}, and AI writes ${ai}% of its code` };
       if (storyDay < POLICY_DAY) return { title: "Payments merges agent PRs without review", detail: `${pctText(pay.noRevAgent)}% of its agent PRs skipped review this week` };
       if (storyDay < POLICY_DAY + 5) return { title: "Review policy changed for Payments", detail: "Agent PRs now need a human approval to merge" };
       return { title: "Payments settles under the new policy", detail: `Change failure rate is now ${pctText(pay.cfr)}%` };
@@ -361,7 +361,7 @@ export default function EngineeringProductivity() {
   const fit = daily.bubble.fit;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Engineering status" status={worst} title={head.title} detail={head.detail}>
         <ScopeSelect scope={scope} onScope={setScope} />
         <TimeControl value={range} onChange={changeRange} />
@@ -375,7 +375,7 @@ export default function EngineeringProductivity() {
           scope={scope}
           onScope={setScope}
           aside={
-            <p className="text-[13px] text-muted">
+            <p className="text-note text-muted">
               <span className="tabular-nums text-ink">{fmtInt(engineersOf(scope))}</span> engineers
             </p>
           }
@@ -402,7 +402,7 @@ export default function EngineeringProductivity() {
         <KpiTile label="Recovery time" value={recV.value} unit={recV.unit} delta={delta(prev.m.recover, now.m.recover, "abs", false, " h")} note={wide("Median")} />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="DORA trends"
@@ -436,7 +436,7 @@ export default function EngineeringProductivity() {
               }}
             />
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             {!narrow && <Key color={C.release[mode]} label="Release" line />}
             <Key color={C.policy[mode]} label="Policy change" line />
             <Key color={C.rollout[mode]} label="AI rollout" line />
@@ -454,7 +454,7 @@ export default function EngineeringProductivity() {
               )}
               {cmp ? (
                 <>
-                  <p className="text-[13px] text-muted">
+                  <p className="text-note text-muted">
                     Before is the 4 weeks to {dayText(sim, cmp.before.to)}. After is {dayText(sim, cmp.after.from)} to {dayText(sim, cmp.after.to)}. Both are marked on the chart
                   </p>
                   <CompareTable
@@ -512,7 +512,7 @@ export default function EngineeringProductivity() {
             onReady={ready("bubble")}
             events={bubbleEvents}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Change failure rate colors">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Change failure rate colors">
             {CFR_BANDS.map((b) => (
               <Key key={b.label} color={b.color[mode]} label={b.label} />
             ))}
@@ -537,7 +537,7 @@ export default function EngineeringProductivity() {
             onChart={drop("safety")}
             onReady={ready("safety")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={C.human[mode]} label="Human PRs" line />
             <Key color={C.agent[mode]} label="Agent PRs" line />
             <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label="Agent limit 5%" line dashed />
@@ -567,7 +567,7 @@ export default function EngineeringProductivity() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         {COMPANY} engineering is simulated, and all names and figures are fictional. Magnitudes follow public DORA research for a {fmtInt(ENGINEERS)}-engineer organization.
       </p>
     </div>

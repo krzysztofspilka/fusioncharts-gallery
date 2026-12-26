@@ -1,4 +1,5 @@
 import { ADD } from "@/lib/integrations/groups/add";
+import { SAVED_ANSWERS } from "@/lib/integrations/live";
 import type { IntegrationGroup } from "@/lib/integrations/types";
 
 /** The tools most teams ask about first. */
@@ -14,6 +15,7 @@ export const POPULAR: IntegrationGroup = {
       kind: "project",
       docs: "https://nextjs.org/docs/app/getting-started/server-and-client-components",
       install: `npx create-next-app@latest my-app\ncd my-app\n${ADD}`,
+      try: "Pick another country.",
       steps: ["`page.tsx` runs on the server, so the text and the figures arrive with the page.", "`SolarChart.tsx` is the one client component. FusionCharts loads there, and only in the browser."],
       files: ["app/page.tsx", "app/SolarChart.tsx"],
     },
@@ -47,6 +49,7 @@ export const POPULAR: IntegrationGroup = {
       kind: "project",
       docs: "https://svelte.dev/docs/kit/load",
       install: `npx sv create my-app\ncd my-app\n${ADD}`,
+      try: "Pick a year.",
       steps: ["`Chart.svelte` draws inside an attachment, which runs in the browser only.", "The `load` function reads the year from the address and hands the chart its data."],
       files: ["src/lib/Chart.svelte", "src/routes/+page.svelte", "src/routes/+page.ts"],
     },
@@ -57,6 +60,7 @@ export const POPULAR: IntegrationGroup = {
       kind: "project",
       docs: "https://pinia.vuejs.org/ssr/nuxt.html",
       install: `npm create nuxt@latest my-app\ncd my-app\nnpx nuxi@latest module add pinia\n${ADD}`,
+      try: "Click a bar, and the second chart follows.",
       steps: ["`Chart.vue` draws once its box is on the page, so the server never loads FusionCharts.", "The store holds the picked country. One chart sets it, and the other follows."],
       files: ["app/components/Chart.vue", "app/stores/solar.ts", "app/components/CountriesChart.vue", "app/components/HistoryChart.vue"],
     },
@@ -67,6 +71,8 @@ export const POPULAR: IntegrationGroup = {
       kind: "project",
       docs: "https://docs.nestjs.com/",
       install: `npx @nestjs/cli@latest new my-app\ncd my-app\n${ADD} react react-dom @nestjs/serve-static`,
+      try: "Drag the year.",
+      note: SAVED_ANSWERS,
       steps: ["`solar.service.ts` picks the year and sorts the countries. Put your own database call there.", "`ParseIntPipe` checks the year before the service sees it, so a wrong one gets a clear error.", "The page imports the service's type, so the server and the chart agree on the names."],
       files: ["src/solar/solar.service.ts", "src/solar/solar.controller.ts", "src/app.module.ts", "web/App.tsx"],
     },

@@ -21,10 +21,10 @@ export const Positions = memo(function Positions({ onPick }: { onPick: (s: strin
       className="h-full"
       aside={varStatus !== "normal" ? <StatusBadge status={varStatus} label={varStatus === "critical" ? "VaR over limit" : "VaR near limit"} /> : undefined}
     >
-      <div className="overflow-x-auto">
-        <table className="w-full font-mono text-[13px] tabular-nums">
+      <div className="overflow-x-auto" role="region" aria-label="Table of positions" tabIndex={0}>
+        <table className="w-full font-mono text-note tabular-nums">
           <thead>
-            <tr className="font-sans text-[13px] text-muted">
+            <tr className="font-sans text-note text-muted">
               <th scope="col" className="py-2 pl-2 text-left font-normal">
                 Code
               </th>
@@ -181,7 +181,7 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
             {side === "buy" ? "Buy" : "Sell"} {Number.isFinite(n) && n > 0 ? units(n) : ""} {s.label}
           </button>
         </div>
-        <p role="status" className={cn("min-h-5 text-[13px]", result && !result.ok ? "text-[#bb1f35] dark:text-[#ff5d6c]" : "text-muted")}>
+        <p role="status" className={cn("min-h-5 text-note", result && !result.ok ? "text-[#bb1f35] dark:text-[#ff5d6c]" : "text-muted")}>
           {result?.text}
         </p>
       </form>
@@ -190,7 +190,7 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
           <p className={LABEL}>Working</p>
           <ul className="mt-1 space-y-1">
             {trades.orders.map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-2 font-mono text-[13px] tabular-nums">
+              <li key={o.id} className="flex items-center justify-between gap-2 font-mono text-note tabular-nums">
                 <span className="text-ink">
                   {o.side === "buy" ? "Buy" : "Sell"} {units(o.qty)} {security(o.symbol).label} at {o.limit.toFixed(security(o.symbol).digits)}
                 </span>
@@ -205,9 +205,9 @@ function TicketForm({ symbol, prefill }: { symbol: string; prefill: Prefill }) {
       <div className="mt-auto border-t border-line pt-2">
         <p className={LABEL}>Recent fills</p>
         <ul className="mt-1 space-y-1">
-          {trades.fills.length === 0 && <li className="text-[13px] text-muted">No fills yet today</li>}
+          {trades.fills.length === 0 && <li className="text-note text-muted">No fills yet today</li>}
           {trades.fills.map((f) => (
-            <li key={f.id} className="flex justify-between gap-2 font-mono text-[13px] tabular-nums">
+            <li key={f.id} className="flex justify-between gap-2 font-mono text-note tabular-nums">
               <span className="text-dim">{clockLabel(f.t)}</span>
               <span className="text-ink">
                 {f.side === "buy" ? "Bought" : "Sold"} {units(f.qty)} {security(f.symbol).label}
@@ -227,7 +227,7 @@ function TicketQuote({ symbol }: { symbol: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 rounded-lg bg-surface2 px-3 py-2">
       <span className="font-mono text-sm font-semibold text-ink">{security(symbol).label}</span>
-      <span className="font-mono text-[13px] tabular-nums">
+      <span className="font-mono text-note tabular-nums">
         <span className="text-dim">Bid</span> <span className="text-ink">{q.bid.toFixed(security(symbol).digits)}</span>
         <span className="ml-3 text-dim">Ask</span> <span className="text-ink">{q.ask.toFixed(security(symbol).digits)}</span>
       </span>
@@ -241,7 +241,7 @@ function Estimate({ symbol, side, qty, limit }: { symbol: string; side: "buy" | 
   const px = limit ?? (side === "buy" ? q.ask : q.bid);
   const est = Number.isFinite(qty) && qty > 0 && px > 0 ? (s.perUsd ? qty : qty * px) : null;
   return (
-    <p className="text-[13px] text-muted">
+    <p className="text-note text-muted">
       Value <span className="font-mono text-ink tabular-nums">{est === null ? "–" : money(est, 0)}</span>
     </p>
   );

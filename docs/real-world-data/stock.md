@@ -30,7 +30,7 @@ Status is one of these:
 | `technical-analysis-dashboard` | Bands, RSI and MACD on the dollar in yen | Fed H.10, ECB | Real, weekly. The volume panel is gone, because no open source publishes volume |
 | `money-flow-chart` | Price bars, volume and money flow | None | Simulated: no open source publishes trading volume |
 | `performance-comparison` | Five currencies against the dollar in 2026 | Fed H.10, ECB | Real, weekly closes |
-| `stock-events-and-levels` | The dollar in yen with its high and low flagged | Fed H.10, ECB | Real, weekly |
+| `stock-events-and-levels` | The dollar in yen, the news that moved it and the yen Japan bought | Fed H.10, ECB, Japan's Ministry of Finance | Real, weekly |
 | `intraday-with-vwap` | Five sessions of 15-minute prices with VWAP | None | Simulated: no open source publishes intraday prices |
 | `heikin-ashi` | The dollar in yen as Heikin Ashi candles | Fed H.10, ECB | Real, weekly; averaged in code |
 | `depth-chart` | Orders waiting at each price | None | Simulated: no open source publishes an order book |
@@ -156,7 +156,7 @@ Each note states the largest gap for the currencies its chart draws, rounded up:
   - `point-and-figure`;
   - `three-line-break`;
   - `weekly-data-grouping`, which groups them itself.
-- **`stock-events-and-levels`.** The flags mark the lowest noon rate shown (¥140.81, week of 21 April 2025) and the highest (¥163.86, week of 27 July 2026). Both come from the data, so the ECB check confirms them. The lines are ¥143, near the 2025 lows, and ¥160, which the rate met in March, April and August 2026.
+- **`stock-events-and-levels`.** Read on 2026-12-26. The columns are the yen Japan's Ministry of Finance bought, added up by week from its daily figures. It reports six days of buying: 30 April, 4 May, 6 May, 30 July, 31 July and 3 August 2026. Its quarterly reports show zero for every quarter of 2025 and the first of 2026, and its monthly ones show zero up to 26 November 2026. The five flags are news with two sources each, listed on the demo's page. Add a flag only for news that two sources date. The line is ¥160.
 - **`fibonacci-retracement`.** The swing runs from the lowest low of the 50 weeks before the high (¥146.36, week of 15 September 2025) to the highest high shown (¥163.86, week of 27 July 2026). The code finds both.
 - **`pitchfork`.** The turning points are the weekly low of 26 January 2026, the high of 27 July 2026 and the low of 7 September 2026.
 - **`volatility-squeeze`.** The squeeze compares the Bollinger Bands with Keltner Channels two average true ranges wide, the width Keltner Channels draws. At 1.5 ranges, the weekly candles never squeeze, because candles built from noon rates have narrower ranges than intraday ones. At 2, two spells show: June to October 2025 and February to May 2026.

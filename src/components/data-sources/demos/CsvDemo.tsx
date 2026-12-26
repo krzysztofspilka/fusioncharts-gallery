@@ -210,7 +210,7 @@ export function CsvDemo() {
             autoCapitalize="off"
             autoCorrect="off"
             rows={8}
-            className={cn(FIELD, "w-full flex-1 resize-y whitespace-pre p-3 font-mono text-[13px] leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
+            className={cn(FIELD, "w-full flex-1 resize-y whitespace-pre p-3 font-mono text-note leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
           />
           <Problem id={statusId}>{refused ?? reading.problem ?? garbled}</Problem>
           {drawn.table && (

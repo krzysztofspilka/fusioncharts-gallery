@@ -1,0 +1,259 @@
+/* The free trial page: the chart to change and the form beside it, on one card. */
+@layer theme, base, components, utilities;
+@layer components {
+.web-trial-top {
+  padding: 6.25rem 0 5.5rem;
+  background: linear-gradient(#fff 45%, var(--web-band));
+  text-align: center;
+}
+.web-trial-top .web-title-hero {
+  font-size: clamp(2.375rem, 4.4vw, 4.25rem);
+}
+.web-trial-top .web-lead {
+  margin: 0.75rem auto 0;
+}
+.web-trial {
+  display: grid;
+  margin-top: 2rem;
+  scroll-margin-top: 5.5rem;
+}
+.web-trial-bench {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.web-trial-stage {
+  position: relative;
+  flex: 1;
+  height: 21rem;
+  min-height: 21rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+}
+.web-trial .web-build-code {
+  max-height: 27rem;
+}
+.web-trial-numbers {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-top: 1px solid var(--web-line);
+}
+.web-trial-numbers label > span {
+  display: block;
+  overflow: hidden;
+  color: var(--web-quiet);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is(.web-trial-numbers, .web-trial-side) :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.3rem;
+  padding: 0 0.8rem;
+  border: 1.5px solid #8f88b3;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--web-ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.web-trial-numbers input {
+  font-variant-numeric: tabular-nums;
+}
+:is(.web-trial-numbers, .web-trial-side) :is(input, select):is(:hover, :focus) {
+  border-color: var(--web-ink);
+}
+.web-trial :is(input, select):focus-visible {
+  outline: 2px solid var(--web-brand);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.web-trial-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border-top: 1px solid var(--web-line);
+  border-radius: 0 0 14px 14px;
+  background: var(--web-lilac);
+}
+.web-trial-side h2 {
+  color: var(--web-ink);
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.web .web-trial-side h2:focus-visible {
+  outline: none;
+}
+.web-trial-side > p {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.web-trial-side label {
+  color: var(--web-ink);
+  font-weight: 600;
+}
+.web-trial-side .web-trial-trap {
+  position: absolute;
+  left: -200vw;
+}
+.web-trial-side .web-trial-tick {
+  display: flex;
+  gap: 0.65rem;
+  color: var(--web-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.web-trial-tick input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.05rem;
+  accent-color: var(--web-brand);
+}
+.web-trial-side a:not(.web-button) {
+  color: var(--web-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.web-trial-side .web-button {
+  min-height: 3.5rem;
+  font-size: 1.125rem;
+}
+.web-trial-side .web-button:disabled {
+  opacity: 0.75;
+}
+.web-trial-side .web-trial-problem {
+  color: #a01b14;
+  font-weight: 600;
+}
+.web-trial-problem:empty {
+  display: none;
+}
+.web-trial-side .web-trial-small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.4rem;
+  font-size: 0.9375rem;
+}
+.web-trial-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0.5rem 0;
+  counter-reset: step;
+  color: var(--web-ink);
+  font-weight: 600;
+}
+.web-trial-steps li {
+  position: relative;
+  padding-left: 2.6rem;
+  counter-increment: step;
+  line-height: 1.75rem;
+}
+.web-trial-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 99px;
+  background: var(--web-ink);
+  color: #fff;
+  font-size: 0.9375rem;
+}
+.web-trial-command {
+  display: flex;
+  align-items: center;
+  margin-top: 0.3rem;
+  border-radius: 8px;
+  background: var(--web-night);
+  color: #fff;
+}
+.web-trial-command code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0.7rem 0 0.7rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.web-trial-command .web-round {
+  flex: none;
+  color: #fff;
+}
+.web-trial-command .web-round:hover {
+  color: var(--web-ink);
+}
+.web-pictures.web-brands {
+  gap: 1.25rem;
+  margin: 4.5rem 0 -1rem;
+}
+.web-pictures.web-brands ul {
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+}
+.web-pictures img {
+  display: block;
+  width: 17.5rem;
+  max-width: none;
+  height: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--web-line);
+  border-radius: 12px;
+  background: #fff;
+}
+@media (min-width: 64rem) {
+  .web-trial {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+  .web-trial-side {
+    border-top: 0;
+    border-left: 1px solid var(--web-line);
+    border-radius: 0 14px 14px 0;
+  }
+}
+/* On a short laptop screen, the button still stands above the fold. */
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .web-trial-top {
+    padding-top: 5.5rem;
+  }
+  .web-trial-card {
+    margin-top: 1.25rem;
+  }
+  .web-trial-side {
+    gap: 0.6rem;
+    padding-block: 1.1rem;
+  }
+}
+@media (max-width: 63.99rem) {
+  .web-trial-top {
+    padding-top: 5.5rem;
+  }
+}
+@media (max-width: 39.99rem) {
+  .web-trial-stage {
+    height: 22rem;
+    min-height: 22rem;
+    padding: 0.25rem;
+  }
+  .web-trial-numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .web-trial-side {
+    padding: 1.25rem;
+  }
+}
+}

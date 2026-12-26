@@ -1,0 +1,41 @@
+---
+import { CheckIcon, ChevronDownIcon, CopyIcon } from "@/components/Icon";
+import { ASSISTANTS, openPrompt } from "@/lib/ai-assistants";
+import { withBase } from "@/lib/base-path";
+import { absoluteUrl } from "@/lib/discovery/pages";
+import { twinPath } from "@/lib/markdown/twin-path";
+
+/** Takes the page along: one button copies it as Markdown, and the menu beside it opens it there or asks an assistant about it. */
+const { path } = Astro.props as { path: string };
+const twin = twinPath(path);
+const question = `Read ${absoluteUrl(twin, Astro.site!, import.meta.env.BASE_URL)} from the FusionCharts docs, so I can ask you questions about it.`;
+---
+
+<div class="docs-copy">
+  <button type="button" data-copy-page={withBase(twin)}>
+    <span data-idle><CopyIcon size={16} />Copy page</span>
+    <span data-done hidden><CheckIcon size={16} />Copied</span>
+  </button>
+  <details class="docs-drop" data-docs-drop>
+    <summary aria-label="More ways to take this page along"><ChevronDownIcon size={16} /></summary>
+    <ul class="docs-menu" aria-label="Take this page along">
+      <li>
+        <a href={withBase(twin)} target="_blank" rel="noopener"><span class="docs-md" aria-hidden="true">M</span>Open as Markdown</a>
+      </li>
+      {
+        ASSISTANTS.map((assistant) => (
+          <li>
+            <a href={openPrompt(assistant, question).href} target="_blank" rel="noopener noreferrer nofollow">
+              <img src={withBase(`/brand/assistants/${assistant.id}.svg`)} alt="" width="18" height="18" />
+              Ask {assistant.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </details>
+</div>
+
+<script>
+  import "@/components/docs/drops";
+</script>

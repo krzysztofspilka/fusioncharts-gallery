@@ -82,7 +82,7 @@ export function TableDemo() {
                   const r = firstEditable + i;
                   return (
                     <tr key={`${table.id}:${r}`}>
-                      <th scope="row" className="whitespace-nowrap py-1 pr-3 font-mono text-[13px] font-normal text-ink">
+                      <th scope="row" className="whitespace-nowrap py-1 pr-3 font-mono text-note font-normal text-ink">
                         {row[0]}
                       </th>
                       {table.schema.slice(1).map((column, k) => (
@@ -93,7 +93,7 @@ export function TableDemo() {
                             aria-label={`${column.name} on ${row[0]}`}
                             value={tableEdits[cellKey(r, k + 1)] ?? String(table.rows[r][k + 1])}
                             onChange={(e) => setCell(r, k + 1, e.target.value)}
-                            className={cn(FIELD, "h-9 w-full min-w-16 px-2 font-mono text-[13px] tabular-nums pointer-coarse:h-10")}
+                            className={cn(FIELD, "h-9 w-full min-w-16 px-2 font-mono text-note tabular-nums pointer-coarse:h-10")}
                           />
                         </td>
                       ))}

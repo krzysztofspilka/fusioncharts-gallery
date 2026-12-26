@@ -54,7 +54,7 @@ export function Facts({ items }: { items: { label: string; value: ReactNode; cod
       {items.map((item) => (
         <div key={item.label} className="contents">
           <dt className="text-muted">{item.label}</dt>
-          <dd className={cn("min-w-0 break-words text-ink", item.code && "font-mono text-[13px]")}>{item.value}</dd>
+          <dd className={cn("min-w-0 break-words text-ink", item.code && "font-mono text-note")}>{item.value}</dd>
         </div>
       ))}
     </dl>

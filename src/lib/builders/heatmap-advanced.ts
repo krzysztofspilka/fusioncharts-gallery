@@ -145,6 +145,8 @@ export const advancedHeatMap: Builder = (ctx) => {
           trendValueFontBold: "1",
           trendValueFontColor: ink,
           chartRightMargin: "12",
+          // Years print under the grid, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "28",
         }),
         rows: { row: countries.map((country, r) => ({ id: `r${r}`, label: country.name })) },
         columns: { column: years.map((year) => ({ id: String(year), label: String(year) })) },

@@ -56,7 +56,7 @@ export function TransportBar<S extends string | number = Speed>({
 }) {
   const options = speeds.map((o) => ({ value: String(o.value), label: o.label }));
   return (
-    <div className={cn("flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-2 sm:gap-3 sm:p-3", className)}>
+    <div className={cn("flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-2 sm:gap-3 sm:p-3", className)}>
       <button type="button" onClick={onPlayPause} className={CONTROL} aria-pressed={!playing}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (

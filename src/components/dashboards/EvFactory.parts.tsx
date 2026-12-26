@@ -18,7 +18,7 @@ export type Reg = (name: string) => { onChart: () => void; onReady: (chart: Fusi
 
 export function Keys({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-note leading-5 text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -40,10 +40,10 @@ export function Key({ color, label, dashed = false, tint }: { color: string; lab
 function Fact({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] leading-5 text-muted">{label}</dt>
+      <dt className="text-note leading-5 text-muted">{label}</dt>
       <dd className="whitespace-nowrap text-base font-medium leading-6 tabular-nums text-ink">
         {value}
-        {unit && <span className="ml-1 text-[13px] font-normal text-muted">{unit}</span>}
+        {unit && <span className="ml-1 text-note font-normal text-muted">{unit}</span>}
       </dd>
     </div>
   );
@@ -145,7 +145,7 @@ export function ChoiceControls({ fast, overtime, late, onPace, onOvertime }: { f
   return (
     <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
       <div>
-        <p className="mb-1 text-[13px] leading-5 text-muted">Line speed</p>
+        <p className="mb-1 text-note leading-5 text-muted">Line speed</p>
         <Segmented
           label="Line speed"
           options={[
@@ -157,7 +157,7 @@ export function ChoiceControls({ fast, overtime, late, onPace, onOvertime }: { f
         />
       </div>
       <div>
-        <p className="mb-1 text-[13px] leading-5 text-muted">Overtime</p>
+        <p className="mb-1 text-note leading-5 text-muted">Overtime</p>
         <Segmented
           label="Overtime"
           options={late ? [{ value: "on", label: "30 min" }] : [
@@ -196,7 +196,7 @@ export function PackTests({
   const pack = car.pack;
   const leak = (name: string, chart: string, value: number | undefined, limit: number, build: () => object) => (
     <div>
-      <p className="flex items-baseline justify-between gap-2 text-[13px] leading-5 text-muted">
+      <p className="flex items-baseline justify-between gap-2 text-note leading-5 text-muted">
         <span>{name}</span>
         <span className="tabular-nums">
           {value === undefined ? (
@@ -218,7 +218,7 @@ export function PackTests({
         {leak("Housing leak", "housing", pack?.housing, HOUSING_LIMIT, buildHousing)}
       </div>
       <div>
-        <p className="mb-1 text-[13px] leading-5 text-muted">Power on the test charger</p>
+        <p className="mb-1 text-note leading-5 text-muted">Power on the test charger</p>
         <LiveChart
           packs={CHARTS}
           type="mscombi2d"

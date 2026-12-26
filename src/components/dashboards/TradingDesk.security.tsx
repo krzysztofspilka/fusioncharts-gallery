@@ -55,7 +55,7 @@ export const Watchlist = memo(function Watchlist({ symbol, onPick }: { symbol: s
   );
   return (
     <Panel title="Watchlist" subtitle="Real closes, model path" className="h-full" bodyClassName="min-h-0">
-      <div className="grid grid-cols-[4.2rem_minmax(0,1fr)_4.4rem_3.8rem] gap-1.5 px-2 pb-1 text-[13px] text-muted">
+      <div className="grid grid-cols-[4.2rem_minmax(0,1fr)_4.4rem_3.8rem] gap-1.5 px-2 pb-1 text-note text-muted">
         <span>Code</span>
         <span aria-hidden="true" />
         <span className="text-right">Last</span>
@@ -82,7 +82,7 @@ const WatchRow = memo(function WatchRow({ symbol, last, change, spark, on, onPic
         title={s.name}
         onClick={() => onPick(symbol)}
         className={cn(
-          "grid h-8 w-full grid-cols-[4.2rem_minmax(0,1fr)_4.4rem_3.8rem] items-center gap-1.5 rounded-md border px-2 text-left font-mono text-[13px] tabular-nums transition-colors",
+          "grid h-8 w-full grid-cols-[4.2rem_minmax(0,1fr)_4.4rem_3.8rem] items-center gap-1.5 rounded-md border px-2 text-left font-mono text-note tabular-nums transition-colors",
           on ? "border-brand/60 bg-brand/10" : "border-transparent hover:bg-surface2",
         )}
       >
@@ -122,10 +122,10 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow }: { s
   const c = COLORS[mode];
   const build = useCallback(async () => dailySource(s, m, await makeDataTable(rows(m.bars), schema(s)), mode, narrow), [s, m, mode, narrow]);
   return (
-    <section aria-label="Daily chart" className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+    <section aria-label="Daily chart" className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold text-ink">
+          <h3 className="text-[0.9375rem] font-semibold text-ink">
             <span className="font-mono">{s.label}</span> {s.name}
           </h3>
           <p className={cn(LABEL, "mt-0.5")}>Real daily closes, {s.source}</p>
@@ -141,7 +141,7 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow }: { s
         throttle={1000}
         interactive
       />
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-[13px] text-muted sm:px-5" aria-label="Chart key">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-note text-muted sm:px-5" aria-label="Chart key">
         {narrow && <Key color={c.today} label="Close" />}
         {narrow && <Key color={c.sma20} label="SMA 20" />}
         {narrow && <Key color={c.sma50} label="SMA 50" />}
@@ -209,7 +209,7 @@ export const IntradayPanel = memo(function IntradayPanel({ symbol, mode, narrow 
           onReady={onReady}
         />
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Intraday key">
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Intraday key">
         <Key color={c.today} label={s.kind === "yield" ? "Yield" : "Price"} />
         <Key color={c.vwap} label="Day average" dashed />
         <Key color={c.text} label="Prior close" dashed />
@@ -266,7 +266,7 @@ export const VolPanel = memo(function VolPanel({ symbol, mode, narrow }: { symbo
           onReady={onReady}
         />
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted" aria-label="Expiry key">
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-note text-muted" aria-label="Expiry key">
         {EXPIRIES.map((e, i) => (
           <Key key={e} color={colors[i]} label={e} />
         ))}

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 const PACKS: Pack[] = ["charts", "widgets"];
 
-export const LABEL = "text-[13px] font-medium text-muted";
+export const LABEL = "text-note font-medium text-muted";
 
 /** Follows `value`, but changes at most once every `ms`. Keeps chart redraws calm while a slider is dragged. */
 export function useThrottled<T>(value: T, ms: number): T {
@@ -140,18 +140,18 @@ export function Key({ color, label, kind = "box", alpha = 1 }: { color: string; 
 }
 
 export function Legend({ children, className }: { children: ReactNode; className?: string }) {
-  return <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted", className)}>{children}</ul>;
+  return <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-note text-muted", className)}>{children}</ul>;
 }
 
 /** Shown in a panel header while that panel's runs are catching up with the inputs. */
 export function Updating({ on }: { on: boolean }) {
   if (!on) return null;
-  return <span className="text-[13px] text-muted">Updating</span>;
+  return <span className="text-note text-muted">Updating</span>;
 }
 
 export function Placeholder({ className, text }: { className: string; text: string }) {
   return (
-    <div className={cn("grid place-items-center rounded-xl bg-surface2 text-[13px] text-muted", className)}>
+    <div className={cn("grid place-items-center rounded-xl bg-surface2 text-note text-muted", className)}>
       <span className="animate-pulse">{text}</span>
     </div>
   );

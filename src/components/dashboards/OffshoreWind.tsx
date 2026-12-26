@@ -329,7 +329,7 @@ export default function OffshoreWind() {
   const sl = (pick: (x: (typeof spark)[number]) => number) => spark.map(pick);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Farm status" status={head.status} title={head.title} detail={stage && !replaying ? `Storm replay: ${stage}` : head.detail} meta={replaying ? `Replay ${stamp(tv)}` : stamp(tv)}>
         <TimeControl value={range} onChange={changeRange} />
         <ScenarioButton playing={scenario.playing} progress={scenario.progress} duration={SCENARIO_S} onPlay={play} onStop={stop} label="Replay the storm" />
@@ -374,7 +374,7 @@ export default function OffshoreWind() {
         />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-12"
           title="Farm layout"
@@ -402,7 +402,7 @@ export default function OffshoreWind() {
                 />
                 <Compass dir={view.wx.dir} />
               </div>
-              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted" aria-label="Turbine states">
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-note text-muted" aria-label="Turbine states">
                 {counts
                   .filter(({ n }) => n > 0)
                   .map(({ st, n }) => (
@@ -430,7 +430,7 @@ export default function OffshoreWind() {
             onChart={drop("output")}
             onReady={ready("output")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.output[mode]} label="Output" />
             <Key color={SERIES.could[mode]} line label="Without limits" />
             <Key color={SERIES.forecast[mode]} line dashed label="Forecast" />
@@ -460,7 +460,7 @@ export default function OffshoreWind() {
             onChart={drop("met")}
             onReady={ready("met")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.wind[mode]} line label="Wind" />
             <Key color={SERIES.gust[mode]} line label="Gusts" />
             <Key color={SERIES.hs[mode]} label="Waves" />
@@ -482,7 +482,7 @@ export default function OffshoreWind() {
             onReady={ready("curve")}
             events={curveEvents}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.ink[mode]} line dashed label="Reference curve" />
             <Key color={toneHex("bad", mode)} line dashed label="Cut-out" />
           </ul>
@@ -499,7 +499,7 @@ export default function OffshoreWind() {
             onChart={drop("wake")}
             onReady={ready("wake")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.now[mode]} label="Now" />
             <Key color={SERIES.avg[mode]} label={wakeLabel} />
           </ul>
@@ -514,7 +514,7 @@ export default function OffshoreWind() {
             frame={ganttFrame}
             build={(width) => ganttSource(rows, windows, gw.from, gw.to, tv, mode, narrow, true, width)}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Gantt key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Gantt key">
             <Key color={statusHex("normal", mode)} label={`Sea under ${CTV_HS} m`} />
             {phases.map((p) => (
               <Key key={p} color={phaseColor(p, mode)} label={PHASE_LABEL[p]} />

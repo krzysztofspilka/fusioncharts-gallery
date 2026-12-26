@@ -25,7 +25,7 @@ import {
 import { isStateCode, STATES, type StateCode } from "./HurricaneTracker.geo";
 import { stretchText, WARN_NAME, WARN_ORDER, type Advisory, type Letter, type Warn } from "./HurricaneTracker.storm";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.14em] text-dim";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -222,7 +222,7 @@ function RingKey({ color, dashed, fill }: { color: string; dashed?: boolean; fil
 
 function LetterKey({ letter, mode }: { letter: Letter; mode: ChartMode }) {
   return (
-    <span className="grid size-4 shrink-0 place-items-center rounded-full text-[9px] font-bold" style={{ backgroundColor: LETTER_COLOR[letter][mode], color: mode === "dark" ? "#0c0b14" : "#ffffff" }} aria-hidden="true">
+    <span className="grid size-4 shrink-0 place-items-center rounded-full text-[10px] font-bold" style={{ backgroundColor: LETTER_COLOR[letter][mode], color: mode === "dark" ? "#0c0b14" : "#ffffff" }} aria-hidden="true">
       {letter}
     </span>
   );
@@ -374,7 +374,7 @@ export function CountyList({ code, adv, mode }: { code: StateCode; adv: Advisory
                 <tr key={c.id} className="border-t border-line">
                   <th scope="row" className="px-3 py-1.5 font-normal text-ink">
                     {c.name}
-                    {cone && <span className="ml-1.5 rounded bg-surface2 px-1 py-px text-[10px] text-muted">In cone</span>}
+                    {cone && <span className="ml-1.5 rounded bg-surface2 px-1 py-px text-[11px] text-muted">In cone</span>}
                   </th>
                   <td className="px-3 py-1.5">
                     <WarnTag warn={warn} mode={mode} />

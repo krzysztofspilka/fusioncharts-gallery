@@ -1,0 +1,140 @@
+/* A data story: its finding across the page, a chart that stays while the words go past, and what it means. */
+
+.story-open {
+  max-width: 62rem;
+  padding-block: clamp(1.5rem, 5vh, 4rem) 0;
+}
+.story-open h1 {
+  color: var(--text);
+  font-size: clamp(2.75rem, 1.4rem + 4.6vw, 5.125rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.story-lead {
+  margin-top: 1.75rem;
+  max-width: 46rem;
+  color: var(--muted);
+  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+  line-height: 1.5;
+}
+.story-figures {
+  display: grid;
+  gap: 1.5rem 3rem;
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+.story-figures dd {
+  color: var(--brand);
+  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.story-figures dt {
+  margin-top: 0.5rem;
+  max-width: 24rem;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.story-scene {
+  position: relative;
+}
+.story-stage {
+  position: sticky;
+  z-index: 1;
+  top: 4rem;
+  padding-block: 0.75rem;
+  background: var(--bg);
+}
+.story-card {
+  display: flex;
+  flex-direction: column;
+  height: 48svh;
+  min-height: 19rem;
+  padding: 0.875rem;
+}
+.story-measure {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.story-chart {
+  flex: 1;
+  min-height: 0;
+  margin-top: 0.5rem;
+}
+.story-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 46svh;
+  padding-block: 2rem;
+}
+.story-step > p {
+  margin-top: 0.875rem;
+  color: var(--muted);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 40rem) {
+  .story-figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .story-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+  .story-stage {
+    top: 5.25rem;
+    align-self: start;
+    padding-block: 0;
+  }
+  .story-card {
+    height: min(calc(100svh - 7rem), 46rem);
+    padding: 1.5rem;
+  }
+  .story-measure {
+    font-size: 1.0625rem;
+  }
+  .story-step {
+    min-height: 78svh;
+    opacity: 0.32;
+    transition: opacity 0.35s ease;
+  }
+  .story-step[data-on] {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-step {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .story-step {
+    opacity: 1;
+  }
+}
+
+.story-meaning {
+  max-width: 50rem;
+}
+.story-meaning p {
+  color: var(--text);
+  font-size: clamp(1.375rem, 1.05rem + 1.1vw, 1.875rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+.story-meaning p + p {
+  margin-top: 1.5rem;
+}

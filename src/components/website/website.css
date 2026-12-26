@@ -1,0 +1,2258 @@
+/*
+ * The website: Home, its product, AI and enterprise pages, and Pricing. Always light, whatever the demos' theme.
+ *
+ * White pages, headings in heavy type and full bands of color. What can be pressed has a dark outline or a solid fill,
+ * and lifts onto a block of color under the pointer, as the menu's cards do. One rule keeps it calm: a screen holds one
+ * thing. The palette has six tones, each a pale ground with two stronger colors for what stands on it.
+ */
+
+/* In a layer, so a utility class in the markup wins. The order is named again in case this file loads first. */
+@layer theme, base, components, utilities;
+@layer components {
+html:has(.web) {
+  --web-ink: #1e0f3c;
+  --web-text: #4c4769;
+  --web-quiet: #625d82;
+  --web-soft: #f6f5fc;
+  --web-line: #e3dff2;
+  --web-brand: #7127ea;
+  --web-night: #1d0e3a;
+  --web-lilac: #ebddff;
+  --web-band: #ecdfff;
+  --web-pink: #e0479e;
+  background: #fff;
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+body:has(.web) {
+  background: none;
+}
+
+/* The palette: a pale ground, a stronger partner for flat shapes on it, and a full color for the part the eye lands on. */
+.web,
+.web [data-tone="violet"] {
+  --tint: #ecdfff;
+  --mate: #d9c4ff;
+  --pop: #7127ea;
+}
+.web [data-tone="sky"] {
+  --tint: #dcefff;
+  --mate: #b0dbff;
+  --pop: #2f8cff;
+}
+.web [data-tone="mint"] {
+  --tint: #d6f7e8;
+  --mate: #a5ebcd;
+  --pop: #12b981;
+}
+.web [data-tone="sun"] {
+  --tint: #fff1c6;
+  --mate: #ffdf8a;
+  --pop: #ffb81f;
+}
+.web [data-tone="peach"] {
+  --tint: #ffe8da;
+  --mate: #ffcdae;
+  --pop: #ff7a3d;
+}
+.web [data-tone="rose"] {
+  --tint: #ffe2f0;
+  --mate: #ffc2e0;
+  --pop: #e0479e;
+}
+
+.web {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  background: #fff;
+  color: var(--web-text);
+}
+.web :is(a, button, summary, textarea, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--web-ink);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* ---- Buttons and links ---- */
+
+.web-round {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 6px;
+  color: var(--web-ink);
+  transition: background-color 0.18s, translate 0.18s, box-shadow 0.18s;
+}
+.web-round:hover {
+  translate: -1px -1px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--web-ink), 3px 3px 0 var(--web-brand);
+  color: var(--web-ink);
+}
+.web-round:active {
+  translate: 0 0;
+  box-shadow: inset 0 0 0 1.5px var(--web-ink);
+}
+
+.web-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0 1.6rem;
+  border-radius: 6px;
+  background: var(--web-brand);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: background-color 0.18s, translate 0.18s, box-shadow 0.18s;
+}
+/* Every button lifts onto a block of color, and goes back down as it is pressed. */
+:is(.web-button, .web-build-go, .web-send):hover:not(:disabled) {
+  translate: -3px -3px;
+  box-shadow: 5px 5px 0 var(--block, var(--web-ink));
+}
+:is(.web-button, .web-build-go, .web-send):active:not(:disabled) {
+  translate: 0 0;
+  box-shadow: 0 0 0 var(--block, var(--web-ink));
+}
+.web-button-quiet {
+  --edge: var(--web-ink);
+  --block: var(--web-brand);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+  color: var(--web-ink);
+}
+.web-button-quiet:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1.5px var(--edge), 5px 5px 0 var(--block);
+}
+.web-button-quiet:active:not(:disabled) {
+  box-shadow: inset 0 0 0 1.5px var(--edge), 0 0 0 var(--block);
+}
+.web-button-small {
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  font-size: 0.9375rem;
+}
+.web-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--web-brand);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.web-more:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.35em;
+}
+.web-more svg {
+  transition: translate 0.25s;
+}
+.web-more:hover svg {
+  translate: 0.2rem 0;
+}
+
+/* ---- The stage, and the words before it ---- */
+
+/* The shape's canvas covers the opening's first screen, and scrolls away with it. */
+.web-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.7s;
+  pointer-events: none;
+}
+.web-stage[data-drawn] {
+  opacity: 1;
+}
+/* The still picture is a square as tall as the screen, moved and scaled as the shape is. */
+.web-still {
+  position: absolute;
+  left: calc(50% + var(--px) * 50%);
+  top: calc(50lvh - var(--py) * 50lvh);
+  width: auto;
+  max-width: none;
+  height: calc(100lvh * var(--ps));
+  translate: -50% -50%;
+}
+.web:has(.web-stage[data-drawn]) .web-still {
+  opacity: 0;
+  transition: opacity 0.3s 0.5s;
+}
+/* A wide shape runs past the screen's sides, so its picture fades out there. */
+.web-still-wide {
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.web-still-veiled {
+  mask-image: linear-gradient(90deg, transparent 32%, #000 58%);
+}
+
+.web-hero {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+}
+.web-hero .shell {
+  position: relative;
+  display: grid;
+}
+.web-words {
+  align-self: end;
+  padding: 48svh 0 4rem;
+}
+.web :is(h1, h2, h3) {
+  color: var(--web-ink);
+  text-wrap: balance;
+}
+.web-title-hero {
+  font-size: clamp(2.75rem, 4.6vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+.web-title {
+  font-size: clamp(2.375rem, 4.1vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.042em;
+  line-height: 1.05;
+}
+.web-heading {
+  font-size: clamp(2.125rem, 3.4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.038em;
+  line-height: 1.1;
+}
+.web-lead {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 1.3vw, 1.3125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* An opening that is a menu. */
+.web-rows {
+  max-width: 36rem;
+  margin-top: 2.25rem;
+  border-bottom: 1px solid var(--web-line);
+}
+.web-rows li {
+  border-top: 1px solid var(--web-line);
+}
+.web-rows a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.1rem 1.5rem;
+  width: 100%;
+  min-height: 3.9rem;
+  padding: 0.7rem 0;
+}
+.web-rows strong {
+  color: var(--web-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.web-rows span {
+  font-size: 1rem;
+}
+.web-rows svg {
+  grid-area: 1 / 2 / span 2;
+  color: var(--web-brand);
+}
+.web-rows a:is(:hover, :focus-visible) strong {
+  color: var(--web-brand);
+}
+.web-hero-rows .web-words {
+  padding-top: 45svh;
+}
+
+/* ---- Home's opening: the words, the buttons and the ratings beside its live charts ---- */
+
+.web-hero-home .shell {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  width: 100%;
+  min-height: 100svh;
+  padding-block: 8rem 4rem;
+}
+.web-hero-home .web-words {
+  padding: 0;
+}
+.web-hero-home .web-title-hero {
+  font-size: clamp(2.375rem, 3.6vw, 4rem);
+  text-wrap: balance;
+}
+.web-hero-home .web-lead {
+  max-width: 34rem;
+  margin-top: 1.75rem;
+}
+
+.web-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+/* Home's buttons are larger. */
+.web-hero-home .web-hero-actions {
+  gap: 1.25rem;
+  margin-top: 2.75rem;
+}
+.web-hero-home .web-button {
+  min-height: 3.5rem;
+  padding: 0 2rem;
+  border-radius: 10px;
+  font-size: 1.125rem;
+}
+
+/* The builder's prompt. One line of text with its button beside it. The text grows as more is typed or pasted. */
+.web-ask {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  width: 100%;
+  max-width: 44rem;
+  margin: 2.25rem auto 0;
+  padding: 0.5rem 0.5rem 0.5rem 1.4rem;
+  border: 1px solid #cbbdf0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 28px 70px -40px rgb(60 20 140 / 0.45);
+  text-align: left;
+  transition: translate 0.2s, box-shadow 0.2s;
+}
+.web-ask:focus-within,
+.web-ask[data-over] {
+  border-color: var(--web-brand);
+  box-shadow: 0 0 0 4px rgb(113 39 234 / 0.12), 0 28px 70px -40px rgb(60 20 140 / 0.45);
+}
+.web-ask textarea {
+  min-width: 0;
+  min-height: 3.25rem;
+  max-height: 14rem;
+  padding: 0.8rem 0.75rem 0.7rem 0;
+  border: 0;
+  background: none;
+  color: var(--web-ink);
+  field-sizing: content;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  resize: none;
+}
+.web .web-ask textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.web-ask textarea::placeholder {
+  color: var(--web-quiet);
+  opacity: 1;
+}
+.web-build-go,
+.web-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border-radius: 8px;
+  background: var(--web-brand);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: translate 0.18s, box-shadow 0.18s;
+}
+.web-send {
+  min-height: 3rem;
+  width: 3rem;
+  padding: 0;
+}
+.web-build-go svg {
+  color: #ffd84a;
+}
+.web-ask-problem {
+  margin-top: 0.75rem;
+  color: #b3261e;
+  font-weight: 600;
+}
+.web-ask-problem:empty {
+  display: none;
+}
+.web-build:not([data-busy]) .web-tries {
+  justify-content: center;
+  margin-top: 2.25rem;
+}
+
+/* What others think of it, in numbers. */
+.web-proof {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-block: 5rem 2.75rem;
+}
+.web-proof li {
+  position: relative;
+}
+.web-proof li + li::before {
+  content: "";
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  left: 0;
+  width: 1px;
+  background: #8d82b5;
+}
+.web-proof a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  height: 100%;
+  padding-inline: 1rem;
+  color: var(--web-text);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.web-proof strong {
+  color: var(--web-ink);
+  font-size: clamp(2.5rem, 3.3vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.web-proof-of {
+  display: grid;
+  justify-items: center;
+}
+.web-proof-name {
+  color: var(--web-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.web-proof .web-stars {
+  margin: 0.3rem 0 0.15rem;
+}
+/* Under Home's buttons the row is a quiet line or two, on the same edge as the words. */
+.web-hero-home .web-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3rem;
+  max-width: none;
+  margin-inline: 0;
+  padding-block: 0;
+}
+.web-hero-home .web-proof li + li::before {
+  left: -1.5rem;
+}
+.web-hero-home .web-proof a {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-items: start;
+  gap: 0.1rem 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  text-align: left;
+}
+.web-hero-home .web-proof strong {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.web-hero-home .web-proof-name {
+  font-size: inherit;
+  font-weight: 600;
+}
+.web-hero-home .web-proof .web-stars {
+  width: 4.5rem;
+  margin: 0;
+}
+.web-hero-home .web-proof-of {
+  display: block;
+  grid-column: 1 / -1;
+}
+.web-proof a:hover .web-proof-name {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.web-stars {
+  position: relative;
+  display: block;
+  width: 6.75rem;
+}
+.web-stars svg {
+  display: block;
+  width: 100%;
+  fill: #ddd6ee;
+}
+.web-stars svg + svg {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--of)) 0 0);
+  fill: #ff8a1f;
+}
+
+/* Who builds with it: a caption and one line of marks that slide, at the foot of Home's opening. */
+/* The companies start where the first screen ends. */
+.web-used {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  width: min(80%, 80rem);
+  margin-inline: auto;
+  padding-block: 3.5rem 6rem;
+  color: #8f88a8;
+}
+.web-used p {
+  color: var(--web-text);
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: center;
+}
+.web-used .web-brands {
+  margin: 0;
+}
+.web-used .web-brands ul {
+  gap: 4.5rem;
+  padding-right: 4.5rem;
+}
+
+/* ---- Who builds with it: marks that drift over a band as dark as night on one side and violet on the other ---- */
+
+.web-night {
+  position: relative;
+  padding: 4.5rem 0 5rem;
+  overflow: clip;
+  background: linear-gradient(100deg, #150d38 12%, #321a94 52%, #6a35e8 82%, #b04be0);
+  color: #fff;
+}
+.web-night h2 {
+  color: inherit;
+  padding-inline: 1.25rem;
+  font-size: clamp(1.75rem, 2.4vw, 2.375rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+.web-brands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.75rem;
+  margin-top: 3rem;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.web-brands-row {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  animation: web-drift 120s linear infinite;
+}
+.web-brands-row + .web-brands-row {
+  animation-direction: reverse;
+}
+.web-brands:hover .web-brands-row,
+.web[data-motion="off"] .web-brands-row {
+  animation-play-state: paused;
+}
+.web-brands ul {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4.25rem;
+  padding-right: 4.25rem;
+}
+.web-brands svg {
+  display: block;
+  fill: currentColor;
+}
+@keyframes web-drift {
+  to {
+    translate: -50% 0;
+  }
+}
+
+/* ---- Parts ---- */
+
+/* A part has a ground of its own, so the shape behind the page never shows through its words. */
+.web-part {
+  position: relative;
+  padding: 4.5rem 0;
+  background: #fff;
+}
+.web-part[data-ground="soft"] {
+  background: var(--tint);
+}
+/* A chart as a flat shape. It stands on the top edge of what a part shows, or on the end of the part. */
+.web-pattern {
+  display: block;
+  pointer-events: none;
+}
+.web-head .web-pattern {
+  position: absolute;
+  right: 0;
+  bottom: -3rem;
+  width: 17rem;
+}
+.web-pattern-end {
+  position: absolute;
+  right: max(1.25rem, 50% - 40rem);
+  bottom: 0;
+  width: 14rem;
+}
+.web-part > .shell {
+  padding-inline: 1.25rem;
+}
+.web-head {
+  position: relative;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+.web-head > :not(.web-pattern) {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.web-head p {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+.web-narrow {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.web-foot {
+  margin-top: 2.5rem;
+  text-align: center;
+}
+
+/* ---- Six charts on tiles of six colors ---- */
+
+.web-mosaic {
+  display: grid;
+  gap: 1rem;
+}
+.web-mosaic a {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  height: 100%;
+  padding: 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--tint);
+  transition: translate 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.web-mosaic a:hover {
+  translate: -4px -4px;
+  border-color: var(--web-ink);
+  box-shadow: 7px 7px 0 var(--pop);
+}
+.web-mosaic a:active {
+  translate: 0 0;
+  box-shadow: 0 0 0 var(--pop);
+}
+.web-mosaic h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.web-mosaic img {
+  width: 100%;
+  height: 12.5rem;
+  margin-top: auto;
+  padding: 0.9rem;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+}
+@media (min-width: 40rem) {
+  .web-mosaic {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 64rem) {
+  .web-mosaic {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .web-mosaic li:is(:first-child, :last-child) {
+    grid-column: span 2;
+  }
+}
+
+/* ---- One statement and one picture, on a sheet of its own color ---- */
+
+.web-feature {
+  position: relative;
+  padding: 0.5rem 1.25rem;
+  background: #fff;
+}
+:not(.web-feature) + .web-feature {
+  padding-top: 4.5rem;
+}
+.web-feature:not(:has(+ .web-feature)) {
+  padding-bottom: 4.5rem;
+}
+.web-sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding: 3rem 1.5rem 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--tint);
+}
+/* Over the picture, as the globe's empty corners reach under the button. */
+.web-sheet-words {
+  position: relative;
+  z-index: 1;
+}
+.web-sheet-picture {
+  position: relative;
+  display: grid;
+  place-items: end center;
+}
+.web-sheet > .web-pattern {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26rem;
+}
+/* The chart stands on the sheet's end, as a page does in a folder. */
+.web-shot {
+  width: 100%;
+  max-width: 40rem;
+  padding: 1.75rem 1.5rem 0.5rem;
+  border-radius: 18px 18px 0 0;
+  background: #fff;
+  box-shadow: 0 24px 70px -30px rgb(60 20 140 / 0.4);
+}
+.web-shot img {
+  width: 100%;
+  height: auto;
+}
+.web-asked {
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 0 1.25rem auto;
+  padding: 0.75rem 1.1rem;
+  border-radius: 16px 16px 4px;
+  background: var(--web-ink);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.web-shape {
+  width: 100%;
+  height: clamp(16rem, 34vw, 30rem);
+  object-fit: contain;
+}
+/* The papers, a little out of line, as on a desk. */
+.web-stack {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 25rem);
+  padding-block: 1rem 4rem;
+}
+.web-stack li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 40px -26px rgb(60 20 140 / 0.45);
+  color: var(--web-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.web-stack li:nth-child(odd) {
+  translate: -1.25rem 0;
+  rotate: -1.5deg;
+}
+.web-stack li:nth-child(even) {
+  translate: 1.25rem 0;
+  rotate: 1deg;
+}
+.web-stack svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: 0.35rem;
+  border-radius: 99px;
+  background: var(--mate);
+}
+/* The globe rises from the end of its sheet, under words in the middle. */
+.web-feature-globe .web-sheet {
+  text-align: center;
+}
+.web-feature-globe .web-lead {
+  margin-inline: auto;
+}
+.web-feature-globe .web-sheet-picture {
+  height: clamp(13rem, 30vw, 25rem);
+  place-items: start center;
+}
+.web-feature-globe .web-shape {
+  width: auto;
+  max-width: none;
+  height: clamp(30rem, 82vw, 68rem);
+  margin-top: clamp(-10rem, -12.5vw, -4.5rem);
+}
+@media (min-width: 60rem) {
+  .web-feature:not(.web-feature-globe) .web-sheet {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 5rem;
+    min-height: 31rem;
+    padding: 0 max(3.5rem, 50% - 38rem);
+  }
+  .web-feature:not(.web-feature-globe) .web-sheet-words {
+    padding-block: 4rem;
+  }
+  .web-feature:has(.web-shot) .web-sheet-picture {
+    align-self: end;
+    padding-top: 4rem;
+  }
+  .web-feature:has(.web-stack) .web-stack {
+    padding-block: 3rem;
+  }
+  .web-feature-flip .web-sheet-words {
+    order: 2;
+  }
+  .web-feature-flip .web-pattern {
+    right: auto;
+    left: 0;
+  }
+  .web-feature-globe .web-sheet {
+    padding-top: 5rem;
+  }
+}
+
+/* ---- The frameworks, and the stories ---- */
+
+.web-logos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+.web-logos a {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.9rem;
+  min-height: 9.5rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--web-ink);
+  font-weight: 600;
+  transition: translate 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.web-logos a:hover {
+  translate: -3px -3px;
+  border-color: var(--web-ink);
+  box-shadow: 6px 6px 0 var(--pop);
+}
+.web-logos a:active {
+  translate: 0 0;
+  box-shadow: 0 0 0 var(--pop);
+}
+@media (min-width: 64rem) {
+  .web-logos {
+    grid-template-columns: repeat(9, 1fr);
+  }
+}
+
+.web-cards {
+  display: grid;
+  gap: 1rem;
+}
+.web-cards li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.9rem 1.75rem 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--tint);
+  transition: translate 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.web-cards li:hover {
+  translate: -4px -4px;
+  border-color: var(--web-ink);
+  box-shadow: 7px 7px 0 var(--pop);
+}
+.web-cards li:active {
+  translate: 0 0;
+  box-shadow: 0 0 0 var(--pop);
+}
+.web-cards h3 {
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+/* The title's link covers the whole card. */
+.web-cards h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.web-cards li:has(a:focus-visible) {
+  outline: 2px solid var(--web-ink);
+  outline-offset: 3px;
+}
+.web .web-cards a:focus-visible {
+  outline: none;
+}
+.web-cards p {
+  margin: 0.75rem 0 1.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.web-cards .web-pattern {
+  width: calc(100% + 3.5rem);
+  max-width: none;
+  height: 9rem;
+  margin: auto -1.75rem 0;
+}
+@media (min-width: 60rem) {
+  .web-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* A pattern needs room beside the words, or it would lie under them. */
+@media (max-width: 79.99rem) {
+  .web-head .web-pattern,
+  .web-pattern-end {
+    display: none;
+  }
+}
+@media (max-width: 59.99rem) {
+  .web-sheet > .web-pattern {
+    display: none;
+  }
+}
+
+/* A heading, and paragraphs to read beside it. */
+.web-text {
+  display: grid;
+  gap: 1.5rem 4rem;
+  max-width: 66rem;
+  margin-inline: auto;
+}
+.web-text p {
+  max-width: 40rem;
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.web-text p + p {
+  margin-top: 1.25rem;
+}
+.web-text .web-more {
+  margin-top: 1.25rem;
+}
+@media (min-width: 64rem) {
+  .web-text {
+    grid-template-columns: 5fr 9fr;
+  }
+}
+
+.web-points {
+  display: grid;
+  gap: 1rem;
+}
+.web-points li {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--tint);
+  transition: translate 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.web-points li:has(a):hover {
+  translate: -4px -4px;
+  border-color: var(--web-ink);
+  background: #fff;
+  box-shadow: 7px 7px 0 var(--pop);
+}
+[data-ground="soft"] .web-points li {
+  background: #fff;
+}
+.web-points h3 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.web-points h3.font-mono {
+  color: var(--web-brand);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+/* A block that is one link: the title's link covers all of it. */
+.web-points li:has(h3 > a) {
+  position: relative;
+}
+.web-points h3 > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.web-points li:has(h3 > a:focus-visible) {
+  outline: 2px solid var(--web-ink);
+  outline-offset: 3px;
+}
+.web .web-points h3 > a:focus-visible {
+  outline: none;
+}
+.web-points .web-note {
+  margin-top: 0.2rem;
+  color: var(--web-quiet);
+  font-size: 0.9375rem;
+}
+.web-points .web-point-text {
+  margin-top: 0.7rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.web-points .web-more {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 1rem;
+}
+
+.web-live-chart {
+  position: relative;
+  height: min(78svh, 44rem);
+  min-height: 30rem;
+  padding: 1.5rem;
+  border: 1px solid var(--web-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 28px 70px -40px rgb(60 20 140 / 0.45);
+}
+/* The grid needs no such width: on a phone it turns its rows into cards. */
+.web-live-grid {
+  height: min(78svh, 44rem);
+  min-height: 30rem;
+  padding: 1rem;
+  border: 1px solid var(--web-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 28px 70px -40px rgb(60 20 140 / 0.45);
+}
+.web-picture {
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--web-line);
+  background: #fff;
+}
+/* On a phone the chart keeps the width its labels need, and scrolls. */
+.web-live-scroll {
+  overflow-x: auto;
+  /* Room for the block under the card, which the scroller would cut off. */
+  padding: 0 10px 10px 0;
+}
+@media (max-width: 48rem) {
+  .web-live-chart {
+    width: 46rem;
+  }
+  .web-picture {
+    width: 46rem;
+    max-width: none;
+  }
+}
+
+.web-table {
+  overflow-x: auto;
+}
+.web-table table {
+  width: 100%;
+  min-width: 26rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.web-table :is(th, td) {
+  padding: 0.95rem 1.25rem;
+  text-align: left;
+  vertical-align: top;
+}
+.web-table thead :is(th, td) {
+  color: var(--web-ink);
+  font-weight: 700;
+}
+.web-table tbody th {
+  color: var(--web-ink);
+  font-weight: 600;
+}
+.web-table tbody tr:nth-child(odd) :is(th, td) {
+  background: var(--web-soft);
+}
+[data-ground="soft"] .web-table tbody tr:nth-child(odd) :is(th, td) {
+  background: #fff;
+}
+
+.web-papers {
+  border-bottom: 1px solid var(--web-line);
+}
+.web-papers :is(a, div) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1.5rem;
+  align-items: center;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--web-line);
+}
+.web-papers strong {
+  color: var(--web-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.web-papers span:not(.sr-only) {
+  grid-column: 1;
+}
+.web-papers svg {
+  grid-area: 1 / 2 / span 2;
+  color: var(--web-brand);
+}
+.web-papers a:hover strong {
+  color: var(--web-brand);
+}
+
+/* ---- The resellers, by region and country ---- */
+
+.web-find {
+  position: relative;
+  display: block;
+  max-width: 30rem;
+  margin: 2rem auto 0;
+}
+.web-find[hidden] {
+  display: none;
+}
+.web-find svg {
+  position: absolute;
+  top: 50%;
+  left: 1.1rem;
+  color: var(--web-quiet);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.web-find input {
+  width: 100%;
+  height: 3.5rem;
+  padding: 0 1rem 0 3.1rem;
+  border: 1px solid #8b84ad;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--web-ink);
+  font-size: 1.0625rem;
+}
+.web-find input::placeholder {
+  color: var(--web-quiet);
+  opacity: 1;
+}
+.web .web-find input:focus-visible {
+  border-color: var(--web-brand);
+  outline: 1px solid var(--web-brand);
+  outline-offset: 0;
+  box-shadow: none;
+}
+.web-found {
+  min-height: 1.6em;
+}
+.web-region + .web-region {
+  margin-top: 4rem;
+}
+.web-region h3 {
+  margin-bottom: 1.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.web-country {
+  display: grid;
+  gap: 1rem 3rem;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--web-line);
+}
+.web-country[hidden] {
+  display: none;
+}
+.web-country h4 {
+  color: var(--web-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.web-country ul {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+}
+.web-country :is(a, strong) {
+  color: var(--web-ink);
+  font-weight: 600;
+}
+.web-country a:hover {
+  color: var(--web-brand);
+}
+.web-country a svg {
+  display: inline;
+  margin-left: 0.4rem;
+  color: var(--web-brand);
+  vertical-align: -0.1em;
+}
+.web-country span:not(.sr-only) {
+  display: block;
+  margin-top: 0.15rem;
+}
+.web-country .web-level {
+  color: var(--web-quiet);
+  font-size: 0.9375rem;
+}
+@media (min-width: 48rem) {
+  .web-country {
+    grid-template-columns: 1fr 3fr;
+  }
+  .web-country ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.web-question {
+  border-bottom: 1px solid var(--web-line);
+}
+.web-question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 0;
+  color: var(--web-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.web-question summary::-webkit-details-marker {
+  display: none;
+}
+.web-question summary:hover {
+  color: var(--web-brand);
+}
+.web-question svg {
+  color: var(--web-brand);
+  transition: rotate 0.25s;
+}
+.web-question[open] svg {
+  rotate: 45deg;
+}
+.web-question p {
+  max-width: 40rem;
+  padding-bottom: 1.4rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+/* The way on for a question the list doesn't have. */
+.web-other {
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-top: 3rem;
+  padding: 2rem;
+  background: var(--web-brand);
+  color: rgb(255 255 255 / 0.9);
+}
+.web .web-other h3 {
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.web-other .web-button {
+  background: #fff;
+  color: var(--web-ink);
+}
+
+.web-quote {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 7rem 1.25rem;
+  overflow: hidden;
+  background: #fff;
+  text-align: center;
+}
+.web-quote[data-ground="soft"] {
+  background: var(--tint);
+}
+.web-quote::before {
+  content: "”";
+  position: absolute;
+  top: 1rem;
+  right: max(1.25rem, 50% - 46rem);
+  color: var(--web-pink);
+  font-family: Georgia, serif;
+  font-size: clamp(12rem, 22vw, 21rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+.web-quote figure {
+  position: relative;
+}
+.web-quote blockquote {
+  max-width: 21em;
+  color: var(--web-ink);
+  font-size: clamp(1.75rem, 3.3vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.038em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.web-quote figcaption {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 2rem;
+  font-size: 1.0625rem;
+}
+.web-quote figcaption strong {
+  color: var(--web-ink);
+  font-weight: 700;
+}
+
+.web-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 3rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  color: var(--web-quiet);
+  font-size: clamp(1.625rem, 2.6vw, 2.375rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+/* ---- Code ---- */
+
+.web-tabs {
+  display: flex;
+  gap: 1.75rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--web-line);
+}
+.web-tabs label {
+  flex: none;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--web-quiet);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.web-tabs label:is(:hover, :has(:checked)) {
+  color: var(--web-ink);
+}
+.web-tabs label:has(:checked) {
+  border-color: var(--web-brand);
+}
+.web-tabs label:has(:focus-visible) {
+  outline: 2px solid var(--web-ink);
+  outline-offset: -2px;
+}
+.web-code:has(.web-tabs) [data-panel] {
+  display: none;
+}
+.web-code:has([value="0"]:checked) [data-panel="0"],
+.web-code:has([value="1"]:checked) [data-panel="1"],
+.web-code:has([value="2"]:checked) [data-panel="2"],
+.web-code:has([value="3"]:checked) [data-panel="3"] {
+  display: block;
+}
+.web-code p {
+  margin: 1.5rem 0 1rem;
+  font-size: 1.0625rem;
+}
+.web-snippet {
+  position: relative;
+}
+.web-snippet pre,
+.web-answer pre {
+  overflow-x: auto;
+  background: var(--web-night);
+  color: #e6deff;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.web-snippet pre {
+  padding: 1.25rem 1.25rem 4.25rem;
+  border-radius: 14px;
+}
+.web-copy {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 6px;
+  background: #2f2366;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.web .web-copy:focus-visible {
+  outline-color: #fff;
+}
+.web-copy:hover {
+  background: #41338a;
+}
+.web-copy:not([data-done]) .web-copy-done,
+.web-copy[data-done] .web-copy-idle {
+  display: none;
+}
+
+.web-answer {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--web-line);
+  border-radius: 18px;
+  box-shadow: 0 28px 70px -40px rgb(60 20 140 / 0.45);
+}
+.web-answer pre {
+  padding: 1.75rem;
+}
+.web-answer-chart {
+  height: 24rem;
+  padding: 1.25rem;
+  background: #fff;
+}
+
+/* The chart to move through with the keyboard. Its focus always shows, after a click too, as that is what it is for. */
+.web-keys {
+  overflow: hidden;
+  max-width: 66rem;
+  margin-inline: auto;
+  border: 1px solid var(--web-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 28px 70px -40px rgb(60 20 140 / 0.45);
+}
+.web-keys-chart {
+  height: 28rem;
+  padding: 1.25rem;
+}
+.web-keys-chart [role="img"]:focus {
+  outline: none;
+  stroke: var(--web-ink);
+  stroke-width: 4px;
+  stroke-opacity: 1;
+}
+.web-keys-chart :is(svg, [role="button"]):focus {
+  outline: 3px solid var(--web-ink);
+  outline-offset: 2px;
+}
+.web-heard {
+  min-height: 7.5rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--web-line);
+}
+.web-heard strong {
+  color: var(--web-quiet);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.web-heard p {
+  margin-top: 0.3rem;
+  color: var(--web-ink);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* ---- Pricing ---- */
+
+.web-plans {
+  position: relative;
+  padding: 8.5rem 0 4.5rem;
+}
+.web-plans > .shell {
+  padding-inline: 1.25rem;
+}
+.web-plans-head {
+  text-align: center;
+}
+.web-plans-head .web-lead {
+  margin-inline: auto;
+}
+.web-switch {
+  display: flex;
+  width: fit-content;
+  margin: 2.5rem auto 0;
+  padding: 0.25rem;
+  border-radius: 8px;
+  background: var(--web-lilac);
+}
+.web-switch label {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  border-radius: 6px;
+  color: var(--web-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.web-switch label:has(:checked) {
+  background: var(--web-brand);
+  color: #fff;
+}
+.web-switch label:has(:focus-visible) {
+  outline: 2px solid var(--web-ink);
+  outline-offset: 3px;
+}
+.web:has([value="perpetual"]:checked) [data-billing="annual"],
+.web:not(:has([value="perpetual"]:checked)) [data-billing="perpetual"] {
+  display: none;
+}
+
+.web-plan-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+.web-plan {
+  position: relative;
+  padding: 2rem 1.75rem;
+  border: 1px solid var(--web-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.web-plan h2,
+.web-top h2,
+.web-extra h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.web-plan-line {
+  margin-top: 0.3rem;
+}
+.web-plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.web-plan-price strong {
+  color: var(--web-ink);
+  font-size: 3.25rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.web-plan .web-plan-price {
+  margin: 1.75rem 0 1.5rem;
+}
+.web-plan .web-button {
+  width: 100%;
+}
+.web-plan-points {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--web-line);
+}
+.web-plan-points li {
+  display: flex;
+  align-items: start;
+  gap: 0.6rem;
+}
+.web-plan-points svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--web-brand);
+}
+/* The one plan the eye lands on. */
+.web-plan-lit {
+  background: var(--web-brand);
+  box-shadow: 0 28px 70px -40px rgb(60 20 140 / 0.45);
+  color: rgb(255 255 255 / 0.92);
+}
+.web .web-plan-lit h2,
+.web-plan-lit strong,
+.web-plan-lit svg {
+  color: #fff;
+}
+.web-plan-lit .web-plan-points {
+  border-color: rgb(255 255 255 / 0.28);
+}
+.web-plan-lit .web-button {
+  --block: #ffd84a;
+  background: var(--web-ink);
+}
+.web-plan-tag {
+  padding: 0.55rem;
+  background: var(--web-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+.web-plan-lit .web-plan-tag {
+  margin: -2rem -1.75rem 2rem;
+  border-radius: 10px 10px 0 0;
+}
+/* The largest plan is a bar of its own, under the rest. */
+.web-top {
+  border-radius: 14px;
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 1rem;
+  padding: 2.25rem 1.75rem;
+  background: radial-gradient(60rem 22rem at 100% 120%, #5b2a8e, transparent 70%), var(--web-night);
+  color: rgb(255 255 255 / 0.86);
+}
+.web :is(.web-top h2, .web-top strong) {
+  color: #fff;
+}
+.web-top .web-plan-points {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.web-top .web-plan-points svg {
+  color: #b9a4ff;
+}
+.web-top .web-button {
+  --block: #c4a5ff;
+  justify-self: start;
+}
+.web-extra {
+  border-radius: 14px;
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 2.25rem 1.75rem;
+  background: var(--web-lilac);
+  color: var(--web-ink);
+}
+
+.web-strip {
+  position: relative;
+  padding: 2.5rem 0;
+  background: var(--web-brand);
+}
+.web-strip .web-proof {
+  padding-bottom: 0;
+}
+.web-strip :is(.web-proof a, strong, .web-proof-name) {
+  color: #fff;
+}
+.web-strip .web-proof li + li {
+  border-color: rgb(255 255 255 / 0.3);
+}
+.web .web-strip a:focus-visible,
+.web .web-other a:focus-visible {
+  outline-color: #fff;
+}
+
+.web-compare table {
+  min-width: 46rem;
+  table-layout: fixed;
+}
+.web-compare :is(td, thead th) {
+  text-align: center;
+}
+.web-compare thead :is(th, td) {
+  padding-block: 1.35rem;
+  font-size: 1.125rem;
+}
+.web-compare td svg {
+  margin-inline: auto;
+  color: var(--web-brand);
+}
+/* On a phone the first column stays while the plans scroll under it. */
+.web-compare tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+}
+.web-compare tbody tr :is(th, td)[data-lit],
+.web-compare thead [data-lit] {
+  background: var(--web-brand);
+  color: #fff;
+}
+.web-compare tbody tr :is(th, td)[data-top],
+.web-compare thead [data-top] {
+  background: var(--web-night);
+  color: #fff;
+}
+.web-compare :is([data-lit], [data-top]) svg {
+  color: #fff;
+}
+
+/* ---- The AI Builder: one question, then the conversation beside the chart ---- */
+
+.web-builder {
+  position: relative;
+  min-height: 100svh;
+  padding: 6.25rem 0 1.5rem;
+}
+/* The chart has the page to itself, so the ribbon rests. */
+.web:has(.web-build[data-busy]) :is(.web-stage, .web-still, .web-pause) {
+  display: none;
+}
+.web-build {
+  position: relative;
+  display: grid;
+}
+.web-build:not([data-busy]) {
+  align-content: center;
+  min-height: calc(100svh - 20rem);
+}
+.web-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.web-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #cfc8ea;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--web-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+  transition: translate 0.18s, box-shadow 0.18s;
+}
+.web-chip:hover {
+  translate: 0 -2px;
+  box-shadow: 0 10px 24px -12px rgb(80 45 170 / 0.35);
+}
+
+.web-build[data-busy] {
+  gap: 1.25rem;
+}
+.web-build[data-busy]:not([data-chart]) {
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.web-build[data-busy] .web-build-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+.web-build[data-busy] .web-ask {
+  margin: 0;
+  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+  border-radius: 14px;
+}
+.web-build[data-busy] .web-ask textarea {
+  min-height: 2.75rem;
+  padding: 0.65rem 0;
+  font-size: 1rem;
+}
+.web-build[data-busy] .web-send {
+  width: 2.75rem;
+  min-height: 2.75rem;
+}
+.web-build-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.web-build-bar h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.web-build-log {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+.web-build-log li {
+  display: grid;
+  gap: 0.75rem;
+}
+.web-build-ask {
+  justify-self: end;
+  max-width: 90%;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  background: var(--web-lilac);
+  color: var(--web-ink);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.web-build-answer {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  line-height: 1.55;
+}
+.web-build-answer .web-more {
+  font-size: 1rem;
+}
+/* Back to the chart of an earlier answer. */
+.web-build-pick {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border-left: 3px solid var(--web-line);
+  color: var(--web-quiet);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+}
+.web-build-pick span {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.web-build-pick span::first-letter {
+  text-transform: uppercase;
+}
+.web-build-pick:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--web-brand);
+  color: var(--web-ink);
+}
+
+.web-build-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--web-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.web-build-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  background: var(--web-soft);
+}
+.web-build-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+.web-build-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 6px;
+  color: var(--web-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.web-build-tabs button:hover {
+  color: var(--web-ink);
+}
+.web-build-tabs [aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--web-line);
+  color: var(--web-ink);
+}
+.web-build-sample {
+  color: var(--web-quiet);
+  font-size: 0.875rem;
+}
+.web-build-tools .web-round {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.web-build-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem;
+  background: var(--surface);
+}
+.web-build-code {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+}
+.web-build-code select {
+  min-height: 2.5rem;
+  padding: 0 2.25rem 0 0.9rem;
+  border: 1px solid #cfc8ea;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--web-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.web-build-code figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  color: var(--web-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.web-build-code pre {
+  overflow-x: auto;
+  padding: 1.1rem;
+  background: var(--web-soft);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+/* On a phone the chart stays on top, the conversation scrolls below it, and the prompt keeps to the bottom. */
+@media (max-width: 63.99rem) {
+  .web-build[data-chart] {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    height: calc(100svh - 7.25rem);
+    min-height: 38rem;
+  }
+  .web-build-card {
+    order: -1;
+    min-height: 0;
+  }
+  .web-build[data-chart] .web-build-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .web-build[data-chart] .web-chips {
+    flex-wrap: nowrap;
+    flex: none;
+    overflow-x: auto;
+    margin-inline: -1.25rem;
+    padding: 1px 1.25rem;
+    scrollbar-width: none;
+  }
+  .web-build[data-chart] .web-chip {
+    white-space: nowrap;
+  }
+  .web-build-stage {
+    padding: 0.5rem;
+  }
+}
+@media (max-width: 39.99rem) {
+  /* The sources take a line of their own, under the buttons. */
+  .web-build-tools:has(a.web-build-sample) {
+    flex-wrap: wrap;
+  }
+  a.web-build-sample {
+    order: 1;
+    font-size: 0.75rem;
+  }
+  /* The conversation says it as well. */
+  span.web-build-sample {
+    display: none;
+  }
+  .web-build-tabs button {
+    padding: 0 0.7rem;
+  }
+  .web-build-tabs svg {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .web-build[data-chart] {
+    grid-template: minmax(0, 1fr) / 23rem minmax(0, 1fr);
+    gap: 1.75rem;
+    height: calc(100svh - 7.75rem);
+    min-height: 36rem;
+  }
+  .web-build[data-chart] .web-build-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .web-build-stage {
+    padding: 1.5rem;
+  }
+}
+
+/* ---- Pause, always in reach ---- */
+
+.web-pause {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: inset 0 0 0 1px var(--web-line);
+  color: var(--web-ink);
+  transition: background-color 0.18s, translate 0.18s, box-shadow 0.18s;
+}
+.web-pause[aria-pressed="true"] {
+  background: var(--web-lilac);
+}
+.web-pause:hover {
+  translate: -1px -1px;
+  box-shadow: inset 0 0 0 1.5px var(--web-ink), 3px 3px 0 var(--web-brand);
+}
+.web-pause:active {
+  translate: 0 0;
+  box-shadow: inset 0 0 0 1.5px var(--web-ink);
+}
+
+/* ---- The closing: a violet band with the silk ribbon running through it ---- */
+
+.web-closing {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: clamp(34rem, 46vw, 43rem);
+  padding-bottom: 5rem;
+  overflow: hidden;
+  background: var(--web-brand);
+  color: rgb(255 255 255 / 0.92);
+}
+.web-ribbon {
+  position: absolute;
+  inset: 0;
+}
+.web-ribbon > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.web-ribbon canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.web-ribbon canvas[data-drawn] {
+  opacity: 1;
+}
+.web-ribbon img:has(+ canvas[data-drawn]) {
+  opacity: 0;
+  transition: opacity 0.3s 0.5s;
+}
+/* The words sit on a soft shade of the band itself, which keeps them easy to read. */
+.web-closing > :last-child::before {
+  content: "";
+  position: absolute;
+  inset: -22% max(-10%, 50% - 36rem) -12%;
+  background: radial-gradient(closest-side, rgb(86 54 234 / 0.96) 45%, rgb(86 54 234 / 0.6) 72%, transparent);
+}
+.web-closing > :last-child > * {
+  position: relative;
+}
+.web .web-closing h2 {
+  color: #fff;
+}
+.web-closing .web-button {
+  background: #fff;
+  color: var(--web-ink);
+}
+.web-closing .web-button-quiet {
+  --edge: #fff;
+  --block: var(--web-ink);
+  background: transparent;
+  color: #fff;
+}
+.web-closing .web-button-quiet:hover {
+  background: var(--web-brand);
+}
+.web .web-closing a:focus-visible {
+  outline-color: #fff;
+}
+
+@media (min-width: 40rem) {
+  .web-part > .shell,
+  .web-plans > .shell {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  .web-points {
+    grid-template-columns: 1fr 1fr;
+  }
+  .web-top {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .web-extra {
+    grid-template-columns: 1fr auto auto;
+    gap: 3rem;
+  }
+}
+@media (min-width: 64rem) {
+  .web-part {
+    padding: 7rem 0;
+  }
+  .web-part > .shell,
+  .web-plans > .shell {
+    padding-inline: 0.75rem;
+  }
+  .web-plans {
+    padding: 10rem 0 6rem;
+  }
+  .web-points {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .web-points li {
+    grid-column: span var(--span);
+  }
+  .web-plan-list {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+  }
+  .web-plan {
+    padding: 2.25rem 2rem;
+  }
+  /* The lit plan stands taller than its neighbors, by the height of its tag. */
+  .web-plan-list {
+    margin-top: 5.75rem;
+  }
+  .web-plan-lit {
+    border-radius: 0 0 14px 14px;
+  }
+  .web-plan-lit .web-plan-tag {
+    position: absolute;
+    inset: auto -1px 100%;
+    margin: 0;
+    border-radius: 14px 14px 0 0;
+  }
+  .web-top,
+  .web-extra {
+    padding: 2.5rem 2rem;
+  }
+  .web-top {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .web-answer {
+    grid-template-columns: 5fr 7fr;
+  }
+  .web-answer-chart {
+    height: auto;
+    min-height: 32rem;
+  }
+}
+/* From here the words stand beside the shape, as in `places.ts`. */
+@media (min-aspect-ratio: 9/10) {
+  .web-still {
+    left: calc(50% + var(--x) * 50%);
+    top: calc(50lvh - var(--y) * 50lvh);
+    height: calc(100lvh * var(--s));
+  }
+  .web-hero:not(.web-hero-home) .web-words {
+    align-self: center;
+    max-width: min(42rem, 48vw);
+    padding: 7rem 0 5rem;
+  }
+  .web-hero-rows .web-title-hero {
+    font-size: clamp(2.75rem, 4vw, 4.25rem);
+  }
+}
+@media (max-width: 40rem) {
+  .web-hero-rows .web-title-hero {
+    font-size: 2.5rem;
+  }
+  .web-build:not([data-busy]) .web-ask {
+    grid-template-columns: 1fr;
+    padding: 0.5rem;
+  }
+  .web-build:not([data-busy]) .web-ask textarea {
+    min-height: 0;
+    padding: 0.7rem 0.65rem 0.8rem;
+    font-size: 1.0625rem;
+  }
+  .web-proof {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 0;
+  }
+  .web-proof li:nth-child(3) {
+    border-left: 0;
+  }
+  .web-night {
+    padding: 3.5rem 0 4rem;
+  }
+  .web-brands {
+    gap: 2rem;
+    margin-top: 2.25rem;
+  }
+  .web-brands ul {
+    gap: 2.75rem;
+    padding-right: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.web) {
+    scroll-behavior: auto;
+  }
+}
+@media (min-width: 72rem) {
+  .web-hero-home .shell {
+    grid-template: "words charts" auto "proof charts" auto / minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 3.5rem clamp(3rem, 6vw, 7rem);
+    padding-block: 7rem 3rem;
+  }
+  .web-hero-home .web-words {
+    grid-area: words;
+    align-self: end;
+  }
+  .web-hero-home .web-live {
+    grid-area: charts;
+    align-self: center;
+  }
+  .web-hero-home .web-proof {
+    grid-area: proof;
+    align-self: start;
+  }
+}
+@media (max-width: 71.99rem) {
+  .web-hero-home .shell {
+    gap: 3rem;
+  }
+}
+}

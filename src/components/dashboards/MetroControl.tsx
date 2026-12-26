@@ -429,7 +429,7 @@ export default function MetroControl() {
   /* ---------------------------------------------------------------- render */
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         label="Network status"
         status={status}
@@ -490,7 +490,7 @@ export default function MetroControl() {
         />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Line diagram"
@@ -608,14 +608,14 @@ export default function MetroControl() {
                     </div>
                     <span className="shrink-0 text-right tabular-nums" aria-label={`Timer ${mmssOf(elapsed)} against a ${TOOL_TARGET[id]} minute target`}>
                       <span className="block text-lg text-ink">{mmssOf(elapsed)}</span>
-                      <span className="block text-[13px] text-muted">of {TOOL_TARGET[id]} min</span>
+                      <span className="block text-note text-muted">of {TOOL_TARGET[id]} min</span>
                     </span>
                   </div>
                   <TimerBar minutes={elapsed / 60} target={TOOL_TARGET[id]} label={`${TOOL_NAME[id]} timer against a ${TOOL_TARGET[id]} minute target`} />
                   {action ? (
                     <ConfirmButton size="sm" label={action.label} confirm={action.confirm} detail={action.detail} onConfirm={() => setM((s) => applyTool(s, id))} tone={phase === 0 ? "danger" : "plain"} />
                   ) : (
-                    (phase === 1 || phase === 3) && !replay && <span className="text-[13px] text-muted">Waiting for confirmation</span>
+                    (phase === 1 || phase === 3) && !replay && <span className="text-note text-muted">Waiting for confirmation</span>
                   )}
                 </li>
               );
@@ -649,7 +649,7 @@ export default function MetroControl() {
             })}
           </ul>
           <div className="min-w-0">
-            <p className="text-[13px] text-muted">Temperature, °C</p>
+            <p className="text-note text-muted">Temperature, °C</p>
             <LiveChart
               packs={CHARTS}
               type="column2d"
@@ -661,7 +661,7 @@ export default function MetroControl() {
             />
           </div>
           <div className="min-w-0">
-            <p className="text-[13px] text-muted">Smoke, %/m</p>
+            <p className="text-note text-muted">Smoke, %/m</p>
             <LiveChart
               packs={CHARTS}
               type="column2d"
@@ -763,7 +763,7 @@ export default function MetroControl() {
               {...reg("graph")}
             />
           </div>
-          {graphHover && <p className="mt-1 text-[13px] text-muted">Updates paused while you point at the chart</p>}
+          {graphHover && <p className="mt-1 text-note text-muted">Updates paused while you point at the chart</p>}
           <Keys label="Train graph key" className="mt-2">
             {range === "24h" ? (
               <>
@@ -798,7 +798,7 @@ export default function MetroControl() {
             <Key color={SERIES.exits[mode]} label="Exits, modeled" />
           </Keys>
           {closedEntries.length > 0 && (
-            <p className="mt-2 text-[13px] text-muted">
+            <p className="mt-2 text-note text-muted">
               {closedEntries.length} {closedEntries.length === 1 ? "station is" : "stations are"} exit only
             </p>
           )}
@@ -837,7 +837,7 @@ export default function MetroControl() {
                   </p>
                 </div>
                 {m.entryClosed[st.id] ? (
-                  <span className="text-[13px] text-muted">Entry closed</span>
+                  <span className="text-note text-muted">Entry closed</span>
                 ) : (
                   <ConfirmButton size="sm" label="Close station entry" confirm="Confirm close" detail={`Sets ${st.name} gates to exit only`} disabled={replay} onConfirm={() => setM((s) => setEntry(s, st.id, true))} />
                 )}
@@ -856,7 +856,7 @@ export default function MetroControl() {
         </Panel>
 
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Station entries are real, from {REAL_DAY.weekday} {REAL_DAY.label}. Everything else is simulated, trains included. Sources:{" "}
         <a href={REAL_SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           MTA ridership data
@@ -884,12 +884,12 @@ function TrainCard({ m, frame, id, replay, onClose }: { m: Metro; frame: Frame; 
         <Reading label="Load" value={`${frame.load[id]}%`} note={`${fmtInt((frame.load[id] / 100) * 1000)} on board`} status={frame.load[id] >= 95 ? "watch" : null} />
       </dl>
       {!replay && <p className="mt-2 text-sm text-ink">{trainWhere(m, id)}</p>}
-      <p className="mt-3 text-[13px] text-muted">Next stops</p>
+      <p className="mt-3 text-note text-muted">Next stops</p>
       {stops.length ? (
         <ol className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
           {stops.map((s, i) => (
             <li key={`${i}-${s.name}`} className="text-ink">
-              {s.name} <span className="text-[13px] tabular-nums text-muted">{clock(s.at)}</span>
+              {s.name} <span className="text-note tabular-nums text-muted">{clock(s.at)}</span>
             </li>
           ))}
         </ol>
@@ -909,7 +909,7 @@ function StationCard({ m, frame, id, replay, onEntry, onClose }: { m: Metro; fra
   const closed = !!m.entryClosed[id];
   return (
     <Card title={st.name} aside={worst !== "normal" && <StatusBadge status={worst} label={worst === "critical" ? "Above safe level" : "Busy"} />} onClose={onClose}>
-      <p className="text-[13px] text-muted">People per m²</p>
+      <p className="text-note text-muted">People per m²</p>
       <dl className="mt-1 grid grid-cols-3 gap-2 sm:max-w-md">
         <Reading label={`To ${out}`} value={dens[0].toFixed(2)} status={crowdStatus(dens[0])} />
         <Reading label={`To ${back}`} value={dens[1].toFixed(2)} status={crowdStatus(dens[1])} />
@@ -921,7 +921,7 @@ function StationCard({ m, frame, id, replay, onEntry, onClose }: { m: Metro; fra
         ) : (
           <ConfirmButton size="sm" label="Close station entry" confirm="Confirm close" detail={`Sets ${st.name} gates to exit only`} disabled={replay} onConfirm={() => onEntry(true)} />
         )}
-        <p className="text-[13px] text-muted">Real gate entries {fmtInt(stationRate(id, frame.t) * 3600)} an hour</p>
+        <p className="text-note text-muted">Real gate entries {fmtInt(stationRate(id, frame.t) * 3600)} an hour</p>
       </div>
     </Card>
   );

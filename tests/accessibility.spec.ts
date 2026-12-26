@@ -6,11 +6,14 @@ import { dashboardHref } from "@/lib/dashboards";
 import { mapDemoHref } from "@/lib/map-demos";
 import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
+import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { openCommandMenu, visit } from "./helpers";
 
 /** One page of each template, and whether it draws FusionCharts, which axe should only check once they have drawn. */
-const PAGES: { path: string; charts?: boolean }[] = [
-  { path: ROUTES.home },
+const PAGES: { path: string; charts?: boolean; light?: boolean }[] = [
+  { path: ROUTES.story },
+  // The website is light in both themes.
+  ...WEBSITE_PAGES.map(({ path }) => ({ path, light: true })),
   { path: ROUTES.charts },
   // A Gantt chart and an org chart keep their width on a phone and scroll sideways in their card.
   ...["column-chart", "pie-chart", "realtime-line", "gantt", "org-chart"].map((slug) => ({ path: chartHref({ slug }), charts: true })),
@@ -32,6 +35,14 @@ const PAGES: { path: string; charts?: boolean }[] = [
   { path: ROUTES.integrations },
   { path: `${ROUTES.integrations}/shadcn-ui` },
   { path: dataSourceHref("json"), charts: true },
+  { path: ROUTES.docs },
+  { path: "/docs/charts" },
+  // Its first example is in view, so it draws without scrolling.
+  { path: "/docs/charts/column-and-bar", charts: true },
+  { path: "/docs/fusiongrid/overview" },
+  { path: "/docs/api/settings" },
+  { path: "/docs/api/settings/column2d" },
+  { path: "/docs/api/methods" },
   { path: "/this-page-does-not-exist" },
 ];
 
@@ -55,7 +66,7 @@ for (const theme of THEMES) {
       await page.addInitScript((t) => localStorage.setItem("fc-theme", t), theme);
     });
 
-    for (const { path, charts } of PAGES) {
+    for (const { path, charts } of PAGES.filter(({ light }) => !light || theme === "light")) {
       test(`no serious accessibility violations on ${path}`, async ({ page }) => {
         await visit(page, path);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);

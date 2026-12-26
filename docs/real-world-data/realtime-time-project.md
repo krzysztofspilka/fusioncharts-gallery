@@ -45,7 +45,7 @@ How to read this file:
 | `gantt-with-non-working-days` | Tour de France 2025, with its rest days | Yes |
 | `gantt-with-baseline` | Webb unfolding in space: plan versus actual | Yes |
 | `gantt-with-task-table` | Hubble's last servicing mission, May 2009 | Yes |
-| `gantt-with-critical-path` | Building the Golden Gate Bridge, 1933 to 1937 | Yes, but the slack task's end is month-level |
+| `gantt-with-critical-path` | Artemis II in 2026, from the pad to the Moon | Yes |
 | `gantt-with-work-breakdown` | Artemis I as a numbered plan | Yes |
 | `gantt-with-summary-tasks` | Artemis I in four phases | Yes |
 | `scrollable-gantt` | Paris 2024: when each sport was on | Yes |
@@ -2565,30 +2565,16 @@ Date convention for every data block. FusionCharts reads `end` as the start of t
 
 ### gantt-with-critical-path
 - **Identity:** `gantt-with-critical-path`, Gantt, variant `critical-path`.
-- **Topic:** Building the Golden Gate Bridge, January 1933 to May 1937. The chief engineer's own report says cable work could only start once both towers were ready. The San Francisco pier took far longer than the Marin one. So the south pier and tower set the pace, and the Marin tower had real slack.
-- **Suggested copy:** caption "Building the Golden Gate Bridge, 1933 to 1937" (45 characters); subtitle `Source: Golden Gate Bridge District, J. B. Strauss (1937), PBS`; task column "Work"; legend "Critical path" and "Slack"; header "Quarter".
-- **Data:**
-```json
-{
-  "tasks": [
-    {"id": "g1", "task": "San Francisco pier", "start": "1933-01-05", "end": "1935-01-08", "critical": true},
-    {"id": "g2", "task": "San Francisco tower", "start": "1935-01-08", "end": "1935-06-29", "critical": true},
-    {"id": "g3", "task": "Catwalks and cable spinning", "start": "1935-08-02", "end": "1936-05-21", "critical": true},
-    {"id": "g4", "task": "Deck steel", "start": "1936-06-18", "end": "1936-12-15", "critical": true},
-    {"id": "g5", "task": "Roadway paving", "start": "1937-01-19", "end": "1937-04-16", "critical": true},
-    {"id": "g6", "task": "Opening to pedestrians", "start": "1937-05-27", "end": "1937-05-28", "critical": true, "milestone": true},
-    {"id": "g0", "task": "Marin pier and tower", "start": "1933-01-05", "end": "1934-12-01", "critical": false, "latestEnd": "1935-08-02"}
-  ],
-  "links": [["g1", "g2"], ["g2", "g3"], ["g3", "g4"], ["g4", "g5"], ["g5", "g6"], ["g0", "g3"]],
-  "plannedFinish1932": {"pavingDone": "1936-12-01", "towersReady": "1935-01-01", "cablesDone": "1936-01-01"}
-}
-```
+- **Topic:** Artemis II, 17 January to 10 April 2026. The rocket rolled out, leaked, was repaired, faulted, went back to its hangar and flew two months late. Each step waited for the one before it, so the pad and the repairs form the critical path. The readiness review ran beside the last repair and had a week to spare.
+- **Copy:** caption "Artemis II in 2026, from the pad to the Moon"; source NASA and Spaceflight Now; first column "Step".
+- **Data:** in `src/lib/real-data/project.ts`. Ends are exclusive, so a step that finished on 3 February ends on the 4th.
 - **Sources:**
-  - https://archive.org/details/goldengatebridge1970gold (J. B. Strauss, *The Golden Gate Bridge: Report of the Chief Engineer*, 1937; I read the OCR text). Confirms work began on 5 Jan 1933, with all four foundations begun together. Explains the choice to build the Marin pier and tower first while the longer San Francisco pier went on. Gives the contract schedule, which had towers ready on 1 Jan 1935 and paving done on 1 Dec 1936. Confirms the Marin tower was ready for cables in November 1934 and the San Francisco pier finished on 8 Jan 1935. Confirms the San Francisco tower was ready for the cable contractor on 28 Jun 1935. Confirms deck steel ran from 18 Jun to 14 Dec 1936 and paving from 19 Jan to 15 Apr 1937. Read 2026-12-23.
-  - https://www.goldengate.org/bridge/history-research/bridge-construction/construction/ (Golden Gate Bridge District, official). Confirms the 5 Jan 1933 start and the San Francisco tower from Jan to 28 Jun 1935. Confirms catwalk cables from 2 Aug to 27 Sep 1935 and cable spinning and compression from Oct 1935 to May 1936. Confirms the deck steel ("suspended structure") finished on 14 Dec 1936 and the roadway from 19 Jan to 19 Apr 1937. Read 2026-12-23.
-  - https://www.goldengate.org/bridge/history-research/moments-events/key-dates/ (official). Confirms the San Francisco pier finished 8 Jan 1935 and the Marin tower completed in Nov 1934. Confirms cable spinning finished 20 to 22 May 1936 and deck steel began 18 Jun 1936. Confirms the opening to pedestrians on 27 May 1937. Read 2026-12-23.
-  - https://www.pbs.org/wgbh/americanexperience/features/goldengate-timeline/ (PBS American Experience). Confirms the 5 Jan 1933 start and the south pier finished in Jan 1935. Confirms the catwalk in Aug 1935 and cable compression finished on 20 May 1936. Confirms the deck surface finished on 15 Apr 1937. Confirms pedestrians first crossed on 27 May 1937. Also says the bridge took four and a half months longer than planned. Read 2026-12-23.
-- **Notes:** The slack task is real and documented, but its end is month-level. "Ready for cables in November 1934" comes from the Strauss report and the official key dates. I set the end to 1 Dec 1934. Sources disagree on when the Marin tower was "done". PBS says May 1934. The official site says it was topped out on 28 Jun 1934. The report says ready for cables in Nov 1934. `latestEnd` is the day cable work began (2 Aug 1935), because the report names cable start as the control point. That gives about eight months of slack. The critical chain has short real gaps between tasks, for example between the tower and the catwalk ropes. A purist would call those lags. Paving ended on 15 April in the report and PBS. The official site says 19 April. Two sources agree, so I used 15 April. The 1932 contract plan (`plannedFinish1932`) has paving done on 1 Dec 1936. Against that, the real finish was four and a half months later, as PBS says. It could feed a baseline later. Confirmed: yes, except the slack task's end is month-level (November 1934).
+  - https://ntrs.nasa.gov/citations/20260008921 (NASA, lessons learned from the Artemis II campaign). Gives the rollout on 17 January, both fuel tests, the rollback for the helium fault and the launch on 1 April.
+  - https://www.nasa.gov/blogs/missions/2026/02/25/nasa-artemis-ii-rocket-returns-for-repairs/ (NASA). Confirms the rollback on 25 February. NASA's other entries confirm the second test's end on 19 February and the review's end on 12 March.
+  - https://spaceflightnow.com/2026/02/17/nasa-to-attempt-second-full-fueling-test-of-its-space-launch-system-rocket/ (Spaceflight Now). Confirms the first test's end on 3 February with leaks, the new seals and the second test's start on 17 February.
+  - https://spacepolicyonline.com/news/nasa-now-targeting-april-1-for-artemis-ii-launch-around-the-moon/ (SpacePolicyOnline). Confirms the review of 11 and 12 March and the new date.
+  - https://www.britannica.com/topic/Artemis-II (Britannica). Confirms the launch on 1 April and the splashdown on 10 April.
+- **Notes:** the slack is the time between the end of the review and the return to the pad on 20 March: seven full days. It replaces the Golden Gate Bridge plan of 1933 to 1937, which read as out of date.
 
 ### gantt-with-work-breakdown
 - **Identity:** `gantt-with-work-breakdown`, Gantt, variant `work-breakdown`.

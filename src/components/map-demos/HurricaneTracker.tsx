@@ -233,7 +233,7 @@ export default function HurricaneTracker() {
         }}
       />
 
-      <section aria-label="Storm status" className="rounded-2xl border border-line bg-surface">
+      <section aria-label="Storm status" className="rounded-xl border border-line bg-surface">
         <div className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <span className="relative mt-2 flex size-3 shrink-0" aria-hidden="true">
@@ -250,7 +250,7 @@ export default function HurricaneTracker() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Simulated</span>
+            <span className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Simulated</span>
             <span className="font-mono text-sm tabular-nums text-ink">{clockText(now)}</span>
             <span className={LABEL}>CDT</span>
             {scenario !== null && <Badge tone="info">Scenario running</Badge>}

@@ -1,0 +1,32 @@
+import { Component, input } from "@angular/core";
+import { BarChartModule } from "@swimlane/ngx-charts";
+
+@Component({
+  selector: "solar-chart",
+  imports: [BarChartModule],
+  host: { "[style.fill]": "dark() ? '#c7cad9' : '#3a3f55'" },
+  styles: ":host { display: block; height: 100%; }",
+  template: `
+    <ngx-charts-bar-vertical
+      [results]="data"
+      scheme="vivid"
+      [xAxis]="true"
+      [yAxis]="true"
+      [showGridLines]="false"
+      [showYAxisLabel]="true"
+      yAxisLabel="TWh"
+      [barPadding]="24"
+    />
+  `,
+})
+export class SolarChart {
+  readonly dark = input(false);
+
+  readonly data = [
+    { name: "Japan", value: 96.8 },
+    { name: "Germany", value: 74.1 },
+    { name: "Brazil", value: 70.7 },
+    { name: "Spain", value: 58.3 },
+    { name: "Italy", value: 36 },
+  ];
+}

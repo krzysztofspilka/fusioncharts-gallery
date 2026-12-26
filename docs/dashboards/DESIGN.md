@@ -6,19 +6,19 @@ belongs near the top of the screen. Per-dashboard notes, with what to move and w
 
 ## The target
 
-**The primary chart's top edge sits at most 520 px below the top of the page**, at 1440×900 and at 1280×800, with the
-section sidebar open. That leaves 380 px of it on screen at 1440×900 and 280 px at 1280×800, which is all or most of a
-typical 400 px chart.
+**The primary chart's top edge sits at most 560 px below the top of the page**, at 1440×900 and at 1280×800, with the
+section sidebar open and a mouse. That leaves 340 px of it on screen at 1440×900 and 240 px at 1280×800, which is most
+of a typical 400 px chart. The limit was 520 px before the page got more air.
 
-The shared page header already ends at 182 px, so a dashboard has about 340 px of its own above the primary chart.
+The shared page header already ends at 198 px, so a dashboard has about 360 px of its own above the primary chart.
 The usual stack fits:
 
 | Block | Height | Running total |
 | --- | --- | --- |
-| Site bar and page header (shared, done) | 182 px | 182 px |
-| Status bar (`StatusBar`) and gap | 70 + 20 px | 272 px |
-| One KPI row (`KpiGrid oneRow`) and gap | 130 + 20 px | 422 px |
-| Primary panel padding and header | 75 px | **about 497 px** |
+| Site bar and page header (shared, done) | 198 px | 198 px |
+| Status bar (`StatusBar`) and gap | 77 + 23 px | 298 px |
+| One KPI row (`KpiGrid oneRow`) and gap | 140 + 23 px | 461 px |
+| Primary panel padding and header | 80 px | **about 541 px** |
 
 `tests/dashboards.spec.ts` measures this. Remove your dashboard's slug from `LAYOUT_PENDING` there once it passes.
 
@@ -104,9 +104,18 @@ Less on screen, in bigger type.
   No all-caps or letter-spaced labels, no mono for labels, no gradients, and no pulsing dots unless something needs
   action now. Text keeps 4.5:1 contrast in both themes: use `text-ink` and `text-muted` for text, never `text-dim`.
 
+## Room to breathe
+
+Space does the work of lines and boxes, so keep it.
+
+- **Between panels:** `gap-4 sm:gap-6`. Between KPI tiles: `gap-5`.
+- **Inside a panel:** the padding built into `Panel`, `KpiTile` and `StatusBar`. Don't tighten it to fit more in.
+- **Between the dashboard and the text around it:** the page sets it. A dashboard adds no margin of its own.
+- **When it doesn't fit, take something out.** Smaller gaps and smaller type are never the answer.
+
 ## What to remove
 
-- **A second row of KPI tiles.** Keep at most four tiles. Drop the ones the "What matters most" list doesn't mention first.
+- **A second row of KPI tiles.** Keep at most four tiles. Drop the ones the charts below don't explain first.
 - **KPIs that restate a chart.** If a panel's header value or the chart right below shows the same number, the tile goes.
   For example a Frequency tile above a frequency chart, or an Active alarms tile above an alarm list.
 - **Duplicate KPIs.** Two tiles for the same measure, such as flights operated and departures, become one.
@@ -116,13 +125,13 @@ Less on screen, in bigger type.
   notes go.
 - **Hint sentences.** Keep at most one short hint per panel, such as "Click a row to see its beds", in the panel's
   `aside`. The About section explains the rest.
-- **Panels the "What matters most" list doesn't need**, when they sit above the primary row. Move them down, or remove
+- **Panels the main question doesn't need**, when they sit above the primary row. Move them down, or remove
   them if they repeat another panel.
 - **Ticker strips and banners above the status bar.** A market tape or a prompt moves below the KPI row, or into the
   status bar's detail line.
 
 Never remove the element the catalog entry in `src/lib/dashboards.ts` names first under `elements`. If you remove
-something the About text or "What matters most" mentions, tell the coordinator, since that copy lives in the catalog.
+something the About text or "The charts behind it" mentions, tell the coordinator, since that copy lives in the catalog.
 
 ## Kit components
 
@@ -171,11 +180,11 @@ All spacing is on the 4 px scale. Use these exact classes.
 
 | Where | Classes |
 | --- | --- |
-| Dashboard root | `flex flex-col gap-4 sm:gap-5` |
-| A row of panels | `grid gap-4 sm:gap-5`, plus column classes |
-| Panel padding and header gap | Built into `Panel`: `p-4 sm:p-5`, header `mb-4`. Don't override |
+| Dashboard root | `flex flex-col gap-4 sm:gap-6` |
+| A row of panels | `grid gap-4 sm:gap-6`, plus column classes |
+| Panel padding and header gap | Built into `Panel`: `p-4 sm:p-5 xl:p-6`, header `mb-4`. Don't override |
 | KPI grid gap | Built into `KpiGrid`: `gap-3`, `gap-4` from 960 px of width |
-| Status bar | Built into `StatusBar`: `px-4 py-3 sm:px-5`, `gap-x-6 gap-y-3` |
+| Status bar | Built into `StatusBar`: `px-4 py-3 sm:px-6 sm:py-4`, `gap-x-6 gap-y-3` |
 | Controls side by side | `flex flex-wrap items-center gap-2` |
 | Rows inside a panel | `space-y-3`, or `gap-3` in a grid |
 | Label above a control | `mb-1.5 text-[13px] text-muted` |
@@ -254,7 +263,7 @@ With the sidebar open the dashboard is narrower than the window. Plan for these 
 ## Checking your work
 
 - No console errors at 1440×900 and 390×844, in both themes.
-- The primary chart's top is at most 520 px at 1440×900 and 1280×800. The spec measures the first chart inside
+- The primary chart's top is at most 560 px at 1440×900 and 1280×800. The spec measures the first chart inside
   the primary panel.
 - Click every control with a real mouse, not `element.click()`, and Tab through the status bar.
 - These stay clean:

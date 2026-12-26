@@ -131,8 +131,8 @@ function thumbnail(meta: ChartMeta, mode: Mode): string {
  * own file with the colours filled in. These must match `src/styles/global.css`; a unit test checks that they do.
  */
 export const THUMB_COLOURS: Record<"light" | "dark", Record<string, string>> = {
-  light: { surface: "#ffffff", "surface-2": "#f1f3f8", border: "#e6e9f0", "border-strong": "#cdd4e0", text: "#14161d", "text-muted": "#5a6175", "text-dim": "#646b7f" },
-  dark: { surface: "#14161d", "surface-2": "#1b1e27", border: "#262a36", "border-strong": "#353b4a", text: "#e8ebf2", "text-muted": "#9098aa", "text-dim": "#868ea1" },
+  light: { surface: "#ffffff", "surface-2": "#f4f2fc", border: "#e3dff2", "border-strong": "#cbc4e4", text: "#1e0f3c", "text-muted": "#524d70", "text-dim": "#69648a" },
+  dark: { surface: "#14161d", "surface-2": "#1b1e27", border: "#2a2840", "border-strong": "#443f63", text: "#e8ebf2", "text-muted": "#9098aa", "text-dim": "#868ea1" },
 };
 
 const cache = new Map<string, string>();

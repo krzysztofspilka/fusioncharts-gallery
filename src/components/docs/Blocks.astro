@@ -1,0 +1,55 @@
+---
+import { withBase } from "@/lib/base-path";
+import CodeTabs from "@/components/docs/CodeTabs.astro";
+import { Example } from "@/components/docs/Example";
+import { Parts } from "@/components/docs/Parts";
+import PlainLine from "@/components/docs/PlainLine.astro";
+import SettingsList from "@/components/docs/SettingsList.astro";
+import { findSetting } from "@/lib/docs/reference";
+import type { DocBlock } from "@/lib/docs/render";
+
+/** The blocks of a docs page, each drawn by its component. */
+interface Props {
+  blocks: DocBlock[];
+  /** The page they are on, such as "charts/column-and-bar". */
+  page: string;
+}
+
+const { blocks, page } = Astro.props;
+
+function settingsOf({ type, object, names }: Extract<DocBlock, { kind: "settings" }>) {
+  return names.map((name) => {
+    const setting = findSetting(type, name, object);
+    if (!setting) throw new Error(`${page}: the ${type} chart has no setting “${name}”${object ? ` on ${object}` : ""}`);
+    return setting;
+  });
+}
+---
+
+{
+  blocks.map((block) => {
+    if (block.kind === "html") return <Fragment set:html={block.html} />;
+    if (block.kind === "code") return <CodeTabs tabs={block.tabs} />;
+    if (block.kind === "settings") return <SettingsList settings={settingsOf(block)} type={block.type} />;
+    if (block.kind === "example") return <Example client:visible={{ rootMargin: "400px" }} page={page} id={block.id} source={block.source} meta={block.meta} />;
+    if (block.kind === "parts") return <Parts client:visible={{ rootMargin: "400px" }} title={block.title} source={block.source} height={block.height} parts={block.parts} />;
+    if (block.kind === "only")
+      return (
+        <div class="doc-only" data-for={block.frameworks.join(" ")}>
+          <Astro.self blocks={block.blocks} page={page} />
+        </div>
+      );
+    return (
+      <ul class:list={["grid !list-none gap-4 !pl-0 sm:grid-cols-2", block.tiles.length % 3 === 0 && "lg:grid-cols-3"]}>
+        {block.tiles.map((tile) => (
+          <li class="!mt-0">
+            <a href={withBase(tile.href)} class="pop-tile block h-full px-4 py-3.5 !no-underline">
+              <span class="block font-semibold text-ink">{tile.title}</span>
+              {tile.text && <span class="mt-0.5 block text-[0.9375rem] font-normal leading-6 text-muted"><PlainLine text={tile.text} /></span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
+  })
+}

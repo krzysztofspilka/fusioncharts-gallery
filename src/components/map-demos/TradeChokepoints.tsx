@@ -386,7 +386,7 @@ export default function TradeChokepoints() {
         scenario={{ playing: scenario.playing, progress: scenario.progress, duration: SCENARIO_SECONDS, onPlay: runScenario, onStop: () => stopScenarioAt(day), label: "Close the Red Sea" }}
       />
 
-      <section aria-label="Shipping status" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <section aria-label="Shipping status" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <p className="text-lg font-semibold tracking-tight text-ink">{head.title}</p>
           <p className="text-sm text-muted">{head.detail}</p>

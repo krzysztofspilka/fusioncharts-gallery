@@ -47,7 +47,8 @@ const pie: Builder = (ctx) => {
           // The legend works out each slice's share of those drawn; values that are shares already print as they are.
           ...(withShare ? {} : { showValueAsPercentInLegend: "0" }),
           // A funnel or pyramid names every stage beside it, so a legend would only repeat the names.
-          ...(funnelLike ? { showLegend: "0" } : {}),
+          // Elsewhere the legend sits clear of the corner where FusionCharts prints its trial notice.
+          ...(funnelLike ? { showLegend: "0" } : { chartBottomMargin: "26" }),
           ...(donut ? { doughnutRadius: t === "doughnut3d" ? "62%" : "52%" } : {}),
           // The hole of a 3D donut is a flat oval with room for the figure only; the title says what it counts.
           ...(donut && centre
@@ -61,7 +62,7 @@ const pie: Builder = (ctx) => {
           ...(funnelLike ? { isHollow: "0", labelDistance: "8", is2D: "1", streamlinedData: "1" } : {}),
           ...(t === "pie3d" || t === "doughnut3d" ? { use3DLighting: "0" } : {}),
           // A deep pie seen from above at an angle: the 3D pie and donut otherwise draw nearly flat.
-          ...(t === "pie3d" || t === "doughnut3d" ? { pieSliceDepth: "30", pieYScale: "48", chartBottomMargin: "26" } : {}),
+          ...(t === "pie3d" || t === "doughnut3d" ? { pieSliceDepth: "30", pieYScale: "48" } : {}),
         }),
         data: slices.map((s, i) => ({
           label: s.label,
@@ -152,13 +153,16 @@ const sunburst: Builder = (ctx) => {
   const { meta, mode } = ctx;
   const set = RELATIONSHIP_SHAPES.sunburst;
   const rows: Record<string, string>[] = [{ id: "root", parent: "", name: set.data.label }];
+  // A ring holds one short word, so a longer name shows whole in the tooltip.
+  const named = ({ label, short }: { label: string; short?: string }): Record<string, string> =>
+    short ? { name: short, toolText: `<b>${label}</b><br/>$value` } : { name: label };
   set.data.groups.forEach((g, gi) => {
     const id = `p${gi}`;
     const color = ctx.palette[g.hue];
-    rows.push({ id, parent: "root", name: g.label, color });
+    rows.push({ id, parent: "root", ...named(g), color });
     // Leaves in their group's colour, taking turns at two strengths so neighbours stay apart.
     g.leaves.forEach((leaf, li) =>
-      rows.push({ id: `${id}-${li}`, parent: id, name: leaf.label, value: str(leaf.value), color: mix(surface(mode), color, li % 2 ? 0.62 : 0.85) }),
+      rows.push({ id: `${id}-${li}`, parent: id, ...named(leaf), value: str(leaf.value), color: mix(surface(mode), color, li % 2 ? 0.62 : 0.85) }),
     );
   });
   return {
@@ -172,6 +176,8 @@ const sunburst: Builder = (ctx) => {
           showPlotBorder: "1",
           showLegend: "0",
           valueFontColor: "#ffffff",
+          valueFontSize: "11",
+          captionPadding: "6",
           plotToolText: "<b>$label</b><br/>$value",
         }),
         data: rows,
@@ -347,7 +353,7 @@ const sankey: Builder = (ctx) => {
   };
 };
 
-/** Four stages, links that skip a stage, and losses gathered from every stage. Links take the colour of the node they leave. */
+/** Four stages, links that skip a stage, and losses gathered from every stage. Each link fades from the colour of the node it leaves to that of the one it reaches. */
 const advancedSankey: Builder = (ctx) => {
   const set = RELATIONSHIP_SHAPES["advanced-sankey-diagram"];
   return {
@@ -357,9 +363,9 @@ const advancedSankey: Builder = (ctx) => {
         chart: chart(ctx, {
           ...copyAttrs(set.copy),
           orientation: "horizontal",
-          nodeLabelPosition: "inside",
+          nodeLabelPosition: "end",
           textOutline: "0",
-          linkColor: "source",
+          linkColor: "blend",
           linkAlpha: "35",
           linkHoverAlpha: "70",
           nodeWidth: "14",
@@ -368,8 +374,8 @@ const advancedSankey: Builder = (ctx) => {
           // Room under the smallest sources, so their labels clear the trial watermark.
           chartBottomMargin: "50",
         }),
-        // Users have no colour of their own: what reaches them keeps the colour of its carrier.
-        nodes: nodeColours(ctx, set),
+        // The names of the last stage stand before their nodes, so they never run past the chart's edge.
+        nodes: nodeColours(ctx, set).map((node) => (set.data.links.some((link) => link.from === node.label) ? node : { ...node, labelPosition: "start" })),
         links: flowLinks(set),
       },
     },
@@ -394,6 +400,8 @@ const chord: Builder = (ctx) => {
           linkBorderAlpha: "0",
           showLegend: "0",
           plotToolText: "$fromLabel → $toLabel<br/><b>$value</b>",
+          // Nothing else on the chart says what an arc measures.
+          subCaption: "The longer the arc, the more electricity a country received",
         }),
         nodes: nodeColours(ctx, set),
         links: set.data.links.map((l) => ({ from: l.from, to: l.to, value: str(l.value) })),
@@ -523,7 +531,7 @@ const calendar: Builder = (ctx) => {
       type: meta.type,
       dataSource: {
         // The unit is in each tooltip; on the cells it would crowd them.
-        chart: heatChart(ctx, { ...copyAttrs(set.copy, false), showValues: "0", showLegend: "1" }),
+        chart: heatChart(ctx, { ...copyAttrs(set.copy, false), showValues: "0", showLegend: "1", chartBottomMargin: "28" }),
         rows: { row: WEEKDAYS.map((id) => ({ id, label: id })) },
         columns: { column: Array.from({ length: weeks }, (_, w) => ({ id: `w${w}`, label: `W${w + 1}` })) },
         dataset: [
@@ -679,7 +687,7 @@ const verticalSankey: Builder = (ctx) => {
           nodeWidth: "24",
           showLegend: "0",
           // Room under the last stage, so its labels clear the trial watermark.
-          chartBottomMargin: "30",
+          chartBottomMargin: "34",
         }),
         nodes: nodeColours(ctx, set),
         links: flowLinks(set),

@@ -23,7 +23,7 @@ import {
 import { fallbackCounties, readCounties, STATE_BY_CODE, US_ALIAS, type CountyShape, type StateFrame } from "./DroughtMonitor.geo";
 import { CAT_CODE, CAT_NAME, dateText, LOW_LEVEL, WEEKS, YEAR_START, type CountyModel } from "./DroughtMonitor.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 
 const MAP_PACKS: Pack[] = ["maps"];
 const WIDGETS: Pack[] = ["widgets"];
@@ -332,7 +332,7 @@ export function MapLegend({ theme, view, mode, width }: { theme: ChartMode; view
       <div className="min-w-0">
         <p className={LABEL}>Share of area in severe drought or worse</p>
         <div className="mt-1.5 h-2.5 w-64 max-w-full rounded-full" style={{ backgroundImage: `linear-gradient(to right, ${stops})` }} aria-hidden="true" />
-        <div className="relative mt-1 h-4 w-64 max-w-full font-mono text-[11px] tabular-nums text-dim">
+        <div className="relative mt-1 h-4 w-64 max-w-full font-mono text-2xs tabular-nums text-dim">
           {SEVERE_RAMP.map((r, i) => (
             <span key={r.value} className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full" style={{ left: `${at(i)}%` }}>
               {r.value === 80 ? "80%+" : `${r.value}%`}
@@ -370,7 +370,7 @@ export function MapLegend({ theme, view, mode, width }: { theme: ChartMode; view
                 <svg width={r * 2 + 4} height={r * 2 + 4} aria-hidden="true">
                   <circle cx={r + 2} cy={r + 2} r={r} fill={WATER[theme]} fillOpacity={0.5} stroke={WATER[theme]} strokeWidth="1.4" />
                 </svg>
-                <span className="font-mono text-[11px] tabular-nums text-dim">{n}M acre-ft</span>
+                <span className="font-mono text-2xs tabular-nums text-dim">{n}M acre-ft</span>
               </span>
             );
           })}
@@ -415,7 +415,7 @@ export function CountyCard({ name, cm, i, w, theme, onClose }: { name: string; c
       <div className="mt-2 flex gap-px" role="img" aria-label={`${name}: drought category for each week of the year`}>
         {cells}
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[11px] text-dim">
+      <div className="mt-1 flex justify-between font-mono text-2xs text-dim">
         <span>{dateText(YEAR_START, false)}</span>
         <span>{dateText(WEEKS - 1, false)}</span>
       </div>
@@ -473,12 +473,12 @@ function Gauge({ slot, theme, onSelect }: { slot: GaugeSlot; theme: ChartMode; o
       className={cn("flex w-full flex-col rounded-xl border bg-surface2/40 p-2.5 text-left transition hover:border-line-strong", slot.selected ? "border-brand/70" : "border-line")}
     >
       <span className="truncate text-xs font-medium text-ink">{slot.name}</span>
-      <span className="font-mono text-[11px] text-dim">{slot.states}</span>
+      <span className="font-mono text-2xs text-dim">{slot.states}</span>
       <span className="mt-1 flex items-baseline gap-1.5">
         <span className={cn("text-xl font-light tabular-nums", low ? TONE_TEXT.bad : "text-ink")}>
           {Math.round(slot.pct)}%
         </span>
-        <span className="text-[11px] tabular-nums text-muted">
+        <span className="text-2xs tabular-nums text-muted">
           {slot.change >= 0 ? "+" : "−"}
           {Math.abs(Math.round(slot.change))} in 4 wk
         </span>
@@ -498,7 +498,7 @@ function Gauge({ slot, theme, onSelect }: { slot: GaugeSlot; theme: ChartMode; o
           shown.current = { tone: levelTone(latest.current), pct: Math.round(latest.current * 2) / 2 };
         }}
       />
-      <span className={cn("mt-1 inline-flex min-h-4 items-center gap-1 text-[11px]", low ? TONE_TEXT.bad : tone === "watch" ? TONE_TEXT.warn : "text-muted")}>
+      <span className={cn("mt-1 inline-flex min-h-4 items-center gap-1 text-2xs", low ? TONE_TEXT.bad : tone === "watch" ? TONE_TEXT.warn : "text-muted")}>
         {low ? (
           <>
             <StatusIcon status="critical" className="size-3" />
@@ -533,5 +533,5 @@ export function CategoryKey({ theme }: { theme: ChartMode }) {
 }
 
 export function Pill({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn("rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted", className)}>{children}</span>;
+  return <span className={cn("rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted", className)}>{children}</span>;
 }

@@ -1,0 +1,57 @@
+---
+import { CheckIcon, CopyIcon } from "@/components/Icon";
+
+/** Code to copy. With more than one sample there is a tab for each, which needs no script: radio buttons pick the panel. */
+interface Props {
+  id: string;
+  samples: readonly { label: string; lead: string; code: string; lang: string }[];
+}
+const { id, samples } = Astro.props;
+---
+
+<div class="web-code">
+  {
+    samples.length > 1 && (
+      <fieldset class="web-tabs">
+        <legend class="sr-only">Tool</legend>
+        {samples.map(({ label }, i) => (
+          <label>
+            <input type="radio" name={`${id}-tab`} value={i} checked={i === 0} class="sr-only" />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
+  {
+    samples.map(({ lead, code, label }, i) => (
+      <div data-panel={i}>
+        <p>{lead}</p>
+        <div class="web-snippet">
+          <pre tabindex="0" aria-label={label}><code>{code}</code></pre>
+          <button type="button" class="web-copy" data-web-copy>
+            <CopyIcon size={16} className="web-copy-idle" />
+            <CheckIcon size={16} className="web-copy-done" />
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { copyText } from "@/lib/clipboard";
+  document.querySelectorAll<HTMLButtonElement>("[data-web-copy]").forEach((button) => {
+    const words = button.querySelector("span")!;
+    button.addEventListener("click", async () => {
+      if (!(await copyText(button.parentElement!.querySelector("pre")!.textContent!))) return;
+      button.dataset.done = "";
+      words.textContent = "Copied";
+      setTimeout(() => {
+        delete button.dataset.done;
+        words.textContent = "Copy";
+      }, 1600);
+    });
+  });
+</script>

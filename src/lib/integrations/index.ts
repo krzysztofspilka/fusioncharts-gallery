@@ -6,6 +6,7 @@ import { POPULAR } from "@/lib/integrations/groups/popular";
 import { QUALITY } from "@/lib/integrations/groups/quality";
 import { STATE } from "@/lib/integrations/groups/state";
 import { STYLING } from "@/lib/integrations/groups/styling";
+import { TECHNOLOGIES } from "@/lib/integrations/groups/technologies";
 import type { Integration, IntegrationGroup } from "@/lib/integrations/types";
 import { neighboursIn, type Neighbour } from "@/lib/neighbours";
 import { ROUTES } from "@/lib/routes";
@@ -16,7 +17,7 @@ export const INTEGRATIONS_TAGLINE = "FusionCharts with the tools you already use
 export const INTEGRATIONS_DESCRIPTION = `${INTEGRATIONS_TAGLINE}.`;
 
 /** Every group in page order. */
-export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [POPULAR, FRAMEWORKS, DATABASES, STYLING, STATE, LAYOUT, AI, QUALITY];
+export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [POPULAR, FRAMEWORKS, TECHNOLOGIES, DATABASES, STYLING, STATE, LAYOUT, AI, QUALITY];
 
 export const INTEGRATIONS: readonly Integration[] = INTEGRATION_GROUPS.flatMap((group) => group.items);
 
@@ -33,7 +34,7 @@ export const INTEGRATION_PATHS: readonly string[] = INTEGRATIONS.map((integratio
 /** A tool's page is titled by the pair. */
 export const integrationTitle = (integration: Integration): string => `FusionCharts with ${integration.name}`;
 
-export const integrationDescription = (integration: Integration): string => `${integration.line}. ${integration.kind === "live" ? "A live demo with its code" : "An example project with its code"}.`;
+export const integrationDescription = (integration: Integration): string => `${integration.line}. A live demo with its code.`;
 
 export function integrationNeighbours(slug: string): { prev?: Neighbour; next?: Neighbour } {
   return neighboursIn([...INTEGRATIONS], INTEGRATIONS.findIndex((integration) => integration.slug === slug), (integration) => ({ href: integrationHref(integration.slug), title: integration.name }));

@@ -3,7 +3,8 @@ import { DASHBOARD_CATEGORIES, DASHBOARD_ORDER, dashboardHref, getDashboard, typ
 import { mapHref } from "@/lib/map-selection";
 import { BY_ALIAS } from "@/lib/map-tree";
 import { ROUTES } from "@/lib/routes";
-import { inline, itemLine, link, section, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
+import { behindIt } from "@/lib/markdown/behind-it";
+import { itemLine, link, section, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
 
 /** The Markdown twins of the Dashboards section: the gallery and each dashboard. */
 
@@ -94,8 +95,8 @@ export function dashboardTwin(slug: string, site: MarkdownSite): string {
       `- Data: ${item.data ?? "simulated in the browser, so the screen moves as you watch."}`,
     ],
     [
-      section("About this dashboard", [item.summary, ...item.about].join("\n\n")),
-      section("What matters most", ...item.elements.map((e) => `- **${inline(e.name)}.** ${e.text}`)),
+      section("About this dashboard", item.about.join("\n\n")),
+      behindIt(item, site),
       chartsSection(item, site),
       section(
         `More ${item.category} dashboards`,

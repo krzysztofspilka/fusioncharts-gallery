@@ -110,7 +110,7 @@ function ensureCore(): Promise<Core> {
       // Before the first chart draws, as FusionCharts asks. Without a key, charts keep the trial mark.
       if (LICENSE_KEY) FusionCharts.options?.license?.({ key: LICENSE_KEY, creditLabel: false });
       ReactFC.fcRoot(FusionCharts);
-      leaveOutExportOff(FusionCharts);
+      guardChartData(FusionCharts);
       core = { ReactFC, FusionCharts, Chart: themedChart(ReactFC) };
       return core;
     })
@@ -126,11 +126,15 @@ function ensureCore(): Promise<Core> {
  * the bundle doesn't have, which fails. Every chart's data passes through `setChartData`, from the constructor,
  * `setJSONData` and `setChartAttribute` alike, so that is where a setting that turns export off is left out. A chart
  * with an export menu gets Excel export loaded before it draws (see `needsOf`).
+ *
+ * FusionCharts also calls it again 100 ms later while a map is still loading, without looking at whether the chart was
+ * replaced in the meantime, which throws. A chart that is gone takes no more data.
  */
-function leaveOutExportOff(FusionCharts: FusionChartsCore) {
+function guardChartData(FusionCharts: FusionChartsCore) {
   const proto = (FusionCharts as unknown as { prototype: { setChartData: (data: unknown, ...rest: unknown[]) => unknown } }).prototype;
   const setChartData = proto.setChartData;
-  proto.setChartData = function (this: unknown, data: unknown, ...rest: unknown[]) {
+  proto.setChartData = function (this: { disposed?: boolean }, data: unknown, ...rest: unknown[]) {
+    if (this.disposed) return this;
     const root = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
     const name = root && ["chart", "graph", "map"].find((key) => root[key] && typeof root[key] === "object");
     if (root && name) {
@@ -272,6 +276,9 @@ export function useLoadedFusion(packs: Pack[], map?: string | null): ComponentTy
   return keysFor(packs, map).every((k) => registered.has(k)) ? core.Chart : null;
 }
 
+/** FusionCharts itself, for code that calls its own functions, such as an example's in the docs. */
+export const fusionCore = async (): Promise<unknown> => (await ensureCore()).FusionCharts;
+
 /**
  * Loads FusionCharts with `packs` and, if given, the map definition `map`. Every part is fetched side by side, then
  * registered in order: the core, the packs, the map. Rejects when a part fails to load.
@@ -397,7 +404,7 @@ function themedChart(ReactFC: ReactFCComponent): ChartComponent {
       // An empty name draws no theme, so a new one still counts as a change when it arrives.
       if (needs.some((need) => need.key === `theme:${theme}`)) next.theme = this.drawnWith ?? "";
       else this.drawnWith = theme;
-      // A chart whose export menu waits for Excel export draws without the menu until it arrives (see `leaveOutExportOff`).
+      // A chart whose export menu waits for Excel export draws without the menu until it arrives (see `guardChartData`).
       const exporting = exportSetting(chart);
       if (exporting.key && needs.some((need) => need.key === "excel")) delete next[exporting.key];
       if (needs.length) this.whenLoaded(needs, () => this.chartObj && this.detectChanges(this.props));

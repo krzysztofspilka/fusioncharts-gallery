@@ -44,7 +44,7 @@ for (const d of MAP_DEMOS) {
     await expect(page.getByRole("button", { name: "Copy link to this chart" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Fullscreen" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "About this example" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "What matters most" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "The charts behind it" })).toBeVisible();
     await expect(page.locator("main [data-live]")).toHaveAttribute("data-live", "on");
     await chartsDrawn(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -74,7 +74,7 @@ test("a live map example prints its main map's code, and the chart theme menu re
   await page.getByLabel("Chart theme").selectOption("light");
   await expect(area).toHaveAttribute("data-theme", "light");
   await expect.poll(look, { timeout: 10_000 }).not.toBe(dark);
-  await expect(area).toHaveCSS("background-color", "rgb(247, 248, 251)");
+  await expect(area).toHaveCSS("background-color", "rgb(252, 251, 255)");
 
   await page.getByRole("tab", { name: "Code", exact: true }).click();
   const code = page.locator("main pre").first();
@@ -110,7 +110,7 @@ test("map tile art stays still until its tile is hovered", async ({ page }) => {
 
 test("map chart examples stay off the Charts page", async ({ page }) => {
   await visit(page, ROUTES.charts);
-  for (const d of MAP_CHART_DEMOS) await expect(page.locator(linkTo(mapDemoHref(d.slug)))).toHaveCount(0);
+  for (const d of MAP_CHART_DEMOS) await expect(page.locator("main").locator(linkTo(mapDemoHref(d.slug)))).toHaveCount(0);
 });
 
 for (const d of MAP_CHART_DEMOS) {

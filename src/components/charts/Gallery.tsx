@@ -1,5 +1,5 @@
 import { readableOn } from "@/lib/builder/palette";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { chartHref, groupsIn, mapAlias, matchesQuery, type Category, type ChartMeta } from "@/lib/catalog";
 import { loadFusion } from "@/lib/fusion";
 import { thumbnailPath } from "@/lib/routes";
@@ -57,7 +57,7 @@ export function Gallery({ category = "charts" }: { category?: Category }) {
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-4 mb-8 bg-bg/90 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div className="sticky top-16 z-20 -mx-4 mb-8 bg-bg/90 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-ml-10 lg:-mr-3 lg:pl-10 lg:pr-3">
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
           <div className="relative w-full max-w-xl">
@@ -68,14 +68,14 @@ export function Gallery({ category = "charts" }: { category?: Category }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search charts or tags"
               aria-label="Search the chart gallery"
-              className="h-13 w-full rounded-xl border border-line bg-surface pl-11 pr-4 text-base text-ink placeholder:text-dim focus:border-line-strong"
+              className="pop-field h-13 w-full pl-11 pr-4 text-base"
             />
           </div>
-          <p className="shrink-0 text-xs text-dim" aria-live="polite">
+          <p className="shrink-0 text-note text-dim" aria-live="polite">
             {filtered ? `${matchCount} chart${matchCount === 1 ? "" : "s"}` : ""}
           </p>
           </div>
-          <div role="group" aria-label="Filter by category" className="flex flex-wrap items-center gap-1.5">
+          <div role="group" aria-label="Filter by category" className="-my-1 flex items-center gap-1.5 py-1 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap">
             <FilterChip active={group === ALL} onClick={() => setGroup(ALL)}>
               All
             </FilterChip>
@@ -91,18 +91,18 @@ export function Gallery({ category = "charts" }: { category?: Category }) {
       {groups.length === 0 ? (
         <p className="py-16 text-center text-muted">No charts match “{query}”. Try another keyword.</p>
       ) : (
-        <div className="space-y-12">
+        <div className="space-y-16">
           {groups.map((g) => (
             <section key={g.id} aria-labelledby={`gh-${g.id}`}>
-              <div className="mb-4 border-b border-line pb-2.5">
-                <h2 id={`gh-${g.id}`} className="text-sm font-semibold uppercase tracking-[0.08em] text-muted">
+              <div className="mb-5">
+                <h2 id={`gh-${g.id}`} className="pop-heading">
                   {g.label}
                 </h2>
                 {g.note && <p className="mt-1 text-sm text-muted">{g.note}</p>}
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {g.items.map((item) => (
-                  <Tile key={item.slug} item={item} />
+                  <Tile key={item.slug} item={item} tint={TINT[g.id]} />
                 ))}
               </div>
             </section>
@@ -153,7 +153,7 @@ function FilterChip({ active, onClick, tint, children }: { active: boolean; onCl
               color: `color-mix(in srgb, ${color} 45%, var(--text))`,
             }
       }
-      className={cn("inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition", !active && "hover:brightness-125")}
+      className="pop-chip inline-flex min-h-10 shrink-0 items-center px-3.5 text-sm font-semibold"
     >
       {children}
     </button>
@@ -161,26 +161,26 @@ function FilterChip({ active, onClick, tint, children }: { active: boolean; onCl
 }
 
 const tileClass =
-  "group block overflow-hidden rounded-xl border border-line bg-surface transition duration-200 ease-out hover:-translate-y-1 hover:border-brand/50 hover:shadow-[0_24px_48px_-24px_rgba(109,75,255,0.5)]";
+  "pop-tile group block overflow-hidden";
 
 const thumbClass = "aspect-[16/9] overflow-hidden border-b border-line bg-surface";
 
 /** A tile's picture: one image per theme from /thumbs (see `lib/thumbs`), loaded as the tile nears the screen. */
-const thumbImage = "block h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]";
+const thumbImage = "block h-full w-full ";
 
-function Tile({ item }: { item: ChartMeta }) {
+function Tile({ item, tint }: { item: ChartMeta; tint?: string }) {
   return (
-    <Link href={chartHref(item)} className={tileClass} onPointerEnter={() => warmChart(item)} onFocus={() => warmChart(item)} onTouchStart={() => warmChart(item)}>
+    <Link href={chartHref(item)} className={tileClass} style={tint ? ({ "--pop": tint } as CSSProperties) : undefined} onPointerEnter={() => warmChart(item)} onFocus={() => warmChart(item)} onTouchStart={() => warmChart(item)}>
       <div className={thumbClass}>
         <img src={withBase(thumbnailPath("dark", item.slug))} alt="" width={160} height={90} loading="lazy" decoding="async" className={cn(thumbImage, "[[data-theme=light]_&]:hidden")} />
         <img src={withBase(thumbnailPath("light", item.slug))} alt="" width={160} height={90} loading="lazy" decoding="async" className={cn(thumbImage, "hidden [[data-theme=light]_&]:block")} />
       </div>
       <div className="px-4 py-3">
         <div className="flex items-center gap-2">
-          <h3 className="truncate text-sm font-semibold text-ink">{item.title}</h3>
+          <h3 className="truncate text-base font-bold text-ink">{item.title}</h3>
           {item.custom && <CustomBadge />}
         </div>
-        <p className="mt-0.5 line-clamp-2 min-h-9 text-xs leading-[1.125rem] text-muted">{item.blurb}</p>
+        <p className="mt-0.5 line-clamp-2 min-h-10 text-note leading-5 text-muted">{item.blurb}</p>
       </div>
     </Link>
   );

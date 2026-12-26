@@ -56,6 +56,7 @@ export const timeFinance: ChartGroup = {
       blurb: "Several measures in stacked panels on one time axis",
       tags: ["multi-panel", "multivariate", "monitoring", "time series", "shared axis"],
       tall: true,
+      phoneAspect: "9/16",
       related: ["time-series", "multi-axis-line", "stock-chart-with-volume", "zoom-line", "realtime-line", "dual-axis"],
     },
     {

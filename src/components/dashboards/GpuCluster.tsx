@@ -430,7 +430,7 @@ export default function GpuCluster() {
   const sinceCkpt = open ? viewT - open.ckpt : null;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         label="Cluster status"
         status={worst}
@@ -456,7 +456,7 @@ export default function GpuCluster() {
         <KpiTile label="Hottest inlet" value={hot.inlet.toFixed(1)} unit="°C" status={hotStatus} note={`Rack ${rackName(hot.rack)}`} />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-12"
           title="Data hall floor"
@@ -507,7 +507,7 @@ export default function GpuCluster() {
             }}
             events={jobEvents}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.step[mode]} label="Step time" line />
             <Key color={SERIES.tokens[mode]} label="Throughput" line />
             {range !== "24h" && <Key color={SERIES.checkpoint[mode]} label="Checkpoint saved" line dashed />}
@@ -535,7 +535,7 @@ export default function GpuCluster() {
             onChart={drop("power")}
             onReady={ready("power")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.it[mode]} label="IT load" line />
             <Key color={SERIES.facility[mode]} label="Facility load" line />
             <Key color={SERIES.swing[mode]} label="Swing over 10 s" line dashed />
@@ -561,7 +561,7 @@ export default function GpuCluster() {
                 onChart={drop("cool")}
                 onReady={ready("cool")}
               />
-              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
                 <Key color={SERIES.supply[mode]} label="Supply" line />
                 <Key color={SERIES.ret[mode]} label="Return" line />
               </ul>
@@ -582,7 +582,7 @@ export default function GpuCluster() {
                     <span className={cn("mt-1 inline-flex items-center gap-1 text-sm tabular-nums", st === "normal" ? "text-ink" : "")}>
                       {st !== "normal" && <StatusIcon status={st} />}
                       {u.ret.toFixed(1)}
-                      <span className="text-[13px] text-muted">°C</span>
+                      <span className="text-note text-muted">°C</span>
                     </span>
                   </li>
                 );
@@ -614,14 +614,14 @@ export default function GpuCluster() {
               <dt className={LABEL}>Run to date</dt>
               <dd className="mt-0.5 text-lg tabular-nums text-ink">
                 {runEtt.toFixed(1)}
-                <span className="ml-1 text-[13px] text-muted">%</span>
+                <span className="ml-1 text-note text-muted">%</span>
               </dd>
             </div>
             <div>
               <dt className={LABEL}>Lost, 24 h</dt>
               <dd className="mt-0.5 text-lg tabular-nums text-ink">
                 {Math.round(lost24)}
-                <span className="ml-1 text-[13px] text-muted">min</span>
+                <span className="ml-1 text-note text-muted">min</span>
               </dd>
             </div>
           </dl>
@@ -659,7 +659,7 @@ export default function GpuCluster() {
           <BandKey bands={FABRIC_BANDS[fabricView]} mode={mode} label="Fabric colors" />
         </Panel>
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         {OPERATOR}&apos;s {HALL} is simulated, and every name and figure is fictional. Magnitudes follow public reports on a 16,384-GPU training run.
       </p>
     </div>

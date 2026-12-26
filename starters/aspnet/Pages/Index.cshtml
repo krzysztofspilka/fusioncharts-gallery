@@ -1,0 +1,31 @@
+@page "/{by:regex(^(country|region)$)?}"
+@model Solar.Pages.IndexModel
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Solar electricity by @Model.By</title>
+    <link rel="stylesheet" href="~/tokens.css" />
+    <link rel="stylesheet" href="~/page.css" />
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.charts.js"></script>
+    <script src="~/page-theme.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Solar electricity by @Model.By</h1>
+      <div class="card">
+        <nav aria-label="Group">
+          @foreach (var by in new[] { "country", "region" })
+          {
+            <a href="/@by" aria-current="@(by == Model.By ? "page" : null)">By @by</a>
+          }
+        </nav>
+        @* The FusionCharts package for ASP.NET wrote this: a place for the chart, and the script that draws it. *@
+        @Html.Raw(Model.Chart)
+      </div>
+    </main>
+  </body>
+</html>

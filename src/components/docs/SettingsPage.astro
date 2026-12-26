@@ -1,0 +1,47 @@
+---
+import DocsPage from "@/components/docs/DocsPage.astro";
+import FilterBox from "@/components/docs/FilterBox.astro";
+import SettingsList from "@/components/docs/SettingsList.astro";
+import { withBase } from "@/lib/base-path";
+import { guideHref } from "@/lib/docs/guides";
+import { getDocPage } from "@/lib/docs/pages";
+import { placeOf, settingGroups } from "@/lib/docs/reference";
+import { slugOf } from "@/lib/docs/render";
+
+/** Every setting of one chart type, or of every map, in the parts of the chart they change. */
+interface Props {
+  type: string;
+  path: string;
+  title: string;
+  description: string;
+}
+
+const { type, path, title, description } = Astro.props;
+const guide = getDocPage(guideHref(type) ?? "");
+const groups = settingGroups(type).map((group) => ({ ...group, id: `group-${slugOf(group.label)}` }));
+---
+
+<DocsPage path={path} title={title} description={description} headings={groups.map(({ id, label }) => ({ depth: 2, id, text: label }))}>
+  {
+    guide && (
+      <p class="!mb-5">
+        See it drawn in <a href={withBase(guide.path)}>{guide.title}</a>.
+      </p>
+    )
+  }
+  <FilterBox label="Find a setting" noun="settings" />
+  <slot />
+  {
+    groups.map(({ id, label, object, settings }) => (
+      <section data-filter-group aria-labelledby={id}>
+        <h2 id={id}>
+          <a href={`#${id}`}>{label}</a>
+        </h2>
+        <p class="doc-place">
+          Goes in <code>{placeOf(object)}</code>
+        </p>
+        <SettingsList settings={settings} />
+      </section>
+    ))
+  }
+</DocsPage>

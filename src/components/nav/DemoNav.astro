@@ -1,0 +1,36 @@
+---
+import "@/components/nav/demos.css";
+import { ChevronDownIcon } from "@/components/Icon";
+import { ChartNav } from "@/components/nav/ChartNav";
+import { DashboardNav } from "@/components/nav/DashboardNav";
+import { MapNav } from "@/components/nav/MapNav";
+import { NavNoMatch, NavSearch } from "@/components/nav/parts";
+import ProductIcon from "@/components/site/ProductIcon.astro";
+import { mapOutline } from "@/lib/map-tree";
+import { DEMOS, type Section } from "@/lib/sections";
+
+/**
+ * Every demo on the site, in one list for the frame in `Sidebar.astro`: a fold for each product, with the one being
+ * read open. Only the maps are an island, as their catalog of 2,000 loads when the list needs it.
+ */
+interface Props {
+  section: Section;
+  path: string;
+}
+const { section: here, path } = Astro.props;
+---
+
+<NavSearch placeholder="Search all demos" label="Search demos" />
+<nav aria-label="Demos" class="demo-nav">
+  {DEMOS.map(({ section, label, icon }) => (
+    <details name="demos" data-nav-group data-scroll={section} open={section === here}>
+      <summary><ProductIcon icon={icon} />{label}<ChevronDownIcon size={16} /></summary>
+      <div class="demo-list">
+        {section === "maps" && <MapNav client:idle path={path} outline={mapOutline()} />}
+        {section === "dashboards" && <DashboardNav path={path} />}
+        {(section === "charts" || section === "stock") && <ChartNav category={section} path={path} />}
+      </div>
+    </details>
+  ))}
+  <NavNoMatch noun="demos" />
+</nav>

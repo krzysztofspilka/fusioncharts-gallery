@@ -1,3 +1,4 @@
+import { docsPage } from "@/lib/redirects/docs-page";
 import { snippetFiles } from "@/lib/chart-export";
 import { DATA_SOURCES_DESCRIPTION, DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
 import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
@@ -162,11 +163,12 @@ export function dataSourcePageTwin(slug: string, site: MarkdownSite): string {
   if (!page) throw new Error(`No data source page for "${slug}"`);
   const { item, about } = page;
   const path = dataSourceHref(page.slug);
+  const docs = docsPage(item.docs);
   const others = DATA_SOURCE_PAGES.filter((other) => other.slug !== page.slug);
   return twin(
     { title: item.name, description: dataSourcePageDescription(page), path, type: "landing" },
     site,
-    [`${item.how}.`, "", `- Live page: ${link(item.name, site.url(path))}`, `- ${link("Read docs", item.docs)}`],
+    [`${item.how}.`, "", `- Live page: ${link(item.name, site.url(path))}`, `- ${link("Read docs", docs.startsWith("/") ? site.url(`${docs}.md`) : docs)}`],
     [
       ...aboutSections(about, page.steps),
       section("Code", ...codeLines(page.slug)),

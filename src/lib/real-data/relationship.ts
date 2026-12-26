@@ -62,7 +62,8 @@ export interface Hierarchy {
   /** Column headings of the data summary: what a leaf is, and what its value counts. */
   leaf: string;
   measure: string;
-  groups: readonly { label: string; hue: number; leaves: readonly { label: string; value: number }[] }[];
+  /** `short` is the name a narrow slice prints, with the full one in its tooltip. */
+  groups: readonly { label: string; short?: string; hue: number; leaves: readonly { label: string; short?: string; value: number }[] }[];
 }
 
 /** Nodes and the flows between them. Each node has a theme palette position, or "loss" for the losses colour. */
@@ -218,10 +219,11 @@ export const RELATIONSHIP_SHAPES = {
       groups: [
         {
           label: "Head and trunk",
+          short: "Core",
           hue: 3,
           leaves: [
             { label: "Skull", value: 22 },
-            { label: "Ear bones", value: 6 },
+            { label: "Ear bones", short: "Ears", value: 6 },
             { label: "Hyoid", value: 1 },
             { label: "Spine", value: 26 },
             { label: "Rib cage", value: 25 },
@@ -229,12 +231,13 @@ export const RELATIONSHIP_SHAPES = {
         },
         {
           label: "Limbs and girdles",
+          short: "Limbs",
           hue: 2,
           leaves: [
-            { label: "Shoulder girdles", value: 4 },
-            { label: "Arms and hands", value: 60 },
+            { label: "Shoulder girdles", short: "Shoulder", value: 4 },
+            { label: "Arms and hands", short: "Arms", value: 60 },
             { label: "Hip bones", value: 2 },
-            { label: "Legs and feet", value: 60 },
+            { label: "Legs and feet", short: "Legs", value: 60 },
           ],
         },
       ],
@@ -302,7 +305,7 @@ export const RELATIONSHIP_SHAPES = {
         "Electricity exports",
         "Losses",
       ],
-      hues: [11, 6, 0, 8, 5, 3, 7, 4, 9, 5, 10, 2, 5, 1, 11, 11, 11, 11, 11, 11, "loss"],
+      hues: [11, 6, 0, 8, 5, 3, 7, 4, 9, 5, 10, 2, 6, 1, 11, 2, 3, 1, 4, 9, "loss"],
       links: [
         { from: "Nuclear fuel", to: "Thermal plants", value: 141.7 },
         { from: "Hydro", to: "Renewable power plants", value: 64.5 },
@@ -470,18 +473,18 @@ export const RELATIONSHIP_SHAPES = {
     copy: { caption: "Where the sunlight reaching Earth goes", source: ["NASA CERES", "IPCC"], suffix: " W/m²" },
     data: {
       measure: "Sunlight",
-      nodes: ["Incoming sunlight", "Reflected", "Absorbed", "Off clouds and air", "Off the surface", "In the atmosphere", "At the surface"],
+      nodes: ["Incoming sunlight", "Reflected", "Absorbed", "Clouds and air", "Earth", "Atmosphere", "Surface"],
       hues: [7, 9, 2, 11, 4, 5, 0],
       links: [
         { from: "Incoming sunlight", to: "Reflected", value: 99.9 },
         { from: "Incoming sunlight", to: "Absorbed", value: 240.4 },
-        { from: "Reflected", to: "Off clouds and air", value: 77 },
-        { from: "Reflected", to: "Off the surface", value: 22.9 },
-        { from: "Absorbed", to: "In the atmosphere", value: 77.1 },
-        { from: "Absorbed", to: "At the surface", value: 163.3 },
+        { from: "Reflected", to: "Clouds and air", value: 77 },
+        { from: "Reflected", to: "Earth", value: 22.9 },
+        { from: "Absorbed", to: "Atmosphere", value: 77.1 },
+        { from: "Absorbed", to: "Surface", value: 163.3 },
       ],
     },
-    note: "Flows are yearly averages over the whole globe, in watts per square meter. About 340 W/m² of sunlight reaches the top of the atmosphere.",
+    note: "Flows are yearly averages over the whole globe, in watts per square meter. About 340 W/m² of sunlight reaches the top of the atmosphere. Land and sea reflect the part named Earth.",
     sources: [
       { name: "NASA CERES: Earth's energy budget poster", url: "https://ceres.larc.nasa.gov/images/Earth-Energy-Budget-Poster.jpg" },
       { name: "Trenberth, Fasullo and Kiehl (2009): Earth's global energy budget", url: "https://www.cgd.ucar.edu/cas/Trenberth/trenberth.papers/TFK_bams09.pdf" },

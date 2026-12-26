@@ -1,0 +1,543 @@
+/*
+ * The docs' own text and boxes. Everything is inside `.doc`, the article of a docs page. Colors come from the site's
+ * tokens, so both themes follow. Which framework's code shows is decided here, from the attribute on <html>.
+ */
+
+/* The order Tailwind sets, said again in case this file loads before the site's styles. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* A menu that drops from its button: the frameworks, and the ways to take a page along. */
+  .docs-drop {
+    position: relative;
+  }
+  .docs-drop > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    list-style: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .docs-drop > summary::-webkit-details-marker {
+    display: none;
+  }
+  .docs-drop > summary:hover,
+  .docs-drop[open] > summary {
+    border-color: var(--text);
+  }
+  .docs-menu {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    z-index: 25;
+    display: grid;
+    width: 100%;
+    padding: 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: 0 18px 44px -18px rgb(30 15 60 / 0.35);
+  }
+  .docs-menu :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: left;
+  }
+  .docs-menu :is(a, button):hover,
+  .docs-menu [aria-pressed="true"] {
+    background: var(--surface-2);
+  }
+  .docs-picked {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  html[data-framework="javascript"] .docs-picked[data-for="javascript"],
+  html[data-framework="react"] .docs-picked[data-for="react"],
+  html[data-framework="angular"] .docs-picked[data-for="angular"],
+  html[data-framework="vue"] .docs-picked[data-for="vue"],
+  html[data-framework="svelte"] .docs-picked[data-for="svelte"] {
+    display: flex;
+  }
+
+  /* The tabs of a code box that follow the framework. The attribute on <html> picks them, so they are right from the first paint. */
+  html[data-framework="javascript"] .doc-pick[data-pick="javascript"],
+  html[data-framework="react"] .doc-pick[data-pick="react"],
+  html[data-framework="angular"] .doc-pick[data-pick="angular"],
+  html[data-framework="vue"] .doc-pick[data-pick="vue"],
+  html[data-framework="svelte"] .doc-pick[data-pick="svelte"] {
+    background: var(--chosen);
+    color: var(--brand-ink);
+  }
+
+  /* Copy the page, with more ways to take it in the menu beside it. It stays at the right, where its menu has room. */
+  .docs-copy {
+    display: flex;
+    margin-left: auto;
+  }
+  .docs-copy > button {
+    height: 2.5rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--border);
+    border-right: 0;
+    border-radius: 0.5rem 0 0 0.5rem;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: border-color 0.18s;
+  }
+  .docs-copy > button > span:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  /* The two halves lift together, onto one block. */
+  .docs-copy {
+    border-radius: 0.5rem;
+    transition: translate 0.18s, box-shadow 0.18s;
+  }
+  .docs-copy:has(> button:hover, summary:hover) {
+    translate: -1px -1px;
+    box-shadow: 3px 3px 0 var(--brand);
+  }
+  .docs-copy:has(> button:hover, summary:hover) :is(button, summary) {
+    border-color: var(--text);
+  }
+  .docs-copy:has(> button:active, summary:active) {
+    translate: 0 0;
+    box-shadow: 0 0 0 var(--brand);
+  }
+  .docs-copy .docs-drop > summary {
+    height: 2.5rem;
+    padding: 0 0.625rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  .docs-copy .docs-menu {
+    right: 0;
+    left: auto;
+    width: 13rem;
+  }
+  .docs-menu img {
+    border-radius: 0.1875rem;
+    background: #fff;
+  }
+  .docs-md {
+    width: 18px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-align: center;
+  }
+  @media (pointer: coarse) {
+    .docs-copy > button,
+    .docs-copy .docs-drop > summary {
+      height: 2.75rem;
+    }
+    .docs-menu :is(a, button) {
+      min-height: 2.75rem;
+    }
+  }
+
+  /* Tiles that always fill their row: the ones left over on the last row stretch. */
+  .docs-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .docs-tiles > li {
+    flex: 1 1 100%;
+  }
+  .docs-tiles-small > li {
+    flex-basis: calc(50% - 0.375rem);
+  }
+  @media (width >= 40rem) {
+    .docs-tiles > li {
+      flex-basis: calc(50% - 0.375rem);
+    }
+    .docs-tiles-small > li {
+      flex-basis: calc(33.33% - 0.5rem);
+    }
+  }
+  @media (width >= 80rem) {
+    .docs-tiles > li {
+      flex-basis: calc((100% - (var(--columns) - 1) * 0.75rem) / var(--columns));
+    }
+  }
+
+  .doc {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .doc > * + *,
+  .doc-only > * + * {
+    margin-top: 1.25rem;
+  }
+  /* The box around a live example has no place of its own, so the example and what follows it carry the space. */
+  .doc astro-island > .doc-example,
+  .doc astro-island + :not(h2, h3, h4) {
+    margin-top: 1.5rem;
+  }
+  .doc :is(p, ul, ol, .doc-table, .doc-note) + :is(p, ul, ol, .doc-table, .doc-note) {
+    margin-top: 1.125rem;
+  }
+  .doc :is(ul, ol) + p,
+  .doc p + :is(ul, ol) {
+    margin-top: 0.875rem;
+  }
+
+  .doc :is(h2, h3, h4) {
+    scroll-margin-top: 0.75rem;
+    text-wrap: balance;
+  }
+  /* On a reference page the search box stays at the top, so a link to an entry stops below it. */
+  .doc:has([data-filter]) :is(h2, h3, h4, [data-row]) {
+    scroll-margin-top: 4.5rem;
+  }
+  .doc h2 {
+    margin-top: 3.25rem;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .doc h3 {
+    margin-top: 2.25rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .doc h4 {
+    margin-top: 1.75rem;
+    font-size: 1.0625rem;
+    font-weight: 650;
+  }
+  .doc :is(h2, h3, h4) + * {
+    margin-top: 0.75rem;
+  }
+  .doc :is(h2, h3, h4) > a::after {
+    margin-left: 0.4em;
+    color: var(--text-dim);
+    content: "#" / "";
+    font-weight: 400;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .doc :is(h2, h3, h4) > a:is(:hover, :focus-visible)::after {
+    opacity: 1;
+  }
+
+  .doc :is(p, li, td, dd) a {
+    color: var(--brand-ink);
+    font-weight: 550;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .doc :is(p, li, td, dd) a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .doc ul {
+    list-style: disc;
+  }
+  .doc ol {
+    list-style: decimal;
+  }
+  .doc :is(ul, ol) {
+    padding-left: 1.4em;
+  }
+  .doc li + li {
+    margin-top: 0.4rem;
+  }
+  .doc li::marker {
+    color: var(--text-dim);
+  }
+  .doc strong {
+    font-weight: 650;
+  }
+
+  .doc :is(p, li, td, dt, dd, h2, h3, h4) code {
+    padding: 0.12em 0.36em;
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-table {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+  .doc-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .doc-table th {
+    padding: 0.625rem 1rem;
+    background: var(--surface-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .doc-table td {
+    min-width: 7rem;
+    padding: 0.7rem 1rem;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  /* A name in code never breaks in the middle. A wide table scrolls inside its own box. */
+  .doc-table td code {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .doc-note {
+    padding: 1rem 1.25rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--note) 9%, var(--surface));
+    --note: var(--brand);
+  }
+  .doc-note[data-kind="tip"] {
+    --note: var(--accent);
+  }
+  .doc-note[data-kind="warning"] {
+    --note: #e58a00;
+  }
+  .doc-note-name {
+    font-weight: 700;
+  }
+  .doc .doc-note .doc-note-name + p {
+    margin-top: 0.125rem;
+  }
+
+  .doc-example,
+  .doc-code {
+    overflow: hidden;
+    margin-inline: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    line-height: 1.5;
+  }
+  .doc-code {
+    border-radius: 0.75rem;
+    background: var(--surface-2);
+  }
+  .doc-example {
+    box-shadow: var(--shadow-card);
+  }
+  .doc-pre,
+  .doc-code pre {
+    overflow-x: auto;
+    padding: 0.875rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .doc-pre {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface-2);
+  }
+
+  /* A chart with a number on each of its parts, and the parts' names under it. */
+  .doc-parts {
+    margin-inline: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--surface);
+  }
+  .doc-parts-stage {
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .doc-parts-stage > div {
+    position: relative;
+    flex: none;
+    transform-origin: top center;
+  }
+  .doc-parts-dot {
+    display: grid;
+    place-items: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border: 2px solid var(--outline);
+    border-radius: 50%;
+    background: #ffd84a;
+    color: #1e0f3c;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1;
+    transition: scale 0.15s, background 0.15s;
+  }
+  .doc-parts-stage .doc-parts-dot {
+    position: absolute;
+    translate: -50% -50%;
+    cursor: default;
+  }
+  .doc-parts [data-lit].doc-parts-dot,
+  .doc-parts [data-lit] .doc-parts-dot {
+    scale: 1.3;
+    background: #ff9fd0;
+  }
+  .doc-parts ol {
+    display: grid;
+    gap: 0.75rem 2rem;
+    margin: 0;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    list-style: none;
+  }
+  .doc .doc-parts li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .doc-parts :is(li a, li strong) {
+    display: block;
+    width: fit-content;
+    color: var(--text);
+    font-weight: 700;
+  }
+  @media (min-width: 48rem) {
+    .doc-parts ol {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* One framework's text or code at a time. Without JavaScript the first one shows. */
+  .doc-only {
+    display: none;
+  }
+  html[data-framework="javascript"] .doc-only[data-for~="javascript"],
+  html[data-framework="react"] .doc-only[data-for~="react"],
+  html[data-framework="angular"] .doc-only[data-for~="angular"],
+  html[data-framework="vue"] .doc-only[data-for~="vue"],
+  html[data-framework="svelte"] .doc-only[data-for~="svelte"] {
+    display: block;
+  }
+
+
+  /* The settings tables: a name and its kind on the left, what it does on the right. */
+  .doc-settings {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+  .doc-settings dt p,
+  .doc-default {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--text-muted);
+  }
+  .doc-settings > div {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    padding: 0.875rem 1.125rem;
+    border-top: 1px solid var(--border);
+  }
+  .doc-settings > div:first-child {
+    border-top: 0;
+  }
+  .doc-settings > div:target {
+    background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+  }
+  .doc-settings dt :is(a, code) {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .doc-settings dt a:hover {
+    color: var(--brand-ink);
+  }
+  .doc-settings dd {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .doc-settings dd p + p {
+    margin-top: 0.5rem;
+  }
+  .doc-settings dd ul {
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  /* The reference pages: a method or an event with its signature and what it carries, and where a group of settings goes. */
+  .doc-api {
+    margin-top: 3rem;
+  }
+  .doc-api > * + * {
+    margin-top: 1rem;
+  }
+  .doc-api h2 {
+    margin-top: 0;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .doc-badge {
+    margin-left: 0.6rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.4rem;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    vertical-align: middle;
+  }
+  .doc-fields-title {
+    margin-bottom: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+  .doc .doc-place {
+    margin-block: 0.25rem 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+  @media (width >= 48rem) {
+    .doc-settings > div {
+      grid-template-columns: minmax(11rem, 17rem) minmax(0, 1fr);
+    }
+  }
+}

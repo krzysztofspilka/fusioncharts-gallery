@@ -28,7 +28,7 @@ import { CENSUS_URL, CGS_URL, ChartKey, FAULTS_URL, Footnote, MapLegend, Source 
 
 const BAR_PACKS: Pack[] = ["charts"];
 const DEFAULT_DEPTH = 10;
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 type Phase = "idle" | "running" | "done";
 
@@ -356,7 +356,7 @@ const Builder = memo(function Builder({
                 className={cn(CONTROL, "h-auto min-w-0 flex-col items-start gap-0 py-1.5 text-left", on && "border-brand2 bg-control-selected text-ink")}
               >
                 <span className="w-full truncate font-medium">{p.label}</span>
-                <span className="text-[13px] text-muted tabular-nums">
+                <span className="text-note text-muted tabular-nums">
                   {p.year}, M{p.mag.toFixed(1)}
                 </span>
               </button>
@@ -543,7 +543,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
         <Kpi label="Energy against Northridge" value={impact ? (impact.energy >= 1 ? `${impact.energy >= 10 ? fmtInt(impact.energy) : impact.energy.toFixed(1)}×` : `1/${fmtInt(1 / impact.energy)}`) : "None"} />
       </KpiStrip>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel className="xl:col-span-8" title="Epicenter map">
           <QuakeMap
             mode={mode}
@@ -559,7 +559,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
               <div className="pointer-events-none absolute top-2 right-2 rounded-lg border border-line bg-surface/95 px-2.5 py-1.5 text-right sm:top-3 sm:right-3 sm:px-3 sm:py-2" role="status">
                 <p className={cn(LABEL, "hidden sm:block")}>Since the quake</p>
                 <p className="font-mono text-xl font-semibold text-ink tabular-nums sm:text-3xl">+{Math.floor(t)} s</p>
-                <p className="text-xs text-muted sm:text-[13px]">{t >= alert ? `Alert at ${alert.toFixed(0)} s` : "Waiting for stations"}</p>
+                <p className="text-xs text-muted sm:text-note">{t >= alert ? `Alert at ${alert.toFixed(0)} s` : "Waiting for stations"}</p>
               </div>
             )}
             {!sc && <p className="pointer-events-none absolute top-3 left-3 rounded-lg border border-line bg-surface/95 px-3 py-2 text-sm text-ink">Click the map to drop an epicenter</p>}
@@ -572,7 +572,7 @@ export function ScenarioView({ mode, narrow, switcher }: { mode: ChartMode; narr
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-3">
         <Panel title="People by shaking level">
           <div className="relative">
             <ImpactChart

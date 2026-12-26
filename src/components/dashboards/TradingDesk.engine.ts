@@ -38,6 +38,12 @@ import { CLOSE_S, CURRENCIES, DECISION_FADE, DECISION_JUMP, DECISION_S, FX_SOURC
 
 /** Real milliseconds per step, and simulated seconds per step: the session runs ten times faster than real time. */
 export const STEP_MS = 500;
+/** A change with its sign, and none on a change that rounds to zero. */
+const signed = (change: number, digits: number, unit: string): string => {
+  const size = Math.abs(change).toFixed(digits);
+  return `${Number(size) === 0 ? "" : change > 0 ? "+" : "−"}${size}${unit}`;
+};
+
 const STEP_S = 5;
 /** Simulated seconds between intraday samples. */
 const SAMPLE_S = 15;
@@ -410,10 +416,9 @@ export class Desk {
     const z = this.z;
     const dt = STEP_S * k;
     const left = CLOSE_S - this.clock;
-    const before = this.clock;
 
-    if (this.decision && !this.decided && before + dt >= DECISION_S) this.decide();
     this.clock += dt;
+    if (this.decision && !this.decided && this.clock >= DECISION_S) this.decide();
     this.stress = this.stressAt(this.clock);
 
     // A decision moves most of what is left of the day's move within a few minutes.
@@ -815,7 +820,7 @@ export class Desk {
       const mins = Math.max(0, Math.ceil((DECISION_S - this.clock) / 60));
       return { status: "normal", title: "Fed decision due at 14:00", detail: `Target ${rangeText(r.low, r.high)}, out in ${mins} min` };
     }
-    const bp = `${y2chg >= 0 ? "+" : "−"}${Math.abs(Math.round(y2chg))} bp`;
+    const bp = signed(y2chg, 0, " bp");
     if (d) {
       const title = d.change > 0 ? `Fed raises rates to ${rangeText(d.low, d.high)}` : d.change < 0 ? `Fed cuts rates to ${rangeText(d.low, d.high)}` : `Fed holds at ${rangeText(d.low, d.high)}`;
       return { status: this.stress > 1.6 ? "watch" : "normal", title, detail: `Two-year at ${y2.toFixed(2)}%, ${bp} on the day` };
@@ -824,7 +829,7 @@ export class Desk {
     for (let i = 1; i < N; i += 1) if (Math.abs(this.moveOf(i)) > Math.abs(this.moveOf(top))) top = i;
     const s = SECURITIES[top];
     const chg = changeOf(s, this.last[top], this.prevClose[top]);
-    const amount = s.kind === "yield" ? `${chg >= 0 ? "+" : "−"}${Math.abs(Math.round(chg))} bp` : `${chg >= 0 ? "+" : "−"}${Math.abs(chg).toFixed(1)}%`;
+    const amount = s.kind === "yield" ? signed(chg, 0, " bp") : signed(chg, 1, "%");
     return { status: Math.abs(this.moveOf(top)) >= 3 ? "watch" : "normal", title: `Replaying ${WEEKDAYS[new Date(TIMES[this.day]).getDay()]}, ${shortDate(this.date)}`, detail: `Biggest move ${s.label}, ${amount} on the day` };
   }
 

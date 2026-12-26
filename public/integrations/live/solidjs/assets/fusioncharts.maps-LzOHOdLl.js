@@ -1,0 +1,1 @@
+import{t as e}from"./index-BMc4xw15.js";var t=e(((e,t)=>{t.exports=function(){}}));export default t();

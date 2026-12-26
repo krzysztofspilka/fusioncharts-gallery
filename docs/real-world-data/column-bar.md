@@ -21,7 +21,7 @@ Each demo keeps its chart type. Only the data and the copy change. The JSON bloc
 | 8 | `multi-series-stacked-bar` | Big Three Grand Slam titles by tournament and decade | yes |
 | 9 | `overlapped-column` | Four EU countries' renewable energy shares against their 2020 targets | yes (replaces the Mars missions) |
 | 10 | `overlapped-bar` | Nepal's wild tigers against the goal of 250 | yes |
-| 11 | `column-3d` | Original heights of the three pyramids of Giza | yes |
+| 11 | `column-3d` | The ten tallest buildings in the world | yes |
 | 12 | `bar-3d` | Primary mirrors of the largest optical telescopes | yes |
 | 13 | `multi-series-column-3d` | Solar eclipses per half-century, by type, 1801 to 2050 | yes (NASA's canon and the US Naval Observatory's own calculations) |
 | 14 | `multi-series-bar-3d` | Five famous peaks, height and prominence | yes (two prominence values rounded to 10 m) |
@@ -377,24 +377,31 @@ A fourth pass on 23 December 2026 swapped `overlapped-column` from the Mars miss
 ## 11. `column-3d` — Column 3D
 
 - **Identity:** type `column3d`, builder `channelBars` with `flat3d`. Shape: label and value pairs, with an optional detail per label.
-- **Topic:** the original heights of the three pyramids of Giza. Three tall, solid shapes read well in 3D, and the drop from Khufu to Menkaure is clear.
-- **Suggested copy:** caption "Original heights of the pyramids of Giza"; subtitle `Source: Egypt's antiquities ministry, National Geographic`; x-axis "Pyramid"; y-axis "Original height"; no prefix; suffix " m".
+- **Topic:** the heights of the ten tallest completed buildings. Ten towers standing side by side is what a 3D column looks like anyway.
+- **Suggested copy:** caption "The ten tallest buildings in the world"; subtitle `Source: The Skyscraper Center, the buildings' architects`; x-axis "Building"; y-axis "Height"; no prefix; suffix " m".
 
 ```json
-{"categories": ["Khufu", "Khafre", "Menkaure"],
- "series": [{"name": "Original height", "values": [146.5, 143.5, 65]}],
- "detail": {"head": "Also known as", "values": ["The Great Pyramid", "The Pyramid of Khafre", "The Pyramid of Menkaure"]}}
+{"categories": ["Burj Khalifa", "Merdeka 118", "Shanghai Tower", "Makkah Clock Tower", "Ping An Finance Center", "Lotte World Tower", "One World Trade Center", "Guangzhou CTF", "Tianjin CTF", "CITIC Tower"],
+ "series": [{"name": "Height", "values": [828, 679, 632, 601, 599, 555, 541, 530, 530, 528]}],
+ "detail": {"head": "Where and when", "values": ["Dubai, 2010", "Kuala Lumpur, 2023", "Shanghai, 2015", "Mecca, 2012", "Shenzhen, 2017", "Seoul, 2017", "New York City, 2014", "Guangzhou, 2016", "Tianjin, 2019", "Beijing, 2018"]}}
 ```
 
 - **Sources:**
-  - https://egymonuments.gov.eg/en/monuments/the-great-pyramid — Khufu's original height of 146.5 m (read 2026-12-23)
-  - https://egymonuments.gov.eg/en/monuments/pyramid-complex-of-khafre-khefren — Khafre at 143.5 m (read 2026-12-23)
-  - https://egymonuments.gov.eg/en/monuments/pyramid-complex-of-menkaure — Menkaure's original height of 65 m (read 2026-12-23)
-  - https://www.nationalgeographic.com/history/history-magazine/article/egypt-great-pyramids-giza-plateau — the three Giza heights in feet, within 0.1 m of the ministry's figures (read 2026-12-23)
-  - https://giza.fas.harvard.edu/gizaintro/ — Khufu originally 481 ft (read 2026-12-23)
+  - https://www.skyscrapercenter.com/buildings — all ten heights and completion years, from the Council on Vertical Urbanism (read 2026-12-25)
+  - https://www.som.com/projects/burj-khalifa/ — the architect's 828 m (read 2026-12-25)
+  - https://www.arup.com/en-us/projects/merdeka-118/ — the engineer's 678.9 m (read 2026-12-25)
+  - https://www.gensler.com/projects/shanghai-tower — the architect's 632 m (read 2026-12-25)
+  - https://www.skyscraper.org/supertall/building/makkah-royal-clock-tower/ — 601 m, from the Skyscraper Museum in New York (read 2026-12-25)
+  - https://www.dezeen.com/2016/05/11/shanghai-skyscraper-otis-worlds-highest-elevator-test-tower-china/ — 599 m for Ping An and 555 m for Lotte, from the maker of their lifts (read 2026-12-25)
+  - https://www.som.com/projects/one-world-trade-center/ — the architect's 1,776 ft, which is 541 m (read 2026-12-25)
+  - https://www.kpf.com/project/ctf-finance-centre — the architect's 530 m for Guangzhou (read 2026-12-25)
+  - https://www.som.com/projects/tianjin-ctf-finance-centre/ — the architect's 530 m for Tianjin (read 2026-12-25)
+  - https://farrells.com/project-details/china-zun — 528 m, from the firm behind the CITIC Tower's concept (read 2026-12-25)
 - **Notes:**
-  - All three heights are confirmed by the ministry and National Geographic, and Khufu's by Harvard too.
-  - The first research also had the Red Pyramid (105 m) and Meidum (92 m). Each rested on one solid source, so they were dropped.
+  - Britannica prints the same ten heights, but it takes them from The Skyscraper Center, so it is not a second source.
+  - KPF rounds Ping An to 600 m. The Skyscraper Center and Dezeen both say 599 m.
+  - The Skyscraper Center now lists Merdeka 118 as Menara Merdeka Maybank. The chart keeps the name people know.
+  - This replaces the three pyramids of Giza, which left the chart with only three columns.
 
 ## 12. `bar-3d` — Bar 3D
 

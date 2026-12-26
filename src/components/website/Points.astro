@@ -1,0 +1,29 @@
+---
+import Button from "@/components/website/Button.astro";
+import { Link } from "@/components/Link";
+import { toneAt } from "@/lib/website/tones";
+import type { Point } from "@/lib/website/types";
+
+/** Short facts, each on a block of its own. Every row is full, so none ends in a gap. A title that is code is set as code. */
+interface Props {
+  items: readonly Point[];
+}
+const { items } = Astro.props;
+const isCode = (title: string) => /^[a-z]+(_[a-z]+)+$/.test(title);
+/** Sixths of the row a block takes: three to a row, and two to each of the last ones when that doesn't come out even. */
+const pairs = [0, 4, 2][items.length % 3];
+const spanOf = (i: number) => (items.length < 2 ? 6 : i >= items.length - pairs ? 3 : 2);
+---
+
+<ul class="web-points">
+  {
+    items.map(({ title, note, text, link, href }, i) => (
+      <li data-tone={toneAt(i)} style={`--span:${spanOf(i)}`}>
+        <h3 class:list={[isCode(title) && "font-mono"]}>{href ? <Link href={href}>{title}</Link> : title}</h3>
+        {note && <p class="web-note">{note}</p>}
+        <p class="web-point-text">{text}</p>
+        {link && <Button action={link} look="words" />}
+      </li>
+    ))
+  }
+</ul>

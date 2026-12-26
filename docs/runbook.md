@@ -18,8 +18,8 @@ A failed check or build stops the deploy. The live site stays on the last good b
 Netlify reads a few things beside the pages:
 
 - **Headers.** `public/_headers` sets the security headers and the cache rules, and Astro copies it into `dist/`. After the build, `src/lib/edge/netlify-build.ts` changes that copy in two ways, set out under [The content security policy](#the-content-security-policy) and [Indexing](#indexing) below.
-- **Redirects.** The build writes `dist/_redirects` from `src/lib/redirects.ts`: a forced 301 for every old address, about 430 rules.
-- **Two edge functions,** in `netlify/edge-functions/`. Each steps aside if it fails, and Netlify then serves the file the build wrote. Local servers run neither.
+- **Redirects.** The build writes `dist/_redirects` from `src/lib/redirects.ts`: a forced 301 for every old address of this site and of the old fusioncharts.com. The lists for fusioncharts.com are in `src/lib/redirects/`.
+- **Three edge functions,** in `netlify/edge-functions/`. Two step aside if they fail, and Netlify then serves the file the build wrote. The third, `trial.ts`, takes the free trial's sign-ups. If it fails, the page sends the visitor to the sign-up form on fusioncharts.com. Local servers run none of them.
   - `markdown.ts` serves each page's Markdown twin as `text/markdown`. It also answers a request that asks for Markdown by name with the page's twin.
   - `sample-feed.ts` answers `/data-sources/feed.txt`, which the data source page "Polling an address" polls. Each answer is a sample reading worked out from the clock, never cached. It takes no input: it reads nothing from the request but its method. The static build holds one frozen reading at that address, and the dev server answers from its own endpoint.
 - **Deploy previews.** Netlify builds each pull request at its own address. Previews and branch deploys are never indexed.
@@ -89,7 +89,7 @@ What a new owner needs access to, and who decides. The repository can't show mos
 | `SITE_BASE` | A sub-path to serve the site under, such as `/fusion`. Empty serves it at the root | Not set on Netlify |
 | `SITE_INDEXING` | `on` asks for search engines and AI crawlers to be let in | `netlify.toml`, for production builds only |
 | `PUBLIC_FUSIONCHARTS_LICENSE` | The FusionCharts licence key. `src/lib/fusion.ts` applies it to every chart. Without it, charts carry the trial mark | Set in the UI, for production builds. Never in the repository |
-| `PUBLIC_WEGLOT_API_KEY` | The Weglot project's public key. It turns on the language menu in the header, and lets the security policy reach Weglot. Without it the menu is left out. The languages themselves are chosen in the Weglot dashboard | Set in the UI, for production builds |
+| `TRIAL_FORM_URL` | Where the free trial's sign-ups go: an https address that takes them as a form post. Without it, the page asks each visitor to confirm on the sign-up form of fusioncharts.com | Set in the UI. Not set yet |
 | `NETLIFY_NEXT_PLUGIN_SKIP` | Stops the leftover Next.js Runtime from running. Remove it with the runtime, above | `netlify.toml` |
 | `CONTEXT` and `URL` | The kind of build and the site's address | Netlify sets them |
 
@@ -180,6 +180,7 @@ Copy the two folders as they are. The branch travels as one file: `git bundle cr
 | The site is up but a page is broken | Roll back first, as above, then find the cause |
 | Charts show the trial mark | `PUBLIC_FUSIONCHARTS_LICENSE` is missing from the production build. Set it in the UI and deploy again |
 | The site appears in search, or doesn't | The indexing rule above. `curl -s <site>/robots.txt` shows which way the build went |
+| Trial sign-ups don't arrive | `TRIAL_FORM_URL` in Netlify's environment variables, and whether that address still takes a form post. Meanwhile the page asks visitors to confirm on the old sign-up form |
 | A `.md` address returns HTML | The Markdown edge function. Check it on the live site, since local servers don't run it |
 | A production deploy stops with "script-src keeps 'unsafe-inline'" | The log names the cause. When it is an inline event handler, such as `onload`, it names the pages too: move the handler into a script. The live site keeps its old build until the next good one |
 | A page works locally but is broken on the live site | The content security policy. Local servers send no headers. Run `pnpm test:e2e tests/csp.spec.ts --project=chromium` with no `PORT` set, which builds the site and tests it under its headers |

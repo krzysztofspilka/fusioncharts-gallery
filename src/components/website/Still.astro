@@ -1,0 +1,19 @@
+---
+import { placeOf, veilOf, type Side } from "@/components/website/places";
+import type { Shape } from "@/components/website/strips.shaders";
+import { withBase } from "@/lib/base-path";
+
+/** A picture of the opening's shape, standing exactly where the canvas draws it. It shows until the canvas has its first frame. */
+interface Props {
+  shape: Shape;
+  side?: Side;
+}
+const { shape, side = "left" } = Astro.props;
+const wide = placeOf(shape, side, 2);
+const phone = placeOf(shape, side, 0.5);
+const style = `--x:${wide[0]};--y:${wide[1]};--s:${wide[2]};--px:${phone[0]};--py:${phone[1]};--ps:${phone[2]}`;
+/** Shapes that reach across the whole page. */
+const WIDE = new Set<string>(["ribbon", "weave", "sound", "rope"]);
+---
+
+<img src={withBase(`/home/shapes/${shape}.webp`)} alt="" class:list={["web-still", WIDE.has(shape) && "web-still-wide", veilOf(shape, side, 2) && "web-still-veiled"]} style={style} fetchpriority="high" />

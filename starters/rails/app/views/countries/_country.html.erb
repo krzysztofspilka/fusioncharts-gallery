@@ -1,0 +1,5 @@
+<article class="card">
+  <h2><%= country.name %></h2>
+  <p><%= number_with_precision country.output, precision: 1 %> TWh <span>+<%= number_to_percentage country.growth, precision: 0 %></span></p>
+  <%= tag.div class: "chart", role: "img", aria: { label: "#{country.name}, year by year" }, data: { color: country.id, outputs: country.outputs.map { |output| { label: output.year, value: output.twh } } } %>
+</article>

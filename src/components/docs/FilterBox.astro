@@ -1,0 +1,21 @@
+---
+import { SearchIcon } from "@/components/Icon";
+
+/** A box that narrows a reference page to the rows (`data-row`) that hold what is typed. `docs.ts` runs it. */
+interface Props {
+  label: string;
+  /** Said when nothing matches, such as "settings". */
+  noun: string;
+}
+
+const { label, noun } = Astro.props;
+---
+
+<div class="sticky top-[calc(var(--below-bar)+0.5rem)] z-10 !mt-0">
+  <label class="relative block">
+    <span class="sr-only">{label}</span>
+    <SearchIcon size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dim" />
+    <input type="search" data-filter placeholder={label} autocomplete="off" spellcheck="false" class="pop-field h-12 w-full pl-11 pr-4 text-base" />
+  </label>
+  <p data-filter-empty hidden class="mt-4 rounded-xl bg-surface2 px-4 py-3 text-[0.9375rem] text-muted" role="status">No {noun} match.</p>
+</div>

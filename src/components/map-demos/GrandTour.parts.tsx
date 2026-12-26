@@ -8,7 +8,7 @@ import { BASE, DEPARTMENTS, MAP_ALIAS, PLACES, routeAt, routeBetween, type Place
 import { DEPT_COLOR, GROUP_COLOR, INK, MUTED, RACED, SURFACE, TO_COME, waypointLabel } from "./GrandTour.charts";
 import { gapText, GROUP_NAME, TEAMS, type GroupId, type GroupNow, type RadioItem, type Rider } from "./GrandTour.race";
 
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 
 /* Map layout: the whole France map is drawn many times larger than its box and cropped to the stage. */
 
@@ -301,7 +301,7 @@ export function RaceStrip({ groups, selected, onSelect, mode }: { groups: GroupN
       {groups.map((g, i) => (
         <li key={g.id} className="flex items-center gap-1.5">
           {i > 0 && (
-            <span className="font-mono text-[11px] tabular-nums text-muted" aria-label={`${gapText(g.gapToPrev)} behind`}>
+            <span className="font-mono text-2xs tabular-nums text-muted" aria-label={`${gapText(g.gapToPrev)} behind`}>
               +{gapText(g.gapToPrev)}
             </span>
           )}
@@ -460,11 +460,11 @@ export function RaceRadio({ items, clockOf }: { items: RadioItem[]; clockOf: (t:
       {items.map((a) => (
         <li key={a.id} className="rounded-lg bg-surface2/60 px-3 py-2">
           <span className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+            <span className="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.1em] text-muted">
               <StatusIcon status={a.status} className="size-3" />
               {RADIO_WORD[a.status]}
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-dim">{clockOf(a.t)}</span>
+            <span className="font-mono text-2xs tabular-nums text-dim">{clockOf(a.t)}</span>
           </span>
           <span className="mt-1 block text-sm font-medium text-ink">{a.title}</span>
           <span className="mt-0.5 block text-xs leading-5 text-muted">{a.detail}</span>

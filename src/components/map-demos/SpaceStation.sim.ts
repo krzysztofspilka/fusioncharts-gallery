@@ -112,7 +112,7 @@ export function stopRun(c: Clock): Clock {
 
 export type BurnPhase = "none" | "before" | "burning" | "after";
 
-export function burnPhase(c: Clock): BurnPhase {
+export function burnPhase(c: Pick<Clock, "t" | "burn">): BurnPhase {
   const b = c.burn;
   if (!b) return "none";
   if (c.t < b.at) return "before";

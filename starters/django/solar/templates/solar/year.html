@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>Solar electricity in {{ year }}</title>
+    <link rel="stylesheet" href="{% static 'solar/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'solar/year.css' %}">
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js" defer></script>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.treemap.js" defer></script>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js" defer></script>
+    <script src="{% static 'solar/chart.js' %}" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Solar electricity in {{ year }}</h1>
+      <div class="card">
+        <nav aria-label="Year">
+          {% for choice in years %}
+            <a href="{% url 'year' choice %}"{% if choice == year %} aria-current="page"{% endif %}>{{ choice }}</a>
+          {% endfor %}
+        </nav>
+        <div id="chart" role="img" aria-label="Solar electricity by country in {{ year }}, colored by growth"></div>
+      </div>
+    </main>
+    {# Django writes the rows as JSON that is safe inside a page. chart.js reads them. #}
+    {{ rows|json_script:"rows" }}
+  </body>
+</html>

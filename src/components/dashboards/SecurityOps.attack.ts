@@ -300,7 +300,7 @@ export const TACTICS: Tactic[] = [
     id: "TA0011",
     name: "Command and Control",
     short: "Command",
-    tiny: "Command",
+    tiny: "Control",
     techniques: [
       ["T1071", "Application Layer Protocol"],
       ["T1092", "Communication Through Removable Media"],

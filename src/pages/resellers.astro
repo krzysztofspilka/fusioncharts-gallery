@@ -1,0 +1,16 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Closing from "@/components/website/Closing.astro";
+import Frame from "@/components/website/Frame.astro";
+import Hero from "@/components/website/Hero.astro";
+import Resellers from "@/components/website/Resellers.astro";
+import { RESELLERS } from "@/lib/website/resellers";
+---
+
+<SiteLayout title={RESELLERS.title} description={RESELLERS.description}>
+  <Frame>
+    <Hero hero={RESELLERS.hero} />
+    <Resellers />
+    <Closing {...RESELLERS.closing} />
+  </Frame>
+</SiteLayout>

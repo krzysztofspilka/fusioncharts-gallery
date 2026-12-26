@@ -17,7 +17,7 @@ import {
   type Stage,
 } from "@/components/dashboards/SkiResort.sim";
 
-export const LABEL = "text-[13px] text-muted";
+export const LABEL = "text-note text-muted";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 // ---------------------------------------------------------------- small pieces
@@ -44,7 +44,7 @@ export function Key({ color, label, line, dashed, arrow }: { color: string; labe
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-note text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -59,10 +59,10 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
         {flagged && <StatusIcon status={status} />}
         <span className="truncate">
           {value}
-          {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
+          {unit && <span className="ml-1 text-note text-muted">{unit}</span>}
         </span>
       </dd>
-      {note && <dd className="mt-0.5 truncate text-[13px] text-muted">{note}</dd>}
+      {note && <dd className="mt-0.5 truncate text-note text-muted">{note}</dd>}
     </div>
   );
 }
@@ -72,7 +72,7 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
 export function ReplayBar({ frames, cursor, playing, onCursor, onToggle }: { frames: Frame[]; cursor: number; playing: boolean; onCursor: (i: number) => void; onToggle: () => void }) {
   const fr = frames[cursor];
   return (
-    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
       <div className="flex items-center gap-3">
         <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
           <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
@@ -91,7 +91,7 @@ export function ReplayBar({ frames, cursor, playing, onCursor, onToggle }: { fra
       </div>
       <label className="flex min-w-0 flex-1 items-center gap-3">
         <span className="sr-only">Replay position</span>
-        <span className="text-[13px] tabular-nums text-muted">{clock(frames[0].t)}</span>
+        <span className="text-note tabular-nums text-muted">{clock(frames[0].t)}</span>
         <input
           type="range"
           min={0}
@@ -101,7 +101,7 @@ export function ReplayBar({ frames, cursor, playing, onCursor, onToggle }: { fra
           className="h-8 min-w-0 flex-1 cursor-pointer accent-[var(--color-brand,#6d4bff)] pointer-coarse:h-10"
           aria-valuetext={clock(fr.t)}
         />
-        <span className="text-[13px] tabular-nums text-muted">{clock(frames[frames.length - 1].t)}</span>
+        <span className="text-note tabular-nums text-muted">{clock(frames[frames.length - 1].t)}</span>
       </label>
     </section>
   );
@@ -252,10 +252,10 @@ function LineProfile({ i, v, mode }: { i: number; v: LiftView; mode: ChartMode }
           <circle cx={s.x} cy={y(s.x) - 10.5} r={s.critical ? 2.6 : 1.9} className={s.critical ? "fill-brand" : "fill-dim"} />
         </g>
       ))}
-      <text x="4" y={H - 1} className="fill-dim text-[13px]">
+      <text x="4" y={H - 1} className="fill-dim text-note">
         {fmt(l.altBottom)} m
       </text>
-      <text x={W - 4} y="11" textAnchor="end" className="fill-dim text-[13px]">
+      <text x={W - 4} y="11" textAnchor="end" className="fill-dim text-note">
         {fmt(l.altTop)} m
       </text>
     </svg>
@@ -291,7 +291,7 @@ export function LiftCard({
           <p className="text-base font-semibold text-ink">
             {l.id} {l.name}
           </p>
-          <p className="text-[13px] text-muted">
+          <p className="text-note text-muted">
             {l.kind}, {l.towers} towers, {SECTORS[l.sector]}
           </p>
         </div>
@@ -304,11 +304,11 @@ export function LiftCard({
             <StatusIcon status="critical" />
             {v.state === "stopped" ? "Emergency stop" : "Wind hold"} for {span(since)}
           </p>
-          <p className="mt-0.5 text-[13px] text-muted">
+          <p className="mt-0.5 text-note text-muted">
             {v.onLine} carriers on the line, about {fmt(v.riders)} riders
           </p>
           <div className="mt-2">
-            <div className="flex items-center justify-between text-[13px] text-muted">
+            <div className="flex items-center justify-between text-note text-muted">
               <span>Evacuation readiness</span>
               <span className="tabular-nums">
                 {span(Math.max(0, EVAC_DECISION - since))} to decision
@@ -338,13 +338,13 @@ export function LiftCard({
         <p className={LABEL}>Speed stage</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-2" title={`Reduced runs at ${Math.round(REDUCED * 100)}% of design speed. Wind policy can still slow the lift.`}>
           {disabled ? (
-            <p className="text-[13px] text-muted">Return to Live to change the speed stage</p>
+            <p className="text-note text-muted">Return to Live to change the speed stage</p>
           ) : (
             <Segmented label={`Speed stage for ${l.id}`} options={STAGES} value={v.manual} onChange={onStage} />
           )}
         </div>
         {(v.state === "closed" || forced) && (
-          <p className="mt-1.5 text-[13px] text-muted">
+          <p className="mt-1.5 text-note text-muted">
             {v.state === "closed" ? v.why ?? "Closed" : `Wind policy holds it at ${v.wl === 2 ? "a hold" : "reduced speed"} until the crosswind eases`}
           </p>
         )}
@@ -395,7 +395,7 @@ export function BulletRow({ title, meta, status, selected, onPick, children }: {
   const head = (
     <>
       <span className="block truncate text-sm font-medium text-ink">{title}</span>
-      <span className={cn("flex items-center gap-1 text-[13px] tabular-nums", flagged ? statusText(status) : "text-muted")}>
+      <span className={cn("flex items-center gap-1 text-note tabular-nums", flagged ? statusText(status) : "text-muted")}>
         {flagged && <StatusIcon status={status} className="size-3" />}
         <span className="truncate">{meta}</span>
       </span>

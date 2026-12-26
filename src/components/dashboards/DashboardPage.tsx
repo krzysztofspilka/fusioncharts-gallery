@@ -29,12 +29,12 @@ export function DashboardPage({ slug, children }: { slug: string; children: Reac
         { label: item.category, href: dashboardCategoryHref(item.category) },
       ]}
       neighbours={neighboursIn(DASHBOARD_ORDER, index, link)}
-      wide
       title={item.title}
       summary={item.summary}
       compact
       about={item.about}
       audience={item.audience}
+      fit={item.fit}
       elements={item.elements}
       next={{ href: dashboardHref(next.slug), title: next.title, label: "Next dashboard", art: <DashboardArt slug={next.slug} className="h-full w-full" /> }}
       markdown={twinPath(dashboardHref(slug))}

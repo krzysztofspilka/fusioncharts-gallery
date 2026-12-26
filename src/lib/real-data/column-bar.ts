@@ -87,7 +87,7 @@ export const COLUMN_BAR = {
     ],
   },
   "stacked-column": {
-    copy: { caption: "Britain's electricity, from coal to wind", source: ["DESNZ", "Ember"], xAxis: "Year", yAxis: "Electricity generated", suffix: " TWh" },
+    copy: { caption: "Britain's electricity, from coal to wind", source: ["DESNZ", "Ember"], xAxis: "Year", yAxis: "Electricity generated", suffix: " TWh", range: { min: 0, max: 500, steps: 5 } },
     data: {
       kind: "categorical",
       categories: ["2010", "2015", "2020", "2025"],
@@ -283,20 +283,28 @@ export const COLUMN_BAR = {
     ],
   },
   "column-3d": {
-    copy: { caption: "Original heights of the pyramids of Giza", source: ["Egypt's antiquities ministry", "National Geographic"], xAxis: "Pyramid", yAxis: "Original height", suffix: " m" },
+    copy: { caption: "The ten tallest buildings in the world", source: ["The Skyscraper Center", "the buildings' architects"], xAxis: "Building", yAxis: "Height", suffix: " m" },
     data: {
       kind: "categorical",
-      categories: ["Khufu", "Khafre", "Menkaure"],
-      series: [{ name: "Original height", values: [146.5, 143.5, 65] }],
-      detail: { head: "Also known as", values: ["The Great Pyramid", "The Pyramid of Khafre", "The Pyramid of Menkaure"] },
+      categories: ["Burj Khalifa", "Merdeka 118", "Shanghai Tower", "Makkah Clock Tower", "Ping An Finance Center", "Lotte World Tower", "One World Trade Center", "Guangzhou CTF", "Tianjin CTF", "CITIC Tower"],
+      series: [{ name: "Height", values: [828, 679, 632, 601, 599, 555, 541, 530, 530, 528] }],
+      detail: {
+        head: "Where and when",
+        values: ["Dubai, 2010", "Kuala Lumpur, 2023", "Shanghai, 2015", "Mecca, 2012", "Shenzhen, 2017", "Seoul, 2017", "New York City, 2014", "Guangzhou, 2016", "Tianjin, 2019", "Beijing, 2018"],
+      },
     },
-    note: "These are the heights when the pyramids were finished. Each has since lost its top stones.",
+    note: "Heights run to the architectural top, which counts a spire but not an antenna.",
     sources: [
-      { name: "Egypt's Ministry of Tourism and Antiquities: the Great Pyramid", url: "https://egymonuments.gov.eg/en/monuments/the-great-pyramid" },
-      { name: "Egypt's Ministry of Tourism and Antiquities: Khafre", url: "https://egymonuments.gov.eg/en/monuments/pyramid-complex-of-khafre-khefren" },
-      { name: "Egypt's Ministry of Tourism and Antiquities: Menkaure", url: "https://egymonuments.gov.eg/en/monuments/pyramid-complex-of-menkaure" },
-      { name: "National Geographic: the pyramids of Giza", url: "https://www.nationalgeographic.com/history/history-magazine/article/egypt-great-pyramids-giza-plateau" },
-      { name: "Harvard University: Digital Giza", url: "https://giza.fas.harvard.edu/gizaintro/" },
+      { name: "The Skyscraper Center: the tallest completed buildings", url: "https://www.skyscrapercenter.com/buildings" },
+      { name: "SOM: Burj Khalifa", url: "https://www.som.com/projects/burj-khalifa/" },
+      { name: "Arup: Merdeka 118", url: "https://www.arup.com/en-us/projects/merdeka-118/" },
+      { name: "Gensler: Shanghai Tower", url: "https://www.gensler.com/projects/shanghai-tower" },
+      { name: "The Skyscraper Museum: Makkah Royal Clock Tower", url: "https://www.skyscraper.org/supertall/building/makkah-royal-clock-tower/" },
+      { name: "Dezeen: Ping An Finance Center and Lotte World Tower", url: "https://www.dezeen.com/2016/05/11/shanghai-skyscraper-otis-worlds-highest-elevator-test-tower-china/" },
+      { name: "SOM: One World Trade Center", url: "https://www.som.com/projects/one-world-trade-center/" },
+      { name: "KPF: CTF Finance Centre, Guangzhou", url: "https://www.kpf.com/project/ctf-finance-centre" },
+      { name: "SOM: Tianjin CTF Finance Centre", url: "https://www.som.com/projects/tianjin-ctf-finance-centre/" },
+      { name: "Farrells: CITIC Tower", url: "https://farrells.com/project-details/china-zun" },
     ],
   },
   "bar-3d": {
@@ -582,7 +590,7 @@ export const COLUMN_BAR = {
     ],
   },
   "negative-columns": {
-    copy: { caption: "Qiqihar's year runs from −18 °C to +24 °C", source: ["China Meteorological Administration", "Japan Meteorological Agency"], xAxis: "Month", yAxis: "Mean temperature", suffix: " °C" },
+    copy: { caption: "Qiqihar's year runs from −18 °C to +24 °C", source: ["China Meteorological Administration", "Japan Meteorological Agency"], xAxis: "Month", yAxis: "Mean temperature", suffix: " °C", range: { min: -30, max: 30, steps: 6 } },
     data: {
       kind: "categorical",
       categories: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -609,6 +617,7 @@ export const COLUMN_BAR = {
       xAxis: "Age band",
       yAxis: "People",
       scale: true,
+      range: { min: -40000, max: 40000, steps: 8 },
     },
     data: {
       kind: "categorical",

@@ -1,0 +1,8 @@
+{
+  "extends": "@ember/app-tsconfig",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false,
+    "types": ["ember-source/types", "vite/client", "@glint/ember-tsc/types"]
+  },
+  "include": ["src"]
+}

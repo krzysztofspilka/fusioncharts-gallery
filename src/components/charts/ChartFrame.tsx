@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { apiUrl, categoryOf, chartHref, docsUrl, getChart, mapAlias } from "@/lib/catalog";
+import { categoryOf, chartHref, docsHref, getChart, mapAlias } from "@/lib/catalog";
+import { settingsPageHref } from "@/lib/docs/guides";
 import { withBase } from "@/lib/base-path";
 import { twinPath } from "@/lib/markdown/twin-path";
 import { buildChart, buildDemo, buildersReady, dataSummary, ensureBuilders, type DataTable } from "@/lib/builders";
@@ -8,7 +9,6 @@ import { chartSource, codeFiles, installSteps, openInCodePen, openInStackBlitz, 
 import { cn } from "@/lib/cn";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useCodeFramework } from "@/lib/code-framework";
-import { DOCS_URL } from "@/lib/site";
 import { FusionChart } from "@/components/charts/FusionChart";
 import { useChartTheme } from "@/components/charts/ChartTheme";
 import { CodePanel, FooterButton, FooterLink, framePanel, framePanelId, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
@@ -17,8 +17,10 @@ import type { ChartMode } from "@/lib/skins";
 import { ExternalIcon } from "@/components/Icon";
 import { ErrorBoundary, LoadFailed } from "@/components/ErrorBoundary";
 
-/** Width over height of a proportion chart inside its card: the box is at most 560px tall, with 32px padding all round. */
-const cardShape = (ratio: number) => Number(((560 * ratio - 64) / 496).toFixed(4));
+/** The most a proportion chart's box is tall, in pixels. */
+const TALLEST = 500;
+/** Width over height of a proportion chart inside its card, which has 32px padding all round. */
+const cardShape = (ratio: number) => Number(((TALLEST * ratio - 64) / (TALLEST - 64)).toFixed(4));
 
 /**
  * Charts that read best smaller than the card: their box inside the frame and, for the flat ones, a shorter frame on
@@ -234,7 +236,7 @@ export function ChartFrame({ slug }: { slug: string }) {
       className={cn(
         full
           ? "fixed inset-0 z-50 flex flex-col bg-surface"
-          : "flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]",
+          : "pop-card flex flex-col overflow-hidden",
       )}
     >
       <FrameToolbar id={cardId} label="Chart view" tab={tab} onTab={setTab} way={way} title={meta.title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} liveSlot />
@@ -245,6 +247,7 @@ export function ChartFrame({ slug }: { slug: string }) {
        */}
       <div
         data-chart-area
+        suppressHydrationWarning
         data-theme={tab === "preview" ? mode : site}
         className={cn("relative bg-surface", full ? "flex min-h-0 flex-1 flex-col" : null)}
         style={{ colorScheme: tab === "preview" ? mode : site }}
@@ -261,6 +264,8 @@ export function ChartFrame({ slug }: { slug: string }) {
                 : cn(
                     "aspect-[var(--phone-aspect)]",
                     meta.aspect ? "sm:aspect-[var(--aspect)]" : stock ? "sm:aspect-[5/4]" : meta.tall ? "sm:aspect-[4/3]" : "sm:aspect-[16/9]",
+                    // Wide as it is, a chart needs no more height than this. Stock charts stack panes, and keep theirs.
+                    stock ? null : meta.tall ? "sm:max-h-[560px]" : "sm:max-h-[460px]",
                     rowsHeight ? "max-sm:min-h-[var(--phone-min-h)]" : null,
                     deskHeight ? "sm:min-h-[var(--desk-min-h)]" : null,
                   ),
@@ -275,7 +280,7 @@ export function ChartFrame({ slug }: { slug: string }) {
                 ? ({
                     "--phone-aspect": String(ratioOnPhone),
                     "--aspect": String(meta.ratio),
-                    maxWidth: `${Math.round(560 * meta.ratio)}px`,
+                    maxWidth: `${Math.round(TALLEST * meta.ratio)}px`,
                     minHeight: scroll && meta.minWidth ? `${Math.round(meta.minWidth / meta.ratio) + 40}px` : undefined,
                   } as CSSProperties)
                 : ({
@@ -330,7 +335,7 @@ export function ChartFrame({ slug }: { slug: string }) {
             )}
           </div>
         </div>
-        {source && <p className="px-4 pb-3 text-center text-xs text-muted">{source}</p>}
+        {source && <p className="px-4 pb-3 text-center text-note text-muted">{source}</p>}
         {/* Code and Install cover the whole card width at the preview's height, even when a chart with fixed proportions
             draws narrower than the card. */}
         <div {...framePanel(cardId, "code")} hidden={tab !== "code"} className="absolute inset-0 bg-surface2">
@@ -352,10 +357,10 @@ export function ChartFrame({ slug }: { slug: string }) {
             <FooterButton onClick={stackBlitz}>
               <ExternalIcon size={14} /> StackBlitz
             </FooterButton>
-            <FooterLink href={apiUrl(meta)}>
+            <FooterLink href={withBase(settingsPageHref(meta.type))}>
               API reference <ExternalIcon size={14} />
             </FooterLink>
-            <FooterLink href={docsUrl(meta, DOCS_URL)} className="hidden sm:inline-flex">
+            <FooterLink href={withBase(docsHref(meta))} className="hidden sm:inline-flex">
               Docs <ExternalIcon size={14} />
             </FooterLink>
             <FooterLink href={withBase(markdown)} title="This example as Markdown, for AI agents and plain-text readers">
@@ -424,8 +429,8 @@ function ChartBody(props: {
 function ChartTitle({ caption, subtitle }: { caption: string; subtitle?: string }) {
   return (
     <div className="mb-2 shrink-0 text-center">
-      <p className="text-[15px] font-bold leading-5 text-ink">{caption}</p>
-      {subtitle && <p className="mt-0.5 text-xs leading-4 text-muted">{subtitle}</p>}
+      <p className="text-[0.9375rem] font-bold leading-5 text-ink">{caption}</p>
+      {subtitle && <p className="mt-0.5 text-note leading-4 text-muted">{subtitle}</p>}
     </div>
   );
 }

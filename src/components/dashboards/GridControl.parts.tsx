@@ -10,7 +10,7 @@ import { ampsOf, BAND_SHARE, clock, DAY, forecastAt, loadStatus, pctText, RATING
 import { ink, SERIES, surface } from "@/components/dashboards/GridControl.charts";
 import { REAL_DATE, SOURCES } from "@/components/dashboards/GridControl.real";
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
 export function Key({ color, label, line, dashed }: { color: string; label: string; line?: boolean; dashed?: boolean }) {
@@ -30,7 +30,7 @@ export function Key({ color, label, line, dashed }: { color: string; label: stri
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-note text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -48,7 +48,7 @@ export function Reading({ label, value, unit, status, note }: { label: string; v
           {unit && <span className="ml-1 text-sm text-muted">{unit}</span>}
         </span>
       </p>
-      {note && <p className="mt-0.5 text-[13px] text-muted">{note}</p>}
+      {note && <p className="mt-0.5 text-note text-muted">{note}</p>}
     </div>
   );
 }
@@ -299,7 +299,7 @@ export function BulletRow({
     <li className={cn("grid grid-cols-1 items-center gap-x-3 gap-y-1 rounded-lg border px-2 py-1.5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]", selected ? "border-brand/60 bg-brand/5" : "border-transparent")}>
       <button type="button" onClick={() => onPick(cd.id)} aria-pressed={selected} className="min-w-0 text-left" title={circuitName(cd)}>
         <span className="block truncate text-sm font-medium text-ink">{circuitName(cd)}</span>
-        <span className={cn("flex items-center gap-1 text-[13px] tabular-nums", status === "normal" ? "text-muted" : statusText(status))}>
+        <span className={cn("flex items-center gap-1 text-note tabular-nums", status === "normal" ? "text-muted" : statusText(status))}>
           {status !== "normal" && <StatusIcon status={status} className="size-3" />}
           {fmt(amps)} A, {pctText(v)}%
         </span>
@@ -331,7 +331,7 @@ export function SubstationCard({ sub, fr, onPickCircuit, circuits }: { sub: Sub;
       <div className="min-w-0">
         <p className={LABEL}>{sub.level} kV substation</p>
         <p className="mt-0.5 truncate text-sm font-semibold text-ink">{sub.name}</p>
-        <p className={cn("mt-1 flex items-center gap-1.5 text-[13px] tabular-nums", faultStatus === "normal" ? "text-muted" : statusText(faultStatus))}>
+        <p className={cn("mt-1 flex items-center gap-1.5 text-note tabular-nums", faultStatus === "normal" ? "text-muted" : statusText(faultStatus))}>
           {faultStatus !== "normal" && <StatusIcon status={faultStatus} className="size-3" />}
           Fault level {fault.toFixed(1)} kA of {sub.breaker} kA
         </p>
@@ -344,14 +344,14 @@ export function SubstationCard({ sub, fr, onPickCircuit, circuits }: { sub: Sub;
               const hot = fr.hot[i];
               const st: Status = hot > SGT_LIMIT ? "critical" : "normal";
               return (
-                <span key={g.id} className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[13px] tabular-nums text-ink">
+                <span key={g.id} className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-0.5 text-note tabular-nums text-ink">
                   {st !== "normal" && <StatusIcon status={st} className="size-3" />}
                   {g.name.replace(sub.name.replace(/ (275|132)$/, "") + " ", "")} {Math.round(hot)} °C, {Math.round(fr.sgtLoad[i])}% load
                 </span>
               );
             })
           ) : (
-            <span className="text-[13px] text-muted">None monitored here</span>
+            <span className="text-note text-muted">None monitored here</span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -365,7 +365,7 @@ export function SubstationCard({ sub, fr, onPickCircuit, circuits }: { sub: Sub;
                 key={ci}
                 type="button"
                 onClick={() => onPickCircuit(CIRCUITS[ci].id)}
-                className="inline-flex min-h-8 items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-[13px] tabular-nums text-ink transition hover:border-line-strong"
+                className="inline-flex min-h-8 items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-note tabular-nums text-ink transition hover:border-line-strong"
               >
                 {st !== "normal" && <StatusIcon status={st} className="size-3" />}
                 {SUB_BY_ID[other].name.replace(/ (275|132)$/, "")}
@@ -398,7 +398,7 @@ export function ReplayBar({
   const first = frames[0];
   const last = frames[frames.length - 1];
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -422,7 +422,7 @@ export function ReplayBar({
       </div>
       <label className="flex min-w-0 flex-1 items-center gap-3">
         <span className="sr-only">Replay position</span>
-        <span className="font-mono text-[13px] tabular-nums text-muted">{clock(first.t, false)}</span>
+        <span className="font-mono text-note tabular-nums text-muted">{clock(first.t, false)}</span>
         <input
           type="range"
           min={0}
@@ -432,7 +432,7 @@ export function ReplayBar({
           className="min-w-0 flex-1 accent-[var(--color-brand,#6d4bff)]"
           aria-valuetext={clock(fr.t)}
         />
-        <span className="font-mono text-[13px] tabular-nums text-muted">{clock(last.t, false)}</span>
+        <span className="font-mono text-note tabular-nums text-muted">{clock(last.t, false)}</span>
       </label>
     </div>
   );
@@ -445,7 +445,7 @@ const BMRS_LICENCE = "https://www.elexon.co.uk/bsc/data/balancing-mechanism-repo
 /** The footnote: what is real, what is simulated, and the sources. */
 export function Sources({ sim }: { sim: boolean }) {
   return (
-    <p className="text-[13px] text-muted">
+    <p className="text-note text-muted">
       Great Britain&apos;s real grid on {REAL_DATE}, 15 s of the day a second. The network below the national totals is simulated
       {sim ? ", and so is the trip now playing" : ""}. Sources:{" "}
       <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className={LINK_CLASS}>

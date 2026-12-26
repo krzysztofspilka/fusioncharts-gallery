@@ -1,0 +1,62 @@
+---
+import { Link } from "@/components/Link";
+import { ArrowRightIcon, ExternalIcon } from "@/components/Icon";
+import { LiveCharts } from "@/components/website/LiveCharts";
+import Brands from "@/components/website/Brands.astro";
+import Button from "@/components/website/Button.astro";
+import Proof from "@/components/website/Proof.astro";
+import Still from "@/components/website/Still.astro";
+import type { WebsitePage } from "@/lib/website/types";
+
+/**
+ * The opening of a website page: one statement and one picture. `rows` make it a menu, and pointing at a row turns the
+ * picture into a shape of its own. `center` is Home's: the words and what others say on the left, live charts on the right.
+ */
+interface Props {
+  hero: WebsitePage["hero"];
+}
+const { hero } = Astro.props;
+const side = hero.center ? "under" : "left";
+const { demos = [] } = hero;
+/** A word with a hyphen stays on one line. */
+const words = hero.line.split(/(\S+-\S+)/);
+---
+
+<section class:list={["web-hero", hero.center && "web-hero-home", hero.rows && "web-hero-rows"]} data-shape={hero.shape} data-side={side} aria-labelledby="title">
+  <Still shape={hero.shape} side={side} />
+  <div class="shell px-5 sm:px-6 lg:px-3">
+    <div class="web-words">
+      <h1 id="title" class="web-title-hero">{hero.heading}</h1>
+      <p class="web-lead">{words.map((word, i) => (i % 2 ? <span class="whitespace-nowrap">{word}</span> : word))}</p>
+      {
+        hero.rows && (
+          <ul class="web-rows">
+            {hero.rows.map(({ title, text, href, shape }) => {
+              const outside = href.startsWith("http");
+              return (
+                <li>
+                  <Link href={href} data-show={shape} {...(outside ? { target: "_blank", rel: "noopener" } : {})}>
+                    <strong>{title}</strong>
+                    <span>{text}</span>
+                    {outside ? <ExternalIcon size={18} /> : <ArrowRightIcon size={20} />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+      {hero.actions && <div class="web-hero-actions">{hero.actions.map((action, i) => <Button action={action} look={i ? "quiet" : "main"} />)}</div>}
+    </div>
+    {demos.length > 0 && <LiveCharts client:load demos={demos} />}
+    {hero.center && <Proof />}
+  </div>
+  {
+    hero.brands && (
+      <div class="web-used">
+        <p>{hero.brands.line}</p>
+        <Brands names={hero.brands.names} size={2.4} single />
+      </div>
+    )
+  }
+</section>

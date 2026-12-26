@@ -43,7 +43,7 @@ export function ConfirmDialog({
         onCancel();
       }}
       onClick={(e) => e.target === ref.current && onCancel()}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-5 text-ink shadow-[var(--shadow-raised)] backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="pop-card m-auto w-[min(26rem,calc(100vw-2rem))] p-5 text-ink backdrop:bg-black/50 backdrop:backdrop-blur-sm"
     >
       <h2 id="confirm-title" className="text-base font-semibold text-ink">
         {title}
@@ -56,14 +56,14 @@ export function ConfirmDialog({
           ref={cancelRef}
           type="button"
           onClick={onCancel}
-          className="inline-flex h-9 items-center rounded-lg border border-line-strong px-3.5 text-sm font-medium text-ink transition hover:bg-surface2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="pop-button"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="inline-flex h-9 items-center rounded-lg bg-bad px-3.5 text-sm font-semibold text-surface transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bad"
+          className="pop-button pop-button-solid !bg-bad !text-surface"
         >
           {confirmLabel}
         </button>

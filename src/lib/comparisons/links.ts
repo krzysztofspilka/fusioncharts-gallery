@@ -1,3 +1,12 @@
+/** The site an address sits on, as a short label for a link: "chartjs.org". */
+export function siteOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 /**
  * The `rel` of a link out of the Comparisons section. Links to FusionCharts' own sites pass search ranking as usual;
  * links to anyone else's, such as another library's docs or a package page, are marked nofollow.

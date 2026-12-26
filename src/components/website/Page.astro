@@ -1,0 +1,37 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import Closing from "@/components/website/Closing.astro";
+import Frame from "@/components/website/Frame.astro";
+import Hero from "@/components/website/Hero.astro";
+import Part from "@/components/website/Part.astro";
+import { firstTone, patternAt, toneAt } from "@/lib/website/tones";
+import type { Part as WebsitePart, WebsitePage } from "@/lib/website/types";
+
+type Kind = WebsitePart["kind"];
+
+/** A website page, drawn from its copy in `lib/website`. */
+interface Props {
+  page: WebsitePage;
+}
+const { page } = Astro.props;
+/** Parts that are white whatever stands around them: their tiles bring the color, or they have a band of their own. */
+const WHITE = new Set<Kind>(["mosaic", "feature", "cards", "brands"]);
+/** The other parts take turns between white and a color. Each colored one, and each feature, is the next tone of the palette. */
+let turn = firstTone(page.path);
+let soft = false;
+let features = 0;
+const looks = page.parts.map((part) => {
+  soft = !soft && !WHITE.has(part.kind);
+  const feature = part.kind === "feature";
+  if (soft || feature) turn++;
+  return { ground: soft ? "soft" : "white", tone: (feature && part.tone) || toneAt(turn), pattern: patternAt(turn), flip: feature && features++ % 2 === 1 } as const;
+});
+---
+
+<SiteLayout title={page.title} description={page.description}>
+  <Frame>
+    <Hero hero={page.hero} />
+    {page.parts.map((part, i) => <Part part={part} {...looks[i]} />)}
+    <Closing {...page.closing} />
+  </Frame>
+</SiteLayout>

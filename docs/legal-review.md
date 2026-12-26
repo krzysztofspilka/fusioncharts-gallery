@@ -31,14 +31,27 @@ Nothing in this round changed the data of Match Day, the election dashboards, th
 
 ## Comparisons section
 
-The Comparisons pages set FusionCharts beside 22 other chart libraries. Their facts come from each library's own pages, linked beside every answer, and the copy leads with FusionCharts' strengths without saying anything untrue about the others.
+The Comparisons pages set FusionCharts beside 22 other chart libraries. Their facts come from each library's own pages first. The page links to each product's website, and to its own online demo where the page doesn't draw its chart. Every fact's source is kept in `src/lib/comparisons/libraries/` and linked in the Markdown version of the page. The copy leads with FusionCharts' strengths without saying anything untrue about the others.
 
 - **Names and logos.** Each overview tile and sidebar row shows the library's logo, and every page says product names and logos are trademarks of their owners. This relies on nominative use, which lets a page name another product to compare with it. Counsel should confirm that showing the logos is fine. If not, the tiles can show names alone.
 - **Where each logo came from.** Each one is from the product's own site or its official GitHub organization, saved as a small WebP in `public/brand/libraries/`. Three products have no mark of their own, so their tiles show the maker's:
   - Kendo UI Charts shows Progress Telerik's.
   - ngx-charts shows Swimlane's.
   - AntV G2 shows AntV's.
+- **The playgrounds' logos.** The Integrations page shows the logos of six playground services on the buttons that open them. They come from each service's own site or GitHub organization and are saved in `public/brand/playgrounds/`. The same question goes to counsel.
+- **The charts and their code.** Each page draws the same chart in both libraries and shows the code of both. The code was written for this site from each library's documentation.
+  - Most libraries are open source, so their charts run on the page.
+  - amCharts runs under its free license, which asks for its logo on the chart and its license file with the code. Both are in place.
+  - Highcharts, ApexCharts, Syncfusion and Kendo UI don't let competing products use their software. Highcharts' free license is for personal and educational use only, and it counts a script tag as use. ApexCharts' free license stops at a revenue limit that includes the parent company. None of the four is installed, and those pages say "Preview not available" beside the code. Counsel should confirm that showing sample code for them is fine.
+  - Google allows screenshots of Google Charts, so that page shows one. Matplotlib and QuickChart draw pictures, and those pages show theirs.
+- **AI assistants.** The AI prompt tab shows the marks of the assistants it links to. They come from `@lobehub/icons-static-svg`, which is MIT licensed, and only name where each link goes.
 - **Facts that age.** Licenses, plans and download counts change. `docs/data-refresh.md` says how to refresh them.
+
+## Website
+
+- **Customer logos.** Home shows the marks of 32 companies on the customer list that fusioncharts.com publishes. The drawings are from Simple Icons, which are CC0, but each mark is its owner's trademark. Counsel should confirm that every customer agreed to be shown.
+- **Ratings.** Home and Pricing quote the averages on G2 and Capterra as text, with links. Neither site's logo is shown.
+- **Gartner's figures.** The AI Builder's example quotes yearly totals and names Gartner beside the chart. Gartner has a policy for quoting its research in marketing, so ask for its approval before launch.
 
 ## Per dashboard and source
 

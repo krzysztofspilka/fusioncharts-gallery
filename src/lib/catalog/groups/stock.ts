@@ -123,7 +123,7 @@ const items: ChartMeta[] = [
     related: ["stock-chart-with-volume", "multi-panel-time-series", "bollinger-bands", "rsi", "macd", "ichimoku-cloud"],
     icon: "candlestick",
     tall: true,
-    aspect: "1/1",
+    phoneAspect: "1/2",
   },
   {
     slug: "money-flow-chart",
@@ -137,7 +137,6 @@ const items: ChartMeta[] = [
     related: ["technical-analysis-dashboard", "on-balance-volume", "ohlc-chart", "stock-chart-with-volume", "rsi", "macd"],
     icon: "candlestick",
     tall: true,
-    aspect: "1/1",
     phoneAspect: "1/2",
   },
   {
@@ -159,7 +158,7 @@ const items: ChartMeta[] = [
     packs: ["timeseries"],
     variant: "stock-events-and-levels",
     family: "stock",
-    blurb: "Flags for highs and lows, lines for levels",
+    blurb: "A price with the news that moved it",
     tags: ["events", "flags", "support", "resistance", "annotations"],
     related: ["time-series-with-events", "candlestick", "fibonacci-retracement", "stock-chart-with-volume", "trend-channel", "candlestick-with-moving-average"],
     icon: "candlestick",
@@ -224,7 +223,7 @@ const items: ChartMeta[] = [
     tags: ["market map", "treemap", "currencies", "performance", "heat map"],
     related: ["tree-map", "monthly-returns-heat-map", "performance-comparison", "heat-map", "sunburst", "packed-bubble"],
     builtFrom: "Tree Map",
-    phoneAspect: "4/5",
+    phoneAspect: "5/7",
     minWidth: 560,
   },
   {

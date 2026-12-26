@@ -419,7 +419,7 @@ export default function SkiResort() {
   const windSubtitle = range === "live" ? (ski.sc ? "Last 3 h of storm" : "Every second, last 30 min") : range === "1h" ? "Last hour, every minute" : range === "24h" ? "Last 24 h, highest in each 10 min" : "Replay, 180 ticks to the cursor";
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         label="Resort status"
         status={head.status}
@@ -477,7 +477,7 @@ export default function SkiResort() {
         />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Resort lift map"
@@ -635,7 +635,7 @@ export default function SkiResort() {
           title="Snow and weather"
           subtitle="Fremont Pass, 2025–26 season"
           aside={
-            <label className="flex items-center gap-2 text-[13px] text-muted">
+            <label className="flex items-center gap-2 text-note text-muted">
               Replay day
               <select aria-label="Day of the 2025–26 season" value={ski.day} onChange={(e) => changeDay(Number(e.target.value))} className={cn(CONTROL, "max-w-[10rem]")}>
                 {MONTH_GROUPS.map((g) => (
@@ -651,7 +651,7 @@ export default function SkiResort() {
             </label>
           }
         >
-          <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-12">
             <div className="min-w-0 xl:col-span-8">
               <LiveChart
                 packs={CHARTS}
@@ -694,7 +694,7 @@ export default function SkiResort() {
           </div>
         </Panel>
       </div>
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real data: snow from{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {SOURCES[0].name}

@@ -3,7 +3,7 @@ import { defaultState, encodeState } from "@/lib/builder/share";
 import { chartHref } from "@/lib/catalog";
 import { dashboardHref } from "@/lib/dashboards";
 import { mapDemoHref } from "@/lib/map-demos";
-import { REDIRECTS } from "@/lib/redirects";
+import { OWN_REDIRECTS } from "@/lib/redirects";
 import { ROUTES } from "@/lib/routes";
 import { withBase } from "./helpers";
 
@@ -12,9 +12,9 @@ import { withBase } from "./helpers";
  * `pages/[...legacy].astro` writes from it, in a browser, with the query and the #fragment kept.
  */
 
-test("every old address has a page that sends the reader to its new address", async ({ request }) => {
+test("every address this site used to have still has a page that sends the reader to its new address", async ({ request }) => {
   test.setTimeout(120_000);
-  for (const { from, to } of REDIRECTS) {
+  for (const { from, to } of OWN_REDIRECTS) {
     const response = await request.get(withBase(from));
     expect(response.status(), from).toBe(200);
     expect(await response.text(), from).toContain(`<a href="${withBase(to)}">`);
@@ -44,8 +44,9 @@ const MOVES: { from: string; to: string }[] = [
   { from: "/advanced/offshore-platform", to: dashboardHref("offshore-wind") },
   { from: "/theme-editor", to: ROUTES.themeEditor },
   { from: "/chart-builder", to: ROUTES.themeEditor },
-  { from: "/lens", to: ROUTES.themeEditor },
-  { from: "/tools/lens", to: ROUTES.themeEditor },
+  { from: "/home", to: ROUTES.home },
+  { from: "/lens", to: ROUTES.lens },
+  { from: "/tools/lens", to: ROUTES.lens },
 ];
 
 /** The address in the tab. A #fragment counts only when the old address had one: the Theme Editor writes its own. */

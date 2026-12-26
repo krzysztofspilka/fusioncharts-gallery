@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export const PAGE_CONTAINER = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10";
+/** A page on its own, as wide as the site's frame (`shell` in global.css). Its edges line up with the logo and the header's last button. */
+export const PAGE_CONTAINER = "w-full px-4 sm:px-6 lg:px-3";
 
-/** Pages beside the section sidebar: the Charts, Stock, Maps and Dashboards overviews and every chart page. */
-export const SIDEBAR_PAGE = "mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-10";
+/** A page beside its section's list. Its right edge lines up with the header's last button. */
+export const SIDEBAR_PAGE = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:pl-8 lg:pr-3 xl:pl-12";
 
 export function PageHeader({
   title,
@@ -22,10 +23,10 @@ export function PageHeader({
   return (
     <header className="max-w-3xl">
       {eyebrow && <div className="mb-3">{eyebrow}</div>}
-      <h1 id={id} className={cn("text-3xl font-semibold tracking-tight sm:text-[2.4rem] sm:leading-[1.1]", inverted ? "text-white" : "text-ink")}>
+      <h1 id={id} className={cn("pop-title", inverted ? "text-white" : "text-ink")}>
         {title}
       </h1>
-      {subtitle && <p className={cn("mt-3 text-lg", inverted ? "text-white/65" : "text-muted")}>{subtitle}</p>}
+      {subtitle && <p className={cn("mt-4 text-lg leading-8", inverted ? "text-white/65" : "text-muted")}>{subtitle}</p>}
     </header>
   );
 }

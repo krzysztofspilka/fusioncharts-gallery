@@ -1,0 +1,587 @@
+/*
+ * The bar at the top of every page, and the phone's menu. It has colors of its own in both themes, as the website's
+ * pages and the demos don't share theirs.
+ */
+@layer theme, base, components, utilities;
+@layer components {
+  .bar,
+  .bar-menu {
+    --bar-ground: #fff;
+    --bar-ink: #1e0f3c;
+    --bar-quiet: #69648a;
+    --bar-line: #e3dff2;
+    --bar-soft: #f6f5fc;
+    --bar-brand: #7127ea;
+    --bar-tint: #f3ecff;
+    --bar-mark: #e0479e;
+    color: var(--bar-ink);
+  }
+  [data-theme="dark"] :is(.bar, .bar-menu),
+  :is(.bar, .bar-menu)[data-theme="dark"] {
+    --bar-ground: #100c1f;
+    --bar-ink: #f3f1fd;
+    --bar-quiet: #aaa4c8;
+    --bar-line: #2b2547;
+    --bar-soft: #1d1735;
+    --bar-brand: #c4a5ff;
+    --bar-tint: #2a1f4d;
+    --bar-mark: #f06bb5;
+  }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 1px solid var(--bar-line);
+    background: var(--bar-ground);
+  }
+  .bar[data-look="website"] {
+    position: fixed;
+    inset: 0 0 auto;
+    border-color: transparent;
+    background: none;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  .bar[data-look="website"]:is([data-moved], :has([data-open])) {
+    border-color: var(--bar-line);
+    background: rgb(255 255 255 / 0.94);
+  }
+  .bar[data-look="website"]:has([data-open]) {
+    background: var(--bar-ground);
+  }
+  .bar[data-look="website"][data-moved] {
+    backdrop-filter: blur(14px);
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    /* A pixel of the height is the line under the bar. */
+    height: calc(4rem - 1px);
+    padding: 0 1rem;
+  }
+  .bar[data-look="website"] .bar-row {
+    height: 4.75rem;
+    padding: 0 1.25rem;
+  }
+  .bar :is(a, button):focus-visible,
+  .bar-menu :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--bar-ink);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .bar-logo {
+    flex: 0 1 auto;
+    min-width: 0;
+    border-radius: 0.25rem;
+  }
+  .bar-logo img {
+    width: auto;
+    max-width: 100%;
+    height: 27px;
+    object-fit: contain;
+    object-position: left;
+    /* The logo file has the brand's indigo. Here it is as dark as the headings. */
+    filter: brightness(0.45) saturate(1.25);
+  }
+  [data-theme="dark"] .bar-logo img {
+    filter: brightness(0) invert(1);
+  }
+
+  /* In forced colors the bar takes the reader's own background, so the logo is all black or all white. */
+  @media (forced-colors: active) {
+    .bar .bar-logo img,
+    .bar-menu .bar-logo img {
+      filter: brightness(0);
+    }
+  }
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    .bar .bar-logo img,
+    .bar-menu .bar-logo img {
+      filter: brightness(0) invert(1);
+    }
+  }
+
+  .bar-nav {
+    display: none;
+  }
+  .bar-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 2.75rem;
+    padding: 0 0.8rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    color: var(--bar-ink);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .bar-item svg {
+    opacity: 0.65;
+    transition: rotate 0.2s;
+  }
+  .bar-item:is(:hover, [aria-expanded="true"], [aria-current], [data-here]) {
+    color: var(--bar-brand);
+  }
+  /* An item whose panel is open stands out as what can be pressed does. */
+  .bar-item[aria-expanded="true"] {
+    border-color: var(--bar-ink);
+    background: var(--bar-ground);
+    box-shadow: 3px 3px 0 var(--bar-mark);
+    color: var(--bar-ink);
+  }
+  .bar-item[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+
+  /* Every panel opens in the same place, in the middle of the bar. The room above the box is part of the panel, so the pointer can cross it. */
+  .bar-panel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: min(61rem, calc(100vw - 2rem));
+    padding-top: 0.6rem;
+    translate: -50% -0.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.16s, translate 0.2s, visibility 0s 0.2s;
+  }
+  [data-open] > .bar-panel {
+    translate: -50% 0;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .bar-box {
+    --side: #7127ea;
+    --side-ink: #fff;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    overflow: hidden;
+    border: 2px solid var(--bar-ink);
+    border-radius: 18px;
+    background: var(--bar-ground);
+  }
+  .bar-box:is([data-panel="AI"], [data-panel="Demos"], [data-panel="Developers"]) {
+    --side-ink: #1e0f3c;
+  }
+  .bar-box[data-panel="AI"] {
+    --side: #ff9fd0;
+  }
+  .bar-box[data-panel="Demos"] {
+    --side: #ffd84a;
+  }
+  .bar-box[data-panel="Developers"] {
+    --side: #8fe9c6;
+  }
+  .bar-box[data-panel="Enterprise"] {
+    --side: #1e0f3c;
+  }
+  .bar-main {
+    display: grid;
+    align-content: center;
+    padding: 1.1rem;
+  }
+
+  /* Pointing at a link lifts it onto a solid block of color. */
+  .bar-main a {
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: var(--bar-ground);
+    font-weight: 600;
+    transition: translate 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .bar-main a:is(:hover, :focus-visible) {
+    translate: -3px -3px;
+    border-color: var(--bar-ink);
+    outline: none;
+    box-shadow: 6px 6px 0 var(--pop, #7127ea);
+  }
+  .bar-main a[aria-current] {
+    color: var(--bar-brand);
+  }
+
+  .bar-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem 0.5rem;
+  }
+  /* Four cards have the panel to themselves, so they fill it. */
+  .bar-cards:not(:has(li:nth-child(5))) a {
+    min-height: 7.5rem;
+    padding-inline: 1.1rem;
+    font-size: 1.0625rem;
+  }
+  .bar-cards:not(:has(li:nth-child(5))) .product-icon {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+  .bar-cards a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem;
+  }
+  .bar-cards strong {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .bar-cards strong + span {
+    color: var(--bar-quiet);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .bar-main li:nth-child(4n + 2) {
+    --pop: #2f8cff;
+  }
+  .bar-main li:nth-child(4n + 3) {
+    --pop: #12b981;
+  }
+  .bar-main li:nth-child(4n) {
+    --pop: #e0479e;
+  }
+  :is(.bar-cards, .bar-menu-cards) small {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 99px;
+    background: #ffe08a;
+    color: #1e0f3c;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .bar-groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .bar-groups p {
+    padding: 0.25rem 0.8rem 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .bar-groups a,
+  .bar-more a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .bar-main :is(.bar-groups, .bar-more) a:is(:hover, :focus-visible) {
+    translate: -2px -2px;
+    box-shadow: 4px 4px 0 var(--pop, #7127ea);
+  }
+  .bar-more {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--bar-line);
+  }
+  .bar-more a {
+    font-size: 1rem;
+  }
+
+  /* The block of color at a panel's end. */
+  .bar-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.4rem 1.4rem 1.9rem;
+    border-left: 2px solid var(--bar-ink);
+    background: var(--side);
+    color: var(--side-ink);
+  }
+  .bar-side > p {
+    margin-top: auto;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .bar-side a:focus-visible {
+    outline-color: var(--side-ink);
+  }
+  .bar-side-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    align-self: start;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .bar-side-go svg {
+    transition: translate 0.18s;
+  }
+  .bar-side-go:hover svg {
+    translate: 5px 0;
+  }
+  .bar-side :is(.bar-side-links, .bar-logos) {
+    margin-bottom: auto;
+  }
+  .bar-side:has(.bar-side-links, .bar-logos) > p {
+    margin-top: 0;
+  }
+  .bar-side-links a {
+    display: block;
+    padding: 0.55rem 0;
+    border-bottom: 2px solid color-mix(in srgb, var(--side-ink) 18%, transparent);
+    font-size: 1.125rem;
+    font-weight: 600;
+    transition: padding 0.18s, border-color 0.18s;
+  }
+  .bar-side-links a:hover {
+    padding-left: 0.5rem;
+    border-color: var(--side-ink);
+  }
+  .bar-logos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+  }
+  .bar-logos a {
+    display: grid;
+    place-items: center;
+    height: 3.4rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: #fff;
+    color: #1e0f3c;
+    transition: translate 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .bar-logos a:is(:hover, :focus-visible) {
+    translate: -2px -2px;
+    border-color: #1e0f3c;
+    outline: none;
+    box-shadow: 4px 4px 0 #1e0f3c;
+  }
+
+  .bar-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+  }
+  .bar-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 8px;
+    color: var(--bar-ink);
+    cursor: pointer;
+    transition: background-color 0.18s, translate 0.18s, box-shadow 0.18s;
+  }
+  .bar-icon:has(select:focus-visible) {
+    background: var(--bar-soft);
+  }
+  .bar-icon:hover {
+    translate: -1px -1px;
+    background: var(--bar-ground);
+    box-shadow: inset 0 0 0 1.5px var(--bar-ink), 3px 3px 0 var(--bar-brand);
+  }
+  .bar-icon:active {
+    translate: 0 0;
+    box-shadow: inset 0 0 0 1.5px var(--bar-ink);
+  }
+  .bar-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    margin-left: 0.4rem;
+    padding: 0 1.05rem;
+    border-radius: 6px;
+    background: #7127ea;
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: translate 0.18s, box-shadow 0.18s;
+  }
+  /* The buttons lift onto a block, as all of the site's do. */
+  .bar-button:hover {
+    translate: -2px -2px;
+    box-shadow: 4px 4px 0 var(--bar-ink);
+  }
+  .bar-button:active {
+    translate: 0 0;
+    box-shadow: 0 0 0 var(--bar-ink);
+  }
+  .bar-button-quiet {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--bar-ink);
+    color: var(--bar-ink);
+  }
+  .bar-button-quiet:hover {
+    box-shadow: inset 0 0 0 1.5px var(--bar-ink), 4px 4px 0 var(--bar-brand);
+  }
+  .bar-button-quiet:active {
+    box-shadow: inset 0 0 0 1.5px var(--bar-ink), 0 0 0 var(--bar-brand);
+  }
+  .bar[data-look="website"] .bar-button {
+    min-height: 2.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .bar-row,
+    .bar[data-look="website"] .bar-row {
+      padding: 0 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .bar-row,
+    .bar[data-look="website"] .bar-row {
+      height: calc(4.5rem - 1px);
+      padding: 0 0.75rem;
+    }
+    .bar[data-look="website"] .bar-row {
+      height: 5.75rem;
+    }
+    .bar[data-look="website"] .bar-logo img {
+      height: 32px;
+    }
+    /* The logo and the buttons take as much room as each other, so the menu stands in the middle. */
+    .bar-logo,
+    .bar-end {
+      flex: 1 0 0;
+      width: 0;
+    }
+    .bar-end {
+      justify-content: flex-end;
+    }
+    .bar-row {
+      position: relative;
+    }
+    .bar-nav {
+      display: block;
+      align-self: stretch;
+    }
+    .bar-nav > ul {
+      display: flex;
+      height: 100%;
+    }
+    /* A name's place reaches down to its panel, so the pointer can go from one to the other. */
+    .bar-nav > ul > li {
+      display: flex;
+      align-items: center;
+    }
+  }
+  .bar-menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background: var(--bar-ground);
+  }
+  .bar-menu[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .bar-menu-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: 4.75rem;
+    padding: 0 1.25rem;
+  }
+  .bar-menu nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 1.25rem 1rem;
+  }
+  .bar-menu :is(details, .bar-menu-link) {
+    border-top: 1px solid var(--bar-line);
+  }
+  .bar-menu :is(summary, .bar-menu-link) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    cursor: pointer;
+    list-style: none;
+  }
+  .bar-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .bar-menu summary svg {
+    opacity: 0.6;
+    transition: rotate 0.2s;
+  }
+  .bar-menu details[open] summary svg {
+    rotate: 180deg;
+  }
+  .bar-menu details > div {
+    padding-bottom: 0.9rem;
+  }
+  .bar-menu p {
+    color: var(--bar-quiet);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .bar-menu li a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+  .bar-menu-cards {
+    padding-bottom: 0.9rem;
+  }
+  .bar-menu .bar-menu-cards a {
+    gap: 0.9rem;
+    min-height: 3.75rem;
+  }
+  .bar-menu-cards strong {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+  }
+  .bar-menu a[aria-current] {
+    color: var(--bar-brand);
+  }
+  .bar-menu > .bar-button {
+    flex: none;
+    min-height: 3.25rem;
+    margin: 0.75rem 1.25rem 1.5rem;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar *,
+  .bar-menu * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

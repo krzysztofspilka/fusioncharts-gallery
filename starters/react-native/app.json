@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Solar electricity",
+    "slug": "fusioncharts-react-native",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android", "web"],
+    "web": { "bundler": "metro" },
+    "ios": {
+      "bundleIdentifier": "com.example.solar",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Saves a picture of the chart when you download it.",
+        "NSPhotoLibraryAddUsageDescription": "Saves a picture of the chart when you download it."
+      }
+    },
+    "android": { "package": "com.example.solar" },
+    "plugins": [
+      ["expo-build-properties", { "android": { "extraMavenRepos": ["$rootDir/../node_modules/@notifee/react-native/android/libs"] } }],
+      ["react-native-share", { "ios": [], "android": [] }]
+    ]
+  }
+}

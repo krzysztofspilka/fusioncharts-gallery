@@ -351,7 +351,7 @@ export function Key({ color, label, kind = "box", alpha = 1 }: { color: string; 
 
 export function KeyList({ children, label = "Chart key", className }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <ul className={cn("mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
+    <ul className={cn("mt-3 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted", className)} aria-label={label}>
       {children}
     </ul>
   );
@@ -409,7 +409,7 @@ export function SwapBar({
   return (
     <div className="mt-3 grid gap-3 rounded-xl border border-line p-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
       <div className="min-w-0">
-        <p className="text-[15px] font-medium text-ink">
+        <p className="text-[0.9375rem] font-medium text-ink">
           {flightName(leg)}, {AIRPORTS[NET.org[leg]].code} to {AIRPORTS[NET.dst[leg]].code}
         </p>
         <p className="text-sm text-muted">
@@ -485,8 +485,8 @@ export function PaxTable({ groups, title, onClose }: { groups: PaxGroup[]; title
     <div className="mt-3 rounded-xl border border-line p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-[15px] font-medium text-ink">{title}</p>
-          <p className="text-[13px] text-muted">
+          <p className="text-[0.9375rem] font-medium text-ink">{title}</p>
+          <p className="text-note text-muted">
             {pax} passengers in {groups.length} bookings
           </p>
         </div>
@@ -494,9 +494,9 @@ export function PaxTable({ groups, title, onClose }: { groups: PaxGroup[]; title
           Close list
         </button>
       </div>
-      <div className="mt-2 overflow-x-auto">
+      <div className="mt-2 overflow-x-auto" role="region" aria-label="Table of bookings" tabIndex={0}>
         <table className="w-full min-w-[460px] text-left text-sm">
-          <thead className="text-[13px] text-muted">
+          <thead className="text-note text-muted">
             <tr>
               <th scope="col" className="py-1 pr-3 font-medium">
                 Booking
@@ -530,7 +530,7 @@ export function PaxTable({ groups, title, onClose }: { groups: PaxGroup[]; title
           </tbody>
         </table>
       </div>
-      {groups.length > shown.length && <p className="mt-1.5 text-[13px] text-muted">{groups.length - shown.length} more bookings not shown</p>}
+      {groups.length > shown.length && <p className="mt-1.5 text-note text-muted">{groups.length - shown.length} more bookings not shown</p>}
     </div>
   );
 }

@@ -1,15 +1,16 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type FrameLocator, type Locator, type Page } from "@playwright/test";
 import { ABOUT_TITLE, STEPS_TITLE } from "@/lib/about";
 import { getIntegration, INTEGRATION_GROUPS, INTEGRATIONS, INTEGRATIONS_TAGLINE, integrationHref, integrationTitle } from "@/lib/integrations";
 import { integrationAbout } from "@/lib/integrations/about";
 import { integrationCode, sharedCode } from "@/lib/integrations/code";
+import { installWith, runnersFor } from "@/lib/integrations/install";
 import { PLAYGROUNDS, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
 import { ROUTES } from "@/lib/routes";
-import { chartsDrawn, collectErrors, hydrated, visit, withBase } from "./helpers";
+import { chartsDrawn, collectErrors, hydrated, openFromMenu, visit, withBase } from "./helpers";
 
 /**
- * The Integrations section: the menu item, the catalog, and every integration's page with its card and its text. Each live demo
- * gets a real click, and its charts must draw something new in answer.
+ * The Integrations section: the menu item, the catalog, and every integration's page with its card and its text. Each demo
+ * gets a real click, and its charts must draw something new in answer. An example project runs in a frame of its own.
  */
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
@@ -123,26 +124,21 @@ async function pickFirstBar(demo: Locator, page: Page) {
 
 test("the menu item opens the page", async ({ page }) => {
   await visit(page, ROUTES.charts);
-  if (isDesktop(page)) {
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^Integrations/ }).click();
-  } else {
-    await page.getByRole("button", { name: "Site menu" }).click();
-    await page.getByRole("menuitem", { name: /^Integrations/ }).click();
-  }
+  await openFromMenu(page, "Integrations");
   await expect(page).toHaveURL(withBase(ROUTES.integrations));
   await hydrated(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Integrations");
 });
 
-test("the menu fits on one line at its narrowest", async ({ page }) => {
+test("the header fits on one line at its narrowest", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await visit(page, ROUTES.integrations);
-  const menu = page.getByRole("navigation", { name: "Primary" });
-  await expect(menu.getByRole("link", { name: "Integrations" })).toBeVisible();
+  const items = page.getByRole("banner").locator(".bar-item, .bar-button").filter({ visible: true });
+  await expect(items.first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   // The text of an item that wraps is taller than one line of 20 px.
-  const heights = await menu.getByRole("link").evaluateAll((links) => links.map((link) => { const text = document.createRange(); text.selectNodeContents(link.firstChild!); return text.getBoundingClientRect().height; }));
-  expect(Math.max(...heights)).toBeLessThan(24);
+  const heights = await items.evaluateAll((all) => all.map((item) => { const text = document.createRange(); text.selectNodeContents(item.firstChild!); return text.getBoundingClientRect().height; }));
+  expect(Math.max(...heights)).toBeLessThan(30);
 });
 
 test("every integration has a tile in its group that opens its page", async ({ page }) => {
@@ -161,7 +157,7 @@ test("every integration has a tile in its group that opens its page", async ({ p
   expect(errors).toEqual([]);
 });
 
-for (const { id, name, line, opens } of PLAYGROUNDS) {
+for (const { id, name, opens } of PLAYGROUNDS) {
   test(`the ${name} tile opens its example in a new tab`, async ({ page, context }) => {
     // The service itself stays out of the test. Its answer here is a page that says what it received.
     const address = "href" in opens ? opens.href : opens.action;
@@ -177,9 +173,8 @@ for (const { id, name, line, opens } of PLAYGROUNDS) {
     await visit(page, ROUTES.integrations);
     const tile = page.locator(`[data-playground="${id}"]`).getByRole("href" in opens ? "link" : "button");
     await expect(tile).toContainText(name);
-    await expect(tile).toContainText(line);
-    const picture = tile.locator("img");
-    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(640);
+    const logo = tile.locator("img");
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(128);
 
     const opened = context.waitForEvent("page");
     await tile.click();
@@ -213,14 +208,110 @@ for (const slug of Object.keys(ACTIONS)) {
   });
 }
 
-for (const integration of INTEGRATIONS.filter((item) => item.kind === "project")) {
-  test(`${integration.name}: the page shows its project`, async ({ page }) => {
+const later = (demo: FrameLocator) => demo.getByRole("slider").press("ArrowRight");
+const earlier = (demo: FrameLocator) => demo.getByRole("slider").press("ArrowLeft");
+/** Clicks one of the bars a chart draws, counted from its first. */
+const clickBar = (index: number) => (demo: FrameLocator) => demo.locator("[class$=plot-group] > rect").nth(index).click();
+
+/** What a reader does in each example project. */
+const PROJECT_ACTIONS: Record<string, (demo: FrameLocator) => Promise<unknown>> = {
+  "ai-sdk": async (demo) => {
+    // The page holds answers to its sample questions, and says so when it gets another one.
+    await demo.getByRole("textbox").fill("Will it rain?");
+    await demo.getByRole("button", { name: "Draw it" }).click();
+    await expect(demo.getByText(/runs no model/)).toBeVisible();
+    await demo.getByRole("button", { name: "Which country made the most in 2020?" }).click();
+    await expect(demo.getByRole("img", { name: "Solar electricity in 2020" })).toBeVisible();
+  },
+  angular: earlier,
+  aspnet: (demo) => demo.getByRole("link", { name: "By region" }).click(),
+  blazor: (demo) => demo.getByRole("link", { name: "Steps of ten" }).click(),
+  django: (demo) => demo.getByRole("link", { name: "2020" }).click(),
+  drizzle: (demo) => demo.getByRole("radio", { name: "Brazil" }).click(),
+  duckdb: later,
+  ember: (demo) => demo.getByRole("button", { name: "2021" }).click(),
+  expo: (demo) => demo.getByRole("button", { name: "Japan" }).click(),
+  hono: later,
+  ionic: earlier,
+  java: earlier,
+  javascript: earlier,
+  jquery: (demo) => demo.locator("#first").selectOption("Spain"),
+  nestjs: earlier,
+  "next-themes": async (demo) => {
+    await demo.getByRole("radio", { name: "Light" }).click();
+    await expect(demo.locator("html")).toHaveClass(/light/);
+    await demo.getByRole("radio", { name: "Dark" }).click();
+  },
+  nextjs: (demo) => demo.getByRole("combobox").selectOption("Italy"),
+  nuxt: clickBar(1),
+  php: (demo) => demo.getByRole("link", { name: "Since 2020" }).click(),
+  playwright: clickBar(3),
+  prisma: later,
+  rails: (demo) => demo.getByRole("link", { name: "Most growth" }).click(),
+  react: (demo) => demo.getByRole("button", { name: "Pie" }).click(),
+  "react-native": (demo) => demo.getByRole("button", { name: "The year before" }).click(),
+  "react-router": (demo) => demo.getByRole("link", { name: "United States" }).click(),
+  solidjs: later,
+  sqlalchemy: later,
+  storybook: async (demo) => {
+    // On a phone the list of stories opens from a bar at the bottom.
+    const story = demo.getByRole("row", { name: "Doughnut" });
+    const list = demo.getByRole("button", { name: "Open navigation menu" });
+    await expect(story.or(list).first()).toBeVisible();
+    if (await list.isVisible()) await list.click();
+    await story.click();
+  },
+  svelte: (demo) => demo.getByRole("button", { name: /share/i }).click(),
+  sveltekit: (demo) => demo.getByRole("link", { name: "2019" }).click(),
+  "tanstack-start": (demo) => demo.getByRole("link", { name: "United States" }).click(),
+  trpc: (demo) => demo.getByRole("combobox").first().selectOption("2015"),
+  typeorm: later,
+  vite: earlier,
+  vue: (demo) => demo.getByRole("checkbox").last().click(),
+};
+
+const PROJECTS = INTEGRATIONS.filter((integration) => integration.kind === "project");
+
+test("every example project has an action to test", () => {
+  expect(Object.keys(PROJECT_ACTIONS).sort()).toEqual(PROJECTS.map(({ slug }) => slug).sort());
+});
+
+for (const integration of PROJECTS) {
+  test(`${integration.name}: the project runs on its page, answers a click and takes the card's theme`, async ({ page }) => {
     const errors = collectErrors(page);
     await visit(page, integrationHref(integration.slug));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(integrationTitle(integration));
-    const picture = page.getByRole("img", { name: /^The example project/ }).filter({ visible: true });
-    await expect(picture).toHaveCount(1);
-    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(800);
+    const frame = page.locator("iframe[data-live-project]");
+    await expect(frame).toHaveAttribute("title", `${integration.name} demo`);
+    await frame.scrollIntoViewIfNeeded();
+    const demo = page.frameLocator("iframe[data-live-project]");
+    // Storybook shows its charts in a frame of its own.
+    const inside = integration.slug === "storybook" ? demo.frameLocator("#storybook-preview-iframe") : demo;
+    const charts = inside.locator(".fusioncharts-container");
+    // A link in the demo can load a new page. Nothing is drawn while the old one goes away.
+    const drawn = () => charts.locator("svg, canvas").evaluateAll((all) => all.map((chart) => chart.outerHTML.replace(/(id|clip-path|xlink:href|href)="[^"]*"/g, "")).join()).catch(() => "");
+    await expect(charts.first().locator("svg, canvas").first()).toBeVisible();
+    /** Waits until the charts have stopped moving, and gives what they draw. */
+    const still = async () => {
+      let last = "";
+      await expect.poll(async () => { const now = await drawn(); const same = now !== "" && now === last; last = now; return same; }, { intervals: [400] }).toBe(true);
+      return last;
+    };
+
+    const first = await still();
+    await PROJECT_ACTIONS[integration.slug](demo);
+    await expect.poll(async () => ["", first].includes(await drawn())).toBe(false);
+
+    const theme = page.getByRole("combobox", { name: "Chart theme" });
+    await theme.selectOption("light");
+    // next-themes has a switch of its own, which this test left on dark.
+    const light = await still();
+    if (integration.slug !== "next-themes") {
+      await theme.selectOption("dark");
+      await expect.poll(async () => ["", light].includes(await drawn())).toBe(false);
+    }
+    // The frame is as tall as the demo and as wide as the card, so neither scrolls.
+    await expect.poll(() => frame.evaluate((element: HTMLIFrameElement) => { const { scrollHeight, clientHeight, scrollWidth, clientWidth } = element.contentDocument!.documentElement; return Math.max(scrollHeight - clientHeight, scrollWidth - clientWidth); })).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
@@ -258,15 +349,17 @@ for (const integration of INTEGRATIONS) {
 
     await tab(page, "Install").click();
     await expect(shownCode(page)).toContainText(integration.install.split("\n")[0]);
-    await tab(page, "pnpm").click();
-    await expect(shownCode(page)).toContainText(/pnpm (add|create|dlx)/);
+    for (const runner of runnersFor(integration.install)) {
+      await tab(page, runner).click();
+      await expect(shownCode(page)).toContainText(installWith(runner, integration.install).split("\n")[0]);
+    }
     await tab(page, "AI prompt").click();
     await expect(shownCode(page)).toContainText(integrationTitle(integration));
 
     await expect(card(page).getByRole("link", { name: "Markdown", exact: true })).toHaveAttribute("href", withBase(`${integrationHref(integration.slug)}.md`));
     await expect(card(page).getByRole("link", { name: `Read docs for ${integration.name}` })).toHaveAttribute("href", integration.docs);
 
-    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([integration.kind === "live" ? "Demo" : "Example project", ABOUT_TITLE, STEPS_TITLE]);
+    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(["Demo", ABOUT_TITLE, STEPS_TITLE]);
     await expect(page.locator("main").getByRole("heading", { level: 3, name: integrationAbout(integration.slug).subject, exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
@@ -293,15 +386,6 @@ test("Build with AI opens the prompt for the page's own integration", async ({ p
   await expect(tab(page, "Install")).toHaveAttribute("aria-selected", "true");
   await expect(tab(page, "AI prompt")).toHaveAttribute("aria-selected", "true");
   await expect(shownCode(page)).toContainText("FusionCharts with Zustand");
-});
-
-test("an example project's picture follows the card's theme", async ({ page }) => {
-  await visit(page, integrationHref("nextjs"));
-  const picture = page.getByRole("img", { name: /^The example project/ });
-  for (const mode of ["light", "dark"]) {
-    await page.getByRole("combobox", { name: "Chart theme" }).selectOption(mode);
-    await expect(picture).toHaveAttribute("src", withBase(`/integrations/nextjs-${mode}.webp`));
-  }
 });
 
 test("a menu inside a demo works in fullscreen, and the first Escape closes only the menu", async ({ page }) => {

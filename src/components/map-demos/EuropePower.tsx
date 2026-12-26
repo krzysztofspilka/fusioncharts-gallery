@@ -466,7 +466,7 @@ function CountryPanel({
       </div>
       <div>
         <h4 className="text-xs font-medium text-muted">{selected ? "Exports and imports by neighbor, MW" : "Net exports by country, MW"}</h4>
-        <p className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] text-dim">
+        <p className="mt-0.5 flex flex-wrap gap-x-3 text-2xs text-dim">
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-sm" style={{ backgroundColor: accent }} aria-hidden="true" />
             Exporting, right of zero

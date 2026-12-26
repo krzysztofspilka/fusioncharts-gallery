@@ -4,6 +4,7 @@ import { dashboardHref } from "@/lib/dashboards";
 import { MAP_CHART_DEMOS, MAP_DEMOS, mapDemoHref } from "@/lib/map-demos";
 import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
+import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { withBase } from "./helpers";
 
 /**
@@ -15,7 +16,8 @@ test.use({ javaScriptEnabled: false });
 
 /** One page of each kind. */
 const SAMPLES: { name: string; path: string }[] = [
-  { name: "home", path: ROUTES.home },
+  { name: "story", path: ROUTES.story },
+  ...WEBSITE_PAGES,
   { name: "charts gallery", path: ROUTES.charts },
   { name: "chart demo", path: chartHref({ slug: "column-chart" }) },
   { name: "stock gallery", path: ROUTES.stock },
@@ -31,6 +33,11 @@ const SAMPLES: { name: string; path: string }[] = [
   { name: "Data sources", path: ROUTES.dataSources },
   { name: "Integrations", path: ROUTES.integrations },
   { name: "data source page", path: dataSourceHref("json") },
+  { name: "docs", path: ROUTES.docs },
+  { name: "docs section", path: "/docs/charts" },
+  { name: "docs guide", path: "/docs/charts/column-and-bar" },
+  { name: "docs settings", path: "/docs/api/settings/column2d" },
+  { name: "docs methods", path: "/docs/api/methods" },
 ];
 
 const decode = (text: string): string =>
@@ -224,7 +231,7 @@ test.describe("headings and content without JavaScript", () => {
   }
 
   test("the home page's story is in its HTML: chapters, copy and quotations", async ({ page }) => {
-    await page.goto(withBase(ROUTES.home));
+    await page.goto(withBase(ROUTES.story));
     const story = await page.evaluate(() => ({
       h1: document.querySelector("h1")?.textContent?.trim() ?? "",
       h2: [...document.querySelectorAll("main h2")].map((h) => h.textContent?.trim() ?? ""),

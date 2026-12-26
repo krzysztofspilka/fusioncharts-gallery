@@ -37,7 +37,7 @@ export function LiveControls({
         const value = values[c.id];
         if (c.kind === "hint") {
           return (
-            <p key={c.id} className="pointer-events-auto flex min-w-0 items-center gap-1.5 text-[13px] leading-5 text-ink">
+            <p key={c.id} className="pointer-events-auto flex min-w-0 items-center gap-1.5 text-note leading-5 text-ink">
               <GestureIcon gesture={c.gesture} />
               {c.label}
             </p>
@@ -49,7 +49,7 @@ export function LiveControls({
               key={c.id}
               type="button"
               onClick={() => onChange(c.id, true)}
-              className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-control-line bg-control px-2.5 text-xs font-medium text-ink transition hover:border-muted hover:bg-control-hover"
+              className="pop-button pointer-events-auto"
             >
               <ResetIcon size={14} />
               {c.label}
@@ -64,7 +64,7 @@ export function LiveControls({
               // A Play/Pause button names its next action, so its label carries the state instead of a pressed flag.
               aria-pressed={c.labelOn ? undefined : value === true}
               onClick={() => onChange(c.id, value !== true)}
-              className="pointer-events-auto rounded-lg border border-line bg-surface/90 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur transition hover:border-line-strong aria-pressed:border-brand/60 aria-pressed:bg-brand/10"
+              className="pop-button pointer-events-auto"
             >
               {value === true && c.labelOn ? c.labelOn : c.label}
             </button>
@@ -72,9 +72,9 @@ export function LiveControls({
         }
         if (c.kind === "select") {
           return (
-            <label key={c.id} className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-surface/90 px-2.5 py-1 text-xs text-muted backdrop-blur">
+            <label key={c.id} className="pointer-events-auto flex min-h-9.5 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-note text-muted">
               {c.label}
-              <select value={String(value)} onChange={(e) => onChange(c.id, e.target.value)} className="bg-transparent text-xs font-medium text-ink">
+              <select value={String(value)} onChange={(e) => onChange(c.id, e.target.value)} className="bg-transparent text-note font-medium text-ink">
                 {c.options.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -85,7 +85,7 @@ export function LiveControls({
           );
         }
         return (
-          <label key={c.id} className="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-surface/90 px-2.5 py-1 text-xs text-muted backdrop-blur">
+          <label key={c.id} className="pointer-events-auto flex min-h-9.5 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-note text-muted">
             {c.label}
             <input
               type="range"

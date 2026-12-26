@@ -256,7 +256,7 @@ export default function PharmaPipeline() {
   const areaKeys = AREAS.map((a) => <Key key={a.id} color={AREA_COLOR[mode][a.id]} label={a.name} />);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar status={status} title={title} detail={detail} meta={fullDate(state.day)} label="Portfolio status">
         {over ? (
           <button type="button" className={CONTROL} onClick={() => setState(replayYear)}>
@@ -301,7 +301,7 @@ export default function PharmaPipeline() {
         />
       </KpiGrid>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           title="Approvals by year"
           subtitle={`Eight in ten futures end with ${snap.low} to ${snap.high}`}
@@ -368,7 +368,7 @@ export default function PharmaPipeline() {
         </Legend>
       </Panel>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           title={candidate.name}
           subtitle={`${candidate.target}, ${PHASES[candidate.phase].toLowerCase()}`}
@@ -398,7 +398,7 @@ export default function PharmaPipeline() {
           </dl>
           <CallControl outlook={own} phaseName={candidate.phase === 0 ? "Preclinical" : PHASES[candidate.phase]} published={own.published} onCall={(result) => setState((s) => callResult(s, selected, result))} />
           <div className="mt-4 border-t border-line pt-4">
-            <p className="text-[13px] font-medium text-ink">Of 100 candidates like it</p>
+            <p className="text-note font-medium text-ink">Of 100 candidates like it</p>
             <div className="mt-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-4">
               <Chart
                 key={look}
@@ -448,7 +448,7 @@ export default function PharmaPipeline() {
         />
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel title={`How many approvals by ${LAST_YEAR}`} simulated className="xl:col-span-5">
           <Chart
             key={look}
@@ -480,7 +480,7 @@ export default function PharmaPipeline() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           title="How often each phase works"
           subtitle={phase === 3 ? "Real programs that went from phase 3 to approval" : `Real programs that moved on from phase ${phase}`}
@@ -541,7 +541,7 @@ export default function PharmaPipeline() {
         </Legend>
       </Panel>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real data: trial sizes and lengths from <Source index={0} />, with medians worked out by us. Approvals from the <Source index={1} />. Success rates from a <Source index={2} /> (CC BY 4.0) and a{" "}
         <Source index={3} />. {COMPANY} and everything about it is simulated.
       </p>

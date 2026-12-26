@@ -1,17 +1,27 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/docs/*.mjs"
+  ],
   "ignore": [
     "public/data/sources/*.jsonp.js",
+    "public/comparisons/ngx-charts.js",
+    "public/integrations/live/**",
     "starters/**",
     "src/components/integrations/reader/**"
   ],
   "ignoreIssues": {
+    "src/lib/comparisons/code/**": [
+      "exports",
+      "unlisted"
+    ],
     "src/components/integrations/demos/**": [
       "exports",
       "types"
     ]
   },
   "ignoreBinaries": [
-    "pdftotext"
+    "pdftotext",
+    "uv"
   ]
 }

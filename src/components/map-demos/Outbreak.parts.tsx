@@ -8,7 +8,7 @@ import type { ChartMode } from "@/lib/skins";
 import { CIRCLE, circleRadius, FIRST, RAMP, timeRows, TIME_SCHEMA, timeSource, VARIANT_LINK } from "@/components/map-demos/Outbreak.charts";
 import { VARIANT, type Series, type Timeline } from "@/components/map-demos/Outbreak.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -63,7 +63,7 @@ export function MapKey({ mode, width, drill }: { mode: ChartMode; width: number;
       <div className="min-w-0">
         <p className={LABEL}>New cases per 100,000, 7-day average</p>
         <div className="mt-1.5 h-2.5 w-56 max-w-full rounded-full" style={{ backgroundImage: `linear-gradient(to right, ${stops})` }} aria-hidden="true" />
-        <div className="mt-1 flex w-56 max-w-full justify-between font-mono text-[11px] tabular-nums text-dim">
+        <div className="mt-1 flex w-56 max-w-full justify-between font-mono text-2xs tabular-nums text-dim">
           {RAMP.map((r) => (
             <span key={r.value}>{r.value === 100 ? "100+" : r.value}</span>
           ))}
@@ -81,7 +81,7 @@ export function MapKey({ mode, width, drill }: { mode: ChartMode; width: number;
                     <svg width={r * 2 + 2} height={r * 2 + 2} aria-hidden="true">
                       <circle cx={r + 1} cy={r + 1} r={r} fill={CIRCLE[mode]} fillOpacity={0.38} stroke={CIRCLE[mode]} strokeOpacity={0.9} />
                     </svg>
-                    <span className="font-mono text-[11px] tabular-nums text-dim">{n >= 1e6 ? `${n / 1e6}M` : `${n / 1e3}K`}</span>
+                    <span className="font-mono text-2xs tabular-nums text-dim">{n >= 1e6 ? `${n / 1e6}M` : `${n / 1e3}K`}</span>
                   </span>
                 );
               })}
@@ -149,10 +149,10 @@ export function FirstCases({ items, mode, empty }: { items: LogItem[]; mode: Cha
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline justify-between gap-2">
               <span className="truncate text-sm font-medium text-ink">{it.place}</span>
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-dim">{it.date}</span>
+              <span className="shrink-0 font-mono text-2xs tabular-nums text-dim">{it.date}</span>
             </span>
             <span className="block text-xs leading-5 text-muted">
-              {it.kind === "variant" && <span className="mr-1.5 rounded border border-line-strong px-1 py-px text-[10px] font-medium uppercase tracking-wide text-ink">{VARIANT}</span>}
+              {it.kind === "variant" && <span className="mr-1.5 rounded border border-line-strong px-1 py-px text-[11px] font-medium uppercase tracking-wide text-ink">{VARIANT}</span>}
               {it.detail}
             </span>
           </span>
@@ -197,5 +197,5 @@ export function TimeChart({
 }
 
 export function Pill({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn("rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted", className)}>{children}</span>;
+  return <span className={cn("rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted", className)}>{children}</span>;
 }

@@ -425,7 +425,7 @@ export default function F1PitWall() {
           : `${lapText}, green flag`;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         status={trackStatus}
         title={headline}
@@ -472,7 +472,7 @@ export default function F1PitWall() {
         <KpiTile label="Pit window" value={k.window.open ? "Open" : "Closed"} note={k.window.text} />
       </KpiGrid>
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title="Race trace"
@@ -516,7 +516,7 @@ export default function F1PitWall() {
           {picked && <PitDetail stop={picked} onClose={() => setPitPick(null)} />}
         </Panel>
 
-        <div className="flex min-w-0 flex-col gap-4 sm:gap-5 md:col-span-2 xl:col-span-4">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6 md:col-span-2 xl:col-span-4">
           <Panel
             title="Pit rejoin"
             subtitle="If you box this lap"
@@ -603,7 +603,7 @@ export default function F1PitWall() {
           </KeyList>
         </Panel>
 
-        <div className="flex min-w-0 flex-col gap-4 sm:gap-5 md:col-span-2 xl:col-span-5">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6 md:col-span-2 xl:col-span-5">
           <Panel
             title="Track position"
             subtitle={`${CIRCUIT}, ${replay ? `end of lap ${rLap}` : "live"}`}
@@ -752,7 +752,7 @@ export default function F1PitWall() {
             <div className="flex w-[64px] shrink-0 flex-col items-center gap-1 pb-8 pt-3">
               <BatteryBar soc={soc} status={socStatus} label={`Battery charge now, ${Math.round(soc)} percent`} />
               <span className={cn("text-xs font-medium tabular-nums", statusText(socStatus))}>{Math.round(soc)}%</span>
-              <span className="text-[11px] text-muted">Now</span>
+              <span className="text-2xs text-muted">Now</span>
             </div>
           </div>
           <KeyList label="Energy key" className="mt-2">

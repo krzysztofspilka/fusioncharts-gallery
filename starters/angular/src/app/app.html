@@ -6,6 +6,6 @@
         Year <input type="range" [min]="first" [max]="last" [value]="year()" (input)="setYear($event)" /> {{ year() }}
       </label>
     </p>
-    <fusion-chart type="doughnut2d" [height]="410" [source]="source()" [label]="'Shares of solar electricity in eight countries in ' + year()" (selected)="pick($event)" />
+    <fusioncharts type="doughnut2d" width="100%" height="410" [dataSource]="source()" (dataplotClick)="pick($event.dataObj)" />
   </div>
 </main>

@@ -296,7 +296,7 @@ export default function EvFactory() {
   const crew = crewAt(choices);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Plant status" status={head.status} title={head.title} detail={head.detail} meta={`${shiftName(shift)}, ${clock(t)}`}>
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
         <ScenarioButton
@@ -354,7 +354,7 @@ export default function EvFactory() {
         </Keys>
       </Panel>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel title="Station times against takt" subtitle="Seconds for each car, last hour" className="xl:col-span-8" bodyClassName="justify-between">
           <LiveChart
             packs={CHARTS}
@@ -394,7 +394,7 @@ export default function EvFactory() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           title="Cars built each half hour"
           subtitle={`${built} built, ${planned} due by now`}
@@ -442,7 +442,7 @@ export default function EvFactory() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel title="How a stop spreads" subtitle={`${block < bins ? "This shift" : narrow ? "Last hour" : "Last two hours"}, five minutes a cell`} className="xl:col-span-7">
           <LiveChart
             packs={POWER}
@@ -502,7 +502,7 @@ export default function EvFactory() {
                 <StatusBadge key={f} status="watch" label={f} />
               ))}
               {car.pack && (
-                <span className="text-[13px] leading-5 text-muted">
+                <span className="text-note leading-5 text-muted">
                   Cell lot {car.pack.lots[0]}, also in cars {num(car.pack.lotFrom)} to {num(car.pack.lotTo)}
                 </span>
               )}
@@ -516,7 +516,7 @@ export default function EvFactory() {
               build={build.cells}
               {...reg("cells")}
             />
-            <p className="mt-1 text-[13px] leading-5 text-muted">Millivolts from the pack average, by module</p>
+            <p className="mt-1 text-note leading-5 text-muted">Millivolts from the pack average, by module</p>
           </div>
           <div className="min-w-0 xl:col-span-4">
             <PackTests car={car} mode={mode} version={version} buildCoolant={build.coolant} buildHousing={build.housing} buildCharge={build.charge} reg={reg} />
@@ -524,7 +524,7 @@ export default function EvFactory() {
         </div>
       </Panel>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel title="Faults found this shift" subtitle={`${repairs.length} ${repairs.length === 1 ? "car" : "cars"} in the repair bay now`} className="xl:col-span-5">
           <LiveChart
             packs={CHARTS}
@@ -556,7 +556,7 @@ export default function EvFactory() {
         </Panel>
       </div>
 
-      <p className="text-[13px] leading-5 text-muted">
+      <p className="text-note leading-5 text-muted">
         A simulated plant. Rates cover the last hour. OEE counts the cars right first time at the 56 s cycle the stations were designed for.
       </p>
     </div>

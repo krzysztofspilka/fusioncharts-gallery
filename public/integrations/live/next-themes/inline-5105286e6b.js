@@ -1,0 +1,1 @@
+self.__next_f.push([1,"c:null\n12:[[\"$\",\"title\",\"0\",{\"children\":\"Solar electricity by country\"}]]\n"])

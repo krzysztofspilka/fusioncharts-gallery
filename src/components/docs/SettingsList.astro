@@ -1,0 +1,36 @@
+---
+import { withBase } from "@/lib/base-path";
+import { settingsHref } from "@/lib/docs/outline";
+import type { Setting } from "@/lib/docs/reference";
+import { settingsPageOf } from "@/lib/docs/setting-types";
+import { renderMarkdown } from "@/lib/docs/render";
+
+/** Settings as a list: name, kind and values on the left, what each does on the right. */
+interface Props {
+  settings: Setting[];
+  /** The chart type whose reference page each name links to. Left out on that page, where a name links to itself. */
+  type?: string;
+}
+
+const { settings, type } = Astro.props;
+---
+
+<dl class="doc-settings">
+  {
+    settings.map(({ id, name, text, type: kind, range, default: fallback }) => (
+      <div id={type ? undefined : id} data-row={type ? undefined : name.toLowerCase()}>
+        <dt>
+          <a href={type ? withBase(settingsHref(settingsPageOf(type), id)) : `#${id}`}>{name}</a>
+          <p>
+            {kind}
+            {range && `, ${range}`}
+          </p>
+        </dt>
+        <dd>
+          <Fragment set:html={renderMarkdown(text, { link: withBase })} />
+          {fallback && <p class="doc-default">Default: {fallback}</p>}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

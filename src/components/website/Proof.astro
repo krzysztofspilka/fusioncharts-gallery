@@ -1,0 +1,24 @@
+---
+import Stars from "@/components/website/Stars.astro";
+import { FACTS } from "@/lib/website/proof";
+
+/** What others think of FusionCharts, in one row of large numbers under Home's opening and on Pricing. */
+---
+
+<ul class="web-proof" aria-label="FusionCharts in numbers">
+  {
+    FACTS.map(({ value, stars, name, detail, href }) => {
+      const outside = href.startsWith("http");
+      return (
+        <li>
+          <a href={href} {...(outside ? { target: "_blank", rel: "noopener" } : {})}>
+            <strong>{value}</strong>
+            {stars && <Stars of={stars} />}
+            <span class="web-proof-of"><span class="web-proof-name">{name}</span> <span>{detail}</span></span>
+            {outside && <span class="sr-only">(opens in a new tab)</span>}
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

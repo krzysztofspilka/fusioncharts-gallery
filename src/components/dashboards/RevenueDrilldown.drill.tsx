@@ -124,11 +124,11 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
   }, [chartKey]);
 
   return (
-    <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <section className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface" aria-labelledby="drill-title">
+    <div className="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <section className="flex min-w-0 flex-col rounded-xl border border-line bg-surface" aria-labelledby="drill-title">
         <header className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
           <div className="min-w-0">
-            <h2 id="drill-title" className="text-[15px] font-semibold text-ink">
+            <h2 id="drill-title" className="text-[0.9375rem] font-semibold text-ink">
               Drill-down
             </h2>
             <nav aria-label="Drill path" className="mt-1">
@@ -146,7 +146,7 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
               </ol>
             </nav>
           </div>
-          <p className="text-[13px] text-muted sm:text-right">{LEVELS[level].hint}</p>
+          <p className="text-note text-muted sm:text-right">{LEVELS[level].hint}</p>
         </header>
         <div
           role="img"
@@ -170,12 +170,12 @@ export function DrillPanel({ mode, compact, root, chartKey, path, focus, onDrill
         </div>
       </section>
 
-      <section className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface" aria-labelledby="tree-title">
+      <section className="flex min-w-0 flex-col rounded-xl border border-line bg-surface" aria-labelledby="tree-title">
         <header className="border-b border-line p-4 sm:px-5">
-          <h2 id="tree-title" className="text-[15px] font-semibold text-ink">
+          <h2 id="tree-title" className="text-[0.9375rem] font-semibold text-ink">
             Whole tree
           </h2>
-          <p className="mt-0.5 text-[13px] text-muted">Click any ring to filter the workspace</p>
+          <p className="mt-0.5 text-note text-muted">Click any ring to filter the workspace</p>
         </header>
         <div role="img" aria-label="Sunburst of revenue by region, country and product line" className="h-[360px] p-2 sm:h-[400px] sm:p-3">
           <FusionRender key={`${mode}-sun`} packs={PACKS} type="sunburst" width="100%" height="100%" dataFormat="json" dataSource={sunData} events={sunEvents} />

@@ -1,0 +1,137 @@
+---
+import { CheckIcon } from "@/components/Icon";
+import Button from "@/components/website/Button.astro";
+import Proof from "@/components/website/Proof.astro";
+import { BILLINGS, hrefOf, PLANS, PLATINUM, priceOf, type Billing, type Plan } from "@/lib/plans";
+import { SALES } from "@/lib/website/links";
+import { PRICING } from "@/lib/website/pricing";
+
+/**
+ * The plans and how they differ. The Enterprise plan is the one in color, and the largest plan, whose price is by
+ * quote, is a bar under the rest.
+ */
+const top = PLANS.at(-1)!;
+const cards = PLANS.slice(0, -1);
+const rows: { name: string; of: (plan: Plan) => string | boolean | undefined }[] = [
+  { name: "Developers", of: (plan) => plan.developers },
+  { name: "Applications", of: (plan) => plan.applications },
+  { name: "Internal apps", of: (plan) => plan.internal },
+  { name: "On-premises apps", of: (plan) => plan.onPrem },
+  { name: "SaaS apps", of: (plan) => plan.saas },
+  { name: "Apps you resell (OEM)", of: (plan) => plan.oem },
+  { name: "Full source code", of: (plan) => plan.source },
+  { name: "Support", of: (plan) => plan.support },
+];
+/** Two prices, one for each way of paying. The stylesheet hides the other. */
+const varies = (plan: Plan) => typeof plan.price !== "string";
+const buy = (plan: Plan, billing: Billing) => ({ label: plan.action, href: hrefOf(plan, billing) });
+const points = (plan: Plan) => [...plan.points.map((text) => ({ text, billing: undefined })), ...(plan.developers ? BILLINGS.map(({ id, updates }) => ({ text: updates, billing: id })) : [])];
+---
+
+<section class="web-plans" aria-labelledby="title">
+  <div class="shell">
+    <div class="web-plans-head">
+      <h1 id="title" class="web-title-hero">{PRICING.heading}</h1>
+      <p class="web-lead">{PRICING.line}</p>
+    </div>
+    <fieldset class="web-switch">
+      <legend class="sr-only">{PRICING.billing}</legend>
+      {
+        BILLINGS.map(({ id, label }, i) => (
+          <label>
+            <input type="radio" name="billing" value={id} checked={i === 0} class="sr-only" />
+            {label}
+          </label>
+        ))
+      }
+    </fieldset>
+
+    <ul class="web-plan-list">
+      {
+        cards.map((plan) => (
+          <li class:list={["web-plan", plan.featured && "web-plan-lit"]}>
+            {plan.featured && <p class="web-plan-tag">{PRICING.tag}</p>}
+            <h2>{plan.name}</h2>
+            <p class="web-plan-line">{plan.line}</p>
+            {(varies(plan) ? BILLINGS : BILLINGS.slice(0, 1)).map((billing) => (
+              <div data-billing={varies(plan) ? billing.id : undefined}>
+                <p class="web-plan-price"><strong>{priceOf(plan, billing.id)}</strong>{varies(plan) ? billing.per : plan.per}</p>
+                <Button action={buy(plan, billing.id)} />
+              </div>
+            ))}
+            <ul class="web-plan-points">
+              {points(plan).map(({ text, billing }) => <li data-billing={billing}><CheckIcon size={18} />{text}</li>)}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="web-top">
+      <div>
+        <h2>{top.name}</h2>
+        <p class="web-plan-line">{top.line}</p>
+      </div>
+      <ul class="web-plan-points">
+        {points(top).map(({ text, billing }) => <li data-billing={billing}><CheckIcon size={18} />{text}</li>)}
+      </ul>
+      <Button action={buy(top, "annual")} />
+    </div>
+  </div>
+</section>
+
+<section class="web-strip">
+  <div class="shell"><Proof /></div>
+</section>
+
+<section class="web-part" aria-labelledby="compare">
+  <div class="shell">
+    <div class="web-head"><h2 id="compare" class="web-heading">{PRICING.compare}</h2></div>
+    <div class="web-table web-compare" tabindex="0" role="region" aria-labelledby="compare">
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            {PLANS.map((plan) => <th scope="col" data-lit={plan.featured} data-top={plan === top || undefined}>{plan.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map(({ name, of }) => (
+              <tr>
+                <th scope="row">{name}</th>
+                {PLANS.map((plan) => {
+                  const answer = of(plan);
+                  return (
+                    <td data-lit={plan.featured} data-top={plan === top || undefined}>
+                      {answer === true ? (
+                        <>
+                          <CheckIcon size={20} />
+                          <span class="sr-only">Included</span>
+                        </>
+                      ) : answer ? (
+                        answer
+                      ) : (
+                        <>
+                          <span aria-hidden="true">–</span>
+                          <span class="sr-only">Not included</span>
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="web-extra mt-14">
+      <div>
+        <h2>{PLATINUM.name}</h2>
+        <p class="web-plan-line">{PLATINUM.line}</p>
+      </div>
+      <p class="web-plan-price"><strong>{PLATINUM.price}</strong>{PLATINUM.per}</p>
+      <Button action={SALES} />
+    </div>
+  </div>
+</section>

@@ -187,7 +187,7 @@ export default function WarehouseFlow() {
   );
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Site status" status={STATUS_OF[head.tone]} title={head.title} detail={head.detail} meta={clock(sim.t)}>
         <PlayPause running={running} onToggle={() => setRunning((r) => !r)} />
         <button type="button" onClick={reset} className={CONTROL} title="Start the shift again">
@@ -216,13 +216,13 @@ export default function WarehouseFlow() {
         <Kpi label="Pick rate" value={fmtInt(k.uph)} unit="UPH" tone={uphTone} />
       </KpiStrip>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-12"
           title="Goods flow"
           subtitle="Units per hour, rolling 30 min"
           aside={
-            <ul className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Flow colors">
+            <ul className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-note text-muted" aria-label="Flow colors">
               <Key className={TONE_DOT.warn} label="At risk" />
               <Key className={TONE_DOT.bad} label="Constraint" />
             </ul>
@@ -239,7 +239,7 @@ export default function WarehouseFlow() {
 
         <Panel className="xl:col-span-5" title="Outbound waves">
           {stage("waves", "stackedbar2d", "Stacked bar chart of wave progress by status for the next five carrier cut-offs", "h-[210px]", () => wavesSource(sim, proj, mode))}
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Wave status colors">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Wave status colors">
             <Key color={SERIES.ship[mode]} label="Loaded" />
             <Key color={SERIES.packed[mode]} label="Packed" />
             <Key color={SERIES.pick[mode]} label="Picked" />
@@ -248,7 +248,7 @@ export default function WarehouseFlow() {
           <table className="mt-3 w-full text-sm">
             <caption className="sr-only">Projected finish against carrier cut-off</caption>
             <thead>
-              <tr className="text-[13px] text-muted">
+              <tr className="text-note text-muted">
                 <th scope="col" className="pb-1 text-left font-normal">Cut-off</th>
                 <th scope="col" className="pb-1 text-left font-normal">Wave</th>
                 <th scope="col" className="pb-1 text-right font-normal">Finish</th>
@@ -264,7 +264,7 @@ export default function WarehouseFlow() {
                   </td>
                   <td className="py-1.5 text-right font-mono tabular-nums text-muted">{p.done ? "Loaded" : w.released ? clock(p.eta) : "Planned"}</td>
                   <td className="py-1.5 text-right">
-                    <span className={`inline-block min-w-[64px] rounded-md border px-1.5 py-0.5 text-center font-mono text-[13px] tabular-nums ${TONE_CHIP[p.tone]}`}>
+                    <span className={`inline-block min-w-[64px] rounded-md border px-1.5 py-0.5 text-center font-mono text-note tabular-nums ${TONE_CHIP[p.tone]}`}>
                       {p.done ? "Ready" : `${signed(p.slack)} min`}
                     </span>
                   </td>
@@ -296,7 +296,7 @@ export default function WarehouseFlow() {
           }
         >
           {stage("labour", "mscombi2d", "Column chart of associates assigned per area with markers for associates needed", "h-[210px]", () => labourSource(sim, need, mode, staff, compact))}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-note text-muted">
             <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Labor chart key">
               <Key color={SERIES.ink[mode]} label="Needed" diamond />
               <Key className={TONE_DOT.warn} label="Short" />
@@ -315,7 +315,7 @@ export default function WarehouseFlow() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-ink">{a.name}</p>
-                    <p className="truncate text-[13px] text-muted">
+                    <p className="truncate text-note text-muted">
                       Need <span className={t ? TONE_TEXT[t] : ""}>{need[i].toFixed(1)}</span>
                     </p>
                   </div>
@@ -350,7 +350,7 @@ export default function WarehouseFlow() {
 
         <Panel className="xl:col-span-5" title="Pick load" subtitle="Load against picker capacity, by aisle">
           <HeatStage ready={ready} stageKey={stageKey} build={() => heatSource(sim, mode)} onChart={keep} onPick={(zone) => pickFocus(ZONES[zone].area)} />
-          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map bands">
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Heat map bands">
             {HEAT_BANDS.filter((b) => b.key === "warn" || b.key === "bad").map((b) => (
               <Key key={b.key} color={heatColor(mode, b.key)} label={b.max > 200 ? `Over ${b.min}%` : `${b.min}–${b.max}%`} />
             ))}
@@ -382,7 +382,7 @@ export default function WarehouseFlow() {
           className="xl:col-span-7"
           title="Shift vs plan"
           aside={
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted xl:justify-end" aria-label="Series">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-note text-muted xl:justify-end" aria-label="Series">
               <Key color={SERIES.recv[mode]} label="Received" />
               <Key color={SERIES.ship[mode]} label="Shipped" />
               <li className="inline-flex items-center gap-1.5">
@@ -435,7 +435,7 @@ export default function WarehouseFlow() {
 
       </div>
 
-      <p className="text-[13px] text-muted">DC-07 Northfield and its shift are simulated, at two shift minutes a second.</p>
+      <p className="text-note text-muted">DC-07 Northfield and its shift are simulated, at two shift minutes a second.</p>
     </div>
   );
 }
@@ -553,7 +553,7 @@ function DoorRow({ label, value, aside, asideTone, children }: { label: string; 
         <p className="text-sm font-medium text-ink">
           {label} <span className={`ml-1 text-2xl font-light tabular-nums ${t ? TONE_TEXT[t] : "text-ink"}`}>{Math.round(value)}%</span>
         </p>
-        <p className={`text-[13px] ${asideTone ? TONE_TEXT[asideTone] : "text-muted"}`}>{aside}</p>
+        <p className={`text-note ${asideTone ? TONE_TEXT[asideTone] : "text-muted"}`}>{aside}</p>
       </div>
       <ul className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-10" aria-label={`${label} doors`}>
         {children}

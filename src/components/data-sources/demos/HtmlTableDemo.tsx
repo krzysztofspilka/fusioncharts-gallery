@@ -59,7 +59,7 @@ export function HtmlTableDemo() {
                               e.currentTarget.blur();
                             }
                           }}
-                          className={column === 0 ? CELL : `${CELL} font-mono text-[13px] tabular-nums`}
+                          className={column === 0 ? CELL : `${CELL} font-mono text-note tabular-nums`}
                         >
                           {cell}
                         </span>

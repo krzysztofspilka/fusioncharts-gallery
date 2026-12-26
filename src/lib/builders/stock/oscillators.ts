@@ -185,8 +185,8 @@ export const macdChart = daily({
 export const dashboard = daily({
   columns: [
     ["RSI", "rsi"],
-    ["Histogram above zero", "histogramUp"],
-    ["Histogram below zero", "histogramDown"],
+    ["Above zero", "histogramUp"],
+    ["Below zero", "histogramDown"],
     ["MACD", "macd"],
     ["Signal", "signal"],
     ["Upper", "bandUpper"],
@@ -221,7 +221,7 @@ export const dashboard = daily({
         yAxis: [
           { title: "Yen per dollar", format: { prefix: "¥" }, min: floorOf(c.bandLower, shown.map((r) => r[3])), plot: [bandIn("Bands", "Upper", "Lower"), CANDLES, lineIn("Average")] },
           { title: "RSI", min: 0, max: 100, plot: [lineIn("RSI")], referencezone: [normalZone(ctx, 30, 70)] },
-          { title: "MACD", plot: [columnIn("Histogram above zero"), columnIn("Histogram below zero"), lineIn("MACD"), lineIn("Signal")] },
+          { title: "MACD", plot: [columnIn("Above zero"), columnIn("Below zero"), lineIn("MACD"), lineIn("Signal")] },
         ],
       },
     ),

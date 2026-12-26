@@ -1,0 +1,35 @@
+---
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import "@/components/website/bench.css";
+import "@/components/website/trial.css";
+import Closing from "@/components/website/Closing.astro";
+import Frame from "@/components/website/Frame.astro";
+import Part from "@/components/website/Part.astro";
+import Pictures from "@/components/website/Pictures.astro";
+import { Trial } from "@/components/website/Trial";
+import { FACTS } from "@/lib/website/proof";
+import { TRIAL_PAGE, TRIAL_PICTURES } from "@/lib/website/trial";
+
+const { title, description, hero, parts, closing } = TRIAL_PAGE;
+const [rated] = FACTS;
+const grounds = ["white", "white", "soft", "white", "soft"] as const;
+---
+
+<SiteLayout title={title} description={description}>
+  <Frame shapes={false}>
+    <section class="web-trial-top" aria-labelledby="title">
+      <div class="shell px-5 sm:px-6 lg:px-3">
+        <h1 id="title" class="web-title-hero">{hero.heading}</h1>
+        <p class="web-lead">{hero.line}</p>
+        <Trial client:load rating={`Rated ${rated.value} out of 5 on ${rated.name}`} />
+      </div>
+    </section>
+    {parts.map((part, i) => (
+      <Fragment>
+        {part.id === "inside" && <Pictures rows={TRIAL_PICTURES} />}
+        <Part part={part} ground={grounds[i]} />
+      </Fragment>
+    ))}
+    <Closing {...closing} />
+  </Frame>
+</SiteLayout>

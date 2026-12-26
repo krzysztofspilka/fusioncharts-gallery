@@ -25,7 +25,7 @@ import {
 } from "@/components/dashboards/GpuCluster.sim";
 import type { ChartMode } from "@/lib/skins";
 
-export const LABEL = "text-[13px] text-muted";
+export const LABEL = "text-note text-muted";
 
 const GPU_WATCH = 72;
 const GPU_CRITICAL = 83;
@@ -48,7 +48,7 @@ export function Key({ color, label, line, dashed }: { color: string; label: stri
 
 export function BandKey({ bands, mode, label, extra }: { bands: Band[]; mode: ChartMode; label: string; extra?: string }) {
   return (
-    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label={label}>
+    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label={label}>
       {bands.map((b) => (
         <Key key={b.label} color={bandColor(b, mode)} label={b.label} />
       ))}
@@ -69,7 +69,7 @@ function Reading({ label, value, unit, status, color }: { label: string; value: 
         {alert && <StatusIcon status={status} />}
         <span>
           {value}
-          {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
+          {unit && <span className="ml-1 text-note text-muted">{unit}</span>}
         </span>
       </p>
     </div>
@@ -183,7 +183,7 @@ export function RackDetail({ rack, cell, nodes, onRack }: { rack: number; cell: 
             Rack {rackName(rack)}
             {status !== "normal" && <StatusBadge status={status} />}
           </p>
-          <p className="text-[13px] text-muted">
+          <p className="text-note text-muted">
             Row {ROW_LETTERS[Math.floor(rack / POSITIONS)]}, position {(rack % POSITIONS) + 1}, cooled by {CDUS[cduOf(rack)]}
           </p>
         </div>
@@ -202,9 +202,9 @@ export function RackDetail({ rack, cell, nodes, onRack }: { rack: number; cell: 
             return (
               <li key={n.node} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)]">
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-[13px] text-ink">{nodeName(n.node)}</p>
+                  <p className="truncate font-mono text-note text-ink">{nodeName(n.node)}</p>
                   {st !== "normal" && (
-                    <p className={cn("flex items-center gap-1 truncate text-[13px]", statusText(st))}>
+                    <p className={cn("flex items-center gap-1 truncate text-note", statusText(st))}>
                       <StatusIcon status={st} className="size-3" />
                       {STATE_LABEL[n.state]}
                     </p>
@@ -257,7 +257,7 @@ export function InterruptionList({ items, picked, now, onPick }: { items: Interr
               aria-pressed={on}
               onClick={() => onPick(e.id)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-[13px] font-medium transition pointer-coarse:h-10",
+                "inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-note font-medium transition pointer-coarse:h-10",
                 on ? "border-brand/60 bg-brand/10 text-ink" : "border-line text-muted hover:border-line-strong hover:text-ink",
               )}
             >
@@ -320,7 +320,7 @@ export function ReplayBar({
   const ago = Math.max(0, Math.round((to - cursor) / MIN));
   const atEnd = to - cursor < 15_000;
   return (
-    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -345,7 +345,7 @@ export function ReplayBar({
         aria-valuetext={`${clock(cursor)}, ${ago} minutes ago`}
         className="h-8 min-w-0 flex-1 cursor-pointer accent-brand pointer-coarse:h-10"
       />
-      <p className="shrink-0 font-mono text-[13px] tabular-nums text-muted">
+      <p className="shrink-0 font-mono text-note tabular-nums text-muted">
         {clock(cursor)}
         <span className="ml-2 text-dim">{atEnd ? "Caught up" : `${ago} min ago`}</span>
       </p>

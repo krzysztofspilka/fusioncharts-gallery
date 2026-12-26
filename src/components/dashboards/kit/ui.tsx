@@ -40,7 +40,7 @@ export function toneInk(tone: Tone, mode: ChartMode): string {
 
 /**
  * A titled card. Every dashboard panel uses it so spacing and type match across the site: 16 px padding on phones,
- * 20 px from `sm`, and 16 px between the header and the body. See docs/dashboards/DESIGN.md.
+ * 20 px from `sm`, 24 px from `xl`, and 16 px between the header and the body. See docs/dashboards/DESIGN.md.
  */
 export function Panel({
   title,
@@ -68,17 +68,17 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className={cn("flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-4 sm:p-5", className)} aria-label={title}>
+    <section className={cn("flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 sm:p-5 xl:p-6", className)} aria-label={title}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="text-[15px] font-semibold leading-5 text-ink">{title}</h3>
+            <h3 className="text-base font-bold leading-6 text-ink">{title}</h3>
             {simulated && <SimulatedTag />}
           </div>
-          {subtitle && <p className="text-[13px] leading-5 text-muted">{subtitle}</p>}
+          {subtitle && <p className="text-note leading-5 text-muted">{subtitle}</p>}
         </div>
         {value !== undefined && (
-          <p className={cn("shrink-0 text-[1.75rem] font-medium tabular-nums leading-none tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
+          <p className={cn("shrink-0 text-[1.75rem] font-bold tabular-nums leading-none tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
             {value}
             {unit && <span className="ml-1 text-sm font-normal text-muted">{unit}</span>}
           </p>
@@ -109,7 +109,7 @@ const STRIP_ONE_ROW: Record<4 | 5 | 6, string> = {
  */
 export function KpiStrip({ children, count, className }: { children: ReactNode; count?: 4 | 5 | 6; className?: string }) {
   const strip = (
-    <dl className={cn("grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface", count ? STRIP_ONE_ROW[count] : "sm:grid-cols-4", className)}>
+    <dl className={cn("grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-surface", count ? STRIP_ONE_ROW[count] : "sm:grid-cols-4", className)}>
       {children}
     </dl>
   );
@@ -120,12 +120,12 @@ export function KpiStrip({ children, count, className }: { children: ReactNode; 
 export function Kpi({ label, value, unit, note, tone }: { label: string; value: string; unit?: string; note?: ReactNode; tone?: Tone | null }) {
   return (
     <div className="border-line px-4 py-3.5 shadow-[-1px_0_0_0_var(--border),0_-1px_0_0_var(--border)] sm:px-5 sm:py-4">
-      <dt className="text-[13px] leading-5 text-muted">{label}</dt>
-      <dd className={cn("mt-1 text-[1.875rem] font-medium leading-9 tabular-nums tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
+      <dt className="text-note leading-5 text-muted">{label}</dt>
+      <dd className={cn("mt-1 text-[1.875rem] font-bold leading-9 tabular-nums tracking-tight", tone ? TONE_TEXT[tone] : "text-ink")}>
         {value}
         {unit && <span className="ml-1 text-sm font-normal text-muted">{unit}</span>}
       </dd>
-      {note && <dd className="mt-0.5 text-[13px] leading-5 text-muted">{note}</dd>}
+      {note && <dd className="mt-0.5 text-note leading-5 text-muted">{note}</dd>}
     </div>
   );
 }
@@ -141,7 +141,7 @@ export function StatusDot({ tone, pulse = false, className }: { tone: Tone; puls
 }
 
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
-  return <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[13px] font-medium leading-5", TONE_SOFT[tone], TONE_TEXT[tone])}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-note font-medium leading-5", TONE_SOFT[tone], TONE_TEXT[tone])}>{children}</span>;
 }
 
 /**
@@ -179,7 +179,7 @@ export function Segmented<T extends string>({
     (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
   }
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex gap-0.5 rounded-lg border border-control-line bg-control p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full flex-wrap gap-0.5 rounded-lg border border-control-line bg-control p-0.5">
       {options.map((o, i) => (
         <button
           key={o.value}

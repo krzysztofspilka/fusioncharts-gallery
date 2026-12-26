@@ -369,7 +369,7 @@ export function QuakeMap({ mode, narrow, version, shades, label, overlay, onPoin
       )}
       {typeof children === "function" ? children(scale) : children}
       {fault && (
-        <div className={cn("pointer-events-none absolute top-3 max-w-[60%] rounded-lg border border-line bg-surface/95 px-3 py-2 text-[13px]", cardSide === "left" ? "left-3" : "right-3")} role="status">
+        <div className={cn("pointer-events-none absolute top-3 max-w-[60%] rounded-lg border border-line bg-surface/95 px-3 py-2 text-note", cardSide === "left" ? "left-3" : "right-3")} role="status">
           <p className="font-semibold text-ink">{fault.name}</p>
           {note && <p className="mt-0.5 text-muted">{note}</p>}
         </div>

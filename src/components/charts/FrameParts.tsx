@@ -1,13 +1,16 @@
 import { useEffect, useId, useMemo, useState, type ReactNode, type RefObject } from "react";
+import { withPage } from "@/lib/ai-assistants";
 import { arrowKeys } from "@/lib/arrow-keys";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
 import { useCodeFramework } from "@/lib/code-framework";
 import { inertOthers, keepTabInside, lockScroll } from "@/lib/modal";
+import { pageMarkdown } from "@/lib/page-markdown";
 import type { CodeFile, Framework, InstallStep, PkgManager } from "@/lib/chart-export";
 import { FRAMEWORKS } from "@/lib/frameworks";
 import type { ChartMode } from "@/lib/skins";
 import { Snippet } from "@/components/Snippet";
+import { AssistantTiles } from "@/components/charts/AssistantTiles";
 import { ChartThemePicker, type ChartTheme } from "@/components/charts/ChartTheme";
 import { CheckIcon, CloseIcon, CodeIcon, ExpandIcon, EyeIcon, LinkIcon, SparklesIcon, TerminalIcon } from "@/components/Icon";
 
@@ -22,7 +25,7 @@ export type FrameTab = "preview" | "code" | "install";
 const FRAME_TABS: readonly FrameTab[] = ["preview", "code", "install"];
 
 /** The ids that tie a card's tabs to their panels. `card` is the card's own id, from `useId`. */
-const frameTabId = (card: string, tab: FrameTab) => `${card}-tab-${tab}`;
+export const frameTabId = (card: string, tab: FrameTab) => `${card}-tab-${tab}`;
 export const framePanelId = (card: string, tab: FrameTab) => `${card}-panel-${tab}`;
 
 /** What makes an element the panel of one of the card's tabs: its id, its role and the tab that names it. */
@@ -132,7 +135,7 @@ export function FrameToolbar({
           role="tablist"
           aria-label={label}
           onKeyDown={arrowKeys({ kind: "tabs", ids: FRAME_TABS, chosen: tab, choose: onTab })}
-          className="flex shrink-0 rounded-lg border border-line bg-surface2 p-0.5"
+          className="pop-tabs flex shrink-0"
         >
           <TabButton id={frameTabId(id, "preview")} controls={framePanelId(id, "preview")} active={tab === "preview"} onClick={() => onTab("preview")} label="Preview">
             <EyeIcon size={15} /> Preview
@@ -162,9 +165,9 @@ export function FrameToolbar({
             }}
             aria-label="Build with AI"
             title="Build with AI: open the prompt for this example"
-            className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-brand2 bg-brand/10 px-2 text-xs font-medium text-ink transition hover:bg-brand/25 @max-[38rem]:flex-1 sm:px-2.5"
+            className="pop-button pop-button-solid shrink-0 @max-[38rem]:flex-1"
           >
-            <SparklesIcon size={15} className="text-brand" /> <span className="max-[374px]:hidden">Build with AI</span>
+            <SparklesIcon size={15} className="text-[#ffd84a]" /> <span className="max-[374px]:hidden">Build with AI</span>
           </button>
           <ChartThemePicker choice={theme.choice} mode={theme.mode} onChange={theme.choose} />
           <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this chart"}>
@@ -206,9 +209,7 @@ export function InstallPanel({ steps, prompt, way }: { steps: (pm: PkgManager) =
   const shown = useMemo(() => (pick === "prompt" ? [] : steps(pick)), [steps, pick]);
   return (
     <Panel label="Package manager" tabs={INSTALL_TABS} chosen={pick} onChoose={way.onChoose}>
-      {pick === "prompt"
-        ? files.map((file) => <Snippet key={file.name} label={file.name} code={file.code} fill={files.length === 1} />)
-        : shown.map((step, i) => <Snippet key={step.title} label={`${i + 1}. ${step.title}`} code={step.code} />)}
+      {pick === "prompt" ? <PromptFiles files={files} /> : shown.map((step, i) => <Snippet key={step.title} label={`${i + 1}. ${step.title}`} code={step.code} />)}
     </Panel>
   );
 }
@@ -229,10 +230,29 @@ export function FilesPanel({ label, tabs, way }: { label: string; tabs: readonly
   const shown = tabs.find((tab) => tab.id === (way?.chosen ?? picked)) ?? tabs[0];
   return (
     <Panel label={label} tabs={tabs} chosen={shown.id} onChoose={way?.onChoose ?? setPicked}>
-      {shown.files.map((file) => (
-        <Snippet key={file.name} label={file.name} code={file.code} fill={shown.files.length === 1} />
-      ))}
+      {shown.id === AI_PROMPT.id ? (
+        <PromptFiles files={shown.files} />
+      ) : (
+        shown.files.map((file) => <Snippet key={file.name} label={file.name} code={file.code} fill={shown.files.length === 1} />)
+      )}
     </Panel>
+  );
+}
+
+/** The AI prompt, under a tile for each assistant it can open in. */
+function PromptFiles({ files: written }: { files: readonly CodeFile[] }) {
+  const files = useMemo(() => {
+    const page = pageMarkdown();
+    return written.map((file) => ({ ...file, code: withPage(file.code, page) }));
+  }, [written]);
+  const prompt = files.map((file) => file.code).join("\n\n");
+  return (
+    <>
+      {prompt && <AssistantTiles prompt={prompt} />}
+      {files.map((file) => (
+        <Snippet key={file.name} label={file.name} code={file.code} fill={files.length === 1} />
+      ))}
+    </>
   );
 }
 
@@ -258,7 +278,7 @@ function Panel<T extends string>({
   const ids = tabs.map((t) => t.id);
   return (
     <div className="flex h-full w-full flex-col">
-      <div role="tablist" aria-label={label} onKeyDown={arrowKeys({ kind: "tabs", ids, chosen, choose: onChoose })} className="flex flex-wrap gap-1 border-b border-line px-3 py-2">
+      <div role="tablist" aria-label={label} onKeyDown={arrowKeys({ kind: "tabs", ids, chosen, choose: onChoose })} className="pop-tabs flex flex-wrap border-b border-line px-3 py-2">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -269,7 +289,7 @@ function Panel<T extends string>({
             aria-controls={`${id}-panel`}
             tabIndex={chosen === t.id ? 0 : -1}
             onClick={() => onChoose(t.id)}
-            className={cn("rounded-md px-2.5 py-1 text-xs font-medium transition", chosen === t.id ? "bg-surface text-ink shadow-[var(--shadow-raised)]" : "text-muted hover:text-ink")}
+            className="pop-tab"
           >
             {t.label}
           </button>
@@ -283,7 +303,7 @@ function Panel<T extends string>({
   );
 }
 
-function TabButton({ id, controls, active, onClick, label, children }: { id: string; controls: string; active: boolean; onClick: () => void; label: string; children: ReactNode }) {
+export function TabButton({ id, controls, active, onClick, label, children }: { id: string; controls: string; active: boolean; onClick: () => void; label: string; children: ReactNode }) {
   return (
     <button
       type="button"
@@ -294,10 +314,7 @@ function TabButton({ id, controls, active, onClick, label, children }: { id: str
       aria-label={label}
       tabIndex={active ? 0 : -1}
       onClick={onClick}
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:px-3",
-        active ? "bg-surface text-ink shadow-[var(--shadow-raised)]" : "text-muted hover:text-ink",
-      )}
+      className="pop-tab"
     >
       {children}
     </button>
@@ -313,15 +330,14 @@ function IconButton({ onClick, label, fullscreen = false, children }: { onClick:
       title={label}
       // How `useFullscreen` finds the button to give the focus back to.
       data-fullscreen-toggle={fullscreen ? "" : undefined}
-      className="grid h-8 w-8 place-items-center rounded-lg border border-control-line bg-control text-muted transition hover:border-muted hover:bg-control-hover hover:text-ink"
+      className="pop-button pop-button-round"
     >
       {children}
     </button>
   );
 }
 
-const footerControl =
-  "inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink";
+const footerControl = "pop-button";
 
 /** A button or a link in a card's footer, drawn alike. */
 export function FooterButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {

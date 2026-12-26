@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { goTo } from "@/lib/base-path";
+import { goTo, withoutBase } from "@/lib/base-path";
+import { sectionOf } from "@/lib/sections";
 import { ROUTES } from "@/lib/routes";
+import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { cn } from "@/lib/cn";
 import { keepTabInside, lockScroll } from "@/lib/modal";
 import { SHOW_SHORTCUTS } from "@/components/site/shortcut-keys";
+import { OPEN_SEARCH } from "@/lib/site";
 import { useTheme } from "@/components/theme";
 import { ArrowRightIcon, CommandIcon, SearchIcon } from "@/components/Icon";
 import { CustomBadge } from "@/components/CustomBadge";
@@ -19,8 +22,11 @@ type Search = (query: string) => PageResult[];
  */
 let searchModule: Promise<Search> | null = null;
 const loadSearch = () =>
-  (searchModule ??= import("@/components/site/command-search").then(
-    (m) => m.searchPages,
+  (searchModule ??= Promise.all([import("@/components/site/command-search"), import("@/components/site/docs-search").then((m) => m.loadDocsSearch())]).then(
+    ([{ searchPages }, searchDocs]) => (query: string) => {
+      const [pages, docs] = [searchPages(query), searchDocs(query)];
+      return sectionOf(withoutBase(location.pathname)) === "docs" ? [...docs, ...pages] : [...pages, ...docs];
+    },
     (error: unknown) => {
       searchModule = null;
       throw error;
@@ -29,9 +35,10 @@ const loadSearch = () =>
 
 /**
  * The command menu, opened with Cmd+K or Ctrl+K: a search box over a list of pages and actions, in the ARIA combobox
- * pattern. Focus stays in the box while the arrow keys move through the list, and goes back where it was on close.
+ * pattern. Focus stays in the box while the arrow keys move through the list, and goes back where it was on close. `themed` says
+ * whether the page follows the reader's theme, which the website's own pages don't.
  */
-export function CommandMenu() {
+export function CommandMenu({ themed }: { themed: boolean }) {
   const { mode, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -76,7 +83,11 @@ export function CommandMenu() {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_SEARCH, show);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_SEARCH, show);
+    };
   }, [open, show, close]);
 
   useEffect(() => {
@@ -90,7 +101,8 @@ export function CommandMenu() {
 
   const actions = useMemo<Item[]>(
     () => [
-      { kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle },
+      ...(themed ? [{ kind: "action", id: "theme", label: `Switch to ${mode === "dark" ? "light" : "dark"} theme`, hint: "Action", run: toggle } satisfies Item] : []),
+      ...WEBSITE_PAGES.map(({ path, name }): Item => ({ kind: "action", id: `website-${path.slice(1)}`, label: `Open ${name}`, hint: "Page", run: () => goTo(path) })),
       { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => goTo(ROUTES.charts) },
       { kind: "action", id: "dashboards", label: "Open Dashboards", hint: "Page", run: () => goTo(ROUTES.dashboards) },
       { kind: "action", id: "comparisons", label: "Open Comparisons", hint: "Page", run: () => goTo(ROUTES.comparisons) },
@@ -103,7 +115,7 @@ export function CommandMenu() {
       // The sheet also turns the single-key shortcuts on and off, so it has a way in that needs none of them.
       { kind: "action", id: "shortcuts", label: "Keyboard shortcuts", hint: "Action", run: () => window.dispatchEvent(new Event(SHOW_SHORTCUTS)) },
     ],
-    [mode, toggle],
+    [mode, themed, toggle],
   );
 
   // Dashboards, demos and comparisons first, then the actions.
@@ -171,9 +183,9 @@ export function CommandMenu() {
         aria-modal="true"
         aria-label="Command menu"
         onKeyDown={trapFocus}
-        className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]"
+        className="relative w-full max-w-xl pop-card overflow-hidden"
       >
-        <div className="flex items-center gap-2.5 border-b border-line px-4">
+        <div className="flex items-center gap-2.5 border-b border-line px-4 focus-within:border-brand2">
           <SearchIcon size={18} className="text-dim" />
           <input
             ref={inputRef}
@@ -192,8 +204,8 @@ export function CommandMenu() {
               setActive(0);
             }}
             onKeyDown={onKeyDown}
-            placeholder="Search charts or run a command…"
-            className="h-12 w-full bg-transparent text-sm text-ink placeholder:text-dim focus:outline-none"
+            placeholder="Search docs, charts and pages…"
+            className="h-12 w-full bg-transparent text-sm text-ink placeholder:text-dim outline-none focus-visible:shadow-none"
           />
         </div>
         <p role="status" className="sr-only">
@@ -219,7 +231,7 @@ export function CommandMenu() {
                 {item.label}
                 {item.kind === "page" && item.custom && <CustomBadge />}
               </span>
-              <span className="min-w-0 max-w-[45%] truncate text-xs text-dim">{item.hint}</span>
+              <span className="min-w-0 max-w-[45%] truncate text-note text-dim">{item.hint}</span>
             </li>
           ))}
         </ul>

@@ -145,7 +145,7 @@ export function Key({ color, label, mark = "box", alpha = 1 }: { color: string; 
 
 export function Legend({ children, label, className }: { children: ReactNode; label: string; className?: string }) {
   return (
-    <ul aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] leading-5 text-muted", className)}>
+    <ul aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-note leading-5 text-muted", className)}>
       {children}
     </ul>
   );
@@ -155,7 +155,7 @@ export function Legend({ children, label, className }: { children: ReactNode; la
 export function Fact({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[13px] leading-5 text-muted">{label}</dt>
+      <dt className="text-note leading-5 text-muted">{label}</dt>
       <dd className={cn("truncate text-sm font-medium leading-6 tabular-nums text-ink", className)}>{value}</dd>
     </div>
   );
@@ -165,7 +165,7 @@ export function Fact({ label, value, className }: { label: string; value: ReactN
 export function Labelled({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1.5", className)}>
-      <span className="text-[13px] text-muted" aria-hidden="true">
+      <span className="text-note text-muted" aria-hidden="true">
         {label}
       </span>
       {children}

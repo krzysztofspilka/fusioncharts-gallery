@@ -75,7 +75,7 @@ export const UP = "text-[#0f7a47] dark:text-[#3dd68c]";
 export const DOWN = "text-[#bb1f35] dark:text-[#ff5d6c]";
 export const dirClass = (v: number) => (v > 0 ? UP : v < 0 ? DOWN : "text-muted");
 
-export const LABEL = "text-[13px] text-muted";
+export const LABEL = "text-note text-muted";
 
 const MINUS = "−";
 

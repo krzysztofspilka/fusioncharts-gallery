@@ -8,7 +8,7 @@ import type { ChartMode } from "@/lib/skins";
 import { ALT_SCHEMA, CITY_COLOR, CRAFT_COLOR, GROUND_COLOR, NIGHT, PART_COLOR, PART_WORD, SUN } from "./SpaceStation.charts";
 import type { CraftId, PartKind } from "./SpaceStation.orbit";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.14em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.14em] text-dim";
 export const SELECT =
   "h-9 min-w-0 max-w-full rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
@@ -74,8 +74,8 @@ export function WatcherList({ rows, empty, onPick }: { rows: Watcher[]; empty: s
           <>
             <StatusIcon status={r.status} className="mt-0.5" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-medium leading-tight text-ink">{r.name}</span>
-              <span className="mt-0.5 block truncate text-[11px] leading-tight text-muted">
+              <span className="block truncate text-note font-medium leading-tight text-ink">{r.name}</span>
+              <span className="mt-0.5 block truncate text-2xs leading-tight text-muted">
                 {r.word}, {r.detail}
               </span>
             </span>

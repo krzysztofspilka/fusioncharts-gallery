@@ -6,15 +6,15 @@ import {
   comparisonDescription,
   comparisonsDescription,
   comparisonTitle,
-  firstSource,
-  siteOf,
   sourcesOf,
 } from "@/lib/comparisons/pages";
+import { siteOf } from "@/lib/comparisons/links";
 import { DYNAMIC_PITCH, DYNAMIC_TAGLINE, DYNAMIC_TITLE } from "@/lib/comparisons/dynamic";
 import { DYNAMIC_PATH, comparisonHref } from "@/lib/comparisons/paths";
 import { ROW_GROUPS, rowsOf } from "@/lib/comparisons/rows";
 import type { Fact, Library } from "@/lib/comparisons/types";
-import { heading, inline, itemLine, link, section, sentence, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
+import { WIDGET_DATA, WIDGET_SOURCE, widgetOf } from "@/lib/comparisons/widgets";
+import { fence, heading, inline, itemLine, link, section, sentence, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
 import { ROUTES } from "@/lib/routes";
 
 /** The Markdown twins of the Comparisons section: the overview, Dynamic Comparison and each library's comparison. */
@@ -24,9 +24,12 @@ const TRADEMARKS = "Product names and logos are trademarks of their owners.";
 /** A table cell: the short answer, its note, and a link to the first page that confirms it. */
 function factCell(fact: Fact | undefined): string {
   if (!fact) return "Not checked yet";
-  const source = firstSource(fact);
+  const [source] = fact.sources;
   return [sentence(inline(fact.value)), fact.note ? inline(sentence(fact.note)) : "", source ? link(siteOf(source.url), source.url) : ""].filter(Boolean).join(" ");
 }
+
+/** What a fence calls the language of a code file: `.ts.txt` is TypeScript that the site itself doesn't compile. */
+const languageOf = (file: string): string => file.replace(/\.txt$/, "").split(".").pop() ?? "";
 
 /** The overview: Dynamic Comparison, then a link to each comparison, commercial libraries first. */
 export function comparisonsTwin(site: MarkdownSite): string {
@@ -94,6 +97,11 @@ export function comparisonTwin(slug: string, site: MarkdownSite): string {
       `- ${TRADEMARKS}`,
     ],
     [
+      section(
+        "The same chart in both",
+        `${WIDGET_DATA}. ${WIDGET_SOURCE}.`,
+        ...widgetOf(library).flatMap((half) => ["", heading(3, inline(half.name)), "", fence(languageOf(half.file), half.code)]),
+      ),
       section(
         "Side by side comparison",
         ...ROW_GROUPS.flatMap((group) => [

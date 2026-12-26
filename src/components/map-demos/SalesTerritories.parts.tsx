@@ -8,7 +8,7 @@ import type { ChartMode } from "@/lib/skins";
 import { inkOf } from "./SalesTerritories.charts";
 import { CAPACITY, TERRITORIES, bandText, fmtM, hoursText, ACCOUNTS, type Band, type Entry, type Metrics, type TerritoryStat } from "./SalesTerritories.sim";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 export const SELECT =
   "h-9 max-w-full rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
@@ -94,7 +94,7 @@ export function RepPicker({ metrics, selected, onSelect, mode, onAdd, canAdd }: 
                 <span className="shrink-0 text-xs tabular-nums text-muted">{s.units.length ? fmtM(s.potential, 0) : ""}</span>
               </span>
               <span className="flex items-center justify-between gap-2 text-xs text-muted">
-                <span className="truncate">{def.name}</span>
+                <span>{def.name}</span>
                 <span className="inline-flex shrink-0 items-center gap-1">
                   <StatusIcon status={bandStatus(s.band)} className="size-3" />
                   {bandText(s.off, s.band)}
@@ -180,7 +180,7 @@ export function ChangeLog({ history, pos, onJump }: { history: Entry[]; pos: num
             >
               <span className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-medium text-ink">{e.title}</span>
-                <span className="shrink-0 font-mono text-[11px] tabular-nums text-dim">{i === 0 ? "Start" : `Edit ${i}`}</span>
+                <span className="shrink-0 font-mono text-2xs tabular-nums text-dim">{i === 0 ? "Start" : `Edit ${i}`}</span>
               </span>
               <span className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted">
                 <span className="min-w-0 truncate">{e.detail}</span>

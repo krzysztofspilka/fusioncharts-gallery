@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { STREAM_SCHEMA, streamSource, type StreamOptions } from "@/components/dashboards/EcommerceOps.charts";
 
-export const LABEL = "text-[13px] text-muted";
+export const LABEL = "text-note text-muted";
 
 // ---------------------------------------------------------------- small pieces
 
@@ -47,7 +47,7 @@ export function Reading({ label, value, unit, status }: { label: string; value: 
       <p className={LABEL}>{label}</p>
       <p className={cn("mt-0.5 text-lg font-light tabular-nums leading-tight tracking-tight", status && status !== "normal" ? statusText(status) : "text-ink")}>
         {value}
-        {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
+        {unit && <span className="ml-1 text-note text-muted">{unit}</span>}
       </p>
     </div>
   );
@@ -126,7 +126,7 @@ export function ReplayBar({
         aria-valuetext={label}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-brand"
       />
-      <span className="shrink-0 font-mono text-[13px] tabular-nums text-ink">{label}</span>
+      <span className="shrink-0 font-mono text-note tabular-nums text-ink">{label}</span>
     </div>
   );
 }
@@ -345,7 +345,7 @@ export function SkuDetail({ sku, color, onClear }: { sku: SkuView; color: string
           </button>
         </div>
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] sm:grid-cols-4">
+      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-note sm:grid-cols-4">
         <div>
           <dt className="text-muted">Units left</dt>
           <dd className="tabular-nums text-ink">{Math.round(sku.stock).toLocaleString("en-US")}</dd>
@@ -363,7 +363,7 @@ export function SkuDetail({ sku, color, onClear }: { sku: SkuView; color: string
           <dd className="tabular-nums text-ink">{sku.revenue}</dd>
         </div>
       </dl>
-      <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1.5 text-[13px] sm:grid-cols-2" aria-label="Stock by warehouse">
+      <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-1.5 text-note sm:grid-cols-2" aria-label="Stock by warehouse">
         {sku.warehouses.map((w) => (
           <li key={w.name} className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-2">
             <span className="truncate text-muted">{w.name}</span>

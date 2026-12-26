@@ -2,14 +2,11 @@ import type { CodeFile } from "@/lib/chart-export";
 import { aboutSections, fence, inline, itemLine, link, section, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
 import { getIntegration, INTEGRATION_GROUPS, INTEGRATIONS, INTEGRATIONS_DESCRIPTION, INTEGRATIONS_TAGLINE, INTEGRATIONS_TITLE, integrationData, integrationDescription, integrationHref, integrationTitle } from "@/lib/integrations";
 import { integrationAbout } from "@/lib/integrations/about";
-import { integrationCode, sharedCode } from "@/lib/integrations/code";
+import { integrationCode, loadedData, sharedCode } from "@/lib/integrations/code";
 import { PLAYGROUNDS, PLAYGROUNDS_TAGLINE, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
-import type { Integration } from "@/lib/integrations/types";
 import { ROUTES } from "@/lib/routes";
 
 /** The Markdown twins of the Integrations section: the catalog, and each integration with its code. */
-
-const KINDS: Record<Integration["kind"], string> = { live: "Live demo", project: "Example project" };
 
 export function integrationsTwin(site: MarkdownSite): string {
   return twin(
@@ -19,19 +16,16 @@ export function integrationsTwin(site: MarkdownSite): string {
     [
       section(
         PLAYGROUNDS_TITLE,
-        `${PLAYGROUNDS_TAGLINE}. The buttons are on the live page.`,
+        `${PLAYGROUNDS_TAGLINE}. Every one opens the same example, and the buttons are on the live page.`,
         "",
-        table(
-          ["Service", "What opens"],
-          PLAYGROUNDS.map(({ name, line }) => [name, inline(line)]),
-        ),
+        ...PLAYGROUNDS.map(({ name }) => `- ${name}`),
       ),
       ...INTEGRATION_GROUPS.map((group) =>
         section(
           group.title,
           table(
-            ["Integration", "What it shows", "Kind"],
-            group.items.map((integration) => [twinLink(integration.name, integrationHref(integration.slug), site), inline(integration.line), KINDS[integration.kind]]),
+            ["Integration", "What it shows"],
+            group.items.map((integration) => [twinLink(integration.name, integrationHref(integration.slug), site), inline(integration.line)]),
           ),
         ),
       ),
@@ -39,7 +33,7 @@ export function integrationsTwin(site: MarkdownSite): string {
   );
 }
 
-const LANGUAGES: Record<string, string> = { ts: "ts", tsx: "tsx", vue: "vue", svelte: "svelte", astro: "astro", css: "css", html: "html", py: "python", prisma: "prisma" };
+const LANGUAGES: Record<string, string> = { ts: "ts", tsx: "tsx", gts: "ts", js: "js", json: "json", vue: "vue", svelte: "svelte", astro: "astro", css: "css", html: "html", py: "python", prisma: "prisma", php: "php", java: "java", rb: "ruby", erb: "erb", cs: "csharp", cshtml: "razor", razor: "razor" };
 
 const codeBlocks = (files: CodeFile[]) => files.flatMap(({ name, code }) => ["", `\`${name}\`:`, "", fence(LANGUAGES[name.split(".").pop() ?? ""] ?? "text", code)]);
 
@@ -49,6 +43,7 @@ export function integrationTwin(slug: string, site: MarkdownSite): string {
   const title = integrationTitle(integration);
   const path = integrationHref(slug);
   const shared = sharedCode(integration);
+  const data = loadedData(integration);
   return twin(
     { title, description: integrationDescription(integration), path, type: "landing" },
     site,
@@ -61,6 +56,7 @@ export function integrationTwin(slug: string, site: MarkdownSite): string {
         ...codeBlocks(integrationCode(integration)),
       ),
       ...(shared.length > 0 ? [section("Shared files", integration.kind === "live" ? "The code above uses these files. Put it in a folder of its own, beside them." : "The project also holds these files.", ...codeBlocks(shared))] : []),
+      ...(data.length > 0 ? [section("Data files", integration.kind === "live" ? "The page loads these from `data/integrations` on this site." : "The project loads this file.", ...codeBlocks(data))] : []),
       section("More integrations", ...INTEGRATIONS.filter((other) => other.slug !== slug).map((other) => itemLine(other.name, other.line, integrationHref(other.slug), site))),
     ],
   );

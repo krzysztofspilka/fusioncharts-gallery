@@ -11,7 +11,7 @@ import {
   type LogEntry,
 } from "@/components/dashboards/PaymentsFraud.sim";
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 export function Key({ color, label, dashed = false }: { color: string; label: string; dashed?: boolean }) {
   return (
@@ -61,7 +61,7 @@ export function LeverRow({
           aria-checked={on}
           aria-labelledby={`${id}-t`}
           onClick={onToggle}
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1 text-[13px] font-medium text-muted transition hover:text-ink pointer-coarse:h-10"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1 text-note font-medium text-muted transition hover:text-ink pointer-coarse:h-10"
         >
           <span className="w-6 text-right">{on ? "On" : "Off"}</span>
           <span className={cn("relative inline-flex h-5 w-9 items-center rounded-full border transition", on ? "border-brand bg-brand" : "border-control-line bg-control")} aria-hidden="true">
@@ -71,11 +71,11 @@ export function LeverRow({
       </div>
       <dl className="mt-1.5 grid grid-cols-2 gap-x-3">
         <div className="flex min-w-0 flex-col-reverse">
-          <dt className="text-[13px] text-muted">Fraud stopped</dt>
+          <dt className="text-note text-muted">Fraud stopped</dt>
           <dd className={cn("font-mono text-base tabular-nums", fraudTone ? TONE_TEXT[fraudTone] : "text-ink")}>{signed(effect.fraudStopped)}</dd>
         </div>
         <div className="flex min-w-0 flex-col-reverse">
-          <dt className="text-[13px] text-muted">Good declined</dt>
+          <dt className="text-note text-muted">Good declined</dt>
           <dd className={cn("font-mono text-base tabular-nums", goodTone ? TONE_TEXT[goodTone] : "text-ink")}>{signed(effect.goodDeclined)}</dd>
         </div>
       </dl>
@@ -141,7 +141,7 @@ export const HealthTable = memo(function HealthTable({
                 <tr key={p.id} className="border-b border-line last:border-0">
                   <th scope="row" className="py-2 pr-2 text-left font-medium text-ink">
                     {p.name}
-                    <span className={cn("mt-0.5 flex items-center gap-1.5 text-[13px] font-medium sm:hidden", TONE_TEXT[s.tone])}>
+                    <span className={cn("mt-0.5 flex items-center gap-1.5 text-note font-medium sm:hidden", TONE_TEXT[s.tone])}>
                       <StatusDot tone={s.tone} />
                       {s.text}
                     </span>
@@ -171,12 +171,12 @@ export const AlertLog = memo(function AlertLog({ log }: { log: LogEntry[] }) {
         <ol>
         {log.map((e) => (
           <li key={e.id} className="flex gap-3 border-b border-line py-2 text-sm transition duration-500 last:border-0 starting:-translate-y-1 starting:opacity-0">
-            <span className="shrink-0 pt-px font-mono text-[13px] tabular-nums text-muted">{clockOf(e.sec)}</span>
+            <span className="shrink-0 pt-px font-mono text-note tabular-nums text-muted">{clockOf(e.sec)}</span>
             <span className={cn("mt-[7px] size-1.5 shrink-0 rounded-full", e.tone ? TONE_DOT[e.tone] : "bg-line-strong")} aria-hidden="true" />
             <span className="min-w-0">
               <span className={e.tone === "bad" ? "font-medium text-ink" : "text-muted"}>{e.text}</span>
               {e.detail?.map((d) => (
-                <span key={d} className="mt-0.5 block text-[13px] text-muted">
+                <span key={d} className="mt-0.5 block text-note text-muted">
                   {d}
                 </span>
               ))}

@@ -1,7 +1,9 @@
+import { isDeepStrictEqual } from "node:util";
 import { beforeAll, describe, expect, it } from "vitest";
+import { LATEST_CDN } from "@/lib/ai-prompt";
 import { apiUrl, CHARTS, getChart } from "@/lib/catalog";
 import { loadAllBuilders } from "@/lib/builders";
-import { aiPromptFor, codeFiles, snippetFiles, sourcePrompt, type SnippetSource } from "@/lib/chart-export";
+import { aiPromptFor, chartSource, codeFiles, snippetFiles, sourcePrompt, type SnippetSource } from "@/lib/chart-export";
 import { FRAMEWORKS } from "@/lib/frameworks";
 import { CHART_TYPES, exportFiles, SAMPLE_DATA } from "@/lib/builder/theme";
 import { DEFAULT_PRESET } from "@/lib/builder/presets";
@@ -40,13 +42,13 @@ describe("the AI prompt tab", () => {
     expect(files[0].code).toBe(aiPromptFor("column-chart", "light"));
   });
 
-  const cases: { slug: string; type: string; modules: string[]; data: "json" | "shape" | "table" }[] = [
+  const cases: { slug: string; type: string; modules: string[]; data: "json" | "code" | "table" }[] = [
     { slug: "column-chart", type: "column2d", modules: ["fusioncharts/fusioncharts.charts"], data: "json" },
     { slug: "drag-column", type: "dragcolumn2d", modules: ["fusioncharts/fusioncharts.powercharts"], data: "json" },
     { slug: "realtime-angular-gauge", type: "angulargauge", modules: ["fusioncharts/fusioncharts.widgets"], data: "json" },
     { slug: "time-series", type: "timeseries", modules: ["fusioncharts/fusioncharts.timeseries"], data: "table" },
     { slug: "half-a-million-points", type: "timeseries", modules: ["fusioncharts/fusioncharts.timeseries"], data: "table" },
-    { slug: "globe-with-bubbles", type: "scatter", modules: ["fusioncharts/fusioncharts.charts"], data: "shape" },
+    { slug: "globe-with-bubbles", type: "scatter", modules: ["fusioncharts/fusioncharts.charts"], data: "code" },
   ];
 
   for (const c of cases) {
@@ -58,16 +60,42 @@ describe("the AI prompt tab", () => {
       expect(parts.Theme).toContain("`fusioncharts/themes/fusioncharts.theme.nova-light`");
       expect(parts.References).toContain(apiUrl(getChart(c.slug)!));
       const blocks = jsonBlocks(parts.Data);
-      expect(blocks.length).toBeGreaterThan(0);
       for (const block of blocks) expect(() => JSON.parse(block)).not.toThrow();
       if (c.data === "json") expect(parts.Data).toContain("The full `dataSource`");
-      if (c.data === "shape") expect(parts.Data).toContain("so this is its shape");
+      if (c.data === "code") expect(parts.Data).toContain("This code makes the whole `dataSource`");
       if (c.data === "table") expect(parts.Data).toContain("FusionTime table");
       for (const heading of ["Your task", "Rules"]) expect(parts[heading]).toBeTruthy();
-      expect(parts["Your task"]).toContain("[framework]");
-      expect(parts["Your task"]).toContain("[my data]");
     });
   }
+
+  it("tells the assistant to start, and leaves it nothing to ask for", () => {
+    for (const c of CHARTS) {
+      const prompt = aiPromptFor(c.slug, "light");
+      expect(prompt.split("\n## ")[1], c.slug).toMatch(/^Your task\n\nBuild this chart now\./);
+      expect(prompt, c.slug).not.toMatch(/\[(my|your|framework)\b[^\]]*\](?!\()/i);
+      expect(prompt, c.slug).not.toMatch(/first \d+ (items|rows)|this is its shape/);
+    }
+  });
+
+  it("holds all of every chart's data, or the code that makes it", () => {
+    for (const c of CHARTS) {
+      const { config } = chartSource(c.slug, "light")!;
+      const { Data } = sections(aiPromptFor(c.slug, "light"));
+      if (Data.includes("This code makes")) {
+        expect(Data, c.slug).toContain(config.code!.before);
+        continue;
+      }
+      const blocks = jsonBlocks(Data).map((block) => JSON.parse(block));
+      const drawn = JSON.parse(JSON.stringify(config.grid ? config.grid.charts : config.timeseries ? config.timeseries.rows : config.dataSource));
+      expect(blocks.some((block) => isDeepStrictEqual(block, drawn)), c.slug).toBe(true);
+    }
+  });
+
+  it("lists the scripts of a plain page, from the latest version", () => {
+    expect(sections(aiPromptFor("column-chart", "light")).Setup).toContain(
+      [`<script src="${LATEST_CDN}/fusioncharts.js"></script>`, `<script src="${LATEST_CDN}/fusioncharts.charts.js"></script>`, `<script src="${LATEST_CDN}/themes/fusioncharts.theme.nova-light.js"></script>`].join("\n"),
+    );
+  });
 
   it("gives a short demo its full dataSource as valid JSON", () => {
     const [block] = jsonBlocks(sections(aiPromptFor("column-chart", "light")).Data);
@@ -132,6 +160,8 @@ describe("the Theme Editor's AI prompt", () => {
     expect(parts["Define the theme"]).toContain("export default myBrandTheme;");
     expect(parts["Register it"]).toContain("`FusionCharts.addDep`");
     expect(parts["What it sets"]).toContain("`paletteColors`");
+    expect(parts["Your task"]).toContain("sample chart");
+    expect(JSON.parse(jsonBlocks(parts["Sample chart"])[0]).data.length).toBeGreaterThan(2);
     expect(parts.Setup).toContain("`pie2d`");
     expect(parts.References).toContain("https://www.fusioncharts.com/dev/chart-attributes/pie2d");
   });

@@ -20,7 +20,7 @@ import {
   type TimeMark,
 } from "./TradeChokepoints.charts";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -129,7 +129,7 @@ export function MapKey({ layer, mode, width, what }: { layer: Layer; mode: Chart
       <div className="min-w-0">
         <p className={LABEL}>{what}</p>
         <div className="mt-1.5 h-2.5 w-56 max-w-full rounded-full" style={{ backgroundImage: `linear-gradient(to right, ${stops})` }} aria-hidden="true" />
-        <div className="mt-1 flex w-56 max-w-full justify-between font-mono text-[11px] tabular-nums text-dim">
+        <div className="mt-1 flex w-56 max-w-full justify-between font-mono text-2xs tabular-nums text-dim">
           {ramp.map((r) => (
             <span key={r.value}>{r.value === 60 ? "60%+" : `${r.value}`}</span>
           ))}
@@ -145,7 +145,7 @@ export function MapKey({ layer, mode, width, what }: { layer: Layer; mode: Chart
                 <svg width={rr * 2 + 2} height={rr * 2 + 2} aria-hidden="true">
                   <circle cx={rr + 1} cy={rr + 1} r={rr} fill="none" stroke="currentColor" strokeOpacity={0.7} />
                 </svg>
-                <span className="font-mono text-[11px] tabular-nums text-dim">{n}</span>
+                <span className="font-mono text-2xs tabular-nums text-dim">{n}</span>
               </span>
             );
           })}
@@ -185,7 +185,7 @@ export function SeriesKey({ items }: { items: { label: string; color: string }[]
 }
 
 export function Pill({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn("rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted", className)}>{children}</span>;
+  return <span className={cn("rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted", className)}>{children}</span>;
 }
 
 /* The chokepoint list: select one, close or reopen any. */
@@ -236,7 +236,7 @@ export function ChokeGrid({ rows, selected, onSelect, onToggle }: { rows: ChokeR
             </div>
             <div className="mt-2 flex items-center gap-2">
               <Sparkline values={r.spark} status={r.status === "normal" ? undefined : r.status} className="h-6 min-w-0 flex-1" />
-              <span className="shrink-0 text-right text-[11px] tabular-nums text-dim">
+              <span className="shrink-0 text-right text-2xs tabular-nums text-dim">
                 {change(r.ratio)}
                 <span className="block">{r.lanes} lanes</span>
               </span>

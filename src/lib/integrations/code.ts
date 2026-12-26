@@ -28,8 +28,8 @@ export function integrationCode(integration: Integration): CodeFile[] {
   return integration.files.map((name) => ({ name, code: read(pathOf(integration, name)) }));
 }
 
-/** The shared files, as a project names its own copies, and the one hook that asks a project's server. */
-const COPIES = /(^|\/)(Chart\.(tsx|vue|svelte)|chart-theme\.ts|draw-chart\.ts|solar\.ts|tokens\.css|use-api\.ts)$/;
+/** The shared files, as a project names its own copies, its data with the code that loads it, the small hooks its page uses, and the layout that loads its styles. */
+const COPIES = /(^|\/)(Chart\.(tsx|vue|svelte)|chart-theme\.ts|draw-chart\.ts|solar\.(ts|js|csv|json)|Solar\.cs|seeds?\.(rb|py)|tokens\.css|use-(api|phone)\.ts|app\/layout\.tsx)$/;
 
 /**
  * What an integration's own files build on, so a page holds everything a reader needs to run it. A live demo gets the
@@ -40,7 +40,7 @@ export function sharedCode(integration: Integration): CodeFile[] {
     const root = `starters/${integration.slug}`;
     return readdirSync(join(process.cwd(), root), { recursive: true, encoding: "utf8" })
       .map((name) => name.replaceAll("\\", "/"))
-      .filter((name) => COPIES.test(name) && !name.includes("node_modules/") && !integration.files.includes(name))
+      .filter((name) => COPIES.test(name) && !/(^|\/)(node_modules|bin|obj|published|target)\//.test(name) && !integration.files.includes(name))
       .sort()
       .map((name) => ({ name, code: read(`${root}/${name}`) }));
   }
@@ -60,6 +60,19 @@ export function sharedCode(integration: Integration): CodeFile[] {
   // A shadcn/ui project has the color names already, and the MUI integration sets them itself.
   if (!own.some(({ code }) => /components\/ui\/|"--card":/.test(code))) found.set("tokens.css", read(READER["tokens.css"]));
   return SHARED_FILES.filter((name) => found.has(name)).map((name) => ({ name, code: found.get(name)! }));
+}
+
+const DATA = "public/data/integrations/";
+
+/** The data an example loads that its page doesn't show as a file: the JSON a live demo asks this site for, and the start of a table too long to print. */
+export function loadedData(integration: Integration): CodeFile[] {
+  if (integration.slug === "duckdb") {
+    const rows = read("starters/duckdb/data/day-length.csv").split("\n");
+    return [{ name: `First rows of ${rows.length - 1} in data/day-length.csv`, code: rows.slice(0, 12).join("\n") }];
+  }
+  if (!sharedCode(integration).some((file) => file.name === "data/url.ts")) return [];
+  const folder = `${DATA}solar`;
+  return readdirSync(join(process.cwd(), folder)).sort().map((name) => ({ name: `solar/${name}`, code: read(`${folder}/${name}`) }));
 }
 
 /** Who the figures come from, each name with its page. DuckDB reads the length of every day, the savings form works out its own numbers, and the rest use the solar figures. */

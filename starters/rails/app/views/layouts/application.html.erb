@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>Solar electricity in small charts</title>
+    <%= stylesheet_link_tag "tokens", "tiles" %>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js" defer></script>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.charts.js" defer></script>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js" defer></script>
+    <%= javascript_include_tag "tiles", defer: true %>
+  </head>
+  <body>
+    <%= yield %>
+  </body>
+</html>

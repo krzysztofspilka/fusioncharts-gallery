@@ -167,7 +167,7 @@ export const Blotter = memo(function Blotter({
                     <button
                       type="button"
                       onClick={() => toggle(c.key)}
-                      className={`inline-flex items-center gap-1 text-[13px] transition hover:text-ink ${on ? "text-ink" : "text-muted"}`}
+                      className={`inline-flex items-center gap-1 text-note transition hover:text-ink ${on ? "text-ink" : "text-muted"}`}
                     >
                       {c.key === "stress" && scenarioLabel ? `${scenarioLabel} $k` : c.label}
                       <span aria-hidden="true" className={on ? "opacity-100" : "opacity-0"}>
@@ -224,10 +224,10 @@ export const Blotter = memo(function Blotter({
           </tbody>
           <tfoot className="sticky bottom-0 bg-surface2">
             <tr>
-              <td className="px-2.5 py-2 text-[13px] text-muted" colSpan={2}>
+              <td className="px-2.5 py-2 text-note text-muted" colSpan={2}>
                 {rows.length} lines
               </td>
-              <td className="whitespace-nowrap px-2.5 py-2 text-right font-mono text-[13px] tabular-nums text-muted">
+              <td className="whitespace-nowrap px-2.5 py-2 text-right font-mono text-note tabular-nums text-muted">
                 L {(totals.long * 100).toFixed(0)}%, S {(Math.abs(totals.short) * 100).toFixed(0)}%
               </td>
               <td />

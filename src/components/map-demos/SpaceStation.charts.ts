@@ -32,24 +32,24 @@ const FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
 /* ---------------------------------------------------------------- palette */
 
 export const CRAFT_COLOR: Record<CraftId, Record<ChartMode, string>> = {
-  station: { dark: "#5fdcc0", light: "#0d8a72" },
-  telescope: { dark: "#ff6b9d", light: "#cc2f66" },
-  eo: { dark: "#5b8def", light: "#2f5fd0" },
+  station: { dark: "#5fdcc0", light: "#f50057" },
+  telescope: { dark: "#ff6b9d", light: "#0097a7" },
+  eo: { dark: "#5b8def", light: "#2979ff" },
 };
 
 export const INK = {
   dark: { land: "#262b3a", border: "#11131a", under: "#4b3f99", ocean: "#0f1118", text: "#eef0f6", dim: "#9aa1b2", glyph: "#ffffff" },
-  light: { land: "#dde1ea", border: "#ffffff", under: "#c9bcfb", ocean: "#eef1f7", text: "#14161d", dim: "#5a6175", glyph: "#14161d" },
+  light: { land: "#cdc4fa", border: "#ffffff", under: "#9d86ff", ocean: "#f1f3ff", text: "#14161d", dim: "#5a6175", glyph: "#14161d" },
 };
 
-export const NIGHT = { dark: { color: "#02030a", alpha: [32, 30] }, light: { color: "#1b2142", alpha: [12, 12] } };
+export const NIGHT = { dark: { color: "#02030a", alpha: [32, 30] }, light: { color: "#311b92", alpha: [11, 11] } };
 
 export const CITY_COLOR = {
   dark: { idle: "#7d8497", up: "#b9a8ff", visible: "#ffd166", ring: "#ffffff" },
-  light: { idle: "#8990a2", up: "#6d4bff", visible: "#e0a100", ring: "#14161d" },
+  light: { idle: "#7e74b8", up: "#651fff", visible: "#ffab00", ring: "#14161d" },
 };
 
-export const GROUND_COLOR = { dark: { idle: "#8f96a8", contact: "#eef0f6" }, light: { idle: "#6b7285", contact: "#14161d" } };
+export const GROUND_COLOR = { dark: { idle: "#8f96a8", contact: "#eef0f6" }, light: { idle: "#6a5fa8", contact: "#14161d" } };
 
 export const SUN = "#ffc83d";
 const BURN = { dark: "#f5a623", light: "#c77700" };

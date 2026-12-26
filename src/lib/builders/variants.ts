@@ -18,7 +18,8 @@ const negative: Builder = (ctx) => {
           valueFontBold: "1",
           plotToolText: "<b>$label</b><br/>$value",
         }),
-        data: points(set, (v) => ({ color: (v ?? 0) >= 0 ? ctx.palette[2] : ctx.palette[3] })),
+        // The axis and the tooltips carry the unit; on twelve columns it would crowd the values.
+        data: points(set, (v) => ({ color: (v ?? 0) >= 0 ? ctx.palette[2] : ctx.palette[3], displayValue: str(v ?? 0) })),
       },
     },
     table: categoricalTable(set),
@@ -195,12 +196,16 @@ const pyramid: Builder = (ctx) => {
   const { categories: bands, series } = set.data;
   const fmt = unitText(set.copy);
   const colours = [ctx.palette[2], ctx.palette[4]];
+  const { min, max, steps } = { min: 0, max: 0, steps: 2, ...set.copy.range };
+  const ticks = Array.from({ length: steps - 1 }, (_, i) => min + ((i + 1) * (max - min)) / steps);
   return {
     config: {
       type: meta.type,
       dataSource: {
         chart: chart(ctx, {
           ...copyAttrs(set.copy),
+          // The axis would print minus signs on the left, so lines named after their size take its place.
+          showYAxisValues: "0",
           plotSpacePercent: "10",
           showValues: "0",
           numberScaleUnit: "K,M",
@@ -213,6 +218,7 @@ const pyramid: Builder = (ctx) => {
           color: colours[si],
           data: s.values.map((v, i) => ({ value: str(si === 0 ? -(v ?? 0) : (v ?? 0)), toolText: `<b>${s.name}, ${bands[i]}</b><br/>${fmt(v)}` })),
         })),
+        trendlines: [{ line: ticks.map((tick) => ({ startValue: str(tick), displayValue: tick ? `${Math.abs(tick) / 1000}K` : "0", color: ctx.ink.label, thickness: "0" })) }],
       },
     },
     table: categoricalTable(set),

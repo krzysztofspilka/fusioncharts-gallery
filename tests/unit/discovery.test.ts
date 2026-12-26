@@ -116,7 +116,8 @@ describe("site pages", () => {
     for (const chart of CHARTS) expect(isSitePage(chartHref(chart))).toBe(true);
     for (const example of MAP_EXAMPLES) expect(isSitePage(mapDemoHref(example.slug))).toBe(true);
     for (const dashboard of DASHBOARDS) expect(isSitePage(dashboardHref(dashboard.slug))).toBe(true);
-    for (const route of Object.values(ROUTES)) if (route !== ROUTES.mapExamples) expect(isSitePage(route)).toBe(true);
+    // The Report is for the team and stays out of search.
+    for (const route of Object.values(ROUTES)) if (route !== ROUTES.mapExamples) expect(isSitePage(route), route).toBe(route !== ROUTES.report);
   });
 
   it("leaves out redirect pages, the 404 page and tile pictures", () => {
@@ -155,11 +156,11 @@ describe("llms.txt", () => {
   const LINK = /^- \[[^\]]+\]\((https?:\/\/[^)\s]+)\): \S.*$/;
 
   it("follows the llmstxt.org layout: H1, blockquote, notes, then H2 file lists", () => {
-    expect(lines[0]).toBe("# FusionCharts Demo Catalog");
+    expect(lines[0]).toBe("# FusionCharts");
     expect(lines[2]).toMatch(/^> \S/);
     expect(lines.filter((line) => line.startsWith("# "))).toHaveLength(1);
     expect(lines.some((line) => /^#{3,} /.test(line))).toBe(false);
-    expect(sections).toEqual(["Charts", "Stock", "Maps", "Dashboards", "Tools", "Optional"]);
+    expect(sections).toEqual(["Docs", "Charts", "Stock", "Maps", "Dashboards", "Tools", "Optional"]);
     // Inside the H2 sections, every line is a list entry with a link and a note, or blank.
     const firstSection = lines.findIndex((line) => line.startsWith("## "));
     for (const line of lines.slice(firstSection)) {
@@ -387,7 +388,7 @@ describe("llms-full.txt", () => {
 
   it("opens with the site's summary under one H1, and pins no version", () => {
     const text = llmsFullTxt([{ markdown: TWIN, twinUrl }], url("/llms.txt"));
-    expect(text.split("\n")[0]).toBe("# FusionCharts Demo Catalog");
+    expect(text.split("\n")[0]).toBe("# FusionCharts");
     expect(text.match(/^# /gm)).toHaveLength(1);
     expect(text).toContain(url("/llms.txt"));
     expect(text).not.toMatch(/\b\d+\.\d+\.\d+\b/);

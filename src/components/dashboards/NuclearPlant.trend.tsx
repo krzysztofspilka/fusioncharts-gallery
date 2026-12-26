@@ -81,7 +81,7 @@ export function Crossline({
             className="absolute min-w-[180px] rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs shadow-sm"
             style={{ left: tipLeft, top: hover.box.top + 4 }}
           >
-            <p className="mb-1 font-mono text-[11px] tabular-nums text-dim">{sample.label}</p>
+            <p className="mb-1 font-mono text-2xs tabular-nums text-dim">{sample.label}</p>
             {spec.series.map((s) => (
               <p key={s.name} className="flex items-center gap-2 py-0.5">
                 <span className="h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
@@ -92,7 +92,7 @@ export function Crossline({
                 </span>
               </p>
             ))}
-            {sample.marker && <p className="mt-1 border-t border-line pt-1 text-[11px] text-muted">{sample.marker}</p>}
+            {sample.marker && <p className="mt-1 border-t border-line pt-1 text-2xs text-muted">{sample.marker}</p>}
           </div>
         </div>
       )}

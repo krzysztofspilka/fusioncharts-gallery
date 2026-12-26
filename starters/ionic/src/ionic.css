@@ -1,0 +1,19 @@
+/* Ionic takes its colors from the same tokens as the chart. */
+:root {
+  --ion-background-color: var(--background);
+  --ion-text-color: var(--foreground);
+  --ion-text-color-step-150: var(--foreground);
+  --ion-text-color-step-450: var(--muted-foreground);
+  --ion-toolbar-background: var(--card);
+  --ion-toolbar-border-color: var(--border);
+  --ion-card-background: var(--card);
+  --ion-item-background: var(--card);
+  --ion-color-primary: var(--chart-1);
+  --ion-font-family: system-ui, sans-serif;
+}
+
+.solar {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0.5rem 0 1rem;
+}

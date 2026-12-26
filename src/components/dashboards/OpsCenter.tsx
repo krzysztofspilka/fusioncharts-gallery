@@ -276,7 +276,7 @@ export default function OpsCenter() {
   const drainedIds = REGIONS.filter((_, i) => ops.drained[i]).map((r) => r.id);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         status={STATUS_OF[head.tone]}
         title={open && sev ? `SEV-${sev}, ${head.title}` : head.title}
@@ -314,13 +314,13 @@ export default function OpsCenter() {
         <Kpi label="Throughput" value={fmtInt(m.goodput)} unit="req/s" note={m.rejected > 1 ? `${Math.round((m.rejected / m.demand) * 100)}% shed` : `Demand ${fmtCompact(m.demand)}`} />
       </KpiStrip>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Service map"
           subtitle="Calls flow left to right"
           aside={
-            <p className="text-right text-[13px] text-muted">
+            <p className="text-right text-note text-muted">
               Likely origin
               <span className={cn("block text-sm font-medium", advice.origin === "None" ? "text-ink" : TONE_TEXT[advice.tone])}>{advice.origin}</span>
             </p>
@@ -352,7 +352,7 @@ export default function OpsCenter() {
                     <StatusDot tone={st.tone} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-ink">{sv.name}</span>
-                      <span className={cn("block text-[13px]", st.tone === "ok" ? "text-muted" : TONE_TEXT[st.tone])}>{st.status}</span>
+                      <span className={cn("block text-note", st.tone === "ok" ? "text-muted" : TONE_TEXT[st.tone])}>{st.status}</span>
                     </span>
                   </button>
                 </li>
@@ -465,7 +465,7 @@ export default function OpsCenter() {
               onReady={keep("traffic")}
             />
           </Probe>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.rps[mode]} label="Successful requests / s" line />
             <Key color={SERIES.p95[mode]} label="p95 latency, ms" line />
           </ul>
@@ -492,12 +492,12 @@ export default function OpsCenter() {
             build={() => burnSource(latest.current, mode, narrow)}
             onReady={keep("burn")}
           />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             <Key color={SERIES.actual[mode]} label="Budget left" line />
             <Key color={SERIES.ideal[mode]} label="Ideal burn" line dashed />
             <Key color={tone(mode, hours < monthHours ? "bad" : "ok")} label="Projection" line dashed />
           </ul>
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 text-note text-muted">
             {hours < monthHours ? (
               <span className={TONE_TEXT.bad}>At the 1 h burn rate the budget runs out in {hoursText(hours)}</span>
             ) : (
@@ -516,12 +516,12 @@ export default function OpsCenter() {
             build={() => heatSource(latest.current, mode, narrow)}
             onReady={keep("heat")}
           />
-          <div className="mt-1 flex items-center gap-2 pl-[74px] text-[13px] text-muted sm:pl-[82px]" aria-hidden="true">
+          <div className="mt-1 flex items-center gap-2 pl-[74px] text-note text-muted sm:pl-[82px]" aria-hidden="true">
             <span>90 s ago</span>
             <span className="h-px flex-1 bg-line" />
             <span>Now</span>
           </div>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Heat map colors">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Heat map colors">
             {HEAT_BANDS.map((b, i) => (
               <Key key={b.key} color={heatColor(mode, i)} label={b.label} />
             ))}
@@ -566,7 +566,7 @@ export default function OpsCenter() {
                     onReady={keep(`bulb${i}`)}
                   />
                   <span className={cn("text-sm font-medium", TONE_TEXT[t])}>{word}</span>
-                  <span className="text-[13px] tabular-nums text-muted">{down ? "No data" : `CPU ${r.cpu}%`}</span>
+                  <span className="text-note tabular-nums text-muted">{down ? "No data" : `CPU ${r.cpu}%`}</span>
                 </li>
               );
             })}
@@ -592,7 +592,7 @@ export default function OpsCenter() {
               onReady={keep("errors")}
             />
           </Probe>
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
             {ERROR_SERIES.map((e) => (
               <Key key={e.key} color={tone(mode, e.tone)} label={e.name} />
             ))}
@@ -654,7 +654,7 @@ export default function OpsCenter() {
           ) : (
             <div className="rounded-xl border border-dashed border-line px-3 py-5 text-center">
               <p className="text-sm text-muted">No open incident</p>
-              <p className="mt-1 text-[13px] text-muted">Inject a failure to start one</p>
+              <p className="mt-1 text-note text-muted">Inject a failure to start one</p>
             </div>
           )}
           <p className={cn(LABEL, "mb-1 mt-4")}>Log, newest first</p>
@@ -662,7 +662,7 @@ export default function OpsCenter() {
         </Panel>
       </div>
 
-      <p className="text-[13px] text-muted">Orbit API is a fictional platform, and every number on this screen is simulated.</p>
+      <p className="text-note text-muted">Orbit API is a fictional platform, and every number on this screen is simulated.</p>
     </div>
   );
 }
@@ -707,7 +707,7 @@ function Stat({ label, value, unit }: { label: string; value: string; unit: stri
       <dt className={LABEL}>{label}</dt>
       <dd className="mt-0.5 text-base font-light tabular-nums text-ink">
         {value}
-        <span className="ml-1 text-[13px] text-muted">{unit}</span>
+        <span className="ml-1 text-note text-muted">{unit}</span>
       </dd>
     </div>
   );

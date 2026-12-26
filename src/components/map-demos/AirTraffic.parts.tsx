@@ -8,7 +8,7 @@ import { AIRPORTS, mapSize, project, type MapId, type MapWindow } from "./AirTra
 import { HOLD, PLANE, RAMPS, STORM, TEAL, fmt, type Layer } from "./AirTraffic.charts";
 import type { Plane, RouteNow } from "./AirTraffic.sim";
 
-const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 export const SELECT =
   "h-9 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand";
 
@@ -187,7 +187,7 @@ function RampLegend({ layer, mode }: { layer: Layer; mode: ChartMode }) {
     <div className="min-w-0">
       <p className={LABEL}>{layer === "flights" ? "Flights in airspace" : "En-route delay, last hour"}</p>
       <div className="mt-1.5 h-2 w-44 rounded-full" style={{ backgroundImage: gradient }} aria-hidden="true" />
-      <div className="mt-1 flex w-44 justify-between font-mono text-[11px] tabular-nums text-muted">
+      <div className="mt-1 flex w-44 justify-between font-mono text-2xs tabular-nums text-muted">
         <span>0</span>
         <span>{layer === "flights" ? `${fmt(max)}+` : `${fmt(max)}+ min`}</span>
       </div>
@@ -282,7 +282,7 @@ export function RouteList({ routes }: { routes: RouteNow[] }) {
             </span>
             <span className="shrink-0 text-right font-mono text-sm tabular-nums text-ink">
               {r.perHour.toFixed(1)}
-              <span className="block text-[11px] text-dim">an hour</span>
+              <span className="block text-2xs text-dim">an hour</span>
             </span>
           </li>
         );

@@ -283,7 +283,7 @@ export default function NuclearPlant() {
   );
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         label="Unit status"
         status={STATUS_OF[tone]}
@@ -315,7 +315,7 @@ export default function NuclearPlant() {
 
       {/* Columns follow the dashboard's own width: three side by side need about 960 px. */}
       <div className="@container">
-        <div className="grid gap-4 sm:gap-5 @[40rem]:grid-cols-2 @[60rem]:grid-cols-12">
+        <div className="grid gap-4 sm:gap-6 @[40rem]:grid-cols-2 @[60rem]:grid-cols-12">
           <Panel className="@[60rem]:col-span-4" title="Critical safety functions" simulated>
             <ul className="grid grid-cols-2 gap-2" aria-label="Critical safety function status">
               {csfs.map((c) => (
@@ -365,7 +365,7 @@ export default function NuclearPlant() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel className="xl:col-span-8" title="Reactor and turbine" subtitle="Last 10 plant minutes" simulated>
           {trend(specs.power, "h-[280px]")}
         </Panel>
@@ -385,7 +385,7 @@ export default function NuclearPlant() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
         <Panel className="md:col-span-2 xl:col-span-1" title="Primary coolant" simulated>
           {trend(specs.primary, "h-60")}
         </Panel>
@@ -452,7 +452,7 @@ export default function NuclearPlant() {
         />
       </Panel>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Unit 1 and its shift are simulated, at {SPEED} times real time. The unit history is real:{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-ink">
           {SOURCES[0].name}

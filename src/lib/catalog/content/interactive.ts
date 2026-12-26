@@ -3,85 +3,85 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const interactiveContent: Record<string, ChartContent> = {
   "drag-column": {
     description:
-      "A draggable column chart looks like a standard column chart, but each column's top edge can be dragged up or down to change its value. The chart updates as you drag, and the new values can be read back with the chart API. Here the fixed columns are the European Space Agency's budget for 2026 in five domains, and the orange set starts on the same values for you to try your own split.",
+      "You don't type a number here, you grab the top of a column and pull it up or down. That turns a report into a planning tool, because people try things they would never put in a form. Here the blue columns are the real budget of the European Space Agency for 2026, in five areas. The orange ones start out the same and are yours. Give Science more than its €692 million and see how it looks next to Earth observation. Your app can read the new values from the chart. When people know the exact figure, a plain input field is faster.",
     bestFor: {
-      intro: "Best when users need to set or adjust values by dragging them, and then see or save the result.",
+      intro: "It answers \"what if the money went elsewhere?\" with the numbers in front of you.",
       points: [
-        "Data: one value per category that users should be able to adjust",
-        "Finance: what-if budget by department or quarter",
-        "Sales: forecast input by region or product",
-        "Operations: capacity or staffing plans by shift",
-        "Product: scoring or prioritizing features by dragging bars",
+        "Finance: next year's budget by department",
+        "Sales: targets for each region",
+        "HR: head count by team",
+        "Retail: stock to order for each store",
+        "Projects: hours for each phase",
       ],
     },
   },
   "drag-line": {
     description:
-      "A draggable line chart lets users grab any point on a line and move it up or down. The line redraws as you drag, and the changed values can be read back with the chart API. Here the solid line is wind and solar's share of the world's electricity. The dashed line starts on it, so you can sketch a faster or slower path.",
+      "A line you can bend. Take a point, move it, and the line follows. It's a friendly way to ask people for a forecast, since they draw what they expect. The solid line in this example is the share of the world's electricity that came from wind and solar. It rose from 4.5% in 2015 to 15.1% in 2024. The dashed line starts on top of it, so pull it to see a faster or a slower path. Your app can read back every point. It suits a dozen points. With a value for every day, offer a growth rate to type instead.",
     bestFor: {
-      intro: "Useful when users shape a trend over time by moving points, such as a forecast or a target path.",
+      intro: "It lets you draw the path you expect next to the one that happened.",
       points: [
-        "Data: an ordered series, such as months or quarters, where users edit the values",
-        "Finance: revenue or cost forecast adjusted by an analyst",
-        "Sales: target path across a year",
-        "Supply chain: demand projection for the coming periods",
-        "Energy: expected load profile through a day",
+        "Finance: a revenue forecast by month",
+        "Energy: expected demand over the day",
+        "Sales: how fast a new product will take off",
+        "Factories: a temperature curve for an oven",
+        "Education: students guess a trend, then see the real one",
       ],
     },
   },
   "drag-area": {
     description:
-      "A draggable area chart lets users grab points on the top edge of a filled area and move them up or down. The fill follows, and the new values can be read back with the chart API. Here the blue area is the share of the seafloor mapped so far. The orange area is an even path to a full map by 2030, ready to reshape.",
+      "Here you shape a filled area by pulling its upper edge. Because the fill moves too, you notice how much a small change adds up to over time. The example is the plan to map the whole seafloor by 2030. The blue part is what is done, 28.7% in 2026. The orange part is what an even pace would need, almost 18 points every year. In the past seven years together it was less than 14, so try a curve you believe in. The new values can be read from the chart. For several plans on one chart, take draggable lines, since areas hide each other.",
     bestFor: {
-      intro: "Best when users plan a quantity over time by dragging, and the filled area helps them see its overall size.",
+      intro: "It draws the road to a goal and lets you change it.",
       points: [
-        "Data: an ordered series of positive values that users can edit",
-        "Finance: cash flow or spend plan by month",
-        "HR: headcount plan across quarters",
-        "Operations: production volume plan",
-        "Marketing: budget phasing across a campaign",
+        "Projects: work left until the deadline",
+        "Finance: cash by month under a new plan",
+        "Energy: storage filled before the winter",
+        "Marketing: spend spread over a campaign",
+        "Water: planned level of a reservoir",
       ],
     },
   },
   "drag-node": {
     description:
-      "A drag node chart draws nodes joined by connectors, and users can drag any node to a new position. The connectors follow, so a crowded layout can be tidied by hand. Here the nodes are the land masses and seven bridges of Königsberg. Drag them anywhere: the connections stay the same, which is the insight that started graph theory.",
+      "Circles and boxes joined by lines, and you can move any of them. The lines stay attached, so you tidy up the picture until it makes sense to you. The example is a famous puzzle. The city of Königsberg had seven bridges, and people wondered whether one walk could cross each of them once. Pull the land masses around as much as you like. The answer stays no, because each of them has an odd number of bridges, and only the connections count. This works up to a few dozen nodes. If your data is a strict hierarchy, use an org chart, which finds the layout by itself.",
     bestFor: {
-      intro: "Useful for diagrams of connected things, where the reader benefits from rearranging nodes to follow the links.",
+      intro: "It shows how things are connected, in an order you decide.",
       points: [
-        "Data: a set of nodes with labeled connections between them",
-        "IT: network or system architecture diagrams",
-        "Business: process flows and dependency maps",
-        "HR: organization or reporting structure",
-        "Supply chain: links between suppliers and plants",
+        "IT: servers and the services that depend on them",
+        "Projects: a process map drawn in a meeting",
+        "Logistics: warehouses and routes between them",
+        "HR: who works with whom across teams",
+        "Education: a concept map for a lesson",
       ],
     },
   },
   "select-scatter": {
     description:
-      "A select scatter chart plots points on two numeric axes, and users drag a box over the chart to pick out a subset. It is built for exploring clusters and outliers, and the selection itself can be the output. Here each point is a meteor shower, placed by its entry speed and its peak rate. Select the fast, busy corner, or the slow showers born of asteroids.",
+      "Draw a box around the points you care about, and the chart hands them to your app. From there they can go into a table or a file. Use it when picking is part of the job and looking isn't enough. The example shows meteor showers by speed and by the number of meteors in an hour. Two points stand far above the slow crowd: the Geminids with 150 and the Quadrantids with 120. Both come from bodies with asteroid names, while the others come from comets. Select them and you have your list. If nobody needs the selection, a plain scatter plot is one thing less to explain.",
     bestFor: {
-      intro: "Best for exploring a cloud of points, picking out clusters or outliers, and working with the selected group.",
+      intro: "It lets you pick a group of points out of a cloud and work with them.",
       points: [
-        "Data: many points with two numeric measures each, such as x and y values",
-        "Sales: accounts by deal size and win rate, picking a segment to review",
-        "Quality: parts by two measurements, selecting outliers to inspect",
-        "Marketing: customers by spend and frequency, selecting a group to target",
-        "Finance: transactions by amount and risk score, selecting those to audit",
+        "Marketing: customers to add to a campaign",
+        "Quality: parts with odd measurements",
+        "Finance: payments that need a second look",
+        "Science: samples to test again",
+        "Real estate: homes in your range of size and price",
       ],
     },
   },
   "drill-down-column": {
     description:
-      "A drill-down column chart starts with a summary and opens the detail on click. Selecting a century swaps in its solar eclipses by type, and a Back button returns to the overview. Every level can live in one data source, so readers explore without leaving the chart.",
+      "Start with a few columns. Click one and it opens into its parts. A button takes you back. It keeps the first view calm and still answers the next question, which is always \"and what's behind that?\" The example counts solar eclipses in four centuries. This century has 224. Open its column and you find that only 68 of them are total. So total eclipses are less than a third. Say somewhere that the columns can be clicked, because people won't guess it. If your readers need both levels at the same time, stacked columns show them without any clicking.",
     bestFor: {
-      intro: "Use it when a total raises the question \"what is behind this?\" and the answer has a clear next level.",
+      intro: "It answers the big question first, and the follow-up one click later.",
       points: [
-        "Data: one measure with two or more levels, such as year, quarter and month",
-        "Sales: revenue by region, then by store",
-        "Finance: cost by department, then by account",
-        "Support: tickets by product, then by issue type",
-        "Operations: downtime by plant, then by line",
+        "Sales: a year, then its months",
+        "Finance: costs by department, then by account",
+        "Retail: categories, then products",
+        "Support: tickets by team, then by subject",
+        "Web: visits by country, then by city",
       ],
     },
   },

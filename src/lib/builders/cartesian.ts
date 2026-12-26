@@ -252,8 +252,31 @@ const radar: Builder = (ctx) => {
   };
 };
 
-const marimekko: Builder = (ctx) =>
-  regionSeries(ctx, { showValues: "0", decimals: "1", plotToolText: "<b>$seriesName</b>, $label<br/>$dataValue ($percentValue)" });
+/** Each column is as wide as its total, which prints under its name in place of FusionCharts' own running percentages. */
+const marimekko: Builder = (ctx) => {
+  const { meta } = ctx;
+  const set = needReal(meta.slug, "categorical");
+  const { categories: names, series } = set.data;
+  const fmt = unitText(set.copy);
+  const totals = names.map((_, i) => series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0));
+  const colours = hues(ctx, series);
+  return {
+    config: {
+      type: meta.type,
+      dataSource: {
+        chart: chart(ctx, { ...copyAttrs(set.copy), showValues: "0", showXAxisPercentValues: "0" }),
+        categories: categories(names.map((name, i) => `${name}{br}${fmt(totals[i])}`)),
+        dataset: series.map((s, k) => ({
+          seriesname: s.name,
+          ...colours[k],
+          data: s.values.map((v, i) => ({ value: str(v ?? 0), toolText: `<b>${s.name}</b>, ${names[i]}<br/>${fmt(v)} (${(((v ?? 0) / totals[i]) * 100).toFixed(1)}%)` })),
+        })),
+      },
+    },
+    table: categoricalTable(set),
+    ...cited(set),
+  };
+};
 
 /**
  * Groups of stacked bars. One dimension gets its own hue from the theme palette and the other is told apart by shade:
@@ -768,9 +791,12 @@ const drillDown: Builder = (ctx) => {
   const fmt = unitText(set.copy);
   const total = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
   const level = (set.copy.xAxis ?? "column").toLowerCase();
+  // Each level's axis ends above its tallest column, with room for the figure on top.
+  const axis = (max: number) => ({ yAxisMinValue: "0", yAxisMaxValue: str(max), numDivLines: "5", adjustDiv: "0" });
   const partChart = (p: (typeof parents)[number]) =>
     chart(ctx, {
       ...copyAttrs(set.copy),
+      ...axis(120),
       caption: `${p.label} by ${partName.toLowerCase()}`,
       subCaption: `${p.span}. Back returns to every ${level}`,
       xAxisName: partName,
@@ -783,6 +809,7 @@ const drillDown: Builder = (ctx) => {
       dataSource: {
         chart: chart(ctx, {
           ...copyAttrs(set.copy),
+          ...axis(300),
           // The source line carries the hint too, as nothing else says the columns open.
           subCaption: `Click a column to see each ${partName.toLowerCase()}`,
           showValues: "1",

@@ -10,7 +10,7 @@ Since then:
 - an Integrations section shows FusionCharts with popular frontend tools, at `/integrations`, with a page for each at `/integrations/<tool>`;
 - Netlify serves the site from `develop`, with real 301 redirects and a content security policy. Two small edge functions run there, and [`../runbook.md`](../runbook.md) describes both.
 
-This site becomes the base of the new fusion.com. Later phases add the rest, such as docs and forms. The blog stays on WordPress, outside this site.
+This site is the whole of fusioncharts.com. Its website pages and its docs came after phase 1, and forms are still to come. The blog stays on WordPress, outside this site.
 
 ## Who it is for
 
@@ -58,11 +58,14 @@ Two more shape it. `SITE_INDEXING` decides whether crawlers may read the site, a
 
 ## Addresses
 
-Pages are grouped by what they are for. Demos sit under `/demos` and tools under `/tools`. Landing pages sit at the top level.
+Pages are grouped by what they are for. The docs sit under `/docs`, demos under `/demos` and tools under `/tools`. The website's own pages sit at the top level.
 
 | Page | Old address | New address |
 | --- | --- | --- |
 | Home | none | `/` |
+| Scroll story, the home page in phase 1 | none | `/story` |
+| Website pages, added after phase 1 | those of fusioncharts.com | `/products`, `/ai`, `/enterprise`, `/customers`, `/resources`, `/pricing` and the pages under them |
+| Docs, added after phase 1 | `/dev/...` on fusioncharts.com | `/docs` and `/docs/<section>/<page>` |
 | Charts gallery | `/` | `/demos/charts` |
 | Chart demo | `/c/<slug>` | `/demos/charts/<slug>` |
 | Stock gallery | `/stock` | `/demos/stock` |
@@ -91,7 +94,9 @@ Older addresses that the Next.js site already redirected keep working and now go
 | `/maps/examples/honeycomb-tile-map` | `/demos/charts/honeycomb-tile-map` |
 | `/c/<former map demo>`, such as `/c/asia-map` | `/demos/maps/browse?map=asia` |
 
-**How redirects work.** `src/lib/redirects.ts` lists every old address. On Netlify, the build turns the list into `dist/_redirects`, a forced 301 for each. For other hosts, `src/pages/[...legacy].astro` also writes a small page at each one. A script on that page moves the reader on and keeps the query and the `#fragment`, so map names and Theme Editor share links survive. Without JavaScript, a refresh tag does the same. 
+**How redirects work.** `src/lib/redirects.ts` lists every old address. On Netlify, the build turns the list into `dist/_redirects`, a forced 301 for each. For other hosts, `src/pages/[...legacy].astro` also writes a small page at each address this site used to have. A script on that page moves the reader on and keeps the query and the `#fragment`, so map names and Theme Editor share links survive. Without JavaScript, a refresh tag does the same.
+
+**The old fusioncharts.com.** The website replaces fusioncharts.com, so its addresses redirect too. `src/lib/redirects/` holds them as plain lists, one for each kind of page. A rule can also cover a whole folder: its `from` ends in `/*`, and `:splat` in its `to` stands for the rest of the address. These addresses exist only as Netlify rules, because no other host is ever asked for them.
 
 **Trailing slashes.** Addresses have none, as before. The build writes `/demos/charts` to `dist/demos/charts.html`. The host must serve `/x` from `x.html`. Most static hosts do this out of the box, GitHub Pages included. On nginx, add `try_files $uri $uri.html =404`.
 
@@ -103,15 +108,16 @@ public/                   files served as they are, such as _headers and the sha
 netlify/edge-functions/   on Netlify only: the Markdown twins' content type, and one data source page's sample feed
 src/
   pages/                  one file per address; the folder path is the URL
-    index.astro           /  (the new home page)
+    index.astro           /  (the home page), with the website's other pages beside it
+    docs/                 the docs; their text is in src/content/docs/
     demos/                product demos, one folder per section
     tools/                tools that run in the browser
-    solutions/            landing pages (today /solutions)
+    solutions/            the Solutions gallery
     comparisons/          the Comparisons overview, the Dynamic Comparison and one page per library
     data-sources/         the Data sources overview and one page per data source
     integrations/         the Integrations overview and one page per integration
     404.astro             the "off the chart" page
-    [...legacy].astro     one redirect page per old address
+    [...legacy].astro     one redirect page per address this site used to have
     thumbs/               gallery tile pictures, drawn at build time
   layouts/
     SiteLayout.astro      the page shell and its metadata
@@ -138,7 +144,6 @@ docs/                     this spec, the plan's record and the health check
 
 | Later | Address | Where it goes |
 | --- | --- | --- |
-| Docs | `/docs/...` | `src/pages/docs/`, with the text in an Astro content collection under `src/content/docs/` |
 | Forms, such as contact and trial | `/contact`, `/trial` | `src/pages/contact.astro` and `src/pages/trial.astro`, with fields in `src/components/forms/`. A static site can't receive a form, so a form service or an Astro adapter comes first (ask first) |
 | More landing pages | `/solutions/<industry>` | `src/pages/solutions/<industry>.astro` |
 | Blog | `/blog` | Stays on WordPress. The site only links to it |
@@ -246,7 +251,7 @@ All eight were met when phase 1 finished. Keep them true.
 
 | Item | Why it waits |
 | --- | --- |
-| New kinds of page, such as docs and forms | A later phase. Their homes are reserved above |
+| New kinds of page, such as forms | A later phase. Their homes are reserved above |
 | `/demos` and `/tools` index pages | Not in phase 1. Both addresses return the 404 page for now |
 | Real 301 redirects and a full Content-Security-Policy | Done on Netlify, after phase 1 |
 | Error reporting and Core Web Vitals | Needs a chosen service |

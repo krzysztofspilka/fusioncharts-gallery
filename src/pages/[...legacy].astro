@@ -1,9 +1,10 @@
 ---
 import { withBase } from "@/lib/base-path";
-import { REDIRECTS, type Redirect } from "@/lib/redirects";
+import { OWN_REDIRECTS, type Redirect } from "@/lib/redirects";
 
 /**
- * A small page at each old address that sends the reader on to the new one. A plain static host can't answer with a
+ * A small page at each address this site used to have, which sends the reader on to the new one. The addresses of the
+ * old fusioncharts.com have none, for the reason `lib/redirects` gives. A plain static host can't answer with a
  * real redirect, so a script does it and keeps the query and the #fragment, which hold a map's name or a Theme Editor
  * share link. Without JavaScript, the refresh tag does it. Netlify answers these addresses with a 301 instead, from
  * the _redirects file `lib/edge/netlify-redirects` writes, and never serves these pages.
@@ -12,7 +13,7 @@ import { REDIRECTS, type Redirect } from "@/lib/redirects";
  * the content security policy covers them all.
  */
 export function getStaticPaths() {
-  return REDIRECTS.map((redirect) => ({ params: { legacy: redirect.from.slice(1) }, props: { redirect } }));
+  return OWN_REDIRECTS.map((redirect) => ({ params: { legacy: redirect.from.slice(1) }, props: { redirect } }));
 }
 
 const { redirect } = Astro.props as { redirect: Redirect };

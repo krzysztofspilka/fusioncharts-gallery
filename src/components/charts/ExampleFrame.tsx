@@ -43,13 +43,14 @@ export function ExampleFrame({
   const preview = tab === "preview";
 
   return (
-    <section ref={card} data-full={full || undefined} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]"}>
+    <section ref={card} data-full={full || undefined} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "pop-card overflow-hidden"}>
       <FrameToolbar id={cardId} label="Demo view" tab={tab} onTab={setTab} way={way} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
       <div className={cn("relative", full ? "min-h-0 flex-1" : !preview && "max-h-[720px] min-h-[480px] overflow-hidden")}>
         {/* The demo stays on, out of sight, behind the code, so it keeps its state and its charts are not drawn again. */}
         <div
           {...framePanel(cardId, "preview")}
           data-chart-area
+          suppressHydrationWarning
           data-theme={mode}
           style={{ colorScheme: mode }}
           aria-hidden={!preview || undefined}
@@ -93,6 +94,8 @@ export function ExampleFrame({
 export interface ExampleLinks {
   data?: string;
   docs?: string;
+  /** The same documentation for a prompt, which leaves the site, where `docs` is a page of this site. */
+  docsAddress?: string;
   /** Whose documentation it is, for a screen reader. */
   docsOf?: string;
   markdown: string;

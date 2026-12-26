@@ -15,7 +15,7 @@ export interface MarkdownSite {
 }
 
 /** The kind of page a twin stands for, named in its front matter. */
-type TwinType = "home" | "chart-demo" | "stock-demo" | "map-example" | "dashboard" | "gallery" | "map-explorer" | "tool" | "landing";
+type TwinType = "home" | "chart-demo" | "stock-demo" | "map-example" | "dashboard" | "gallery" | "map-explorer" | "tool" | "landing" | "docs";
 
 export interface TwinHead {
   title: string;

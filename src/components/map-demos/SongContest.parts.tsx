@@ -26,7 +26,7 @@ import {
 } from "./SongContest.charts";
 import styles from "./SongContest.module.css";
 
-export const LABEL = "font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
+export const LABEL = "font-mono text-2xs uppercase tracking-[0.12em] text-dim";
 
 const MAP_PACKS: Pack[] = ["maps"];
 
@@ -249,7 +249,7 @@ export function MapKey({ mode, selected, className }: { mode: ChartMode; selecte
       <div className="min-w-0">
         <p className={LABEL}>Points so far</p>
         <div className="mt-1.5 h-2.5 w-52 max-w-full rounded-full" style={{ backgroundImage: `linear-gradient(to right, ${stops})` }} aria-hidden="true" />
-        <div className="mt-1 flex w-52 max-w-full justify-between font-mono text-[11px] tabular-nums text-dim">
+        <div className="mt-1 flex w-52 max-w-full justify-between font-mono text-2xs tabular-nums text-dim">
           {RAMP.map((r) => (
             <span key={r.value}>{r.value === 600 ? "600+" : r.value}</span>
           ))}

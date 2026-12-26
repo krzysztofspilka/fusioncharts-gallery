@@ -18,7 +18,7 @@ import {
 } from "@/components/dashboards/AutonomousMine.sim";
 import { STATE_COLOR, STATE_SHAPE, tonnesSchema, tonnesSource } from "@/components/dashboards/AutonomousMine.charts";
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 /* Keys ----------------------------------------------------------------------------------------- */
 
@@ -39,7 +39,7 @@ export function Key({ color, label, line, dashed }: { color: string; label: stri
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul aria-label={label} className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)}>
+    <ul aria-label={label} className={cn("flex flex-wrap gap-x-4 gap-y-1 text-note text-muted", className)}>
       {children}
     </ul>
   );
@@ -70,7 +70,7 @@ function StateMark({ state, mode, size = 12 }: { state: (typeof MAP_STATES)[numb
 /** The truck states on the map now. Shovels and crushers carry their own labels on the map. */
 export function MapLegend({ mode, states }: { mode: ChartMode; states: ReadonlySet<number> }) {
   return (
-    <ul aria-label="Map key" className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[13px] text-muted">
+    <ul aria-label="Map key" className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 text-note text-muted">
       {MAP_STATES.filter((_, k) => states.has(k)).map((st) => (
         <li key={st} className="inline-flex items-center gap-1.5">
           <StateMark state={st} mode={mode} />
@@ -114,17 +114,17 @@ export function SiteFilter({ value, onChange }: { value: number | null; onChange
 
 export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { index: number; max: number; label: string; playing: boolean; onScrub: (i: number) => void; onToggle: () => void }) {
   return (
-    <section aria-label="Replay" className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:px-5">
+    <section aria-label="Replay" className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:px-5">
       <button type="button" onClick={onToggle} className={CONTROL} aria-pressed={playing}>
         {playing ? "Pause replay" : "Play replay"}
       </button>
-      <label className="flex min-w-[180px] flex-1 items-center gap-3 text-[13px] text-muted">
+      <label className="flex min-w-[180px] flex-1 items-center gap-3 text-note text-muted">
         <span className="whitespace-nowrap">8 h ago</span>
         <span className="sr-only">Replay position</span>
         <input type="range" min={0} max={max} value={index} onChange={(e) => onScrub(Number(e.target.value))} className="h-2 w-full cursor-pointer accent-[#6d4bff]" />
         <span className="whitespace-nowrap">Now</span>
       </label>
-      <span className="text-[13px] tabular-nums text-ink">{label}</span>
+      <span className="text-note tabular-nums text-ink">{label}</span>
     </section>
   );
 }
@@ -164,7 +164,7 @@ export function TruckDetail({ sim, i, mode, onClose, onShovel }: { sim: MineSim;
                 <span className="flex items-center gap-1.5 tabular-nums text-ink">
                   {st !== "normal" && <StatusBadge status={st} />}
                   {x.key === "vib" ? v.toFixed(1) : Math.round(v)}
-                  <span className="text-[13px] text-muted">{x.unit}</span>
+                  <span className="text-note text-muted">{x.unit}</span>
                 </span>
               </li>
             );
@@ -178,7 +178,7 @@ export function TruckDetail({ sim, i, mode, onClose, onShovel }: { sim: MineSim;
         ) : (
           <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className="text-left text-[13px] text-muted">
+              <tr className="text-left text-note text-muted">
                 <th className="py-0.5 font-normal">Ended</th>
                 <th className="py-0.5 text-right font-normal">Cycle</th>
                 <th className="py-0.5 text-right font-normal">Payload</th>
@@ -239,8 +239,8 @@ function DetailHead({ title, sub, onClose }: { title: string; sub: string; onClo
   return (
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
-        <p className="text-[15px] font-semibold text-ink">{title}</p>
-        <p className="text-[13px] text-muted">{sub}</p>
+        <p className="text-[0.9375rem] font-semibold text-ink">{title}</p>
+        <p className="text-note text-muted">{sub}</p>
       </div>
       <button type="button" onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-muted transition hover:text-ink" aria-label="Close details">
         <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -258,7 +258,7 @@ export function PitSummary({ sim, pit, onShovel, onTruck }: { sim: MineSim; pit:
   const crushers = CRUSHERS.map((c, ci) => ({ c, ci })).filter(({ c }) => c.mine === pit);
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[15px] font-semibold text-ink">Shovels</p>
+      <p className="text-[0.9375rem] font-semibold text-ink">Shovels</p>
       <ul className="grid grid-cols-2 gap-1.5" aria-label="Shovels">
         {shovels.map(({ x, si }) => {
           const sh = sim.shovels[si];
@@ -272,7 +272,7 @@ export function PitSummary({ sim, pit, onShovel, onTruck }: { sim: MineSim; pit:
                   <span className="text-sm font-medium text-ink">{x.def.short}</span>
                   {st !== "normal" && <StatusBadge status={st} label={blocked ? "Blocked" : "Queue"} />}
                 </span>
-                <span className="text-[13px] text-muted">
+                <span className="text-note text-muted">
                   {x.def.ore ? "Ore" : "Waste"}, queue {q}
                 </span>
               </button>

@@ -53,7 +53,7 @@ export function MapFrame({ title, children }: { title: string; children: ReactNo
   const steps = useCallback((pm: PkgManager) => (source ? sourceInstallSteps(source, pm) : []), [source]);
 
   return (
-    <section ref={card} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-raised)]"}>
+    <section ref={card} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "pop-card overflow-hidden"}>
       <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={show} way={way} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
       <div className={cn("relative", full && "min-h-0 flex-1", tab !== "preview" && "min-h-[480px]")}>
         {/* The example stays on, out of sight, behind the code, so it keeps its state and the code its moment. */}
@@ -61,12 +61,15 @@ export function MapFrame({ title, children }: { title: string; children: ReactNo
           ref={preview}
           {...framePanel(cardId, "preview")}
           data-chart-area
+          suppressHydrationWarning
           data-theme={mode}
           style={{ colorScheme: mode }}
           aria-hidden={tab !== "preview" || undefined}
           className={cn("bg-bg p-3 text-ink sm:p-4", full && "h-full overflow-auto", tab !== "preview" && "invisible")}
         >
-          <ThemeScope mode={mode}>{children}</ThemeScope>
+          <div data-dense="">
+            <ThemeScope mode={mode}>{children}</ThemeScope>
+          </div>
         </div>
         {tab !== "preview" && (
           <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">

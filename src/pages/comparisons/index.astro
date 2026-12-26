@@ -12,7 +12,7 @@ const groups = KINDS.map((k) => ({ ...k, libraries: rivalsOf(k.kind) })).filter(
 ---
 
 <SiteLayout title={COMPARISONS_TITLE} description={comparisonsDescription()}>
-  <div class={`${SIDEBAR_PAGE} py-10`}>
+  <div class={`${SIDEBAR_PAGE} page-room`}>
     <PageHeader title={COMPARISONS_TITLE} subtitle={COMPARISONS_TAGLINE} />
 
     <div class="mt-5">
@@ -29,10 +29,10 @@ const groups = KINDS.map((k) => ({ ...k, libraries: rivalsOf(k.kind) })).filter(
       RIVALS.length > 0 ? (
         groups.map((group) => (
           <section class="mt-10" aria-labelledby={`kind-${group.kind}`}>
-            <h2 id={`kind-${group.kind}`} class="text-sm font-semibold text-ink">
+            <h2 id={`kind-${group.kind}`} class="pop-heading">
               {group.label}
             </h2>
-            <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {group.kind === "commercial" && FUSIONCHARTS && (
                 <li>
                   <LibraryTile library={FUSIONCHARTS} own />

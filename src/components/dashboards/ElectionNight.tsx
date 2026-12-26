@@ -118,7 +118,7 @@ export default function ElectionNight() {
   const counted = votes[0] + votes[1];
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar label="Election status" status={head.reached ? "normal" : "watch"} title={head.title} detail={head.detail} meta={`${clock(minute)} ET`}>
         <button type="button" onClick={() => dispatch({ type: "toggle" })} aria-pressed={!playing} className={CONTROL}>
           {playing ? <PauseIcon /> : <PlayIcon />}
@@ -130,13 +130,13 @@ export default function ElectionNight() {
         </button>
       </StatusBar>
 
-      <section className="rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5" aria-label="Race to 270">
+      <section className="rounded-xl border border-line bg-surface px-4 py-4 sm:px-5" aria-label="Race to 270">
         <div className="grid grid-cols-2 items-center gap-x-5 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
           <PartyScore party={0} ev={tally.ev[0]} states={tally.states[0]} mode={mode} align="left" />
           <div className="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1">
-            <p className="mb-1 text-center text-[13px] font-medium text-ink">{MAJORITY} to win</p>
+            <p className="mb-1 text-center text-note font-medium text-ink">{MAJORITY} to win</p>
             <div
-              className="h-10"
+              className="h-[42px]"
               role="img"
               aria-label={`Race to ${MAJORITY}: ${PARTIES[0].short} ${tally.ev[0]}, ${PARTIES[1].short} ${tally.ev[1]}, ${tally.ev[2]} with no result yet`}
             >
@@ -148,7 +148,7 @@ export default function ElectionNight() {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Electoral map"
@@ -159,7 +159,7 @@ export default function ElectionNight() {
                 Reset<span className="hidden sm:inline"> to results</span>
               </button>
             ) : (
-              <span className="hidden text-[13px] text-muted sm:inline">Click a state to flip it</span>
+              <span className="hidden text-note text-muted sm:inline">Click a state to flip it</span>
             )
           }
         >
@@ -174,7 +174,7 @@ export default function ElectionNight() {
           <Legend mode={mode} whatIf={whatIf} />
         </Panel>
 
-        <div className="flex flex-col gap-4 sm:gap-5 xl:col-span-4">
+        <div className="flex flex-col gap-4 sm:gap-6 xl:col-span-4">
           <Panel title="Popular vote" subtitle="Two-candidate share so far">
             <Needle share={counted > 0 ? (votes[1] / counted) * 100 : 50} mode={mode} />
             <div className="mt-1 flex items-end justify-between gap-2">
@@ -188,7 +188,7 @@ export default function ElectionNight() {
 
       <PathsPanel paths={paths} tally={tally} mode={mode} />
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Real data: certified results from the{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {SOURCES[0].name}
@@ -304,7 +304,7 @@ function Votes({ party, votes, mode, align = "left" }: { party: Party; votes: [n
         {PARTIES[party].short}
       </p>
       <p className="text-[28px] font-light leading-tight tabular-nums tracking-tight text-ink">{sum ? `${((votes[party] / sum) * 100).toFixed(1)}%` : "–"}</p>
-      <p className="text-[13px] tabular-nums text-muted">{millions(votes[party])} votes</p>
+      <p className="text-note tabular-nums text-muted">{millions(votes[party])} votes</p>
     </div>
   );
 }
@@ -318,7 +318,7 @@ function PartyScore({ party, ev, states, mode, align }: { party: Party; ev: numb
         <span className="hidden sm:inline">{PARTIES[party].name}</span>
       </p>
       <p className="mt-1.5 text-4xl font-light leading-none tabular-nums tracking-tight text-ink">{ev}</p>
-      <p className="mt-1.5 whitespace-nowrap text-[13px] text-muted">
+      <p className="mt-1.5 whitespace-nowrap text-note text-muted">
         {states} {states === 1 ? "state" : "states"}
       </p>
     </div>
@@ -329,7 +329,7 @@ function PartyScore({ party, ev, states, mode, align }: { party: Party; ev: numb
 function Legend({ mode, whatIf }: { mode: ChartMode; whatIf: boolean }) {
   const tiers = ["Narrow", "Clear", "Wide"] as const;
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
+    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-note text-muted">
       {([0, 1] as const).map((party) => (
         <span key={party} className="flex items-center gap-2">
           <span className="flex" aria-hidden="true">

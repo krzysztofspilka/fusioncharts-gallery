@@ -1,0 +1,26 @@
+---
+import { Link } from "@/components/Link";
+import { withBase } from "@/lib/base-path";
+import { chartHref, getChart } from "@/lib/catalog";
+import { thumbnailPath } from "@/lib/routes";
+import { toneAt } from "@/lib/website/tones";
+
+/** Real charts, each on a tile of its own color. The first and the last are as wide as two, so both rows are full. */
+interface Props {
+  charts: readonly string[];
+}
+const tiles = Astro.props.charts.map((slug) => getChart(slug)!);
+---
+
+<ul class="web-mosaic">
+  {
+    tiles.map((chart, i) => (
+      <li data-tone={toneAt(i)}>
+        <Link href={chartHref(chart)}>
+          <h3>{chart.title}</h3>
+          <img src={withBase(thumbnailPath("light", chart.slug))} alt="" width="480" height="270" loading="lazy" decoding="async" />
+        </Link>
+      </li>
+    ))
+  }
+</ul>

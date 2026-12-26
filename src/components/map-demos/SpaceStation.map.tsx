@@ -338,7 +338,7 @@ function HoverCard({ hover, view, burn, scale, width, height }: { hover: Hover; 
           {Math.round(f.speed).toLocaleString("en-US")} km/h, {f.alt.toFixed(1)} km up
         </p>
         <p className={LINE}>Over {placeAt(f.lat, f.lon).name}</p>
-        <p className="mt-0.5 font-mono text-[11px] tabular-nums text-dim">
+        <p className="mt-0.5 font-mono text-2xs tabular-nums text-dim">
           {fmtLat(f.lat)}, {fmtLon(f.lon)}
         </p>
         <p className={LINE}>{f.sunlit ? "In sunlight" : "In Earth's shadow"}</p>

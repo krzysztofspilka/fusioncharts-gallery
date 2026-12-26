@@ -477,7 +477,7 @@ export default function SecurityOps() {
               </div>
             }
           >
-            <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-12">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-12">
               <div className="min-w-0 xl:col-span-12 2xl:col-span-7">
                 <p className={cn(LABEL, "mb-2")}>Added per week, by CVSS score</p>
                 <LiveChart
@@ -602,7 +602,7 @@ export default function SecurityOps() {
   );
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar status={head.status} title={head.title} detail={head.detail} meta={replaying ? `Replay ${clockS(view.t)}` : clockS(view.t)} label="Security operations status">
         <TimeControl value={range} onChange={chooseRange} />
         <ScenarioButton playing={scenario !== null} progress={scenario ? scenario.tick / SCENARIO_TICKS : 0} onPlay={play} onStop={stop} />
@@ -630,9 +630,9 @@ export default function SecurityOps() {
 
       {kpis}
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-12">{pinned ? [...incidentPanels, ...main, ...rest] : [...main, ...incidentPanels, ...rest]}</div>
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">{pinned ? [...incidentPanels, ...main, ...rest] : [...main, ...incidentPanels, ...rest]}</div>
 
-      <p className="text-[13px] text-muted">
+      <p className="text-note text-muted">
         Sources:{" "}
         <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
           {SOURCES[0].name}

@@ -1,0 +1,44 @@
+---
+import DocsPage from "@/components/docs/DocsPage.astro";
+import FieldsList from "@/components/docs/FieldsList.astro";
+import FilterBox from "@/components/docs/FilterBox.astro";
+import { withBase } from "@/lib/base-path";
+import { API_PAGES, getApiPage, signature } from "@/lib/docs/api";
+import { docHref } from "@/lib/docs/outline";
+import { highlighted, renderMarkdown } from "@/lib/docs/render";
+
+/** Methods, events and properties, drawn from the reference data. */
+export function getStaticPaths() {
+  return API_PAGES.map(({ slug }) => ({ params: { slug } }));
+}
+
+const page = getApiPage(Astro.params.slug)!;
+const { title, description, noun, items } = page;
+const nouns = noun === "property" ? "properties" : `${noun}s`;
+---
+
+<DocsPage path={docHref("api", page.slug)} title={title} description={description} headings={items.map(({ id, name }) => ({ depth: 2, id, text: name }))}>
+  <FilterBox label={`Find ${noun === "event" ? "an" : "a"} ${noun}`} noun={nouns} />
+  {
+    items.map((item) => (
+      <section class="doc-api" data-row={item.name.toLowerCase()} aria-labelledby={item.id}>
+        <h2 id={item.id}>
+          <a href={`#${item.id}`}>{item.name}</a>
+          {item.deprecated && <span class="doc-badge">Deprecated</span>}
+        </h2>
+        {item.params && <pre class="doc-pre" tabindex="0"><code set:html={highlighted(signature(item))} /></pre>}
+        <Fragment set:html={renderMarkdown(item.text, { link: withBase })} />
+        {item.type && <p class="doc-default">Type: {item.type.join(" or ")}</p>}
+        {item.params && item.params.length > 0 && <FieldsList title="Parameters" fields={item.params} />}
+        {item.data && item.data.length > 0 && <FieldsList title="Event data" fields={item.data} />}
+        {item.returns && <FieldsList title="Returns" fields={[{ name: item.returns.type.join(" or "), type: [], text: item.returns.text, fields: item.returns.fields }]} />}
+        {item.examples?.map(({ caption, code }) => (
+          <>
+            {caption && <p>{caption}</p>}
+            <pre class="doc-pre" tabindex="0"><code set:html={highlighted(code)} /></pre>
+          </>
+        ))}
+      </section>
+    ))
+  }
+</DocsPage>

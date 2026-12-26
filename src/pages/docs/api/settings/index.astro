@@ -1,0 +1,37 @@
+---
+import DocsPage from "@/components/docs/DocsPage.astro";
+import { SettingFinder } from "@/components/docs/SettingFinder";
+import { withBase } from "@/lib/base-path";
+import { SETTINGS_ABOUT } from "@/lib/docs/describe";
+import { docHref, settingsHref } from "@/lib/docs/outline";
+import { slugOf } from "@/lib/docs/render";
+import { TYPE_GROUPS } from "@/lib/docs/type-names";
+---
+
+<DocsPage
+  path={docHref("api", "settings")}
+  title="Chart settings"
+  description={SETTINGS_ABOUT}
+  headings={TYPE_GROUPS.map(({ label }) => ({ depth: 2, id: slugOf(label), text: label }))}
+>
+  <SettingFinder client:load />
+  {
+    TYPE_GROUPS.map(({ label, types }) => (
+      <section aria-labelledby={slugOf(label)}>
+        <h2 id={slugOf(label)}>
+          <a href={`#${slugOf(label)}`}>{label}</a>
+        </h2>
+        <ul class="grid !list-none gap-x-6 !pl-0 sm:grid-cols-2">
+          {Object.entries(types).map(([type, name]) => (
+            <li class="!mt-0 border-b border-line">
+              <a href={withBase(settingsHref(type))} class="flex min-h-11 items-center justify-between gap-3 !no-underline hover:text-brand">
+                <span class="font-medium">{name}</span>
+                <code class="!bg-transparent text-note text-muted">{type}</code>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</DocsPage>

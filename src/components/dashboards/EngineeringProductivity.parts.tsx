@@ -9,7 +9,7 @@ import { scopeKey, type Metrics, type Scope } from "@/components/dashboards/Engi
 import { bandHex, fmtHours, fmtPctOf, fmtRate, HERO_SCHEMA, type BandColor } from "@/components/dashboards/EngineeringProductivity.charts";
 import type { HeroRow } from "@/components/dashboards/EngineeringProductivity.metrics";
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 export function Key({ color, label, line, dashed }: { color: string; label: string; line?: boolean; dashed?: boolean }) {
   return (
@@ -28,7 +28,7 @@ export function Key({ color, label, line, dashed }: { color: string; label: stri
 
 export function BandKey({ bands, mode, label, className }: { bands: BandColor[]; mode: ChartMode; label: string; className?: string }) {
   return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted", className)} aria-label={label}>
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-note text-muted", className)} aria-label={label}>
       {bands.map((b) => (
         <Key key={b.label} color={bandHex(b, mode)} label={b.label} />
       ))}
@@ -39,7 +39,7 @@ export function BandKey({ bands, mode, label, className }: { bands: BandColor[];
 /** A colour ramp with words at each end, for heat maps that use two ramps. */
 export function Ramp({ bands, mode, from, to }: { bands: BandColor[]; mode: ChartMode; from: string; to: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
+    <span className="inline-flex items-center gap-1.5 text-note text-muted">
       <span>{from}</span>
       <span className="flex overflow-hidden rounded-sm" aria-hidden="true">
         {bands.map((b, i) => (
@@ -63,7 +63,7 @@ export function Reading({ label, value, unit, status, color }: { label: string; 
         {alert && <StatusIcon status={status} />}
         <span>
           {value}
-          {unit && <span className="ml-1 text-[13px] text-muted">{unit}</span>}
+          {unit && <span className="ml-1 text-note text-muted">{unit}</span>}
         </span>
       </p>
     </div>
@@ -132,7 +132,7 @@ export function DrillPath({ scope, onScope, aside }: { scope: Scope; onScope: (s
             <li className="flex items-center gap-1">
               {sep}
               <Crumb current onClick={() => undefined}>
-                <span className="font-mono text-[13px]">{TEAMS[scope.team].repos[scope.repo].name}</span>
+                <span className="font-mono text-note">{TEAMS[scope.team].repos[scope.repo].name}</span>
               </Crumb>
             </li>
           )}
@@ -200,7 +200,7 @@ export function ReplayBar({
   const ago = Math.max(0, Math.round((to - cursor) / 24));
   const atEnd = to - cursor < 6;
   return (
-    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={CONTROL}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -225,7 +225,7 @@ export function ReplayBar({
         aria-valuetext={`${label}, ${ago} days ago`}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <p className="shrink-0 font-mono text-[13px] tabular-nums text-muted">
+      <p className="shrink-0 font-mono text-note tabular-nums text-muted">
         {label}
         <span className="ml-2 text-dim">{atEnd ? "Caught up" : `${ago} days ago`}</span>
       </p>
@@ -321,7 +321,7 @@ export function CompareTable({ before, after, beforeLabel, afterLabel }: { befor
     { label: "AI-assisted PRs", before: before.aiShare, after: after.aiShare, fmt: (v) => fmtPctOf(v, 0), upGood: true, flat: 0.01, unit: "pct", neutral: true },
   ];
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" role="region" aria-label="Table of delivery before and after" tabIndex={0}>
       <table className="w-full min-w-[22rem] text-sm">
         <caption className="sr-only">
           Delivery before and after the rollout. {beforeLabel}. {afterLabel}
@@ -375,5 +375,5 @@ export function CompareTable({ before, after, beforeLabel, afterLabel }: { befor
 
 /** A plain-text note under a chart. */
 export function Note({ children }: { children: ReactNode }) {
-  return <p className="mt-2 text-[13px] leading-5 text-muted">{children}</p>;
+  return <p className="mt-2 text-note leading-5 text-muted">{children}</p>;
 }

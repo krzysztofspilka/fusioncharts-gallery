@@ -4,6 +4,7 @@ import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_CHART_DEMOS, MAP_DEMOS, mapDemoHref } from "@/lib/map-demos";
 import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
+import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { MARKDOWN_PAGES, markdownPathFor } from "@/lib/markdown/paths";
 import { withBase } from "./helpers";
 
@@ -16,7 +17,8 @@ const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
 
 /** One page of every kind, and the parts its twin must have. */
 const SAMPLE: { path: string; table?: boolean }[] = [
-  { path: ROUTES.home },
+  { path: ROUTES.story },
+  ...WEBSITE_PAGES.map(({ path }) => ({ path, table: path === ROUTES.pricing })),
   { path: ROUTES.charts },
   { path: ROUTES.stock },
   { path: ROUTES.maps },
@@ -85,8 +87,8 @@ test.describe("Markdown twins", () => {
       for (const url of links) {
         const target = sitePath(url);
         const page = target.endsWith(".md") ? MARKDOWN_PAGES.find((p) => markdownPathFor(p) === target) : target;
-        // Every link on the site is a page with a twin, a twin, or a data file a demo loads.
-        expect(page && (pages.has(page) || target.startsWith("/data/")), `${path} links to ${target}`).toBeTruthy();
+        // Every link on the site is a page with a twin, a twin, llms.txt, or a data file a demo loads.
+        expect(page && (pages.has(page) || target === "/llms.txt" || target.startsWith("/data/")), `${path} links to ${target}`).toBeTruthy();
         linked.add(target);
       }
     }

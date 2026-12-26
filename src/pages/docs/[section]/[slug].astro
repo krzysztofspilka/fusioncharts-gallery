@@ -1,0 +1,22 @@
+---
+import Blocks from "@/components/docs/Blocks.astro";
+import DocsPage from "@/components/docs/DocsPage.astro";
+import { withBase } from "@/lib/base-path";
+import { docHref } from "@/lib/docs/outline";
+import { DOC_PAGES, getDocPage } from "@/lib/docs/pages";
+import { renderDoc } from "@/lib/docs/render";
+
+/** A written page of the docs, from its Markdown file in src/content/docs. */
+export function getStaticPaths() {
+  return DOC_PAGES.map((page) => ({ params: { section: page.section.slug, slug: page.slug } }));
+}
+
+const { section, slug } = Astro.params;
+const page = getDocPage(docHref(section, slug));
+if (!page) throw new Error(`No docs page for "${section}/${slug}"`);
+const { blocks, headings } = renderDoc(page.markdown, { link: withBase });
+---
+
+<DocsPage path={page.path} title={page.title} description={page.description} headings={headings}>
+  <Blocks blocks={blocks} page={`${section}/${slug}`} />
+</DocsPage>

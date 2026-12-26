@@ -1,0 +1,14 @@
+---
+import Page from "@/components/website/Page.astro";
+import { GUIDE_WEBSITE } from "@/lib/website/guides";
+
+/** One guide, such as /resources/chart-primers/area-chart. */
+export const getStaticPaths = () =>
+  GUIDE_WEBSITE.map((page) => {
+    const [group, slug] = page.path.split("/").slice(-2);
+    return { params: { group, slug }, props: { page } };
+  });
+const { page } = Astro.props;
+---
+
+<Page page={page} />

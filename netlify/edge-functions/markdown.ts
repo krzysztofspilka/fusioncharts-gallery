@@ -62,6 +62,8 @@ export const config = {
     "/data/*",
     "/og/*",
     "/brand/*",
+    // The example projects that run on the Integrations pages.
+    "/integrations/live/*",
     // Code and styles.
     "/*.js",
     "/*.css",

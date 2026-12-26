@@ -2,7 +2,7 @@ import { useCallback, useMemo, type ReactNode } from "react";
 import { ExampleFrame, type ExampleLinks } from "@/components/charts/ExampleFrame";
 import { AI_PROMPT, CodePanel, FilesPanel, FooterButton, InstallPanel, type InstallWay } from "@/components/charts/FrameParts";
 import { ExternalIcon } from "@/components/Icon";
-import { openInCodePen, openInStackBlitz, snippetFiles, sourceInstallSteps, type CodeFile, type Framework, type PkgManager, type SnippetSource } from "@/lib/chart-export";
+import { openInCodePen, openInStackBlitz, snippetFiles, sourceInstallSteps, sourcePrompt, type CodeFile, type Framework, type PkgManager, type SnippetSource } from "@/lib/chart-export";
 import { useCodeFramework } from "@/lib/code-framework";
 import { useCsvSetup } from "@/lib/data-sources/csv-setup";
 import { dataSourceCode, DOTNET_INSTALL } from "@/lib/data-sources/sources";
@@ -28,7 +28,7 @@ export function DataSourceFrame({ slug, title, hint, steps, links, children }: P
       title={title}
       hint={hint}
       code={(mode) => (server ? <FilesPanel label="File" tabs={server.map((file) => ({ id: file.name, label: file.name, files: [file] }))} /> : <ChartCode slug={slug} mode={mode} />)}
-      install={(mode, way) => (server ? <ServerInstall title={title} hint={hint} steps={steps} files={server} docs={links.docs} way={way} /> : <ChartInstall slug={slug} mode={mode} way={way} />)}
+      install={(mode, way) => (server ? <ServerInstall title={title} hint={hint} steps={steps} files={server} docs={links.docsAddress} way={way} /> : <ChartInstall slug={slug} mode={mode} way={way} />)}
       actions={source && alone ? (mode) => <OpenElsewhere slug={slug} mode={mode} /> : undefined}
       links={links}
     >
@@ -54,9 +54,9 @@ function ChartCode({ slug, mode }: { slug: string; mode: ChartMode }) {
 }
 
 function ChartInstall({ slug, mode, way }: { slug: string; mode: ChartMode; way: InstallWay }) {
-  const { source } = useSource(slug, mode);
+  const { source, also } = useSource(slug, mode);
   const steps = useCallback((pm: PkgManager) => sourceInstallSteps(source, pm), [source]);
-  const prompt = useCallback(() => snippetFiles(source, "prompt"), [source]);
+  const prompt = useCallback(() => [{ name: "prompt.md", code: sourcePrompt(source, also) }], [source, also]);
   return <InstallPanel steps={steps} prompt={prompt} way={way} />;
 }
 

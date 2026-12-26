@@ -36,7 +36,7 @@ export function Source({ href, children }: { href: string; children: ReactNode }
 
 /** The one footnote line under each view: what is real, what is modelled, and the sources. */
 export function Footnote({ children }: { children: ReactNode }) {
-  return <p className="text-[13px] text-muted">{children}</p>;
+  return <p className="text-note text-muted">{children}</p>;
 }
 
 export function magTone(mag: number): Tone | null {
@@ -104,9 +104,9 @@ export const EventList = memo(function EventList({
               <MagBox mag={q.mag} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-ink">{q.place}</span>
-                <span className="block truncate text-[13px] text-muted">{q.county} County</span>
+                <span className="block truncate text-note text-muted">{q.county} County</span>
               </span>
-              <span className="shrink-0 text-[13px] tabular-nums text-muted">{ago(t - q.t)}</span>
+              <span className="shrink-0 text-note tabular-nums text-muted">{ago(t - q.t)}</span>
             </button>
           </li>
         );
@@ -277,7 +277,7 @@ export function QuakeTip({ q, scale }: { q: Quake; scale: MapScale }) {
   const left = q.x * scale.s + scale.tx;
   const top = q.y * scale.s + scale.ty;
   return (
-    <div className="pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[13px]" style={{ left, top: top - 10 }}>
+    <div className="pointer-events-none absolute z-10 w-max max-w-60 -translate-x-1/2 -translate-y-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-note" style={{ left, top: top - 10 }}>
       <p className="font-semibold text-ink">
         M{q.mag.toFixed(1)} {q.place}
       </p>
@@ -308,7 +308,7 @@ export function MapLegend({ view, by, mode }: { view: "whatif" | "live"; by: Col
   const classes = by === "age" ? AGE_CLASSES : DEPTH_CLASSES;
   const s = mode === "dark" ? "#ff6b9d" : "#d93a72";
   return (
-    <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted" aria-label="Map key">
+    <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-note text-muted" aria-label="Map key">
       <li className="flex items-center gap-2">
         Shaking
         {/* Each level's colour as a swatch with its numeral beneath, in the page's ink: text on the strongest reds can't
@@ -366,7 +366,7 @@ export function StationLegend({ peaks, mode }: { peaks: number[]; mode: ChartMod
         const strong = peaks[i] > 0.7;
         const state = strong ? "Very strong" : peaks[i] > 0.18 ? "Shaking" : "Quiet";
         return (
-          <li key={st.code} className="flex min-w-0 items-center gap-2 text-[13px]">
+          <li key={st.code} className="flex min-w-0 items-center gap-2 text-note">
             <span className="h-0.5 w-4 shrink-0 rounded-full" style={{ backgroundColor: STATION_COLORS[mode][i] }} aria-hidden="true" />
             <span className="truncate text-ink" title={st.name}>
               {st.code}
@@ -383,7 +383,7 @@ export function StationLegend({ peaks, mode }: { peaks: number[]; mode: ChartMod
 
 export function ChartKey({ items }: { items: { label: string; color: string; kind: "dot" | "bar" | "line" | "dash" }[] }) {
   return (
-    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted" aria-label="Chart key">
+    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label="Chart key">
       {items.map((it) => (
         <li key={it.label} className="flex items-center gap-2">
           {it.kind === "dot" && <span className="size-2.5 rounded-full" style={{ backgroundColor: it.color }} aria-hidden="true" />}

@@ -101,7 +101,7 @@ export function PasteDemo() {
             autoCapitalize="off"
             autoCorrect="off"
             rows={8}
-            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-[13px] leading-[1.55]")}
+            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]")}
           />
           <Problem id={statusId}>{problem}</Problem>
           <Facts

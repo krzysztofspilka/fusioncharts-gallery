@@ -35,9 +35,12 @@ export function chartTheme(element: Element) {
   const css = getComputedStyle(element);
   const read = (name: string) => css.getPropertyValue(name).trim();
   const hex = (name: string) => toHex(read(name), read(TOKENS.card));
+  const font = css.fontFamily.replaceAll('"', "");
   return {
     theme: "fusion",
-    baseFont: css.fontFamily.replaceAll('"', ""),
+    baseFont: font,
+    valueFont: font,
+    legendItemFont: font,
     baseFontColor: hex(TOKENS.label),
     labelFontColor: hex(TOKENS.label),
     valueFontColor: hex(TOKENS.text),

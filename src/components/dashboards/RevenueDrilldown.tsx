@@ -227,7 +227,7 @@ export default function RevenueDrilldown() {
   );
 
   const legend = (items: { label: string; color: string; dashed?: boolean }[]) => (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-note text-muted">
       {items.map((i) => (
         <li key={i.label} className="flex items-center gap-1.5">
           <span className="h-0 w-4 border-t-2" style={{ borderColor: i.color, borderTopStyle: i.dashed ? "dashed" : "solid" }} aria-hidden />
@@ -248,7 +248,7 @@ export default function RevenueDrilldown() {
       : { data: tierData, events: events.tier, legend: <RingLegend labels={TIERS} colors={TIER_COLORS} rows={data.tiers} selected={f.tier} onPick={toggle("tier")} /> };
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <StatusBar
         status={vsBudget >= 0 ? "normal" : vsBudget >= -5 ? "watch" : "critical"}
         title={`Revenue ${Math.abs(vsBudget).toFixed(1)}% ${vsBudget >= 0 ? "above" : "below"} budget`}
@@ -261,14 +261,14 @@ export default function RevenueDrilldown() {
       <Chips filters={f} onClear={onClear} />
 
       <div className="@container">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line @[34rem]:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line @[34rem]:grid-cols-4">
           {kpis.map((k) => (
             <KpiCard key={k.label} mode={mode} {...k} />
           ))}
         </div>
       </div>
 
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
         <Panel
           className="xl:col-span-8"
           title="Revenue against budget and forecast"
@@ -328,10 +328,10 @@ export default function RevenueDrilldown() {
       <section className={CARD} aria-labelledby="pnl-title">
         <header className="flex flex-wrap items-end justify-between gap-2 border-b border-line p-4 sm:px-5">
           <div>
-            <h2 id="pnl-title" className="text-[15px] font-semibold text-ink">
+            <h2 id="pnl-title" className="text-[0.9375rem] font-semibold text-ink">
               Profit and loss
             </h2>
-            <p className="text-[13px] text-muted">
+            <p className="text-note text-muted">
               {period.label}, {scope}
             </p>
           </div>
@@ -339,7 +339,7 @@ export default function RevenueDrilldown() {
         <PnlTable mode={mode} now={now} budgetBase={now} before={before} periodLabel={period.label} />
       </section>
 
-      <p className="text-[13px] text-muted">Simulated data for a fictional company, in US dollars. Operating costs are allocated by revenue.</p>
+      <p className="text-note text-muted">Simulated data for a fictional company, in US dollars. Operating costs are allocated by revenue.</p>
     </div>
   );
 }

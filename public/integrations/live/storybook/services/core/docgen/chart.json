@@ -1,0 +1,187 @@
+{
+  "components": {
+    "chart": {
+      "id": "chart",
+      "path": "./src/Chart.stories.tsx",
+      "name": "SolarChart",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Chart",
+        "exportName": "Chart",
+        "filePath": "src/Chart.tsx",
+        "props": {
+          "type": {
+            "name": "type",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "A FusionCharts type, such as \"column2d\", \"timeseries\" or \"maps/europe\".",
+            "defaultValue": null,
+            "parent": {
+              "name": "ChartProps",
+              "fileName": "src/Chart.tsx"
+            },
+            "declarations": [
+              {
+                "name": "ChartProps",
+                "fileName": "src/Chart.tsx"
+              }
+            ]
+          },
+          "source": {
+            "name": "source",
+            "required": true,
+            "type": {
+              "name": "Source | ((theme: { theme: string; baseFont: string; valueFont: string; legendItemFont: string; baseFontColor: string; labelFontColor: string; valueFontColor: string; legendItemFontColor: string; ... 10 more ...; showBorder: string; }) => Source)"
+            },
+            "description": "The chart's data source, or a function that builds it from the theme's colors. Its own settings win over the theme.",
+            "defaultValue": null,
+            "parent": {
+              "name": "ChartProps",
+              "fileName": "src/Chart.tsx"
+            },
+            "declarations": [
+              {
+                "name": "ChartProps",
+                "fileName": "src/Chart.tsx"
+              }
+            ]
+          },
+          "label": {
+            "name": "label",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "What the chart shows, for screen readers.",
+            "defaultValue": null,
+            "parent": {
+              "name": "ChartProps",
+              "fileName": "src/Chart.tsx"
+            },
+            "declarations": [
+              {
+                "name": "ChartProps",
+                "fileName": "src/Chart.tsx"
+              }
+            ]
+          },
+          "height": {
+            "name": "height",
+            "required": false,
+            "type": {
+              "name": "string | number | undefined"
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "300"
+            },
+            "parent": {
+              "name": "ChartProps",
+              "fileName": "src/Chart.tsx"
+            },
+            "declarations": [
+              {
+                "name": "ChartProps",
+                "fileName": "src/Chart.tsx"
+              }
+            ]
+          },
+          "onSelect": {
+            "name": "onSelect",
+            "required": false,
+            "type": {
+              "name": "(item: Selected) => void"
+            },
+            "description": "Called with the column, slice, point or map area a reader clicks.",
+            "defaultValue": null,
+            "parent": {
+              "name": "ChartProps",
+              "fileName": "src/Chart.tsx"
+            },
+            "declarations": [
+              {
+                "name": "ChartProps",
+                "fileName": "src/Chart.tsx"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "type": {
+          "name": "type",
+          "description": "A FusionCharts type, such as \"column2d\", \"timeseries\" or \"maps/europe\".",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "source": {
+          "name": "source",
+          "description": "The chart's data source, or a function that builds it from the theme's colors. Its own settings win over the theme.",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "Source | ((theme: { theme: string; baseFont: string; valueFont: string; legendItemFont: string; baseFontColor: string; labelFontColor: string; valueFontColor: string; legendItemFontColor: string; ... 10 more ...; showBorder: string; }) => Source)"
+          },
+          "table": {
+            "type": {
+              "summary": "Source | ((theme: { theme: string; baseFont: string; valueFont: string; legendItemFont: string; baseFontColor: string; labelFontColor: string; valueFontColor: string; legendItemFontColor: string; ... 10 more ...; showBorder: string; }) => Source)"
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "description": "What the chart shows, for screen readers.",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "height": {
+          "name": "height",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "string | number | undefined"
+          },
+          "table": {
+            "type": {
+              "summary": "string | number | undefined"
+            },
+            "defaultValue": {
+              "summary": "300"
+            }
+          }
+        },
+        "onSelect": {
+          "name": "onSelect",
+          "description": "Called with the column, slice, point or map area a reader clicks.",
+          "type": {
+            "required": false,
+            "name": "function",
+            "value": "(item: Selected) => void"
+          },
+          "table": {
+            "type": {
+              "summary": "(item: Selected) => void"
+            }
+          }
+        }
+      }
+    }
+  }
+}

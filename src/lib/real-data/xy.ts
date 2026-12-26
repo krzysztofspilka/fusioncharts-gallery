@@ -583,7 +583,7 @@ export const XY_ESTIMATES: Readonly<Record<string, Real<Estimates>>> = {
       category: "Method",
       xAxis: "Method",
       yAxis: "Hubble constant (km/s per megaparsec)",
-      range: { min: 55, max: 85, steps: 6 },
+      range: { min: 0, max: 100, steps: 5 },
     },
     data: {
       categories: ["Microwave background", "Red giants", "Cepheids", "Gravitational waves"],
@@ -648,7 +648,7 @@ export const XY_MEASURED: Readonly<Record<string, Real<Measured>>> = {
       source: ["Agol et al. (2021)", "NASA Exoplanet Archive"],
       xAxis: "Radius (Earth = 1)",
       yAxis: "Mass (Earth = 1)",
-      range: { min: 0.2, max: 1.6, steps: 7 },
+      range: { min: 0.2, max: 1.8, steps: 8 },
     },
     data: {
       units: { x: " Earth radii", y: " Earth masses" },

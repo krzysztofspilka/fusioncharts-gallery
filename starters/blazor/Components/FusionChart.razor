@@ -1,0 +1,16 @@
+@* A chart from C#. The browser draws it with wwwroot/fusion-chart.js. *@
+<fusion-chart type="@Type" source="@JsonSerializer.Serialize(Source)" role="img" aria-label="@Label">
+    @* Blazor leaves this place alone when it updates the page, so the chart in it stays. *@
+    <div data-permanent></div>
+</fusion-chart>
+
+@code {
+    /// <summary>The kind of chart, such as "msline".</summary>
+    [Parameter, EditorRequired] public required string Type { get; set; }
+
+    /// <summary>The chart's settings and data, in the shape FusionCharts reads. "var(--name)" takes a color from the page.</summary>
+    [Parameter, EditorRequired] public required object Source { get; set; }
+
+    /// <summary>What the chart shows, for people who can't see it.</summary>
+    [Parameter, EditorRequired] public required string Label { get; set; }
+}

@@ -5,7 +5,6 @@ import { decodeState, defaultState, encodeState, loadSavedState, MAX_TEXT, saveS
 import { generatePalette, HARMONIES, isHex, type Harmony } from "@/lib/builder/palette";
 import { aliasFor, CHART_TYPES, dataSourceFor, themeAttrs, themeName, type BuilderType, type ExportInput, unusedSettings } from "@/lib/builder/theme";
 import { arrowKeys } from "@/lib/arrow-keys";
-import { cn } from "@/lib/cn";
 import { FusionRender } from "@/components/FusionRender";
 import { useTheme } from "@/components/theme";
 import { MiniGlyph } from "@/components/MiniGlyph";
@@ -120,7 +119,7 @@ export default function ChartBuilder() {
   const unused = unusedSettings(type, theme);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid gap-4 lg:grid-cols-[21rem_minmax(0,1fr)]">
       <SidePanel label="Customize" side="bottom" open={panelOpen} onClose={() => setPanelOpen(false)} className="lg:max-h-[calc(100vh-6rem)]">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="border-b border-line p-4">
@@ -156,19 +155,19 @@ export default function ChartBuilder() {
           <div className="border-b border-line p-4">
             <Label>Generate from a color</Label>
             <div className="mt-2.5 flex items-center gap-2">
-              <input type="color" aria-label="Brand color" value={brand} onChange={(e) => setBrand(e.target.value)} className="h-9 w-9 cursor-pointer rounded-lg border border-line bg-transparent p-0.5" />
+              <input type="color" aria-label="Brand color" value={brand} onChange={(e) => setBrand(e.target.value)} className="size-11 shrink-0 cursor-pointer rounded-lg border border-line bg-transparent p-1" />
               <input
                 aria-label="Brand color hex"
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
-                className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface2 px-2.5 font-mono text-sm uppercase text-ink"
+                className="pop-field h-11 min-w-0 flex-1 px-3 font-mono text-sm uppercase"
               />
             </div>
             <select
               aria-label="Palette strategy"
               value={harmony}
               onChange={(e) => setHarmony(e.target.value as Harmony)}
-              className="mt-2 h-9 w-full rounded-lg border border-line bg-surface2 px-2 text-sm text-ink"
+              className="pop-field mt-2 h-11 w-full px-2.5 text-sm"
             >
               {HARMONIES.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -176,7 +175,7 @@ export default function ChartBuilder() {
                 </option>
               ))}
             </select>
-            <div className="mt-2 flex h-5 overflow-hidden rounded">
+            <div className="mt-2 flex h-7 overflow-hidden rounded-md">
               {generatePalette(brand, harmony).map((c, i) => (
                 <span key={`${c}-${i}`} className="flex-1" style={{ background: c }} />
               ))}
@@ -185,7 +184,7 @@ export default function ChartBuilder() {
               type="button"
               disabled={!isHex(brand)}
               onClick={() => setTheme({ palette: generatePalette(brand, harmony), darkPalette: undefined })}
-              className="mt-2.5 w-full rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand2 disabled:opacity-40"
+              className="pop-button pop-button-solid mt-2.5 w-full"
             >
               Apply palette
             </button>
@@ -200,7 +199,7 @@ export default function ChartBuilder() {
                   aria-label={`Series color ${i + 1}`}
                   value={c}
                   onChange={(e) => setPalette(palette.map((p, j) => (j === i ? e.target.value : p)))}
-                  className="h-8 w-full cursor-pointer rounded border border-line bg-transparent p-0"
+                  className="h-10 w-full cursor-pointer rounded-md border border-line bg-transparent p-0"
                 />
               ))}
             </div>
@@ -265,7 +264,7 @@ export default function ChartBuilder() {
               onClick={() => setConfirming("settings")}
               disabled={!settingsChanged}
               title={settingsChanged ? undefined : "Nothing to reset yet"}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-muted"
+              className="pop-button w-full"
             >
               <ResetIcon size={14} /> Reset to {presetById(state.presetId).name}
             </button>
@@ -273,46 +272,47 @@ export default function ChartBuilder() {
         </div>
       </SidePanel>
 
-      <div className="min-w-0 space-y-4">
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-2">
+      <div className="min-w-0 space-y-5">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-2.5 max-sm:gap-1.5">
           <input
             aria-label="Chart title"
             value={title}
             maxLength={MAX_TEXT}
             onChange={(e) => setState((s) => ({ ...s, title: e.target.value }))}
-            className="h-9 min-w-40 flex-1 rounded-lg border border-transparent bg-transparent px-2.5 text-sm font-medium text-ink hover:border-line focus:border-line-strong"
+            className="h-11 min-w-40 flex-1 rounded-lg border border-transparent bg-transparent px-2.5 text-lg font-bold text-ink hover:border-line focus:border-line-strong"
           />
           {/* The same theme menu as a chart card's toolbar: a native select with the mode's glyph. */}
           <div className="relative shrink-0 text-muted transition hover:text-ink">
             {mode === "light" ? (
-              <SunIcon size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <SunIcon size={19} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
             ) : (
-              <MoonIcon size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <MoonIcon size={19} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
             )}
             <select
               aria-label="Preview theme"
               title="Preview theme"
               value={mode}
               onChange={(e) => setState((s) => ({ ...s, mode: e.target.value === "light" ? "light" : "dark" }))}
-              className="h-9 cursor-pointer appearance-none rounded-lg border border-control-line bg-control pl-8 pr-7 text-xs font-medium text-ink transition hover:border-muted hover:bg-control-hover"
+              className="pop-button cursor-pointer appearance-none !pl-10 !pr-9"
             >
               <option value="dark">Nova Dark</option>
               <option value="light">Nova Light</option>
             </select>
-            <ChevronDownIcon size={14} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+            <ChevronDownIcon size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
           </div>
           <div className="relative">
           <button
             type="button"
             onClick={() => copy(window.location.href, "link")}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink"
+            className="pop-button max-sm:!px-3"
           >
             {copied === "link" ? <CheckIcon size={14} className="text-accent" /> : <LinkIcon size={14} />}
-            {copied === "link" ? "Copied" : "Share"}
+            {/* On a phone the icons alone leave room for the two main buttons in the same row. */}
+            <span className="max-sm:sr-only">{copied === "link" ? "Copied" : "Share"}</span>
           </button>
           {shareLink && (
             <div className="absolute right-0 top-full z-20 mt-2 w-80 rounded-lg border border-line bg-surface p-3 shadow-[var(--shadow-raised)]">
-              <label className="text-xs text-muted" htmlFor="share-link">
+              <label className="text-note text-muted" htmlFor="share-link">
                 Copy this link
               </label>
               <input
@@ -322,7 +322,7 @@ export default function ChartBuilder() {
                 value={shareLink}
                 onFocus={(e) => e.target.select()}
                 onBlur={() => setShareLink(null)}
-                className="mt-1.5 h-8 w-full rounded-md border border-line bg-surface2 px-2 font-mono text-xs text-ink"
+                className="mt-1.5 h-11 w-full rounded-md border border-line bg-surface2 px-2 font-mono text-note text-ink"
               />
             </div>
           )}
@@ -332,22 +332,22 @@ export default function ChartBuilder() {
             onClick={() => setConfirming("all")}
             disabled={!anythingChanged}
             title={anythingChanged ? "Start over with the default theme and the sample chart" : "Nothing to reset yet"}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-muted"
+            className="pop-button max-sm:!px-3"
           >
-            <ResetIcon size={14} /> Reset
+            <ResetIcon size={14} /> <span className="max-sm:sr-only">Reset</span>
           </button>
           <button
             type="button"
             onClick={openPanel}
             aria-expanded={panelOpen}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-ink transition hover:border-line-strong lg:hidden"
+            className="pop-button max-sm:flex-1 max-sm:!px-1.5 lg:hidden"
           >
             <SlidersIcon size={14} /> Customize
           </button>
           <button
             type="button"
             onClick={() => setCodeOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-xs font-semibold text-white transition hover:bg-brand2"
+            className="pop-button pop-button-solid max-sm:flex-1 max-sm:!px-1.5"
           >
             <CodeIcon size={14} /> Get code
           </button>
@@ -359,7 +359,7 @@ export default function ChartBuilder() {
           aria-label="Chart type"
           // One Tab stop, on the type chosen; the arrow keys choose the type beside it.
           onKeyDown={arrowKeys({ kind: "radios", ids: TYPE_IDS, chosen: type, choose: (id) => setState((s) => ({ ...s, type: id })) })}
-          className="grid grid-cols-4 gap-1 sm:grid-cols-8"
+          className="grid grid-cols-4 gap-1.5 sm:grid-cols-8"
         >
           {CHART_TYPES.map((t) => (
             <button
@@ -369,24 +369,21 @@ export default function ChartBuilder() {
               aria-checked={type === t.id}
               tabIndex={type === t.id ? 0 : -1}
               onClick={() => setState((s) => ({ ...s, type: t.id }))}
-              className={cn(
-                "flex min-w-0 flex-col items-center justify-start gap-1 rounded-lg border px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition",
-                type === t.id ? "border-brand bg-brand/10 text-ink" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink",
-              )}
+              className="pop-tab pop-tab-tall max-sm:gap-1 max-sm:py-2"
             >
-              <MiniGlyph type={t.glyph} className="h-4 w-7 shrink-0" />
+              <MiniGlyph type={t.glyph} />
               {t.label}
             </button>
           ))}
         </div>
 
-        <div ref={previewRef} className="scroll-mt-[72px] overflow-hidden rounded-xl border border-line" style={{ background: surface.background }}>
+        <div ref={previewRef} className="pop-card scroll-mt-[72px] overflow-hidden" style={{ background: surface.background }}>
           <div role="img" aria-label={`${title}, ${type} chart preview`} className="h-[340px] p-2 sm:h-[440px]">
             <FusionRender key={`main-${chartKey}-${type}`} packs={PACKS} type={aliasFor(type)} width="100%" height="100%" dataFormat="json" dataSource={main} />
           </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-4 pt-2 md:grid-cols-3">
           {companions.map((c) => (
             <div key={c} className="overflow-hidden rounded-xl border border-line" style={{ background: surface.background }}>
               <div role="img" aria-label={`Theme preview on a ${c} chart`} className="h-[230px] p-1">
@@ -406,7 +403,7 @@ export default function ChartBuilder() {
 
         <section aria-labelledby="builder-data" className="overflow-hidden rounded-xl border border-line bg-surface">
           <div className="border-b border-line px-4 py-2.5">
-            <h2 id="builder-data" className="text-sm font-medium text-ink">
+            <h2 id="builder-data" className="text-lg font-bold text-ink">
               Data
             </h2>
           </div>
@@ -440,14 +437,14 @@ function PresetButton({ preset, mode, active, onPick, wide = false }: { preset: 
       type="button"
       aria-pressed={active}
       onClick={onPick}
-      className={cn("w-full rounded-lg border p-2 text-left transition", active ? "border-brand ring-1 ring-brand" : "border-line hover:border-line-strong")}
+      className="pop-tile w-full p-2.5 text-left aria-pressed:border-brand"
     >
-      <span className="flex h-4 overflow-hidden rounded" style={{ background: bg }}>
+      <span className="flex h-6 overflow-hidden rounded-md" style={{ background: bg }}>
         {colors.slice(0, wide ? 6 : 5).map((c, i) => (
           <span key={`${c}-${i}`} className="flex-1" style={{ background: c }} />
         ))}
       </span>
-      <span className="mt-1.5 block truncate text-xs font-medium text-ink">{preset.name}</span>
+      <span className="mt-2 block truncate text-sm font-medium text-ink">{preset.name}</span>
     </button>
   );
 }

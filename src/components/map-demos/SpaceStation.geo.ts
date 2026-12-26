@@ -112,10 +112,13 @@ function seaAt(lat: number, lon: number): string {
   return "the Pacific Ocean";
 }
 
-/** "Brazil" or "the Pacific Ocean": what lies under a point. */
+/** Countries whose name takes "the" in a sentence, as in "over the Philippines". */
+const TAKES_THE = /^(?:United|Central African|Dominican Rep|Bahamas|Comoros|Seychelles|Gambia|Philippines|Netherlands|Maldives|Caribbean Netherlands|DR Congo|Congo)|Islands$/;
+
+/** What lies below a point. The name fits a sentence: "over Poland", "over the United States", "over the Pacific". */
 export function placeAt(lat: number, lon: number): { name: string; country: Country | null } {
   const country = countryAt(lat, lon);
-  return { name: country ? country.name : seaAt(lat, lon), country };
+  return { name: !country ? seaAt(lat, lon) : TAKES_THE.test(country.name) ? `the ${country.name}` : country.name, country };
 }
 
 /* ---------------------------------------------------------------- the sun */

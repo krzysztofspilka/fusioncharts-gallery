@@ -3,9 +3,13 @@ import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
+import { FUSIONCHARTS_REDIRECTS } from "@/lib/redirects/fusioncharts";
 import { ROUTES } from "@/lib/routes";
 
-/** An old address and the page that replaced it. `pages/[...legacy].astro` writes one small redirect page for each. */
+/**
+ * An old address, without a trailing slash, and the page that replaced it. A `from` that ends in "/*" stands for a whole
+ * folder, and ":splat" in its `to` for the rest of the address. A `to` may also be a full address on another site.
+ */
 export interface Redirect {
   from: string;
   to: string;
@@ -45,10 +49,11 @@ const RENAMED_DASHBOARDS: Record<string, string> = {
   "offshore-platform": "offshore-wind",
 };
 
-/** Pages the site no longer has, each sent to the page closest to it. A retired tool goes to the Theme Editor. */
-const RETIRED_PAGES: Redirect[] = [
-  { from: "/tools/lens", to: ROUTES.themeEditor },
-  { from: "/lens", to: ROUTES.themeEditor },
+/** Pages of the website that moved. Home had an address of its own while the scroll story was at /. */
+const MOVED_PAGES: Redirect[] = [
+  { from: "/home", to: ROUTES.home },
+  { from: "/tools/lens", to: ROUTES.lens },
+  { from: "/lens", to: ROUTES.lens },
 ];
 
 /** Data sources was called Connectors for a day. */
@@ -67,10 +72,13 @@ const dashboardRedirects: Redirect[] = FORMER_DASHBOARD_ROOTS.flatMap((root) => 
 ]);
 
 /**
- * Every address the Next.js site answered, or once redirected, with the page that now has its content. The home page
- * at / is new, so the Charts gallery that used to be there moved without a redirect. Retired pages come last.
+ * The addresses this site itself has had: every one the Next.js site answered, or once redirected, and those that moved
+ * since. The home page at / is new, so the Charts gallery that used to be there moved without a redirect.
+ *
+ * `pages/[...legacy].astro` writes a small redirect page at each, because this site has been served from hosts that can't
+ * answer with a real redirect.
  */
-export const REDIRECTS: Redirect[] = [
+export const OWN_REDIRECTS: Redirect[] = [
   { from: "/stock", to: ROUTES.stock },
   { from: "/maps", to: ROUTES.maps, withQuery: { param: "map", to: ROUTES.allMaps } },
   { from: "/maps/browse", to: ROUTES.allMaps },
@@ -84,5 +92,12 @@ export const REDIRECTS: Redirect[] = [
   { from: "/maps/examples/honeycomb-tile-map", to: chartHref({ slug: "honeycomb-tile-map" }) },
   ...dashboardRedirects,
   ...dataSourceRedirects,
-  ...RETIRED_PAGES,
+  ...MOVED_PAGES,
 ];
+
+/**
+ * Every old address. The ones from the old fusioncharts.com get no page of their own: its domain moves to Netlify, which
+ * answers with a 301 from its `_redirects` file. No other host is ever asked for them, so pages there would only add
+ * hundreds of files to the build. They come second, since the first rule that matches wins.
+ */
+export const REDIRECTS: Redirect[] = [...OWN_REDIRECTS, ...FUSIONCHARTS_REDIRECTS];

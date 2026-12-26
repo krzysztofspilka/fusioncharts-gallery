@@ -1,0 +1,17 @@
+---
+import { SearchIcon } from "@/components/Icon";
+/** A search field in looks. It opens the site's search, which looks through the docs first here. */
+---
+
+<button type="button" data-docs-search class="pop-tile flex h-14 w-full items-center gap-3 px-4 text-left text-base text-muted">
+  <SearchIcon size={19} className="shrink-0 text-dim" />
+  <span class="min-w-0 flex-1 truncate">Search guides, settings and methods</span>
+  <kbd class="rounded-md border border-line bg-surface2 px-2 py-0.5 font-sans text-note font-medium text-muted pointer-coarse:hidden" data-search-keys>Ctrl K</kbd>
+</button>
+
+<script>
+  import { OPEN_SEARCH } from "@/lib/site";
+
+  document.querySelector("[data-docs-search]")?.addEventListener("click", () => window.dispatchEvent(new Event(OPEN_SEARCH)));
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector("[data-search-keys]")!.textContent = "⌘K";
+</script>

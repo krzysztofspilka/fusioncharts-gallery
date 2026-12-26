@@ -3,19 +3,18 @@ import { useTheme } from "@/components/theme";
 import { Badge, CONTROL, LiveChart, Panel, Segmented, TransportBar, useNarrow, useReducedMotion, useTick, type Speed, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
-import { ALT_DAYS, ALT_STEP, altitudeSource, fmtShift, GANTT_ROW, gaugeSource, localWhen, passSource, stamp, type MapView } from "./SpaceStation.charts";
-import { CITIES, CITY_BY_ID, compass, fmtLat, fmtLon, GROUND_STATIONS, placeAt, RAD, sunAt } from "./SpaceStation.geo";
+import { ALT_DAYS, ALT_STEP, altitudeSource, fmtShift, GANTT_ROW, gaugeSource, localWhen, passSource, stamp } from "./SpaceStation.charts";
+import { CITIES, CITY_BY_ID, compass, fmtLat, fmtLon, GROUND_STATIONS, RAD } from "./SpaceStation.geo";
 import { SpaceMap } from "./SpaceStation.map";
-import { CRAFT_BY_ID, fixAt, footprintRadius, look, meanAltitude, passes, periodMin, reboosts, skyState, trackPoints, type CraftId, type Fix, type Pass } from "./SpaceStation.orbit";
+import { CRAFT_BY_ID, fixAt, footprintRadius, look, meanAltitude, passes, periodMin, reboosts, type CraftId, type Fix, type Pass } from "./SpaceStation.orbit";
+import { TRACK_STEP, useSky } from "./SpaceStation.sky";
 import { AltitudeChart, GanttFrame, LABEL, MapLegend, PassLegend, Reading, SELECT, SunIcon, WatcherList, type Watcher } from "./SpaceStation.parts";
 import { burnPhase, createClock, dayStart, inTime, SCENARIO_SECONDS, startRun, step, stopRun, tickMs, utcStamp, type Clock } from "./SpaceStation.sim";
 
 const GAUGE_PACKS: Pack[] = ["widgets"];
 const MIN = 60_000;
 const DAY = 86_400_000;
-const TRACK_STEP = 30_000;
 const PASS_ROWS = 8;
-
 
 const CRAFT_OPTIONS: { value: CraftId; label: string }[] = [
   { value: "station", label: "Space station" },
@@ -46,39 +45,8 @@ export default function SpaceStation() {
 
   /* ---------------------------------------------------------------- the sky now */
 
-  const fixes = useMemo(() => ({ station: fixAt("station", t, burn), telescope: fixAt("telescope", t), eo: fixAt("eo", t) }), [t, burn]);
-  const fix = fixes[craft];
-  const period = periodMin(craft, t, burn);
-  const track = useMemo(() => {
-    const span = Math.round((period * MIN) / TRACK_STEP) * TRACK_STEP;
-    const past = trackPoints(craft, t - span, t, TRACK_STEP, burn);
-    const next = trackPoints(craft, t, t + span, TRACK_STEP, burn);
-    // The next orbit as planned before the reader's reboost, while the two differ.
-    const showGhost = craft === "station" && burn && (phase === "burning" || (phase === "after" && t < burn.at + burn.dur + span));
-    const ghost = showGhost ? trackPoints(craft, t, t + span, TRACK_STEP, null) : null;
-    return { past, next, ghost };
-  }, [craft, t, burn, period, phase]);
-  const sun = sunAt(t);
-  const place = placeAt(fix.lat, fix.lon);
-  const cityStates = useMemo(() => CITIES.map((c) => ({ id: c.id, state: skyState(c, fix, sun) })), [fix, sun]);
-  const contacts = useMemo(() => GROUND_STATIONS.filter((g) => look(g, fix).el >= 5).map((g) => g.id), [fix]);
+  const { view, fix, period, track, place, cityStates, contacts } = useSky(clock, mode, narrow);
   const shadowAt = useMemo(() => nextShadowChange(craft, fix, burn), [craft, fix, burn]);
-
-  const view: MapView = {
-    mode,
-    narrow,
-    t,
-    craft,
-    fixes,
-    past: track.past,
-    next: track.next,
-    ghost: track.ghost,
-    under: place.country?.id ?? null,
-    cities: cityStates,
-    city: city.id,
-    contacts,
-    burning: phase === "burning",
-  };
 
   /* ---------------------------------------------------------------- passes for the selected city */
 
@@ -392,7 +360,7 @@ export default function SpaceStation() {
             <ul className="mt-1.5 grid gap-1">
               {comingUp.map((c) => (
                 <li key={c.id}>
-                  <button type="button" onClick={() => onPickCity(c.id)} className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-[13px] text-ink transition hover:bg-surface2">
+                  <button type="button" onClick={() => onPickCity(c.id)} className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-note text-ink transition hover:bg-surface2">
                     <span className="truncate">{c.name}</span>
                     <span className="shrink-0 font-mono text-xs tabular-nums text-muted">in {inTime(c.at - t)}</span>
                   </button>

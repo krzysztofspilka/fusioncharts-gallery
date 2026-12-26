@@ -10,7 +10,6 @@ useHead({ title: "Solar electricity by country", htmlAttrs: { lang: "en" } });
       <CountriesChart />
       <HistoryChart />
     </div>
-    <p>Source: Ember, checked against IRENA</p>
   </main>
 </template>
 

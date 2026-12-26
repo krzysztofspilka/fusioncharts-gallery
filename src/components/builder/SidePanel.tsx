@@ -86,13 +86,13 @@ export function SidePanel({
         )}
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line py-2 pl-4 pr-2 lg:hidden">
-          <h2 className="text-sm font-semibold text-ink">{label}</h2>
+          <h2 className="text-base font-bold text-ink">{label}</h2>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink"
+            className="grid size-11 place-items-center rounded-lg text-muted transition hover:bg-surface2 hover:text-ink"
           >
             <CloseIcon size={18} />
           </button>

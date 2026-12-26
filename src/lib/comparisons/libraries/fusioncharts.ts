@@ -120,7 +120,7 @@ export const library: LibraryEntry = {
     },
     accessibility: {
       value: "Keyboard and screen reader extension",
-      note: "It ships in the npm package and covers 40 chart types, and its page marks it as beta.",
+      note: "It ships in the npm package and covers more than 40 chart types. It is in beta.",
       sources: [
         { name: "FusionCharts: accessibility extension", url: "https://www.fusioncharts.com/extensions/accessibility" },
         { name: "FusionCharts: accessibility usage guide", url: "https://www.fusioncharts.com/extensions/accessibility/usage-guide" },

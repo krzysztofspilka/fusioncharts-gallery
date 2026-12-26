@@ -56,6 +56,8 @@ function scrolling(ctx: BuildContext, attrs: Record<string, unknown>, labels: st
       labelDisplay: "rotate",
       slantLabel: "1",
       showLegend: series.length > 1 ? "1" : "0",
+      // Time labels or a legend, clear of the corner where FusionCharts prints its trial notice.
+      chartBottomMargin: "28",
       ...(type === "realtimeline" || type === "realtimelinedy" ? { lineThickness: "2.5", anchorRadius: "3" } : {}),
       ...(type.includes("area") ? { plotFillAlpha: "55", drawAnchors: "0" } : {}),
       ...(type.includes("stacked") ? { showSum: "0" } : {}),
@@ -228,6 +230,8 @@ const boltGauge: Builder = (ctx) => {
           showGaugeBorder: "0",
           pivotRadius: "8",
           pivotFillColor: ctx.ink.text,
+          // The first figure of the scale, clear of the corner where FusionCharts prints its trial notice.
+          chartBottomMargin: "28",
         }),
         colorRange: colorRange(ctx, bands),
         dials: { dial: [{ value: str(splits[fastest].kmh), bgColor: ctx.ink.text, baseWidth: "8", radius: "82%", toolText: "Speed: $value km/h" }] },
@@ -336,6 +340,8 @@ export const bulb: Builder = (ctx) => {
           is3D: "0",
           placeValuesInside: "1",
           plotToolText: "Kp <b>$value</b>: $label",
+          // The bulb is round and wide, so it stops above the trial notice.
+          chartBottomMargin: "36",
         }),
         colorRange: colorRange(ctx, bands),
         value: str(walk.start),

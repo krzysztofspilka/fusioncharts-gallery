@@ -7,7 +7,7 @@ import { PAL, toneColor, type Tone, type TrendSpec } from "@/components/dashboar
 import type { Alarm, Csf, CsfState, Priority } from "@/components/dashboards/NuclearPlant.sim";
 
 export const PACKS: Pack[] = ["charts", "powercharts", "widgets"];
-export const LABEL = "text-[13px] text-muted";
+export const LABEL = "text-note text-muted";
 
 export interface Built {
   source: object;
@@ -89,7 +89,7 @@ export function Kpi({ label, value, unit, note, tone, mode }: { label: string; v
         <span className="text-sm text-muted">{unit}</span>
       </dd>
       {note && (
-        <dd className="mt-1 truncate text-[13px]" style={{ color: color ?? undefined }}>
+        <dd className="mt-1 truncate text-note" style={{ color: color ?? undefined }}>
           <span className={tone ? "" : "text-muted"}>{note}</span>
         </dd>
       )}
@@ -148,7 +148,7 @@ export function CsfTile({ csf, mode }: { csf: Csf; mode: ChartMode }) {
         <span className="truncate text-sm font-semibold text-ink">{csf.name}</span>
         {tone ? <Badge priority={tone} mode={mode} small /> : null}
       </span>
-      <span className="text-[13px] font-medium" style={{ color: color ?? "var(--text-muted)" }}>
+      <span className="text-note font-medium" style={{ color: color ?? "var(--text-muted)" }}>
         {CSF_WORD[csf.state]}
       </span>
     </li>
@@ -170,14 +170,14 @@ export function AlarmRow({ alarm, mode, onAck }: { alarm: Alarm; mode: ChartMode
         <Badge priority={alarm.priority} mode={mode} blink={unacked && !cleared} />
         <span className="min-w-0">
           <span className={`block text-sm leading-tight ${alarm.priority === 1 && !cleared ? "font-semibold text-ink" : "text-ink"}`}>{alarm.text}</span>
-          <span className="mt-0.5 block truncate text-[13px] text-muted">
+          <span className="mt-0.5 block truncate text-note text-muted">
             {alarm.tag}, {alarm.value}
           </span>
         </span>
         <span className="flex flex-col items-end gap-0.5">
-          <span className="font-mono text-[13px] tabular-nums text-muted">{alarm.time}</span>
+          <span className="font-mono text-note tabular-nums text-muted">{alarm.time}</span>
           {(cleared || unacked) && (
-            <span className="text-[13px] font-medium" style={{ color: unacked ? PAL[mode][alarm.priority] : "var(--text-muted)" }}>
+            <span className="text-note font-medium" style={{ color: unacked ? PAL[mode][alarm.priority] : "var(--text-muted)" }}>
               {cleared ? "Cleared" : "New"}
             </span>
           )}
@@ -205,7 +205,7 @@ function Swatch({ color, dashed, width = 1.5 }: { color: string; dashed?: boolea
 
 export function Legend({ spec, mode }: { spec: TrendSpec; mode: ChartMode }) {
   return (
-    <ul className="mb-1 flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-muted" aria-label="Legend">
+    <ul className="mb-1 flex flex-wrap gap-x-3.5 gap-y-1 text-note text-muted" aria-label="Legend">
       {(spec.legend ?? spec.series).map((s) => (
         <li key={s.name} className="inline-flex items-center gap-1.5">
           <Swatch color={s.color} dashed={s.dashed} width={s.width} />

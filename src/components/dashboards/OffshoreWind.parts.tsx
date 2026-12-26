@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import type { FusionRenderProps } from "@/lib/fusion";
 import { clock, compass, MIN } from "@/components/dashboards/OffshoreWind.sim";
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 /** A chart key entry: a line, a dashed line, a square or a marker shape, then its words. */
 export function Key({ color, label, line, dashed, shape, hollow, value }: { color: string; label: string; line?: boolean; dashed?: boolean; shape?: { sides: number; angle: number }; hollow?: boolean; value?: string }) {
@@ -77,7 +77,7 @@ export function Compass({ dir }: { dir: number }) {
           <path d="M20 8 25 20 21.2 18.6 21.2 31 18.8 31 18.8 18.6 15 20Z" fill="currentColor" />
         </g>
       </svg>
-      <p className="text-[13px] text-muted">Wind from {compass(dir)}</p>
+      <p className="text-note text-muted">Wind from {compass(dir)}</p>
     </div>
   );
 }
@@ -87,7 +87,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
   const atEnd = to - cursor < 10 * MIN;
   const agoText = ago >= 120 ? `${Math.round(ago / 60)} h ago` : `${ago} min ago`;
   return (
-    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} aria-pressed={playing} className={cn(CONTROL, "shrink-0")}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -112,7 +112,7 @@ export function ReplayBar({ cursor, from, to, playing, onToggle, onSeek }: { cur
         aria-valuetext={`${clock(cursor)}, ${agoText}`}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <p className="shrink-0 text-[13px] tabular-nums text-muted">
+      <p className="shrink-0 text-note tabular-nums text-muted">
         <span className="text-ink">{clock(cursor)}</span> {agoText}
       </p>
     </section>
@@ -228,7 +228,7 @@ const BMRS_LICENCE = "https://www.elexon.co.uk/bsc/data/balancing-mechanism-repo
 /** The footnote: what is real, what is simulated, and the sources. */
 export function Sources() {
   return (
-    <p className="text-[13px] text-muted">
+    <p className="text-note text-muted">
       Real replay of Beatrice&apos;s output and weather, with simulated turbines and crews. Sources:{" "}
       <a href={SOURCES[0].url} target="_blank" rel="noreferrer" className={LINK_CLASS}>
         {SOURCES[0].name}

@@ -490,7 +490,7 @@ export default function DroughtMonitor() {
         scenario={{ playing: scenario.playing, progress: scenario.progress, duration: SCENARIO_SECONDS, onPlay: runScenario, onStop: takeOver, label: "Run flash drought" }}
       />
 
-      <section aria-label="Drought status" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <section aria-label="Drought status" className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="min-w-0">
           <p className="text-lg font-semibold tracking-tight text-ink" aria-live="polite">
             {head.title}

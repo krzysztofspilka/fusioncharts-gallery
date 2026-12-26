@@ -13,7 +13,7 @@ export interface Token {
 }
 
 const RULES: [TokenType, RegExp][] = [
-  ["comment", /\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/y],
+  ["comment", /\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|@\*[\s\S]*?\*@|<%#[\s\S]*?%>/y],
   ["string", /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/y],
   ["tag", /<\/?[A-Za-z][A-Za-z0-9.-]*/y],
   [
@@ -21,7 +21,8 @@ const RULES: [TokenType, RegExp][] = [
     /\b(?:import|from|export|default|function|return|const|let|var|new|class|extends|implements|interface|type|public|async|await|if|else|for|while|true|false|null|undefined|void)\b/y,
   ],
   ["number", /\b\d+(?:\.\d+)?\b/y],
-  ["text", /[A-Za-z_$][\w$]*|\s+/y],
+  // The apostrophe in a word such as "don't" starts no string.
+  ["text", /[A-Za-z_$][\w$]*(?:'(?:s|t|re|ll|ve|m|d)\b(?!'))?|\s+/y],
   ["punct", /[{}()[\].,:;=<>/&|?!+\-*@%]+/y],
 ];
 

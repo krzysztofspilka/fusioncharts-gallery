@@ -26,6 +26,7 @@ const BROWSER = [
   { name: "react-dom", walk: true, use: "The interactive parts" },
   { name: "fusioncharts", walk: true, use: "Every chart and map" },
   { name: "react-fusioncharts", walk: true, use: "Every chart and map, in React" },
+  { name: "fusiongrid", walk: true, use: "The live grids on the FusionGrid page and in the docs" },
   { name: "lucide-react", walk: true, use: "Icons on the dashboards" },
   { name: "d3-geo", walk: true, use: "The globes and the home page's maps" },
   { name: "d3-hierarchy", walk: true, use: "Tree layouts in the chart demos" },
@@ -53,14 +54,35 @@ const BROWSER = [
   { name: "react-resizable-panels", walk: true, use: "The react-resizable-panels integration" },
   { name: "i18next", walk: true, use: "The i18next integration" },
   { name: "react-i18next", walk: true, use: "The i18next integration" },
-  { name: "@fontsource/inter", walk: false, use: "The site's text font" },
-  { name: "@fontsource/instrument-serif", walk: false, use: "The home page's serif font" },
-  { name: "@fontsource-variable/bricolage-grotesque", walk: false, use: "The home page's display font" },
+  { name: "@amcharts/amcharts5", walk: true, use: "The amCharts 5 comparison" },
+  { name: "ag-charts-community", walk: true, use: "The AG Charts comparison" },
+  { name: "@mui/x-charts", walk: true, use: "The MUI X Charts comparison" },
+  { name: "chart.js", walk: true, use: "The Chart.js comparison" },
+  { name: "echarts", walk: true, use: "The Apache ECharts comparison" },
+  { name: "d3", walk: true, use: "The D3 comparison" },
+  { name: "recharts", walk: true, use: "The Recharts comparison" },
+  { name: "plotly.js-basic-dist-min", walk: true, use: "The Plotly.js comparison" },
+  { name: "vega", walk: true, use: "The Vega-Lite comparison" },
+  { name: "vega-lite", walk: true, use: "The Vega-Lite comparison" },
+  { name: "vega-embed", walk: true, use: "The Vega-Lite comparison" },
+  { name: "@nivo/bar", walk: true, use: "The Nivo comparison" },
+  { name: "@visx/axis", walk: true, use: "The visx comparison" },
+  { name: "@visx/group", walk: true, use: "The visx comparison" },
+  { name: "@visx/scale", walk: true, use: "The visx comparison" },
+  { name: "@visx/shape", walk: true, use: "The visx comparison" },
+  { name: "victory", walk: true, use: "The Victory comparison" },
+  { name: "@antv/g2", walk: true, use: "The AntV G2 comparison" },
+  { name: "@bokeh/bokehjs", walk: true, use: "The Bokeh comparison" },
+  { name: "@fontsource/inter", walk: false, use: "The text font of the demos and docs" },
+  { name: "@fontsource-variable/hanken-grotesk", walk: false, use: "The text font of the website's pages, such as Home and Pricing" },
+  { name: "@fontsource/instrument-serif", walk: false, use: "The scroll story's serif font" },
+  { name: "@fontsource-variable/bricolage-grotesque", walk: false, use: "The scroll story's display font" },
 ];
 
 /** Production dependencies that never reach the browser, and what they do. */
 const BUILD_ONLY = {
   sharp: "Draws the share images at build time",
+  satteri: "Turns the docs' Markdown into pages",
 };
 
 const LICENCE_FILE = /^(licen[cs]e|copying|notice)(\..*)?$/i;
@@ -81,10 +103,12 @@ function locate(name, from) {
   }
 }
 
-const isFusionCharts = (name) => name === "fusioncharts" || name.startsWith("@fusioncharts/");
+const isFusionCharts = (name) => ["fusioncharts", "fusiongrid"].includes(name) || /^@fusion(charts|grid)\//.test(name);
+const isAmCharts = (name) => name.startsWith("@amcharts/");
 
 function licenceOf(pkg) {
   if (isFusionCharts(pkg.name)) return "Commercial";
+  if (isAmCharts(pkg.name)) return "amCharts free licence";
   const value = pkg.license ?? pkg.licenses;
   if (typeof value === "string") return value;
   if (Array.isArray(value)) return value.map((item) => item.type ?? item).join(" OR ");
@@ -140,7 +164,8 @@ function collect() {
 function render(packages) {
   const fusion = packages.filter((pkg) => isFusionCharts(pkg.name));
   const fonts = packages.filter((pkg) => pkg.licence === "OFL-1.1");
-  const open = packages.filter((pkg) => !isFusionCharts(pkg.name) && pkg.licence !== "OFL-1.1");
+  const amCharts = packages.filter((pkg) => isAmCharts(pkg.name));
+  const open = packages.filter((pkg) => !isFusionCharts(pkg.name) && !isAmCharts(pkg.name) && pkg.licence !== "OFL-1.1");
   const row = (pkg) => {
     const why = pkg.use ?? `Used by ${[...pkg.via].sort().join(", ")}`;
     return `| \`${pkg.name}\` | ${pkg.version} | ${pkg.licence} | ${why} |`;
@@ -168,12 +193,21 @@ function render(packages) {
     "",
     "The list follows each package's declared runtime dependencies. It can include a few that the bundler leaves out, such as a command-line helper.",
     "",
+    "Each example project on the Integrations pages is built on its own. The notices for what is in it are in the `licenses.txt` beside its demo, under `public/integrations/live/`.",
+    "",
     "## FusionCharts",
     "",
-    "FusionCharts is commercial software by FusionCharts, Inc. It is not open source. The site uses it under a FusionCharts licence. The terms are at https://www.ideracorp.com/legal/FusionCharts, and licences at https://www.fusioncharts.com/buy/. Without a licence key at build time, every chart carries the FusionCharts trial mark.",
+    "FusionCharts and FusionGrid are commercial software by FusionCharts, Inc. They are not open source. The site uses them under a FusionCharts licence. The terms are at https://www.ideracorp.com/legal/FusionCharts, and licences at https://www.fusioncharts.com/buy/. Without a licence key at build time, every chart and grid carries a trial mark.",
     "",
     ...table(fusion),
     "",
+    "## amCharts",
+    "",
+    "amCharts 5 is not open source. Its free licence allows it in any project, as long as each chart keeps the amCharts logo and the licence comes with the software. The site ships the licence at `/comparisons/amcharts-license.txt` too.",
+    "",
+    ...table(amCharts),
+    "",
+    ...amCharts.flatMap((pkg) => [`### ${pkg.name} ${pkg.version}`, "", "```text", pkg.text, "```", ""]),
     "## Fonts",
     "",
     "The fonts are served from the site itself, under the SIL Open Font License 1.1. Their notices follow in full.",

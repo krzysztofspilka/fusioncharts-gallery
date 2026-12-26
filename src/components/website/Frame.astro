@@ -1,0 +1,28 @@
+---
+import "@/components/website/website.css";
+import { withBase } from "@/lib/base-path";
+
+/**
+ * What every website page shares: the white page, the canvas behind its opening and the pause button. `shapes` is false for a
+ * page that has no picture but the closing's.
+ */
+interface Props {
+  shapes?: boolean;
+}
+const { shapes = true } = Astro.props;
+---
+
+<div class="web" data-land={withBase("/home/land.png")}>
+  {shapes && <canvas class="web-stage" data-strips aria-hidden="true"></canvas>}
+  <slot />
+  <button type="button" data-web-pause aria-pressed="false" class="web-pause" title="Pause motion">
+    <span class="sr-only">Pause motion</span>
+    <svg width="13" height="13" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5h2.2v9H2.5zM7.3 1.5h2.2v9H7.3z"></path></svg>
+  </button>
+</div>
+
+<script>
+  import { startWebsite } from "@/components/website/stage";
+  const page = document.querySelector<HTMLElement>(".web")!;
+  startWebsite(page, page.dataset.land!);
+</script>

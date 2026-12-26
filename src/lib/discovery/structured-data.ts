@@ -170,7 +170,9 @@ export function structuredData(page: PageSchema): Node {
       });
       break;
     case "page":
-      graph.push(website(page.site), webPage(page, "WebPage", { breadcrumb: { "@id": `${page.url}#breadcrumb` } }), breadcrumbs(page.url, page.crumbs));
+      // A trail of one step says nothing: a page at the top level has no trail.
+      if (page.crumbs.length < 2) graph.push(website(page.site), webPage(page, "WebPage"));
+      else graph.push(website(page.site), webPage(page, "WebPage", { breadcrumb: { "@id": `${page.url}#breadcrumb` } }), breadcrumbs(page.url, page.crumbs));
       break;
     case "demo":
       graph.push(

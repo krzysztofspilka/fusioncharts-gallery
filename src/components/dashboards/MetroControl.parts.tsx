@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { useLoadedFusion, type FusionChartInstance, type FusionRenderProps } from "@/lib/fusion";
 import { CONTROL, StatusIcon, statusText, TONE_DOT, TONE_SOFT, useChartsReady, type Status } from "@/components/dashboards/kit";
 
-const LABEL = "text-[13px] text-muted";
+const LABEL = "text-note text-muted";
 
 export function Reading({ label, value, unit, note, status, className }: { label: string; value: string; unit?: string; note?: ReactNode; status?: Status | null; className?: string }) {
   const flagged = status && status !== "normal";
@@ -16,14 +16,14 @@ export function Reading({ label, value, unit, note, status, className }: { label
         {value}
         {unit && <span className="text-sm text-muted">{unit}</span>}
       </dd>
-      {note && <dd className="truncate text-[13px] text-muted">{note}</dd>}
+      {note && <dd className="truncate text-note text-muted">{note}</dd>}
     </div>
   );
 }
 
 export function Keys({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <ul aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted", className)}>
+    <ul aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 text-note text-muted", className)}>
       {children}
     </ul>
   );
@@ -100,7 +100,7 @@ export function ConfirmButton({
     );
   return (
     <div role="group" aria-label={`Confirm: ${detail}`} className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <p className="text-[13px] leading-5 text-muted" aria-live="polite">
+      <p className="text-note leading-5 text-muted" aria-live="polite">
         {detail}
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -125,7 +125,7 @@ export function ConfirmButton({
 
 export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { index: number; max: number; label: string; playing: boolean; onScrub: (i: number) => void; onToggle: () => void }) {
   return (
-    <section aria-label="Replay" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
+    <section aria-label="Replay" className="flex flex-col gap-3 rounded-xl border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:px-5">
       <button type="button" onClick={onToggle} className={CONTROL} aria-pressed={playing}>
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {playing ? (
@@ -149,7 +149,7 @@ export function ReplayBar({ index, max, label, playing, onScrub, onToggle }: { i
         aria-valuetext={label}
         className="h-2 min-w-0 flex-1 cursor-pointer accent-[#6d4bff]"
       />
-      <span className="shrink-0 text-[13px] tabular-nums text-muted">{label}</span>
+      <span className="shrink-0 text-note tabular-nums text-muted">{label}</span>
     </section>
   );
 }
@@ -163,7 +163,7 @@ export function Card({ title, aside, onClose, children }: { title: string; aside
     <section aria-label={title} className="rounded-xl border border-line p-3">
       <header className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h4 className="text-[15px] font-semibold text-ink">{title}</h4>
+          <h4 className="text-[0.9375rem] font-semibold text-ink">{title}</h4>
           {aside}
         </div>
         <button type="button" onClick={onClose} className={CONTROL}>

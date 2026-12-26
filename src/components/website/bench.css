@@ -1,0 +1,280 @@
+/* A card of live charts to change: the free trial's, and the one in Home's opening. */
+@layer theme, base, components, utilities;
+@layer components {
+.web-bench {
+  border: 1px solid rgb(113 39 234 / 0.1);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 80px -44px rgb(60 20 140 / 0.5);
+  text-align: left;
+}
+.web-bench-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem;
+}
+.web-bench-kinds {
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.web-bench-kinds button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem 0 0.6rem;
+  border-radius: 10px;
+  color: var(--web-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.18s, color 0.18s;
+}
+.web-bench-kinds button:hover {
+  background: var(--web-soft);
+}
+.web-bench-kinds [aria-pressed="true"],
+.web-bench-kinds [aria-pressed="true"]:hover {
+  background: #f3ebff;
+  color: var(--web-brand-2);
+}
+.web-bench-looks {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.web-bench-swatch {
+  display: flex;
+  overflow: hidden;
+  width: 2.75rem;
+  height: 1.75rem;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  box-shadow: 0 0 0 1.5px #cfc8ea;
+}
+.web-bench-swatch:hover,
+.web-bench-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--web-ink);
+}
+.web-bench-swatch i {
+  flex: 1;
+}
+.web-bench-hint {
+  position: absolute;
+  top: 5.5rem;
+  right: 8%;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  background: #ffe27a;
+  box-shadow: 0 10px 24px -10px rgb(35 20 80 / 0.35);
+  color: #1e0f3c;
+  font-weight: 700;
+  animation: web-bench-nudge 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes web-bench-nudge {
+  50% {
+    translate: 0 -0.5rem;
+  }
+}
+.web[data-motion="off"] .web-bench-hint {
+  animation: none;
+}
+
+/* Home's: four demos that take turns, on a sheet of glass over the ribbon. The line under a name fills until the next one's turn. */
+.web-live {
+  position: relative;
+  width: 100%;
+  background: rgb(255 255 255 / 0.86);
+  backdrop-filter: blur(18px);
+}
+.web-live .web-bench-kinds {
+  gap: 0.25rem;
+  padding: 1rem 1.5rem 0;
+}
+.web-live .web-bench-kinds button {
+  position: relative;
+  flex: 1 0 auto;
+  justify-content: center;
+  padding-inline: 0.5rem;
+  border-radius: 0;
+  color: #6b6585;
+}
+.web-live .web-bench-kinds button:hover {
+  background: none;
+  color: var(--web-ink);
+}
+.web-live .web-bench-kinds [aria-pressed="true"] {
+  background: none;
+  color: var(--web-ink);
+}
+.web-live .web-bench-kinds button::before,
+.web-live[data-turns] .web-bench-kinds [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: #ece6f8;
+}
+.web-live .web-bench-kinds [aria-pressed="true"]::before {
+  background: #d9c6fa;
+}
+.web-live:not([data-turns]) .web-bench-kinds [aria-pressed="true"]::before {
+  background: var(--web-brand);
+}
+.web-live[data-turns] .web-bench-kinds [aria-pressed="true"]::after {
+  background: var(--web-brand);
+  transform-origin: left;
+  animation: web-turn 9s linear both;
+  animation-play-state: var(--clock, running);
+}
+/* The clock waits until the card is in view, while the pointer or the focus is on it, and while the page's motion is off. */
+.web-live[data-turns="waiting"],
+.web-live:is(:hover, :focus-within),
+.web[data-motion="off"] .web-live {
+  --clock: paused;
+}
+@keyframes web-turn {
+  from {
+    transform: scaleX(0);
+  }
+}
+.web-live-stage {
+  --stage: 24rem;
+  position: relative;
+  height: var(--stage);
+  overflow: hidden;
+  padding: 1.5rem 2rem 0.5rem;
+}
+.web-live-drawing {
+  height: 100%;
+  transform-origin: 0 0;
+}
+/* Words in place of the chart's flags: a colored label on a thin stem that stands on the candle. */
+.web-live-stage:has(.web-notes[data-on]) g[class*="markerGroup"] {
+  opacity: 0;
+}
+.web-notes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.web-notes span {
+  --note: #dac4ff;
+  position: absolute;
+  width: 1.5px;
+  height: 1.6rem;
+  margin-top: -1.6rem;
+  background: var(--web-ink);
+  animation: web-note 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  transform-origin: bottom;
+}
+.web-notes b {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 7px;
+  background: var(--note);
+  color: var(--web-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.web-notes [data-left] b {
+  translate: calc(-100% + 1rem) 0;
+}
+.web-notes :nth-child(2) {
+  --note: #a9d8ff;
+}
+.web-notes :nth-child(3) {
+  --note: #a5efd1;
+}
+.web-notes :nth-child(4) {
+  --note: #ffd691;
+}
+.web-notes :nth-child(5) {
+  --note: #ffbfe0;
+}
+@keyframes web-note {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+.web[data-motion="off"] .web-notes span {
+  animation: none;
+}
+.web-live-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 2rem 1.35rem;
+  color: var(--web-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.web-live-foot span {
+  color: #6b6585;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* The map brings its own line of words, so its stage is taller by the foot the charts have. */
+.web-live-stage[data-orbit] {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--stage) + 3.6rem);
+  padding-bottom: 0;
+}
+.web-live-map {
+  flex: 1;
+  align-content: center;
+  min-height: 0;
+}
+.web-live-stage[data-orbit] .web-live-foot {
+  padding-inline: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-live[data-turns] .web-bench-kinds [aria-pressed="true"]::after {
+    content: none;
+  }
+}
+@media (max-width: 39.99rem) {
+  .web-bench-kinds {
+    overflow-x: auto;
+    margin-right: -0.75rem;
+    padding: 1px 0.75rem 4px 1px;
+    scrollbar-width: none;
+  }
+  .web-live .web-bench-kinds {
+    margin-right: 0;
+  }
+  .web-live-stage {
+    --stage: 22rem;
+    padding: 0.75rem 0.75rem 0;
+  }
+  .web-live .web-bench-kinds {
+    padding-inline: 1rem;
+  }
+  .web-live-foot {
+    padding-inline: 1.25rem;
+  }
+}
+/* Beside the words, the card's height follows the window's, so that the whole opening shows at once. */
+@media (min-width: 72rem) {
+  .web-live-stage {
+    --stage: clamp(18rem, calc(100svh - 27rem), 30rem);
+  }
+}
+@media (min-width: 72rem) and (max-width: 84.99rem) {
+  .web-live .web-bench-kinds .mini-glyph {
+    display: none;
+  }
+}
+}

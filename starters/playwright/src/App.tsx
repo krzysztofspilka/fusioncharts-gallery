@@ -34,7 +34,6 @@ export function App() {
           })}
         />
       </section>
-      <p>Source: Ember, checked against IRENA</p>
     </main>
   );
 }

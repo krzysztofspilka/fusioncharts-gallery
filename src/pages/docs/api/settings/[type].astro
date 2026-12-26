@@ -1,0 +1,15 @@
+---
+import SettingsPage from "@/components/docs/SettingsPage.astro";
+import { settingsHref } from "@/lib/docs/outline";
+import { SETTING_TYPES } from "@/lib/docs/reference";
+import { settingsDescription, settingsTitle } from "@/lib/docs/type-names";
+
+/** Every setting of a chart type. */
+export function getStaticPaths() {
+  return SETTING_TYPES.map((type) => ({ params: { type } }));
+}
+
+const { type } = Astro.params;
+---
+
+<SettingsPage type={type} path={settingsHref(type)} title={settingsTitle(type)} description={settingsDescription(type)} />
