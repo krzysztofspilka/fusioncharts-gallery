@@ -19,6 +19,8 @@
   # The same versions as .nvmrc and the packageManager field in package.json.
   NODE_VERSION = "24"
   PNPM_VERSION = "10.24.0"
+  # The type check reads the whole site at once and needs more memory than Node allows itself on Netlify's machine.
+  NODE_OPTIONS = "--max-old-space-size=4096"
   # The site was a Next.js app, so Netlify still installs its Next.js Runtime, which then fails on this static build.
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
 
