@@ -1,6 +1,6 @@
-# The home page story: the design contract
+# The Showcase story: the design contract
 
-The home page is a scroll story, "From stardust to a pale blue dot". It opens on a quotation in the dark and follows the human story in two dated chapters. It ends on the Pale Blue Dot and Sagan's words, then the folded sources and the name. It is always dark, whatever the site's theme. It is slow and quiet: few words, silence between beats, light used as discovery.
+The Showcase, at `/showcase`, is a scroll story, "From stardust to a pale blue dot". It opens on a quotation in the dark and follows the human story in two dated chapters. It ends on the Pale Blue Dot and Sagan's words, then the folded sources and the name. It is always dark, whatever the site's theme. It is slow and quiet: few words, silence between beats, light used as discovery.
 
 Read this before changing the story. A later director's pass should start from the architecture notes at the end.
 
@@ -13,7 +13,7 @@ The story is two chapters, one long scene each. On 24 December 2026 it ended at 
 | Opening | The page's `h1`, "FusionCharts 4.3", then Rosling's quotation | The globe's rim of light rising below, turning, calm stars | None |
 | 1. The Earth formed | 4.54 billion years ago. Our story began. If the Earth's history were one day, everything human would happen just before midnight. Our species would arrive about 6 seconds before midnight | Stardust gathers into the Earth; then the globe in firelight | A FusionCharts linear gauge in two honest linear zooms: the whole day, then the last minute, with "Our species, 5.7 s" marked |
 | 2. We reached the Moon | 1969, first steps on another world. At its true size and distance, the Moon is 30 Earth widths away. Voyager 1 is now about 67,000 times as far. Then Sagan | One long, slow pull-back: the Earth shrinks until the Moon fits at its true distance (60.3 Earth radii) and size (27% of the Earth's width), a line tracing out to it labelled 384,400 km; then the Moon goes, and the Earth becomes the Pale Blue Dot, a few pixels in one soft band of sunlight, labelled 14 February 1990, still, behind Sagan's words | A bar chart on one linear scale: the Moon's 384,400 km, too short to see, beside Voyager 1's one light-day, 25.9 billion km |
-| Ending | The folded Sources line, below the Pale Blue Dot | The Pale Blue Dot, still | None. Below the site footer, a huge "FUSIONCHARTS" wordmark closes the page, cut by its bottom edge |
+| Ending | The folded Sources line, below the Pale Blue Dot | The Pale Blue Dot, still | None. The site's footer closes the page, with its huge "FUSIONCHARTS" at the bottom edge |
 
 Every chart has a different form. A chart rises a little out of the mist as it fades in, and never moves towards the reader.
 
@@ -126,7 +126,7 @@ The story is one React island fed one prop.
 | --- | --- | --- |
 | Words | `copy.ts` | Every word in reading order, the quotations with their citations, and `BUILT_WITH` |
 | Model | `model.ts` | Built at build time from the copy and `src/lib/real-data/story.ts`: each chapter's figure, alt text, tables, demos, sources and notes |
-| Island | `Story.tsx` | The stage, the opening, the chapters, the coda, the gallery, the sources and the pause control. It creates the director and passes it the place callback |
+| Island | `Story.tsx` | The stage, the opening, the chapters, the sources and the pause control. It creates the director and passes it the place callback |
 | Charts | `StoryCharts.tsx`, `charts.ts` | One component and one configuration per figure kind. `Plot` stops the wheel reaching FusionCharts |
 | Layout | `layout.ts` | Where charts sit, and the true scale of the Moon (`MOON`, `LUNAR`), shared by the scene and the charts |
 | Stage | `engine/stage.ts` | The WebGL context, buffers and textures; `render(scene, input)` draws one frame. It owns resolution and adaptive quality |

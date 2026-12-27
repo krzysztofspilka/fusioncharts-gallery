@@ -38,7 +38,8 @@ The Comparisons pages set FusionCharts beside 22 other chart libraries. Their fa
   - Kendo UI Charts shows Progress Telerik's.
   - ngx-charts shows Swimlane's.
   - AntV G2 shows AntV's.
-- **The playgrounds' logos.** The Integrations page shows the logos of six playground services on the buttons that open them. They come from each service's own site or GitHub organization and are saved in `public/brand/playgrounds/`. The same question goes to counsel.
+- **The playgrounds' logos.** The docs home page shows the logos of six playground services on the buttons that open them. They come from each service's own site or GitHub organization and are saved in `public/brand/playgrounds/`. The same question goes to counsel.
+- **The integrations' logos.** Each tile of the Integrations page shows the tool's logo. Most drawings are from Simple Icons, which are CC0, and a few come from the tool's own repository. `src/lib/integrations/logos.ts` names each source. The marks stay their owners' trademarks, so the same question goes to counsel.
 - **The charts and their code.** Each page draws the same chart in both libraries and shows the code of both. The code was written for this site from each library's documentation.
   - Most libraries are open source, so their charts run on the page.
   - amCharts runs under its free license, which asks for its logo on the chart and its license file with the code. Both are in place.
@@ -51,7 +52,6 @@ The Comparisons pages set FusionCharts beside 22 other chart libraries. Their fa
 
 - **Customer logos.** Home shows the marks of 32 companies on the customer list that fusioncharts.com publishes. The drawings are from Simple Icons, which are CC0, but each mark is its owner's trademark. Counsel should confirm that every customer agreed to be shown.
 - **Ratings.** Home and Pricing quote the averages on G2 and Capterra as text, with links. Neither site's logo is shown.
-- **Gartner's figures.** The AI Builder's example quotes yearly totals and names Gartner beside the chart. Gartner has a policy for quoting its research in marketing, so ask for its approval before launch.
 
 ## Per dashboard and source
 

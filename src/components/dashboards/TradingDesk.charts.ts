@@ -1,7 +1,7 @@
 import { DASH_CHART_TEXT } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
 import { clockLabel } from "@/components/dashboards/TradingDesk.book";
-import { TENORS, type Market, type Security } from "@/components/dashboards/TradingDesk.data";
+import { TENORS, weekOf, type MarketEvent, type Security, type weeks } from "@/components/dashboards/TradingDesk.data";
 import type { Marker } from "@/components/dashboards/TradingDesk.engine";
 import { COLORS, FONT, move, px } from "@/components/dashboards/TradingDesk.theme";
 import { OPEN_S } from "@/components/dashboards/TradingDesk.world";
@@ -12,67 +12,59 @@ const BOTTOM = "34";
 
 /* Daily closes (FusionTime) ------------------------------------------------------------------ */
 
-export function dailySource(s: Security, market: Market, table: unknown, mode: ChartMode, narrow: boolean) {
+/** Weekly candles in their bands, with the RSI and the MACD under them. `alone`, as on Home, it has no navigator. */
+export function weeklySource(s: Security, list: ReturnType<typeof weeks>, moves: readonly MarketEvent[], table: unknown, mode: ChartMode, narrow: boolean, alone: boolean) {
   const c = COLORS[mode];
   const text = { "font-family": FONT, fill: c.text, "font-size": 13 };
-  const marker = (color: string) => ({
-    marker: { fill: color, stroke: color },
-    "marker:hover": { fill: color, stroke: color },
-    "marker-box": { fill: color, stroke: color },
-    "marker-box:hover": { fill: color, stroke: c.strong },
-    "marker-notch": { fill: color, stroke: color },
-    "marker-notch:hover": { fill: color, stroke: color },
-    "marker-line": { stroke: color, opacity: 0.35 },
-    "marker-line:hover": { stroke: color, opacity: 0.8 },
-    text: { ...text, fill: c.strong },
-    "text:hover": { ...text, fill: c.strong },
-  });
+  const grid = { stroke: c.grid };
+  const axis = { title: text, label: text, "grid-line": grid };
+  const line = (value: string, stroke: string, width = 2) => ({ type: "line", value, style: { line: { stroke, "stroke-width": width } } });
+  const columns = (value: string, fill: string) => ({ type: "column", value, style: { column: { fill, stroke: fill }, bar: { fill } } });
+  const candle = (color: string) => ({ fill: color, stroke: color });
+  const lows = list.map((w) => Math.min(w.l, w.lower));
+  const highs = list.map((w) => Math.max(w.h, w.upper));
+  const room = (Math.max(...highs) - Math.min(...lows)) * 0.07;
+  // Without the navigator a candlestick's tooltip throws, so on Home the chart has neither.
+  const still = narrow || alone;
   return {
     data: table,
     chart: {
       theme: mode === "dark" ? "candy" : "fusion",
-      paletteColors: [c.today, c.sma20, c.sma50, c.band, c.band, c.volume].join(","),
-      canvasHeightProportion: "3:1",
+      paletteColors: [c.band, c.sma20, c.volume, c.bull, c.bear, c.sma50, c.sma20].join(","),
+      canvasHeightProportion: narrow ? "3:1" : "13:4:5",
+      interCanvasSpace: narrow ? "10" : "16",
       multiCanvasTooltip: 1,
-      style: {
-        background: { fill: c.surface },
-        canvas: { fill: c.surface, stroke: c.grid, "stroke-width": 1 },
-      },
+      style: { background: { fill: c.surface }, canvas: { fill: c.surface, stroke: c.grid, "stroke-width": 1 } },
     },
     caption: { text: "" },
-    legend: { enabled: narrow ? 0 : 1, style: { text: { ...text, "font-weight": "normal" } } },
+    legend: { enabled: 0 },
     yAxis: [
       {
         plot: [
-          { value: "Close", type: "line", style: { line: { "stroke-width": 2 } } },
-          { value: "SMA 20", type: "line", style: { line: { "stroke-width": 1.5 } } },
-          { value: "SMA 50", type: "line", style: { line: { "stroke-width": 1.5 } } },
-          { value: "Upper band", type: "line", style: { line: { "stroke-width": 1, "stroke-dasharray": "4 3" } } },
-          { value: "Lower band", type: "line", style: { line: { "stroke-width": 1, "stroke-dasharray": "4 3" } } },
+          { type: "area-range", name: "Bands", value: { high: "Upper", low: "Lower" }, style: { area: { fill: c.band, "fill-opacity": mode === "dark" ? 0.16 : 0.12 }, line: { stroke: c.band, "stroke-width": 1, "stroke-opacity": 0.55 } } },
+          { type: "candlestick", name: "Price", value: { open: "Open", high: "High", low: "Low", close: "Close" }, style: { bull: candle(c.bull), bear: candle(c.bear), "bull-wick": { stroke: c.bull }, "bear-wick": { stroke: c.bear } } },
+          line("Average", c.sma20),
         ],
-        title: narrow ? "" : s.kind === "yield" ? "Yield" : "Close",
+        title: narrow ? "" : s.kind === "yield" ? "Yield" : "Price",
+        min: Math.min(...lows) - room,
+        // A flag stands over its candle.
+        max: Math.max(...highs) + room * 3,
         format: s.kind === "price" ? { prefix: "$" } : s.kind === "yield" ? { suffix: "%" } : {},
-        style: { title: text, label: text },
+        style: axis,
       },
-      {
-        plot: [{ value: s.kind === "yield" ? "Change, bp" : "Change, %", type: "column", style: { column: { opacity: 0.7 } } }],
-        title: "",
-        format: s.kind === "yield" ? { suffix: " bp" } : { suffix: "%" },
-        style: { title: text, label: text },
-      },
+      { title: narrow ? "" : "RSI", min: 20, max: 80, plot: [{ type: "smooth-area", value: "RSI", style: { area: { fill: c.volume, "fill-opacity": 0.16 }, line: { stroke: c.volume, "stroke-width": 2 } } }], style: axis },
+      ...(narrow ? [] : [{ title: "MACD", plot: [columns("Above zero", c.bull), columns("Below zero", c.bear), line("MACD", c.sma50), line("Signal", c.sma20)], style: axis }]),
     ],
     xAxis: {
-      plot: "Date",
+      plot: "Week",
+      binning: { year: [], month: [], week: [1], day: [], hour: [], minute: [], second: [] },
       style: { "label-major": text, "label-minor": text, "label-context": text },
-      timemarker: market.events.map((e) => ({
-        start: e.date,
-        timeFormat: "%Y-%m-%d",
-        label: `${e.title}{br}${e.detail}`,
-        style: marker(c.fed),
-      })),
     },
+    datamarker: moves
+      .map((e) => ({ value: "Close", time: weekOf(e.date), timeformat: "%Y-%m-%d", type: "flag", identifier: "F", tooltext: `${e.title}{br}${e.detail}` }))
+      .filter((e) => e.time >= list[0].date),
     navigator: {
-      enabled: narrow ? 0 : 1,
+      enabled: still ? 0 : 1,
       scrollbar: {
         style: {
           track: { fill: c.track },
@@ -93,7 +85,7 @@ export function dailySource(s: Security, market: Market, table: unknown, mode: C
     crossline: { style: { line: { stroke: c.brand, opacity: 0.5 } } },
     extensions: {
       standardrangeselector: {
-        enabled: 1,
+        enabled: still ? "0" : "1",
         style: {
           "button-text": text,
           "button-text:hover": { fill: c.strong },
@@ -104,7 +96,8 @@ export function dailySource(s: Security, market: Market, table: unknown, mode: C
       customrangeselector: { enabled: "0" },
     },
     tooltip: {
-      outputTimeFormat: { day: "%a, %b %-d, %Y" },
+      enabled: still ? "0" : "1",
+      outputTimeFormat: { week: "Week of %b %-d, %Y" },
       style: {
         container: { "background-color": c.tipBg, border: `1px solid ${c.tipBorder}`, "border-radius": "6px", padding: "8px", opacity: 1 },
         text: { "font-family": FONT, "font-size": "13px", color: c.tipText },

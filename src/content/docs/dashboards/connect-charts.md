@@ -122,9 +122,7 @@ In this code, `list`, `kinds` and `sizes` are charts. `kindsOf` and `sizesOf` ar
 
 Add a list or buttons for each filter. Many readers don't know that they can click a column.
 
-::: react angular vue svelte
 In a framework, keep `chosen` in the state of the component that holds the charts, and leave out the function `choose`. Set the state in the event, and calculate the data of each chart from it. For an example, see [Build the dashboard in a framework](/docs/dashboards/overview#build-the-dashboard-in-a-framework).
-:::
 
 ## Events that can connect charts
 
@@ -135,7 +133,7 @@ In a framework, keep `chosen` in the state of the component that holds the chart
 | Moves the crosshair | `onChangeCrossLine` | `currentIndex` `source` |
 | Clicks a name in the legend | `legendItemClicked` | `datasetName` `visible` |
 | Clicks a region on a map | [`entityClick`](/docs/fusionmaps/events) | `id` `label` `value` |
-| Zooms a time series | [`selectionChange`](/docs/fusiontime/events-and-methods#follow-the-zoom) | `start` `end` |
+| Zooms a time series | [`selectionChange`](/docs/fusionstock/events-and-methods#follow-the-zoom) | `start` `end` |
 | Selects points with a box | [`selectionEnd`](/docs/charts/select-scatter) | Call `getData()` on the chart |
 | Clicks a row in a grid | [`rowClicked`](/docs/fusiongrid/events-and-methods) | `rowData` |
 
@@ -214,7 +212,7 @@ Requirements for connected crosshairs:
 
 ### Connect time series charts
 
-One FusionTime chart can show several numbers with a [panel for each number](/docs/fusiontime/several-series#one-panel-for-each-number). The panels share one crosshair and one zoom without extra code. If you need two separate FusionTime charts, [connect their zoom](/docs/fusiontime/events-and-methods#zoom-two-charts-together).
+One FusionStock chart can show several numbers with a [panel for each number](/docs/fusionstock/several-series#one-panel-for-each-number). The panels share one crosshair and one zoom without extra code. If you need two separate FusionStock charts, [connect their zoom](/docs/fusionstock/events-and-methods#zoom-two-charts-together).
 
 ## Drill down across charts
 

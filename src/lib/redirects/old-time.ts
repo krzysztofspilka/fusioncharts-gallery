@@ -8,7 +8,7 @@ import { ROUTES } from "@/lib/routes";
  *
  * A value is a demo's slug. One that starts with "/" is an address.
  */
-const docs = (slug: string) => docHref("fusiontime", slug);
+const docs = (slug: string) => docHref("fusionstock", slug);
 const LIVE = `${ROUTES.dataSources}/live-time-series`;
 
 export const OLD_TIME_EXAMPLES: Record<string, string> = {

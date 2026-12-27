@@ -1,49 +1,123 @@
 import { RELEASES } from "@/lib/report";
 import { ROUTES } from "@/lib/routes";
-import { PLATINUM } from "@/lib/plans";
+import { PLANS, PLATINUM, priceOf } from "@/lib/plans";
 import { FORUM_URL } from "@/lib/site";
 import { docs, LINKS, SALES, TRIAL } from "@/lib/website/links";
+import { BRANDS } from "@/lib/website/proof";
 import type { WebsitePage } from "@/lib/website/types";
 
-const CLOSING = { line: "Tell us what your review needs, and we'll help you through it.", actions: [SALES, TRIAL] } as const;
+const CLOSING = { line: "Tell us what your review needs, and we'll help you through it.", action: SALES } as const;
 
+/** What a plan costs with each kind of license. */
+const priceRow = (name: string) => {
+  const plan = PLANS.find((one) => one.name === name)!;
+  return [`${name}, up to ${plan.developers} developers`, `${priceOf(plan, "annual")} a year`, `${priceOf(plan, "perpetual")} once`];
+};
+
+/**
+ * The Enterprise page, for the person who has to get FusionCharts approved. Each screen answers one question of a large
+ * company: a short answer, one picture that shows it, and a link to the page with the details.
+ */
 export const ENTERPRISE: WebsitePage = {
   path: ROUTES.enterprise,
   title: "Enterprise",
-  description: "What large companies ask before they buy FusionCharts: security, license terms, accessibility, support and releases.",
+  description: "How FusionCharts meets the needs of a large company, from security and license terms to accessibility, support and upgrades.",
   hero: {
-    heading: "Answers for everyone who signs off",
-    line: "Pick a team, and read what they will want to know.",
+    heading: "Charts your whole company can approve",
+    line: "Get the answers your reviewers need, from people who help you through the process.",
     shape: "knot",
-    rows: [
-      { title: "Security", text: "How we protect code and data", href: ROUTES.security, shape: "orbit" },
-      { title: "Legal", text: "What the license agreement says", href: ROUTES.licensing, shape: "book" },
-      { title: "Accessibility", text: "How charts work for everyone", href: ROUTES.accessibility, shape: "sound" },
-      { title: "Engineering", text: "Who helps, and how fast", href: ROUTES.support, shape: "rope" },
-      { title: "Architecture", text: "What changed in each release", href: ROUTES.releases, shape: "stairs" },
-      { title: "Finance", text: "What it costs, and how to pay", href: ROUTES.pricing, shape: "columns" },
-    ],
+    actions: [SALES, { label: "See pricing", href: ROUTES.pricing }],
   },
   parts: [
     {
-      kind: "points",
-      id: "terms",
-      heading: "Made to fit how you work",
+      kind: "map",
+      id: "map",
       items: [
-        { title: "Host it yourself", text: "FusionCharts is a set of files you serve from your own domain. It works behind your firewall." },
-        { title: "Buy it your way", text: "Buy online, or pay by bank transfer. A reseller you already use can help too.", link: { label: "Find a reseller", href: ROUTES.resellers } },
-        { title: "Size it to your teams", text: "Enterprise+ covers more than ten developers, and as many applications as you agree with us.", link: { label: "Compare the plans", href: ROUTES.pricing } },
-        { title: "Take the source code", text: "Enterprise+ includes the full source, so your team can read every line." },
+        { title: "Security", text: "Where your data goes", href: "#security" },
+        { title: "Licensing", text: "What you sign and pay", href: "#licensing" },
+        { title: "Accessibility", text: "Who can use the charts", href: "#accessibility" },
+        { title: "Support", text: "Who helps your team", href: "#support" },
+        { title: "Releases", text: "How you stay up to date", href: "#releases" },
+        { title: "Company", text: "Who you work with", href: "#company" },
       ],
     },
     {
+      kind: "path",
+      id: "security",
+      heading: "Your data stays in your app",
+      text: "FusionCharts draws in your user's browser, with files you host yourself. Drawing a chart sends us nothing.",
+      carries: "Your data",
+      steps: [
+        { name: "Your server", does: "Sends the data to your page", picture: "server" },
+        { name: "Your user's browser", does: "Draws the chart", picture: "browser" },
+        { name: "FusionCharts", does: "Receives nothing", picture: "zero" },
+      ],
+      links: [
+        { label: "Read about security", href: ROUTES.security },
+        { label: "Get the security papers", href: `${ROUTES.security}#papers` },
+      ],
+      tone: "mint",
+    },
+    {
+      kind: "table",
+      id: "licensing",
+      heading: "Terms you can read today",
+      text: "Our agreements are public, and we explain them in plain words. Every plan comes with either kind of license.",
+      head: ["", "Annual", "Perpetual"],
+      rows: [
+        ["You can use FusionCharts", "While you subscribe", "For good"],
+        ["Updates and support", "Always included", "12 months, then optional"],
+        priceRow("Pro"),
+        priceRow("Enterprise"),
+      ],
+      link: { label: "Read the terms in plain words", href: ROUTES.licensing },
+    },
+    {
+      kind: "keyboard",
+      id: "accessibility",
+      heading: "Charts everyone can read",
+      text: "Put the mouse away and try this one. Go in with Tab, then move with the arrow keys.",
+      data: "World records in the four jumps, for men and women, with patterns as well as colors",
+      link: { label: "Read about accessibility", href: ROUTES.accessibility },
+      tone: "sky",
+    },
+    {
       kind: "points",
-      id: "ai",
-      heading: "Your AI policy, too",
-      text: "Your teams already build with assistants. We help them do it safely.",
+      id: "support",
+      heading: "Help at every stage",
+      text: "Support and updates come with every plan you buy.",
       items: [
-        { title: "A server that only reads", text: "Our MCP server looks things up. It can't change your code or your data.", link: { label: "See what it can do", href: `${ROUTES.aiMcp}#safety` } },
-        { title: "Skills you can inspect", text: "Every skill is plain text. Review it once, then share it with every team.", link: { label: "Read the skills", href: ROUTES.aiSkills } },
+        { title: "When you start", text: "We help you set up FusionCharts, and share what makes a good dashboard." },
+        { title: "While you build", text: "Ask our support team. Enterprise plans get priority, and Platinum Support adds live chat." },
+        { title: "When you grow", text: "Our experts work on your design, and on backends with millions of points." },
+      ],
+      link: { label: "See what support covers", href: ROUTES.support },
+    },
+    {
+      kind: "timeline",
+      id: "releases",
+      heading: "Upgrade when you are ready",
+      text: "Test versions come out before each release. New style options stay off until you set them.",
+      items: RELEASES.slice(0, 4)
+        .map(({ version, date, points }) => ({ title: version, date, text: points[0] }))
+        .reverse(),
+      links: [{ label: "See what changed", href: ROUTES.releases }],
+      tone: "peach",
+    },
+    {
+      kind: "numbers",
+      id: "company",
+      heading: "In business since 2002",
+      text: "FusionCharts is part of Idera, Inc. Companies of every size build with it.",
+      items: [
+        { value: "28,000", label: "customers" },
+        { value: "118", label: "countries" },
+        { value: "800,000", label: "developers" },
+      ],
+      brands: BRANDS,
+      links: [
+        { label: "Meet our customers", href: ROUTES.customers },
+        { label: "Read about the company", href: ROUTES.company },
       ],
     },
     {
@@ -53,9 +127,12 @@ export const ENTERPRISE: WebsitePage = {
         { q: "Can one license cover several applications?", a: "Yes. Pro and Enterprise cover one application each. Enterprise+ covers as many as you agree with us." },
         { q: "Can we use it in a product we sell?", a: "Yes. The Enterprise plan covers SaaS products and software you resell." },
         { q: "Does the price depend on how many people see the charts?", a: "No. It depends on your developers and applications, never on your viewers." },
-        { q: "What if we outgrow our plan?", a: "You move up and pay only the difference." },
-        { q: "How long has FusionCharts been around?", a: "Since 2002. Today it is part of Idera, Inc." },
+        { q: "Can we buy through a reseller?", a: "Yes. More than 100 partners sell our products around the world. You can also buy from us, and pay online or by bank transfer." },
+        { q: "Do you fill in security questionnaires?", a: "Two standard ones are already answered: SIG Lite and CAIQ. Ask sales for a copy." },
+        { q: "Can we read the source code?", a: "Yes. Enterprise+ includes the full source, so your team can read every line." },
+        { q: "What can your AI tools do in our projects?", a: "Our MCP server only reads. It can't change your code or your data. Our skills are plain text, so you can review each one before you share it." },
       ],
+      tone: "sun",
     },
   ],
   closing: { heading: { first: "Bring us", second: "your hardest question" }, ...CLOSING },
@@ -258,7 +335,7 @@ export const ACCESSIBILITY: WebsitePage = {
         ["Gauges", "Keyboard and screen reader, except cylinders and thermometers"],
         ["Scroll and zoom charts", "A name and a table you add"],
         ["Maps", "A name and a table you add"],
-        ["FusionTime", "A name and a table you add"],
+        ["FusionStock", "A name and a table you add"],
       ],
       link: a11y("screen-readers#chart-types-with-sentences", "See every chart type"),
     },
@@ -284,7 +361,7 @@ export const ACCESSIBILITY: WebsitePage = {
       ],
     },
   ],
-  closing: { heading: { first: "Let everyone in", second: "on the data" }, line: "Start with one chart, and try it without a mouse.", actions: [{ label: "Read the setup guide", href: LINKS.accessibilityGuide }, SALES] },
+  closing: { heading: { first: "Let everyone in", second: "on the data" }, line: "Start with one chart, and try it without a mouse.", action: { label: "Read the setup guide", href: LINKS.accessibilityGuide } },
 };
 
 export const SUPPORT: WebsitePage = {
@@ -357,7 +434,7 @@ export const SUPPORT: WebsitePage = {
       ],
     },
   ],
-  closing: { heading: { first: "Stuck on something?", second: "We're here" }, line: "Tell us what you see, and we'll take it from there.", actions: [{ label: "Email support", href: LINKS.supportMail }, SALES] },
+  closing: { heading: { first: "Stuck on something?", second: "We're here" }, line: "Tell us what you see, and we'll take it from there.", action: { label: "Email support", href: LINKS.supportMail } },
 };
 
 export const LICENSING: WebsitePage = {
@@ -431,7 +508,7 @@ export const LICENSING: WebsitePage = {
       ],
     },
   ],
-  closing: { heading: { first: "Need other terms?", second: "Let's talk" }, line: "Our sales team handles quotes and special terms.", actions: [SALES, { label: "See pricing", href: ROUTES.pricing }] },
+  closing: { heading: { first: "Need other terms?", second: "Let's talk" }, line: "Our sales team handles quotes and special terms.", action: SALES },
 };
 
 export const RELEASES_PAGE: WebsitePage = {
@@ -444,7 +521,7 @@ export const RELEASES_PAGE: WebsitePage = {
     shape: "stairs",
     actions: [
       { label: "Read the full change log", href: LINKS.changeLog },
-      { label: "Upgrade with a skill", href: ROUTES.aiSkills },
+      docs("getting-started", "installation", "Install the latest version"),
     ],
   },
   parts: [
@@ -465,5 +542,5 @@ export const RELEASES_PAGE: WebsitePage = {
       ],
     },
   ],
-  closing: { heading: { first: "See what's new", second: "in a live chart" }, line: "Every demo here runs the latest release.", actions: [{ label: "Explore the demos", href: ROUTES.charts }, TRIAL] },
+  closing: { heading: { first: "See what's new", second: "in a live chart" }, line: "Every demo here runs the latest release.", action: { label: "Explore the demos", href: ROUTES.charts } },
 };

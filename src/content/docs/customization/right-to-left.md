@@ -231,7 +231,7 @@ Draw the chart after the font has arrived. [Use a web font](/docs/customization/
 
 The setting `lang` has no Arabic, Hebrew or Persian. [Translate the chart's own words](/docs/customization/localization#translate-the-chart-s-own-words) shows how to write the entries of the menu and the messages yourself.
 
-The same limit holds for [FusionTime](/docs/fusiontime/overview), which writes the names of months and the buttons itself. For a chart whose months must be in Arabic, use `msline` with labels you write.
+The same limit holds for [FusionStock](/docs/fusionstock/overview), which writes the names of months and the buttons itself. For a chart whose months must be in Arabic, use `msline` with labels you write.
 
 ## Common problems
 

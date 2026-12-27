@@ -222,7 +222,7 @@ function RingKey({ color, dashed, fill }: { color: string; dashed?: boolean; fil
 
 function LetterKey({ letter, mode }: { letter: Letter; mode: ChartMode }) {
   return (
-    <span className="grid size-4 shrink-0 place-items-center rounded-full text-[10px] font-bold" style={{ backgroundColor: LETTER_COLOR[letter][mode], color: mode === "dark" ? "#0c0b14" : "#ffffff" }} aria-hidden="true">
+    <span className="grid size-4 shrink-0 place-items-center rounded-full text-[10px] font-bold" style={{ backgroundColor: LETTER_COLOR[letter][mode], color: mode === "dark" ? "#0b0d12" : "#ffffff" }} aria-hidden="true">
       {letter}
     </span>
   );

@@ -78,7 +78,7 @@ export const STORY: StoryBody = {
   lead: "People often say you can have a strong economy or a healthy planet, but not both. Big cities are a good place to check. We took 92 of them, home to more than 400 million people, and compared 2001 with 2022.",
   figures: [
     { value: "65 of 92", label: "Big cities where the economy grew and emissions fell" },
-    { value: "-46%", label: "Stockholm's emissions since 2001, while its economy grew by 67%" },
+    { value: "−46%", label: "Stockholm's emissions since 2001, while its economy grew by 67%" },
     { value: "8 times", label: "How much more is emitted per person in Houston than in Stockholm" },
   ],
   scenes: [

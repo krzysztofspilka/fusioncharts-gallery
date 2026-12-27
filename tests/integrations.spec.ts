@@ -1,10 +1,11 @@
 import { expect, test, type FrameLocator, type Locator, type Page } from "@playwright/test";
-import { ABOUT_TITLE, STEPS_TITLE } from "@/lib/about";
+import { aboutTitle } from "@/lib/about";
+import { DOTNET_DOCS } from "@/lib/docs/nav";
 import { getIntegration, INTEGRATION_GROUPS, INTEGRATIONS, INTEGRATIONS_TAGLINE, integrationHref, integrationTitle } from "@/lib/integrations";
 import { integrationAbout } from "@/lib/integrations/about";
 import { integrationCode, sharedCode } from "@/lib/integrations/code";
 import { installWith, runnersFor } from "@/lib/integrations/install";
-import { PLAYGROUNDS, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
+import { PLAYGROUNDS } from "@/lib/integrations/playgrounds";
 import { ROUTES } from "@/lib/routes";
 import { chartsDrawn, collectErrors, hydrated, openFromMenu, visit, withBase } from "./helpers";
 
@@ -145,11 +146,11 @@ test("every integration has a tile in its group that opens its page", async ({ p
   const errors = collectErrors(page);
   await visit(page, ROUTES.integrations);
   await expect(page.locator("main header p")).toHaveText(INTEGRATIONS_TAGLINE);
-  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([PLAYGROUNDS_TITLE, ...INTEGRATION_GROUPS.map((group) => group.title)]);
+  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(INTEGRATION_GROUPS.map((group) => group.title));
   for (const group of INTEGRATION_GROUPS) {
     const links = page.locator(`main section#${group.id} [data-integration] a`);
     expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(group.items.map((integration) => withBase(integrationHref(integration.slug))));
-    // A tile holds the tool's name and one line on it, with no icon.
+    // A tile holds the tool's name and one line on it, beside its logo.
     const tiles = page.locator(`main section#${group.id} [data-integration]`);
     expect(await tiles.evaluateAll((all) => all.map((tile) => [...tile.children].map((child) => child.textContent)))).toEqual(group.items.map((integration) => [integration.name, integration.line]));
   }
@@ -170,7 +171,7 @@ for (const { id, name, opens } of PLAYGROUNDS) {
         return route.fulfill({ contentType: "text/html", body: `<title>${name}</title>` });
       },
     );
-    await visit(page, ROUTES.integrations);
+    await visit(page, ROUTES.docs);
     const tile = page.locator(`[data-playground="${id}"]`).getByRole("href" in opens ? "link" : "button");
     await expect(tile).toContainText(name);
     const logo = tile.locator("img");
@@ -184,7 +185,7 @@ for (const { id, name, opens } of PLAYGROUNDS) {
     expect(sent?.method).toBe("href" in opens ? "GET" : "POST");
     // Every field of the example arrives.
     if ("fields" in opens) for (const field of Object.keys(opens.fields)) expect(decodeURIComponent(sent!.body.replaceAll("+", " ")), field).toContain(field);
-    await expect(page).toHaveURL(withBase(ROUTES.integrations));
+    await expect(page).toHaveURL(withBase(ROUTES.docs));
   });
 }
 
@@ -325,7 +326,7 @@ test("the tiles of a group share one soft color, and no two groups have the same
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     const colors = await page
       .locator("main section:has([data-integration])")
-      .evaluateAll((all) => all.map((group) => [...new Set([...group.querySelectorAll("[data-integration]")].map((tile) => getComputedStyle(tile).backgroundColor))]));
+      .evaluateAll((all) => all.map((group) => [...new Set([...group.querySelectorAll("[data-integration]")].map((tile) => getComputedStyle(tile).borderTopColor))]));
     expect(colors.map((shades) => shades.length), theme).toEqual(INTEGRATION_GROUPS.map(() => 1));
     expect(new Set(colors.flat()).size, theme).toBe(INTEGRATION_GROUPS.length);
   }
@@ -356,11 +357,11 @@ for (const integration of INTEGRATIONS) {
     await tab(page, "AI prompt").click();
     await expect(shownCode(page)).toContainText(integrationTitle(integration));
 
-    await expect(card(page).getByRole("link", { name: "Markdown", exact: true })).toHaveAttribute("href", withBase(`${integrationHref(integration.slug)}.md`));
+    await expect(page.locator("main").getByRole("link", { name: "View as Markdown", exact: true })).toHaveAttribute("href", withBase(`${integrationHref(integration.slug)}.md`));
     await expect(card(page).getByRole("link", { name: `Read docs for ${integration.name}` })).toHaveAttribute("href", integration.docs);
 
-    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(["Demo", ABOUT_TITLE, STEPS_TITLE]);
-    await expect(page.locator("main").getByRole("heading", { level: 3, name: integrationAbout(integration.slug).subject, exact: true })).toBeVisible();
+    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(["Demo", aboutTitle("integration"), "Where it works best", ...(integration.slug === "aspnet" ? [`Guides for ${DOTNET_DOCS.label}`] : [])]);
+    await expect(page.locator("main").getByText(integrationAbout(integration.slug).what.replace(/`/g, ""), { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }

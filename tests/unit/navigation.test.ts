@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { sectionOf, SECTION_HOME } from "@/lib/sections";
-import { neighboursIn } from "@/lib/neighbours";
 import { CHARTS, categoryOf, chartHref, groupsIn, neighbors } from "@/lib/catalog";
 import { MAP_CHARTS } from "@/lib/catalog/map-charts";
 
@@ -30,20 +29,6 @@ describe("site sections", () => {
   });
 });
 
-describe("neighbours in a list", () => {
-  const list = ["a", "b", "c"];
-  const link = (s: string) => ({ href: `/${s}`, title: s });
-
-  it("has no previous item at the start and no next item at the end", () => {
-    expect(neighboursIn(list, 0, link)).toEqual({ prev: undefined, next: { href: "/b", title: "b" } });
-    expect(neighboursIn(list, 2, link)).toEqual({ prev: { href: "/b", title: "b" }, next: undefined });
-  });
-
-  it("has neither for an item that isn't in the list", () => {
-    expect(neighboursIn(list, -1, link)).toEqual({ prev: undefined, next: undefined });
-  });
-});
-
 describe("chart catalog", () => {
   it("has a unique slug for every demo", () => {
     const slugs = CHARTS.map((c) => c.slug);
@@ -56,7 +41,7 @@ describe("chart catalog", () => {
     for (const slug of listed) expect(["charts", "stock"]).toContain(categoryOf(slug));
   });
 
-  it("keeps Prev and Next inside a demo's own category", () => {
+  it("keeps the previous and next chart, which the bracket keys open, inside a demo's own category", () => {
     for (const c of CHARTS) {
       const { prev, next } = neighbors(c.slug);
       for (const n of [prev, next]) if (n) expect(categoryOf(n.slug), c.slug).toBe(categoryOf(c.slug));

@@ -1,3 +1,4 @@
+import { PLAYGROUNDS, PLAYGROUNDS_TAGLINE, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
 import { API_PAGES, getApiPage, signature, type ApiField } from "@/lib/docs/api";
 import { landingGroups } from "@/lib/docs/nav";
 import { DOCS_ROOT, docHref, OUTLINE, sectionHref, settingsHref } from "@/lib/docs/outline";
@@ -77,7 +78,10 @@ function settingsTwin(type: string, site: MarkdownSite): string {
 }
 
 function homeTwin(site: MarkdownSite): string {
-  return twin({ title: DOCS_TITLE, description: DOCS_DESCRIPTION, path: DOCS_ROOT, type: "docs" }, site, [DOCS_DESCRIPTION, "", back(DOCS_ROOT, site)], DOC_SECTIONS.map(({ section: { label, about }, pages }) => section(label, about, "", ...pages.map((page) => pageLine(page, site)))));
+  return twin({ title: DOCS_TITLE, description: DOCS_DESCRIPTION, path: DOCS_ROOT, type: "docs" }, site, [DOCS_DESCRIPTION, "", back(DOCS_ROOT, site)], [
+    section(PLAYGROUNDS_TITLE, `${PLAYGROUNDS_TAGLINE}. Every one opens the same example, and the buttons are on the live page.`, "", ...PLAYGROUNDS.map(({ name }) => `- ${name}`)),
+    ...DOC_SECTIONS.map(({ section: { label, about }, pages }) => section(label, about, "", ...pages.map((page) => pageLine(page, site)))),
+  ]);
 }
 
 function settingsIndexTwin(site: MarkdownSite): string {

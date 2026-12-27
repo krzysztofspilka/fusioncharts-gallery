@@ -1,0 +1,32 @@
+/* Dots of power that run along the lines of a network, behind its chart. The chart's own white ground would hide them. */
+:has(> .power-flow) .fc-canvas {
+  background: none;
+}
+.power-flow {
+  position: absolute;
+  z-index: -1;
+  /* The chart's own margins, so an axis unit is a hundredth of this box. */
+  inset: 6px 6px 30px;
+  width: calc(100% - 12px);
+  height: calc(100% - 36px);
+  overflow: visible;
+  pointer-events: none;
+}
+.power-flow path {
+  fill: none;
+  stroke-width: 10px;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 29.9;
+  vector-effect: non-scaling-stroke;
+  animation: power-flow linear infinite;
+}
+@keyframes power-flow {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .power-flow path {
+    animation: none;
+  }
+}

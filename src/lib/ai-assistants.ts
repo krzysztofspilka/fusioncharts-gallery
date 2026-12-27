@@ -2,6 +2,8 @@
 export interface Assistant {
   id: string;
   name: string;
+  /** The logo's color, for the block under its tile. A black logo has none. */
+  color?: string;
   /** The address up to the prompt. */
   opens: string;
   /** The longest prompt its address takes, in characters once encoded. */
@@ -11,10 +13,10 @@ export interface Assistant {
 }
 
 export const ASSISTANTS: readonly Assistant[] = [
-  { id: "claude", name: "Claude", opens: "https://claude.ai/new?q=", limit: 14_000 },
+  { id: "claude", name: "Claude", color: "#d97757", opens: "https://claude.ai/new?q=", limit: 14_000 },
   { id: "chatgpt", name: "ChatGPT", opens: "https://chatgpt.com/?prompt=", limit: 28_000 },
   // The Gemini app takes no prompt from a link. Google AI Studio does, and it runs the same models.
-  { id: "gemini", name: "Gemini", opens: "https://aistudio.google.com/prompts/new_chat?prompt=", limit: 14_000, hint: "Open the prompt in Gemini, in Google AI Studio" },
+  { id: "gemini", name: "Gemini", color: "#3186ff", opens: "https://aistudio.google.com/prompts/new_chat?prompt=", limit: 14_000, hint: "Open the prompt in Gemini, in Google AI Studio" },
   { id: "grok", name: "Grok", opens: "https://grok.com/?q=", limit: 7000 },
   { id: "cursor", name: "Cursor", opens: "https://cursor.com/link/prompt?text=", limit: 7500 },
 ];

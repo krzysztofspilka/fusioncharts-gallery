@@ -140,7 +140,7 @@ All 29 days are still on the chart, as the tooltips show. With `labelStep: 1` th
 
 Without `labelStep`, the chart leaves out labels only when they can't fit even if turned. It skips them at an even distance. Set `labelStep` when the remaining labels should have a meaning, such as every Monday.
 
-For real dates over months or years, use [FusionTime](/docs/fusiontime/overview). Its axis changes between days and years as the reader zooms.
+For real dates over months or years, use [FusionStock](/docs/fusionstock/overview). Its axis changes between days and years as the reader zooms.
 
 ## Labels on line and area charts
 

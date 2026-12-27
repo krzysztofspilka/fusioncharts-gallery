@@ -65,7 +65,8 @@ export interface LiveHandle {
 
 /** Behaviour that runs once the chart has drawn: dragging, spinning, playing or redrawing on a timer. */
 export interface Live {
-  attach: (chart: LiveChart, box: HTMLElement) => LiveHandle;
+  /** `source` is the chart's data source as the page shows it, with whatever the page changed about it. */
+  attach: (chart: LiveChart, box: HTMLElement, source?: Attrs) => LiveHandle;
   controls?: LiveControl[];
 }
 

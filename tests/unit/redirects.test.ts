@@ -4,8 +4,7 @@ import { OWN_REDIRECTS, REDIRECTS, type Redirect } from "@/lib/redirects";
 import { FUSIONCHARTS_REDIRECTS } from "@/lib/redirects/fusioncharts";
 import { GET, netlifyRedirects } from "@/lib/edge/netlify-redirects";
 import { CHARTS, chartHref, groupsIn } from "@/lib/catalog";
-import { dashboardCategoryHref } from "@/components/dashboards/DashboardGallery";
-import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
+import { dashboardCategoryHref, DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 import { isSitePage, SITE_PAGES } from "@/lib/discovery/pages";
 import mapCatalog from "@/lib/map-catalog.json";
@@ -19,14 +18,14 @@ import {
   NEXTJS_PAGES,
 } from "./fixtures/nextjs-addresses";
 
-const pathOf = (address: string) => address.split("?")[0];
+const pathOf = (address: string) => address.split(/[?#]/)[0];
 const isFolder = ({ from }: Redirect) => from.endsWith("/*");
 const targetsOf = (r: Redirect) => [r.to, r.withQuery?.to].filter((to): to is string => to !== undefined);
 
-/** Every address with a query that opens one of our galleries on a group, a category or a map. */
+/** Every address that opens one of our galleries at a group, a category or a map. */
 const OPENED = new Set([
-  ...groupsIn("charts").map((group) => `${ROUTES.charts}?group=${group.id}`),
-  ...groupsIn("stock").map((group) => `${ROUTES.stock}?group=${group.id}`),
+  ...groupsIn("charts").map((group) => `${ROUTES.charts}#${group.id}`),
+  ...groupsIn("stock").map((group) => `${ROUTES.stock}#${group.id}`),
   ...DASHBOARDS.map((dashboard) => dashboardCategoryHref(dashboard.category)),
   ...mapCatalog.map(([alias]) => mapHref(alias)),
   // The rule for the old map sheets passes the name of the map on.
@@ -73,7 +72,7 @@ describe("redirects from old addresses", () => {
   });
 
   it("opens a gallery only on a group, a category or a map it has", () => {
-    const opened = REDIRECTS.map((r) => r.to).filter((to) => to.startsWith("/") && to.includes("?"));
+    const opened = REDIRECTS.map((r) => r.to).filter((to) => to.startsWith("/") && /[?#]/.test(to));
     expect(opened.length).toBeGreaterThan(20);
     for (const to of opened) expect(OPENED.has(to), to).toBe(true);
   });
@@ -100,8 +99,8 @@ describe("redirects from old addresses", () => {
   it("sends a page of the website that moved to its new address", () => {
     const to = new Map(OWN_REDIRECTS.map((r) => [r.from, r.to]));
     expect(to.get("/home")).toBe(ROUTES.home);
-    expect(to.get("/tools/lens")).toBe(ROUTES.lens);
-    expect(to.get("/lens")).toBe(ROUTES.lens);
+    expect(to.get("/tools/lens")).toBe(ROUTES.products);
+    expect(to.get("/lens")).toBe(ROUTES.products);
   });
 
   it("sends Connectors, the first name of Data sources, to the same page under the new one", () => {

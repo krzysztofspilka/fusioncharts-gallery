@@ -260,7 +260,7 @@ export function ganttSource(s: Sim, rows: GanttRow[], w: Window, mode: ChartMode
           height: BAR_H,
           topPadding: BAR_TOP,
           label: labelFor(day, leg, (real[1] - real[0]) * pxPerMin),
-          fontColor: st === IN || st === CNX ? ink(mode) : "#0c0b14",
+          fontColor: st === IN || st === CNX ? ink(mode) : "#0b0d12",
           fontSize: "12",
           showBorder: isSel || swapped ? "1" : "0",
           borderColor: isSel ? SERIES.violet[mode] : GANTT_COLORS.swap(mode),

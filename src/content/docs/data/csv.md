@@ -220,7 +220,7 @@ month.format(new Date("2025-03")); // "Mar 2025"
 
 `new Date` reads dates written as year, month and day reliably. For another order, such as `31/12/2025`, split the text and build the date yourself.
 
-[FusionTime](/docs/fusiontime/overview) needs no labels. It reads the date text as it is, once you give its [format](/docs/fusiontime/data-and-dates) in the schema.
+[FusionStock](/docs/fusionstock/overview) needs no labels. It reads the date text as it is, once you give its [format](/docs/fusionstock/data-and-dates) in the schema.
 
 ## Read a CSV while you build
 

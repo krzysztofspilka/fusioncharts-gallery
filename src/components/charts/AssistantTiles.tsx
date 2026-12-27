@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ExternalIcon } from "@/components/Icon";
 import { ASSISTANTS, openPrompt } from "@/lib/ai-assistants";
 import { withBase } from "@/lib/base-path";
@@ -17,23 +17,23 @@ export function AssistantTiles({ prompt }: { prompt: string }) {
   };
   return (
     <>
-      <ul aria-label="Open the prompt in an AI assistant" className="grid shrink-0 grid-cols-5 gap-2 sm:gap-3">
-        {tiles.map(({ id, name, hint = `Open the prompt in ${name}`, href, paste }) => (
-          <li key={id}>
+      <ul aria-label="Open the prompt in an AI assistant" className="flex shrink-0 flex-wrap gap-2 sm:gap-3">
+        {tiles.map(({ id, name, color = "var(--text)", hint = `Open the prompt in ${name}`, href, paste }) => (
+          <li key={id} style={{ "--pop": color } as CSSProperties}>
             <a
               href={href}
               onClick={() => void open(name, paste)}
               target="_blank"
               rel="noopener noreferrer nofollow"
               title={hint}
-              className="pop-tile group relative flex h-full flex-col items-center justify-center gap-1.5 px-1 py-2.5 text-center sm:flex-row sm:gap-2.5 sm:py-3"
+              className="pop-tile group relative flex h-full items-center gap-2 py-2 pl-2.5 pr-7"
             >
               {/* A touch screen has no hover, so the icon always shows there. */}
               <ExternalIcon size={12} className="absolute right-1.5 top-1.5 text-muted opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" />
-              <span className="grid size-8 place-items-center rounded-lg bg-white ring-1 ring-black/10">
-                <img src={withBase(`/brand/assistants/${id}.svg`)} alt="" width={20} height={20} className="size-5" />
+              <span className="grid size-7 place-items-center rounded-md bg-white ring-1 ring-black/10">
+                <img src={withBase(`/brand/assistants/${id}.svg`)} alt="" width={18} height={18} className="size-[1.125rem]" />
               </span>
-              <span className="text-xs font-semibold sm:text-sm">
+              <span className="text-sm font-semibold">
                 {name}
                 <span className="sr-only">, opens in a new tab</span>
               </span>

@@ -63,7 +63,7 @@ describe("the AI prompt tab", () => {
       for (const block of blocks) expect(() => JSON.parse(block)).not.toThrow();
       if (c.data === "json") expect(parts.Data).toContain("The full `dataSource`");
       if (c.data === "code") expect(parts.Data).toContain("This code makes the whole `dataSource`");
-      if (c.data === "table") expect(parts.Data).toContain("FusionTime table");
+      if (c.data === "table") expect(parts.Data).toContain("FusionStock table");
       for (const heading of ["Your task", "Rules"]) expect(parts[heading]).toBeTruthy();
     });
   }

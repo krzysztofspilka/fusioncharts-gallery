@@ -57,8 +57,8 @@ export function F1Art({ className }: { className?: string }) {
     <svg viewBox="0 0 192 112" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="f1-pit-wall-fade" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#0c0b14" stopOpacity="1" />
-          <stop offset="0.08" stopColor="#0c0b14" stopOpacity="0" />
+          <stop offset="0" stopColor="#0b0d12" stopOpacity="1" />
+          <stop offset="0.08" stopColor="#0b0d12" stopOpacity="0" />
         </linearGradient>
       </defs>
 

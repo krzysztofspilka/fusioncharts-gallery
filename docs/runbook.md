@@ -29,7 +29,7 @@ CI on GitHub (`.github/workflows/ci.yml`) runs on every pull request and every p
 - that `THIRD-PARTY-NOTICES.md` is up to date, with `node scripts/third-party-notices.mjs --check`;
 - critical advisories in the production dependencies, with `pnpm audit`;
 - unused code, with knip;
-- the whole browser suite, on desktop and phone. `tests/csp.spec.ts` is part of it, and tests the build under its own headers.
+- the whole browser suite, on desktop and phone, split over four machines. `tests/csp.spec.ts` is part of it, and tests the build under its own headers.
 
 Netlify doesn't wait for CI, so a push straight to `develop` can go live before CI has finished. Branch protection, below, closes that gap.
 

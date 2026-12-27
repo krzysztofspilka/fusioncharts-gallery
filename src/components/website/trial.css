@@ -1,205 +1,194 @@
-/* The free trial page: the chart to change and the form beside it, on one card. */
+/* The free trial page: the sign-up over two thirds of the first screen, and a wall of charts that fades in beside it. */
 @layer theme, base, components, utilities;
 @layer components {
-.web-trial-top {
-  padding: 6.25rem 0 5.5rem;
-  background: linear-gradient(#fff 45%, var(--web-band));
-  text-align: center;
-}
-.web-trial-top .web-title-hero {
-  font-size: clamp(2.375rem, 4.4vw, 4.25rem);
-}
-.web-trial-top .web-lead {
-  margin: 0.75rem auto 0;
-}
-.web-trial {
+.trial {
   display: grid;
-  margin-top: 2rem;
-  scroll-margin-top: 5.5rem;
+  background: #fff;
 }
-.web-trial-bench {
+.trial-start {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  /* The form is as wide as a letter, with the same room on both sides. */
+  padding: 7rem max(var(--gutter), (100% - 35rem) / 2) 3rem;
+}
+.trial-start .web-title-hero {
+  font-size: clamp(2.75rem, 4.6vw, 4.5rem);
+  line-height: 1.02;
+}
+.trial-start .web-lead {
+  margin: 1rem 0 0;
+  font-size: 1.25rem;
+}
+
+.trial-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   min-width: 0;
+  margin-top: 2rem;
 }
-.web-trial-stage {
-  position: relative;
-  flex: 1;
-  height: 21rem;
-  min-height: 21rem;
-  padding: 0.5rem 1rem;
-  background: var(--surface);
+.trial-side h2 {
+  color: var(--web-ink);
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.017em;
+  line-height: 1.15;
 }
-.web-trial .web-build-code {
-  max-height: 27rem;
+.web .trial-side h2:focus-visible {
+  outline: none;
 }
-.web-trial-numbers {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.6rem;
-  padding: 0.9rem;
-  border-top: 1px solid var(--web-line);
+.trial-side > p {
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
-.web-trial-numbers label > span {
-  display: block;
-  overflow: hidden;
-  color: var(--web-quiet);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.trial-side label {
+  color: var(--web-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
 }
-:is(.web-trial-numbers, .web-trial-side) :is(input:not([type="checkbox"]), select) {
+.trial-side :is(input:not([type="checkbox"]), select) {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 3.5rem;
   margin-top: 0.3rem;
-  padding: 0 0.8rem;
+  padding: 0 1rem;
   border: 1.5px solid #8f88b3;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fff;
   color: var(--web-ink);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 500;
 }
-.web-trial-numbers input {
-  font-variant-numeric: tabular-nums;
-}
-:is(.web-trial-numbers, .web-trial-side) :is(input, select):is(:hover, :focus) {
+.trial-side :is(input, select):is(:hover, :focus) {
   border-color: var(--web-ink);
 }
-.web-trial :is(input, select):focus-visible {
+.trial-side :is(input, select):focus-visible {
   outline: 2px solid var(--web-brand);
   outline-offset: 1px;
   box-shadow: none;
 }
-.web-trial-side {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  min-width: 0;
-  padding: 1.5rem;
-  border-top: 1px solid var(--web-line);
-  border-radius: 0 0 14px 14px;
-  background: var(--web-lilac);
-}
-.web-trial-side h2 {
-  color: var(--web-ink);
-  font-size: 1.875rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-.web .web-trial-side h2:focus-visible {
-  outline: none;
-}
-.web-trial-side > p {
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-.web-trial-side label {
-  color: var(--web-ink);
-  font-weight: 600;
-}
-.web-trial-side .web-trial-trap {
+.trial-side .trial-trap {
   position: absolute;
   left: -200vw;
 }
-.web-trial-side .web-trial-tick {
+.trial-side .trial-tick {
   display: flex;
   gap: 0.65rem;
   color: var(--web-text);
-  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.45;
 }
-.web-trial-tick input {
+.trial-tick input {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
   margin-top: 0.05rem;
   accent-color: var(--web-brand);
 }
-.web-trial-side a:not(.web-button) {
+.trial-side a:not(.web-button) {
   color: var(--web-ink);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.web-trial-side .web-button {
-  min-height: 3.5rem;
-  font-size: 1.125rem;
+.trial-side .web-button {
+  min-height: 4rem;
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
 }
-.web-trial-side .web-button:disabled {
+.trial-side .web-button:disabled {
   opacity: 0.75;
 }
-.web-trial-side .web-trial-problem {
+.trial-side .trial-problem {
   color: #a01b14;
   font-weight: 600;
 }
-.web-trial-problem:empty {
+.trial-problem:empty {
   display: none;
 }
-.web-trial-side .web-trial-small {
+.trial-side .trial-small {
+  font-size: 0.9375rem;
+}
+.trial-rated {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.2rem 0.4rem;
+  gap: 0.35rem 1.5rem;
+  margin-top: 1.1rem;
   font-size: 0.9375rem;
 }
-.web-trial-steps {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  margin: 0.5rem 0;
-  counter-reset: step;
-  color: var(--web-ink);
-  font-weight: 600;
-}
-.web-trial-steps li {
-  position: relative;
-  padding-left: 2.6rem;
-  counter-increment: step;
-  line-height: 1.75rem;
-}
-.web-trial-steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 99px;
-  background: var(--web-ink);
-  color: #fff;
-  font-size: 0.9375rem;
-}
-.web-trial-command {
-  display: flex;
+.trial-rated a {
+  display: inline-flex;
   align-items: center;
-  margin-top: 0.3rem;
-  border-radius: 8px;
-  background: var(--web-night);
-  color: #fff;
+  gap: 0.4rem;
+  min-height: 1.75rem;
 }
-.web-trial-command code {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  padding: 0.7rem 0 0.7rem 0.9rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  white-space: nowrap;
+.trial-rated a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
-.web-trial-command .web-round {
-  flex: none;
-  color: #fff;
-}
-.web-trial-command .web-round:hover {
+.trial-rated strong {
   color: var(--web-ink);
 }
+
+.trial-wall {
+  position: relative;
+  overflow: hidden;
+  min-height: 25rem;
+}
+/* The pictures come out of the page's white on the side of the form, so the two never compete. */
+.trial-columns {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding-inline: 1.25rem;
+  mask-image: linear-gradient(to bottom, transparent, #000 7rem);
+}
+/* On a phone the button stays on the pictures, as in the corner of the window it would lie on the form. */
+@media (max-width: 63.99rem) {
+  .trial .trial-pause {
+    position: absolute;
+  }
+}
+.trial-column {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  height: max-content;
+  animation: trial-climb 90s linear infinite;
+}
+.trial-column:nth-child(2) {
+  animation-duration: 120s;
+  animation-direction: reverse;
+}
+/* Half the pictures and half the last gap, so the second set lands where the first began. */
+@keyframes trial-climb {
+  to {
+    translate: 0 calc(-50% - 0.75rem);
+  }
+}
+.web[data-motion="off"] .trial-column {
+  animation-play-state: paused;
+}
+.trial-column img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(35 20 80 / 0.05), 0 14px 34px -14px rgb(80 45 170 / 0.22);
+}
+.trial-column img.dark {
+  border-color: transparent;
+  background: #14161d;
+}
+
+/* Two rows of chart pictures that drift past each other. */
 .web-pictures.web-brands {
   gap: 1.25rem;
-  margin: 4.5rem 0 -1rem;
+  margin: 0 0 1rem;
 }
 .web-pictures.web-brands ul {
   gap: 1.25rem;
@@ -210,50 +199,58 @@
   width: 17.5rem;
   max-width: none;
   height: auto;
-  padding: 0.5rem;
+  padding: 0.75rem;
   border: 1px solid var(--web-line);
-  border-radius: 12px;
+  border-radius: 1.25rem;
   background: #fff;
 }
+
 @media (min-width: 64rem) {
-  .web-trial {
-    grid-template-columns: minmax(0, 1fr) 24rem;
+  .trial {
+    grid-template-columns: 2fr 1fr;
+    min-height: max(100dvh, 44rem);
   }
-  .web-trial-side {
-    border-top: 0;
-    border-left: 1px solid var(--web-line);
-    border-radius: 0 14px 14px 0;
+  .trial-start {
+    padding-block: 6.5rem 2.5rem;
+  }
+  .trial-wall {
+    min-height: 0;
+  }
+  .trial-columns {
+    padding-inline: 0 1.5rem;
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.25) 30%, #000 72%), linear-gradient(to bottom, transparent 4.5rem, #000 11rem calc(100% - 7rem), transparent);
+    mask-composite: intersect;
+  }
+  /* Name and email share a row, so the whole form fits a laptop's screen. */
+  form.trial-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+  form.trial-side > :not(label:nth-of-type(-n + 2)) {
+    grid-column: 1 / -1;
   }
 }
-/* On a short laptop screen, the button still stands above the fold. */
+/* On a short laptop screen, everything still fits above the fold. */
 @media (min-width: 64rem) and (max-height: 52rem) {
-  .web-trial-top {
-    padding-top: 5.5rem;
+  .trial-start {
+    padding-block: 6rem 2rem;
   }
-  .web-trial-card {
-    margin-top: 1.25rem;
+  .trial-start .web-title-hero {
+    font-size: clamp(2.75rem, 4vw, 3.5rem);
   }
-  .web-trial-side {
-    gap: 0.6rem;
-    padding-block: 1.1rem;
+  .trial-start .web-lead {
+    margin-top: 0.6rem;
   }
-}
-@media (max-width: 63.99rem) {
-  .web-trial-top {
-    padding-top: 5.5rem;
+  form.trial-side {
+    gap: 0.75rem 1rem;
+    margin-top: 1.5rem;
   }
-}
-@media (max-width: 39.99rem) {
-  .web-trial-stage {
-    height: 22rem;
-    min-height: 22rem;
-    padding: 0.25rem;
+  .trial-side :is(input:not([type="checkbox"]), select) {
+    min-height: 3.25rem;
   }
-  .web-trial-numbers {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .web-trial-side {
-    padding: 1.25rem;
+  .trial-side .web-button {
+    min-height: 3.5rem;
   }
 }
 }

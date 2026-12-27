@@ -28,6 +28,13 @@ const FRAME_TABS: readonly FrameTab[] = ["preview", "code", "install"];
 export const frameTabId = (card: string, tab: FrameTab) => `${card}-tab-${tab}`;
 export const framePanelId = (card: string, tab: FrameTab) => `${card}-panel-${tab}`;
 
+/**
+ * The Code and Install panels are as tall as what is in them, up to this, and scroll from there. The preview stays on
+ * behind them, out of the flow, so a demo keeps its state and its charts are not drawn again.
+ */
+export const COVER = "relative flex max-h-[min(44rem,85svh)] min-h-40 flex-col bg-surface2 text-ink";
+export const COVERED = "invisible absolute inset-x-0 top-0";
+
 /** What makes an element the panel of one of the card's tabs: its id, its role and the tab that names it. */
 export const framePanel = (card: string, tab: FrameTab) => ({ id: framePanelId(card, tab), role: "tabpanel", "aria-labelledby": frameTabId(card, tab) }) as const;
 
@@ -129,8 +136,8 @@ export function FrameToolbar({
     }
   }
   return (
-    <div className="@container border-b border-line">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+    <div className="pop-snug @container border-b border-line">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 @max-[47rem]:px-2">
         <div
           role="tablist"
           aria-label={label}
@@ -155,7 +162,7 @@ export function FrameToolbar({
         {liveSlot && <div data-live-controls className="order-last flex basis-full flex-wrap items-center gap-2 empty:hidden @[52rem]:order-none @[52rem]:min-w-0 @[52rem]:flex-1 @[52rem]:basis-0" />}
 
         {/* Where the card has no room for one row, these take a second one and Build with AI fills it. */}
-        <div className="flex min-w-0 items-center gap-2 @max-[38rem]:w-full">
+        <div className="ml-auto flex min-w-0 items-center gap-2 @max-[47rem]:gap-1.5 @max-[38rem]:w-full">
           {full && <span className="hidden truncate pr-1 text-sm font-medium text-muted sm:block">{title}</span>}
           <button
             type="button"
@@ -165,9 +172,9 @@ export function FrameToolbar({
             }}
             aria-label="Build with AI"
             title="Build with AI: open the prompt for this example"
-            className="pop-button pop-button-solid shrink-0 @max-[38rem]:flex-1"
+            className="pop-button pop-button-brand shrink-0 @max-[47rem]:px-2.5 @max-[38rem]:flex-1 @max-[38rem]:px-2"
           >
-            <SparklesIcon size={15} className="text-[#ffd84a]" /> <span className="max-[374px]:hidden">Build with AI</span>
+            <SparklesIcon size={15} /> <span className="max-[374px]:hidden">Build with AI</span>
           </button>
           <ChartThemePicker choice={theme.choice} mode={theme.mode} onChange={theme.choose} />
           <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this chart"}>
@@ -277,8 +284,8 @@ function Panel<T extends string>({
   const id = useId();
   const ids = tabs.map((t) => t.id);
   return (
-    <div className="flex h-full w-full flex-col">
-      <div role="tablist" aria-label={label} onKeyDown={arrowKeys({ kind: "tabs", ids, chosen, choose: onChoose })} className="pop-tabs flex flex-wrap border-b border-line px-3 py-2">
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <div role="tablist" aria-label={label} onKeyDown={arrowKeys({ kind: "tabs", ids, chosen, choose: onChoose })} className="pop-snug pop-subtabs flex flex-wrap border-b border-line px-5">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -289,7 +296,7 @@ function Panel<T extends string>({
             aria-controls={`${id}-panel`}
             tabIndex={chosen === t.id ? 0 : -1}
             onClick={() => onChoose(t.id)}
-            className="pop-tab"
+            className="pop-subtab"
           >
             {t.label}
           </button>

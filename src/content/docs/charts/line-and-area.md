@@ -51,7 +51,7 @@ Only `type` differs between the two charts, and the data stays the same. Readers
 | Parts that add up to a total over time | A [stacked area](/docs/charts/stacked) |
 | A value that holds and then jumps, such as a price | A [step line](/docs/charts/spline-and-step) |
 | Hundreds of points that readers want to look into | A [zoom line chart](/docs/charts/zoom-line) |
-| Dates with uneven gaps between them | [FusionTime](/docs/fusiontime/overview), which has a real time axis |
+| Dates with uneven gaps between them | [FusionStock](/docs/fusionstock/overview), which has a real time axis |
 
 ## Build a line chart
 
@@ -158,7 +158,7 @@ data: [
 ```
 
 > [!WARNING]
-> All points stand the same distance apart, because the chart doesn't read the labels as dates. A step from 2010 to 2011 looks as wide as a step from 2011 to 2020. Add the missing years without a `value`, or use [FusionTime](/docs/fusiontime/overview), which has a real time axis.
+> All points stand the same distance apart, because the chart doesn't read the labels as dates. A step from 2010 to 2011 looks as wide as a step from 2011 to 2020. Add the missing years without a `value`, or use [FusionStock](/docs/fusionstock/overview), which has a real time axis.
 
 An entry can also carry settings that change that point alone:
 
@@ -366,7 +366,7 @@ labelBinSize
 labelStep
 ```
 
-If readers want to look into those points, use a [zoom line chart](/docs/charts/zoom-line) or [FusionTime](/docs/fusiontime/overview), which draw more detail as people zoom in. [Performance](/docs/advanced/performance) compares them.
+If readers want to look into those points, use a [zoom line chart](/docs/charts/zoom-line) or [FusionStock](/docs/fusionstock/overview), which draw more detail as people zoom in. [Performance](/docs/advanced/performance) compares them.
 
 ## Common problems
 

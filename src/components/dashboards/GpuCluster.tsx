@@ -26,6 +26,7 @@ import {
   useScenario,
   useSimulation,
   useTick,
+  useAlone,
 } from "@/components/dashboards/kit";
 import {
   alertsAt,
@@ -150,6 +151,7 @@ const bucket = (t: number, size: number) => Math.floor(t / size) * size;
 export default function GpuCluster() {
   const { mode } = useTheme();
   const narrow = useNarrow();
+  const alone = useAlone();
   const compact = true;
   const [range, setRange] = useState<TimeRange>("live");
   const [hallView, setHallView] = useState<HallView>("power");
@@ -463,7 +465,7 @@ export default function GpuCluster() {
           subtitle={`${HALL}, 256 racks in 16 rows, every 10 s`}
           aside={<Segmented label="Hall map view" options={HALL_VIEWS} value={hallView} onChange={setHallView} />}
         >
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]">
+          <div className={cn("grid gap-5", !alone && "xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]")}>
             <div className="min-w-0">
               <LiveChart
                 packs={POWER}
@@ -475,11 +477,11 @@ export default function GpuCluster() {
                 build={() => build("hall", hallKey, () => hallSource(hallView, hallInput(sim, viewT, shownRack), mode, narrow))}
                 onChart={drop("hall")}
                 onReady={ready("hall")}
-                events={hallEvents}
+                events={alone ? undefined : hallEvents}
               />
               <BandKey bands={HALL_BANDS[hallView]} mode={mode} label="Hall map colors" extra="! Past alert line" />
             </div>
-            <RackDetail rack={shownRack} cell={racks[shownRack]} nodes={nodes} onRack={setRack} />
+            {!alone && <RackDetail rack={shownRack} cell={racks[shownRack]} nodes={nodes} onRack={setRack} />}
           </div>
         </Panel>
 

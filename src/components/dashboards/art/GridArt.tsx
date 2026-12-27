@@ -99,7 +99,7 @@ export function GridArt({ className }: { className?: string }) {
       <line x1="192" y1="36" x2={NODES.c[0]} y2={NODES.c[1]} className="dash-flow" stroke="#5fdcc0" strokeOpacity="0.75" strokeWidth="1.3" style={{ animationDuration: "3.2s" }} />
 
       {Object.entries(NODES).map(([id, [x, y]]) => (
-        <rect key={id} x={x - 9} y={y - 2.6} width="18" height="5.2" rx="1.4" fill="#17152a" stroke="#b9a8ff" strokeOpacity="0.85" strokeWidth="0.9" />
+        <rect key={id} x={x - 9} y={y - 2.6} width="18" height="5.2" rx="1.4" fill="#161a22" stroke="#b9a8ff" strokeOpacity="0.85" strokeWidth="0.9" />
       ))}
 
       <line x1="0" x2="192" y1="94.5" y2="94.5" stroke="#f5a623" strokeOpacity="0.35" strokeDasharray="3 3" />

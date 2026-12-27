@@ -1,4 +1,5 @@
 export { LiveProvider, useChartsReady, useLive, useMapReady, useMediaQuery, useNarrow, useReducedMotion, useSimulation, useTick, useWidth } from "./hooks";
+export { Excerpt, useAlone } from "./excerpt";
 export { DASH_CHART_TEXT } from "./chartText";
 export { LiveChart, type LiveChartProps } from "./LiveChart";
 export { TimeSeriesChart,  } from "./TimeSeriesChart";

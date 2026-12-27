@@ -1,15 +1,14 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
-import { Crumbs, PrevNextLinks } from "@/components/DetailNav";
+import { Crumbs } from "@/components/DetailNav";
 import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
 import { CompareWidget } from "@/components/comparisons/CompareWidget";
 import LinkTile from "@/components/comparisons/LinkTile.astro";
-import MarkdownLink from "@/components/MarkdownLink.astro";
 import SideBySide from "@/components/comparisons/SideBySide.astro";
 import { FUSIONCHARTS, RIVALS, getLibrary } from "@/lib/comparisons";
 import { COMPARISON_DEMOS } from "@/lib/comparisons/demos";
-import { COMPARISONS_TITLE, comparisonDescription, comparisonTitle, rivalNeighbours } from "@/lib/comparisons/pages";
+import { COMPARISONS_TITLE, comparisonDescription, comparisonTitle } from "@/lib/comparisons/pages";
 import { comparisonHref } from "@/lib/comparisons/paths";
 import type { Library } from "@/lib/comparisons/types";
 import { WIDGET_DATA, WIDGET_SOURCE, widgetOf } from "@/lib/comparisons/widgets";
@@ -27,23 +26,14 @@ const fc: Library = FUSIONCHARTS;
 
 const title = comparisonTitle(library);
 const path = comparisonHref(slug);
-const { prev, next } = rivalNeighbours(slug);
-const link = (l?: Library) => l && { href: comparisonHref(l.slug), title: l.name };
 ---
 
 <SiteLayout title={title} description={comparisonDescription(library)}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <Crumbs trail={[{ label: COMPARISONS_TITLE, href: ROUTES.comparisons }]} current={title} />
-      <PrevNextLinks prev={link(prev)} next={link(next)} />
-    </div>
+    <Crumbs trail={[{ label: COMPARISONS_TITLE, href: ROUTES.comparisons }]} current={title} twin={{ path, what: "This comparison" }} />
 
     <div class="mt-6">
       <PageHeader title={title} subtitle={library.intro} />
-    </div>
-
-    <div class="mt-5">
-      <MarkdownLink path={path} what="This comparison" />
     </div>
 
     <section class="mt-8" aria-label={`The same chart in FusionCharts and ${library.name}`}>

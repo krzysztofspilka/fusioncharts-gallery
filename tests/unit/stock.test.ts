@@ -71,7 +71,7 @@ describe("stock builders", () => {
     }
   });
 
-  it("give every FusionTime chart the crosshair, and code that makes its rows", () => {
+  it("give every FusionStock chart the crosshair, and code that makes its rows", () => {
     for (const slug of SLUGS) {
       const { config } = buildDemo(slug, "dark", 0)!;
       if (config.type !== "timeseries") continue;

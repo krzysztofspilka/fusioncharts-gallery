@@ -17,16 +17,12 @@ function guessCountry(): string {
 }
 
 interface TrialFormProps {
-  title: string;
-  line?: string;
-  /** Beside "No credit card", under the button. */
-  note?: string;
   /** Once the details are sent: whether they were saved, or have to be confirmed on the sign-up page. */
   onDone: (name: string, saved: boolean) => void;
 }
 
 /** The free trial's sign-up. It also works as a plain form, before or without its script. */
-export function TrialForm({ title, line, note, onDone }: TrialFormProps) {
+export function TrialForm({ onDone }: TrialFormProps) {
   const [state, setState] = useState<"idle" | "sending" | "invalid">("idle");
   const country = useRef<HTMLSelectElement>(null);
   useEffect(() => {
@@ -51,9 +47,10 @@ export function TrialForm({ title, line, note, onDone }: TrialFormProps) {
   };
 
   return (
-    <form className="web-trial-side" method="post" action={withBase(TRIAL_ACTION)} onSubmit={submit} aria-labelledby="trial-form">
-      <h2 id="trial-form">{title}</h2>
-      {line && <p>{line}</p>}
+    <form className="trial-side" method="post" action={withBase(TRIAL_ACTION)} onSubmit={submit} aria-labelledby="trial-form">
+      <h2 id="trial-form" className="sr-only">
+        Start your free trial
+      </h2>
       <label>
         First name
         <input name="first_name" autoComplete="given-name" maxLength={100} required />
@@ -73,11 +70,11 @@ export function TrialForm({ title, line, note, onDone }: TrialFormProps) {
           ))}
         </select>
       </label>
-      <label className="web-trial-trap" aria-hidden="true">
+      <label className="trial-trap" aria-hidden="true">
         Company site
         <input name={TRAP} tabIndex={-1} autoComplete="off" />
       </label>
-      <label className="web-trial-tick">
+      <label className="trial-tick">
         <input type="checkbox" name="terms" value="yes" required />
         <span>
           I agree to the{" "}
@@ -90,7 +87,7 @@ export function TrialForm({ title, line, note, onDone }: TrialFormProps) {
           </a>
         </span>
       </label>
-      <label className="web-trial-tick">
+      <label className="trial-tick">
         <input type="checkbox" name="policy" value="yes" />
         <span>Email me tips and news. I can stop them any time.</span>
       </label>
@@ -98,13 +95,10 @@ export function TrialForm({ title, line, note, onDone }: TrialFormProps) {
         {state === "sending" ? "Starting" : "Start my free trial"}
         <ArrowRightIcon size={18} />
       </button>
-      <p className="web-trial-problem" role="alert">
+      <p className="trial-problem" role="alert">
         {state === "invalid" && "Something is missing. Check your email address and try again."}
       </p>
-      <p className="web-trial-small">
-        No credit card
-        {note && <span>{note}</span>}
-      </p>
+      <p className="trial-small">No credit card</p>
     </form>
   );
 }

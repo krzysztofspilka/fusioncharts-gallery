@@ -68,7 +68,7 @@ Console: no message
 
 ## Make a small page that shows the problem
 
-1. Find an example in these docs that looks like your chart. Choose your framework above its code, and press **StackBlitz**. You get a project that runs.
+1. Find an example in these docs that looks like your chart. Open **Code**, choose your framework, and press **StackBlitz**. You get a project that runs.
 2. Put your settings in, a few at a time, until the problem appears.
 3. Take out everything that doesn't matter for the problem.
 4. Take out every secret, such as your license key and your customers' data. Two or three made-up rows are enough.

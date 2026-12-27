@@ -62,14 +62,14 @@ export function SkiArt({ className }: { className?: string }) {
               <g key={k}>
                 <line x1={x} x2={x} y1={y} y2={y + 3.5} stroke="#b9a8ff" strokeWidth="0.8" />
                 <rect x={x - 3.2} y={y + 3.5} width="6.4" height="6.2" rx="1.4" fill="#b9a8ff" />
-                <rect x={x - 2.2} y={y + 4.6} width="4.4" height="2" rx="0.5" fill="#0c0b14" fillOpacity="0.7" />
+                <rect x={x - 2.2} y={y + 4.6} width="4.4" height="2" rx="0.5" fill="#0b0d12" fillOpacity="0.7" />
               </g>
             );
           })}
         </g>
       </g>
-      <rect x={A[0] - 8} y={A[1] - 3} width="14" height="9" rx="1.5" fill="#17152a" stroke="#b9a8ff" strokeOpacity="0.85" />
-      <rect x={B[0] - 6} y={B[1] - 5} width="14" height="9" rx="1.5" fill="#17152a" stroke="#b9a8ff" strokeOpacity="0.85" />
+      <rect x={A[0] - 8} y={A[1] - 3} width="14" height="9" rx="1.5" fill="#161a22" stroke="#b9a8ff" strokeOpacity="0.85" />
+      <rect x={B[0] - 6} y={B[1] - 5} width="14" height="9" rx="1.5" fill="#161a22" stroke="#b9a8ff" strokeOpacity="0.85" />
 
       {/* The summit station's status light goes from running to wind hold and back. */}
       <circle cx={B[0] + 13} cy={B[1] - 1} r="5.5" fill="none" stroke="#ff6b9d" strokeOpacity="0.7" strokeWidth="1" className="dash-ripple" style={{ animationDuration: "3.2s" }} />
@@ -89,7 +89,7 @@ export function SkiArt({ className }: { className?: string }) {
           })}
         </g>
       </g>
-      <rect x={D[0] - 3} y={D[1] - 4} width="11" height="7" rx="1.2" fill="#17152a" stroke="#5fdcc0" strokeOpacity="0.8" />
+      <rect x={D[0] - 3} y={D[1] - 4} width="11" height="7" rx="1.2" fill="#161a22" stroke="#5fdcc0" strokeOpacity="0.8" />
     </svg>
   );
 }

@@ -70,6 +70,11 @@
     if (event.key === "Escape" && !event.defaultPrevented) frame.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   });
 
+  // The demo stands on the card's own white, or its dark, as the charts of the other pages do.
+  const ground = new CSSStyleSheet();
+  ground.replaceSync(":root { --background: #ffffff !important; } .dark { --background: #14161d !important; }");
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, ground];
+
   if (content === "none") return;
   let main = null;
   const size = new ResizeObserver(() => {

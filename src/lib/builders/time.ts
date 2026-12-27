@@ -380,14 +380,14 @@ const liveCandles: Builder = (ctx) => {
  */
 function loadRows(dataSource: Attrs, schema: unknown[], file: string, rowsOf: (response: Response) => Promise<unknown[][]>): Live {
   return {
-    attach: (chart) => {
+    attach: (chart, _box, source = dataSource) => {
       let active = true;
       void (async () => {
         const [{ withBase }, { makeDataTable }] = await Promise.all([import("@/lib/base-path"), import("@/lib/fusion")]);
         const response = await fetch(withBase(file));
         if (!response.ok || !active) return;
         const data = await makeDataTable(await rowsOf(response), schema);
-        if (active) chart.setJSONData?.({ ...dataSource, data });
+        if (active) chart.setJSONData?.({ ...source, data });
       })().catch(() => undefined);
       return {
         stop: () => {

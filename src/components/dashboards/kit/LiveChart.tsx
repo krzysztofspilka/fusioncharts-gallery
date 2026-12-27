@@ -81,7 +81,7 @@ function Mounted({ packs, map = null, type, label, className, build, onChart, on
   }
 
   return (
-    <div role={interactive ? "group" : "img"} aria-label={label} className={className}>
+    <div data-chart role={interactive ? "group" : "img"} aria-label={label} className={className}>
       <FusionRender
         packs={packs}
         map={map}

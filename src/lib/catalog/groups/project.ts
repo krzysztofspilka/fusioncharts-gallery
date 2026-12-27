@@ -116,7 +116,7 @@ export const project: ChartGroup = {
       type: "gantt",
       packs: ["gantt"],
       variant: "ganttscroll",
-      blurb: "A long plan you scroll and rearrange",
+      blurb: "A long plan to scroll and rearrange",
       tags: ["gantt", "scroll", "drag", "long plan", "interactive"],
       related: ["draggable-gantt", "gantt", "gantt-with-summary-tasks", "gantt-with-work-breakdown", "gantt-with-non-working-days", "zoom-line"],
       minWidth: 600,

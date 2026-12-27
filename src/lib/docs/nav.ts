@@ -1,10 +1,10 @@
 import { DOCS_ROOT, docHref, OUTLINE, sectionHref, settingsHref, type OutlineSection } from "@/lib/docs/outline";
 import { TYPE_GROUPS } from "@/lib/docs/type-names";
-import type { ProductPicture } from "@/lib/menu";
+import { ROUTES } from "@/lib/routes";
 
 /**
- * How the docs are arranged: a product, its parts, and the groups of pages in each part. The sidebar, the trail above a
- * title and the previous and next links all follow it. `tests/unit/docs.test.ts` checks that every page of the outline
+ * How the docs are arranged: a product, its parts, and the groups of pages in each part. The row under the bar has the
+ * products, and the sidebar has the parts of the one being read. The trail above a title and the previous and next links all follow it. `tests/unit/docs.test.ts` checks that every page of the outline
  * has exactly one place here.
  */
 export interface NavPage {
@@ -27,8 +27,6 @@ export interface DocProduct {
   /** The section with the product's guides. */
   slug: string;
   label: string;
-  /** The picture beside the product's name. */
-  icon: ProductPicture;
   parts: DocPart[];
 }
 
@@ -55,12 +53,11 @@ const all = (slug: string, { but = "", label = sectionOf(slug).label }: { but?: 
 });
 
 /** A product with one section of guides, some of which belong under its other parts. */
-function product(slug: string, label: string, { icon, api, changes }: { icon: ProductPicture; api: string; changes: string }): DocProduct {
+function product(slug: string, label: string, { api, changes }: { api: string; changes: string }): DocProduct {
   const own = (places: string) => places.split(" ").filter((place) => place.startsWith(`${slug}/`)).map((place) => place.split("/")[1]);
   return {
     slug,
     label,
-    icon,
     parts: [
       { label: "Guides", groups: [all(slug, { but: [...own(api), ...own(changes)].join(" "), label: "Guides" })] },
       { label: "API reference", groups: [group("API reference", api)] },
@@ -72,8 +69,7 @@ function product(slug: string, label: string, { icon, api, changes }: { icon: Pr
 export const DOC_PRODUCTS: DocProduct[] = [
   {
     slug: "",
-    label: "FusionCharts",
-    icon: "columns",
+    label: "Charts",
     parts: [
       {
         label: "Start",
@@ -105,7 +101,6 @@ export const DOC_PRODUCTS: DocProduct[] = [
           group("Design and style", "themes/overview themes/create-your-own customization/colors customization/columns-lines-and-markers customization/fonts customization/background-and-borders customization/spacing customization/size customization/animation"),
           group("Languages and numbers", "customization/numbers customization/localization customization/right-to-left data/special-characters"),
           all("interactivity"),
-          all("dashboards"),
           all("export"),
         ],
       },
@@ -114,7 +109,7 @@ export const DOC_PRODUCTS: DocProduct[] = [
         groups: [
           all("accessibility"),
           all("security"),
-          group("Performance", "advanced/performance advanced/many-charts advanced/bundle-size advanced/server-rendering"),
+          group("Performance", "advanced/performance advanced/bundle-size advanced/server-rendering"),
           group("Tools and tests", "advanced/modules advanced/typescript advanced/testing"),
           group("Browsers and licenses", "getting-started/browser-support getting-started/license advanced/third-party-licenses"),
         ],
@@ -131,12 +126,18 @@ export const DOC_PRODUCTS: DocProduct[] = [
       { label: "Help", groups: [all("help")] },
     ],
   },
-  product("fusiontime", "FusionTime", { icon: "candles", api: "api/fusiontime-settings api/fusiontime-methods api/fusiontime-events", changes: "fusiontime/release-notes" }),
-  product("fusionmaps", "FusionMaps", { icon: "globe", api: "api/map-settings fusionmaps/regions", changes: "changelog/fusionmaps" }),
-  product("fusiongrid", "FusionGrid", { icon: "table", api: "fusiongrid/options fusiongrid/events-and-methods", changes: "fusiongrid/release-notes" }),
-  product("fusionexport", "FusionExport", { icon: "sheet", api: "fusionexport/options fusionexport/command-line", changes: "fusionexport/release-notes" }),
-  product("dotnet", "FusionCharts.NET", { icon: "code", api: "dotnet/classes", changes: "dotnet/release-notes" }),
+  product("fusionmaps", "Maps", { api: "api/map-settings fusionmaps/regions", changes: "changelog/fusionmaps" }),
+  product("fusionstock", "Stock", { api: "api/fusionstock-settings api/fusionstock-methods api/fusionstock-events", changes: "fusionstock/release-notes" }),
+  product("fusiongrid", "Grid", { api: "fusiongrid/options fusiongrid/events-and-methods", changes: "fusiongrid/release-notes" }),
+  product("fusionexport", "Export", { api: "fusionexport/options fusionexport/command-line", changes: "fusionexport/release-notes" }),
+  { slug: "dashboards", label: "Dashboards", parts: [{ label: "Guides", groups: [{ label: "Guides", pages: [...all("dashboards").pages, pageOf("advanced/many-charts")] }] }] },
 ];
+
+/** The guides of the .NET library. They have no place in the row: the ASP.NET page of the integrations leads to them. */
+export const DOTNET_DOCS: DocProduct = product("dotnet", "FusionCharts.NET", { api: "dotnet/classes", changes: "dotnet/release-notes" });
+
+/** Where a product's docs start. */
+export const productHome = ({ slug }: DocProduct): string => (slug ? sectionHref(slug) : DOCS_ROOT);
 
 interface DocPlace {
   product: DocProduct;
@@ -145,7 +146,7 @@ interface DocPlace {
 }
 
 const PLACES = new Map<string, DocPlace>();
-for (const entry of DOC_PRODUCTS) {
+for (const entry of [...DOC_PRODUCTS, DOTNET_DOCS]) {
   for (const { groups } of entry.parts) for (const within of groups) for (const page of within.pages) PLACES.set(page.path, { product: entry, group: within });
 }
 
@@ -157,10 +158,13 @@ export function docPlace(path: string): DocPlace {
   return { product: first?.product ?? DOC_PRODUCTS[0] };
 }
 
-/** The links above a page's title: the docs, the section, and for one chart type's settings the list of them all. */
+/** The links above a page's title: the docs, or the integration that leads to it, the section, and for one chart type's settings the list of them all. */
 export function docTrail(path: string): { label: string; href: string }[] {
   const [slug] = path.slice(DOCS_ROOT.length + 1).split("/");
-  const trail = [{ label: "Docs", href: DOCS_ROOT }];
+  const trail =
+    slug === DOTNET_DOCS.slug
+      ? [{ label: "Integrations", href: ROUTES.integrations }, { label: "ASP.NET", href: `${ROUTES.integrations}/aspnet` }]
+      : [{ label: "Docs", href: DOCS_ROOT }];
   if (path !== DOCS_ROOT && path !== sectionHref(slug)) trail.push({ label: sectionOf(slug).label, href: sectionHref(slug) });
   if (path.startsWith(`${docHref("api", "settings")}/`)) trail.push({ label: "Chart settings", href: docHref("api", "settings") });
   return trail;
@@ -168,16 +172,22 @@ export function docTrail(path: string): { label: string; href: string }[] {
 
 /** What a section's landing page lists: its groups, or for a product and for the parts all products share, a group for each. */
 export function landingGroups(section: string): NavGroup[] {
-  const own = DOC_PRODUCTS.find(({ slug }) => slug === section);
+  const own = [...DOC_PRODUCTS, DOTNET_DOCS].find(({ slug }) => slug === section);
   if (own) return own.parts.map(({ label, groups }) => ({ label, pages: groups.flatMap((entry) => entry.pages) }));
   const shared = { api: "API reference", changelog: "Changelog" }[section];
   if (shared) {
     return DOC_PRODUCTS.map(({ label, parts }) => ({
       label,
       pages: parts.filter((entry) => entry.label === shared).flatMap((entry) => entry.groups.flatMap(({ pages }) => pages)).filter(({ path }) => !path.startsWith(`${docHref("api", "settings")}/`)),
-    }));
+    })).filter(({ pages }) => pages.length > 0);
   }
-  return DOC_PRODUCTS[0].parts.flatMap(({ groups }) => groups).filter(({ pages }) => pages.some(({ path }) => path.startsWith(`${sectionHref(section)}/`)));
+  const inSection = ({ path }: NavPage) => path.startsWith(`${sectionHref(section)}/`);
+  const [charts, ...others] = DOC_PRODUCTS;
+  return [
+    ...charts.parts.flatMap(({ groups }) => groups).filter(({ pages }) => pages.some(inSection)),
+    // A page of this section that another product's list holds, under that product's name.
+    ...others.map(({ label, parts }) => ({ label, pages: parts.flatMap(({ groups }) => groups.flatMap(({ pages }) => pages)).filter(inSection) })).filter(({ pages }) => pages.length > 0),
+  ];
 }
 
 /** The pages before and after one, in the order of the sidebar. */

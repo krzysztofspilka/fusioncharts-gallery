@@ -178,7 +178,7 @@ The MCP server answers questions about facts, such as the name of a setting. The
 ## Related
 
 ```tiles
-- [MCP server on one page](/ai/mcp) The setup and the tools at a glance.
+- [Build with AI](/docs/ai/overview) All the ways to work with an assistant.
 - [Agent skills](/docs/ai/agent-skills) Teach your assistant a whole task.
 - [Write a prompt](/docs/ai/prompts) Prompts to copy for common tasks.
 - [Check the code](/docs/ai/check-the-code) Typical mistakes, and how to find them.

@@ -43,7 +43,7 @@ Point at a bar in this chart. The buttons set how much brighter the bar gets:
 
 ### New themes
 
-- `nova-light` and `nova-dark` work on charts, maps and FusionTime.
+- `nova-light` and `nova-dark` work on charts, maps and FusionStock.
 - With the theme `nova`, the setting `colorScheme` picks light or dark. `setChartAttribute("colorScheme", "dark")` switches a chart on the page. Load both theme files for this.
 
 ### New settings
@@ -64,7 +64,7 @@ Point at a bar in this chart. The buttons set how much brighter the bar gets:
 | Marimekko | `showPlotBorder: 2`, for borders between columns only |
 | Toolbar and scroll bar | Colors for every state |
 
-FusionTime has its own list in the [FusionTime release notes](/docs/fusiontime/release-notes).
+FusionStock has its own list in the [FusionStock release notes](/docs/fusionstock/release-notes).
 
 ### Changed
 
@@ -94,7 +94,7 @@ FusionTime has its own list in the [FusionTime release notes](/docs/fusiontime/r
 
 ## 4.2.1, January 2026
 
-- The value axis of FusionTime can start and end at exactly the values you set.
+- The value axis of FusionStock can start and end at exactly the values you set.
 - The legend can scroll sideways without moving up or down.
 - jsPDF, which writes PDF files, was updated to 4.0.0 for security.
 

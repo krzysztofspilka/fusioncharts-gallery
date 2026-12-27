@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
+import { useLeftOut } from "./excerpt";
 import { useTick } from "./hooks";
 import { Sparkline } from "./Sparkline";
 import { CONTROL, Segmented, TONE_SOFT, TONE_TEXT, toneHex, type Tone } from "./ui";
@@ -170,6 +171,7 @@ type KpiGridProps = { children: ReactNode; className?: string } & (
 
 /** The header KPI strip: two tiles a row on phones, then even rows of three to five, or one row with `oneRow`. */
 export function KpiGrid(props: KpiGridProps) {
+  if (useLeftOut()) return null;
   const { children, count, className } = props;
   if (props.oneRow) {
     return (
@@ -333,6 +335,7 @@ export function StatusBar({
   children?: ReactNode;
   className?: string;
 }) {
+  if (useLeftOut()) return null;
   return (
     <section aria-label={label} className={cn("flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3 sm:px-6 sm:py-4", className)}>
       <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">

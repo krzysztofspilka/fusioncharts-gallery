@@ -14,10 +14,9 @@ The website's pages are the ones in `src/lib/website/pages.ts`. The demos keep t
 | 4.3 out of 5 on Capterra | [FusionCharts on Capterra](https://www.capterra.com/p/76391/FusionCharts/), an average of 25 reviews | `proof.ts` |
 | Over 100 chart types and 2,000 maps | fusioncharts.com, and the map list this site ships | `home.ts`, `company.ts` |
 | Over 100 partners | fusioncharts.com, Partners | `company.ts`, `partners.ts` |
-| AI spending by year, 2025 to 2030 | [Gartner, Forecast: AI Spending, Worldwide, 3Q26](https://www.gartner.com/en/documents/8479345), October 2026. The yearly totals are in [Software Strategies Blog's analysis](https://softwarestrategiesblog.com/) of the same edition | `src/lib/ask/known.ts` |
-| AI spending by market, 2026 and 2027 | Gartner's press release of November 12, 2026, linked in the answer | `src/lib/ask/known.ts` |
 | Plan prices and limits | cart.fusioncharts.com. The prices are in `src/lib/plans.ts` only | `src/lib/plans.ts` |
 | Platinum Support price | fusioncharts.com, Support plans | `src/lib/plans.ts` |
+| 515,000 readings in one chart | Counted in the file the demo `half-a-million-points` loads: 514,998 of the 527,040 minutes of 2024 have a valid reading | `workbench.ts` |
 
 ## Customers
 
@@ -38,13 +37,25 @@ The website's pages are the ones in `src/lib/website/pages.ts`. The demos keep t
 | What FusionCharts does: drill down, zoom, target lines, number formats, annotations, themes, legends, export and events | fusioncharts.com, FusionCharts and the pages under /features | `products.ts` |
 | A first chart in 15 minutes | fusioncharts.com, FusionCharts | `products.ts` |
 | Quote from Mike McColl, FooTelePros | fusioncharts.com, FusionCharts, word for word | `products.ts` |
-| FusionTime: millions of points, grouping, range selection, panels, events and work done in the browser | fusioncharts.com, FusionTime | `products.ts` |
+| FusionStock: millions of points, grouping, range selection, panels, events and work done in the browser | fusioncharts.com, whose page calls the same engine FusionTime | `products.ts` |
 | FusionMaps: over 2,000 maps, markers, connectors, drill down, custom maps such as a stadium or a plane's seats | fusioncharts.com, FusionMaps and the pages under /fusionmaps/features | `products.ts` |
 | FusionGrid: every feature, its frameworks and browsers, and its own license for each developer | fusioncharts.com, FusionGrid | `products.ts` |
 | FusionExport: works with any chart library, on your own servers, on a schedule, with SDKs and a command line tool | fusioncharts.com, FusionExport | `products.ts` |
-| FusionLens: the three labels, the working, what it refuses to answer, and that it runs in the browser | The public page Lens had before. The two pictures show the product itself, with sample data | `products.ts` |
 
 The grid on the FusionGrid page draws the medal table of the packed bubble demo. Its sources are with that demo's data, in `docs/real-world-data/`.
+
+## Home
+
+The dashboards on Home and the charts in the chat are demos of this site. Their sources are with the demos' data, in `docs/real-world-data/`.
+
+| Claim | Source | Copy |
+| --- | --- | --- |
+| Power from wind and solar in Germany, month by month | The data of the demo `multi-series-area`, named under the chart | `workbench.ts` |
+| FusionDev AI is in beta, turns a description or pasted data into a chart, and gives its code for React, TypeScript, Angular or HTML | [The tool's own page](https://www.fusioncharts.com/askfusiondev-ai) | `home.ts`, `Assistant.tsx` |
+| The answers in the chat: UK coal power at zero by 2025 with ten times the wind and solar of 2010, Everest at 8,849 meters, and 95 percent carbon dioxide on Mars | The data each demo draws | `home.ts` |
+| Quote from Scott O'Reilly, Software Architect at Spider Strategies | His company's story on fusioncharts.com, word for word | `home.ts` |
+| Support in every plan, with priority in the Enterprise plans | fusioncharts.com, Support plans, and cart.fusioncharts.com | `home.ts` |
+| A price that doesn't depend on how many people see the charts | The plans on cart.fusioncharts.com, which count developers and applications | `home.ts` |
 
 ## Data stories
 
@@ -79,6 +90,8 @@ Each story is on fusioncharts.com, under /datastories, and its numbers come from
 | Contrast of the Nova themes | Measured on their own backgrounds. The lowest is 5.28 for text and 3.42 for shapes in Nova Light, and 6.13 and 4.83 in Nova Dark | `enterprise.ts` |
 | Accessible presets and the contrast check | The Theme Editor: `src/lib/builder/presets.ts` and `a11y.ts` | `enterprise.ts` |
 | VPAT reports | Idera's [Web Accessibility Statement](https://www.ideracorp.com/Legal/Web-Accessibility-Statement) says many of its products offer one | `enterprise.ts` |
+| Every release on the Enterprise timeline, with its date and first point | The change log on fusioncharts.com, kept in `src/lib/report.ts` | `enterprise.ts` |
+| World records in the four jumps, in the keyboard chart | World Athletics and Guinness World Records, the data of the pattern demo | `src/lib/real-data/column-bar.ts` |
 | Sales, support and general email addresses | fusioncharts.com, Contact | `links.ts` |
 | Support portal | fusioncharts.com, Contact and Support | `links.ts` |
 | Product Update Center: an account and downloads, with the email used to buy | The front page of puc.fusioncharts.com | `company.ts`, `enterprise.ts` |
@@ -90,35 +103,7 @@ Each story is on fusioncharts.com, under /datastories, and its numbers come from
 | 14 days, every chart and map, no credit card | The old trial page, whose form asks for no card, and the license terms | `trial.ts` |
 | Help with setting up at no cost | The old trial page: free onboarding assistance | `trial.ts` |
 | Ryan Jeffords of Dell on our support | The old trial page | `trial.ts` |
-| Output of the six largest economies in 2025 | World Bank, https://data.worldbank.org/indicator/NY.GDP.MKTP.CD, updated 16 December 2026. The same order in the IMF's figures | `trial.ts` |
-
-## Figures the AI Builder knows
-
-Each has its page here and in `src/lib/ask/known.ts`. The counts of Starlink customers are the latest each source had, so their dates differ.
-
-| Figure | Source |
-| --- | --- |
-| Spending on AI to 2030 | Gartner, document 8479345 |
-| Electricity use of data centers to 2035 | IEA, CC BY 4.0, 16 April 2026: https://www.iea.org/data-and-statistics/charts/electricity-consumption-by-data-centres-2020-2035 |
-| Output of the G20 countries in 2025 | World Bank, https://data.worldbank.org/indicator/NY.GDP.MKTP.CD, updated 16 December 2026 |
-| Starlink in all, 13.6 million | SpaceX, third quarter of 2026: https://indiantelevision.com/iworld/starlink-reaches-13-6-million-customers-as-satellite-broadband-expands/ |
-| United States | FCC, November 2025: https://docs.fcc.gov/public/attachments/DA-26-471A1.pdf |
-| Brazil | Anatel, October 2026: https://teletime.com.br/02/12/2026/banda-larga-outubro-claro-starlink/ |
-| Australia | ACCC, June 2026: https://ts2.tech/en/australias-accc-says-starlink-reached-789000-broadband-services/ |
-| Canada | July 2025: https://driveteslacanada.ca/news/starlink-subscriber-count-in-canada-tops-500000/ |
-| United Kingdom | Ofcom, 2026: https://newspaceeconomy.ca/2026/12/06/what-does-connected-nations-2026-reveal-about-satellite-broadband-in-the-uk/ |
-| Chile | Subtel, September 2026: https://www.subtel.gob.cl/wp-content/uploads/2026/12/1_SERIES_CONEXIONES_INTERNET_FIJA_SEP26_091126.xlsx |
-| Colombia | MinTIC, June 2026: https://ipuntotv.com/Notas%202/N_14184.html |
-| Nigeria | NCC, third quarter of 2026: https://ncc.gov.ng/internet-service-operator-data |
-| Costa Rica | Sutel, 2025: https://www.elfinancierocr.com/tecnologia/quien-es-quien-en-internet-fijo-para-las-viviendas/AOV6ZA2GXJGGXITHBMBAQDJUFU/story/ |
-| Kenya | Communications Authority, September 2026: https://www.ca.go.ke/sites/default/files/2026-12/Sector%20Statistics%20Report%20Q1%20FY%202026-2027%20Designed.pdf |
-| Paraguay | Conatel, July 2026: https://www.ultimahora.com/conatel-autoriza-aumentar-velocidades-de-internet-satelital-de-starlink |
-| Botswana | March 2026: https://www.bwtechzone.com/2026/12/starlink-has-more-than-doubled-its.html |
-| Ghana | NCA, September 2025: https://nca.org.gh/wp-content/uploads/2026/01/Q3-2025-Statistical-Bulletin.pdf |
-| Norway | End of 2025, homes only: https://dinside.dagbladet.no/data/eksploderer-i-norge-utenfor-norsk-kontroll/85344209 |
-| Sri Lanka | June 2026: https://www.dailymirror.lk/business-news/Sri-Lankas-data-appetite-surges-29-in-2Q-as-satellite-broadband-gains-momentum/273-348820 |
-| Georgia | ComCom, June 2026: https://comcom.ge/en/yvela-siaxle/working-meeting-between-comcom-and-spacex.page |
-| Rwanda | RURA, March 2026: https://www.rura.rw/fileadmin/user_upload/RURA/Documents/Sectors/ICT/Statistics/Quarterly_publication/ICT_Sector_Statistics_Report_as_of_the_First_Quarter_2026.pdf |
+| Dirk Paessler of Paessler on functions and looks | The Paessler story on fusioncharts.com, word for word | `trial.ts` |
 
 ## Partners and resellers
 
@@ -146,9 +131,9 @@ The guides under Resources are our own words. The old pages at the same addresse
 
 The website names no certification. Add one only with the auditor's report for FusionCharts itself in hand.
 
-## AI pages, to check on launch day
+## AI tools, to check on launch day
 
-The MCP server and the skills are described as they are planned, in `src/lib/website/ai-tools.ts`. The pages go live together with them.
+The docs under `/docs/ai` and one answer on the Enterprise page describe the MCP server and the skills as they are planned. Neither is live yet, so check these points before the site is public.
 
 - `https://mcp.fusioncharts.com/mcp` answers, and each setup sample connects.
 - `github.com/fusioncharts/skills` is public, and both install commands work.
@@ -156,4 +141,4 @@ The MCP server and the skills are described as they are planned, in `src/lib/web
 - Every tool only reads.
 - `check_chart` works on a chart without its values.
 
-The AI Builder is live. It runs in the browser without a language model, and sends nothing that a visitor types or pastes.
+FusionLens has no page. The menu shows it in gray, as a product still to come.

@@ -717,37 +717,7 @@ html:has(.story) body footer {
   --text: #ece8f8;
   --text-muted: #a39dbf;
   --text-dim: #8c86aa;
+  --name-top: #322763;
+  --name-end: #1b153d;
   color-scheme: dark;
-}
-
-/*
- * The name, the last thing on the page: the full width of the screen, dark with a faint violet light from above, and its
- * lower third cut off by the page's bottom edge. Measured from the face: the word's ink is 7.37 em wide, so 13.3vw fills
- * 98% of the screen; the capitals are 0.674 em tall and start 0.155 em below the top of a line box of height 1. The box
- * shows two thirds of the capitals, 0.449 em, below a little air.
- */
-.story-wordmark {
-  --wm: 13.3vw;
-  overflow: hidden;
-  height: calc(var(--wm) * 0.449 + 3vw);
-  padding-top: 3vw;
-  background: #04030a;
-  pointer-events: none;
-  user-select: none;
-}
-.story-wordmark > span {
-  display: block;
-  font-family: "Bricolage Grotesque Variable", "Bricolage Fallback", ui-sans-serif, system-ui, sans-serif;
-  font-size: var(--wm);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  text-align: center;
-  white-space: nowrap;
-  margin-top: calc(var(--wm) * -0.155);
-  color: transparent;
-  background: linear-gradient(180deg, #3b2e70 0%, #21194a 45%, #0d0a1d 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
 }

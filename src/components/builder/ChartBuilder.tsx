@@ -284,9 +284,9 @@ export default function ChartBuilder() {
           {/* The same theme menu as a chart card's toolbar: a native select with the mode's glyph. */}
           <div className="relative shrink-0 text-muted transition hover:text-ink">
             {mode === "light" ? (
-              <SunIcon size={19} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+              <SunIcon size={19} className="pointer-events-none absolute z-1 left-3 top-1/2 -translate-y-1/2" />
             ) : (
-              <MoonIcon size={19} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+              <MoonIcon size={19} className="pointer-events-none absolute z-1 left-3 top-1/2 -translate-y-1/2" />
             )}
             <select
               aria-label="Preview theme"
@@ -298,7 +298,7 @@ export default function ChartBuilder() {
               <option value="dark">Nova Dark</option>
               <option value="light">Nova Light</option>
             </select>
-            <ChevronDownIcon size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+            <ChevronDownIcon size={16} className="pointer-events-none absolute z-1 right-3 top-1/2 -translate-y-1/2" />
           </div>
           <div className="relative">
           <button

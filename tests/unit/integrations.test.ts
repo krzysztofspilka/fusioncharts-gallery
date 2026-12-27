@@ -6,7 +6,7 @@ import { LAST_YEAR, SOLAR, YEARS } from "@/components/integrations/demos/data/so
 import { SITE_PAGES } from "@/lib/discovery/pages";
 import { REALTIME_CREATIVE } from "@/lib/real-data/realtime-creative";
 import { TIME_FINANCE } from "@/lib/real-data/time-finance";
-import { INTEGRATION_GROUPS, INTEGRATION_PATHS, INTEGRATIONS, INTEGRATIONS_TAGLINE, getIntegration, integrationData, integrationNeighbours } from "@/lib/integrations";
+import { INTEGRATION_GROUPS, INTEGRATION_PATHS, INTEGRATIONS, INTEGRATIONS_TAGLINE, getIntegration, integrationData } from "@/lib/integrations";
 import { integrationAbout } from "@/lib/integrations/about";
 import { integrationCode, sharedCode } from "@/lib/integrations/code";
 import { installWith, RUNNER_NAMES, runnersFor } from "@/lib/integrations/install";
@@ -44,7 +44,7 @@ describe("the integrations catalog", () => {
       expect(line, line).toMatch(/^[A-Z]/);
     }
     for (const integration of INTEGRATIONS) {
-      const prose = [...integration.steps, integration.try, ...(integration.note ? [integration.note] : [])];
+      const prose = [...integration.steps, ...(integration.note ? [integration.note] : [])];
       expect(integration.steps.length, integration.slug).toBeGreaterThanOrEqual(2);
       for (const text of prose) {
         expect(text, integration.slug).toMatch(/\.$/);
@@ -56,17 +56,16 @@ describe("the integrations catalog", () => {
     }
   });
 
-  it("says under each demo what the two products give each other, in a few short sentences", () => {
+  it("says under each demo what the tool is, then what the users of a chart gain and why", () => {
     const seen = new Set<string>();
     for (const { slug, name } of INTEGRATIONS) {
       const about = integrationAbout(slug);
       expect(about, slug).toBeDefined();
-      expect(about.subject.length, slug).toBeLessThanOrEqual(30);
-      for (const text of [about.pair, about.brings, about.chart]) {
+      for (const text of [about.what, about.gain]) {
         const where = `${name}: ${text}`;
-        expect(text.length, where).toBeLessThanOrEqual(200);
+        expect(text.length, where).toBeLessThanOrEqual(260);
         // A capital first, unless the sentence starts with a tool whose own name has none.
-        expect(text, where).toMatch(/^([A-Z`]|shadcn|next-themes|nuqs|dnd-kit|i18next).*\.$/);
+        expect(text, where).toMatch(/^([A-Z`]|shadcn|next-themes|nuqs|dnd-kit|i18next|tRPC|jQuery).*\.$/);
         expect(text, where).not.toMatch(/·|\d+\.\d+|—/);
         const sentences = text.split(/(?<=[.?!])\s+/);
         expect(sentences.length, where).toBeLessThanOrEqual(3);
@@ -74,8 +73,8 @@ describe("the integrations catalog", () => {
         expect(seen.has(text), where).toBe(false);
         seen.add(text);
       }
-      // The two names side by side, so a reader sees which text is about which product.
-      expect(`${about.pair} ${about.chart}`, slug).toMatch(/chart/i);
+      expect(about.what, slug).toMatch(/\ballows?\b/);
+      expect(about.gain, slug).toMatch(/^Thanks to the integration with FusionCharts, (users|teams|developers|readers) can .* because /);
     }
   });
 
@@ -100,19 +99,12 @@ describe("the integrations catalog", () => {
     }
   });
 
-  it("gives each integration something to try, and its documentation", () => {
+  it("gives each integration its documentation", () => {
     for (const integration of INTEGRATIONS) {
-      expect(integration.try.length, integration.slug).toBeGreaterThan(10);
       expect(integration.docs, integration.slug).toMatch(/^https:\/\//);
       // A page without a build step takes FusionCharts with a script tag.
       expect([integration.install, ...integrationCode(integration).map(({ code }) => code)].join("\n"), integration.slug).toMatch(/\bfusioncharts\b(?!\/)/);
     }
-  });
-
-  it("links each integration to the ones beside it", () => {
-    expect(integrationNeighbours(INTEGRATIONS[0].slug)).toMatchObject({ next: { title: INTEGRATIONS[1].name } });
-    expect(integrationNeighbours(INTEGRATIONS[0].slug).prev).toBeUndefined();
-    expect(integrationNeighbours(INTEGRATIONS.at(-1)!.slug).next).toBeUndefined();
   });
 });
 

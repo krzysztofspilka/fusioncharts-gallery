@@ -3,7 +3,6 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader } from "@/components/PageHeader";
 import { Crumbs } from "@/components/DetailNav";
 import { DynamicComparison } from "@/components/comparisons/DynamicComparison";
-import MarkdownLink from "@/components/MarkdownLink.astro";
 import { COMPARISONS_TITLE } from "@/lib/comparisons/pages";
 import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
 import { DYNAMIC_PITCH, DYNAMIC_TAGLINE, DYNAMIC_TITLE } from "@/lib/comparisons/dynamic";
@@ -13,15 +12,12 @@ import { ROUTES } from "@/lib/routes";
 ---
 
 <SiteLayout title={DYNAMIC_TITLE} description={`${DYNAMIC_PITCH} Every answer is checked against a published source.`}>
-  <div class="w-full px-4 py-10 sm:px-6 lg:pl-10 lg:pr-3">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <Crumbs trail={[{ label: COMPARISONS_TITLE, href: ROUTES.comparisons }]} current={DYNAMIC_TITLE} />
-      <MarkdownLink path={DYNAMIC_PATH} what="Every library's facts" />
-    </div>
+  <div class="page-room w-full px-4 sm:px-6 lg:pl-8 lg:pr-3 xl:pl-12">
+    <Crumbs trail={[{ label: COMPARISONS_TITLE, href: ROUTES.comparisons }]} current={DYNAMIC_TITLE} twin={{ path: DYNAMIC_PATH, what: "Every library's facts" }} />
     <div class="mt-6">
       <PageHeader title={DYNAMIC_TITLE} subtitle={DYNAMIC_TAGLINE} />
     </div>
-    <div class="mt-8">
+    <div class="mt-5">
       <DynamicComparison client:load />
     </div>
     <p class="mt-8 text-sm text-dim">Product names and logos are trademarks of their owners.</p>

@@ -8,9 +8,9 @@ const LiveContext = createContext(true);
 
 /**
  * Wraps a dashboard. Its simulations run only while some part of it is on screen,
- * so a reader who scrolls down to the notes is not paying for a hidden wall of charts.
+ * so a reader who scrolls down to the notes is not paying for a hidden wall of charts. `on` can stop them as well.
  */
-export function LiveProvider({ children, className }: { children: ReactNode; className?: string }) {
+export function LiveProvider({ on = true, children, className }: { on?: boolean; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
 
@@ -23,7 +23,7 @@ export function LiveProvider({ children, className }: { children: ReactNode; cla
   }, []);
 
   return (
-    <LiveContext.Provider value={inView}>
+    <LiveContext.Provider value={inView && on}>
       <div ref={ref} className={className} data-live={inView ? "on" : "off"}>
         {children}
       </div>

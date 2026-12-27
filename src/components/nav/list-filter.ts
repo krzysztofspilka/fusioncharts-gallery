@@ -9,13 +9,10 @@ export const FOUND = "nav-found";
 export function initListFilter(root: HTMLElement, onFilter?: (shown: number, query: string) => void): (() => void) | undefined {
   const box = root.querySelector<HTMLInputElement>("input[data-nav-filter]");
   if (!box) return;
-  const list = root.querySelector("nav");
   const rows = [...root.querySelectorAll<HTMLElement>("[data-q]")];
   const groups = [...root.querySelectorAll<HTMLElement>("[data-nav-group]")];
-  // Groups that fold: all open while the box is in use, and back as they were after. Folds that share a name close each
-  // other, so they give it up meanwhile.
+  // Groups that fold: all open while the box is in use, and back as they were after.
   const folds = groups.filter((group) => group instanceof HTMLDetailsElement);
-  const names = folds.map((fold) => fold.name);
   let open: Set<HTMLElement> | null = null;
   const empty = root.querySelector<HTMLElement>("[data-nav-empty]");
   const echo = empty?.querySelector("[data-nav-query]");
@@ -34,16 +31,9 @@ export function initListFilter(root: HTMLElement, onFilter?: (shown: number, que
       row.hidden = !hit;
       if (hit) shown++;
     }
-    list?.toggleAttribute("data-searching", q !== "");
-    if (q && !open) {
-      open = new Set(folds.filter((fold) => fold.open));
-      for (const fold of folds) fold.name = "";
-    }
+    if (q && !open) open = new Set(folds.filter((fold) => fold.open));
     if (open) for (const fold of folds) fold.open = q !== "" || open.has(fold);
-    if (!q && open) {
-      open = null;
-      folds.forEach((fold, i) => (fold.name = names[i]));
-    }
+    if (!q) open = null;
     if (echo) echo.textContent = box.value;
     settle();
     onFilter?.(shown, q);

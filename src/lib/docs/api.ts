@@ -51,8 +51,8 @@ export const API_PAGES: ApiPage[] = [
   page("methods", "Methods", "method", "Everything you can call on a chart, or on FusionCharts itself.", reference.methods),
   page("events", "Events", "event", "Everything a chart tells your code about, and the data that comes with it.", reference.events),
   page("properties", "Properties", "property", "Values you can read or set on FusionCharts itself.", reference.properties),
-  page("fusiontime-methods", "FusionTime methods", "method", "Everything you can call on a time series chart.", reference.timeMethods),
-  page("fusiontime-events", "FusionTime events", "event", "Everything a time series chart tells your code about.", reference.timeEvents),
+  page("fusionstock-methods", "FusionStock methods", "method", "Everything you can call on a time series chart.", reference.timeMethods),
+  page("fusionstock-events", "FusionStock events", "event", "Everything a time series chart tells your code about.", reference.timeEvents),
 ];
 
 export const getApiPage = (slug: string) => API_PAGES.find((entry) => entry.slug === slug);

@@ -11,7 +11,7 @@ export const SITE_DESCRIPTION = "Charts and maps for web apps, with live demos a
 export const pageTitle = (title?: string) => (title ? `${SITE_NAME} | ${title}` : SITE_NAME);
 
 /** The colour of the header bar, the same in both themes, for the browser's own toolbar on phones. */
-export const THEME_COLOR = "#0c0817";
+export const THEME_COLOR = "#0b0c10";
 
 export interface NavLink {
   label: string;
@@ -51,4 +51,5 @@ export const OPEN_SIDEBAR = "fc:open-sidebar";
 /** The event that opens the command menu, for a page with a search box of its own. */
 export const OPEN_SEARCH = "fc:open-search";
 
-export const COPYRIGHT = "© 2026 FusionCharts – An Idera, Inc. Company. All Rights Reserved.";
+/** Who holds the copyright. The footer puts the sign and the current year before it. */
+export const COPYRIGHT_HOLDER = "FusionCharts – An Idera, Inc. Company. All Rights Reserved.";

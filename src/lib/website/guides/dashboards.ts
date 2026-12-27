@@ -2,13 +2,13 @@ import { chartHref } from "@/lib/catalog";
 import { dashboardHref } from "@/lib/dashboards";
 import { ROUTES } from "@/lib/routes";
 import { guideHref, guidePages, type Guide } from "@/lib/website/guides/shared";
-import { TRIAL, docs } from "@/lib/website/links";
+import { docs } from "@/lib/website/links";
 import type { Action, WebsitePage } from "@/lib/website/types";
 
 /** The guides to planning and building a dashboard, and what two companies learned from theirs. */
 
 const DASHBOARDS: Action = { label: "Explore the dashboards", href: ROUTES.dashboards };
-const CLOSING: WebsitePage["closing"] = { heading: { first: "See it", second: "at work" }, line: "Our live dashboards show their charts and their code.", actions: [DASHBOARDS, TRIAL] };
+const CLOSING: WebsitePage["closing"] = { heading: { first: "See it", second: "at work" }, line: "Our live dashboards show their charts and their code.", action: DASHBOARDS };
 const guide = (slug: string, label: string): Action => ({ label, href: guideHref("dashboard-primers", slug) });
 
 const GUIDES: readonly Guide[] = [

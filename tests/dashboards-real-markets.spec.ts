@@ -55,7 +55,7 @@ test.describe("trading desk replays real market days", () => {
 
     // A yield is for watching: the chart follows it, the ticket stays on the last currency.
     await watch.getByRole("button", { name: /US 10Y/ }).click();
-    await expect(live(page).locator('section[aria-label="Daily chart"] h3')).toContainText("US 10Y");
+    await expect(live(page).locator('section[aria-label="Price chart"] h3')).toContainText("US 10Y");
     await expect(panel(page, "Order ticket")).toContainText("EUR/USD");
     await watch.getByRole("button", { name: /Brent/ }).click();
     // Panels below the fold pause, and catch up as they scroll in.
@@ -68,7 +68,7 @@ test.describe("trading desk replays real market days", () => {
     await command.click();
     await command.fill("GBPUSD");
     await command.press("Enter");
-    await expect(live(page).locator('section[aria-label="Daily chart"] h3')).toContainText("GBP/USD");
+    await expect(live(page).locator('section[aria-label="Price chart"] h3')).toContainText("GBP/USD");
     await command.click();
     await command.fill("BUY 5M UST10Y");
     await command.press("Enter");
@@ -88,7 +88,7 @@ test.describe("trading desk replays real market days", () => {
       const box = await tile.boundingBox({ timeout: 2_000 });
       if (!box) throw new Error("No WTI tile on the market map");
       await page.mouse.click(box.x + box.width / 2, box.y + box.height + 8);
-      await expect(live(page).locator('section[aria-label="Daily chart"] h3')).toContainText("WTI", { timeout: 2_000 });
+      await expect(live(page).locator('section[aria-label="Price chart"] h3')).toContainText("WTI", { timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
 
     // The command bar's functions jump to their panel.

@@ -57,7 +57,7 @@ Two settings on the second series put it on the right axis. `renderAs` draws it 
 | Three units or more | A [chart with several axes](/docs/charts/multi-axis) |
 | A count for each cause, and the running total in percent | A [Pareto chart](/docs/charts/pareto), which works out the line for you |
 | One fixed target for all columns | A column chart with a [trend line](/docs/customization/trend-lines) |
-| Many points in time | [FusionTime](/docs/fusiontime/several-series), which can stack two plots above each other |
+| Many points in time | [FusionStock](/docs/fusionstock/several-series), which can stack two plots above each other |
 
 ## Build a combination chart
 

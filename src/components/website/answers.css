@@ -1,0 +1,176 @@
+/* Home's answers for a large company: a dark tile with a mark for each year, and a tile of its own color for each answer. */
+@layer theme, base, components, utilities;
+@layer components {
+.web-answers-head {
+  display: grid;
+  gap: 1.75rem;
+  margin-bottom: 2.5rem;
+}
+.web-answers-head .web-heading {
+  text-align: left;
+}
+.web-answers-head > div > p {
+  max-width: 34rem;
+  margin-top: 1rem;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+.web-answers-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.web-answers ul {
+  display: grid;
+  gap: 1rem;
+}
+.web-answers li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 13rem;
+  padding: 1.75rem;
+  border-radius: 1.75rem;
+  background: var(--tint);
+  transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+.web-answers li:hover {
+  translate: 0 -4px;
+  box-shadow: 0 24px 40px -28px color-mix(in oklab, var(--pop), #000 35%);
+}
+.web-answers li > svg:first-child {
+  margin-bottom: auto;
+  color: color-mix(in oklab, var(--pop), var(--web-ink) 45%);
+}
+.web-answers h3 {
+  margin-top: 1.5rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.017em;
+  line-height: 1.25;
+}
+.web-answers h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.web .web-answers h3 a:focus-visible {
+  outline: none;
+}
+.web-answers li:has(a:focus-visible) {
+  outline: 2px solid var(--web-ink);
+  outline-offset: 3px;
+}
+.web-answers li p {
+  max-width: 27rem;
+  margin-top: 0.4rem;
+  color: #3b3555;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.web-answers .web-answers-go {
+  position: absolute;
+  top: 1.75rem;
+  right: 1.75rem;
+  opacity: 0;
+  color: var(--web-ink);
+  translate: -6px 0;
+  transition: opacity 0.2s ease, translate 0.2s ease;
+}
+.web-answers li:is(:hover, :focus-within) .web-answers-go {
+  opacity: 1;
+  translate: 0 0;
+}
+.web-answers .web-answers-years {
+  overflow: hidden;
+  background: linear-gradient(160deg, #34313f, #17151f 55%);
+  color: #fff;
+}
+.web-answers .web-answers-years :is(h3, a) {
+  color: #fff;
+}
+.web-answers .web-answers-years h3 {
+  margin-top: 0;
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+}
+.web-answers .web-answers-years > p {
+  max-width: 24rem;
+  margin-top: 1rem;
+  color: #cbc7d8;
+  font-size: 1.125rem;
+}
+/* A mark for every year. They light up one after another as the tile comes into view. */
+.web-years {
+  margin-top: auto;
+  padding-top: 2.5rem;
+}
+.web-years > div {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  height: 5rem;
+}
+.web-years i {
+  width: 34%;
+  max-width: 0.4rem;
+  height: 100%;
+  border-radius: 99px;
+  background: color-mix(in oklab, #7127ea, #ff9ad5 calc(var(--i) * 4%));
+}
+.web-answers .web-years p {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  margin-top: 0.75rem;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .web-years i {
+      transform-origin: bottom;
+      animation: web-year linear both;
+      animation-timeline: view();
+      animation-range: entry calc(20% + var(--i) * 3%) entry calc(60% + var(--i) * 3%);
+    }
+  }
+}
+@keyframes web-year {
+  from {
+    opacity: 0.25;
+    transform: scaleY(0.12);
+  }
+}
+@media (min-width: 40rem) {
+  .web-answers ul {
+    grid-template-columns: 1fr 1fr;
+  }
+  .web-answers .web-answers-years {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 64rem) {
+  .web-answers-head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .web-answers ul {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+  .web-answers .web-answers-years {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    padding: 2.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-answers li {
+    transition: none;
+  }
+}
+}

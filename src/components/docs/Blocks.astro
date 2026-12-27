@@ -5,6 +5,7 @@ import { Example } from "@/components/docs/Example";
 import { Parts } from "@/components/docs/Parts";
 import PlainLine from "@/components/docs/PlainLine.astro";
 import SettingsList from "@/components/docs/SettingsList.astro";
+import { DOC_FRAMEWORKS } from "@/lib/docs/frameworks";
 import { findSetting } from "@/lib/docs/reference";
 import type { DocBlock } from "@/lib/docs/render";
 
@@ -33,12 +34,21 @@ function settingsOf({ type, object, names }: Extract<DocBlock, { kind: "settings
     if (block.kind === "settings") return <SettingsList settings={settingsOf(block)} type={block.type} />;
     if (block.kind === "example") return <Example client:visible={{ rootMargin: "400px" }} page={page} id={block.id} source={block.source} meta={block.meta} />;
     if (block.kind === "parts") return <Parts client:visible={{ rootMargin: "400px" }} title={block.title} source={block.source} height={block.height} parts={block.parts} />;
-    if (block.kind === "only")
+    if (block.kind === "ways") {
+      const covered = DOC_FRAMEWORKS.filter(({ id }) => block.ways.some((way) => way.frameworks.includes(id)));
       return (
-        <div class="doc-only" data-for={block.frameworks.join(" ")}>
-          <Astro.self blocks={block.blocks} page={page} />
+        <div class="doc-ways" data-lacks={DOC_FRAMEWORKS.filter((framework) => !covered.includes(framework)).map(({ id }) => id).join(" ")}>
+          <div class="pop-snug pop-subtabs doc-ways-tabs" role="group" aria-label="Framework">
+            {covered.map(({ id, label }) => <button type="button" class="doc-pick pop-subtab" data-pick={id}>{label}</button>)}
+          </div>
+          {block.ways.map(({ frameworks, blocks }) => (
+            <div class="doc-only" data-for={frameworks.join(" ")} data-first={frameworks.includes(covered[0].id) ? "" : undefined}>
+              <Astro.self blocks={blocks} page={page} />
+            </div>
+          ))}
         </div>
       );
+    }
     return (
       <ul class:list={["grid !list-none gap-4 !pl-0 sm:grid-cols-2", block.tiles.length % 3 === 0 && "lg:grid-cols-3"]}>
         {block.tiles.map((tile) => (

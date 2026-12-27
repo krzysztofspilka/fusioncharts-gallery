@@ -2,29 +2,25 @@ import { chartHref } from "@/lib/catalog";
 import { DATA_STORIES, dataStoryHref } from "@/lib/data-stories";
 import { LOGOS } from "@/lib/menu";
 import { ROUTES } from "@/lib/routes";
-import { DEMOS, TRIAL } from "@/lib/website/links";
-import { BRANDS } from "@/lib/website/proof";
+import { docs, LINKS, SALES, TRIAL } from "@/lib/website/links";
+import { LEADING_BRANDS } from "@/lib/website/proof";
+import { INDUSTRIES } from "@/lib/website/industries";
+import { PLAN } from "@/lib/website/plan";
+import { TRADING } from "@/lib/website/trading";
 import type { WebsitePage } from "@/lib/website/types";
 
 export const HOME: WebsitePage = {
   path: ROUTES.home,
   title: "Home",
-  description: "Charts and maps for enterprise apps, ready for the AI tools your team builds with.",
+  description: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions.",
   hero: {
     heading: "The most complete data visualization for AI-driven web apps",
-    line: "Over 100 chart types and 2,000 maps, made for data-heavy apps and the AI agents that build them for you.",
+    line: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions.",
     shape: "ribbon",
     center: true,
     actions: [TRIAL, { label: "View dashboards", href: ROUTES.dashboards }],
     demos: [
-      {
-        slug: "stock-events-and-levels",
-        label: "Trading",
-        title: "The dollar in yen, and the news that moved it",
-        notes: { T: "US tariffs", V: "Japan votes", J: "Japan buys yen", U: "Record day", R: "Rate rise" },
-        // All of the height goes to the plots. Without the navigator a candlestick's tooltip throws, so the crosshair does its work.
-        changes: { caption: {}, tooltip: { enabled: "0" }, navigator: { enabled: 0 }, legend: { enabled: 0 }, extensions: { standardrangeselector: { enabled: "0" }, customrangeselector: { enabled: "0" } } },
-      },
+      TRADING,
       {
         slug: "advanced-sankey-diagram",
         label: "Energy flow",
@@ -32,11 +28,56 @@ export const HOME: WebsitePage = {
         changes: { chart: { chartBottomMargin: "32" } },
       },
       { orbit: true, slug: "space-station", label: "Live map", title: "A space station's path around the world" },
-      { slug: "gantt-with-critical-path", label: "Project plan", title: "Artemis II in 2026, from the pad to the Moon" },
+      PLAN,
     ],
-    brands: { line: "28,000 companies build with FusionCharts", names: BRANDS.slice(0, 16) },
+    frameworks: ["React", "Angular", "Vue", "Svelte", "JavaScript"].map((label) => LOGOS.find((logo) => logo.label === label)!),
+    brands: { line: "28,000 companies build with FusionCharts", names: LEADING_BRANDS },
   },
   parts: [
+    {
+      kind: "industries",
+      id: "industries",
+      heading: "Complex charts for every industry",
+      items: INDUSTRIES,
+      link: { label: "See all solutions", href: ROUTES.solutions },
+    },
+    { kind: "workbench", id: "developers", heading: "Built for the way you code", text: "Pick a feature, and watch the chart and its code change together." },
+    {
+      kind: "quote",
+      id: "customers",
+      text: "Visualizing data in the software is absolutely critical, and charting is at the core of this requirement.",
+      name: "Scott O'Reilly",
+      from: "Software Architect at Spider Strategies",
+      link: { label: "Meet our customers", href: ROUTES.customers },
+    },
+    {
+      kind: "assistant",
+      id: "ai",
+      heading: "Ask for a chart in plain words",
+      text: "FusionDev AI turns your question or your data into a live chart. Refine it as you talk, then copy the code.",
+      asks: [
+        { ask: "How does the UK make its electricity?", answer: "Coal fell to zero by 2025, while wind and solar grew tenfold.", slug: "stacked-area", changes: { chart: { labelStep: "3" } } },
+        { ask: "Compare the highest peaks by continent.", answer: "Everest in Asia is the highest, at 8,849 meters.", slug: "column-chart", changes: { chart: { chartBottomMargin: "34" } } },
+        { ask: "What is the air on Mars made of?", answer: "Carbon dioxide makes up 95 percent of it.", slug: "donut-chart", changes: { chart: { showLabels: "0", showValues: "0", pieRadius: "80", doughnutRadius: "50" } } },
+      ],
+      action: { label: "Open FusionDev AI", href: LINKS.fusionDev },
+      link: docs("ai", "overview", "Use your own assistant"),
+    },
+    {
+      kind: "answers",
+      id: "enterprise",
+      heading: "Ready for your enterprise",
+      text: "Your reviewers will have questions. Most of the answers are already public.",
+      since: 2002,
+      years: { title: "In business since 2002", text: "New versions keep coming, and each one has a public change log." },
+      items: [
+        { sign: "security", title: "Your data stays with you", text: "Charts draw in the browser. Drawing one sends us nothing.", href: ROUTES.security },
+        { sign: "support", title: "Experts on your side", text: "Support comes with every plan. Enterprise plans get priority.", href: ROUTES.support },
+        { sign: "accessibility", title: "Charts for everyone", text: "Over 50 chart types work with a keyboard and a screen reader.", href: ROUTES.accessibility },
+        { sign: "license", title: "Terms in the open", text: "Read the agreements now. The price never depends on how many people see your charts.", href: ROUTES.licensing },
+      ],
+      links: [{ label: "See enterprise features", href: ROUTES.enterprise }, SALES],
+    },
     {
       kind: "mosaic",
       id: "charts",
@@ -55,61 +96,18 @@ export const HOME: WebsitePage = {
       link: { label: "Open the map explorer", href: ROUTES.allMaps },
     },
     {
-      kind: "feature",
-      id: "time",
-      picture: { chart: "half-a-million-points" },
-      tone: "mint",
-      heading: "A million points in one chart",
-      text: "Zoom from years to seconds without leaving the browser.",
-      link: { label: "See a time series", href: chartHref({ slug: "time-series" }) },
-    },
-    {
-      kind: "feature",
-      id: "ai",
-      picture: { chart: "column-chart", ask: "Show me the highest peak on each continent" },
-      tone: "rose",
-      heading: "Your assistant knows our charts",
-      text: "Connect it to FusionCharts, and it looks up the answer instead of guessing.",
-      link: { label: "See FusionCharts for AI", href: ROUTES.ai },
-    },
-    {
-      kind: "feature",
-      id: "enterprise",
-      picture: { papers: ["Security", "License agreement", "Accessibility"] },
-      tone: "sun",
-      heading: "Ready for your review",
-      text: "Read our contract terms and security papers before you talk to anyone.",
-      link: { label: "See what we publish", href: ROUTES.enterprise },
-    },
-    {
-      kind: "logos",
-      id: "frameworks",
-      heading: "At home in your framework",
-      text: "Use the wrapper made for your tools, or plain JavaScript.",
-      items: LOGOS,
-      link: { label: "Browse integrations", href: ROUTES.integrations },
-    },
-    {
       kind: "cards",
       id: "stories",
       heading: "See what numbers can say",
       text: "Real data, told with live charts that change as you read.",
-      items: DATA_STORIES.slice(0, 3).map(({ slug, title, line }) => ({ title, text: line, href: dataStoryHref(slug) })),
+      items: DATA_STORIES.slice(0, 3).map(({ slug, title, line }) => ({ title, text: line, href: dataStoryHref(slug), story: slug })),
       link: { label: "Read the data stories", href: ROUTES.dataStories },
-    },
-    {
-      kind: "quote",
-      id: "customers",
-      text: "I am very glad Dell decided to purchase this product as your help has made it worth every penny.",
-      name: "Ryan Jeffords",
-      from: "Dell",
-      link: { label: "Meet our customers", href: ROUTES.customers },
     },
   ],
   closing: {
     heading: { first: "Give your data", second: "a better flow" },
     line: "Try FusionCharts free for 14 days.",
-    actions: [TRIAL, { label: "Open a playground", href: ROUTES.integrations }],
+    action: TRIAL,
   },
 };
 
@@ -142,11 +140,11 @@ export const PRODUCTS: WebsitePage = {
     },
     {
       kind: "feature",
-      id: "fusiontime",
+      id: "fusionstock",
       picture: { chart: "multi-panel-time-series" },
-      heading: "FusionTime",
-      text: "Time series from milliseconds to decades. As people zoom, the chart regroups the data to fit.",
-      link: { label: "Meet FusionTime", href: ROUTES.fusionTime },
+      heading: "FusionStock",
+      text: "Prices and time series, from milliseconds to decades. As people zoom, the chart regroups the data to fit.",
+      link: { label: "Meet FusionStock", href: ROUTES.fusionStock },
     },
     {
       kind: "feature",
@@ -187,6 +185,6 @@ export const PRODUCTS: WebsitePage = {
   closing: {
     heading: { first: "Try the whole suite", second: "free for 14 days" },
     line: "Every product is in the trial.",
-    actions: [TRIAL, DEMOS],
+    action: TRIAL,
   },
 };

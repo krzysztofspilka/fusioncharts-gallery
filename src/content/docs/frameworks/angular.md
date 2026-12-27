@@ -37,7 +37,7 @@ In this example, the buttons change the `type` binding:
 }
 ```
 
-Both types read the same `data`, so nothing else changes. The Angular tab shows the whole component.
+Both types read the same `data`, so nothing else changes. Under **Code**, the Angular tab shows the whole component.
 
 ## Before you start
 
@@ -281,7 +281,7 @@ The handler gets one object. Its `eventObj` is the event, and `dataObj` holds th
 
 Set a signal in the handler, and not a plain field. FusionCharts works outside Angular's zone, so a mouse move over a chart doesn't make Angular check your whole page. A signal tells Angular about a change, and a plain field doesn't.
 
-FusionTime has events that are not among the outputs. Pass functions for those in `[events]`. They work as in plain JavaScript.
+FusionStock has events that are not among the outputs. Pass functions for those in `[events]`. They work as in plain JavaScript.
 
 ## Reach the chart object
 
@@ -330,7 +330,7 @@ See [which part has my chart](/docs/getting-started/installation#which-part-has-
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, which you make from your rows and a schema. Make the table inside `computed`, so a new one is made only when the rows change:
+A FusionStock chart reads its rows from a data table, which you make from your rows and a schema. Make the table inside `computed`, so a new one is made only when the rows change:
 
 ```ts title="daylight.ts"
 import { Component, computed, input } from "@angular/core";
@@ -360,7 +360,7 @@ export class Daylight {
 }
 ```
 
-Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Render on a server
 

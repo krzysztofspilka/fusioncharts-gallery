@@ -1,0 +1,30 @@
+---
+import MiniChart from "@/components/data-stories/MiniChart.astro";
+import { withBase } from "@/lib/base-path";
+import { dataStoryHref, nextDataStory } from "@/lib/data-stories";
+import { storyCard } from "@/lib/data-stories/cards";
+import { loadStory } from "@/lib/data-stories/load";
+
+/** The way on from a data story: the next one, in its own color, with its finding, its number and its small chart. The whole card is one link. */
+interface Props {
+  /** The story that the reader has just finished. */
+  slug: string;
+}
+const next = nextDataStory(Astro.props.slug);
+const { headline } = await loadStory(next.slug);
+const { hue, number, chart } = storyCard(next.slug);
+---
+
+<section class="story-next" data-tone={hue}>
+  <div class="story-words">
+    <p class="story-kicker">Next story</p>
+    <h2>
+      <a href={withBase(dataStoryHref(next.slug))}><span class="sr-only">{next.title}: </span>{headline}</a>
+    </h2>
+  </div>
+  <div class="story-paper story-tilt">
+    <p class="story-number">{number.value}</p>
+    <p class="story-label">{number.label}</p>
+    <MiniChart chart={chart} class="story-mini" />
+  </div>
+</section>

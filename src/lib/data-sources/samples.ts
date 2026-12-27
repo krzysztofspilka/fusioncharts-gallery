@@ -134,7 +134,7 @@ export const SAMPLE_TABLES: readonly SampleTable[] = [
 /** How many of a table's last rows the reader can change. */
 export const EDITABLE_ROWS = 4;
 
-/** The "Push from your code" page: the scale of a reading, and the readings on the chart when it opens. */
+/** The "Push from code" page: the scale of a reading, and the readings on the chart when it opens. */
 export const PUSH_RANGE = { min: 0, max: 100, step: 1, start: 60 } as const;
 export const PUSH_START: readonly number[] = [38, 52, 47, 63, 58, 71];
 export const PUSH_CAPTION = "Sample readings sent from the page";

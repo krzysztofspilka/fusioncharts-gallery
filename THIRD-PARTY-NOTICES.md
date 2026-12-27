@@ -84,9 +84,9 @@ The fonts are served from the site itself, under the SIL Open Font License 1.1. 
 | Package | Version | Licence | Why it ships |
 | --- | --- | --- | --- |
 | `@fontsource-variable/bricolage-grotesque` | 5.3.2 | OFL-1.1 | The scroll story's display font |
-| `@fontsource-variable/hanken-grotesk` | 5.3.1 | OFL-1.1 | The text font of the website's pages, such as Home and Pricing |
+| `@fontsource-variable/inter` | 5.3.2 | OFL-1.1 | The text font of the pages and the charts |
 | `@fontsource/instrument-serif` | 5.3.1 | OFL-1.1 | The scroll story's serif font |
-| `@fontsource/inter` | 5.3.2 | OFL-1.1 | The text font of the demos and docs |
+| `@fontsource/inter` | 5.3.2 | OFL-1.1 | The letters in the pictures that links share |
 
 ### @fontsource-variable/bricolage-grotesque 5.3.2
 
@@ -186,10 +186,10 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @fontsource-variable/hanken-grotesk 5.3.1
+### @fontsource-variable/inter 5.3.2
 
 ```text
-Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk) HankenGrotesk-Italic[wght].ttf: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

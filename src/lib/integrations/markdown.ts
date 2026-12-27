@@ -1,9 +1,8 @@
 import type { CodeFile } from "@/lib/chart-export";
-import { aboutSections, fence, inline, itemLine, link, section, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
+import { aboutSection, fence, inline, itemLine, link, section, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
 import { getIntegration, INTEGRATION_GROUPS, INTEGRATIONS, INTEGRATIONS_DESCRIPTION, INTEGRATIONS_TAGLINE, INTEGRATIONS_TITLE, integrationData, integrationDescription, integrationHref, integrationTitle } from "@/lib/integrations";
 import { integrationAbout } from "@/lib/integrations/about";
 import { integrationCode, loadedData, sharedCode } from "@/lib/integrations/code";
-import { PLAYGROUNDS, PLAYGROUNDS_TAGLINE, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
 import { ROUTES } from "@/lib/routes";
 
 /** The Markdown twins of the Integrations section: the catalog, and each integration with its code. */
@@ -14,12 +13,6 @@ export function integrationsTwin(site: MarkdownSite): string {
     site,
     [`${INTEGRATIONS_TAGLINE}.`, "", `- Live page: ${link(INTEGRATIONS_TITLE, site.url(ROUTES.integrations))}`],
     [
-      section(
-        PLAYGROUNDS_TITLE,
-        `${PLAYGROUNDS_TAGLINE}. Every one opens the same example, and the buttons are on the live page.`,
-        "",
-        ...PLAYGROUNDS.map(({ name }) => `- ${name}`),
-      ),
       ...INTEGRATION_GROUPS.map((group) =>
         section(
           group.title,
@@ -49,7 +42,7 @@ export function integrationTwin(slug: string, site: MarkdownSite): string {
     site,
     [`${integration.line}.`, ...(integration.note ? ["", integration.note] : []), "", `- Live page: ${link(title, site.url(path))}`, `- ${link("Read docs", integration.docs)}`, ...(integration.data ? [`- ${link("Data file", site.url(integrationData(integration.data)))}`] : [])],
     [
-      ...aboutSections(integrationAbout(slug), integration.steps),
+      aboutSection("integration", integrationAbout(slug)),
       section(
         "Code",
         fence("bash", integration.install),

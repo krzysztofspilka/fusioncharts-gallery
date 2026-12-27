@@ -16,7 +16,7 @@ This page starts with a policy for most sites and the header for your server. If
 
 ## The policy for most pages
 
-This policy covers all charts and maps, and the exports that the browser makes. It also covers [FusionTime](/docs/fusiontime/overview) and [FusionGrid](/docs/fusiongrid/overview). Your server sends it as one line. The line breaks are for reading.
+This policy covers all charts and maps, and the exports that the browser makes. It also covers [FusionStock](/docs/fusionstock/overview) and [FusionGrid](/docs/fusiongrid/overview). Your server sends it as one line. The line breaks are for reading.
 
 ```text title="Content-Security-Policy"
 default-src 'self';
@@ -291,9 +291,9 @@ chart: { plotToolText: '<b class="peak-name">$label</b> $dataValue' }
 
 To keep the attributes, add `style-src-attr 'unsafe-inline'` to the policy. It covers attributes only.
 
-### FusionTime
+### FusionStock
 
-FusionTime reads the nonce from a `meta` tag. Keep the header and the `nonce` in `chart`. Then add this line to the head of the page, before the scripts:
+FusionStock reads the nonce from a `meta` tag. Keep the header and the `nonce` in `chart`. Then add this line to the head of the page, before the scripts:
 
 ```html
 <meta http-equiv="Content-Security-Policy" content="style-src 'self' 'nonce-R4nd0m'" />
@@ -309,7 +309,7 @@ FusionGrid places its cells with `style` attributes. With a nonce policy, add `s
 
 ### Trusted types
 
-[Trusted types](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API) make the browser check every piece of HTML that a script writes into the page. Charts and FusionTime support them. FusionGrid doesn't, so leave these lines out on pages with a grid.
+[Trusted types](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API) make the browser check every piece of HTML that a script writes into the page. Charts and FusionStock support them. FusionGrid doesn't, so leave these lines out on pages with a grid.
 
 ```text
 require-trusted-types-for 'script';

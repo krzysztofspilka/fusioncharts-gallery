@@ -74,7 +74,7 @@ test("a live map example prints its main map's code, and the chart theme menu re
   await page.getByLabel("Chart theme").selectOption("light");
   await expect(area).toHaveAttribute("data-theme", "light");
   await expect.poll(look, { timeout: 10_000 }).not.toBe(dark);
-  await expect(area).toHaveCSS("background-color", "rgb(252, 251, 255)");
+  await expect(area).toHaveCSS("background-color", "rgb(255, 255, 255)");
 
   await page.getByRole("tab", { name: "Code", exact: true }).click();
   const code = page.locator("main pre").first();

@@ -59,7 +59,7 @@ export function Trail({ trail, onOpen, current }: { trail: MapRow[]; onOpen: Ope
 }
 
 /** The site's breadcrumb link, as `Crumbs` draws it, cut short with an ellipsis where the line runs out. */
-const CRUMB_LINK = "truncate rounded-sm text-muted underline decoration-line-strong decoration-1 underline-offset-4 transition hover:text-ink hover:decoration-current";
+const CRUMB_LINK = "truncate rounded-sm text-muted decoration-1 underline-offset-4 transition hover:text-ink hover:underline focus-visible:underline";
 
 /** The current map's areas that open a map of their own, as links: the way in for keyboards and small screens. */
 export function AreaList({ name, areas, mode, onOpen }: { name: string; areas: DrillArea[]; mode: ChartMode; onOpen: Open }) {

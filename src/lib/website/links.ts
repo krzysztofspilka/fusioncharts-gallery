@@ -25,6 +25,8 @@ export const LINKS = {
   exporting: docHref("export", "in-the-browser"),
   changeLog: docHref("changelog", "version-4"),
   cart: CART_URL,
+  /** FusionDev AI, which draws charts from words. It is an app of its own on fusioncharts.com. */
+  fusionDev: "https://www.fusioncharts.com/askfusiondev-ai",
   careers: `${IDERA}/careers`,
   legal: `${IDERA}/legal/FusionCharts`,
   subscription: `${FILES}/FusionCharts/FusionCharts%20Master%20Software%20Subscription%20Agreement%20010126ns%20FORM`,

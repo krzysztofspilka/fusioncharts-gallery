@@ -150,8 +150,8 @@ interface Checked {
 
 /** One page of each kind the site has. */
 const PAGES: Checked[] = [
-  { name: "the story", path: ROUTES.story },
-  ...WEBSITE_PAGES.map(({ name, path }) => ({ name: `the ${name} page of the website`, path, charts: path === ROUTES.home || path === ROUTES.ai })),
+  { name: "the Showcase", path: ROUTES.showcase },
+  ...WEBSITE_PAGES.map(({ name, path }) => ({ name: `the ${name} page of the website`, path, charts: path === ROUTES.home })),
   { name: "a chart demo", path: chartHref({ slug: "column-chart" }), charts: true },
   { name: "a stock demo", path: chartHref(STOCK), charts: true },
   { name: "a map example whose map comes from the FusionCharts CDN", path: mapDemoHref("air-traffic"), charts: true, cdn: true },
@@ -199,7 +199,7 @@ for (const { name, path, charts, cdn, worker, frames } of PAGES) {
 
 test("the playgrounds' forms may go to their services under the built headers", async ({ page, context, baseURL }) => {
   const watch = await underBuiltHeaders(page, baseURL!);
-  await visit(page, ROUTES.integrations);
+  await visit(page, ROUTES.docs);
   for (const { id, opens } of PLAYGROUNDS) {
     if (!("action" in opens)) continue;
     const { origin } = new URL(opens.action);

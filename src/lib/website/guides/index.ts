@@ -4,7 +4,7 @@ import { CHART_GUIDES } from "@/lib/website/guides/charts";
 import { DASHBOARD_GUIDES } from "@/lib/website/guides/dashboards";
 import { PAPER_GUIDES } from "@/lib/website/guides/papers";
 import { PRACTICE_GUIDES } from "@/lib/website/guides/practice";
-import { DEMOS, TRIAL } from "@/lib/website/links";
+import { DEMOS } from "@/lib/website/links";
 import type { Part, WebsitePage } from "@/lib/website/types";
 
 const tiles = (group: GuideGroup, id: string, heading: string): Part => ({
@@ -30,7 +30,7 @@ export const RESOURCES: WebsitePage = {
     tiles("dashboard-primers", "dashboards", "Dashboards"),
     tiles("whitepapers", "papers", "White papers"),
   ],
-  closing: { heading: { first: "Enough reading?", second: "Build one" }, line: "Every demo comes with its code.", actions: [DEMOS, TRIAL] },
+  closing: { heading: { first: "See your data", second: "on a live chart" }, line: "Every demo comes with its code.", action: DEMOS },
 };
 
 /** Every guide, in the order of `GUIDE_PAGES`. */

@@ -232,7 +232,7 @@ The [package page](https://pub.dev/packages/flutter_fusioncharts) has the HTML p
 
 ## Draw a time series
 
-A FusionTime chart takes its rows and its columns apart from the rest. Pass them as `timeSeriesData` and `timeSeriesSchema`:
+A FusionStock chart takes its rows and its columns apart from the rest. Pass them as `timeSeriesData` and `timeSeriesSchema`:
 
 ```dart title="daylight_chart.dart"
 class DaylightChart extends StatelessWidget {
@@ -268,7 +268,7 @@ class DaylightChart extends StatelessWidget {
 }
 ```
 
-Each row is a list, such as `['2026-03-20', 12.3]`, with the oldest row first. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Each row is a list, such as `['2026-03-20', 12.3]`, with the oldest row first. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 - Keep the data source a constant, so that a rebuild doesn't replace it and lose the rows.
 - Keep the `key`. It changes with the rows, so a new list draws a new chart.

@@ -3,7 +3,7 @@ import "@/components/site/menu-art.css";
 
 /** The drawings in the menu's blocks of color. They draw themselves as their panel opens. */
 interface Props {
-  art: "suite" | "prompt" | "desk";
+  art: "suite" | "story" | "papers";
 }
 const { art } = Astro.props;
 ---
@@ -22,26 +22,26 @@ const { art } = Astro.props;
       </g>
     </>
   )}
-  {art === "prompt" && (
+  {art === "story" && (
     <>
-      <g class="card" style="--i:0;--turn:0deg">
-        <path d="M22 8h166a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H50L34 70V56H22a12 12 0 0 1-12-12V20A12 12 0 0 1 22 8Z" fill="#fff" stroke="#1e0f3c" stroke-width="2.5" stroke-linejoin="round" />
-        <text x="24" y="37.5" fill="#1e0f3c" font-size="14.5" font-weight="700">Sales by month, please</text>
+      <g class="card" style="--i:0;--turn:0deg"><rect x="8" y="34" width="224" height="112" rx="12" fill="#fff" stroke="#1e0f3c" stroke-width="2.5" />
+        <path d="M24 124h192" stroke="#1e0f3c" stroke-opacity="0.2" stroke-width="3" stroke-linecap="round" />
+        <path class="draw" pathLength="1" d="M26 112c26-4 40-10 58-16s30 8 48-4 34-34 54-38" stroke="#7127ea" stroke-width="6" stroke-linecap="round" />
+        <circle cx="186" cy="54" r="8" fill="#e0479e" stroke="#1e0f3c" stroke-width="2.5" />
       </g>
-      <g class="card" style="--i:3;--turn:0deg"><rect x="68" y="72" width="162" height="74" rx="12" fill="#1e0f3c" />
-        {[26, 38, 32, 46, 42, 56].map((h, i) => <rect class="grow" style={`--i:${i + 6}`} x={82 + i * 23.5} y={138 - h} width="15" height={h} rx="2.5" fill={["#a77bff", "#4aa3ff", "#28d9a0", "#ffd84a", "#ff8a63", "#ff7ac0"][i]} />)}
+      <g class="card" style="--i:4;--turn:-3deg"><path d="M34 6h98a9 9 0 0 1 9 9v24a9 9 0 0 1-9 9h-2l5 13-21-13H34a9 9 0 0 1-9-9V15a9 9 0 0 1 9-9Z" fill="#8fe9c6" stroke="#1e0f3c" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M41 20h82M41 34h50" stroke="#1e0f3c" stroke-width="5" stroke-linecap="round" />
       </g>
     </>
   )}
-  {art === "desk" && (
+  {art === "papers" && (
     <>
-      <g class="card" style="--i:0;--turn:0deg">
-        <path d="M22 10h128a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12H48L32 78V64H22a12 12 0 0 1-12-12V22a12 12 0 0 1 12-12Z" fill="#fff" />
-        <path d="M28 30h102M28 45h66" stroke="#1e0f3c" stroke-width="6" stroke-linecap="round" />
+      <g class="card" style="--i:0;--turn:-9deg"><path d="M28 34a8 8 0 0 1 8-8h52l22 22v76a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8Z" fill="#8fe9c6" stroke="#1e0f3c" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M44 62h48M44 78h48M44 94h30" stroke="#1e0f3c" stroke-width="5" stroke-linecap="round" />
       </g>
-      <g class="card" style="--i:3;--turn:0deg">
-        <path d="M92 78h126a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12h-8v14l-16-14H92a12 12 0 0 1-12-12V90a12 12 0 0 1 12-12Z" fill="#ff9fd0" />
-        <path class="draw" pathLength="1" d="m98 103 9 9 16-18" stroke="#1e0f3c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><path d="M138 103h70" stroke="#1e0f3c" stroke-width="6" stroke-linecap="round" />
+      <g class="card" style="--i:2;--turn:6deg"><path d="M112 22a8 8 0 0 1 8-8h64l26 26v90a8 8 0 0 1-8 8h-82a8 8 0 0 1-8-8Z" fill="#fff" stroke="#1e0f3c" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M128 36h40" stroke="#1e0f3c" stroke-width="6" stroke-linecap="round" />
+        <rect class="grow" style="--i:5" x="130" y="86" width="14" height="36" rx="2.5" fill="#7127ea" /><rect class="grow" style="--i:6" x="153" y="62" width="14" height="60" rx="2.5" fill="#e0479e" /><rect class="grow" style="--i:7" x="176" y="74" width="14" height="48" rx="2.5" fill="#2f8cff" />
       </g>
     </>
   )}

@@ -22,7 +22,7 @@ import { WEBSITE_TWINS } from "@/lib/website/twin";
 const SINGLE: Record<string, (site: MarkdownSite) => string | Promise<string>> = {
   ...WEBSITE_TWINS,
   [ROUTES.home]: (site) => homeMarkdown(site),
-  [ROUTES.story]: (site) => showcaseTwin(storyModel(), site),
+  [ROUTES.showcase]: (site) => showcaseTwin(storyModel(), site),
   [ROUTES.charts]: (site) => galleryTwin("charts", site),
   [ROUTES.stock]: (site) => galleryTwin("stock", site),
   [ROUTES.maps]: mapsTwin,

@@ -4,7 +4,7 @@ import { API_PAGES } from "@/lib/docs/api";
 import { functionsModule } from "@/lib/docs/functions-plugin";
 import { parseLiteral } from "@/lib/docs/literal";
 import { guideHref } from "@/lib/docs/guides";
-import { DOC_PRODUCTS, landingGroups } from "@/lib/docs/nav";
+import { DOC_PRODUCTS, DOTNET_DOCS, landingGroups } from "@/lib/docs/nav";
 import { docHref, DOCS_ROOT, OUTLINE, sectionHref } from "@/lib/docs/outline";
 import { needsOf } from "@/lib/docs/packs";
 import { DOC_PAGES } from "@/lib/docs/pages";
@@ -21,7 +21,7 @@ import { FUSIONCHARTS_REDIRECTS } from "@/lib/redirects/fusioncharts";
 const ONLY = process.env.DOCS ?? "";
 const PAGES = DOC_PAGES.filter(({ path }) => path.startsWith(`/docs/${ONLY}`));
 const docs = PAGES.map((page) => ({ name: page.path.slice("/docs/".length), page, doc: renderDoc(page.markdown) }));
-const flat = (blocks: DocBlock[]): DocBlock[] => blocks.flatMap((block) => (block.kind === "only" ? flat(block.blocks) : [block]));
+const flat = (blocks: DocBlock[]): DocBlock[] => blocks.flatMap((block) => (block.kind === "ways" ? block.ways.flatMap((way) => flat(way.blocks)) : [block]));
 
 /** The text of a page without its code. */
 const prose = (markdown: string) => markdown.replace(/^(`{3,})[\s\S]*?^\1[ \t]*$/gm, "").replace(/`[^`\n]+`/g, "");
@@ -44,7 +44,7 @@ describe("the docs as a whole", () => {
   });
 
   it("puts every page in one place: a product, a part and a group", () => {
-    const placed = DOC_PRODUCTS.flatMap(({ parts }) => parts.flatMap(({ groups }) => groups.flatMap(({ pages }) => pages.map(({ path }) => path))));
+    const placed = [...DOC_PRODUCTS, DOTNET_DOCS].flatMap(({ parts }) => parts.flatMap(({ groups }) => groups.flatMap(({ pages }) => pages.map(({ path }) => path))));
     expect([...placed].sort()).toEqual([...new Set(placed)].sort());
     expect([...placed].sort()).toEqual(DOC_PATHS.filter((path) => path !== DOCS_ROOT && !OUTLINE.some(({ slug }) => sectionHref(slug) === path)).sort());
     // A landing page lists every page of its section.

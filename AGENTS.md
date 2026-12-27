@@ -45,7 +45,7 @@ Read these before a larger change:
 | `CHECK_SNIPPETS=1 pnpm test:e2e tests/snippets.spec.ts --project=chromium` | Opt-in. Runs every standalone HTML snippet against the FusionCharts CDN, so it needs internet |
 | `pnpm gen:<name>` | Rewrites a generated data file from its sources. [`docs/data-refresh.md`](docs/data-refresh.md) lists all 26 scripts, and what each needs |
 
-CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up to date, and runs `pnpm audit --prod --audit-level=critical`. Then it runs the fast checks in the order of this table, and builds once. Once they pass, it runs `pnpm test:e2e` on both projects against that build. Run the same checks before anything is pushed. `tests/README.md` lists what each spec covers.
+CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up to date, and runs `pnpm audit --prod --audit-level=critical`. Then it runs the fast checks in the order of this table, and builds once. Once they pass, it runs `pnpm test:e2e` on both projects against that build, split over four machines. Run the same checks before anything is pushed. `tests/README.md` lists what each spec covers.
 
 **The dev server.** One server on port 4321 serves the whole folder, and agents share it. Check with `pnpm exec astro dev status` or `curl -sI http://localhost:4321`. Never start a second one: two in one folder fight over Vite's cache. Stop only a server you started, with `pnpm exec astro dev stop`. If nothing answers on the `PORT` you give Playwright, it runs a full build itself.
 
@@ -58,6 +58,7 @@ CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up
 | A section's sidebar | `src/components/nav/` |
 | A Charts or Stock demo | The entry in `src/lib/catalog/groups/<group>.ts`, its copy in `src/lib/catalog/content/<group>.ts` |
 | A demo's chart and data table | Its builder in `src/lib/builders/`. Real data is in `src/lib/real-data/`, and its research in `docs/real-world-data/` |
+| The text under a demo | `src/lib/catalog/content/` for charts and stock, `src/lib/map-demos.ts` for maps. [`docs/writing-demos.md`](docs/writing-demos.md) says how to write it |
 | The demo page and the chart card | `src/components/charts/`: `ChartDemoPage.astro`, `ChartFrame.tsx`, and `FrameParts.tsx` for the toolbar every chart and map card shares |
 | The Code, Install and AI prompt tabs | `src/lib/chart-export.ts`, with `react-snippet.ts`, `svelte-snippet.ts` and `ai-prompt.ts` beside it |
 | Gallery tiles | `src/lib/thumbs/`, served by `src/pages/thumbs/[mode]/[slug].svg.ts` |
@@ -66,13 +67,12 @@ CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up
 | Dashboards | `src/components/dashboards/`: `X.tsx`, `X.sim.ts` and `X.charts.ts` per dashboard, the shared engine in `kit/`, the catalog in `src/lib/dashboards.ts` |
 | Theme Editor | `src/components/builder/` and `src/lib/builder/`. Not to be confused with `src/lib/builders/` |
 | Solutions | `src/components/solutions/` and `src/lib/solutions.ts` |
-| The menu in the header and the footer | `src/lib/menu.ts`. The header itself is `src/components/site/Header.astro` |
-| The docs, at `/docs` | The text is in `src/content/docs/<section>/<page>.md`, and [`docs/writing-docs.md`](docs/writing-docs.md) says how to write it. `src/lib/docs/outline.ts` is the table of contents, and `nav.ts` places each page in a product and a tab. The bar, the pages and the example card are in `src/components/docs/` |
+| The menu in the header and the footer | `src/lib/menu.ts`. The header itself is `src/components/site/Header.astro`, and the row under it, on demos and docs, is in `src/lib/second-row.ts` |
+| The docs, at `/docs` | The text is in `src/content/docs/<section>/<page>.md`, and [`docs/writing-docs.md`](docs/writing-docs.md) says how to write it. `src/lib/docs/outline.ts` is the table of contents, and `nav.ts` places each page in a product and a group. The pages and the example card are in `src/components/docs/` |
 | The API reference | `src/lib/docs/reference/`: `settings.json` for every setting of every chart type, `api.json` for methods, events and properties. Look settings up with `node scripts/docs/settings.mjs` |
 | Addresses of the old fusioncharts.com | `src/lib/redirects/`, one list for each kind of page |
-| The scroll story, at `/story` | `src/components/story/`, with its design contract in `docs/showcase/STORY.md` |
-| The website, from Home at `/` to Pricing | Its words are in `src/lib/website/`, one file per page, and `docs/website-claims.md` has the source of each claim. The parts are in `src/components/website/`. Its font is Hanken Grotesk |
-| The AI Builder, at `/ai/builder` | `src/components/website/Builder.tsx`. Its answers are plain code in `src/lib/ask/`, with no language model. `known.ts` has the questions it answers with published figures |
+| The scroll story, at `/showcase` | `src/components/story/`, with its design contract in `docs/showcase/STORY.md` |
+| The website, from Home at `/` to Pricing | Its words are in `src/lib/website/`, one file per page, and `docs/website-claims.md` has the source of each claim. The parts are in `src/components/website/`. Its font is Inter |
 | The assistants a prompt opens in | `src/lib/ai-assistants.ts`, with the longest prompt each link takes |
 | Comparisons, at `/comparisons` | `src/lib/comparisons/`, with one file per library in `libraries/` and their order in `paths.ts`. The pages and their parts sit in the `comparisons/` folders of `src/pages/` and `src/components/`. The Dynamic Comparison, at `/comparisons/dynamic`, reads the same files. `pnpm gen:comparison-stats` writes the counted rows into `stats.gen.ts` |
 | Data sources, at `/data-sources` | `src/lib/data-sources/`. `groups.ts` holds the overview's tiles, and the section's words are in `index.ts`. The pages sit in `src/pages/data-sources/`, their parts in `src/components/data-sources/`, and the sidebar list in `src/components/nav/DataSourceNav.tsx` |

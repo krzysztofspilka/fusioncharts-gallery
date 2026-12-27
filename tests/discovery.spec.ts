@@ -146,7 +146,7 @@ const types = (head: Head) => graph(head).map((node) => node["@type"]);
  */
 const SAMPLES: { name: string; path: string; types: string[]; ogType: string; crumbs: boolean; realData?: boolean }[] = [
   { name: "home", path: ROUTES.home, types: ["WebSite", "WebPage"], ogType: "website", crumbs: false },
-  { name: "story", path: ROUTES.story, types: ["WebSite", "WebPage"], ogType: "article", crumbs: false },
+  { name: "showcase", path: ROUTES.showcase, types: ["WebSite", "WebPage"], ogType: "article", crumbs: false },
   { name: "docs home", path: ROUTES.docs, types: ["WebSite", "CollectionPage"], ogType: "website", crumbs: false },
   { name: "docs section", path: "/docs/charts", types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "article", crumbs: true },
   { name: "docs guide", path: "/docs/charts/column-and-bar", types: ["WebSite", "WebPage", "BreadcrumbList"], ogType: "article", crumbs: true },

@@ -8,7 +8,6 @@ import { STATE } from "@/lib/integrations/groups/state";
 import { STYLING } from "@/lib/integrations/groups/styling";
 import { TECHNOLOGIES } from "@/lib/integrations/groups/technologies";
 import type { Integration, IntegrationGroup } from "@/lib/integrations/types";
-import { neighboursIn, type Neighbour } from "@/lib/neighbours";
 import { ROUTES } from "@/lib/routes";
 
 /** The page's words, shared by the page, its Markdown twin and the files for AI. */
@@ -35,7 +34,3 @@ export const INTEGRATION_PATHS: readonly string[] = INTEGRATIONS.map((integratio
 export const integrationTitle = (integration: Integration): string => `FusionCharts with ${integration.name}`;
 
 export const integrationDescription = (integration: Integration): string => `${integration.line}. A live demo with its code.`;
-
-export function integrationNeighbours(slug: string): { prev?: Neighbour; next?: Neighbour } {
-  return neighboursIn([...INTEGRATIONS], INTEGRATIONS.findIndex((integration) => integration.slug === slug), (integration) => ({ href: integrationHref(integration.slug), title: integration.name }));
-}

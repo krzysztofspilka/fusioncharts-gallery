@@ -3,7 +3,7 @@ import type { StoryView } from "@/lib/data-stories/types";
 import { gallerySkin, type ChartMode } from "@/lib/skins";
 
 /** The site's face, for the text inside the charts. */
-const STORY_FONT = "Hanken Grotesk Variable, Hanken Grotesk, Helvetica, sans-serif";
+const STORY_FONT = "Inter, Helvetica, sans-serif";
 
 /** The parts the data stories' charts share: the gallery's look, one set of colors, and the data table under each chart. */
 

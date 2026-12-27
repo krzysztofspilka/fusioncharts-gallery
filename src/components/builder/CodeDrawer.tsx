@@ -114,7 +114,7 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
                 </span>
               </figcaption>
               <pre className="max-h-[420px] overflow-auto p-3 text-note leading-[1.55]">
-                <CodeBlock code={f.code} />
+                <CodeBlock code={f.code} file={f.name} />
               </pre>
             </figure>
           ))}

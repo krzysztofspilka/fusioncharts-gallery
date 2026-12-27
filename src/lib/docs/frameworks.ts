@@ -1,4 +1,4 @@
-/** The frameworks the docs write every example in. One switch at the top of each page sets it for the whole site. */
+/** The frameworks the docs write every example in. A tab picked over any code or text sets it for the whole site. */
 export const DOC_FRAMEWORKS = [
   { id: "javascript", label: "JavaScript" },
   { id: "react", label: "React" },

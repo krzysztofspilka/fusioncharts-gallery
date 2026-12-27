@@ -21,7 +21,7 @@ const PREFETCH = "tap";
 /** The filter box above a list. The frame's script hides the rows whose `search` text doesn't hold the query. */
 export function NavSearch({ placeholder, label }: { placeholder: string; label: string }) {
   return (
-    <div className="px-3 pb-2">
+    <div className="px-3 pb-4">
       <div className="relative">
         <SearchIcon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim" />
         <input

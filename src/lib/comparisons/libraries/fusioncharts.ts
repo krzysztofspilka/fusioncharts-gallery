@@ -8,7 +8,7 @@ const ZOOM_SCATTER = {
   name: "FusionCharts docs: zoom scatter chart",
   url: "https://www.fusioncharts.com/dev/chart-guide/standard-charts/zoom-scatter-chart",
 };
-const FUSIONTIME = { name: "FusionCharts: FusionTime", url: "https://www.fusioncharts.com/fusiontime" };
+const FUSIONTIME = { name: "FusionCharts: time series charts", url: "https://www.fusioncharts.com/fusiontime" };
 const SUPPORT = { name: "FusionCharts: support", url: "https://www.fusioncharts.com/support" };
 const AUTO_EXPORT = {
   name: "FusionCharts docs: auto export",
@@ -28,7 +28,7 @@ export const library: LibraryEntry = {
   repo: "https://github.com/fusioncharts/fusioncharts-dist",
   logo: "/brand/libraries/fusioncharts.webp",
   intro:
-    "FusionCharts has turned data into clear, interactive charts since 2002. One package brings 100+ chart types and FusionTime, and every paid plan adds over 2,000 maps. It is part of Idera, Inc., and its plans include technical support.",
+    "FusionCharts has turned data into clear, interactive charts since 2002. One package brings 100+ chart types and FusionStock, and every paid plan adds over 2,000 maps. It is part of Idera, Inc., and its plans include technical support.",
   packages: { npm: ["fusioncharts"] },
   changelog: "https://www.fusioncharts.com/dev/upgrading/change-log",
   facts: {
@@ -88,10 +88,10 @@ export const library: LibraryEntry = {
       ],
     },
     stock: {
-      value: "Built in (FusionTime)",
-      note: "FusionTime draws candlestick and OHLC charts with a time navigator, in the same package.",
+      value: "Built in (FusionStock)",
+      note: "FusionStock draws candlestick and OHLC charts with a time navigator, in the same package.",
       sources: [
-        { name: "FusionCharts docs: FusionTime time navigator", url: "https://www.fusioncharts.com/dev/fusiontime/fusiontime-component/time-navigator" },
+        { name: "FusionCharts docs: time navigator", url: "https://www.fusioncharts.com/dev/fusiontime/fusiontime-component/time-navigator" },
         FUSIONTIME,
       ],
     },
@@ -155,12 +155,12 @@ export const library: LibraryEntry = {
     },
     largeData: {
       value: "1M+ points, Canvas and auto-aggregation",
-      note: "The zoom scatter chart draws over a million points on Canvas, and FusionTime aggregates millions of time-series points to fit the chart.",
+      note: "The zoom scatter chart draws over a million points on Canvas, and FusionStock aggregates millions of time-series points to fit the chart.",
       sources: [ZOOM_SCATTER, FUSIONTIME],
     },
     size: {
       value: "767 KB min+gzip main entry",
-      note: "One npm package holds every chart type and FusionTime, and you can import just the charts you use.",
+      note: "One npm package holds every chart type and FusionStock, and you can import just the charts you use.",
       sources: [{ name: "bundlejs: fusioncharts size", url: "https://bundlejs.com/?q=fusioncharts" }, NPM],
     },
     hosting: {
@@ -182,7 +182,7 @@ export const library: LibraryEntry = {
   },
   strengths: [
     "One npm package holds every chart type, gauges and Gantt charts included.",
-    "Every paid plan includes over 2,000 maps and FusionTime for stock charts.",
+    "Every paid plan includes over 2,000 maps and FusionStock for stock charts.",
     "Charts export to PDF and their data to XLSX, right from the chart menu.",
     "Technical support comes with every paid plan, and Enterprise adds priority help.",
   ],

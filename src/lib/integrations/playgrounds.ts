@@ -10,6 +10,8 @@ import lz from "lz-string";
 export interface Playground {
   /** The name of its logo in `public/brand/playgrounds/`. */
   id: string;
+  /** The logo's color, for the block under its tile. A black logo has none. */
+  color?: string;
   /** The service, as its owner writes it. */
   name: string;
   /** Where the form goes, and the fields it sends. A service with no form takes a link. */
@@ -61,6 +63,7 @@ export const PLAYGROUNDS: readonly Playground[] = [
   {
     // https://developer.stackblitz.com/platform/api/post-api. This template runs in the browser with nothing to install.
     id: "stackblitz",
+    color: "#1389fd",
     name: "StackBlitz",
     opens: {
       action: "https://stackblitz.com/run?file=index.ts",
@@ -108,6 +111,7 @@ export const PLAYGROUNDS: readonly Playground[] = [
     // https://docs.jsfiddle.net/api/display-a-fiddle-from-post. Language 4 is TypeScript. The docs call the field
     // js_panel, but the service reads panel_js.
     id: "jsfiddle",
+    color: "#4679bd",
     name: "JSFiddle",
     opens: {
       action: "https://jsfiddle.net/api/post/library/pure/",
@@ -126,6 +130,7 @@ export const PLAYGROUNDS: readonly Playground[] = [
   {
     // https://docs.replit.com/features/integrations/open-in-replit. It takes a prompt, not files, and asks for an account.
     id: "replit",
+    color: "#f26207",
     name: "Replit",
     opens: { href: `https://replit.com/?stack=Build&prompt=${lz.compressToEncodedURIComponent(REQUEST)}&referrer=fusioncharts` },
   },

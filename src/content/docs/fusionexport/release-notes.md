@@ -24,7 +24,7 @@ The newest version comes first. `./fusionexport --version` shows the one you run
 
 ## 1.2.3, April 21, 2020
 
-- FusionTime charts export without extra files.
+- FusionStock charts export without extra files.
 - The download is smaller.
 - The server works with a FusionCharts package that holds only some of the files.
 

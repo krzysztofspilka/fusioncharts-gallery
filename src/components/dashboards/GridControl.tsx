@@ -23,6 +23,7 @@ import {
   type Alert,
   type Status,
   type TimeRange,
+  useAlone,
 } from "@/components/dashboards/kit";
 import {
   CIRCUITS,
@@ -78,6 +79,10 @@ import {
   mixSource,
   money,
   circuitPath,
+  backboneLines,
+  backboneSource,
+  BACKBONE,
+  levelLines,
   networkSource,
   nodeAt,
   nodeLabel,
@@ -86,7 +91,7 @@ import {
   SERIES,
   type Point,
 } from "@/components/dashboards/GridControl.charts";
-import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, Reading, ReplayBar, Sources, SubstationCard } from "@/components/dashboards/GridControl.parts";
+import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, PowerFlow, Reading, ReplayBar, Sources, SubstationCard } from "@/components/dashboards/GridControl.parts";
 
 const SEED = 7;
 const POWER: Pack[] = ["powercharts"];
@@ -196,6 +201,7 @@ const advance = (s: GridState): GridState => (!s.sc && s.t >= REPLAY_END ? { ...
 export default function GridControl() {
   const { mode } = useTheme();
   const narrow = useNarrow();
+  const alone = useAlone();
   const reduced = useReducedMotion();
   const [range, setRange] = useState<TimeRange>("live");
   const [epoch, setEpoch] = useState(0);
@@ -303,7 +309,7 @@ export default function GridControl() {
       push("mix", `${range}${since(frames, idx, "mix").rev.mix}`, set(mixSource(win, mode, narrow, mixLabel(range), trips)));
     }
 
-    push("net", `${level}|${view.rev.node}|${pickedSub}|${pickedCircuit}|${blink}|${replay ? idx : ""}`, set(networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, blink)));
+    push("net", `${level}|${view.rev.node}|${pickedSub}|${pickedCircuit}|${blink}|${replay ? idx : ""}`, set(alone ? backboneSource(view, mode, narrow) : networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, blink)));
     const lf = since(frames, idx, "links");
     push("links", `${lf.t}`, set(linksSource(lf, mode, narrow)));
     // The heat map shows hourly cells, so every 5 grid minutes is plenty.
@@ -522,7 +528,7 @@ export default function GridControl() {
           className="md:col-span-2 xl:col-span-8"
           title="Network single-line diagram"
           simulated
-          aside={
+          aside={!alone && (
             <Segmented
               label="Voltage level"
               options={LEVEL_OPTIONS}
@@ -532,27 +538,38 @@ export default function GridControl() {
                 setPickedSub((p) => (p && SUB_BY_ID[p].level === lv ? p : null));
               }}
             />
-          }
+          )}
         >
           {/* Clicks on links are matched to the nearest circuit; substations raise their own click. */}
-          <div onClick={onDiagramClick} className="flex min-h-0 flex-1 flex-col">
+          <div onClick={alone ? undefined : onDiagramClick} className="relative isolate flex min-h-0 flex-1 flex-col">
           <LiveChart
             packs={POWER}
             type="dragnode"
             interactive
-            label={`Single-line diagram of the ${level} kV network. Substations are boxes. Circuits are links colored by loading, with arrows in the direction of power flow. Open breakers are dashed. Click a substation or a circuit for its details`}
+            label={
+              alone
+                ? "Diagram of eight places on a power network. Dots run along the lines between them, in the direction the power flows"
+                : `Single-line diagram of the ${level} kV network. Substations are boxes. Circuits are links colored by loading, with arrows in the direction of power flow. Open breakers are dashed. Click a substation or a circuit for its details`
+            }
             className="h-[440px] w-full sm:h-[520px] xl:h-auto xl:min-h-[560px] xl:flex-1"
             version={version}
-            build={() => networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, false)}
+            build={() => (alone ? backboneSource(view, mode, narrow) : networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, false))}
             onChart={drop("net")}
             onReady={keep("net")}
-            events={netEvents}
+            events={alone ? undefined : netEvents}
           />
+          <PowerFlow lines={alone ? backboneLines(view) : levelLines(level, view, narrow)} mode={mode} />
           </div>
           <Keys label="Diagram key" className="mt-2">
-            {LOAD_BANDS.map((b, i) => (i < 3 ? null : <Key key={b.label} color={loadBandColor(mode, i)} label={b.label} line />))}
-            <Key color={statusHex("offline", mode)} label="Breakers open" line dashed />
-            {level === "400" && !narrow && <Key color={SERIES.importFlow[mode]} label="Interconnector" line />}
+            {alone ? (
+              Object.values(BACKBONE.kinds).map(({ label, color }) => <Key key={label} color={color} label={label} />)
+            ) : (
+              <>
+                {LOAD_BANDS.map((b, i) => (i < 3 ? null : <Key key={b.label} color={loadBandColor(mode, i)} label={b.label} line />))}
+                <Key color={statusHex("offline", mode)} label="Breakers open" line dashed />
+                {level === "400" && !narrow && <Key color={SERIES.importFlow[mode]} label="Interconnector" line />}
+              </>
+            )}
           </Keys>
           {sub && (
             <div className="mt-3">

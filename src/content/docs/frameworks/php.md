@@ -264,7 +264,7 @@ Once the chart is on the page, these changes need no PHP:
 
 ## Draw a time series
 
-A [FusionTime chart](/docs/fusiontime/overview) reads its rows from a data table, which you make in the browser. PHP sends each row as a plain list, which is what `FETCH_NUM` returns:
+A [FusionStock chart](/docs/fusionstock/overview) reads its rows from a data table, which you make in the browser. PHP sends each row as a plain list, which is what `FETCH_NUM` returns:
 
 ```php title="daylight.php"
 <?php
@@ -274,7 +274,7 @@ header('Content-Type: application/json');
 echo json_encode($query->fetchAll(PDO::FETCH_NUM), JSON_THROW_ON_ERROR);
 ```
 
-The answer looks like `[["2026-03-20", 12.2], ...]`. Sort the rows from the oldest day to the newest, or the line is missing. [Your first time series](/docs/fusiontime/first-chart#load-the-rows-from-your-server) has the lines that turn such an answer into a table.
+The answer looks like `[["2026-03-20", 12.2], ...]`. Sort the rows from the oldest day to the newest, or the line is missing. [Your first time series](/docs/fusionstock/first-chart#load-the-rows-from-your-server) has the lines that turn such an answer into a table.
 
 ## Use the PHP class
 

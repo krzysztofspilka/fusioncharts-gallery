@@ -16,7 +16,7 @@ import { WEBSITE_PAGES } from "@/lib/website/pages";
  */
 export const SITE_PAGES: readonly string[] = [
   ...WEBSITE_PAGES.map((page) => page.path),
-  ROUTES.story,
+  ROUTES.showcase,
   ROUTES.charts,
   ...groupsIn("charts").flatMap((group) => group.items.map((chart) => chartHref(chart))),
   ROUTES.stock,

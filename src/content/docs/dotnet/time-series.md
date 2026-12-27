@@ -1,9 +1,9 @@
 ---
 title: Time series
-description: Draw a FusionTime chart from C#. Return the rows at an address of their own, and choose what readers see first.
+description: Draw a FusionStock chart from C#. Return the rows at an address of their own, and choose what readers see first.
 ---
 
-The class `Charts.TimeSeriesChart` draws a FusionTime chart from C#. Use it for months or years of values, or for many thousands of rows. Readers zoom from ten years to one week, and the chart groups the rows to fit.
+The class `Charts.TimeSeriesChart` draws a FusionStock chart from C#. Use it for months or years of values, or for many thousands of rows. Readers zoom from ten years to one week, and the chart groups the rows to fit.
 
 For a few points in time, a [line chart](/docs/dotnet/charts) is enough.
 
@@ -257,7 +257,7 @@ timeSeries.DataMarker.AddMarker("Solar")
     .ToolText("The sunniest month");
 ```
 
-- Write `Time` in the way `TimeFormat` says. [Date formats](/docs/fusiontime/data-and-dates#date-formats) has the codes.
+- Write `Time` in the way `TimeFormat` says. [Date formats](/docs/fusionstock/data-and-dates#date-formats) has the codes.
 - `Type` draws the mark as a flag or a pin, with `TimeSeries.DataMarker.MarkerType.FLAG` or `PIN`.
 
 ## Choose what the reader sees first
@@ -287,7 +287,7 @@ On a small chart, leave out the date fields first. The strip takes the most heig
 
 ## Group the rows by time
 
-FusionTime joins rows into longer spans when they get too close together. `Binning` limits it to the steps you name:
+FusionStock joins rows into longer spans when they get too close together. `Binning` limits it to the steps you name:
 
 ```csharp
 timeSeries.TimeAxis.Binning.Month(1, 3);
@@ -331,8 +331,8 @@ The chart doesn't work out the forecast. It shows the rows you give it, and the 
 ## Related
 
 ```tiles
-- [FusionTime](/docs/fusiontime/overview) What time series charts can do.
+- [FusionStock](/docs/fusionstock/overview) What time series charts can do.
 - [Data sources](/docs/dotnet/data-sources) SQL Server, CSV and JSON.
-- [Markers and zones](/docs/fusiontime/markers-and-zones) How each marker looks.
+- [Markers and zones](/docs/fusionstock/markers-and-zones) How each marker looks.
 - [Classes and properties](/docs/dotnet/classes#time-series) Every property of a time series.
 ```

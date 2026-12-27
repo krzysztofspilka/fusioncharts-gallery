@@ -16,6 +16,8 @@ export interface FusionChartInstance {
   /** The chart's data as JSON, as the Code tab of a live example prints it. */
   getJSONData?: () => unknown;
   addEventListener?: (type: string, listener: () => void) => void;
+  /** Moves the window of a time chart, by dates or milliseconds. */
+  setTimeSelection?: (window: { start: number; end: number }) => void;
   /** Annotations of a chart that has them, which live demos redraw by id. */
   annotations?: { update: (id: string, attrs: Record<string, string>) => void };
 }

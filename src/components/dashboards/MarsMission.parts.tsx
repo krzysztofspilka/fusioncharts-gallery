@@ -111,7 +111,7 @@ export function CrewCard({ def, v, status, spark }: { def: CrewDef; v: Vitals; s
 
 const DIR_COLOR = {
   up: "bg-[#6d4bff] text-white dark:bg-[#8a6cff]",
-  down: "bg-[#0f9e8f] text-white dark:bg-[#17a897] dark:text-[#0c0b14]",
+  down: "bg-[#0f9e8f] text-white dark:bg-[#17a897] dark:text-[#0b0d12]",
 };
 
 /** Earth on the left, the ship on the right, and every message in flight at its share of the light time. */

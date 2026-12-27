@@ -4,9 +4,9 @@ import { BUILT_WITH, CHAPTERS, OPENING, QUOTES, STORY_TITLE } from "@/components
 import { ROUTES } from "@/lib/routes";
 import { collectErrors, visit, withBase } from "./helpers";
 
-const PATH = ROUTES.story;
+const PATH = ROUTES.showcase;
 /** The story exposes its stage as `window.__story` only in development or with `?debug`, which the frame counts need. */
-const DEBUG = `${ROUTES.story}?debug`;
+const DEBUG = `${ROUTES.showcase}?debug`;
 
 /** The frames the story's stage has drawn so far, or null where it has no WebGL. */
 const frames = (page: Page) => page.evaluate(() => (window as unknown as { __story?: { frames: number } }).__story?.frames ?? null);
@@ -131,18 +131,12 @@ test("the story opens on a quotation and draws every chapter's chart without err
   // The story ends on the Pale Blue Dot: its quotation is the last one on the page, and only the sources follow.
   await expect(page.locator(".story blockquote").last()).toHaveText(QUOTES.paleblue.text);
   await expect(page.locator("#coda .story-quote")).toHaveCount(0);
-  // The name closes the page: decorative, the last thing in it, below the footer, and cut by the page's bottom edge.
-  const wordmark = page.locator(".story-wordmark");
+  // The name closes the page: decorative, the last thing in the footer, at the page's bottom edge.
+  const wordmark = page.locator("footer > :last-child");
+  await expect(wordmark).toHaveClass("site-wordmark");
   await expect(wordmark).toHaveAttribute("aria-hidden", "true");
-  const end = await wordmark.evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    const footer = document.querySelector("footer")?.getBoundingClientRect();
-    const text = (el.firstElementChild as HTMLElement).getBoundingClientRect();
-    return { bottom: box.bottom + scrollY, page: document.documentElement.scrollHeight, belowFooter: !!footer && box.top >= footer.bottom - 1, cut: text.bottom > box.bottom };
-  });
-  expect(Math.abs(end.page - end.bottom)).toBeLessThanOrEqual(2);
-  expect(end.belowFooter).toBe(true);
-  expect(end.cut).toBe(true);
+  const gap = await wordmark.evaluate((el) => document.documentElement.scrollHeight - (el.getBoundingClientRect().bottom + scrollY));
+  expect(Math.abs(gap)).toBeLessThanOrEqual(2);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
@@ -538,7 +532,7 @@ test("a phone's address bar never moves the scene: the stage fills the large vie
 });
 
 test("the Markdown twin carries the whole story, its data, its quotations and its licences", async ({ request }) => {
-  const response = await request.get(withBase("/story.md"));
+  const response = await request.get(withBase("/showcase.md"));
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("text/markdown");
   const body = await response.text();

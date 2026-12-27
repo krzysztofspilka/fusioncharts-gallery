@@ -3,282 +3,362 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const relationshipContent: Record<string, ChartContent> = {
   "heat-map": {
     description:
-      "Take a table and replace the numbers with colors. Now you see where things happen without reading a cell. Rows and columns are two categories, such as day and hour. In this example they are the blocks of the periodic table and the time when the elements were found. One column glows from top to bottom: the 1800s, with 50 of the 118 elements. The single hottest cell is the p-block of that century, with 16. Color shows patterns well and exact values badly, so print the numbers if people need them. For two or three rows, grouped columns say it better.",
-    bestFor: {
-      intro: "It answers where the busy spots are when two categories meet.",
-      points: [
-        "Support: calls by weekday and hour",
-        "Retail: sales by store and product group",
-        "Web: visits by country and month",
-        "HR: absences by team and week",
-        "Manufacturing: defects by machine and shift",
-      ],
-    },
+      "A heat map represents the values of a table as colors. The rows and columns are two categories, and the color of each cell represents the value where they meet. Patterns that are difficult to find in a table of numbers become visible.\n\nThis example counts the chemical elements by periodic-table block and era of discovery. The 1800s have the highest count in every block, with 50 of the 118 elements in total. The highest single value, 16, belongs to the p-block in that century.\n\nColors show patterns well but exact values poorly, so data labels are advisable when the figures matter. For a table with only two or three rows, a multi-series column chart is a better choice.",
+    components: [
+      "Cells: the number of elements for one block and one era",
+      "Rows: the four blocks of the periodic table",
+      "Columns: the eras of discovery, from before 1700 to 1950 onwards",
+      "Data labels: the exact count in each cell",
+      "Color legend: the scale from fewer elements to more",
+    ],
+    bestFor: [
+      "Customer support: calls by weekday and hour",
+      "Retail: sales by store and product group",
+      "Web analytics: visits by country and month",
+      "Human resources: absences by team and week",
+      "Manufacturing: defects by machine and shift",
+    ],
   },
   "advanced-heat-map": {
     description:
-      "A heat map can carry a whole history. This one has 25 countries as rows and 15 years as columns, and the color is the share of electricity that comes from the sun. The rows are sorted by the year a country first reached 1%, so the change of color runs down the page like a staircase. Then the late starters stand out. Hungary had practically nothing in 2010 and leads the list in 2024 with 24.2%. The color steps grow by about three times each, otherwise the early years would all look empty. Explain a scale like that in the key. To follow one country closely, draw its line.",
-    bestFor: {
-      intro: "It shows who started when, and how fast they caught up.",
-      points: [
-        "Product: feature adoption by customer and month",
-        "Public health: vaccination by region and year",
-        "Finance: share of digital payments by branch",
-        "HR: completed training by team and quarter",
-        "Energy: use of heat pumps by district",
-      ],
-    },
+      "An advanced heat map shows how a value develops for many items over a long period. Each row represents one item and each column one year. Sorted rows and a color scale with unequal steps make early and late developments visible in the same chart.\n\nThis example shows the share of electricity from solar power in 25 countries over 15 years. The rows follow the year in which a country first reached 1%, so the change of color moves down the chart in steps. Hungary had almost no solar power in 2010 and has the highest share in 2024, at 24.2%.\n\nA color scale with unequal steps requires a clear key. To follow a single country in detail, a line chart is a better choice.",
+    components: [
+      "Cells: the solar share of one country in one year",
+      "Rows: the 25 countries, sorted by the year in which they reached 1%",
+      "Columns: the years from 2010 to 2024",
+      "Color key: a scale on which each step is about three times the previous one",
+      "Dashed line: the date on which the Paris Agreement was adopted",
+    ],
+    bestFor: [
+      "Software: feature adoption by customer and month",
+      "Public health: vaccination coverage by region and year",
+      "Retail banking: the share of digital payments by branch and quarter",
+      "Telecommunications: fiber coverage by municipality and year",
+      "Housing: the share of homes with heat pumps by district and year",
+    ],
   },
   "tree-map": {
     description:
-      "A tree map fills a rectangle with smaller ones, and the area of each is its value. Groups sit together, so you see the big parts and the family they belong to in one look. It is at its best when a few items take up nearly everything. Here the tiles are the known moons of the planets. Saturn has 293, more than all the others together, and Earth's single moon is a sliver in the corner. Areas are hard to compare when they are close. If the ranking matters, use bars. If the levels matter more than the sizes, try a sunburst.",
-    bestFor: {
-      intro: "It answers what takes up the space, when there are too many items for a pie.",
-      points: [
-        "IT: disk space by folder and file",
-        "Finance: a portfolio by sector and share",
-        "Retail: sales by category and product",
-        "Budgeting: spending by department and purpose",
-        "Web: size of the files on a page",
-      ],
-    },
+      "A tree map shows a hierarchy as rectangles inside a larger rectangle. The area of each tile represents its value, and the tiles of one group lie together. The chart is most effective when a few items account for most of the total.\n\nThis example shows the known moons of the planets, grouped by type of planet. Saturn has 293 known moons, more than all other planets combined. The tile for the single moon of Earth is barely visible.\n\nAreas of similar size are difficult to compare, so a bar chart is a better choice for a ranking. When the levels of the hierarchy matter more than the sizes, a sunburst chart is clearer.",
+    components: [
+      "Tiles: the planets, with an area that represents the number of known moons",
+      "Group headers: the type of planet above its tiles",
+      "Colors: one for each type of planet",
+      "Tile labels: the names of the planets, where the tile offers enough space",
+    ],
+    bestFor: [
+      "IT administration: disk space by folder and file",
+      "Asset management: a portfolio by sector and company",
+      "Grocery retail: sales by category and product",
+      "Government: spending by ministry and program",
+      "Web development: the size of a page by file type and file",
+    ],
   },
   "sunburst": {
     description:
-      "Start in the middle and work your way out. The center is the whole, the first ring divides it into groups, and each ring after that divides them again. The wider a segment, the larger its share of the one inside it. This sunburst is your skeleton with its 206 bones. More than half are in the limbs. The arms with the hands have 60, as many as the legs with the feet. Names in narrow segments get cut off, so keep them short. With more than three or four rings, or with hundreds of items, a tree map gives you more room.",
-    bestFor: {
-      intro: "Use it to break a whole down level by level.",
-      points: [
-        "Finance: budget by department, then team",
-        "Web: paths people take from the home page",
-        "HR: staff by region, then country",
-        "Retail: sales by category, then brand",
-        "IT: storage by drive, then folder",
-      ],
-    },
+      "A sunburst chart shows a hierarchy as concentric rings. The center represents the whole, and each ring divides the previous level into its parts. The wider a segment, the larger its share.\n\nThis example divides the 206 bones of the human skeleton by region. More than half of the bones belong to the limbs. The arms and hands contain 60 bones, the same number as the legs and feet.\n\nNarrow segments offer little space, so labels should be short. For more than three or four rings, or for hundreds of items, a tree map is a better choice.",
+    components: [
+      "Center: the complete skeleton",
+      "Inner ring: the two main divisions, the core and the limbs",
+      "Outer ring: the regions within each division, such as the spine",
+      "Segment width: the number of bones",
+      "Colors: one for each main division, in two shades for its regions",
+    ],
+    bestFor: [
+      "Corporate finance: a budget by department and team",
+      "Digital marketing: visitor paths from the home page, step by step",
+      "Human resources: employees by region and country",
+      "Fashion retail: sales by category and brand",
+      "Environmental reporting: emissions by sector and source",
+    ],
   },
   "sankey-diagram": {
     description:
-      "In a Sankey diagram everything flows. A band runs from where something comes from to where it goes, and its width is the amount. Follow the wide bands first, then look for the thin ones. The example is a true story. In 1915 Shackleton's ship sank in the Antarctic ice with 28 men stranded. Six sailed off in a small boat to get help and 22 waited on an island. At the end all the bands meet in one block, because every man was saved. What goes into a step has to come out again. If you only need how many are left at each step, use a funnel.",
-    bestFor: {
-      intro: "It answers where things come from and where they end up.",
-      points: [
-        "Energy: from fuel to use, with the losses",
-        "Web: how visitors move through a site",
-        "Finance: from revenue through costs to profit",
-        "Hiring: where candidates come from and where they drop out",
-        "Logistics: goods from factory to depot to shop",
-      ],
-    },
+      "A Sankey diagram shows how a quantity moves from one stage to the next. Each link connects two nodes, and its width represents the amount that flows between them. The amount that enters an intermediate node is equal to the amount that leaves it.\n\nThis example follows the 28 men of Shackleton's Endurance, whose ship sank in the Antarctic ice in 1915. Six men sailed for help in a small boat, and 22 waited on an island. All links end in one node, because every man survived.\n\nA Sankey diagram is useful when a quantity divides or merges. When only the number that remains at each step matters, a funnel chart is a better choice.",
+    components: [
+      "Nodes: the groups of men and the places they reached",
+      "Links: the movement of men from one node to the next",
+      "Link width: the number of men",
+      "Node labels: the name of each group or place",
+      "Legend: the color of each node",
+    ],
+    bestFor: [
+      "E-commerce: visitors from the landing page to purchase or exit",
+      "Corporate finance: revenue through costs to net profit",
+      "Recruitment: applicants by source and by result of each stage",
+      "Logistics: goods from factory through depot to store",
+      "Higher education: students from first subject to final degree",
+    ],
   },
   "advanced-sankey-diagram": {
     description:
-      "Once the simple version makes sense, this is what a real one looks like. It follows Sweden's energy in 2024 through four stages, from fuel to final use, and some bands skip a stage. Start on the left and let the thick bands lead you. Nuclear fuel is the largest source at 141.7 TWh, yet a big part of it never reaches anybody. On the right side, losses come to about 120 TWh, and all homes and services use only a little more. Past about twenty blocks it becomes a plate of spaghetti, so group the small ones.",
-    bestFor: {
-      intro: "It shows a whole system on one page, with its losses.",
-      points: [
-        "Energy: a whole country or a single plant",
-        "Water: from source through treatment to homes",
-        "Public money: from taxes through budgets to services",
-        "Recycling: what is collected and what is reused",
-        "Manufacturing: materials that become products or waste",
-      ],
-    },
+      "An advanced Sankey diagram shows the flows of a complete system across several stages. The width of each link represents its amount, and some links skip a stage. Losses have a node of their own, so the diagram also shows what does not reach the final use.\n\nThis example follows energy in Sweden in 2024 from source to final use. The widest link carries 141.7 TWh from nuclear fuel to thermal plants. Losses amount to about 120 TWh, almost as much as homes and services use.\n\nWith more than about 20 nodes, the links of a Sankey diagram become difficult to follow. Smaller nodes should then be combined.",
+    components: [
+      "Nodes: the energy sources, conversion steps and final uses",
+      "Links: the energy that moves between two nodes",
+      "Link width: the amount of energy in TWh",
+      "Link colors: a gradient between the colors of the two connected nodes",
+      "Losses node: the energy lost at all stages",
+    ],
+    bestFor: [
+      "Energy agencies: national fuel supply by conversion step and final use",
+      "Water utilities: water from source through treatment to consumers, with leakage",
+      "Public finance: taxes through budgets to public services",
+      "Waste management: collected materials by treatment and reuse",
+      "Chemical industry: raw materials that become products, by-products or waste",
+    ],
   },
   "chord-diagram": {
     description:
-      "A chord diagram shows who trades with whom. The members stand around a circle, and a ribbon joins each pair. It can be wide on one side and narrow on the other, because each direction has its own amount. The example is the electricity traded by the Nordic countries in 2025. Here the length of a country's arc is what it receives, so Denmark has the longest one. Sweden is the big giver: it sends 10.61 TWh to Finland and gets 0.66 back. Say in the title whether the arc means sent or received. With more than ten members, use a table with colored cells.",
-    bestFor: {
-      intro: "It answers who gives and who takes, for every pair in a group.",
-      points: [
-        "Trade: goods between a group of countries",
-        "Telecom: customers moving between providers",
-        "HR: people changing teams inside a company",
-        "Transport: trips between city districts",
-        "Banking: payments between branches",
-      ],
-    },
+      "A chord diagram shows the flows between the members of a group. The members form a circle, and a ribbon connects each pair. The two ends of a ribbon can differ in width, because each direction has its own amount.\n\nThis example shows the electricity traded between Nordic countries in 2025. The length of an arc represents the electricity that a country received, so Denmark has the longest arc. Sweden sent 10.61 TWh to Finland and received 0.66 TWh in return.\n\nThe title or subtitle should state whether an arc represents the amount sent or received. For more than ten members, a heat map is a better choice.",
+    components: [
+      "Arcs: the countries, with a length that represents the electricity received",
+      "Ribbons: the trade between two countries",
+      "Ribbon width: the amount in each direction",
+      "Labels: the name of each country outside the circle",
+      "Subtitle: the meaning of the arc length",
+    ],
+    bestFor: [
+      "International trade: exports between the members of a trade agreement",
+      "Telecommunications: customers who change from one provider to another",
+      "Human resources: internal transfers between departments",
+      "Urban transport: trips between city districts",
+      "Banking: payments between member banks",
+    ],
   },
   "radar": {
     description:
-      "A radar chart puts several scores on spokes around a center and joins them up. Each contestant becomes a shape, and you compare shapes: round means balanced, spiky means a specialist. It fits the decathlon perfectly. Here the last two world record holders are set against each other in all ten events. Ashton Eaton bulges out where running matters, and Kevin Mayer where you throw or jump up high. Mayer has 81 points more in total, though each of them won five events. The order of the spokes shapes the picture, so never judge by the filled area. For single scores, bars are easier.",
-    bestFor: {
-      intro: "It sets the strengths and weaknesses of two or three contestants against each other.",
-      points: [
-        "HR: skills of a candidate against the job profile",
-        "Product: your product and a rival on six criteria",
-        "Sport: two players on the same statistics",
-        "Quality: an audit this year and last",
-        "Food: the taste of two coffees",
-      ],
-    },
+      "A radar chart compares items on several measures, each with an axis that starts at a common center. The values of one item form a closed shape. A regular shape indicates balanced values, and a sharp point indicates a particular strength.\n\nThis example compares the last two world records in the decathlon across all ten events. Ashton Eaton scored more in every running event, and Kevin Mayer in every throwing event. Each athlete leads in five events, and Mayer has 81 points more in total.\n\nThe order of the axes influences the shape, so the filled area is not a reliable measure. For the scores of a single item, a bar chart is easier to read.",
+    components: [
+      "Shapes: the scores of the two athletes",
+      "Axes: the ten events, arranged around the center",
+      "Points: the score in one event, farther from the center for a higher score",
+      "Event names: labels in the color of the athlete who scored more",
+      "Legend: the two athletes, where pointing at a name fades the other shape",
+    ],
+    bestFor: [
+      "Recruitment: the skills of a candidate against the job profile",
+      "Product marketing: two competing products on the same criteria",
+      "Sports coaching: two players on the same performance statistics",
+      "Quality management: audit scores by area for two consecutive years",
+      "Food industry: the flavor profiles of two coffees",
+    ],
   },
   "marimekko": {
     description:
-      "This one looks like a stacked column chart where somebody pulled the columns to different widths. That is the idea: the width of a column is its total, and the blocks inside are shares. So you see at once how big each group is and what it consists of. The example has the four countries with the most World Heritage sites. Italy is the widest, with 62. In China a quarter of the sites are natural ones, far more than anywhere else here. It works for a few wide columns. With ten narrow ones, a 100% stacked bar with the totals in the labels does better.",
-    bestFor: {
-      intro: "It shows the size of each group and its makeup in one picture.",
-      points: [
-        "Strategy: market size by region, split by supplier",
-        "Finance: revenue by division, split by product",
-        "Retail: sales by store type, split by category",
-        "Energy: demand by sector, split by source",
-        "Media: ad spend by channel, split by brand",
-      ],
-    },
+      "A Marimekko chart is a stacked column chart in which the width of each column represents the total of its category. The blocks within a column show how that total is divided. The size and the composition of each category are therefore visible together.\n\nThis example shows the four countries with the most World Heritage sites, divided by type of site. Italy has the widest column, with 62 sites. In China about a quarter of the sites are natural, a much larger share than in the other three countries.\n\nA Marimekko chart is suitable for a small number of wide columns. For ten or more narrow columns, a 100% stacked bar chart with totals in the labels is a better choice.",
+    components: [
+      "Columns: the countries, with a width that represents the total number of sites",
+      "Blocks: the share of each type of site within a country",
+      "Category axis: the country names with their totals",
+      "Value axis: the share of the sites of each country",
+      "Legend: the three types of site",
+    ],
+    bestFor: [
+      "Strategy consulting: market size by region, divided by supplier",
+      "Corporate finance: revenue by division, divided by product line",
+      "Retail: sales by store format, divided by category",
+      "Energy: demand by sector, divided by source",
+      "Advertising: spending by channel, divided by brand",
+    ],
   },
   "calendar-heat-map": {
     description:
-      "Give every day of the year a little square and color it by its value. Weeks run from left to right and weekdays from top to bottom. That arrangement does the work, because habits show up as stripes. The example has US births per day in the second half of 2003. The two rows at the bottom are pale all the way, since fewer babies are born at weekends. The palest square of all is Christmas Day, with 6,628 births. On an ordinary Thursday there were about twice as many. The colors won't tell you the trend over the months. For that, draw a line with a seven-day average.",
-    bestFor: {
-      intro: "It answers which days are different, and whether there is a weekly rhythm.",
-      points: [
-        "Support: tickets per day",
-        "Software: commits or releases per day",
-        "Retail: sales per day, with holidays standing out",
-        "Fitness: minutes of exercise per day",
-        "Energy: power use per day of the year",
-      ],
-    },
+      "A calendar heat map shows one value for each day, with weeks as columns and weekdays as rows. The color of a cell represents the value of that day. Weekly patterns appear as horizontal bands, and unusual days as single cells in a different shade.\n\nThis example shows the number of births per day in the United States in the second half of 2003. The two rows for the weekend stay near the low end of the color scale, because fewer births take place on those days. The lowest value, 6,628 on Christmas Day, is about half that of an ordinary Thursday.\n\nA calendar heat map does not show a gradual trend clearly. For the development over several months, a line chart with a seven-day average is a better choice.",
+    components: [
+      "Cells: the number of births on one day",
+      "Rows: the days of the week, from Monday to Sunday",
+      "Columns: the weeks, from 30 June 2003",
+      "Color legend: the scale from fewer births to more",
+      "Tooltips: the date and the exact number of births",
+    ],
+    bestFor: [
+      "Customer support: tickets per day, to plan weekend shifts",
+      "Software development: releases per day over a year",
+      "Retail: sales per day, with public holidays visible",
+      "Fitness applications: minutes of exercise per day",
+      "Power supply: electricity consumption per day",
+    ],
   },
   "correlation-matrix": {
     description:
-      "This is a good first look at a table with many measures. Every measure is set against every other one, and the color says how closely the two move together. Near 1 they rise and fall together. Near −1 one goes up while the other goes down, and around 0 there is no clear link. The example uses four body measurements of 342 penguins. The strongest pair is flipper length and body mass, at 0.87. The table repeats itself across the diagonal, so you need to read only half. One number can fool you, so draw a scatter plot of any pair you care about.",
-    bestFor: {
-      intro: "It answers which of your measures move together, before you look any deeper.",
-      points: [
-        "Data science: picking the inputs of a model",
-        "Finance: how the shares in a portfolio move together",
-        "Marketing: channels against sales",
-        "Manufacturing: settings of a machine against quality",
-        "Research: answers in a long questionnaire",
-      ],
-    },
+      "A correlation matrix shows how closely each pair of measures in a data set is related. Two measures with a value near 1 rise and fall together, while a value near −1 means that one rises as the other falls. A value around 0 indicates no clear relationship.\n\nThis example compares four body measurements of 342 penguins. The strongest correlation, 0.87, is between flipper length and body mass. Each value appears twice, on either side of the diagonal, so half of the matrix is sufficient.\n\nA single coefficient can conceal important details. Before any conclusion about a pair of measures, a scatter plot of that pair is advisable.",
+    components: [
+      "Cells: the correlation between two measures",
+      "Rows and columns: the same four measures in the same order",
+      "Diagonal: the correlation of each measure with itself, which is always 1",
+      "Data labels: the coefficient with two decimals",
+      "Color legend: the scale from −1 to 1",
+    ],
+    bestFor: [
+      "Data science: candidate input variables for a predictive model",
+      "Portfolio management: price movements of the shares in a portfolio",
+      "Marketing analytics: spending by channel together with sales",
+      "Process engineering: machine settings together with product quality",
+      "Survey research: answers to related questions in a questionnaire",
+    ],
   },
   "confusion-matrix": {
     description:
-      "A confusion matrix checks predictions against what really happened. One side is the forecast, the other is the truth, and the right calls sit on the diagonal. Everything off the diagonal is a mistake, and you see which kind. The forecaster here is Phil, the famous groundhog, over ten years. He was right three times. Six times he announced more winter, and spring came early. A plain \"30% correct\" would never tell you that he errs in one direction. That matters whenever one type of mistake costs more than the other. If you only want to compare two models quickly, a table with a few key rates is enough.",
-    bestFor: {
-      intro: "It tells you in which way a prediction goes wrong, and not just how often.",
-      points: [
-        "Medicine: a test result against the real diagnosis",
-        "Banking: payments flagged as fraud against real fraud",
-        "Email: what the spam filter caught and what it missed",
-        "Manufacturing: automatic inspection against a manual check",
-        "Machine learning: how a classifier mixes up its classes",
-      ],
-    },
+      "A confusion matrix compares predictions with actual outcomes. One axis represents the prediction and the other the outcome, so correct predictions lie on the diagonal. Every other cell shows one type of error.\n\nThis example evaluates ten forecasts by Punxsutawney Phil, a groundhog that traditionally predicts the end of winter. Three forecasts were correct. In six years the forecast was more winter but spring came early, so most of the errors have the same direction.\n\nA confusion matrix is most useful when one type of error has greater consequences than another. For a quick comparison of two models, a table with a few key rates is sufficient.",
+    components: [
+      "Cells: the combinations of forecast and outcome, in a stronger color for a higher count",
+      "Columns: the forecast, either early spring or more winter",
+      "Rows: the actual weather, in the same two categories",
+      "Diagonal: the correct forecasts",
+      "Data labels: the number of years printed in each cell",
+    ],
+    bestFor: [
+      "Medicine: diagnostic test results against confirmed diagnoses",
+      "Banking: payments flagged as fraud against confirmed fraud",
+      "Email security: messages marked as spam against actual spam",
+      "Manufacturing: automatic inspection results against manual checks",
+      "Machine learning: predicted classes against labeled test data",
+    ],
   },
   "vertical-sankey": {
     description:
-      "The same flowing bands as in a normal Sankey, but they run down the page. That feels natural for things that fall or drain, and it fits a tall, narrow space. Start at the top with everything, and watch it split. The example follows the sunlight that reaches the Earth, about 340 watts for every square meter. Some 30% is thrown back into space, mostly by clouds and air. Of the rest, 163.3 watts end up in the ground and the sea. Names have less room here than in the horizontal layout. If yours are long, turn the diagram on its side again.",
-    bestFor: {
-      intro: "It follows one total as it divides on its way down.",
-      points: [
-        "Water: from rain to rivers and soil",
-        "Finance: from gross pay to what lands in the account",
-        "Healthcare: from first contact to treatment",
-        "Manufacturing: from raw material to finished part",
-        "Support: from first line to the specialists",
-      ],
-    },
+      "A vertical Sankey diagram shows how a total divides from top to bottom. The complete quantity enters at the top, and each level below shows its parts. The width of a link represents its amount, and the layout suits narrow spaces.\n\nThis example follows the sunlight that reaches Earth, about 340 watts per square meter. About 30% is reflected into space, mostly by clouds and air. The land and the sea absorb 163.3 watts per square meter, the largest part of the remainder.\n\nThe vertical layout offers less space for names than the horizontal one. For long names, a horizontal Sankey diagram is a better choice.",
+    components: [
+      "Nodes: the points at which sunlight is reflected or absorbed",
+      "Links: the energy that passes from one level to the next",
+      "Link width: the amount in watts per square meter",
+      "Levels: three stages, from incoming sunlight to its destination",
+      "Node labels: the name inside each node",
+    ],
+    bestFor: [
+      "Hydrology: rainfall that becomes runoff, evaporation or groundwater",
+      "Payroll: gross pay divided into taxes, contributions and net pay",
+      "Healthcare: patients from first contact to specialist treatment",
+      "Metal production: raw material that becomes finished parts or scrap",
+      "IT support: tickets from the first line to specialist teams",
+    ],
   },
   "org-chart": {
     description:
-      "Boxes and lines, with each box hanging under the one it belongs to. You know it from companies, but it fits anything that has a clear parent. Read down to see what a group contains, or start with one box and read up. The example is part of the family tree of carnivores. Follow the hyena upward and you land with the cats, although it looks like a dog. Bears go with the dogs. Keep it to three or four levels per page and use short names. If some boxes have two parents, this chart can't show it properly, and a network diagram is the better choice.",
-    bestFor: {
-      intro: "It answers who or what belongs under whom.",
-      points: [
-        "HR: teams and who they report to",
-        "Biology: species and the families they belong to",
-        "IT: a system and its parts",
-        "Education: subjects and the courses inside them",
-        "Law: a holding company and its subsidiaries",
-      ],
-    },
+      "An org chart shows a hierarchy as boxes connected by lines. Each box is placed below the unit to which it belongs. The structure is common in companies, but suits any system in which every item has one parent.\n\nThis example shows part of the family tree of carnivores. Hyenas belong to the cat-like group, although they resemble dogs. Bears belong to the dog-like group.\n\nAn org chart is most legible with three or four levels and short names. When an item has two parents, a network graph is a better choice.",
+    components: [
+      "Boxes: the groups of animals",
+      "Connecting lines: the link between each group and its parent",
+      "Levels: three rows, from the order at the top to the families",
+      "Colors: one for each main branch",
+    ],
+    bestFor: [
+      "Human resources: teams and their reporting lines",
+      "Biology: species and the families to which they belong",
+      "IT architecture: a system and its components",
+      "Higher education: faculties with their departments and courses",
+      "Corporate law: a holding company and its subsidiaries",
+    ],
   },
   "risk-matrix": {
     description:
-      "Here is a heat map with words in place of numbers. Two categories cross, and the color of the cell names a level, such as light or strict. Find your row and column, and the cell tells you what applies. The example is the rulebook for space missions. An orbiter around Mars falls under medium rules and a lander under strict ones, so that no microbes from Earth travel along. For asteroids that were once heated there are none. Stop at four or five levels, because people have to keep the colors in mind. If the levels come from real measurements, show the numbers in an ordinary heat map.",
-    bestFor: {
-      intro: "It turns a set of rules into something you can look up in seconds.",
-      points: [
-        "Safety: likelihood of an accident against its harm",
-        "IT: urgency against impact of an incident",
-        "Projects: risks by chance and cost",
-        "Healthcare: patient group against level of care",
-        "Compliance: type of data against who may see it",
-      ],
-    },
+      "A risk matrix assigns a named level to every combination of two categories. The row and the column identify the case, and the color of the cell shows the level that applies. Readers can therefore find the rule for a case quickly.\n\nThis example shows the planetary protection rules for space missions. An orbiter around Mars is subject to medium rules and a lander to strict ones, so that no microbes from Earth reach the planet. For heated asteroids the level is none.\n\nA risk matrix should have no more than four or five levels, because readers must remember the meaning of each color. When the levels come from measurements, a heat map with the values is a better choice.",
+    components: [
+      "Cells: the level of protection for one target and one type of mission",
+      "Rows: the target of the mission, such as Mars",
+      "Columns: the type of mission, such as a sample return",
+      "Cell labels: the official category, such as IV",
+      "Legend: the four levels, from none to strict",
+    ],
+    bestFor: [
+      "Occupational safety: the likelihood of an accident against its severity",
+      "IT service management: the urgency of an incident against its impact",
+      "Construction: project risks by probability and cost",
+      "Hospital hygiene: patient group against required precautions",
+      "Data protection: type of data against access rights",
+    ],
   },
   "packed-bubble": {
     description:
-      "Circles pushed together like balloons in a box. The bigger the circle, the bigger the number, and the place it lands in means nothing. The example shows medals from the Paris Olympics, with a flag on each circle. The United States has 126 and China 91, and those two are what you see first. Then the eye starts to wander, because nobody can rank circles of nearly the same size. That's fine for a welcome page and annoying for an analyst. For anything that has to be compared, use bars. If the parts add up to a whole, use a treemap.",
-    bestFor: {
-      intro: "It shows who the giants are among many.",
-      points: [
-        "Sport: medals or titles by team",
-        "Web: visits by article",
-        "Marketing: mentions by brand",
-        "Finance: spending by supplier",
-        "Media: topics of the week",
-      ],
-    },
+      "A packed bubble chart shows values as circles placed close together, without axes. The area of a circle represents its value, and its position carries no data. The largest items stand out first.\n\nThis example shows the medals of the 22 most successful teams at the Paris 2024 Olympic Games. The United States leads with 126 medals, followed by China with 91.\n\nCircles of similar size are difficult to rank, so a bar chart is a better choice for exact comparison. When the parts add up to a whole, a tree map is clearer.",
+    components: [
+      "Circles: one for each team",
+      "Circle area: the total number of medals",
+      "Flags: the team that each circle represents",
+      "Labels: the team names on the largest circles",
+      "Tooltips: the number of medals of each kind",
+    ],
+    bestFor: [
+      "Sports media: medals or titles by team",
+      "Publishing: page views by article",
+      "Brand monitoring: mentions in social media by brand",
+      "Procurement: spending by supplier",
+      "Event planning: proposed topics by number of votes",
+    ],
   },
   "network-graph": {
     description:
-      "Circles are things and lines are relations. The layout pulls friends together and pushes strangers apart, so groups appear on their own. The example is a real group of 62 dolphins in New Zealand, watched from 1994 to 2001. A line joins two that often swim together. You see a green group on the right, and only a few animals link it to the rest. Those are often the interesting ones. The position itself has no meaning, only the lines do. Beyond a hundred or so nodes you get a hairball. Then filter first, or show the links in a heat map.",
-    bestFor: {
-      intro: "It answers who knows whom, and who holds the groups together.",
-      points: [
-        "HR: who asks whom for advice",
-        "IT: which services depend on each other",
-        "Finance: accounts that send money around",
-        "Research: authors who write together",
-        "Biology: animals that stay together",
-      ],
-    },
+      "A network graph shows the relations between items as circles connected by lines. The layout places connected items close together and separates the others, so groups become visible. The exact position of a circle carries no data.\n\nThis example shows 62 dolphins in New Zealand, observed from 1994 to 2001. A line connects two animals that often swim together. Community 1, on the right, is connected to the rest by only a few animals.\n\nWith more than about 100 circles, the lines become too dense to follow. A filter, or a heat map of the connections, is then a better choice.",
+    components: [
+      "Circles: one for each dolphin, larger for an animal with more companions",
+      "Lines: pairs of dolphins that often swim together",
+      "Colors: the community of each dolphin",
+      "Name labels: the name below each circle",
+      "Legend: the four communities",
+    ],
+    bestFor: [
+      "Organizational development: requests for advice between employees",
+      "Software architecture: dependencies between services",
+      "Fraud prevention: transfers between bank accounts",
+      "Academic publishing: researchers who publish together",
+      "Wildlife research: associations between animals in a population",
+    ],
   },
   "venn-diagram": {
     description:
-      "Circles that overlap where two groups have something in common. The number in each area says how many belong there. In the example the three circles are the hosts of three events: both Olympic Games and the men's World Cup. Eight countries have hosted all of them, and they sit in the middle. China is the only one with both Games and no World Cup. The circles are not drawn to scale, and the chart says so. Three circles are the limit. With four or more sets, nobody can follow the borders, and a table with check marks is better.",
-    bestFor: {
-      intro: "It answers who belongs to one group, and who belongs to several.",
-      points: [
-        "Marketing: customers who bought both products",
-        "HR: skills that people share",
-        "Research: studies that meet your criteria",
-        "Education: comparing two or three ideas",
-        "IT: users who have access to several systems",
-      ],
-    },
+      "A Venn diagram shows what two or three groups have in common. Each circle represents one group, and an overlap contains the members that belong to more than one. The number in each area gives the count of its members.\n\nThis example compares the countries that have hosted the Olympic Games and the men's World Cup, with separate circles for the Summer and Winter Games. Eight countries have hosted all three events. China is the only country that has hosted both Olympic Games but no World Cup.\n\nA Venn diagram is suitable for no more than three groups. For four or more, a table with check marks is a better choice.",
+    components: [
+      "Circles: the host countries of each event, not drawn to scale",
+      "Overlaps: the countries that have hosted more than one event",
+      "Numbers: the count of countries in each area",
+      "Group names: the event that each circle represents",
+      "Tooltips: the names of the countries in each area",
+    ],
+    bestFor: [
+      "Marketing: customers who bought one product or both",
+      "Talent management: skills that two teams share",
+      "Scientific reviews: studies that meet several selection criteria",
+      "Education: the common features of two or three concepts",
+      "Identity management: users with access to several systems",
+    ],
   },
   "arc-diagram": {
     description:
-      "Everybody stands in one line, and an arc joins those who have to do with each other. The thicker the arc, the more they do. The example is Shakespeare's A Midsummer Night's Dream. Two characters are joined when one answers the other. The fattest arc is between Bottom and Quince, with 47 replies. Most arcs are short, since lovers talk to lovers and fairies to fairies, and only a few long ones cross the whole stage. The order decides how it looks, so put friends next to each other. When every member has many links, use a network graph.",
-    bestFor: {
-      intro: "It shows whether links stay close or reach across the whole line.",
-      points: [
-        "Literature: who talks to whom",
-        "Software: modules that call each other",
-        "HR: teams that work together",
-        "Biology: genes that interact",
-        "Transport: connections between stops on a line",
-      ],
-    },
+      "An arc diagram shows the links between items that are arranged along one line. Each arc connects two items, and its thickness represents the strength of the link. Short arcs connect neighbors, and long arcs connect distant items.\n\nThis example shows which characters answer each other in A Midsummer Night's Dream by Shakespeare. The thickest arc connects Bottom and Quince, with 47 replies. Most arcs are short, because the characters speak mainly within their own group.\n\nThe order of the items determines how readable an arc diagram is, so related items should be neighbors. When every item has many links, a network graph is a better choice.",
+    components: [
+      "Dots: the characters, arranged in one row",
+      "Arcs: pairs of characters who answer each other",
+      "Arc thickness: the number of replies",
+      "Dot colors: the group of each character, such as lovers or fairies",
+      "Name labels: the character below each dot",
+      "Legend: the four groups of characters",
+    ],
+    bestFor: [
+      "Literary studies: dialogue between the characters of a play",
+      "Software engineering: calls between the modules of a program",
+      "Operations management: handovers between the steps of a process",
+      "Genetics: interactions between genes along a chromosome",
+      "Rail transport: journeys between the stations of one line",
+    ],
   },
   "radial-tree": {
     description:
-      "A family tree that grows outward from the middle. The first ring holds the main branches, the next one what belongs to them. A circle has more room on the outside, just where a tree needs it. The example is the solar system. The Sun is in the center, and at the ends are the moons larger than 1,000 km. Look at the giants: Jupiter has four of them and Saturn five, while Venus and Mercury have none. The angle carries no information. Names are harder to read around a circle, so if they matter, take a tree that runs from left to right.",
-    bestFor: {
-      intro: "It shows what belongs to what, starting from one center.",
-      points: [
-        "Company sites: the structure of a group",
-        "IT: folders and what is in them",
-        "Biology: a tree of species",
-        "Websites: pages below the home page",
-        "Education: a mind map around one idea",
-      ],
-    },
+      "A radial tree shows a hierarchy that extends outward from a center. The first ring contains the main branches, and each further ring contains the items that belong to them. The outer rings offer the most space, which suits a hierarchy that widens at each level.\n\nThis example shows the solar system, from the Sun to the moons with a diameter over 1,000 km. Jupiter has four such moons and Saturn has five. Venus and Mercury have none.\n\nThe angle of a branch carries no data, and names around a circle are more difficult to read. When the names matter, a tree that extends from left to right is a better choice.",
+    components: [
+      "Center: the Sun, from which all branches start",
+      "First ring: the groups of planets, such as the gas giants",
+      "Second ring: the planets and dwarf planets",
+      "Outer ring: the moons with a diameter over 1,000 km",
+      "Connecting lines: the link between each item and its parent",
+      "Colors: one for each group",
+    ],
+    bestFor: [
+      "Automotive: a vehicle with its assemblies and parts",
+      "Knowledge management: folders and their documents",
+      "Linguistics: language families and their languages",
+      "Web design: the pages of a site below the home page",
+      "Genealogy: the descendants of one ancestor by generation",
+    ],
   },
 };

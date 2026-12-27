@@ -154,13 +154,6 @@ export const ArrowRightIcon = (p: IconProps) => (
   </Svg>
 );
 
-
-export const ArrowUpIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 19V5M6 11l6-6 6 6" />
-  </Svg>
-);
-
 export const TerminalIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="4" width="18" height="16" rx="2" />

@@ -26,6 +26,7 @@ import {
   type Delta,
   type Status,
   type TimeRange,
+  useAlone,
 } from "@/components/dashboards/kit";
 import { FLEET, LINES, REAL_DAY, SCENARIO_TUNNEL, STATIONS, TUNNELS, driverOf, stationRate, trainNumber, TRAIN_LINE } from "@/components/dashboards/MetroControl.net";
 import { REAL_SOURCES } from "@/components/dashboards/MetroControl.data";
@@ -177,6 +178,7 @@ function stateHeadline(m: Metro, frame: Frame): { title: string; detail: string 
 export default function MetroControl() {
   const { mode } = useTheme();
   const narrow = useNarrow();
+  const alone = useAlone();
   const [range, setRange] = useState<TimeRange>("live");
   const [cursor, setCursor] = useState(0);
   const [replaying, setReplaying] = useState(false);
@@ -507,7 +509,7 @@ export default function MetroControl() {
                 className={cn(heroHeight, "w-full")}
                 version={`hero-${mode}-${narrow}`}
                 build={() => schematicSource(frame, mode, picked, narrow)}
-                events={heroEvents}
+                events={alone ? undefined : heroEvents}
                 {...reg("hero")}
               />
             </div>
@@ -516,7 +518,7 @@ export default function MetroControl() {
             <Key shape="triangle" color={statusHex("watch", mode)} label="2 to 5 min late" />
             <Key shape="diamond" color={statusHex("critical", mode)} label="Over 5 min late" />
             <Key shape="square" color={mode === "dark" ? "#9098aa" : "#5a6175"} label="Held or stopped" />
-            <Key shape="ring" color={SERIES.brand[mode]} label="Tunnel section, click to arm" />
+            {!alone && <Key shape="ring" color={SERIES.brand[mode]} label="Tunnel section, click to arm" />}
           </Keys>
           {sel && (
           <div className="mt-3">

@@ -5,7 +5,7 @@ import { BY_ALIAS, MAPS, TREE, WORLD, type MapRow } from "@/lib/map-tree";
 import { ROUTES } from "@/lib/routes";
 import { chartFacts, chartSections } from "@/lib/markdown/charts";
 import { behindIt } from "@/lib/markdown/behind-it";
-import { count, heading, itemLine, link, section, table, twin, type MarkdownSite } from "@/lib/markdown/format";
+import { count, heading, itemLine, link, points, section, table, twin, type MarkdownSite } from "@/lib/markdown/format";
 
 /** The Markdown twins of the Maps section: the overview, the Map explorer and each map example. */
 
@@ -64,11 +64,7 @@ export function mapExampleTwin(slug: string, site: MarkdownSite): string {
     !chart && (item.note || item.sources?.length)
       ? section("Sources", ...(item.note ? [item.note] : []), ...(item.note && item.sources?.length ? [""] : []), ...(item.sources ?? []).map((s) => `- ${link(s.name, s.url)}`))
       : [];
-  // The live examples open with what they show, then say how to use them. Map charts keep both paragraphs together.
-  const [shows, ...use] = item.about;
-  const notes = chart
-    ? [section("About this example", item.about.join("\n\n"))]
-    : [section("About this example", shows), ...(use.length ? [section("How to interact", use.join("\n\n"))] : [])];
+  const notes = [section("About this example", item.about.join("\n\n")), section("Where it works best", ...points(item.bestFor))];
   const elements = behindIt(item, site);
   const code = chart
     ? chartSections(slug, site)

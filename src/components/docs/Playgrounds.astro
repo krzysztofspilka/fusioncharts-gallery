@@ -1,0 +1,54 @@
+---
+import { ExternalIcon } from "@/components/Icon";
+import { withBase } from "@/lib/base-path";
+import { PLAYGROUNDS, PLAYGROUNDS_TAGLINE, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
+
+/**
+ * The highlighted panel on the docs home page: a tile for each playground, with its logo and its name. All of
+ * them open the same example in a new tab, which an icon in the corner says on hover. A tile is the button of a plain
+ * form that sends the example's files, so it works before any script has loaded.
+ */
+const TILE =
+  "pop-tile group relative flex h-full w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left";
+---
+
+<section aria-labelledby="playgrounds-title" class="play-panel relative overflow-hidden rounded-2xl border p-5 text-ink sm:p-7" data-playgrounds>
+  <span aria-hidden="true" class="pointer-events-none absolute -right-24 -top-40 size-112 rounded-full bg-[radial-gradient(closest-side,rgb(109_75_255/0.28),transparent)] dark:hidden"></span>
+  <span aria-hidden="true" class="pointer-events-none absolute -bottom-48 -left-24 size-112 rounded-full bg-[radial-gradient(closest-side,rgb(90_216_166/0.2),transparent)] dark:hidden"></span>
+  <div class="relative">
+    <h2 id="playgrounds-title" class="pop-heading">{PLAYGROUNDS_TITLE}</h2>
+    <p class="mt-1.5 text-muted">{PLAYGROUNDS_TAGLINE}</p>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {
+        PLAYGROUNDS.map(({ id, name, color = "var(--text)", opens }) => {
+          const Tile = "href" in opens ? "a" : "button";
+          const tile = (
+            <Tile class={TILE} {...("href" in opens ? { href: opens.href, target: "_blank", rel: "noopener noreferrer" } : { type: "submit" })}>
+              {/* A touch screen has no hover, so the icon always shows there. */}
+              <ExternalIcon size={14} className="absolute right-3 top-3 text-muted opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" />
+              <img src={withBase(`/brand/playgrounds/${id}.webp`)} alt="" width="56" height="56" decoding="async" class="size-9 shrink-0 rounded-lg ring-1 ring-black/8 dark:ring-white/15" />
+              <span class="text-sm font-semibold">
+                {name}
+                <span class="sr-only">, opens in a new tab</span>
+              </span>
+            </Tile>
+          );
+          return (
+            <li data-playground={id} style={`--pop: ${color}`}>
+              {"href" in opens ? (
+                tile
+              ) : (
+                <form action={opens.action} method="post" target="_blank" class="h-full">
+                  {Object.entries(opens.fields).map(([field, value]) => (
+                    <input type="hidden" name={field} value={value} />
+                  ))}
+                  {tile}
+                </form>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>

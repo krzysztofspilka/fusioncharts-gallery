@@ -12,7 +12,7 @@ This page has [every key](#all-keys), and four additions you make yourself:
 - [tooltips](#open-the-tooltip-with-the-keyboard) that open with keys
 - [detail charts](#drill-down-without-a-mouse) that take the focus
 
-Before you start, [set up the extension](/docs/accessibility/overview#set-it-up). Maps and FusionTime have [no stops of their own](#charts-without-keys).
+Before you start, [set up the extension](/docs/accessibility/overview#set-it-up). Maps and FusionStock have [no stops of their own](#charts-without-keys).
 
 ## The stops in a chart
 
@@ -218,12 +218,12 @@ A detail chart takes over the events of the first chart, so you write them once.
 
 ## Charts without keys
 
-Maps and FusionTime have no stops, and neither do some rarer chart types. The [list of types](/docs/accessibility/screen-readers#chart-types-with-sentences) names the ones that have them.
+Maps and FusionStock have no stops, and neither do some rarer chart types. The [list of types](/docs/accessibility/screen-readers#chart-types-with-sentences) names the ones that have them.
 
 For the others, offer the same actions elsewhere on the page:
 
 - a list of links that opens the same pages as a click on a map
-- a row of buttons that [picks the months](/docs/fusiontime/time-navigator) of a time series
+- a row of buttons that [picks the months](/docs/fusionstock/time-navigator) of a time series
 
 ## Common problems
 

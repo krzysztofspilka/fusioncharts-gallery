@@ -8,14 +8,6 @@
   box-shadow: 0 30px 80px -44px rgb(60 20 140 / 0.5);
   text-align: left;
 }
-.web-bench-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1rem;
-  padding: 0.75rem;
-}
 .web-bench-kinds {
   display: flex;
   gap: 0.35rem;
@@ -41,49 +33,6 @@
   background: #f3ebff;
   color: var(--web-brand-2);
 }
-.web-bench-looks {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.web-bench-swatch {
-  display: flex;
-  overflow: hidden;
-  width: 2.75rem;
-  height: 1.75rem;
-  border: 2px solid #fff;
-  border-radius: 99px;
-  box-shadow: 0 0 0 1.5px #cfc8ea;
-}
-.web-bench-swatch:hover,
-.web-bench-swatch[aria-pressed="true"] {
-  box-shadow: 0 0 0 2px var(--web-ink);
-}
-.web-bench-swatch i {
-  flex: 1;
-}
-.web-bench-hint {
-  position: absolute;
-  top: 5.5rem;
-  right: 8%;
-  padding: 0.55rem 1rem;
-  border-radius: 10px;
-  background: #ffe27a;
-  box-shadow: 0 10px 24px -10px rgb(35 20 80 / 0.35);
-  color: #1e0f3c;
-  font-weight: 700;
-  animation: web-bench-nudge 2.4s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes web-bench-nudge {
-  50% {
-    translate: 0 -0.5rem;
-  }
-}
-.web[data-motion="off"] .web-bench-hint {
-  animation: none;
-}
-
 /* Home's: four demos that take turns, on a sheet of glass over the ribbon. The line under a name fills until the next one's turn. */
 .web-live {
   position: relative;
@@ -137,10 +86,43 @@
 .web[data-motion="off"] .web-live {
   --clock: paused;
 }
+/* A replay moves on with every round of this clock. It has no picture. */
+.web-live-tick {
+  position: absolute;
+  animation: web-tick 1.6s linear infinite paused;
+}
+.web:not([data-motion="off"]) .web-live-tick[data-seen] {
+  animation-play-state: running;
+}
+@keyframes web-tick {
+  to {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-live-tick {
+    animation: none;
+  }
+}
 @keyframes web-turn {
   from {
     transform: scaleX(0);
   }
+}
+/* The demos lie over each other. One is on, and a change is a short fade of both. */
+.web-live-layers {
+  container-type: inline-size;
+  display: grid;
+}
+.web-live-layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.web-live-layer[data-on] {
+  z-index: 1;
+  opacity: 1;
 }
 .web-live-stage {
   --stage: 24rem;
@@ -211,6 +193,10 @@
 .web[data-motion="off"] .web-notes span {
   animation: none;
 }
+/* The card is glass, so its charts let the ribbon through as well. */
+.web-live-stage {
+  --behind-chart: transparent;
+}
 .web-live-foot {
   display: flex;
   justify-content: space-between;
@@ -225,17 +211,33 @@
   font-weight: 500;
   white-space: nowrap;
 }
-/* The map brings its own line of words, so its stage is taller by the foot the charts have. */
+/* The map brings its own words, so its stage is taller by the foot the charts have. A map is half as tall as it is wide. */
 .web-live-stage[data-orbit] {
   display: flex;
   flex-direction: column;
   height: calc(var(--stage) + 3.6rem);
   padding-bottom: 0;
 }
-.web-live-map {
+/* What the map reads out fills the room under it. */
+.web-live-readings {
+  display: flex;
   flex: 1;
-  align-content: center;
-  min-height: 0;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+.web-live-readings > :first-child {
+  flex: 1;
+}
+.web-live-readings dt {
+  color: #6b6585;
+  font-size: 0.9375rem;
+}
+.web-live-readings dd {
+  color: var(--web-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
 }
 .web-live-stage[data-orbit] .web-live-foot {
   padding-inline: 0;
@@ -269,12 +271,110 @@
 /* Beside the words, the card's height follows the window's, so that the whole opening shows at once. */
 @media (min-width: 72rem) {
   .web-live-stage {
-    --stage: clamp(18rem, calc(100svh - 27rem), 30rem);
+    --stage: max(clamp(18rem, calc(100svh - 26.5rem), 30rem), calc(50cqw + 3.75rem));
   }
 }
-@media (min-width: 72rem) and (max-width: 84.99rem) {
-  .web-live .web-bench-kinds .mini-glyph {
-    display: none;
+/* Home's industries: a list with one dark mark, and a chart beside it on a gray sheet with a faint grid. */
+.web-industries {
+  display: grid;
+  gap: 2rem;
+}
+.web-industries .web-heading {
+  font-size: clamp(2rem, 2.9vw, 2.75rem);
+  text-align: left;
+}
+.web-industry-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 1.75rem 0 1.25rem;
+}
+.web-industry-list button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--web-line);
+  border-radius: 1rem;
+  color: var(--web-ink);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  text-align: left;
+  transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+.web-industry-list button:hover {
+  background: #f7f5fb;
+}
+.web-industry-list [aria-pressed="true"],
+.web-industry-list [aria-pressed="true"]:hover {
+  border-color: #17151f;
+  background: #17151f;
+  color: #fff;
+}
+.web-industry-stage {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 1.75rem;
+  background-color: #f3f1f8;
+}
+/* The way to the whole dashboard, under its chart. */
+.web-industry-see {
+  display: grid;
+  justify-items: end;
+  padding-top: 1rem;
+}
+.web-industry-see > div {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.web-industry-see > [data-on] {
+  z-index: 1;
+  opacity: 1;
+}
+@media (max-width: 39.99rem) {
+  .web-industry-list button {
+    gap: 0.55rem;
+    padding-inline: 0.8rem;
+    font-size: 1rem;
+  }
+  .web-industry-stage {
+    padding: 0.6rem;
+  }
+}
+@media (min-width: 64rem) {
+  .web-industries {
+    grid-template-columns: 21.5rem minmax(0, 1fr);
+    gap: 3rem;
+  }
+  .web-industry-list {
+    grid-template-columns: 1fr;
+    margin-top: 2.25rem;
+  }
+  /* One mark slides to the picked row. */
+  .web-industry-list::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3.5rem;
+    border-radius: 1rem;
+    background: linear-gradient(#34313f, #17151f);
+    box-shadow: 0 10px 20px -12px rgb(23 21 31 / 0.7);
+    translate: 0 calc(var(--at) * 4.1rem);
+    transition: translate 0.36s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .web-industry-list [aria-pressed="true"],
+  .web-industry-list [aria-pressed="true"]:hover {
+    border-color: transparent;
+    background: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-industry-list::before {
+    transition: none;
   }
 }
 }

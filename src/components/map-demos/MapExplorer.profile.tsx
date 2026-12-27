@@ -79,11 +79,11 @@ export function PlaceProfile({ trail, areas, picked, onClear }: { trail: MapRow[
       </div>
       {profile?.context && <p className="mt-1 text-sm leading-5 text-muted">{profile.context}</p>}
       {facts.length > 0 && (
-        <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+        <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
           {facts.map(([term, value]) => (
             <div key={term} className="contents">
               <dt className="text-muted">{term}</dt>
-              <dd className="truncate text-right font-medium tabular-nums text-ink">{value}</dd>
+              <dd className="text-right font-medium tabular-nums text-ink">{value}</dd>
             </div>
           ))}
         </dl>

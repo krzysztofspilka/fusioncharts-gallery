@@ -195,7 +195,7 @@ describe("structured data", () => {
   const common = { site, url: `${SITE}/demos/charts/column-chart`, name: "Column Chart", description: "Columns.", image: `${SITE}/og.png` };
   const crumbs = [
     { name: "Charts", url: `${SITE}/demos/charts` },
-    { name: "Column & Bar", url: `${SITE}/demos/charts?group=column-bar` },
+    { name: "Column & Bar", url: `${SITE}/demos/charts#column-bar` },
     { name: "Column Chart", url: `${SITE}/demos/charts/column-chart` },
   ];
   const demo = {

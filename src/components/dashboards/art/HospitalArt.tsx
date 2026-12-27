@@ -27,10 +27,10 @@ export function HospitalArt({ className }: { className?: string }) {
           <rect x="0" y="86" width="192" height="26" />
         </clipPath>
         <linearGradient id="hospital-capacity-fade" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#0c0b14" stopOpacity="1" />
-          <stop offset="0.12" stopColor="#0c0b14" stopOpacity="0" />
-          <stop offset="0.88" stopColor="#0c0b14" stopOpacity="0" />
-          <stop offset="1" stopColor="#0c0b14" stopOpacity="1" />
+          <stop offset="0" stopColor="#0b0d12" stopOpacity="1" />
+          <stop offset="0.12" stopColor="#0b0d12" stopOpacity="0" />
+          <stop offset="0.88" stopColor="#0b0d12" stopOpacity="0" />
+          <stop offset="1" stopColor="#0b0d12" stopOpacity="1" />
         </linearGradient>
       </defs>
 

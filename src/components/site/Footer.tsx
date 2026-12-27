@@ -1,14 +1,15 @@
-import { COPYRIGHT, LEGAL_LINKS, SOCIAL_LINKS, type SocialIconName } from "@/lib/site";
+import { COPYRIGHT_HOLDER, LEGAL_LINKS, SOCIAL_LINKS, type SocialIconName } from "@/lib/site";
 import { FOOTER_GROUPS } from "@/lib/menu";
 import { Link } from "@/components/Link";
+import { Wordmark } from "@/components/site/Wordmark";
 
 const LINK = "text-sm text-muted transition hover:text-ink";
 
-/** The site footer: the menu's groups as columns, the same under every page. `bare` keeps only the last row. */
-export function Footer({ bare = false }: { bare?: boolean }) {
+/** The site footer: the menu's groups as columns and the name under them, the same on every page. */
+export function Footer() {
   return (
     <footer className="border-t border-line bg-surface">
-      {!bare && <div className="shell grid grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-3">
+      <div className="shell grid grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-3">
         {FOOTER_GROUPS.map((group) => (
           <div key={group.title}>
             <p className="text-sm font-semibold text-ink">{group.title}</p>
@@ -29,14 +30,14 @@ export function Footer({ bare = false }: { bare?: boolean }) {
             </ul>
           </div>
         ))}
-      </div>}
+      </div>
 
-      <div className={bare ? undefined : "border-t border-line"}>
+      <div className="border-t border-line">
         <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-5 text-note text-dim sm:px-6 lg:px-3">
-          <div>
-            <p>{COPYRIGHT}</p>
-            <p className="mt-1">Unofficial FusionCharts demo</p>
-          </div>
+          <p>
+            {/* The year the site was built, until `year.ts` puts in today's. */}
+            © <span data-year="">{new Date().getFullYear()}</span> {COPYRIGHT_HOLDER}
+          </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {LEGAL_LINKS.map((link) => (
               <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className={LINK}>
@@ -60,6 +61,7 @@ export function Footer({ bare = false }: { bare?: boolean }) {
           </div>
         </div>
       </div>
+      <Wordmark />
     </footer>
   );
 }

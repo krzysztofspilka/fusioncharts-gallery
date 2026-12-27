@@ -11,7 +11,7 @@ import { openCommandMenu, visit } from "./helpers";
 
 /** One page of each template, and whether it draws FusionCharts, which axe should only check once they have drawn. */
 const PAGES: { path: string; charts?: boolean; light?: boolean }[] = [
-  { path: ROUTES.story },
+  { path: ROUTES.showcase },
   // The website is light in both themes.
   ...WEBSITE_PAGES.map(({ path }) => ({ path, light: true })),
   { path: ROUTES.charts },
@@ -107,8 +107,8 @@ for (const theme of THEMES) {
 test.describe("command menu", () => {
   test("follows the combobox pattern, keeps focus inside and gives it back", async ({ page }) => {
     await visit(page, ROUTES.charts);
-    const search = page.getByLabel("Search the chart gallery");
-    await search.focus();
+    const opener = page.getByRole("link", { name: "FusionCharts home" });
+    await opener.focus();
     await openCommandMenu(page);
     const menu = page.getByRole("dialog", { name: "Command menu" });
     const box = menu.getByRole("combobox", { name: "Command menu search" });
@@ -135,6 +135,6 @@ test.describe("command menu", () => {
     await expect(list.getByRole("option").first()).toContainText("Donut");
     await page.keyboard.press("Escape");
     await expect(menu).toHaveCount(0);
-    await expect(search).toBeFocused();
+    await expect(opener).toBeFocused();
   });
 });

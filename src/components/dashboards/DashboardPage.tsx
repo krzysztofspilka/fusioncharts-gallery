@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
-import { DASHBOARD_ORDER, dashboardHref, getDashboard } from "@/lib/dashboards";
+import { DASHBOARD_ORDER, dashboardCategoryHref, dashboardHref, getDashboard } from "@/lib/dashboards";
 import { DashboardArt } from "@/components/dashboards/DashboardArt";
-import { dashboardCategoryHref } from "@/components/dashboards/DashboardGallery";
 import { ShowcasePage } from "@/components/showcase/ShowcasePage";
-import { neighboursIn } from "@/lib/neighbours";
 import { ROUTES } from "@/lib/routes";
-import { twinPath } from "@/lib/markdown/twin-path";
 
 /** The browser tab title and search description of a dashboard's page. */
 export function dashboardMetadata(slug: string): { title: string; description: string } | undefined {
@@ -19,7 +16,6 @@ export function DashboardPage({ slug, children }: { slug: string; children: Reac
   if (!item) return null;
   const index = DASHBOARD_ORDER.findIndex((d) => d.slug === slug);
   const next = DASHBOARD_ORDER[(index + 1) % DASHBOARD_ORDER.length];
-  const link = (d: { slug: string; title: string }) => ({ href: dashboardHref(d.slug), title: d.title });
 
   return (
     <ShowcasePage
@@ -28,7 +24,6 @@ export function DashboardPage({ slug, children }: { slug: string; children: Reac
         { label: "Dashboards", href: ROUTES.dashboards },
         { label: item.category, href: dashboardCategoryHref(item.category) },
       ]}
-      neighbours={neighboursIn(DASHBOARD_ORDER, index, link)}
       title={item.title}
       summary={item.summary}
       compact
@@ -37,7 +32,7 @@ export function DashboardPage({ slug, children }: { slug: string; children: Reac
       fit={item.fit}
       elements={item.elements}
       next={{ href: dashboardHref(next.slug), title: next.title, label: "Next dashboard", art: <DashboardArt slug={next.slug} className="h-full w-full" /> }}
-      markdown={twinPath(dashboardHref(slug))}
+      path={dashboardHref(slug)}
     >
       {children}
     </ShowcasePage>

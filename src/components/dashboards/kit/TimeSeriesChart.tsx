@@ -115,7 +115,7 @@ export const TimeSeriesChart = memo(
     }
 
     return (
-      <div role={interactive ? "group" : "img"} aria-label={label} className={className}>
+      <div data-chart role={interactive ? "group" : "img"} aria-label={label} className={className}>
         {initial && initial.key === mountKey ? (
           <FusionRender
             key={mountKey}

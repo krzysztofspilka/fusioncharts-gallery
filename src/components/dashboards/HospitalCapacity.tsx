@@ -22,6 +22,7 @@ import {
   type Delta,
   type Status,
   type TimeRange,
+  useAlone,
 } from "@/components/dashboards/kit";
 import {
   activateSurge,
@@ -231,6 +232,7 @@ function ForecastChart({ hospital, mode, narrow, label, hidden }: { hospital: Ho
 export default function HospitalCapacity() {
   const { mode } = useTheme();
   const narrow = useNarrow();
+  const alone = useAlone();
   const [range, setRange] = useState<TimeRange>("live");
   const [viewMode, setViewMode] = useState<ViewMode>("campus");
   const [unit, setUnit] = useState(1);
@@ -477,7 +479,7 @@ export default function HospitalCapacity() {
         <Panel
           className="xl:col-span-8"
           title={viewMode === "campus" ? "Bed census by unit" : "Bed census by hospital"}
-          aside={<span className="text-note text-muted">Click a row to see its beds</span>}
+          aside={!alone && <span className="text-note text-muted">Click a row to see its beds</span>}
         >
           <div data-watch="heat">
             <LiveChart
@@ -489,7 +491,7 @@ export default function HospitalCapacity() {
               build={() => heatSource(latest.current, range, viewMode, mode, narrow, viewMode === "campus" ? unit : site)}
               onChart={() => drop("heat")}
               onReady={(chart) => keep("heat", chart, heatKey)}
-              events={heatEvents}
+              events={alone ? undefined : heatEvents}
             />
           </div>
           <HeatLegend stops={HEAT_STOPS[mode]} />

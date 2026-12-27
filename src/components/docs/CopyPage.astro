@@ -13,14 +13,14 @@ const question = `Read ${absoluteUrl(twin, Astro.site!, import.meta.env.BASE_URL
 
 <div class="docs-copy">
   <button type="button" data-copy-page={withBase(twin)}>
-    <span data-idle><CopyIcon size={16} />Copy page</span>
+    <span data-idle><CopyIcon size={16} />Copy for LLM</span>
     <span data-done hidden><CheckIcon size={16} />Copied</span>
   </button>
   <details class="docs-drop" data-docs-drop>
     <summary aria-label="More ways to take this page along"><ChevronDownIcon size={16} /></summary>
     <ul class="docs-menu" aria-label="Take this page along">
       <li>
-        <a href={withBase(twin)} target="_blank" rel="noopener"><span class="docs-md" aria-hidden="true">M</span>Open as Markdown</a>
+        <a href={withBase(twin)} target="_blank" rel="noopener"><span class="docs-md" aria-hidden="true">M</span>View as Markdown</a>
       </li>
       {
         ASSISTANTS.map((assistant) => (

@@ -86,7 +86,7 @@ const uri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURICompon
 
 function flameSvg(age: Age, px: number, mode: ChartMode): string {
   const fill = AGE_COLOR[age][mode];
-  const edge = mode === "dark" ? "#0c0b14" : "#2a1408";
+  const edge = mode === "dark" ? "#0b0d12" : "#2a1408";
   const core = age === "new" || age === "h1" ? `<path d="${CORE}" fill="#ffffff" fill-opacity="${age === "new" ? 0.95 : 0.55}"/>` : "";
   const glow = age === "new" ? `<circle cx="8" cy="9" r="7.4" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.1"/>` : "";
   return uri(`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="-0.5 -0.5 17 17">${glow}<path d="${FLAME}" fill="${fill}" stroke="${edge}" stroke-width="1.3" stroke-linejoin="round"/>${core}</svg>`);
@@ -100,7 +100,7 @@ function arrowSvg(dir: number, band: number, mode: ChartMode): string {
   const len = [9, 12.5, 16][band];
   const w = [1.3, 1.6, 2][band];
   const c = WIND[mode];
-  const halo = mode === "dark" ? "#0c0b14" : "#ffffff";
+  const halo = mode === "dark" ? "#0b0d12" : "#ffffff";
   const y0 = 12 + len / 2;
   const y1 = 12 - len / 2;
   const body = `<path d="M12 ${y0}L12 ${y1 + 2}" stroke-linecap="round"/><path d="M8.6 ${y1 + 4.2}L12 ${y1}L15.4 ${y1 + 4.2}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
@@ -722,7 +722,7 @@ const GLYPH: Record<string, string> = {
 };
 
 function badge(glyph: string, color: string, mode: ChartMode, size: number, round = false): string {
-  const edge = mode === "dark" ? "#0c0b14" : "#ffffff";
+  const edge = mode === "dark" ? "#0b0d12" : "#ffffff";
   const bg = round ? `<circle cx="12" cy="12" r="10.5" fill="${color}" stroke="${edge}" stroke-width="1.5"/>` : `<rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="${color}" stroke="${edge}" stroke-width="1.5"/>`;
   return uri(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">${bg}<g fill="white">${GLYPH[glyph]}</g></svg>`);
 }
@@ -802,7 +802,7 @@ function incidentItems(f: MapFrame, proj: Proj, scale: MapScale, detail: boolean
 function divisionTag(letter: string, units: number, color: string, mode: ChartMode, narrow: boolean): { url: string; w: number } {
   const w = narrow ? 22 : 46;
   const h = narrow ? 16 : 19;
-  const edge = mode === "dark" ? "#0c0b14" : "#ffffff";
+  const edge = mode === "dark" ? "#0b0d12" : "#ffffff";
   const bg = mode === "dark" ? "#1b1e27" : "#ffffff";
   const ink = mode === "dark" ? "#e8ebf2" : "#14161d";
   const svg = narrow

@@ -16,7 +16,14 @@ const MIN_QUALITY = 0.45;
 /** At the lowest resolution, frames slower than this hand over to the still pictures. */
 const TOO_SLOW = 60;
 /** How closely the hand in the water follows the pointer. Low is lazy. */
-const HAND = 2.6;
+const HAND = 4;
+/** How closely a shape turns after the pointer, and how quickly the ribbon gives way under it. */
+const TURN = 2.4;
+const GIVE = 7;
+/** How deep a hand at rest presses the ribbon, in its own measure, where half its width is about 0.7. */
+const DEEP = 0.27;
+/** The distance from the eye to the shapes, as in the shader. */
+const EYE = 5.2;
 /** The moment a still frame shows, also the one in the still pictures. */
 const STILL_AT = 6;
 
@@ -41,12 +48,42 @@ export interface Strips {
   setMotion(on: boolean): void;
 }
 
-/** The ribbon's middle line and half its width at `x`, as the shader draws them. */
-function ribbonAt(x: number, clock: number): { middle: number; wide: number } {
+/** How high and how near a point of the ribbon is, `x` along it and `w` across it, as the shader draws it at rest. */
+function ribbonAt(x: number, w: number, clock: number): { y: number; z: number } {
+  const { sin, cos } = Math;
   const t = clock * 0.1;
   const near = Math.min(1, Math.max(0, (Math.abs(x) - 1.2) / 2.4));
   const aside = near * near * (3 - 2 * near);
-  return { middle: 0.36 * Math.sin(x * 0.95 + t) + 0.13 * Math.sin(x * 1.9 - t * 0.8) + 0.3 * aside, wide: 0.7 + 0.16 * Math.sin(x * 1.15 - t * 0.7) + 0.62 * aside };
+  const middle = 0.36 * sin(x * 0.95 + t) + 0.13 * sin(x * 1.9 - t * 0.8) + 0.3 * aside;
+  const wide = 0.7 + 0.16 * sin(x * 1.15 - t * 0.7) + 0.62 * aside;
+  const twist = 0.9 * sin(x * 0.8 + t * 0.9) * (1 - 0.45 * aside) + 0.42 * sin(x * 1.5 - t * 0.6) + w * 0.6;
+  const fold = 0.1 * sin(w * 4.2 + x * 1.6 + t * 2) + 0.05 * sin(w * 7 - x * 2.3 - t * 1.4);
+  return { y: middle + w * wide * cos(twist) - fold * sin(twist), z: w * wide * sin(twist) + fold * cos(twist) };
+}
+
+/**
+ * Where on the ribbon a point of the canvas is, `x` along it and `w` across it, or null when it is well clear of it. The
+ * point runs from -1 to 1 across the canvas and up it, and `wide` is how much wider than high the canvas is.
+ */
+export function ribbonUnder(view: View, wide: number, clock: number, screenX: number, screenY: number) {
+  // With one shape in the opening `from` and `to` are the same, and `mix` says nothing.
+  if ((view.mix < 0.5 ? view.from : view.to) !== "ribbon" || view.fade < 0.2) return null;
+  const across = ((screenX - view.x) * wide) / (view.scale * 2.9);
+  const up = (screenY - view.y) / (view.scale * 2.9);
+  let best = { x: 0, w: 0, gap: Infinity, z: -Infinity };
+  for (let k = 0; k <= 40; k++) {
+    const w = k / 20 - 1;
+    // What is nearer to the eye looks larger, so the place along the ribbon depends on how near it is.
+    let x = across * EYE;
+    for (let turn = 0; turn < 2; turn++) x = across * (EYE - ribbonAt(x, w, clock).z * view.scale);
+    const { y, z } = ribbonAt(x, w, clock);
+    // Half the space between two of these lines counts as a hit. Where the ribbon folds over itself, the nearer layer is the one touched.
+    const gap = Math.max(0, Math.abs(y - up * (EYE - z * view.scale)) - 0.04);
+    if (gap < best.gap || (gap === best.gap && z > best.z)) best = { x, w, gap, z };
+  }
+  const s = (best.x / 4.6 + 1) / 2;
+  const near = Math.exp(-((best.gap / 0.16) ** 2));
+  return s < 0 || s > 1 || near < 0.02 ? null : { ...best, s, near };
 }
 
 function program(gl: WebGL2RenderingContext): WebGLProgram | null {
@@ -96,7 +133,7 @@ export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: str
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthFunc(gl.LEQUAL);
   const uniform = (name: string) => gl.getUniformLocation(made, name);
-  const u = { time: uniform("uTime"), mix: uniform("uMix"), aspect: uniform("uAspect"), from: uniform("uFrom"), to: uniform("uTo"), place: uniform("uPlace"), tilt: uniform("uTilt"), fade: uniform("uFade"), veil: uniform("uVeil"), ends: uniform("uEnds"), size: uniform("uSize"), light: uniform("uLight"), water: uniform("uWater"), behind: uniform("uBehind") };
+  const u = { time: uniform("uTime"), mix: uniform("uMix"), aspect: uniform("uAspect"), from: uniform("uFrom"), to: uniform("uTo"), place: uniform("uPlace"), tilt: uniform("uTilt"), touch: uniform("uTouch"), fade: uniform("uFade"), veil: uniform("uVeil"), ends: uniform("uEnds"), size: uniform("uSize"), light: uniform("uLight"), water: uniform("uWater"), behind: uniform("uBehind") };
 
   let view = first;
   let motion = moving;
@@ -108,6 +145,8 @@ export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: str
   let quality = 1;
   let slow = 0;
   const tilt = { x: 0, y: 0, toX: 0, toY: 0 };
+  /** Where a hand presses the ribbon, and how deep. */
+  const touch = { x: 0, w: 0, deep: 0 };
   const light = { x: 0, y: 0, toX: 0, toY: 0, led: false };
 
   /** The light's own slow path, over the shape, until there is a pointer to follow. */
@@ -142,6 +181,7 @@ export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: str
       gl.uniform1i(u.to, SHAPES.indexOf(view.to));
       gl.uniform3f(u.place, view.x, view.y, view.scale);
       gl.uniform2f(u.tilt, tilt.x, tilt.y);
+      gl.uniform3f(u.touch, touch.x, touch.w, touch.deep);
       gl.uniform1f(u.fade, view.fade);
       gl.uniform1f(u.veil, view.veil);
       gl.uniform1f(u.ends, view.ends);
@@ -165,17 +205,7 @@ export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: str
   };
   wet();
 
-  /** Where on the ribbon a point of the screen is, from -1 to 1 both ways, or null when it is well clear of it. */
-  const onRibbon = (x: number, y: number) => {
-    if (view.from !== "ribbon" || view.mix > 0.4 || view.fade < 0.2) return null;
-    const unit = 5.2 / (view.scale * 2.9);
-    const along = (x - view.x) * (canvas.width / canvas.height) * unit;
-    const { middle, wide } = ribbonAt(along, clock);
-    const w = ((y - view.y) * unit - middle) / wide;
-    const s = (along / 4.6 + 1) / 2;
-    const near = Math.exp(-(Math.max(0, Math.abs(w) - 1) ** 2) * 5);
-    return s < 0 || s > 1 || near < 0.02 ? null : { s, w: Math.min(1, Math.max(-1, w)), near };
-  };
+  const onRibbon = (x: number, y: number) => ribbonUnder(view, canvas.width / canvas.height, clock, x, y);
   /** The hand in the water, from -1 to 1 both ways, and where it was one frame ago. It drifts after the pointer, at `toX` and `toY`. */
   const hand = { x: 0, y: 0, toX: 0, toY: 0, wasX: 0, wasY: 0, here: false };
   /** The hand drags the surface with it. A fast one makes a bow wave. */
@@ -192,11 +222,17 @@ export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: str
       const speed = Math.min(far / Math.max(seconds, 0.008), 2.2);
       for (let k = 1; k <= steps; k++) {
         const at = onRibbon(hand.wasX + ((hand.x - hand.wasX) * k) / steps, hand.wasY + (dy * k) / steps);
-        if (at) sheet.push(at.s, at.w, (at.near * (0.13 * speed * (dy / far) - 0.08 * speed * Math.abs(dx / far))) / steps, 0.42);
+        if (at) sheet.push(at.s, at.w, (at.near * (0.3 * speed * (dy / far) - 0.18 * speed * Math.abs(dx / far))) / steps, 0.3);
       }
     }
     hand.wasX = hand.x;
     hand.wasY = hand.y;
+  };
+  /** The ribbon gives way under the hand, and comes back once the hand has gone. */
+  const press = (seconds: number) => {
+    const at = hand.here ? onRibbon(hand.x, hand.y) : null;
+    if (at) [touch.x, touch.w] = [at.x, at.w];
+    touch.deep += ((at ? -DEEP * at.near : 0) - touch.deep) * (1 - Math.exp(-seconds * GIVE));
   };
   /** Lets a drop fall on the ribbon at a place on the screen, in pixels. */
   const drop = (x: number, y: number, force: number) => {
@@ -257,9 +293,11 @@ export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: str
     const seconds = Math.min(gap, 50) / 1000;
     clock += seconds;
     stir(seconds);
+    press(seconds);
     if (sheet.flow(seconds)) wet();
-    tilt.x += (tilt.toX - tilt.x) * 0.022;
-    tilt.y += (tilt.toY - tilt.y) * 0.022;
+    const turned = 1 - Math.exp(-seconds * TURN);
+    tilt.x += (tilt.toX - tilt.x) * turned;
+    tilt.y += (tilt.toY - tilt.y) * turned;
     if (!light.led) wander();
     light.x += (light.toX - light.x) * 0.025;
     light.y += (light.toY - light.y) * 0.025;
@@ -283,9 +321,15 @@ export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: str
   }).observe(canvas);
   document.addEventListener("visibilitychange", run);
   // A finger that scrolls the page must not stir the ribbon, so only a tap counts, once it is known to be one.
+  let top = 0;
   const reach = (e: PointerEvent) => {
     if (e.pointerType === "touch") return;
     const box = canvas.getBoundingClientRect();
+    // The canvas scrolls with the page, which must not count as a movement of the hand.
+    const scrolled = ((box.top - top) / box.height) * 2;
+    top = box.top;
+    hand.y += scrolled;
+    hand.wasY += scrolled;
     hand.toX = ((e.clientX - box.left) / box.width) * 2 - 1;
     hand.toY = 1 - ((e.clientY - box.top) / box.height) * 2;
     // The first place the pointer shows up is not a movement.

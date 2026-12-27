@@ -90,7 +90,7 @@ export function TaxiArt({ className }: { className?: string }) {
       <circle cx={hot.cx} cy={hot.cy} r="24" fill="url(#taxi-fleet-glow)" />
       <circle className={styles.ring} cx={hot.cx} cy={hot.cy} r="11" fill="none" stroke="#ff6b9d" strokeOpacity="0.6" strokeWidth="1" />
       {/* The Critical octagon on the busy zone, as on the dashboard map. */}
-      <path d={`M${hot.cx - 1.4} ${hot.cy - 3.4}h2.8l2 2v2.8l-2 2h-2.8l-2-2v-2.8Z`} fill="#0c0b14" />
+      <path d={`M${hot.cx - 1.4} ${hot.cy - 3.4}h2.8l2 2v2.8l-2 2h-2.8l-2-2v-2.8Z`} fill="#0b0d12" />
 
       {FREE.map(([x, y, delay]) => {
         const dx = (hot.cx - x) * 0.22;

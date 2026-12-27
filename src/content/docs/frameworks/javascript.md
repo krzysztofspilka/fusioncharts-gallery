@@ -383,7 +383,7 @@ Set another `type`. Many types read another shape of data, and some live in a pa
 | [Heat map](/docs/charts/heat-map) | `dataset` and `colorRange` | `fusioncharts/powercharts` |
 | [Gantt](/docs/charts/gantt) | `categories`, `processes` and `tasks` | `fusioncharts/gantt` |
 | [Maps](/docs/fusionmaps/overview) | `data` with the id of each region | `fusioncharts/maps` and a map file |
-| [Time series](/docs/fusiontime/overview) | A table with a date in each row | `fusioncharts/timeseries` |
+| [Time series](/docs/fusionstock/overview) | A table with a date in each row | `fusioncharts/timeseries` |
 
 Add a part the way you added `Charts`. For a gauge:
 
@@ -398,7 +398,7 @@ With script tags you add nothing, because the core fetches the part by itself. [
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, which you make from your rows and a schema. The schema gives each column a name and a type:
+A FusionStock chart reads its rows from a data table, which you make from your rows and a schema. The schema gives each column a name and a type:
 
 ```js title="daylight.js"
 import FusionCharts from "fusioncharts/core";
@@ -436,7 +436,7 @@ new FusionCharts({
 }).render();
 ```
 
-Each row is an array, with the oldest row first. The title is in `caption`, beside `chart` and not inside it. [Your first time series](/docs/fusiontime/first-chart) goes through this step by step.
+Each row is an array, with the oldest row first. The title is in `caption`, beside `chart` and not inside it. [Your first time series](/docs/fusionstock/first-chart) goes through this step by step.
 
 ## Remove a chart
 

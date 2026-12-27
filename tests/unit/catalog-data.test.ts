@@ -75,7 +75,7 @@ const demosIn = (pick: (group: (typeof GROUPS)[number]) => boolean) => GROUPS.fi
 
 const groupOf = (slug: string) => GROUPS.find((g) => g.items.some((c) => c.slug === slug))!.id;
 
-/** Everything a reader sees of a demo's data: its config, its FusionTime rows and its data summary. */
+/** Everything a reader sees of a demo's data: its config, its FusionStock rows and its data summary. */
 const drawn = (demo: Demo) => JSON.stringify([demo.config.dataSource, demo.config.timeseries?.rows, demo.table.rows]);
 
 beforeAll(loadAllBuilders);
@@ -102,9 +102,9 @@ describe("catalog data", { timeout: 60_000 }, () => {
       expect(c.blurb, c.slug).not.toMatch(/\.$/);
       expect(content!.description.split(/\s+/).length, c.slug).toBeGreaterThan(20);
       expect(c.tags.length, c.slug).toBeGreaterThanOrEqual(3);
-      expect(content!.bestFor.intro, c.slug).not.toBe("");
-      expect(content!.bestFor.points.length, c.slug).toBeGreaterThanOrEqual(4);
-      for (const point of content!.bestFor.points) expect(point, c.slug).toMatch(/^[^:]+: .+/);
+      // tests/unit/demo-texts.test.ts reads the words themselves.
+      expect(content!.components.length, c.slug).toBeGreaterThanOrEqual(3);
+      expect(content!.bestFor.length, c.slug).toBeGreaterThanOrEqual(4);
     }
   });
 

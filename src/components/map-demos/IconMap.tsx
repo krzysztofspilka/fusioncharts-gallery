@@ -124,7 +124,7 @@ export default function IconMap() {
 
   return (
     <div className="space-y-4">
-      <Panel title="The world's great observatories" subtitle={`${OBSERVATORIES.length} at work today, by kind`} aside={<ResetButton onReset={reset} />}>
+      <Panel title="Large observatories of the world" subtitle={`${OBSERVATORIES.length} at work today, by kind`} aside={<ResetButton onReset={reset} />}>
         <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Kinds of observatory shown">
           {KINDS.map((kind) => {
             const on = kinds.has(kind);

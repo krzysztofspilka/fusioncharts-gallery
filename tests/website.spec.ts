@@ -1,6 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ROUTES } from "@/lib/routes";
+import { HOME } from "@/lib/website/home";
+import { INDUSTRIES } from "@/lib/website/industries";
+import { LINKS } from "@/lib/website/links";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
+import { ABILITIES } from "@/lib/website/workbench";
 import { collectErrors, linkTo, visit } from "./helpers";
 
 /** The website: its header, the glass shapes that follow the scroll, the parts that take a click, and its two ways out: no motion and no WebGL. */
@@ -10,12 +14,19 @@ const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 /** A fingerprint of what the stage shows, as a small picture of it. */
 const picture = (page: Page) => page.screenshot({ scale: "css", type: "jpeg", quality: 30 }).then((shot) => shot.toString("base64"));
 
+/** Clicks one of a row's buttons until it counts as pressed. A part loads as it comes into view, so the first click may come too early. */
+const press = (button: Locator) =>
+  expect(async () => {
+    await button.click({ timeout: 2000 });
+    await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+  }).toPass({ timeout: 30_000 });
+
 for (const { path, name } of WEBSITE_PAGES) {
   test(`${name} draws its picture, fits a small phone and logs no errors`, async ({ page }) => {
     const errors = collectErrors(page);
     await visit(page, path);
     await expect(page.locator("h1")).toHaveCount(1);
-    // Pricing and the free trial have no glass shape: their plans and their chart are the picture.
+    // Pricing and the free trial have no glass shape: their plans and their wall of charts are the picture.
     if (path !== ROUTES.pricing && path !== ROUTES.trial) await expect(page.locator(".web[data-still], canvas[data-strips][data-drawn]").first()).toBeAttached();
     await page.setViewportSize({ width: 320, height: 640 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -23,13 +34,35 @@ for (const { path, name } of WEBSITE_PAGES) {
   });
 }
 
-test("the header marks the section a page belongs to", async ({ page }) => {
+test("the header names the open section for screen readers, in the same color as the rest", async ({ page }) => {
   test.skip(isPhone(page), "desktop menu");
   await visit(page, ROUTES.security);
   const menu = page.getByRole("navigation", { name: "Primary" });
-  await expect(menu.locator("[data-here]")).toHaveText(["Enterprise"]);
-  await menu.getByRole("button", { name: "Enterprise" }).click();
-  await expect(menu.locator('[aria-current="page"] strong')).toHaveText(["Security"]);
+  const enterprise = menu.getByRole("link", { name: "Enterprise", exact: true });
+  await expect(enterprise).toHaveAttribute("aria-current", "true");
+  const colorOf = (item: typeof enterprise) => item.evaluate((el) => getComputedStyle(el).color);
+  expect(await colorOf(enterprise)).toBe(await colorOf(menu.getByRole("link", { name: "Pricing", exact: true })));
+  await visit(page, ROUTES.stock);
+  const demos = menu.getByRole("button", { name: "Demos", exact: true });
+  await page.mouse.move(0, 400);
+  expect(await colorOf(demos)).toBe(await colorOf(menu.getByRole("link", { name: "Pricing", exact: true })));
+  await demos.click();
+  await expect(menu.locator('.bar-panel [aria-current="page"] strong')).toHaveText(["Stock"]);
+});
+
+test("every entry of the Enterprise page's map leads to its section, and each section to its own page", async ({ page }) => {
+  await visit(page, ROUTES.enterprise);
+  const map = page.locator(".web-map a");
+  const targets = await map.evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect(targets.length).toBeGreaterThanOrEqual(6);
+  for (const href of targets) {
+    expect(href).toMatch(/^#/);
+    await expect(page.locator(href).getByRole("link").first()).toBeAttached();
+  }
+  await map.filter({ hasText: "Licensing" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Terms you can read today" })).toBeInViewport();
+  await page.locator("#security").getByRole("link", { name: "Read about security" }).click();
+  await expect(page).toHaveURL(new RegExp(`${ROUTES.security}$`));
 });
 
 test("on a phone the menu opens, keeps the focus and closes", async ({ page }) => {
@@ -64,14 +97,137 @@ test("each feature stands on a sheet of its own, and its link works", async ({ p
   await expect(page).toHaveURL(new RegExp(`${ROUTES.allMaps}$`));
 });
 
-test("the trading chart says its news in words, and keeps its flags on a phone", async ({ page }) => {
+test("each industry shows a dashboard of its own, with a button that opens it", async ({ page }) => {
+  test.slow();
+  await visit(page, ROUTES.home);
+  const part = page.locator("#industries");
+  await part.scrollIntoViewIfNeeded();
+  const list = part.getByRole("group", { name: "Industry" }).getByRole("button");
+  const targets = new Set<string>();
+  for (const industry of INDUSTRIES) {
+    await press(list.filter({ hasText: industry.name }));
+    const layer = part.locator(".web-live-layer[data-on]");
+    await expect(layer).toHaveAttribute("data-dashboard", industry.dashboard, { timeout: 60_000 });
+    await expect(layer.locator("svg").first()).toBeVisible();
+    const see = part.getByRole("link", { name: industry.see });
+    await expect(see).toBeVisible();
+    targets.add((await see.getAttribute("href"))!);
+  }
+  expect(targets.size).toBe(INDUSTRIES.length);
+});
+
+test("each developer feature shows its chart, lights its own lines of code and answers a choice", async ({ page }) => {
+  test.slow();
+  const errors = collectErrors(page);
+  await visit(page, ROUTES.home);
+  const part = page.locator("#developers");
+  await part.scrollIntoViewIfNeeded();
+  const tabs = part.getByRole("group", { name: "What the library does" }).getByRole("button");
+  await expect(tabs).toHaveText(ABILITIES.map(({ name }) => name));
+  const code = part.locator(".web-lines");
+  const chart = part.locator(".web-workbench-chart[data-on]");
+  const seen = new Set<string>();
+  const width = async () => (await chart.locator("svg").first().boundingBox())!.width;
+  for (const [i, { key, heading, choices, about }] of ABILITIES.entries()) {
+    await press(tabs.nth(i));
+    await expect(part.getByRole("heading", { level: 3 })).toHaveText(heading);
+    await expect(chart.locator("svg").first()).toBeVisible({ timeout: 60_000 });
+    const before = await code.innerText();
+    // Some features share a sample, and each lights the lines it is about.
+    seen.add((await code.locator("[data-lit]").allInnerTexts()).join(""));
+    if (choices.length < 2) continue;
+    const wide = await width();
+    await part.getByRole("group", { name: about }).getByRole("button").filter({ hasText: choices.at(-1)! }).click();
+    // The same code fits every screen, so there the chart changes alone.
+    if (key === "size") await expect.poll(width).not.toBe(wide);
+    else await expect(code).not.toHaveText(before, { useInnerText: true });
+  }
+  expect(seen.size).toBe(ABILITIES.length);
+  expect(errors).toEqual([]);
+});
+
+test("the chart of the accessible feature is read out and moved through with the keyboard", async ({ page }) => {
+  test.skip(isPhone(page), "a keyboard");
+  await visit(page, ROUTES.home);
+  const part = page.locator("#developers");
+  await part.scrollIntoViewIfNeeded();
+  await press(part.getByRole("button", { name: ABILITIES.find(({ key }) => key === "accessibility")!.name }));
+  const chart = part.locator(".web-workbench-chart[data-on] svg[tabindex]").first();
+  await chart.focus({ timeout: 60_000 });
+  const top = await page.evaluate(() => scrollY);
+  const label = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
+  await page.keyboard.press("Tab");
+  await expect.poll(label).not.toBe("");
+  const first = await label();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(label).not.toBe(first);
+  expect(await page.evaluate(() => scrollY)).toBe(top);
+});
+
+test("a question to FusionDev AI is typed, answered with a chart, and handed over as code", async ({ page }) => {
+  test.slow();
+  await visit(page, ROUTES.home);
+  const part = page.locator("#ai");
+  await part.scrollIntoViewIfNeeded();
+  const ask = HOME.parts.flatMap((one) => (one.kind === "assistant" ? one.asks : []))[2].ask;
+  const button = part.getByRole("group", { name: "Questions to try" }).getByRole("button", { name: ask });
+  // The button gives way to the question it asked, so it is gone once the click counts.
+  await expect(async () => {
+    await button.click({ timeout: 2000 });
+    await expect(button).toHaveCount(0, { timeout: 500 });
+  }).toPass();
+  await expect(part.locator(".web-chat-ask .sr-only")).toHaveText(ask);
+  await expect(part.locator(".web-chat-ask")).toBeFocused();
+  await expect(part.locator(".web-chat-chart svg").first()).toBeVisible({ timeout: 60_000 });
+  await part.getByRole("button", { name: "Angular" }).click();
+  await expect(part.locator(".web-chat-code pre")).toContainText("@angular/core");
+  await part.getByRole("button", { name: "Chart", exact: true }).click();
+  await expect(part.locator(".web-chat-chart svg").first()).toBeVisible();
+  await expect(part.getByRole("link", { name: /Open FusionDev AI/ })).toHaveAttribute("href", LINKS.fusionDev);
+});
+
+test("the enterprise answers each lead to a page of their own", async ({ page }) => {
+  await visit(page, ROUTES.home);
+  const tiles = page.locator("#enterprise li h3 a");
+  const targets = await tiles.evaluateAll((all) => all.map((el) => el.getAttribute("href")));
+  expect(new Set(targets).size).toBe(5);
+  await tiles.filter({ hasText: "Your data stays with you" }).click();
+  await expect(page).toHaveURL(new RegExp(`${ROUTES.security}$`));
+});
+
+test("the data stories stand side by side on a desktop, and below each other on a phone", async ({ page }) => {
+  await visit(page, ROUTES.home);
+  const cards = page.locator("#stories li");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first().getByRole("heading")).toHaveCSS("font-weight", "700");
+  const tops = await cards.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(isPhone(page) ? 3 : 1);
+});
+
+test("the footer names the current year, however old the build is", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2031-06-15"));
+  await visit(page, ROUTES.pricing);
+  await expect(page.locator("footer")).toContainText("© 2031 FusionCharts – An Idera, Inc. Company. All Rights Reserved.");
+});
+
+test("the trading chart plays one week after another, and says its news in words", async ({ page }) => {
+  test.setTimeout(150_000);
   await visit(page, ROUTES.home);
   const card = page.locator(".web-live");
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator('g[class*="markerGroup"] text').first()).toBeAttached({ timeout: 60_000 });
+  // The end of the weeks on screen, which the card names under the chart.
+  const week = async () => Date.parse((await card.locator("[data-replay-end]").textContent())!);
+  const first = await week();
+  await expect.poll(week).toBeGreaterThan(first);
   const notes = card.locator(".web-notes b");
   if (isPhone(page)) await expect(notes).toHaveCount(0);
-  else await expect(notes).toHaveText(["US tariffs", "Japan votes", "Japan buys yen", "Record day", "Rate rise"]);
+  else {
+    await expect(notes.first()).toBeVisible();
+    // The latest news joins once its week has come. A click on the chart's name keeps the card from turning until then.
+    await card.getByRole("button", { name: "Trading" }).click();
+    await expect(notes.filter({ hasText: "Rate rise" })).toBeVisible({ timeout: 90_000 });
+  }
 });
 
 test("every button lifts onto a block of color when it is pointed at", async ({ page }) => {
@@ -85,31 +241,15 @@ test("every button lifts onto a block of color when it is pointed at", async ({ 
   }
 });
 
-test("a request on the AI page opens the AI Builder with its chart", async ({ page }) => {
-  await visit(page, ROUTES.ai);
-  await page.getByRole("link", { name: /Compare sales by region/ }).click();
-  await expect(page).toHaveURL(new RegExp(`${ROUTES.aiBuilder}$`), { timeout: 30_000 });
-  await expect(page.getByRole("img", { name: "Sales by region" })).toBeVisible({ timeout: 30_000 });
-});
-
-test("the chart beside a model's reply is drawn from that reply", async ({ page }) => {
-  await visit(page, ROUTES.ai);
-  const part = page.locator("#products");
-  await part.scrollIntoViewIfNeeded();
-  await expect(part.locator(".fusioncharts-container svg")).toBeVisible({ timeout: 30_000 });
-  const reply = JSON.parse(await part.locator("pre").innerText()) as { dataSource: { data: { label: string }[] } };
-  for (const { label } of reply.dataSource.data) await expect(part.locator(".fusioncharts-container")).toContainText(label);
-});
-
 test("each setup tab shows its own code, and Copy copies it", async ({ page, context, browserName }) => {
   if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await visit(page, ROUTES.aiMcp);
+  await visit(page, ROUTES.accessibility);
   const setup = page.locator("#setup");
   await expect(setup.locator("pre:visible")).toHaveCount(1);
-  await setup.getByText("Cursor", { exact: true }).click();
+  await setup.getByText("npm", { exact: true }).click();
   await expect(setup.locator("pre:visible")).toHaveCount(1);
   const code = await setup.locator("pre:visible").innerText();
-  expect(code).toContain("mcpServers");
+  expect(code).toContain("fusioncharts.accessibility");
   await setup.locator("button:visible").click();
   await expect(setup.locator("button:visible")).toContainText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
@@ -167,7 +307,7 @@ test("the billing switch changes the prices and where the buttons lead", async (
 });
 
 test("the pause button stops the motion, and starts it again", async ({ page }) => {
-  await visit(page, ROUTES.home);
+  await visit(page, ROUTES.products);
   const pause = page.getByRole("button", { name: "Pause motion" });
   await pause.click();
   await expect(pause).toHaveAttribute("aria-pressed", "true");

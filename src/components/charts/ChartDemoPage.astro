@@ -1,19 +1,22 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
-import { Breadcrumbs, PrevNext } from "@/components/DetailNav";
+import { Breadcrumbs } from "@/components/DetailNav";
 import { ChartFrame } from "@/components/charts/ChartFrame";
 import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
+import { PointList } from "@/components/PointList";
+import { ChartFamily } from "@/components/charts/Gallery";
 import { MiniGlyph } from "@/components/MiniGlyph";
 import { CustomBadge } from "@/components/CustomBadge";
 import { ArrowRightIcon, ExternalIcon } from "@/components/Icon";
 import { withBase } from "@/lib/base-path";
 import { chartHref, getChart, mapAlias, related } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
+import { chartName, chartsBasedOn, parentOf } from "@/lib/catalog/families";
 import { chartQuestion } from "@/lib/catalog/question";
 import { buildDemo, loadAllBuilders } from "@/lib/builders";
 
-/** One demo's page, for Charts and Stock alike: the live chart card, what it is, where it works best, related demos and sources. */
+/** One demo's page, for Charts and Stock alike: the live chart card, what it is, its components, where it works best, related demos and sources. */
 interface Props {
   slug: string;
 }
@@ -23,7 +26,9 @@ const meta = getChart(slug);
 const content = getContent(slug);
 if (!meta || !content) throw new Error(`No demo or content for "${slug}"`);
 
-const relations = related(slug);
+const parent = parentOf(slug);
+const family = chartsBasedOn(slug);
+const relations = related(slug).filter((chart) => !family.includes(chart));
 // Demos whose code needs packages besides FusionCharts, such as d3-geo for the globes, say so above the chart. Demos
 // with real data list their sources at the end of the page, collapsed until opened.
 await loadAllBuilders();
@@ -31,10 +36,10 @@ const demo = buildDemo(slug, "light");
 const packages = demo?.config.packages ?? [];
 const sources = demo?.sources ?? [];
 
-function splitPoint(point: string): [string, string] {
-  const i = point.indexOf(": ");
-  return i > 0 ? [point.slice(0, i), point.slice(i + 2)] : ["", point];
-}
+const lists = [
+  { id: "components", heading: "Components", points: content.components },
+  { id: "best-for", heading: "Where it works best", points: content.bestFor },
+].filter((list) => list.points.length);
 
 // Custom demos say so in the browser tab and in search results, not only on the page.
 const title = meta.custom ? `${meta.title} (custom example)` : meta.title;
@@ -43,10 +48,7 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
 
 <SiteLayout title={title} description={description}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <Breadcrumbs slug={slug} />
-      <PrevNext slug={slug} />
-    </div>
+    <Breadcrumbs slug={slug} />
 
     <div class="mt-6 max-w-3xl">
       <PageHeader title={meta.title}>
@@ -76,33 +78,27 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
       </PageHeader>
     </div>
 
-    <div class="mt-6">
+    <div class="mt-5">
       <ChartsOnPage packs={meta.packs} map={mapAlias(meta)} />
       <ChartFrame client:load slug={slug} />
     </div>
 
     <section class="mt-12 max-w-3xl" aria-labelledby="about-chart">
       <h2 id="about-chart" class="pop-heading">{chartQuestion(meta)}</h2>
-      <p class="mt-3 text-base leading-7 text-muted">{content.description}</p>
+      <div class="mt-3 space-y-4 text-base leading-7 text-muted">
+        {content.description.split("\n\n").map((text) => <p>{text}</p>)}
+        {parent && <p>{parent.how}: <a href={withBase(chartHref(parent.chart))} class="text-brand underline decoration-brand/40 underline-offset-2 transition hover:decoration-brand">{chartName(parent.chart)}</a>.</p>}
+      </div>
     </section>
 
-    <section class="mt-12 max-w-3xl" aria-labelledby="best-for">
-      <h2 id="best-for" class="pop-heading">Where it works best</h2>
-      <p class="mt-3 text-base leading-7 text-muted">{content.bestFor.intro}</p>
-      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-base leading-7 text-muted marker:text-brand">
-        {
-          content.bestFor.points.map((point) => {
-            const [label, text] = splitPoint(point);
-            return (
-              <li>
-                {label && <strong class="font-semibold text-ink">{label}: </strong>}
-                {text}
-              </li>
-            );
-          })
-        }
-      </ul>
-    </section>
+    {
+      lists.map(({ id, heading, points }) => (
+        <section class="mt-12 max-w-3xl" aria-labelledby={id}>
+          <h2 id={id} class="pop-heading">{heading}</h2>
+          <PointList points={points} className="mt-3" />
+        </section>
+      ))
+    }
 
     {
       meta.tags.length > 0 && (
@@ -146,10 +142,19 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
     }
 
     {
+      family.length > 0 && (
+        <section class="mt-14 border-t border-line pt-10" aria-labelledby="based-on">
+          <h2 id="based-on" class="pop-heading">Charts based on the {chartName(meta)}</h2>
+          <div class="mt-5"><ChartFamily items={family} /></div>
+        </section>
+      )
+    }
+
+    {
       relations.length > 0 && (
         <section class="mt-14 border-t border-line pt-10" aria-labelledby="related-charts">
           <h2 id="related-charts" class="pop-heading">Related charts</h2>
-          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {relations.map((item) => (
               <a
                 href={withBase(chartHref(item))}
@@ -158,7 +163,7 @@ const description = meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
                 <div class="grid h-10 w-14 shrink-0 place-items-center rounded-lg bg-surface2 transition">
                   <MiniGlyph type={item.type} />
                 </div>
-                <span class="min-w-0 flex-1 truncate text-base font-semibold text-ink">{item.title}</span>
+                <span class="min-w-0 flex-1 text-base font-semibold leading-snug text-ink">{item.title}</span>
                 {item.custom && <CustomBadge />}
                 <ArrowRightIcon size={15} className="shrink-0 text-dim opacity-0 transition group-hover:opacity-100" />
               </a>

@@ -79,7 +79,7 @@ FusionCharts.version;
 ## 3.13, August 2018 to May 2019
 
 - New charts: overlapped columns and overlapped bars.
-- The first charts of FusionTime.
+- The first charts of FusionStock.
 - One theme for all charts on a page, and the theme Umber.
 - `FusionCharts.getVersion()` replaced `FusionCharts.version`.
 - Excel export changed from `.xls` to `.xlsx`.

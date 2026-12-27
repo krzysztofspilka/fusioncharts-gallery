@@ -60,5 +60,5 @@ export const PARTNERS: WebsitePage = {
       ],
     },
   ],
-  closing: { heading: { first: "Let's sell", second: "great charts together" }, line: "Write to partners@fusioncharts.com, and we'll take it from there.", actions: [WRITE, { label: "See our resellers", href: ROUTES.resellers }] },
+  closing: { heading: { first: "Let's sell", second: "great charts together" }, line: "Write to partners@fusioncharts.com, and we'll take it from there.", action: WRITE },
 };

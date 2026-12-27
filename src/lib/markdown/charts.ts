@@ -1,5 +1,6 @@
 import { categoryOf, chartHref, docsHref, getChart, groupOf, related, type ChartMeta } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
+import { chartName, chartsBasedOn, parentOf } from "@/lib/catalog/families";
 import { chartQuestion } from "@/lib/catalog/question";
 import { buildDemo, type Demo } from "@/lib/builders";
 import { aiPromptFor, installSteps } from "@/lib/chart-export";
@@ -12,6 +13,7 @@ import {
   inline,
   itemLine,
   link,
+  points,
   section,
   sentence,
   table,
@@ -101,7 +103,7 @@ function sourcesSection(demo: Demo): string[] {
   );
 }
 
-/** The chart as FusionCharts takes it: its type and dataSource, and for FusionTime the schema and rows behind its data table. */
+/** The chart as FusionCharts takes it: its type and dataSource, and for FusionStock the schema and rows behind its data table. */
 function configOf(demo: Demo): Record<string, unknown> {
   const { config } = demo;
   if (config.grid) return { type: config.type, charts: config.grid.charts };
@@ -121,7 +123,7 @@ function configSection(demo: Demo): string[] {
     : `The chart's \`type\` and \`dataSource\`, in the Nova Dark theme.`;
   // Each note is a paragraph of its own.
   const notes = [
-    config.timeseries ? ["FusionTime takes its data as a table: pass `new FusionCharts.DataStore().createDataTable(data, schema)` as `dataSource.data`."] : [],
+    config.timeseries ? ["FusionStock takes its data as a table: pass `new FusionCharts.DataStore().createDataTable(data, schema)` as `dataSource.data`."] : [],
     shortened
       ? ["This configuration is long, so each long list keeps its first 3 items and long strings, such as drawing paths, are cut. The AI prompt below has it in full."]
       : [],
@@ -167,9 +169,17 @@ function linksSection(meta: ChartMeta, site: MarkdownSite): string[] {
 }
 
 function relatedSection(slug: string, site: MarkdownSite): string[] {
-  const items = related(slug);
+  const family = chartsBasedOn(slug);
+  const items = related(slug).filter((chart) => !family.includes(chart));
   if (!items.length) return [];
   return section("Related demos", ...items.map((item) => itemLine(item.title, item.blurb, chartHref(item), site)));
+}
+
+/** The charts that start from this one. */
+function familySection(slug: string, site: MarkdownSite): string[] {
+  const items = chartsBasedOn(slug);
+  if (!items.length) return [];
+  return section(`Charts based on the ${chartName(getChart(slug)!)}`, ...items.map((item) => itemLine(item.title, item.blurb, chartHref(item), site)));
 }
 
 /** The sections a chart page and a map chart example share, from the data down to the related demos. */
@@ -184,6 +194,7 @@ export function chartSections(slug: string, site: MarkdownSite): string[][] {
     javascriptSection(slug, demo),
     promptSection(slug),
     linksSection(meta, site),
+    familySection(slug, site),
     relatedSection(slug, site),
   ];
 }
@@ -217,14 +228,12 @@ export function chartTwin(slug: string, site: MarkdownSite): string {
   const content = getContent(slug);
   if (!meta || !content) throw new Error(`No demo or content for "${slug}"`);
   const path = chartHref(meta);
-  const points = content.bestFor.points.map((point) => {
-    const i = point.indexOf(": ");
-    return i > 0 ? `- **${point.slice(0, i)}:** ${point.slice(i + 2)}` : `- ${point}`;
-  });
+  const parent = parentOf(slug);
+  const about = [content.description, ...(parent ? [`${parent.how}: ${link(chartName(parent.chart), site.url(chartHref(parent.chart)))}.`] : [])];
   return twin(
     { title: meta.title, description: chartDescription(meta), path, type: categoryOf(slug) === "stock" ? "stock-demo" : "chart-demo" },
     site,
     [meta.blurb, "", `- Live demo: ${link(meta.title, site.url(path))}`, ...chartFacts(slug)],
-    [section(chartQuestion(meta), content.description), section("Where it works best", content.bestFor.intro, "", ...points), ...chartSections(slug, site)],
+    [section(chartQuestion(meta), about.join("\n\n")), section("Components", ...points(content.components)), section("Where it works best", ...points(content.bestFor)), ...chartSections(slug, site)],
   );
 }

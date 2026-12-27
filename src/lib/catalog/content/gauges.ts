@@ -3,212 +3,269 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const gaugesContent: Record<string, ChartContent> = {
   "angular-gauge": {
     description:
-      "You know this one from the car: a needle on a dial with a few colored bands. It shows one number and tells you at once whether that number is fine. Look at the band first and at the exact value second. This dial shows the fastest object ever built, the Parker Solar Probe, at 192.2 km/s. The blue band ends at 68.6, which was the record until 2018, so you see how far the old one was left behind. A gauge takes a lot of space for a single number and has no memory. If people ask how the value got there, give them a line chart.",
-    bestFor: {
-      intro: "It answers whether one number is in a good or a bad range right now.",
-      points: [
-        "Factories: pressure or speed of a machine",
-        "IT: load of a server",
-        "Sales: percent of the target reached this month",
-        "Call centers: calls waiting",
-        "Energy: power drawn by a building",
-      ],
-    },
+      "An angular gauge shows one value with a needle on a circular dial. Colored bands divide the scale into ranges, so the position of the needle shows both the value and the range it belongs to.\n\nThis example shows the speed of the Parker Solar Probe, the fastest object ever built, at 192.2 km/s. The first band ends at 68.6 km/s, the record that stood until 2018. The needle stands at almost three times that speed.\n\nAn angular gauge shows only the current value and occupies considerable space. A line chart is a better choice when the history of the value matters, and a bullet graph when several measures share a screen.",
+    components: [
+      "Needle: the current value on the scale",
+      "Colored bands: the former record and the range that the probe added",
+      "Scale: tick marks from the lower limit to the upper limit",
+      "Pivot: the center around which the needle turns",
+      "Value label: the exact reading below the pivot",
+    ],
+    bestFor: [
+      "Manufacturing: hydraulic pressure of a press against its safe range",
+      "Automotive: engine speed on a test bench",
+      "Sales: share of the monthly quota that a team has reached",
+      "Healthcare: occupancy of intensive care beds",
+      "Energy: power demand of a site against its contracted limit",
+    ],
   },
   "linear-gauge": {
     description:
-      "A linear gauge is a ruler with a pointer. The colored stretches say what each part of the scale means, and the pointer shows where you are. It needs little height, so you can stack several of them, one per measure. The example is about a bird. In 2022 a bar-tailed godwit, five months old, flew 13,560 km from Alaska to Tasmania without a stop. The first band ends at 11,500 km, the previous record, and the second shows what this bird added. Keep the bands to three or four. To compare the value with one clear target, a bullet graph is even more compact.",
-    bestFor: {
-      intro: "It shows how far along a scale you are, in a single line of the screen.",
-      points: [
-        "Projects: budget used so far",
-        "Fitness: steps of the day against the goal",
-        "Logistics: load of a truck",
-        "IT: storage used on a server",
-        "Education: points earned in a course",
-      ],
-    },
+      "A horizontal linear gauge shows one value with a pointer on a straight scale. Colored bands along the track mark the ranges of the scale. The gauge is low in height, so several of them can be stacked, one for each measure.\n\nThis example shows the flight of a five-month-old bar-tailed godwit, which flew 13,560 km from Alaska to Tasmania in 2022 without a stop. The first band ends at 11,500 km, the previous record. The second band represents the distance that this flight added.\n\nA linear gauge is suitable for up to three or four bands. A bullet graph is more compact when the value has one defined target.",
+    components: [
+      "Pointer: the current value on the track",
+      "Track: a horizontal bar that represents the full scale",
+      "Colored bands: the previous record, the distance added and the range not yet reached",
+      "Scale: distances in kilometers below the track",
+      "Value label: the exact distance at the pointer",
+    ],
+    bestFor: [
+      "Construction: budget spent on a project to date",
+      "Logistics: payload of a truck against its permitted weight",
+      "IT operations: storage used on a file server",
+      "Education: credits completed toward a degree",
+      "Clinical research: patients enrolled in a trial against the planned number",
+    ],
   },
   "thermometer": {
     description:
-      "Everybody can read a thermometer, and that is the reason to use one. The fuller the tube, the higher the value. People think of heat, or of a goal they are filling up. This one shows the highest temperature at which life is known to grow: 122 °C, for a microbe from a deep-sea vent. The mark sits well above boiling water, which makes the point better than the number alone. A thermometer is for one value. To compare several places use columns, and to see the day's ups and downs use a line.",
-    bestFor: {
-      intro: "It answers how warm it is, or how full the pot is, without a word of explanation.",
-      points: [
-        "Cold chain: temperature in a truck or a fridge",
-        "Charity: money raised toward the goal",
-        "Factories: heat of an oven",
-        "Buildings: temperature of a server room",
-        "Events: tickets sold so far",
-      ],
-    },
+      "A thermometer gauge shows one value as the level of liquid in a vertical tube. A higher level represents a higher value. The form suits temperatures and totals that rise toward a goal.\n\nThis example shows 122 °C, the highest temperature at which life is known to grow. The value belongs to a microbe from a deep-sea vent. The level stands well above the boiling point of water.\n\nA thermometer gauge represents a single value. A column chart is a better choice for several locations, and a line chart for changes during the day.",
+    components: [
+      "Fill level: the current value, measured from the base of the scale",
+      "Tube: the full range of the scale, from 0 to 130 °C",
+      "Bulb: the base of the tube, which is always filled",
+      "Scale: tick marks with temperatures beside the tube",
+      "Value label: the exact temperature in figures",
+    ],
+    bestFor: [
+      "Cold chain logistics: temperature inside a refrigerated truck",
+      "Nonprofits: donations received toward a campaign goal",
+      "Food production: temperature of an industrial oven",
+      "Data centers: air temperature at the server racks",
+      "Event management: tickets sold toward the capacity of a venue",
+    ],
   },
   "bullet-graph": {
     description:
-      "A bullet graph fits a result and its target into one thin strip. The dark bar is where you are and the short line is where you want to be. The shaded zones behind say how good that is. The example shows how much of the world's land is protected: 18.7%, against a goal of 30% by 2030. The bar has just passed into the second zone, which means the old goal of 17% is met and the new one is still far off. Several of them under each other make a good dashboard. For people who have never seen one, a gauge is easier.",
-    bestFor: {
-      intro: "It shows whether you have reached your target, and how far off you are.",
-      points: [
-        "Sales: revenue against quota for each region",
-        "Finance: costs against the budget",
-        "Support: share answered in time against the promise",
-        "Manufacturing: output against the plan",
-        "HR: hires made against the plan",
-      ],
-    },
+      "A horizontal bullet graph compares one measure with its target on a compact scale. A bar shows the measure, and a short line across the scale marks the target. Shaded bands behind the bar indicate how good the result is.\n\nThis example shows how much of the world's land is protected: 18.7%, against a goal of 30% by 2030. The bar ends in the second band. The previous goal of 17% has therefore been met, while the current goal remains distant.\n\nA bullet graph requires some familiarity with the form. An angular gauge is easier to read for a general audience.",
+    components: [
+      "Measure bar: the share of land under protection",
+      "Target marker: a short line at the goal of 30%",
+      "Qualitative bands: shaded ranges with boundaries at the previous and the current goal",
+      "Scale: percentages along the base of the graph",
+      "Value label: the exact share in figures",
+    ],
+    bestFor: [
+      "Sales: quarterly revenue against quota for each region",
+      "Customer support: share of tickets answered within the agreed time",
+      "Human resources: positions filled against the annual hiring plan",
+      "Public administration: program costs against the approved budget",
+      "Telecommunications: network availability against the contracted level",
+    ],
   },
   "vertical-bullet": {
     description:
-      "The bullet graph again, standing up. It takes little width, so you can put five or six next to each other. The bar climbs toward a short line, the target, and the zones behind it say how good the level is. Here the bar is the share of the ocean that is protected. It stands at 10%, just touching the edge of the first zone. That edge is the goal the world had set for 2020, reached six years late. The new target, 30%, is still a long way up. If the names of your measures are long, the horizontal version gives them more room.",
-    bestFor: {
-      intro: "It compares a few measures with their targets where space is narrow.",
-      points: [
-        "Sales: one bar for each rep, against quota",
-        "Manufacturing: output of each line against the plan",
-        "Energy: use of each building against its limit",
-        "Fitness: each day of the week against the goal",
-        "Finance: spend of each team against budget",
-      ],
-    },
+      "A vertical bullet graph shows one measure and its target on an upright scale. The bar rises toward a short horizontal line, which marks the target. The graph is narrow, so five or six measures can stand side by side.\n\nThis example shows how much of the world's ocean is protected. The bar stands at 10%, the exact edge of the first band and the goal that had been set for 2020. The current target of 30% is three times the present level.\n\nA horizontal bullet graph is a better choice when the measures have long names.",
+    components: [
+      "Upright bar: the share of the ocean under protection",
+      "Target line: the goal for 2030, drawn across the scale",
+      "Background bands: the ranges below, between and above the two goals",
+      "Vertical scale: percentages from 0 to 40",
+      "Value label: the exact share below the graph",
+    ],
+    bestFor: [
+      "Manufacturing: daily output of each production line against the plan",
+      "Facility management: electricity use of each building against its limit",
+      "Finance: spending of each cost center against its allocation",
+      "Retail: weekly sales of each store against the target",
+      "Fitness: steps on each day of the week against the daily goal",
+    ],
   },
   "horizontal-led": {
     description:
-      "Picture the level meter on a stereo. Small segments light up from left to right, and their color changes as the value climbs. You notice the color before you read the number, which is what you want on a screen across the room. The example shows the magnetic storm of May 2024. Every segment is lit, up to 9, because that is where the scale ends. The last time that happened was in October 2003. The steps hide small changes, so don't use it when a tenth matters. A pointer on a linear gauge does that better.",
-    bestFor: {
-      intro: "It shows from across the room whether a level is calm or critical.",
-      points: [
-        "Studios: loudness of a signal",
-        "Telecom: strength of a connection",
-        "IT: load of a server on a wall screen",
-        "Weather: level of a storm warning",
-        "Factories: vibration of a machine",
-      ],
-    },
+      "A horizontal LED gauge shows one value as a row of lit segments. The segments light up from left to right, and their color changes with the range that the value reaches. The color is legible from a distance, even where the figure is not.\n\nThis example shows the geomagnetic storm of May 2024, which reached 9 on the Kp index. Every segment is lit because 9 is the upper limit of the scale. The index had last reached that level in October 2003.\n\nEach segment covers one step of the scale, so small changes are not visible. A linear gauge with a pointer is a better choice when exact values matter.",
+    components: [
+      "Segments: equal steps of the scale, lit up to the current value",
+      "Segment colors: the severity, from no storm to an extreme storm",
+      "Scale: tick marks from 0 to 9",
+      "Value label: the exact index value below the gauge",
+    ],
+    bestFor: [
+      "Broadcasting: audio level of a studio output",
+      "Telecommunications: signal strength of a radio link",
+      "IT operations: processor load on a control room display",
+      "Meteorology: severity of a storm warning",
+      "Machine maintenance: vibration level of a turbine",
+    ],
   },
   "vertical-led": {
     description:
-      "Imagine a column of small lights that fill up from the bottom. It suits anything that rises, like water in a tank. The example makes the segments climb like the sea at Burntcoat Head in Canada. The largest tide ever recorded there was 16.3 m, from low water to high. The darker segments near the top show how far that record goes beyond the usual spring tide of 14.5 m. The pale ones above are a height no tide is known to have reached. The steps look lively, but each one covers a stretch of values. If the reading should move smoothly, take a thermometer.",
-    bestFor: {
-      intro: "It shows how high a level stands and which zone it has entered.",
-      points: [
-        "Water: level of a tank or a river",
-        "Audio: volume of a channel",
-        "Buildings: number of people in a hall",
-        "Energy: charge of a battery",
-        "Safety: noise at a workplace",
-      ],
-    },
+      "A vertical LED gauge shows one value as a column of segments that light up from the bottom. The height of the lit part represents the value, and the segment color identifies the range. The form suits quantities that rise, such as the level of a liquid.\n\nThis example shows the largest tidal range ever recorded at Burntcoat Head in Canada, 16.3 m from low water to high water. The segment color changes at 14.5 m, the usual range of a spring tide. The unlit segments represent a height that no tide is known to have reached.\n\nEach segment covers a range of values, so the level moves in steps. A thermometer gauge is a better choice for a continuous reading.",
+    components: [
+      "Lit segments: the recorded range, counted from the bottom",
+      "Unlit segments: the part of the scale above the value",
+      "Color ranges: the usual spring tide and the extent of the record beyond it",
+      "Scale: heights in meters beside the column",
+      "Value label: the exact range in figures",
+    ],
+    bestFor: [
+      "Water utilities: level of a storage reservoir",
+      "Energy storage: charge of a battery bank",
+      "Occupational safety: noise level at a workstation",
+      "Parking management: occupied spaces on each level of a garage",
+      "Agriculture: fill level of a grain silo",
+    ],
   },
   "radial-bar": {
     description:
-      "Here the bars are bent into rings around a center. Each ring is one item, and how far it goes round is its share of the full scale. It looks good on a dashboard and holds three or four values in a small square. The example compares daylight on 21 June in four cities. In Singapore the Sun is up for half the day, and in Tromsø all day long. Now look at the lengths. The full ring of Tromsø is the smallest one, since it sits inside. So judge the angle and never the length, and print the values. Plain bars are easier to compare whenever looks don't matter.",
-    bestFor: {
-      intro: "It shows how complete a few things are, in a small and friendly picture.",
-      points: [
-        "Fitness: steps and minutes of exercise today",
-        "Projects: progress of three or four phases",
-        "HR: training finished by each team",
-        "Sales: target reached by region",
-        "IT: use of processor and memory",
-      ],
-    },
+      "A radial bar chart shows several percentages as rings around a common center. The angle that a ring covers represents its share of the full scale, and a complete ring represents 100%.\n\nThis example compares daylight on 21 June 2026 in four cities. In Singapore, the Sun is above the horizon for about half of the day. In Tromsø, the Sun does not set, so the ring is complete.\n\nThe length of a ring depends on its distance from the center, so only the angles are comparable. The complete ring of Tromsø, for example, is the innermost and the shortest. A bar chart is a better choice for an exact comparison.",
+    components: [
+      "Rings: one for each city, with an angle that represents the share of daylight",
+      "Tracks: pale circles behind the rings that represent 24 hours",
+      "Percentage scale: tick marks around the outer ring",
+      "Legend: the name and percentage of each city",
+      "Tooltip: the duration of daylight in hours and minutes",
+    ],
+    bestFor: [
+      "Project management: completion of each project phase",
+      "Compliance: share of employees with completed training, by department",
+      "Consumer health: progress toward daily goals for steps and active minutes",
+      "IT operations: processor and memory use of a host",
+      "Education: share of the syllabus covered in each subject",
+    ],
   },
   "sparkline": {
     description:
-      "A sparkline is a tiny line chart without an axis, small enough to sit in a table or in a sentence. It gives you the shape of a trend and leaves out the rest. The numbers beside it mark the start and the end, the high and the low, so you still get the facts. This one follows the Iberian lynx, a cat that nearly died out. The line only goes up, from 1,111 animals in 2020 to 2,663 in 2025. Put twenty of these under each other, and the odd one jumps out. As soon as someone asks what happened in a given month, open a full line chart.",
-    bestFor: {
-      intro: "It shows which way a number is going, right next to the number.",
-      points: [
-        "Finance: the last weeks of each share in a list",
-        "Sales: a year of revenue beside each account",
-        "IT: response time of every service",
-        "Support: tickets per week for each team",
-        "Health: weight or pulse over the last month",
-      ],
-    },
+      "A sparkline is a small line chart without axes, designed to fit in a table cell or a line of text. The line shows the shape of a trend, and a few figures beside the line identify its key values.\n\nThis example shows the annual census of the Iberian lynx, a species that came close to extinction. The count increases every year, from 1,111 animals in 2020 to 2,663 in 2025.\n\nA sparkline supports a quick comparison of many trends in a list. A full line chart is a better choice when readers need the value of a specific period.",
+    components: [
+      "Line: the trend of the annual counts",
+      "Opening value: the first count, on the left of the line",
+      "Closing value: the latest count, on the right of the line",
+      "High and low values: the extremes of the series, in brackets",
+      "Markers: colored dots at the key points of the line",
+    ],
+    bestFor: [
+      "Asset management: price trend of each holding over recent weeks",
+      "Sales: twelve months of revenue beside each customer account",
+      "Web services: response time of each endpoint over the last hour",
+      "Healthcare: resting heart rate of a patient over the last month",
+      "Wildlife conservation: annual population counts beside each species",
+    ],
   },
   "spark-column": {
     description:
-      "Tiny columns in a row, no axis, no labels. Each one is a period, and the best and the worst get their own color. Use it where every period counts for itself, such as orders per day, while a sparkline is better for something that flows. The example counts rocket launches to orbit. The low point is 85 in 2016, and the high point is the last column, with 329 launches in 2025. You take that in with one look, and that's all it is for. When the reader needs to compare two columns closely, use a normal column chart with labels.",
-    bestFor: {
-      intro: "It shows the highs and lows of a short series inside a table or a tile.",
-      points: [
-        "Retail: sales on each of the last fourteen days",
-        "Web: posts published per week",
-        "Manufacturing: output by shift",
-        "Transport: delays per day on each line",
-        "Support: calls per hour today",
-      ],
-    },
+      "A spark column chart is a small column chart without axes or category labels. Each column represents one period, and separate colors identify the highest and the lowest value. The form suits series in which every period is a separate count.\n\nThis example shows orbital launch attempts in each year from 2014 to 2025. The lowest column is 2016, with 85 launches. The highest column is also the latest, with 329 launches in 2025.\n\nA spark column chart provides an overview only. A column chart with labels is a better choice for a close comparison of two periods.",
+    components: [
+      "Columns: one for each year, with a height that represents the launches",
+      "Highest column: the maximum of the series, in its own color",
+      "Lowest column: the minimum of the series, in its own color",
+      "High and low values: the two extremes in figures beside the columns",
+    ],
+    bestFor: [
+      "Retail: orders on each of the last 14 days, beside each product",
+      "Publishing: articles released in each week of a quarter",
+      "Manufacturing: units produced in each shift",
+      "Public transport: delays per day on each route",
+      "Contact centers: calls received in each hour of the day",
+    ],
   },
   "win-loss": {
     description:
-      "Only two things can happen here: a win goes up, a loss goes down. All marks have the same size, because the margin doesn't matter. You look for streaks. This one is the Boat Race between Oxford and Cambridge, seen from the Cambridge side. Oxford had the better of it from 2013 to 2015. Lately Cambridge has won four in a row. The small gray mark is 2020, when there was no race. If you care how big each win was, this chart throws away what you need. Take columns above and below zero for that.",
-    bestFor: {
-      intro: "It answers how the last games went and whether there is a streak.",
-      points: [
-        "Sport: a team's results this season",
-        "Sales: deals won and lost in order",
-        "Finance: days that closed up or down",
-        "Manufacturing: batches that passed or failed",
-        "Projects: weeks on plan or behind it",
-      ],
-    },
+      "A spark win/loss chart shows a sequence of results as marks of equal size. A mark that points up represents a win, and a mark that points down represents a loss. The chart reveals streaks rather than margins.\n\nThis example shows the Boat Race between Oxford and Cambridge from the perspective of Cambridge. Oxford won three races in a row from 2013 to 2015, and Cambridge has won the last four. The small gray mark represents 2020, when no race took place.\n\nA win/loss chart does not show the size of a result. A column chart with positive and negative values is a better choice when the margin matters.",
+    components: [
+      "Upper marks: the years in which Cambridge won",
+      "Lower marks: the years in which Oxford won",
+      "Gray mark: the year without a race",
+      "Tooltip: the year and the winner of the race",
+    ],
+    bestFor: [
+      "Sports: results of a team in the current season",
+      "Sales: opportunities won and lost, in order of closing date",
+      "Capital markets: trading days that closed higher or lower",
+      "Quality assurance: production batches that passed or failed inspection",
+      "Software development: automated builds that succeeded or failed",
+    ],
   },
   "multi-needle-gauge": {
     description:
-      "Two needles on one dial, so you can compare a value with another one that belongs to it. Give them a different width or color, or people will mix them up. The bands show what each part of the scale means. In this example the needles are two land speed records. The thin one is Thrust2 at 1,019.47 km/h, from 1983. The thick one is Thrust SSC, which reached 1,227.985 in 1997 and was the first car to go faster than sound. Two needles are fine and three are the limit. For more values than that, bars are quicker to read.",
-    bestFor: {
-      intro: "It sets one reading against a second one on the same scale.",
-      points: [
-        "Factories: actual speed and set speed",
-        "Energy: use now and the peak of the day",
-        "Vehicles: current and average speed",
-        "Heating: inside and outside temperature",
-        "Sales: this month and the same month last year",
-      ],
-    },
+      "A multi-needle gauge is an angular gauge with two or more needles on the same dial. Each needle represents a separate value on a shared scale. Differences in color and width distinguish the needles.\n\nThis example compares two land speed records. The thin needle shows Thrust2, which reached 1,019.47 km/h in 1983. The thick needle shows Thrust SSC, which reached 1,227.985 km/h in 1997 and was the first car to exceed the speed of sound.\n\nA multi-needle gauge remains readable with up to three needles. A bar chart is a better choice for a larger number of values.",
+    components: [
+      "Thick needle: the record of Thrust SSC from 1997",
+      "Thin needle: the record of Thrust2 from 1983",
+      "Colored bands: the range up to the earlier record and the gain beyond it",
+      "Scale: speeds from 0 to 1,400 km/h",
+      "Needle labels: the name and speed of each car below the pivot",
+    ],
+    bestFor: [
+      "Chemical industry: actual and set temperature of a reactor",
+      "Utilities: current load and the peak load of the day",
+      "Automotive: current and average fuel consumption of a vehicle",
+      "Building management: indoor and outdoor temperature",
+      "Finance: revenue this month and in the same month last year",
+    ],
   },
   "pictogram": {
     description:
-      "Forty little people, and four of them are green. That is how many are left-handed, about one in ten. You could write 10%, but people remember the four. A pictogram counts real things in small numbers, which makes a share feel true. Pick a round total such as 10 or 100. Use the same icon for all, or readers will look for a meaning in the differences. The studies behind the example say 9.6 and 10.6 percent, so the picture is rounded. When you compare several shares, the isotype chart puts them in rows.",
-    bestFor: {
-      intro: "It makes one share easy to picture.",
-      points: [
-        "Health: how many people have a condition",
-        "Surveys: how many agreed",
-        "Charities: how many children go to school",
-        "Safety: how many accidents happen at home",
-        "Museums: a number on the wall for all ages",
-      ],
-    },
+      "A pictogram represents a quantity with repeated icons of equal size. Each icon stands for a fixed number of people or objects, and a different color identifies the counted group. The form makes a proportion concrete for a general audience.\n\nThis example shows 40 people, of whom 4 are left-handed. The studies behind the chart report shares of 9.6% and 10.6%, so the value of 10% is rounded.\n\nA pictogram is suitable for one share of a round total, such as 10 or 100. An isotype chart is a better choice for several shares, because it arranges the icons in rows.",
+    components: [
+      "Icons: 40 figures, each of which represents 1 in 40 people",
+      "Highlighted icons: the people who are left-handed, in color",
+      "Gray icons: the people who are right-handed or use both hands",
+      "Headline: the counted share in words above the icons",
+      "Legend: the two groups with the number of icons in each",
+    ],
+    bestFor: [
+      "Public health: share of a population with a chronic condition",
+      "Market research: share of respondents who recommend a brand",
+      "International development: share of children who attend school",
+      "Safety campaigns: share of accidents that happen at home",
+      "Museums: a key figure on an exhibition panel for visitors of all ages",
+    ],
   },
   "clock": {
     description:
-      "A clock is an angular gauge that goes all the way round, with three needles that move every second. This one shows the time in Greenwich, on the line from which the world counts its time zones. In 1884 a conference in Washington agreed on that. London keeps this time only in winter, so in summer the clock seems to be an hour off. It is a useful trick to know: any gauge can take several needles and new values while it runs. On a real dashboard, add a clock only if the hands help. When people need the exact minute, digits are easier.",
-    bestFor: {
-      intro: "It puts the time of day on a screen that people see from afar.",
-      points: [
-        "Operations rooms: local time at several sites",
-        "Trading: time in the city whose market is open",
-        "Broadcast: a studio clock with a second hand",
-        "Transport: departure boards and control rooms",
-        "Education: teaching children to read a clock",
-      ],
-    },
+      "A clock gauge is an angular gauge with a scale that covers the full circle. Three needles represent the hands of a clock, and a live feed moves them every second. The same technique applies to any gauge that needs several needles or continuous updates.\n\nThis example shows the time at the prime meridian in Greenwich, which a conference in Washington selected in 1884. London uses this time only in winter. In summer, the clock is therefore one hour behind local time in London.\n\nA clock gauge is suitable for displays that are read from a distance. A digital display is a better choice when the exact minute is required.",
+    components: [
+      "Hour hand: a short, wide needle that completes one turn in 12 hours",
+      "Minute hand: a longer needle that completes one turn in an hour",
+      "Second hand: a thin needle that completes one turn in a minute",
+      "Clock face: a circular scale with the numbers 1 to 12",
+      "Tick marks: the hours and the minutes between them",
+    ],
+    bestFor: [
+      "Network operations: local time at each data center site",
+      "Foreign exchange: time in the city of each open market",
+      "Broadcasting: studio clock with a second hand",
+      "Rail transport: current time on a departure board",
+      "Primary education: exercises in reading an analog clock",
+    ],
   },
   "compass": {
     description:
-      "Direction is a value too, and a compass is the honest way to draw it. The gauge runs the full circle, so 359° and 1° end up next to each other, which no bar or line can do. The example stands at Stonehenge. The red needle points at 50°, toward the sunrise in midsummer. The gray one points the opposite way, to the midwinter sunset, and the stones are lined up with both. A compass shows one moment. If you want to know where the wind usually comes from, use a wind rose, which counts the directions over a whole year.",
-    bestFor: {
-      intro: "It answers which way something is pointing.",
-      points: [
-        "Weather: the direction of the wind right now",
-        "Shipping: a ship's heading and its course",
-        "Drones: which way the craft is facing",
-        "Solar energy: the angle of the panels and of the Sun",
-        "Architecture: the sides of a building that get the light",
-      ],
-    },
+      "A compass gauge shows a direction with a needle on a full-circle dial. The scale runs clockwise from north through 360°, so 359° and 1° appear next to each other. A straight scale cannot show that relationship.\n\nThis example shows the alignment of Stonehenge. The red needle points to the midsummer sunrise at 50°, and the gray needle points in the opposite direction, to the midwinter sunset. The stones are aligned with both.\n\nA compass gauge shows the direction at one moment. A wind rose is a better choice for the frequency of each direction over a whole year.",
+    components: [
+      "Red needle: the direction of the midsummer sunrise",
+      "Gray needle: the direction of the midwinter sunset",
+      "Compass points: the letters of eight directions around the dial",
+      "Tick marks: steps of 15° around the circle",
+      "Reading: the main direction in degrees and as a compass point",
+    ],
+    bestFor: [
+      "Meteorology: current wind direction at a weather station",
+      "Shipping: heading of a vessel on the bridge display",
+      "Drone operations: orientation of an aircraft during flight",
+      "Solar energy: orientation of a tracking panel relative to the Sun",
+      "Architecture: orientation of a facade in a daylight study",
+    ],
   },
 };

@@ -20,10 +20,10 @@ const SKELETON_BARS = ["h-12", "h-20", "h-16", "h-28", "h-20", "h-32", "h-16"];
  * A chart for the page, in the chart theme's `mode`. A `bare` one leaves out its caption and source line, which the
  * frame shows above it instead. On a `phone`, and when the frame `zoomed` it out to fit, it changes a few settings for
  * the small screen (see `onPhone`). `colors` take the place of the palette, color by color,
- * and `changes` replace parts of the demo's dataSource, settings of `chart` one by one.
+ * and `changes` replace parts of the demo's dataSource, settings of `chart` one by one. `onChart` hands out the chart itself.
  */
-export function FusionChart(props: { slug: string; mode: ChartMode; seed?: number; bare?: boolean; phone?: boolean; zoomed?: boolean; colors?: ChartColors; changes?: Record<string, Record<string, unknown>>; onFailed?: () => void }) {
-  const { slug, mode, seed = 0, bare = false, phone = false, zoomed = false, colors, changes, onFailed } = props;
+export function FusionChart(props: { slug: string; mode: ChartMode; seed?: number; bare?: boolean; phone?: boolean; zoomed?: boolean; colors?: ChartColors; changes?: Record<string, Record<string, unknown> | readonly unknown[]>; onFailed?: () => void; onChart?: (chart: FusionChartInstance) => void }) {
+  const { slug, mode, seed = 0, bare = false, phone = false, zoomed = false, colors, changes, onFailed, onChart } = props;
   const meta = getChart(slug);
   const map = meta ? mapAlias(meta) : null;
 
@@ -156,6 +156,7 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
       const dispose = chart.dispose?.bind(chart);
       if (dispose && chartType === "bubble") chart.dispose = () => void window.setTimeout(dispose, 400);
       if (link) chart.configureLink?.(link);
+      onChart?.(chart);
       feedControl.current?.stop();
       // A chart replaced by a new one, as on a change of theme, is disposed before the new one draws and takes over the
       // feed. A tick in between has no chart to go to.
@@ -170,12 +171,12 @@ export function FusionChart(props: { slug: string; mode: ChartMode; seed?: numbe
       // react-fusioncharts calls onRender while it mounts, before React has set this component's box ref.
       queueMicrotask(() => {
         if (liveChart.current !== chart || !box.current || chart.disposed) return;
-        const handle = live.attach(chart, box.current);
+        const handle = live.attach(chart, box.current, plain);
         handle.watch?.((id, value) => setLiveValues((v) => ({ ...v, [id]: value })));
         liveHandle.current = handle;
       });
     },
-    [feed, link, live, chartType, drawing],
+    [feed, link, live, plain, chartType, drawing, onChart],
   );
 
   const changeLive = useCallback((id: string, value: boolean | string | number) => {

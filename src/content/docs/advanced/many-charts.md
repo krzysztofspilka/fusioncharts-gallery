@@ -237,7 +237,7 @@ One chart can often replace many:
 | --- | --- |
 | A line chart for each of 40 products | A [heat map](/docs/charts/heat-map) with a row for each product |
 | One chart for each year | One chart with the years on the axis, or a menu that [changes the data](/docs/data/update) |
-| The same line for several sensors over time | FusionTime with [several panels](/docs/fusiontime/overview) that share one time axis |
+| The same line for several sensors over time | FusionStock with [several panels](/docs/fusionstock/overview) that share one time axis |
 | A chart in every row of a long table | A table with pages, and sparklines for the rows people see |
 
 ## Common problems

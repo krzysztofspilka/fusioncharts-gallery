@@ -3,9 +3,9 @@ import Button from "@/components/website/Button.astro";
 import { withBase } from "@/lib/base-path";
 import type { WebsitePage } from "@/lib/website/types";
 
-/** The end of every website page: a violet band with the silk ribbon in it, one line and two ways on. */
+/** The end of every website page: a violet band with the silk ribbon in it, one line and one way on. */
 type Props = WebsitePage["closing"];
-const { heading, line, actions } = Astro.props;
+const { heading, line, action } = Astro.props;
 ---
 
 <section class="web-closing" aria-labelledby="closing">
@@ -16,8 +16,6 @@ const { heading, line, actions } = Astro.props;
   <div class="relative px-5 text-center">
     <h2 id="closing" class="web-title">{heading.first} <span class="block">{heading.second}</span></h2>
     <p class="mt-5 text-xl">{line}</p>
-    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-      {actions.map((action, i) => <Button action={action} look={i ? "quiet" : "main"} />)}
-    </div>
+    <Button action={action} class="mt-8" />
   </div>
 </section>

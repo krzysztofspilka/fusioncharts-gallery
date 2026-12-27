@@ -1,44 +1,34 @@
 @layer theme, base, components, utilities;
 @layer components {
+  /* Each picture stands on a color of its own, the same in both themes. */
   .product-icon {
     display: grid;
     flex: none;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 10px;
-    background: #f0e8ff;
-    color: #7127ea;
+    border-radius: 8px;
+    background: #dac4ff;
+    color: #1e0f3c;
   }
   .product-icon svg {
     width: 1.5rem;
     height: 1.5rem;
   }
-  [data-theme="dark"] .product-icon {
-    background: #2a1f4d;
-    color: #c4a5ff;
-  }
-
-  /* In the menu at the top each picture stands on a color of its own, the same in both themes. */
-  :is(.bar-panel, .bar-menu) .product-icon {
-    border-radius: 8px;
-    background: #dac4ff;
-    color: #1e0f3c;
-  }
   .bar-panel .product-icon {
     width: 3.5rem;
     height: 3.5rem;
   }
-  :is(.bar-panel, .bar-menu) .product-icon:is([data-icon="candles"], [data-icon="book"], [data-icon="shield"]) {
+  .product-icon:is([data-icon="candles"], [data-icon="book"]) {
     background: #a5efd1;
   }
-  :is(.bar-panel, .bar-menu) .product-icon:is([data-icon="globe"], [data-icon="plug"], [data-icon="ring"]) {
+  .product-icon:is([data-icon="globe"], [data-icon="building"]) {
     background: #a9d8ff;
   }
-  :is(.bar-panel, .bar-menu) .product-icon:is([data-icon="lens"], [data-icon="chat"], [data-icon="person"]) {
+  .product-icon:is([data-icon="lens"], [data-icon="planet"]) {
     background: #ffbfe0;
   }
-  :is(.bar-panel, .bar-menu) .product-icon:is([data-icon="panels"], [data-icon="sheet"]) {
+  .product-icon:is([data-icon="panels"], [data-icon="sheet"]) {
     background: #ffd691;
   }
 
@@ -51,13 +41,13 @@
     animation-name: product-grow;
     transform-origin: bottom;
   }
-  .bar-panel a:is(:hover, :focus-visible) > :is([data-icon="globe"], [data-icon="plug"], [data-icon="chat"], [data-icon="shield"], [data-icon="person"], [data-icon="seal"]) svg > * {
+  .bar-panel a:is(:hover, :focus-visible) > :is([data-icon="globe"], [data-icon="building"]) svg > * {
     animation-name: product-hop;
   }
   .bar-panel a:is(:hover, :focus-visible) > [data-icon="candles"] svg > * {
     animation-name: product-trade;
   }
-  .bar-panel a:is(:hover, :focus-visible) > :is([data-icon="lens"], [data-icon="spark"], [data-icon="book"], [data-icon="sheet"], [data-icon="ring"]) svg > * {
+  .bar-panel a:is(:hover, :focus-visible) > :is([data-icon="lens"], [data-icon="planet"], [data-icon="book"], [data-icon="sheet"]) svg > * {
     animation-name: product-look;
   }
   .product-icon svg > :nth-child(2) {

@@ -231,7 +231,7 @@ grid.setDataTable(byPlanet);
 grid.setColumns([{ field: "Planet" }, { field: "Moons" }, { field: "Largest" }]);
 ```
 
-The first list says what to group by, and the second says what to calculate. `query` doesn't change your table, so you can pass it back to the grid later. FusionTime uses the same data engine, and [The data engine](/docs/fusiontime/data-engine) has all its operations.
+The first list says what to group by, and the second says what to calculate. `query` doesn't change your table, so you can pass it back to the grid later. FusionStock uses the same data engine, and [The data engine](/docs/fusionstock/data-engine) has all its operations.
 
 Readers can sort a grouped table. Turn search off for it, because the search boxes look in the table your rows came from.
 

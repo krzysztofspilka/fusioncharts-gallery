@@ -111,11 +111,7 @@ export const CHAPTERS: ChapterCopy[] = [
   },
 ];
 
-/** The page ends on the Pale Blue Dot: the sources fold away below it, and the name closes the page. */
-export const CODA = {
-  wordmark: "FusionCharts",
-};
-
+/** The page ends on the Pale Blue Dot, with the sources folded away below it. */
 export const SOURCES_TITLE = "Sources";
 
 /** One piece of software, type or data the story is built with, and the licence it comes under. */

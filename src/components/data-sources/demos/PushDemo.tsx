@@ -61,7 +61,7 @@ function pushSource(mode: ChartMode, readings: Reading[]) {
 }
 
 /**
- * The "Push from your code" page's demo: a real-time chart that polls nothing. The reader sets a value and sends it,
+ * The "Push from code" page's demo: a real-time chart that polls nothing. The reader sets a value and sends it,
  * or lets a switch send one each second, and the page hands every reading to the chart with `feedData`.
  */
 export function PushDemo() {

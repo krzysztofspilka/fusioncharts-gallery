@@ -291,7 +291,7 @@ The endpoint returns a whole data source, with its own `chart` settings. The cha
 
 ## Draw a time series
 
-For a [FusionTime chart](/docs/fusiontime/overview), the class takes a `TimeSeries` in place of the JSON text. A `FusionTable` inside it holds the columns and the rows, and `AddAttribute` adds one part of the chart:
+For a [FusionStock chart](/docs/fusionstock/overview), the class takes a `TimeSeries` in place of the JSON text. A `FusionTable` inside it holds the columns and the rows, and `AddAttribute` adds one part of the chart:
 
 ```csharp
 var schema = """[{ "name": "Date", "type": "date", "format": "%Y-%m-%d" }, { "name": "Daylight", "type": "number" }]""";

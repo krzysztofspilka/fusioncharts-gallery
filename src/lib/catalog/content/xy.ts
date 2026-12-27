@@ -3,310 +3,405 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const xyContent: Record<string, ChartContent> = {
   "scatter-plot": {
     description:
-      "Every dot is one thing you measured twice. One measure sets how far right it sits and the other how high. The cloud shows whether the two go together. Look for the direction of the cloud first, then for clumps, then for loners. The example has 342 penguins, placed by the length of their flippers and their weight. Longer flippers come with heavier birds. The Gentoo penguins form a group of their own, on average over 1,300 g heavier than the other two kinds. A cloud that leans doesn't prove that one thing causes the other. If one of your measures is time, draw a line instead.",
-    bestFor: {
-      intro: "It answers whether two things are related, and who doesn't follow the rule.",
-      points: [
-        "Marketing: ad spend and sales by campaign",
-        "HR: years in the job and salary",
-        "Real estate: floor area and price",
-        "Manufacturing: speed of the machine and share of rejects",
-        "Education: hours of study and exam result",
-      ],
-    },
+      "A scatter plot shows the relationship between two measures, with one point for each observation. The horizontal position of a point represents the first measure, and the vertical position the second. A cloud that rises or falls indicates a relationship, while separate clusters indicate distinct groups.\n\nThis example places 342 penguins by flipper length and body mass. Birds with longer flippers are generally heavier. The Gentoo penguins form a separate cluster and weigh on average over 1,300 g more than the other two species.\n\nA scatter plot shows that two measures are related, not that one causes the other. When one of the measures is time, a line chart is a better choice.",
+    components: [
+      "Points: one for each penguin, placed by its two measurements",
+      "Colors: the species of each penguin",
+      "Horizontal axis: flipper length in millimeters",
+      "Vertical axis: body mass in grams",
+      "Legend: the names of the three species",
+    ],
+    bestFor: [
+      "Marketing: advertising spend against sales for each campaign",
+      "Real estate: floor area against sale price for each property",
+      "Manufacturing: machine speed against reject rate for each batch",
+      "Education: hours of study against exam score for each student",
+      "Healthcare: age against blood pressure for each patient",
+    ],
   },
   "bubble-chart": {
     description:
-      "A bubble chart is a scatter plot with one more number, and that number is the size of the dot. So each bubble tells you three things about one item. This example has the five Great Lakes. Further right means a larger surface, higher means deeper, and the bubble is the water inside. Look at Erie. Its surface is larger than Ontario's, but it is so shallow that it holds less than a third of the water. People are poor judges of circles, so use size for the measure where \"a lot more\" is precise enough. With more than twenty or thirty bubbles they start to hide each other.",
-    bestFor: {
-      intro: "It places items by two measures and shows how much weight each one has.",
-      points: [
-        "Sales: customers by margin and growth, sized by revenue",
-        "Projects: tasks by effort and value, sized by cost",
-        "Retail: products by price and rating, sized by units sold",
-        "Public health: countries by income and life span, sized by population",
-        "Finance: holdings by risk and return, sized by amount",
-      ],
-    },
+      "A bubble chart is a scatter plot in which the size of each point represents a third measure. The position of a bubble on the two axes gives the first two values, and its area gives the third.\n\nThis example compares five North American lakes by surface area and maximum depth, with the volume of water as the bubble size. Lake Erie has a larger surface than Lake Ontario, but is so shallow that it holds less than a third as much water.\n\nReaders can estimate the size of a circle only roughly, so the third measure should be one that does not require precision. With more than 20 to 30 bubbles, the circles begin to overlap. A scatter plot without the third measure is then clearer.",
+    components: [
+      "Bubbles: one for each lake",
+      "Bubble size: the volume of water in the lake",
+      "Horizontal axis: surface area in square kilometers",
+      "Vertical axis: the deepest point in meters",
+      "Legend: the name and color of each lake",
+    ],
+    bestFor: [
+      "Sales: customers by margin and growth, sized by revenue",
+      "Project management: initiatives by effort and expected value, sized by cost",
+      "Retail: products by price and customer rating, sized by units sold",
+      "Public health: countries by income and life expectancy, sized by population",
+      "Investment management: holdings by risk and return, sized by amount invested",
+    ],
   },
   "zoom-scatter": {
     description:
-      "A few thousand points on one chart turn into a cloud with no detail. This version lets you drag a box around any part and look closer, and the buttons at the top take you back. The example shows the orbits of the first 2,000 numbered asteroids. Most of them crowd into one belt. Zoom into it, and thin empty strips appear at certain distances from the Sun. They are easy to miss at full size. A small group sits apart on the right and shares Jupiter's orbit. If your reader only needs the pattern and not the single points, a density heat map gets there faster.",
-    bestFor: {
-      intro: "It lets people explore a crowded cloud and find what hides inside it.",
-      points: [
-        "Labs: thousands of samples by two properties",
-        "IT: requests by size and response time",
-        "Finance: every trade of the day by price and volume",
-        "Manufacturing: each part by two measured dimensions",
-        "E-commerce: products by price and number of sales",
-      ],
-    },
+      "A zoom scatter chart is a scatter plot for thousands of points in which readers can magnify any part of the plot. Dragging a box around an area enlarges that area, and the buttons above the plot restore the full view.\n\nThis example shows the orbits of the first 2,000 numbered asteroids. Most of them lie in the main belt, where magnification reveals narrow empty bands at certain distances from the Sun. A small group on the right, the Jupiter trojans, shares the orbit of Jupiter.\n\nA zoom scatter chart suits the examination of individual points. When only the overall density matters, a heat map shows the pattern faster.",
+    components: [
+      "Points: one for each asteroid",
+      "Colors: the orbit class, such as the main belt or the Jupiter trojans",
+      "Horizontal axis: average distance from the Sun in astronomical units",
+      "Vertical axis: the tilt of the orbit in degrees",
+      "Toolbar: buttons to zoom, to move the view and to restore it",
+      "Legend: the names of the five orbit classes",
+    ],
+    bestFor: [
+      "Laboratory research: thousands of samples by two measured properties",
+      "IT operations: requests by payload size and response time",
+      "Trading: every trade of a day by price and volume",
+      "Semiconductors: each chip by clock speed and power consumption",
+      "E-commerce: products by price and number of orders",
+    ],
   },
   "box-plot": {
     description:
-      "A box plot sums up a group of measurements in one small drawing. Half of your values sit inside the box, and the line across it is the median, the one in the center. The whiskers reach to the smallest and the largest. Compare the boxes and you see more than an average can tell you. The example is an experiment by Charles Darwin. He grew maize from crossed and from self-fertilized seed. The middle plant of the crossed group, 21.5 inches, beats even the tallest one of the other group. With only a handful of values per group, show every dot in a strip plot.",
-    bestFor: {
-      intro: "It shows how whole groups differ, spread included, where an average would hide it.",
-      points: [
-        "HR: salaries by job level",
-        "Healthcare: waiting time by clinic",
-        "Manufacturing: part size by machine",
-        "Education: test scores by class",
-        "Logistics: delivery time by carrier",
-      ],
-    },
+      "A box and whisker plot summarizes how the values of a group are distributed. The box spans the middle half of the values, and the line across it marks the median. The whiskers extend to the smallest and the largest value.\n\nThis example shows the heights of maize plants that Charles Darwin grew from cross-fertilized and self-fertilized seed. The median of the cross-fertilized group, 21.5 inches, exceeds the height of the tallest plant in the other group.\n\nA box and whisker plot does not show how many values each group contains. When a group has only a few values, a strip plot that shows every value is a better choice.",
+    components: [
+      "Box: the middle half of the values in a group",
+      "Median line: the value that divides the group into two equal halves",
+      "Whiskers: the range from the smallest value to the largest",
+      "Category axis: the two ways in which the seed was produced",
+      "Value axis: plant height in inches",
+    ],
+    bestFor: [
+      "Human resources: salaries by job level",
+      "Healthcare: patient waiting times by clinic",
+      "Precision engineering: part diameters by machine",
+      "Education: test scores by class",
+      "Logistics: delivery times by carrier",
+    ],
   },
   "error-bar": {
     description:
-      "An error bar says how sure you are. The column gives your best estimate, and the thin line through its top shows the range where the true value probably lies. Compare the lines rather than the tops. If they overlap, the difference may be nothing at all. This example is one of the great arguments in physics: how fast the universe expands. Two careful methods give 67.4 and 73.04, and their error bars don't touch, so something is not yet understood. Always say what the bars stand for. The axis here starts at 55, which stretches the gaps. For estimates like these, dots instead of columns avoid that trap.",
-    bestFor: {
-      intro: "Use it to judge if a difference is real or could be chance.",
-      points: [
-        "Marketing: conversion rate of two versions of a page",
-        "Labs: mean of repeated measurements for each sample",
-        "Polling: support for each candidate with the margin of error",
-        "Healthcare: the effect of each dose in a trial",
-        "Manufacturing: average strength for each batch",
-      ],
-    },
+      "An error bar chart compares estimated values and shows the uncertainty of each one. The height of a column represents the estimate, and the thin line through its top marks the range in which the true value probably lies. When two ranges overlap, the difference between the estimates may be due to chance.\n\nThis example compares four measurements of how fast the universe expands. The microwave background gives a value of 67.4, and the Cepheid stars give 73.04. The error bars of these two methods do not overlap, and the reason is not yet understood.\n\nEvery error bar chart should state what its bars represent. For estimates that lie far from zero, points show small differences more clearly than columns.",
+    components: [
+      "Columns: the estimate from each method",
+      "Error bars: one standard uncertainty on each side of the estimate",
+      "Category axis: the four methods, each with its value and uncertainty",
+      "Value axis: the Hubble constant in km/s per megaparsec",
+    ],
+    bestFor: [
+      "Digital marketing: conversion rates of two page versions with their confidence intervals",
+      "Analytical chemistry: the mean of repeated measurements for each sample",
+      "Opinion research: support for each candidate with the margin of error",
+      "Pharmaceuticals: the average effect of each dose in a clinical trial",
+      "Construction: the average strength of each concrete batch with its standard deviation",
+    ],
   },
   "error-line": {
     description:
-      "Take a line over time and add to each point how wrong it could be. The line gives the trend, the whiskers tell you how much to believe it. This one follows India's wild tigers from survey to survey. Nobody can count them all, so every survey gives an estimate with a range. For 2022 it runs from 3,167 to 3,925. Even the low end is above the high end of 2014, so the growth is real. Two of the surveys have no whisker, because the sources disagree about the range. When the uncertainty runs along the whole line, as in a forecast, a shaded band is easier to read.",
-    bestFor: {
-      intro: "It shows a trend together with how reliable each point is.",
-      points: [
-        "Conservation: animals counted from year to year",
-        "Polling: support over a campaign with its margin",
-        "Economics: unemployment estimates by quarter",
-        "Labs: a value measured again each day",
-        "Public health: estimated cases by week",
-      ],
-    },
+      "An error line chart shows how an estimate changes over time, together with the uncertainty of each value. The line connects the estimates, and the vertical bar at each point marks the range of possible values. A long bar indicates a less certain estimate.\n\nThis example shows the estimated number of wild tigers in India in five national surveys. The range for 2022 starts at 3,167, above the upper limit of 2,491 for 2014, so the increase exceeds the uncertainty. The surveys of 2010 and 2018 have no error bar because the sources disagree about the range.\n\nAn error line chart suits separate measurements at known dates. When the uncertainty is continuous, as in a forecast, an area range chart is easier to read.",
+    components: [
+      "Points: the estimated number of tigers in each survey",
+      "Line: the change from one survey to the next",
+      "Error bars: the published range of an estimate",
+      "Category axis: the survey years",
+      "Value axis: the estimated number of wild tigers",
+    ],
+    bestFor: [
+      "Conservation: the population of a protected species by survey year",
+      "Economics: unemployment estimates by quarter with their sampling error",
+      "Public health: estimated infections by week with the plausible range",
+      "Water management: nitrate levels in a river by month with the spread between samples",
+      "Agriculture: average crop yield by season with the variation between test plots",
+    ],
   },
   "error-scatter": {
     description:
-      "Here both numbers are uncertain, so every point carries a thin bar across and another one up. Picture a small box around each point. The true value is probably in there somewhere. The points are the seven planets of the star TRAPPIST-1, measured by size and mass. The bars for mass are longest on the heaviest planets. Planets b and g have almost the same radius, and their bars overlap, so you can't say for certain which of them is larger. This is a chart for people who know what a standard error is. For everyone else, a simple scatter plot with a sentence about accuracy says it better.",
-    bestFor: {
-      intro: "It shows whether a pattern survives once you admit how rough the measurements are.",
-      points: [
-        "Physics: two measured properties of each sample",
-        "Chemistry: concentration and reaction speed",
-        "Astronomy: size and mass of distant objects",
-        "Engineering: load and bending of each test piece",
-        "Medicine: dose and response in small groups",
-      ],
-    },
+      "An error scatter chart places each point by two measured values and shows the uncertainty of both. A horizontal bar represents the uncertainty of the first measure, and a vertical bar that of the second. The true position of a point probably lies within the area that the two bars span.\n\nThis example compares the seven planets of the star TRAPPIST-1 by radius and mass. Planets b and g have almost the same radius, and their error bars overlap. The measurements therefore do not show with certainty which of the two is larger.\n\nAn error scatter chart assumes that readers understand measurement uncertainty. For a general audience, a scatter plot with a note about accuracy is a better choice.",
+    components: [
+      "Points: the seven planets, each labeled with its letter",
+      "Horizontal error bars: the uncertainty of the radius",
+      "Vertical error bars: the uncertainty of the mass",
+      "Axes: radius and mass in relation to Earth, which equals 1",
+      "Legend: the colors of the inner and the outer planets",
+    ],
+    bestFor: [
+      "Materials science: density and hardness of each alloy sample",
+      "Chemistry: concentration against reaction rate for each run",
+      "Astronomy: the size and mass of distant objects",
+      "Mechanical engineering: load against deflection for each test piece",
+      "Pharmacology: dose against response in small patient groups",
+    ],
   },
   "scatter-with-regression-line": {
     description:
-      "This scatter plot gets a straight line that runs as close as possible to all the points. The chart works it out for you. The slope says how much one measure changes with the other, and the distance of the dots says how far you can trust it. The example is a famous one: Edwin Hubble's data from 1929. The farther a galaxy is, the faster it moves away, and that was the first good sign that the universe grows. Five of the dots are blue, because those galaxies come closer instead. Draw the line only where a straight one makes sense. If the cloud bends, fit a curve.",
-    bestFor: {
-      intro: "It answers how much one thing tends to change when another one does.",
-      points: [
-        "Sales: temperature and ice cream sold",
-        "Real estate: distance from the center and rent",
-        "Marketing: budget and leads, campaign by campaign",
-        "Manufacturing: age of a machine and hours of repair",
-        "Health: weekly exercise and resting heart rate",
-      ],
-    },
+      "A scatter plot with a regression line summarizes the relationship between two measures with the straight line that fits the points best. The slope of the line shows how much one measure changes with the other. The closer the points lie to the line, the stronger the relationship.\n\nThis example uses the data that Edwin Hubble published in 1929 for 24 galaxies. The more distant a galaxy is, the faster it moves away, which was early evidence that the universe expands. Five galaxies, shown in blue, move closer instead.\n\nA regression line is meaningful only when the relationship is approximately straight. For a cloud that bends, a scatter plot with a polynomial trend is a better choice.",
+    components: [
+      "Points: one for each galaxy",
+      "Regression line: the straight line of best fit, calculated by the chart",
+      "Point colors: the direction of movement, with approaching galaxies in blue",
+      "Horizontal axis: distance in million parsecs",
+      "Vertical axis: velocity in km/s, negative for approaching galaxies",
+    ],
+    bestFor: [
+      "Food and beverage: daily temperature against ice cream sales",
+      "Property management: distance from the city center against monthly rent",
+      "Human resources: years of experience against salary",
+      "Maintenance: machine age against repair hours per year",
+      "Sports medicine: weekly exercise against resting heart rate",
+    ],
   },
   "histogram": {
     description:
-      "A histogram sorts many values into equal ranges and counts how many land in each. It looks like a column chart, but the bars touch, because each range begins where the last one ends. You read the shape: where most values are, and how long the tail gets. This one takes the 67 total solar eclipses of this century and sorts them by how long the darkness lasts. Two to three minutes is the most common, and only four of them last over six. The width of the ranges changes the picture, so try a few. To compare several groups, box plots take less room.",
-    bestFor: {
-      intro: "It shows what is normal in your data and what is rare.",
-      points: [
-        "IT: response times of all requests in an hour",
-        "HR: age of the staff",
-        "Retail: size of a typical order",
-        "Manufacturing: weight of the filled packages",
-        "Education: exam scores of a year group",
-      ],
-    },
+      "A histogram shows the distribution of one measure by dividing its values into equal ranges. The height of each column represents the number of values in that range. The columns touch because each range starts where the previous one ends.\n\nThis example groups the 67 total solar eclipses of the 21st century by the length of totality. A duration of two to three minutes is the most common, with 18 eclipses. Only four eclipses last longer than six minutes.\n\nThe width of the ranges affects the shape of a histogram, so a comparison of several widths is advisable. For the distributions of several groups, box plots require less space.",
+    components: [
+      "Columns: one for each range of one minute",
+      "Category axis: the ranges of totality in minutes",
+      "Value axis: the number of eclipses",
+      "Data labels: the exact count above each column",
+      "Column colors: a gradual change from short to long eclipses",
+    ],
+    bestFor: [
+      "IT operations: response times of all requests in one hour",
+      "Workforce planning: employees by age range",
+      "E-commerce: orders by basket value",
+      "Food production: filled packages by weight",
+      "Education: exam scores of one year group",
+      "Insurance: claims by amount",
+    ],
   },
   "scatter-with-polynomial-trend": {
     description:
-      "Not every relation is a straight line. Here the points rise and then fall, and the fitted curve follows them around the bend. Look for the top or the bottom of the curve, since that is usually the number people want. In this example it is the temperature at which water is heaviest, close to 4 °C. That is why a lake freezes from the top while the bottom stays liquid. The whole difference is about a tenth of a kilogram in a thousand, which the narrow axis makes visible. Don't read the curve past the last point. If a straight line fits nearly as well, take the straight line.",
-    bestFor: {
-      intro: "It finds the sweet spot, the point where more stops being better.",
-      points: [
-        "Retail: price and profit",
-        "Agriculture: fertilizer and harvest",
-        "Engines: speed and fuel use",
-        "Marketing: number of emails and orders",
-        "Sport: training hours and performance",
-      ],
-    },
+      "A scatter plot with a polynomial trend shows a relationship that follows a curve, and fits that curve to the points. The highest or lowest point of the curve marks the value at which the trend changes direction.\n\nThis example shows the density of water at temperatures up to 8 °C. The density is highest at about 4 °C, which is why a lake freezes from the top while the water below stays liquid. The values differ by only about 0.1 kg/m³, which the narrow vertical axis makes visible.\n\nA fitted curve is not reliable beyond the last measured point. When a straight line fits almost as well, a scatter plot with a regression line is a better choice.",
+    components: [
+      "Points: the density of water at each temperature",
+      "Fitted curve: the polynomial that the chart calculates from the points",
+      "Point colors: a gradual change from cold to warm water",
+      "Horizontal axis: temperature in degrees Celsius",
+      "Vertical axis: density in kg/m³, on a narrow scale",
+    ],
+    bestFor: [
+      "Pricing: unit price against profit, to find the most profitable price",
+      "Agriculture: fertilizer per hectare against crop yield",
+      "Automotive engineering: engine speed against fuel consumption",
+      "Email marketing: messages per month against orders",
+      "Sports science: weekly training hours against performance",
+    ],
   },
   "histogram-with-normal-curve": {
     description:
-      "Here a histogram meets the bell curve it would follow if chance alone were at work. Where the bars and the curve match, you can use the usual rules about averages and spread. Where they part, something else is going on. The bars count 118 years of rain in Durham, England. They follow the curve closely: 23 years fall between 600 and 650 mm, and the curve expects 23.6. So an extremely wet year there is rare, but no surprise. Incomes or waiting times never look like this. For lopsided data like that, leave the curve out and show the median.",
-    bestFor: {
-      intro: "It answers whether your data behaves like a normal distribution before you calculate with it.",
-      points: [
-        "Manufacturing: part sizes against the expected spread",
-        "Labs: errors of a measuring device",
-        "Education: test results of a large group",
-        "Finance: daily returns of a fund",
-        "Weather: yearly rain or temperature",
-      ],
-    },
+      "A histogram with a normal curve compares a measured distribution with the normal distribution that has the same mean and spread. Columns that follow the curve indicate data suitable for statistical methods that assume a normal distribution. Clear deviations indicate that other methods are necessary.\n\nThis example shows the annual rainfall in Durham, England, over 118 years. The columns follow the curve closely. Rainfall was between 600 and 650 mm in 23 years, and the curve predicts 23.6.\n\nA normal curve does not suit skewed measures such as income or waiting time. For such data, a histogram without the curve and with the median stated is a better choice.",
+    components: [
+      "Columns: the number of years in each rainfall range",
+      "Normal curve: the number of years expected from the mean and the spread",
+      "Category axis: the rainfall ranges in millimeters",
+      "Value axis: the number of years",
+      "Legend: the colors of the measured counts and the curve",
+    ],
+    bestFor: [
+      "Quality control: part dimensions against the expected spread",
+      "Calibration laboratories: repeated readings of one measuring device",
+      "Educational testing: standardized test results of a large group",
+      "Risk management: daily fund returns against the assumption of a risk model",
+      "Meteorology: annual rainfall or temperature over many decades",
+    ],
   },
   "box-plot-with-mean-and-outliers": {
     description:
-      "This box plot adds two things that a plain one leaves out. A diamond marks the average, and the odd values get marks of their own. Set the diamond against the line in the box. If the two are apart, some extreme values pull the average to one side. The data is Michelson's 100 measurements of the speed of light from 1879. In his first experiment the median is 940 and the mean only 909, and the one low mark below the whisker is the reason. Outliers are where to start asking questions, not what to delete. For a general audience, a histogram needs less explaining.",
-    bestFor: {
-      intro: "It reveals the unusual values and what they do to the average.",
-      points: [
-        "Labs: repeated runs of the same experiment",
-        "HR: pay by department, with the highest salaries marked",
-        "IT: response time by server",
-        "Healthcare: length of stay by ward",
-        "Real estate: sale prices by district",
-      ],
-    },
+      "A box plot with mean and outliers is a box plot that also marks the average of each group and every unusual value. A mean that lies far from the median indicates that extreme values pull the average to one side.\n\nThis example shows 100 measurements of the speed of light by Albert Michelson from 1879, as the difference from 299,000 km/s. In the first experiment the median is 940 km/s and the mean only 909 km/s. One outlier below the whisker lowers the mean.\n\nOutliers require investigation before any decision to remove them. For a general audience, a histogram needs less explanation.",
+    components: [
+      "Box: the middle half of the values, divided by the median",
+      "Whiskers: the range of the values that are not outliers",
+      "Diamonds: the mean of each experiment",
+      "Circles: outliers, which lie more than one and a half box heights beyond the box",
+      "Axes: the five experiments, and the speed above 299,000 km/s",
+      "Legend: the markers for the mean and the outliers",
+    ],
+    bestFor: [
+      "Laboratory research: repeated runs of one experiment, to detect deviating results",
+      "Compensation analysis: pay by department, with the highest salaries marked",
+      "Site reliability: response times by server, with the slowest requests marked",
+      "Hospital management: length of stay by ward, to identify exceptional cases",
+      "Real estate: sale prices by district, including luxury properties",
+    ],
   },
   "ridgeline-chart": {
     description:
-      "A row of hills, one behind the other. Each hill is one group, and its shape shows where the values of that group lie. The overlap saves space and makes a wandering peak easy to follow. In this example every hill is a month in Armagh, in Northern Ireland, and the scale is the average daily high. The peaks move right until July, at 19.6 °C, and back again. September is a narrow hill, which means one September is much like another. The heights are only for comparing shapes, so don't look for exact counts. With two or three groups, simple histograms side by side are clearer.",
-    bestFor: {
-      intro: "It follows a whole distribution as it shifts from group to group.",
-      points: [
-        "Weather: temperatures by month",
-        "IT: response times for each release",
-        "Marketing: age of the visitors by channel",
-        "Finance: size of orders by year",
-        "Education: scores by grade",
-      ],
-    },
+      "A ridgeline chart compares the distributions of many groups with a series of curves that partly overlap. Each curve shows where the values of one group lie, and a narrow curve indicates little variation. The overlap saves space and makes a shift from group to group visible.\n\nThis example shows the average daily high temperature in Armagh, Northern Ireland, for each month. The peaks move toward higher temperatures until July, at 19.6 °C, and then return. The narrow curve for September means that this month differs little from year to year.\n\nThe heights of the curves serve to compare shapes, not to read exact counts. For two or three groups, separate histograms are clearer.",
+    components: [
+      "Curves: a normal curve for each month, drawn from its mean and spread over 30 years",
+      "Month labels: the name beside each curve",
+      "Colors: a gradual change from cold to warm months",
+      "Horizontal axis: the average daily high in degrees Celsius",
+      "Vertical position: the order of the months, without a scale of values",
+    ],
+    bestFor: [
+      "Climate research: daily temperatures by month",
+      "Software engineering: response times by release",
+      "Media: the age of the audience by channel",
+      "Retail banking: transaction amounts by year",
+      "Urban planning: commuting times by city district",
+    ],
   },
   "parliament-chart": {
     description:
-      "One dot, one seat. The dots sit in half circles like members in a chamber, and each color is a party. You can judge a majority with your eyes and count if you doubt it. The example has no parties. It seats the 206 national Olympic committees by continent. Africa has the most with 54, ahead of Europe with 50, and nobody comes near half. So no continent can decide anything alone. It works from about fifty seats to several hundred. For exact shares, or for a vote with two outcomes, one stacked bar is clearer.",
-    bestFor: {
-      intro: "It answers who has how many seats, and who needs help to reach a majority.",
-      points: [
-        "Politics: seats after an election",
-        "Companies: votes on a board",
-        "Sports: members of a federation",
-        "Unions: delegates by region",
-        "Education: how a parliament works",
-      ],
-    },
+      "A parliament chart represents every seat of an assembly as one dot, arranged in rows that form a half circle. Each color represents one party or group. The size of the colored sections shows whether a group holds a majority.\n\nThis example assigns the 206 National Olympic Committees to their continents. Africa has the most with 54, ahead of Europe with 50. No continent comes close to half of the seats, so none can decide alone.\n\nA parliament chart is suitable for about 50 to several hundred seats. For exact shares, or for a vote with two outcomes, a single stacked bar is clearer.",
+    components: [
+      "Dots: one for each National Olympic Committee",
+      "Colors: the continent of the committee",
+      "Rows: the curved lines on which the seats are arranged",
+      "Center label: the total number of seats",
+      "Legend: the continents, each with its number of seats",
+    ],
+    bestFor: [
+      "Government: seats by party after an election",
+      "Corporate governance: board votes by shareholder group",
+      "Sports federations: member associations by region",
+      "Trade unions: congress delegates by sector",
+      "Journalism: possible coalitions and their number of seats",
+    ],
   },
   "beeswarm-plot": {
     description:
-      "Each person gets a dot, or each of whatever you measured. Dots with nearly the same value step aside, so none is hidden and the crowd gets wider where many meet. The example shows the age of Nobel laureates on the day of the award, since 2010. Most are between 60 and 80. The youngest was 36 and the oldest 97, and you can hover to see who they were. The step to the side means nothing, only the height does. It works up to a few hundred dots. With thousands of them, draw a violin plot.",
-    bestFor: {
-      intro: "It shows every single value and still tells you where the crowd is.",
-      points: [
-        "Medicine: results of each patient",
-        "HR: pay of each person in a grade",
-        "Education: scores of each student",
-        "Sport: age of the players in a league",
-        "Science: every measurement in an experiment",
-      ],
-    },
+      "A beeswarm plot shows the distribution of a measure with one dot for each observation. Dots with similar values move sideways until none overlap, so a swarm is widest where values are most frequent. The sideways position carries no data.\n\nThis example shows the age of Nobel laureates on award day since 2010, in four prize categories. Most laureates are between 60 and 80 years old. The youngest was 36 and the oldest 97.\n\nA beeswarm plot is suitable for up to a few hundred values. For thousands of values, a violin plot is a better choice.",
+    components: [
+      "Dots: one for each laureate",
+      "Swarm width: the number of laureates of a similar age",
+      "Category axis: the four prizes",
+      "Value axis: the age on award day in years",
+      "Tooltips: the name and age of each laureate",
+    ],
+    bestFor: [
+      "Clinical research: the change in blood pressure of each patient by treatment",
+      "Human resources: the pay of each employee by grade",
+      "School administration: the score of each student by school",
+      "Professional sports: the age of each player by position",
+      "Biotechnology: each cell measurement by sample",
+    ],
   },
   "polar-scatter": {
     description:
-      "A scatter plot on a compass. The angle of a dot is a direction, and the distance from the center is how strong it was. The example has one dot for each day at Mumbai airport in two months of 2025. The December dots lie near the center in the east, so a light wind came off the land. In July they sit in the west and farther out. That's the monsoon, blowing in from the sea at 19 km/h on average. If your data has no real direction or time of day, stay with ordinary axes. For the sum of many days, use a wind rose.",
-    bestFor: {
-      intro: "It gives each value a direction as well as a strength.",
-      points: [
-        "Weather: wind day by day",
-        "Sport: where the shots came from",
-        "Biology: directions taken by birds",
-        "Telecom: signal around an antenna",
-        "Geology: directions of cracks in rock",
-      ],
-    },
+      "A polar scatter plot places each point by an angle and a distance from the center. The angle represents a direction, and the distance represents the strength of the measurement.\n\nThis example shows the daily wind at Mumbai airport in December and July 2025. The points for December lie near the center in the east, which indicates light wind from the land. The points for July lie farther out in the west, because the monsoon brings wind from the sea at 19 km/h on average.\n\nA polar scatter plot requires data with a real direction or a daily cycle. For totals over many days, a wind rose is a better choice.",
+    components: [
+      "Points: one for each day",
+      "Angle: the direction from which the wind came",
+      "Distance from the center: the mean wind speed of the day",
+      "Rings: wind speeds in steps of 10 km/h",
+      "Compass labels: the eight main directions",
+      "Legend: the colors of the two months",
+    ],
+    bestFor: [
+      "Aviation: daily wind direction and speed at an airport",
+      "Soccer analysis: the direction and distance of each shot on goal",
+      "Ornithology: the flight direction and distance of tagged birds",
+      "Telecommunications: signal strength around an antenna",
+      "Geology: the direction and slope of fractures in rock",
+    ],
   },
   "spiral-plot": {
     description:
-      "Time winds outward here, and one turn is one year. So all Januaries lie on the same line from the center, and so do all Julys. What repeats every year piles up on one side. The example is the temperature in De Bilt in the Netherlands, week by week, for five years. The warm colors gather at the bottom, in summer, and move a little from turn to turn. The coldest week was in February 2021, at −4.3 °C on average. A spiral is good for seeing a rhythm and bad for reading a trend. For the question whether it's getting warmer, draw a line.",
-    bestFor: {
-      intro: "It shows whether something comes back at the same time every year.",
-      points: [
-        "Weather: temperature through several years",
-        "Retail: products that sell in season",
-        "Health: waves of flu",
-        "Energy: demand for heating",
-        "Biology: when birds return",
-      ],
-    },
+      "A spiral plot shows a long time series on a line that winds outward from the center. Each turn represents one full cycle, so the same season always lies in the same direction. Values that recur in every cycle therefore appear on the same side of the spiral.\n\nThis example shows the weekly temperature in De Bilt, the Netherlands, over five years, with one turn for each year. The warm colors gather in the lower part of the spiral, in summer. The coldest week, in February 2021, averaged −4.3 °C.\n\nA spiral plot shows a seasonal pattern well but a long-term trend poorly. For the change from year to year, a line chart is a better choice.",
+    components: [
+      "Dots: the mean temperature of one week",
+      "Spiral line: the order of the weeks, from the center outward",
+      "Dot color and size: the temperature range of the week",
+      "Month labels: the position of each month around the spiral",
+      "Legend: the four temperature ranges",
+    ],
+    bestFor: [
+      "Retail: weekly sales of seasonal products over several years",
+      "Epidemiology: weekly influenza cases across several winters",
+      "District heating: weekly heat demand over several years",
+      "Ecology: sightings of migratory birds by week",
+      "Tourism: weekly hotel occupancy over several seasons",
+    ],
   },
   "strip-plot": {
     description:
-      "No averages and no boxes, just every value as a dot. Each group has its row, and dots that would cover each other are moved up or down a little. That small shift has no meaning, only the horizontal position counts. The example has all the finalists of five women's Olympic 100 m finals. Most of them cross the line within a few tenths of a second. The dot far to the right in 2024 is a runner who pulled up, and any average would have been bent by her 13.84. It works for up to about fifty dots a row. Beyond that, use a box plot.",
-    bestFor: {
-      intro: "It lets people see every single result and still compare the groups.",
-      points: [
-        "Sport: finishing times by race",
-        "Labs: each measurement by batch",
-        "HR: salaries in small teams",
-        "Education: marks by class",
-        "Healthcare: recovery days by treatment",
-      ],
-    },
+      "A strip plot shows every value of a group as a separate dot along one axis. Each group has its own row, and small vertical shifts keep dots with close values visible. Only the horizontal position carries data.\n\nThis example shows every finishing time in five women's Olympic 100 m finals. Most finalists finish within a few tenths of a second of each other. The dot at 13.84 s in 2024 belongs to a runner who slowed down during the race, and this one value would distort an average.\n\nA strip plot is suitable for up to about 50 dots in a row. For larger groups, a box plot is a better choice.",
+    components: [
+      "Dots: the finishing time of each finalist",
+      "Rows: the five finals, from 2008 to 2024",
+      "Row labels: the year of each final",
+      "Row lines: thin guides through the middle of each row",
+      "Horizontal axis: the finishing time in seconds",
+    ],
+    bestFor: [
+      "Athletics: finishing times by race",
+      "Pharmaceutical testing: the result of each potency test by production batch",
+      "Small businesses: individual salaries by team",
+      "Education: essay marks by examiner",
+      "Physiotherapy: recovery days of each patient by treatment",
+    ],
   },
   "forest-plot": {
     description:
-      "This is how researchers put many studies on one page. Each row is one study: the marker is its result, and the line through it shows how certain it is. A short line means a precise study. The dashed line runs down from the agreed value, so you can see who is close to it. The example collects measurements of the gravitational constant. The two from 2018 come from the same university, HUST, and still their lines don't overlap. That is why this number remains so hard to pin down. Sort the rows by date or by size. For two or three results, a sentence is enough.",
-    bestFor: {
-      intro: "It answers whether separate studies agree, and how much each one weighs.",
-      points: [
-        "Medicine: the effect of a drug across trials",
-        "Marketing: uplift from each test you ran",
-        "Psychology: results of the same study in many labs",
-        "Education: the effect of a method in several schools",
-        "Physics: one constant measured by different teams",
-      ],
-    },
+      "A forest plot compares the results of several studies that measure the same quantity. Each row represents one study, with a marker for its result and a horizontal line for its uncertainty. A short line indicates a precise study.\n\nThis example compares five measurements of the gravitational constant with the CODATA 2022 value. The two measurements from 2018 come from the same university, HUST, yet their uncertainty lines do not overlap. The constant therefore remains difficult to determine precisely.\n\nThe rows of a forest plot should follow a clear order, such as date or size of the study. For only two or three results, a sentence or a small table is sufficient.",
+    components: [
+      "Circles: the result of each measurement",
+      "Horizontal lines: one standard uncertainty on each side of the result",
+      "Diamond: the CODATA 2022 value",
+      "Dashed vertical line: the CODATA 2022 value as a reference for all rows",
+      "Row labels: the laboratory or method, and the year",
+      "Horizontal axis: the value of the gravitational constant",
+    ],
+    bestFor: [
+      "Medicine: the effect of one drug across clinical trials",
+      "Marketing analytics: the uplift of each A/B test in a program",
+      "Psychology: replications of one experiment in many laboratories",
+      "Education research: the effect of one teaching method across schools",
+      "Physics: one constant measured by different laboratories",
+    ],
   },
   "connected-scatter": {
     description:
-      "A connected scatter follows two measures through time at once. Every dot is a year, and the line joins them in order, so the path is the story. Find the labeled years and walk along. This one starts in 1960, when a woman had 4.7 children on average and people lived to 47.8. The path runs down and to the right, to longer lives and smaller families. Near the end it turns back for two years, 2020 and 2021, and then picks up again. It is a chart people need a minute for, so talk them through it. Otherwise draw two line charts, one under the other.",
-    bestFor: {
-      intro: "It shows how two measures moved together over time, detours included.",
-      points: [
-        "Economics: unemployment and inflation, year by year",
-        "Energy: income and power use per person",
-        "Sales: price and volume over the life of a product",
-        "Public health: spending and life expectancy",
-        "Climate: CO₂ and temperature by decade",
-      ],
-    },
+      "A connected scatter plot shows how two measures change together over time. Each point represents one period, and a line connects the points in chronological order. The direction of the path shows whether the measures move in the same direction or in opposite ones.\n\nThis example follows life expectancy and births per woman worldwide from 1960 to 2023. The path starts at 47.8 years and 4.7 births, and leads to longer lives and smaller families. The path turns back in 2020 and 2021, when life expectancy fell, before it continues.\n\nA connected scatter plot requires more explanation than most charts. For readers without guidance, two line charts placed one above the other are easier to understand.",
+    components: [
+      "Points: one for each year",
+      "Line: the order of the years",
+      "Year labels: selected years along the path",
+      "Point colors: a gradual change from early to recent years",
+      "Horizontal axis: life expectancy at birth in years",
+      "Vertical axis: births per woman",
+    ],
+    bestFor: [
+      "Economics: unemployment against inflation by year",
+      "Energy policy: income against electricity use per person by year",
+      "Product management: price against units sold over the life of a product",
+      "Public health: health spending against life expectancy by year",
+      "Climate research: CO₂ concentration against temperature by decade",
+    ],
   },
   "quadrant-chart": {
     description:
-      "Two lines cut a scatter plot into four fields, and each field gets a name. That turns a cloud of points into a decision, which is why meetings love it. The lines here run through the medians. The example sorts ten fruits by vitamin C and fiber. Guava is far ahead in the top right corner, with 228 mg of vitamin C, over four times as much as an orange. Watch the items that sit close to a line. An apple and a pear end up in different fields with nearly the same values. If the ranking matters, use bars.",
-    bestFor: {
-      intro: "It sorts items into four groups that you treat differently.",
-      points: [
-        "Projects: quick wins and money pits, by effort and value",
-        "Product: what to fix first, by importance and satisfaction",
-        "Sales: accounts by size and growth",
-        "Purchasing: suppliers by cost and reliability",
-        "HR: skills by need and availability",
-      ],
-    },
+      "A quadrant chart is a scatter plot that two lines divide into four named fields. The field in which a point lies assigns the item to a category, which supports decisions about priorities.\n\nThis example sorts ten fruits by vitamin C and fiber, with the lines at the median of each measure. Guava stands apart with 228 mg of vitamin C, over four times as much as an orange. The apple and the pear lie in different fields although their values are similar.\n\nItems close to a dividing line require careful interpretation. When the exact ranking matters, a bar chart is a better choice.",
+    components: [
+      "Points: one for each fruit, labeled with its name",
+      "Dividing lines: the median of each measure",
+      "Field names: the meaning of each field, such as more of both",
+      "Point colors: the field in which the fruit lies",
+      "Horizontal axis: fiber in grams per 100 g",
+      "Vertical axis: vitamin C in milligrams per 100 g",
+    ],
+    bestFor: [
+      "Corporate strategy: business units by market share and market growth",
+      "Product management: features by importance and customer satisfaction",
+      "Customer success: accounts by product usage and contract value",
+      "Procurement: suppliers by cost and delivery reliability",
+      "Training: skills by demand and availability in the workforce",
+    ],
   },
   "scatter-with-labels": {
     description:
-      "Sometimes the reader doesn't care about the cloud but about the names in it. Then write the name next to each dot. It only works with a small number of points, twenty or so, before the words run into each other. The example has the eight planets, placed by density and gravity and colored by kind. The dashed line is water. Saturn is the only planet to the left of it, so it is lighter than water for its size. Even so, its gravity of 10.4 is close to the Earth's 9.8. With a hundred points, label the five you talk about and leave the rest as dots.",
-    bestFor: {
-      intro: "It answers where each named item stands on two measures.",
-      points: [
-        "Marketing: brands by price and quality",
-        "Sales: reps by calls made and deals won",
-        "Finance: funds by risk and return",
-        "Sport: players by goals and assists",
-        "Education: schools by size and results",
-      ],
-    },
+      "A scatter plot with labels displays the name of each item beside its point. Readers can identify every item directly, so the chart suits data in which the individual items matter more than the overall pattern.\n\nThis example places the eight planets by density and gravity, with one color for each type of planet. Saturn is the only planet to the left of the dashed line, which marks the density of water. The gravity of Saturn, 10.4 m/s², is nevertheless close to the 9.8 m/s² of Earth.\n\nLabels remain legible for up to about 20 points. In a larger data set, only the most important points should have a label.",
+    components: [
+      "Points: one for each planet",
+      "Labels: the name of the planet beside its point",
+      "Dashed line: the density of water as a reference",
+      "Horizontal axis: mean density in g/cm³",
+      "Vertical axis: gravity at the equator in m/s²",
+      "Legend: the three types of planet",
+    ],
+    bestFor: [
+      "Brand management: competing brands by price and perceived quality",
+      "Sales management: representatives by calls made and contracts won",
+      "Fund management: funds by volatility and annual return",
+      "Sports journalism: players by goals and assists",
+      "Public administration: municipalities by population and budget per resident",
+    ],
   },
 };

@@ -240,7 +240,7 @@ These charts have a shape of their own. Each page explains it with an example.
 | [Sunburst](/docs/charts/sunburst) | Rows with an `id` and the `parent` they belong to |
 | [Heat map](/docs/charts/heat-map) | `rows`, `columns` and one value for each cell |
 | [Gantt](/docs/charts/gantt) | `tasks` with a `start` and an `end` |
-| [Time series](/docs/fusiontime/data-and-dates) | Rows plus a `schema` that names and types the columns |
+| [Time series](/docs/fusionstock/data-and-dates) | Rows plus a `schema` that names and types the columns |
 | [Map](/docs/fusionmaps/data) | `data` with the `id` of each region |
 
 ## Change one entry
@@ -336,7 +336,7 @@ Pass numbers as numbers. A text works too, if it starts with the number and has 
 - **Commas and units** belong in the chart's settings. See [format numbers](/docs/customization/numbers).
 - **A gap and a zero** mean different things. [Missing values](/docs/data/missing-values) explains when to use which.
 - **Names must be text.** Write `label: "2026"`, not `label: 2026`. A number leaves the label empty, and a number as `seriesName` stops the whole chart. Wrap such values in `String()`.
-- **Dates are names on these charts.** Write them the way readers should see them, such as `"5 Jan"`. The chart spaces its labels evenly, whatever the time between two dates. For a real time axis, use [FusionTime](/docs/fusiontime/overview).
+- **Dates are names on these charts.** Write them the way readers should see them, such as `"5 Jan"`. The chart spaces its labels evenly, whatever the time between two dates. For a real time axis, use [FusionStock](/docs/fusionstock/overview).
 
 ## JSON, XML or an address
 

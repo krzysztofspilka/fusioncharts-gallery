@@ -20,7 +20,7 @@ import { ROUTES } from "@/lib/routes";
 /** A demo by its slug, or an address as it is. */
 const demo = (value: string) => (value.startsWith("/") ? value : chartHref({ slug: value }));
 /** A dashboard by its slug, or the gallery on one category. */
-const dashboard = (value: string) => (value.startsWith("?") ? `${ROUTES.dashboards}${value}` : dashboardHref(value));
+const dashboard = (value: string) => (value.startsWith("#") ? `${ROUTES.dashboards}${value}` : dashboardHref(value));
 
 const rules = (list: Record<string, string>, to: (value: string) => string, from: (key: string) => string = (key) => key): Redirect[] =>
   Object.entries(list).map(([key, value]) => ({ from: from(key), to: to(value) }));
@@ -33,7 +33,7 @@ export const FUSIONCHARTS_REDIRECTS: Redirect[] = [
   ...[ROUTES.resources, ""].flatMap((root) => rules(OLD_RESOURCES, (to) => to, (path) => `${root}${path}`)),
   ...["/datastories", "/demos/datastories", ROUTES.dataStories].flatMap((root) => OLD_DATA_STORIES.map((slug) => ({ from: `${root}/${slug}`, to: ROUTES.dataStories }))),
   ...rules(OLD_CHART_OVERVIEWS, demo, (name) => `/charts/${name}`),
-  ...rules(OLD_CHART_GROUPS, (group) => `${ROUTES.charts}?group=${group}`, (name) => `/charts/${name}`),
+  ...rules(OLD_CHART_GROUPS, (group) => `${ROUTES.charts}#${group}`, (name) => `/charts/${name}`),
   ...Object.entries(OLD_CHARTS).flatMap(([group, charts]) => rules(charts, demo, (name) => `/charts/${group}/${name}`)),
   // One example that sat under Maps by mistake.
   { from: "/fusionmaps/charts/heat-map-charts/heat-map-with-numeric-values", to: demo("heat-map") },

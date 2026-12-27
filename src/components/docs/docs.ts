@@ -1,3 +1,4 @@
+import "@/components/docs/framework-tabs";
 import { copyText } from "@/lib/clipboard";
 
 /** What a docs page does besides its live examples: tabs, copy buttons and the list of headings. */

@@ -69,7 +69,8 @@ export function useChartTheme(): { choice: ChartTheme; mode: ChartMode; site: Ch
 
 /** The chart theme menu in a chart card's toolbar: a native select, drawn like the toolbar's buttons. */
 export function ChartThemePicker({ choice, mode, onChange }: { choice: ChartTheme; mode: ChartMode; onChange: (next: ChartTheme) => void }) {
-  const glyph = "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2";
+  // Over the list, which comes to the front as it is pointed at or pressed.
+  const glyph = "pointer-events-none absolute left-3 z-1 top-1/2 -translate-y-1/2";
   return (
     <div data-chart-theme={mode} suppressHydrationWarning className="group/theme relative shrink-0 text-muted transition hover:text-ink">
       <SunIcon size={19} className={`${glyph} group-data-[chart-theme=dark]/theme:hidden`} />
@@ -89,7 +90,7 @@ export function ChartThemePicker({ choice, mode, onChange }: { choice: ChartThem
           </option>
         ))}
       </select>
-      <ChevronDownIcon size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+      <ChevronDownIcon size={16} className="pointer-events-none absolute right-3 z-1 top-1/2 -translate-y-1/2" />
     </div>
   );
 }

@@ -13,7 +13,6 @@ import { scrollContent } from "@/lib/catalog/content/scroll";
 import { stockContent } from "@/lib/catalog/content/stock";
 import { timeFinanceContent } from "@/lib/catalog/content/time-finance";
 import { xyContent } from "@/lib/catalog/content/xy";
-import { getChart } from "@/lib/catalog";
 import type { ChartContent } from "@/lib/catalog/types";
 
 const CONTENT: Record<string, ChartContent> = {
@@ -34,9 +33,5 @@ const CONTENT: Record<string, ChartContent> = {
   ...xyContent,
 };
 
-/** A demo's page copy. Demos drawn with another chart type end their About text by naming it. */
-export function getContent(slug: string): ChartContent | undefined {
-  const content = CONTENT[slug];
-  const builtFrom = getChart(slug)?.builtFrom;
-  return content && builtFrom ? { ...content, description: `${content.description} Built from: ${builtFrom}.` } : content;
-}
+/** A demo's page copy. */
+export const getContent = (slug: string): ChartContent | undefined => CONTENT[slug];

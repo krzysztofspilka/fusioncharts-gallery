@@ -18,8 +18,8 @@ const LIVE: Record<string, LiveBuild> = builds;
 export const liveBuild = (slug: string): LiveBuild | undefined => LIVE[slug];
 
 /** What a reader should know about a demo whose project has a server, which a static site can't run. */
-export const SAVED_ANSWERS = "The answers were saved from the project's own server.";
-export const SAVED_PAGES = "Each page was saved from the project's own server.";
+export const SAVED_ANSWERS = "The answers in this demo were saved from the project's own server.";
+export const SAVED_PAGES = "The pages in this demo were saved from the project's own server.";
 
 /** The address of a project's running demo. */
 export const liveHref = (slug: string): string => `/integrations/live/${slug}/${LIVE[slug]?.start ?? "index.html"}`;

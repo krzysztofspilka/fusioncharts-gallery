@@ -6,29 +6,11 @@ import { gauss, pad2, roundTo } from "@/lib/math";
  * from the Treasury's par curve and energy from the EIA. Daily bars are built the first time they are asked for.
  */
 
-export interface Bar {
+/** A Fed rate move, as its flag on the chart says it. */
+export interface MarketEvent {
   date: string;
-  t: number;
-  c: number;
-  /** Change on the day before: percent, or basis points for a yield. */
-  chg: number;
-  sma20: number;
-  sma50: number;
-  upper: number;
-  lower: number;
-}
-
-interface MarketEvent {
-  date: string;
-  t: number;
   title: string;
   detail: string;
-}
-
-export interface Market {
-  symbol: string;
-  bars: Bar[];
-  events: MarketEvent[];
 }
 
 export type Group = "Currencies" | "Rates" | "Energy";
@@ -118,8 +100,6 @@ export const TIMES = DATES.map(localTime);
 /** The replay runs from this day to the last one, then starts again. */
 export const FIRST_DAY = Math.max(1, DATES.indexOf(REPLAY_FROM));
 export const LAST_DAY = DATES.length - 1;
-/** The daily chart starts here; the days before only settle the averages. */
-const SHOW_FROM = Math.max(50, DATES.findIndex((d) => d >= "2025-01-01"));
 
 const closes: Record<string, number[]> = Object.fromEntries(Object.entries(CLOSES).map(([k, v]) => [k, v.values.map((x) => x / 10 ** v.digits)]));
 
@@ -186,63 +166,94 @@ export function changeOf(s: Security, last: number, prev: number): number {
   return s.kind === "yield" ? (last - prev) * 100 : (last / prev - 1) * 100;
 }
 
-function build(s: Security, day: number): Market {
-  const all = closes[s.symbol].slice(0, day);
-  const bars: Bar[] = [];
-  const d = s.digits + 1;
-  for (let i = SHOW_FROM; i < all.length; i += 1) {
-    const w20 = all.slice(i - 19, i + 1);
-    const mid = mean(w20);
-    const spread = Math.sqrt(mean(w20.map((x) => (x - mid) ** 2)));
-    bars.push({
-      date: DATES[i],
-      t: TIMES[i],
-      c: all[i],
-      chg: roundTo(changeOf(s, all[i], all[i - 1]), 2),
-      sma20: roundTo(mid, d),
-      sma50: roundTo(mean(all.slice(i - 49, i + 1)), d),
-      upper: roundTo(mid + 2 * spread, d),
-      lower: roundTo(mid - 2 * spread, d),
-    });
-  }
-  const first = DATES[SHOW_FROM];
-  const events = FED.filter((m) => m.date >= first && m.date < DATES[day]).map((m) => ({
+/** The Fed's rate moves announced before `day`, for their flags on the price. */
+export function fedMoves(day: number): MarketEvent[] {
+  return FED.filter((m) => m.date < DATES[day]).map((m) => ({
     date: m.date,
-    t: localTime(m.date),
     title: `Fed ${m.change > 0 ? "hike" : "cut"}, ${Math.abs(m.change)} bp`,
     detail: `Target ${rangeText(m.low, m.high)}`,
   }));
-  return { symbol: s.symbol, bars, events };
 }
 
-const markets = new Map<string, Market>();
+/* Weekly candles ------------------------------------------------------------------------------------- */
 
-/** An instrument's daily history up to the day before `day`, built on first use and kept for the page's lifetime. */
-export function market(symbol: string, day: number): Market {
-  const key = `${symbol}|${day}`;
-  let m = markets.get(key);
-  if (!m) {
-    m = build(security(symbol), day);
-    markets.set(key, m);
-  }
-  return m;
+/** A week of real daily closes as one candle, with what a chartist reads beside it. */
+interface Week {
+  date: string;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  average: number;
+  upper: number;
+  lower: number;
+  rsi: number;
+  macd: number;
+  signal: number;
 }
 
-export function schema(s: Security) {
-  return [
-    { name: "Date", type: "date", format: "%Y-%m-%d" },
-    { name: "Close", type: "number" },
-    { name: s.kind === "yield" ? "Change, bp" : "Change, %", type: "number" },
-    { name: "SMA 20", type: "number" },
-    { name: "SMA 50", type: "number" },
-    { name: "Upper band", type: "number" },
-    { name: "Lower band", type: "number" },
-  ];
+/** The Monday of a date's week. */
+const mondayOf = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
+/** Weeks behind an average, and so the weeks that have to pass before the chart starts. */
+const AVERAGE_WEEKS = 20;
+
+/** An instrument's weeks up to the day before `day`. The current week is still open, so its candle has the days so far. */
+export function weeks(symbol: string, day: number): Week[] {
+  const digits = security(symbol).digits + 2;
+  const candles: { date: string; closes: number[] }[] = [];
+  closes[symbol].slice(0, day).forEach((close, i) => {
+    const date = mondayOf(DATES[i]);
+    const last = candles[candles.length - 1];
+    if (last?.date === date) last.closes.push(close);
+    else candles.push({ date, closes: [close] });
+  });
+  const ends = candles.map((week) => week.closes[week.closes.length - 1]);
+  let [gain, loss, fast, slow, signal] = [0, 0, ends[0], ends[0], 0];
+  return candles
+    .map(({ date, closes: days }, i) => {
+      const c = ends[i];
+      const change = i ? c - ends[i - 1] : 0;
+      gain = (gain * 13 + Math.max(change, 0)) / 14;
+      loss = (loss * 13 + Math.max(-change, 0)) / 14;
+      fast += (c - fast) * (2 / 13);
+      slow += (c - slow) * (2 / 27);
+      signal += (fast - slow - signal) * 0.2;
+      const back = ends.slice(Math.max(0, i - AVERAGE_WEEKS + 1), i + 1);
+      const average = mean(back);
+      const spread = 2 * Math.sqrt(mean(back.map((x) => (x - average) ** 2)));
+      return {
+        date,
+        // A week opens where the last one closed, as currencies trade around the clock.
+        o: i ? ends[i - 1] : days[0],
+        h: Math.max(i ? ends[i - 1] : days[0], ...days),
+        l: Math.min(i ? ends[i - 1] : days[0], ...days),
+        c,
+        average: roundTo(average, digits),
+        upper: roundTo(average + spread, digits),
+        lower: roundTo(average - spread, digits),
+        rsi: roundTo(loss ? 100 - 100 / (1 + gain / loss) : 100, 1),
+        macd: roundTo(fast - slow, digits),
+        signal: roundTo(signal, digits),
+      };
+    })
+    .slice(AVERAGE_WEEKS - 1);
 }
 
-export function rows(bars: Bar[]): (string | number)[][] {
-  return bars.map((b) => [b.date, b.c, b.chg, b.sma20, b.sma50, b.upper, b.lower]);
+export const WEEK_SCHEMA = [{ name: "Week", type: "date", format: "%Y-%m-%d" }, ...["Open", "High", "Low", "Close", "Average", "Upper", "Lower", "RSI", "Above zero", "Below zero", "MACD", "Signal"].map((name) => ({ name, type: "number" }))];
+
+export function weekRows(list: Week[]): (string | number | null)[][] {
+  return list.map((w) => {
+    const rest = w.macd - w.signal;
+    return [w.date, w.o, w.h, w.l, w.c, w.average, w.upper, w.lower, w.rsi, rest >= 0 ? rest : null, rest < 0 ? rest : null, w.macd, w.signal];
+  });
 }
+
+/** The week a Fed move fell in, for its flag on the price. */
+export const weekOf = mondayOf;
 
 /* Statistics ---------------------------------------------------------------------------------------- */
 

@@ -1,15 +1,16 @@
-import { useMemo, type ReactNode } from "react";
+import { Fragment, useMemo, type ReactNode } from "react";
 import { ExampleFrame, type ExampleLinks } from "@/components/charts/ExampleFrame";
 import { AI_PROMPT, FilesPanel } from "@/components/charts/FrameParts";
 import type { CodeFile } from "@/lib/chart-export";
+import { externalRel } from "@/lib/comparisons/links";
 import { examplePrompt } from "@/lib/example-prompt";
 import { installWith, runnersFor } from "@/lib/integrations/install";
 import { DOCS_URL } from "@/lib/site";
 
 interface Props {
   title: string;
-  /** What the reader does with the demo. */
-  hint: string;
+  /** Who the demo's figures come from. */
+  sources: readonly { name: string; url: string }[];
   /** What the integration does, for the AI prompt. */
   goal: string;
   steps: string[];
@@ -29,7 +30,7 @@ interface Props {
 const DOCS = { label: "FusionCharts", url: DOCS_URL };
 
 /** An integration page's card: its demo, its files with a tab for each, and what to install. */
-export function IntegrationFrame({ title, hint, goal, steps, install, files, shared, data, inset, links, children }: Props) {
+export function IntegrationFrame({ title, sources, goal, steps, install, files, shared, data, inset, links, children }: Props) {
   const code = useMemo(
     () => [...files.map((file) => ({ id: file.name, label: file.name.split("/").pop()!, files: [file] })), ...(shared.length > 0 ? [{ id: "shared", label: "Shared files", files: shared }] : [])],
     [files, shared],
@@ -45,8 +46,24 @@ export function IntegrationFrame({ title, hint, goal, steps, install, files, sha
   }, [title, goal, steps, install, files, shared, data, links]);
 
   return (
-    <ExampleFrame title={title} hint={hint} inset={inset} code={() => <FilesPanel label="File" tabs={code} />} install={(_mode, way) => <FilesPanel label="Package manager" tabs={ways} way={way} />} links={links}>
+    <ExampleFrame title={title} source={sources.length > 0 && <Sources from={sources} />} inset={inset} code={() => <FilesPanel label="File" tabs={code} />} install={(_mode, way) => <FilesPanel label="Package manager" tabs={ways} way={way} />} links={links}>
       {children}
     </ExampleFrame>
+  );
+}
+
+function Sources({ from }: { from: Props["sources"] }) {
+  return (
+    <>
+      Source:{" "}
+      {from.map(({ name, url }, i) => (
+        <Fragment key={name}>
+          {i > 0 && " and "}
+          <a href={url} target="_blank" rel={externalRel(url)} className="underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current">
+            {name}
+          </a>
+        </Fragment>
+      ))}
+    </>
   );
 }

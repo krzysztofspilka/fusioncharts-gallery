@@ -212,7 +212,7 @@ export const lineArea: ChartGroup = {
       type: "msarea",
       packs: ["charts"],
       variant: "posneg-area",
-      blurb: "Gains above zero, losses below",
+      blurb: "A measure above and below a reference value",
       tags: ["positive and negative", "above and below", "baseline", "area", "change"],
       family: "creative",
       related: ["area-chart", "multi-series-area", "trend-zones", "inverse-area", "diverging-stacked-bar", "spline-area"],

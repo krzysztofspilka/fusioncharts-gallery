@@ -1,6 +1,6 @@
 /** One set of colors for the native screen and the chart in it. */
 export const LIGHT = {
-  background: "#f7f8fb",
+  background: "#ffffff",
   text: "#14161d",
   muted: "#5a6175",
   card: "#ffffff",
@@ -10,7 +10,7 @@ export const LIGHT = {
 };
 
 export const DARK: typeof LIGHT = {
-  background: "#0b0c10",
+  background: "#14161d",
   text: "#e8ebf2",
   muted: "#9098aa",
   card: "#14161d",

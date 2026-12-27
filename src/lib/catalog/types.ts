@@ -12,11 +12,6 @@ export type Pack =
   | "overlappedcolumn2d"
   | "msstackedcolumn2dsplinedy";
 
-interface BestFor {
-  intro: string;
-  points: string[];
-}
-
 export interface ChartMeta {
   slug: string;
   title: string;
@@ -39,7 +34,7 @@ export interface ChartMeta {
   tall?: boolean;
   /** Builder module loaded only when the demo opens, which keeps its data and geometry out of the main bundle. */
   family?: "stock" | "creative" | "globe" | "hierarchy" | "voronoi" | "shapes" | "market" | "heatmaps" | "pictorial";
-  /** FusionCharts type the demo is built from when it shows a chart FusionCharts has no type for; ends the description on its page. */
+  /** FusionCharts type the demo is built from when it shows a chart FusionCharts has no type for. Its page links to that chart (see families.ts). */
   builtFrom?: string;
   /** Width over height the chart keeps at every size, for drawings that distort when stretched. */
   ratio?: number;
@@ -53,9 +48,14 @@ export interface ChartMeta {
   grid?: boolean;
 }
 
+/** A demo's page copy, written as docs/writing-demos.md says. */
 export interface ChartContent {
+  /** What the chart is, then what this demo shows. An empty line starts a new paragraph. */
   description: string;
-  bestFor: BestFor;
+  /** What a reader sees in the chart, each as "Part: what it stands for". */
+  components: string[];
+  /** Where it works best, each as "Industry: use case". */
+  bestFor: string[];
 }
 
 export interface ChartGroup {

@@ -73,15 +73,15 @@ export function EarthquakeArt({ className }: { className?: string }) {
       {QUAKES.map(([x, y, r, color], i) => (
         <circle key={i} className="dash-blink" style={{ animationDelay: `${-((i * 1300) % 2000)}ms`, animationDuration: "3.6s" }} cx={x} cy={y} r={r} fill={color} />
       ))}
-      <circle cx={EPI.x} cy={EPI.y} r="4.5" fill="#ff6b9d" stroke="#0c0b14" strokeWidth="1.2" />
+      <circle cx={EPI.x} cy={EPI.y} r="4.5" fill="#ff6b9d" stroke="#0b0d12" strokeWidth="1.2" />
 
       {[
         [72, 28],
         [130, 74],
       ].map(([x, y]) => (
-        <path key={x} d={`M${x} ${y - 3.5} L${x + 3.5} ${y} L${x} ${y + 3.5} L${x - 3.5} ${y} Z`} fill="#3dd68c" stroke="#0c0b14" strokeWidth="0.8" />
+        <path key={x} d={`M${x} ${y - 3.5} L${x + 3.5} ${y} L${x} ${y + 3.5} L${x - 3.5} ${y} Z`} fill="#3dd68c" stroke="#0b0d12" strokeWidth="0.8" />
       ))}
-      <path d="M150 38 L154 45 L146 45 Z" fill="#5fdcc0" stroke="#0c0b14" strokeWidth="0.8" />
+      <path d="M150 38 L154 45 L146 45 Z" fill="#5fdcc0" stroke="#0b0d12" strokeWidth="0.8" />
 
       <g clipPath="url(#earthquake-watch-strip)">
         <g className="dash-scroll" style={{ animationDuration: "6s" }}>

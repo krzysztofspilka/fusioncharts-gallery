@@ -1,6 +1,6 @@
 /**
- * The ribbon's surface, as a small sheet of water. A push at one place becomes a wave that runs along the ribbon, passes
- * other waves and dies away. The heights go to the graphics chip as a texture, and the ribbon's points move with them.
+ * The ribbon's surface, as a small sheet of thick water. A push at one place sways there for a moment and dies away, before
+ * it can reach the rest of the ribbon. The heights go to the graphics chip as a texture, and the ribbon's points move with them.
  */
 export const LONG = 160;
 export const BROAD = 12;
@@ -10,8 +10,8 @@ const CELL_LONG = 9.2 / LONG;
 const CELL_BROAD = 1.9 / BROAD;
 /** How fast waves run, how fast they lose strength, and how hard the surface pulls back to rest. */
 const SPEED = 0.95;
-const LOSS = 0.95;
-const PULL = 1.1;
+const LOSS = 3.4;
+const PULL = 7;
 /** Smooths the smallest ripples, which would look like creases. */
 const THICK = 0.02;
 const STEP = 1 / 120;

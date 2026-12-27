@@ -45,8 +45,8 @@ const MOVES: { from: string; to: string }[] = [
   { from: "/theme-editor", to: ROUTES.themeEditor },
   { from: "/chart-builder", to: ROUTES.themeEditor },
   { from: "/home", to: ROUTES.home },
-  { from: "/lens", to: ROUTES.lens },
-  { from: "/tools/lens", to: ROUTES.lens },
+  { from: "/lens", to: ROUTES.products },
+  { from: "/tools/lens", to: ROUTES.products },
 ];
 
 /** The address in the tab. A #fragment counts only when the old address had one: the Theme Editor writes its own. */

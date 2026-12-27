@@ -251,7 +251,7 @@ See [which part has my chart](/docs/getting-started/installation#which-part-has-
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, which you make from your rows and a schema. Make the table in the getter, and add `@cached`, so a new one is made only when the rows change:
+A FusionStock chart reads its rows from a data table, which you make from your rows and a schema. Make the table in the getter, and add `@cached`, so a new one is made only when the rows change:
 
 ```js
 import { cached } from "@glimmer/tracking";
@@ -268,7 +268,7 @@ get dataSource() {
 }
 ```
 
-`SCHEMA` names the columns of your rows. [Your first time series](/docs/fusiontime/first-chart) explains it.
+`SCHEMA` names the columns of your rows. [Your first time series](/docs/fusionstock/first-chart) explains it.
 
 ## Render on a server
 

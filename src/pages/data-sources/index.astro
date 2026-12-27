@@ -1,7 +1,7 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
-import MarkdownLink from "@/components/MarkdownLink.astro";
+import { MarkdownLink } from "@/components/MarkdownLink";
 import DataSourceCard from "@/components/data-sources/DataSourceCard.astro";
 import { DATA_SOURCES_DESCRIPTION, DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
 import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
@@ -13,11 +13,7 @@ import { tintStyle } from "@/lib/tint";
 
 <SiteLayout title={DATA_SOURCES_TITLE} description={DATA_SOURCES_DESCRIPTION}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
-    <PageHeader title={DATA_SOURCES_TITLE} subtitle={DATA_SOURCES_TAGLINE} />
-
-    <div class="mt-5">
-      <MarkdownLink path={ROUTES.dataSources} what="This page" />
-    </div>
+    <PageHeader title={DATA_SOURCES_TITLE} subtitle={DATA_SOURCES_TAGLINE}><MarkdownLink slot="action" path={ROUTES.dataSources} what="This page" /></PageHeader>
 
     {
       DATA_SOURCE_GROUPS.map((group, g) => (

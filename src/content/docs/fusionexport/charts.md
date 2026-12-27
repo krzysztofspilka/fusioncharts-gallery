@@ -1,6 +1,6 @@
 ---
 title: Export charts
-description: Send a chart, a FusionTime chart or an SVG file to FusionExport, and choose the copy of FusionCharts that draws it.
+description: Send a chart, a FusionStock chart or an SVG file to FusionExport, and choose the copy of FusionCharts that draws it.
 ---
 
 `chartConfig` tells FusionExport which chart to draw. It takes the object that you pass to `new FusionCharts()` on your page. The server draws the chart as a browser would, and saves it as a file.
@@ -131,7 +131,7 @@ config.set("chartConfig", {
 
 The server has to be able to reach the address. The request carries no cookies or keys of your readers.
 
-## Export a FusionTime chart
+## Export a FusionStock chart
 
 On a page, you build a data table and pass it as `data`. That table is a live object, which JSON can't hold. For an export, pass the rows and the schema side by side. The server then builds the table:
 
@@ -154,7 +154,7 @@ config.set("chartConfig", {
 });
 ```
 
-`dataSource.data` holds another `data` with the rows, and the `schema` beside it. Both can be web addresses instead. For the rest of the chart, see [FusionTime](/docs/fusiontime/overview).
+`dataSource.data` holds another `data` with the rows, and the `schema` beside it. Both can be web addresses instead. For the rest of the chart, see [FusionStock](/docs/fusionstock/overview).
 
 ## Convert an SVG file
 
@@ -203,7 +203,7 @@ A `type` of `csv` or `xlsx` saves the data of the chart as a table. That works f
 | Half of the columns are missing | It is a scroll chart. Use the type without scrolling for the file |
 | "No data to display" | The server can't reach the address of the data, or the data has another form than the type needs |
 | `JSON structure is invalid` | The chart has no `type` or no `dataSource` |
-| A FusionTime chart stays empty | Put the rows and the `schema` inside `dataSource.data`, as above |
+| A FusionStock chart stays empty | Put the rows and the `schema` inside `dataSource.data`, as above |
 
 If you can't see why a file is wrong, draw the same object on a page first. What fails there fails in the export too.
 

@@ -17,7 +17,7 @@ function PanelsGlyph({ tint }: { tint: string }) {
 /** What the filter box looks in, the same fields as `matchesDashboard`. */
 const searchText = (d: Dashboard) => [d.title, d.tagline, d.category, d.summary, d.audience].join("\n").toLowerCase();
 
-/** Every dashboard, grouped by category, for its fold in `DemoNav.astro`. Static HTML: `path` is the current page's address. */
+/** Every dashboard, grouped by category, for `DemoNav.astro`. Static HTML: `path` is the current page's address. */
 export function DashboardNav({ path }: { path: string }) {
   const sprite = iconSprite("nav-panels", "0 0 24 16");
   const groups = DASHBOARD_CATEGORIES.map((category) => ({

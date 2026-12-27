@@ -71,7 +71,7 @@ function program({ source, height }: ExampleSource, literal: Literal = parseLite
   if (schema) {
     setup.push(`const schema = ${slice("schema")};`);
     if (!file) setup.push(`const data = ${slice("data")};`);
-    setup.push("// FusionTime reads its rows from a data table.\nconst table = new FusionCharts.DataStore().createDataTable(data, schema);");
+    setup.push("// A time series reads its rows from a data table.\nconst table = new FusionCharts.DataStore().createDataTable(data, schema);");
   }
   let dataSource = slice("dataSource") ?? "{}";
   if (schema) dataSource = dataSource.replace("{", dataSource.includes("\n") ? "{\n  data: table," : "{ data: table,");

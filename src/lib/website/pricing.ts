@@ -1,5 +1,5 @@
 import { ROUTES } from "@/lib/routes";
-import { SALES, TRIAL } from "@/lib/website/links";
+import { TRIAL } from "@/lib/website/links";
 import type { Part, WebsitePage } from "@/lib/website/types";
 
 /** The Pricing page's words. The plans themselves are in `lib/plans`. */
@@ -10,8 +10,7 @@ export const PRICING = {
   heading: "Every chart in every plan",
   line: "Choose by the size of your team and the app you build.",
   billing: "How you pay",
-  tag: "Covers SaaS apps",
-  compare: "Compare the plans",
+  every: "In every plan",
   questions: {
     kind: "questions",
     id: "questions",
@@ -24,5 +23,5 @@ export const PRICING = {
       { q: "Can I pay by bank transfer?", a: "Yes, and by check too. Our sales team sets it up for you." },
     ],
   } satisfies Part,
-  closing: { heading: { first: "Build first,", second: "buy later" }, line: "Test every chart free for 14 days.", actions: [TRIAL, SALES] } satisfies WebsitePage["closing"],
+  closing: { heading: { first: "Build first,", second: "buy later" }, line: "Test every chart free for 14 days.", action: TRIAL } satisfies WebsitePage["closing"],
 };

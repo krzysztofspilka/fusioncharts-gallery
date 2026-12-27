@@ -240,7 +240,7 @@ const CODE: Record<string, (mode: ChartMode, csv: CsvSetup) => DataSourceCode> =
     also: { name: `What ${FEED_PATH} answers`, code: "&label=10:42:05&value=61.3|44.8" },
   }),
   push: (mode) => {
-    const source = plain("Push from your code", "realtimecolumn", {
+    const source = plain("Push from code", "realtimecolumn", {
       chart: settings(mode, { caption: PUSH_CAPTION, numDisplaySets: "12", showValues: "1", showRealTimeValue: "0", yAxisMinValue: String(PUSH_RANGE.min), yAxisMaxValue: String(PUSH_RANGE.max) }),
       categories: [{ category: [] }],
       dataset: [{ data: [] }],

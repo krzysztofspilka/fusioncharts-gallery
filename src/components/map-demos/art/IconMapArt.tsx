@@ -38,7 +38,7 @@ const SITES: [Pt, Kind, boolean][] = [
   [ll(151.5, -29.5), "optical", true],
 ];
 
-/** Icon Map: great observatories, an icon for each kind, with a ring where the sky is dark. */
+/** Icon Map: large observatories, an icon for each kind, with a ring where the sky is dark. */
 export function IconMapArt({ className }: { className?: string }) {
   return (
     <Art className={className}>

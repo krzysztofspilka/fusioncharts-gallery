@@ -33,7 +33,7 @@ export const C = {
 
 /** Heat map bands for GMV as a share of today's target. Text stays readable on each. */
 export const HEAT_BANDS: { min: number; max: number; label: string; color: Record<ChartMode, string> }[] = [
-  { min: 0, max: 60, label: "Under 60%", color: { dark: "#2a2740", light: "#f1eff8" } },
+  { min: 0, max: 60, label: "Under 60%", color: { dark: "#2a2f3b", light: "#f1eff8" } },
   { min: 60, max: 80, label: "60 to 80%", color: { dark: "#3f3480", light: "#dcd3fb" } },
   { min: 80, max: 100, label: "80 to 100%", color: { dark: "#6a4ee0", light: "#ae9bf6" } },
   { min: 100, max: 1000, label: "Target hit", color: { dark: "#16804f", light: "#8fdcb3" } },

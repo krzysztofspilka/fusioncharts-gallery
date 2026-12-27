@@ -173,7 +173,7 @@ Every map has its own ids. On the world map they are letters. On many others the
 
 ## 5. Put it together
 
-This is the whole program. Choose your framework at the top of the menu, and copy it.
+This is the whole program. Choose the tab of your framework, and copy it.
 
 ```js program title="A map of the world"
 {

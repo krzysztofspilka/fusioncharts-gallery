@@ -17,7 +17,7 @@ const BASE = (process.env.SITE_BASE ?? "").replace(/\/+$/, "");
 
 /** One page of every kind, and the parts its twin must have. */
 const SAMPLE: { path: string; table?: boolean }[] = [
-  { path: ROUTES.story },
+  { path: ROUTES.showcase },
   ...WEBSITE_PAGES.map(({ path }) => ({ path, table: path === ROUTES.pricing })),
   { path: ROUTES.charts },
   { path: ROUTES.stock },

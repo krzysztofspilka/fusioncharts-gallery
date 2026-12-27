@@ -6,6 +6,7 @@ import { BROWSE, mapHref, showMap, useSelectedMap } from "@/lib/map-selection";
 import { MAP_EXAMPLES, mapDemoHref, type MapDemo } from "@/lib/map-demos";
 import { ChevronDownIcon, GlobeIcon } from "@/components/Icon";
 import { Link } from "@/components/Link";
+import { toneColor } from "@/components/map-demos/art/tones";
 import { FOUND } from "@/components/nav/list-filter";
 import { FOLD, NAV_STEP, NavGroup, NavHeading, NavOverview, NavRow } from "@/components/nav/parts";
 
@@ -35,8 +36,8 @@ function withPath(tree: Tree, open: Set<string>, alias: string): Set<string> {
 }
 
 /**
- * Every FusionMap by continent and country, then the examples: an island in the FusionMaps fold of `DemoNav.astro`,
- * which searches with the box above all the folds. `path` is the current page's address.
+ * Every FusionMap by continent and country, then the examples: an island in `DemoNav.astro`, which searches
+ * with the box above the list. `path` is the current page's address.
  */
 export function MapNav({ path, outline }: { path: string; outline: MapOutline }) {
   const onMaps = path === BROWSE;
@@ -92,7 +93,7 @@ export function MapNav({ path, outline }: { path: string; outline: MapOutline })
     return q ? MAP_EXAMPLES.filter((d) => d.title.toLowerCase().includes(q)) : [];
   }, [query]);
 
-  // The sidebar hides a fold without a match, and can't count these rows itself.
+  // The sidebar says when nothing matches, and can't count these rows itself.
   const found = !searching || !results || results.total > 0 || examples.length > 0;
   useEffect(() => {
     rootRef.current?.dispatchEvent(new Event(FOUND, { bubbles: true }));
@@ -123,15 +124,14 @@ export function MapNav({ path, outline }: { path: string; outline: MapOutline })
   const placed = useRef(false);
   const placedFor = useRef<string | null>(null);
   useEffect(() => {
-    const nav = rootRef.current?.closest<HTMLElement>("[data-scroll]");
+    const nav = rootRef.current?.closest("nav");
     if (!nav || placedFor.current === current) return;
     const place = () => {
       const item = nav.querySelector<HTMLElement>("[data-current-map]");
       if (placedFor.current === current || !item || nav.clientHeight === 0) return;
       const box = item.getBoundingClientRect();
       const frame = nav.getBoundingClientRect();
-      const name = nav.firstElementChild?.clientHeight ?? 0;
-      if (box.top < frame.top + name || box.bottom > frame.bottom) {
+      if (box.top < frame.top || box.bottom > frame.bottom) {
         nav.scrollTo({ top: nav.scrollTop + box.top - frame.top - nav.clientHeight / 3, behavior: placed.current ? "smooth" : "auto" });
       }
       placed.current = true;
@@ -231,7 +231,7 @@ function ExampleList({ title, items, path }: { title: string; items: MapDemo[]; 
           active={path === mapDemoHref(d.slug)}
           warm={d.slug}
           glyph={
-            <span className="mt-0.5 grid h-4 w-6 shrink-0 place-items-center text-brand" aria-hidden="true">
+            <span className="mt-0.5 grid h-4 w-6 shrink-0 place-items-center" style={{ color: toneColor(d.slug) }} aria-hidden="true">
               <GlobeIcon size={15} />
             </span>
           }

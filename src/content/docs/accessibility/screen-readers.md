@@ -228,7 +228,7 @@ The extension is in beta. Listen to your own charts before you rely on it, above
 For all other types the extension adds nothing. These include:
 
 - [maps](/docs/fusionmaps/overview)
-- [FusionTime](/docs/fusiontime/overview)
+- [FusionStock](/docs/fusionstock/overview)
 - real-time charts
 - rarer types, such as treemaps
 

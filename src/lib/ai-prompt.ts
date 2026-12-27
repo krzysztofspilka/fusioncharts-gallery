@@ -97,7 +97,7 @@ const SOURCE_NOTES: Record<string, string> = {
   milestones: "Single dates marked on the timeline.",
 };
 
-/** Behaviour for FusionTime charts, which take their settings as objects. */
+/** Behaviour for FusionStock charts, which take their settings as objects. */
 const TIME_NOTES: Record<string, string> = {
   caption: "The title, as `{ text }`.",
   subcaption: "The line under the title, as `{ text }`.",
@@ -145,7 +145,7 @@ function drawnData(p: PromptInput): string[] {
   if (grid) return ["The full list, with the name and the `dataSource` of each small chart:", "", fence("json", json)];
   if (!timeseries) return ["The full `dataSource`:", "", fence("json", json)];
   return [
-    "The data is a FusionTime table. Its schema:",
+    "The data is a FusionStock table. Its schema:",
     "",
     fence("json", dataJson(timeseries.schema)),
     "",
@@ -273,7 +273,7 @@ function gotchas(p: PromptInput): string[] {
   if (type === "boxandwhisker2d") out.push("- A box plot scrolls by itself once a box gets narrower than 40 px. Set `numVisiblePlot` to the number of boxes to keep them all in view.");
   if (config.timeseries) {
     out.push(
-      "- FusionTime needs a `DataStore`. Build the table with `new FusionCharts.DataStore().createDataTable(data, schema)`.",
+      "- FusionStock needs a `DataStore`. Build the table with `new FusionCharts.DataStore().createDataTable(data, schema)`.",
       "- Pass that table as `dataSource.data`. Dates must match the `format` in the schema.",
     );
   }

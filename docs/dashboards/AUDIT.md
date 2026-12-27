@@ -21,8 +21,8 @@ When a dashboard passes, remove its slug from `LAYOUT_PENDING` in `tests/dashboa
 
 These apply to every dashboard. Don't redo them.
 
-- **Page header.** Dashboards use a compact header: breadcrumbs with Prev and Next, then a 24 px title with the tagline
-  beside it. The summary now opens the About section. The live screen starts at 182 px, down from about 300 px.
+- **Page header.** Dashboards use a compact header: breadcrumbs, then the title on its own. The summary now opens the
+  About section. The live screen started at 190 px then, down from about 300 px.
 - **Category crumb.** It links to the gallery filtered to that category, such as `/demos/dashboards?category=finance`.
 - **Controls.** `CONTROL` is now the `.dash-control` class in `src/styles/global.css`, in the components layer. A
   utility passed beside it wins, so primary overrides such as `border-brand bg-brand text-white` now show. Before, the
@@ -73,7 +73,7 @@ rest as the responsive rules in DESIGN.md say.
 
 | Dashboard | At 1440 px | Only at 1024 px |
 | --- | --- | --- |
-| trading-desk | Daily chart, navigator | |
+| trading-desk | Price chart, navigator | |
 | f1-pit-wall | Race trace, navigator | Tyre strategy / Pace consistency |
 | grid-control | Balancing cost build-up | |
 | metro-control | Train graph / Headway regularity | |
@@ -100,14 +100,14 @@ rest as the responsive rules in DESIGN.md say.
      - Pause feed and Play rate shock;
      - the command bar with six function chips.
   2. KPI row of 6 market tiles.
-  3. Watchlist / Daily chart.
+  3. Watchlist / Price chart.
   4. Intraday / Selected range / Alerts.
   5. Order book / Market depth / Time and sales.
   6. Sector map / Market movers.
   7. World indices / News / Economic calendar.
   8. Yield curve / Option volatility / Currency matrix.
   9. Positions / Order ticket.
-- **Primary:** Daily chart, with the watchlist beside it.
+- **Primary:** Price chart, with the watchlist beside it.
 - **Move up:** Nothing. The primary row is already right under the KPIs, so shrink what sits above it.
 - **Remove:**
   - The mono speed line. The clock goes to `StatusBar` `meta`.

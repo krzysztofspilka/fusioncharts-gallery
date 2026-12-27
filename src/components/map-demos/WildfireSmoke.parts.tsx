@@ -355,7 +355,7 @@ const FLAME = "M8 0.8C9.6 3.9 13.2 5.7 13.2 9.9 13.2 13 10.9 15.3 8 15.3S2.8 13 
 function FlameIcon({ color, size = 14, mode }: { color: string; size?: number; mode: ChartMode }) {
   return (
     <svg width={size} height={size} viewBox="-0.5 -0.5 17 17" aria-hidden="true" className="shrink-0">
-      <path d={FLAME} fill={color} stroke={mode === "dark" ? "#0c0b14" : "#2a1408"} strokeWidth="1.3" strokeLinejoin="round" />
+      <path d={FLAME} fill={color} stroke={mode === "dark" ? "#0b0d12" : "#2a1408"} strokeWidth="1.3" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -490,7 +490,7 @@ export interface Plane {
 export function AircraftLayer({ planes, mode, eased, size }: { planes: Plane[]; mode: ChartMode; eased: boolean; size: number }) {
   const heli = mode === "dark" ? "#5fdcc0" : "#0b8a75";
   const tanker = mode === "dark" ? "#ff6b9d" : "#c2255c";
-  const edge = mode === "dark" ? "#0c0b14" : "#ffffff";
+  const edge = mode === "dark" ? "#0b0d12" : "#ffffff";
   return (
     <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
       {planes.map((p) => (
@@ -538,7 +538,7 @@ export function IncidentLegend({ mode, narrow }: { mode: ChartMode; narrow: bool
       key: "heli",
       icon: (
         <svg width="16" height="16" viewBox="-9 -9 18 18" aria-hidden="true" className="shrink-0">
-          <path d={HELI} fill={dark ? "#5fdcc0" : "#0b8a75"} stroke={dark ? "#0c0b14" : "#ffffff"} strokeWidth="1.2" />
+          <path d={HELI} fill={dark ? "#5fdcc0" : "#0b8a75"} stroke={dark ? "#0b0d12" : "#ffffff"} strokeWidth="1.2" />
         </svg>
       ),
       text: "Helicopter",
@@ -547,7 +547,7 @@ export function IncidentLegend({ mode, narrow }: { mode: ChartMode; narrow: bool
       key: "tanker",
       icon: (
         <svg width="18" height="18" viewBox="-10 -10 20 22" aria-hidden="true" className="shrink-0">
-          <path d={PLANE} fill={dark ? "#ff6b9d" : "#c2255c"} stroke={dark ? "#0c0b14" : "#ffffff"} strokeWidth="1.2" />
+          <path d={PLANE} fill={dark ? "#ff6b9d" : "#c2255c"} stroke={dark ? "#0b0d12" : "#ffffff"} strokeWidth="1.2" />
         </svg>
       ),
       text: "Air tanker",

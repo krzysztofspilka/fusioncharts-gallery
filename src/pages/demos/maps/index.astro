@@ -2,17 +2,14 @@
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import { MapGallery } from "@/components/map-demos/MapGallery";
-import MarkdownLink from "@/components/MarkdownLink.astro";
+import { MarkdownLink } from "@/components/MarkdownLink";
 import { ROUTES } from "@/lib/routes";
 ---
 
 <SiteLayout title="Maps" description="Every FusionCharts map, with chart and advanced map examples.">
   <div class={`${SIDEBAR_PAGE} page-room`}>
-    <PageHeader title="Maps" />
-    <div class="mt-5">
-      <MarkdownLink path={ROUTES.maps} what="This page" />
-    </div>
-    <div class="mt-10">
+    <PageHeader title="Maps"><MarkdownLink slot="action" path={ROUTES.maps} what="This page" /></PageHeader>
+    <div class="mt-8">
       <MapGallery client:idle />
     </div>
   </div>

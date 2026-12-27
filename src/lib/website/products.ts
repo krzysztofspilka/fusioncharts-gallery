@@ -2,12 +2,11 @@ import { chartHref } from "@/lib/catalog";
 import { dashboardHref } from "@/lib/dashboards";
 import { mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
-import { SALES, TRIAL, docs } from "@/lib/website/links";
+import { TRIAL, docs } from "@/lib/website/links";
 import type { Action, WebsitePage } from "@/lib/website/types";
 
 /** The products' own pages, under /products. The overview is `PRODUCTS` in `home.ts`. */
 
-const PRICES: Action = { label: "See pricing", href: ROUTES.pricing };
 /** A link beside a feature to the page of the docs that explains it. */
 const learn = (section: string, slug: string): Action => docs(section, slug, "Learn how");
 const demo = (slug: string, label = "Try it"): Action => ({ label, href: chartHref({ slug }) });
@@ -103,14 +102,14 @@ new FusionCharts({
   closing: {
     heading: { first: "Draw your first chart", second: "today" },
     line: "The trial has every chart, and it's free for 14 days.",
-    actions: [TRIAL, PRICES],
+    action: TRIAL,
   },
 };
 
 export const FUSIONSTOCK: WebsitePage = {
   path: ROUTES.fusionStock,
   title: "FusionStock",
-  description: "FusionStock draws prices the way traders read them, with indicators, levels and events on one time axis.",
+  description: "FusionStock draws prices the way traders read them, and any other time series, and stays quick with millions of points.",
   hero: {
     heading: "Stock charts traders already know",
     line: "Draw prices the way trading apps do, with the indicators people look for first.",
@@ -149,51 +148,12 @@ export const FUSIONSTOCK: WebsitePage = {
     },
     {
       kind: "points",
-      id: "desk",
-      heading: "From one chart to a whole desk",
-      items: [
-        { title: "Trading Desk", text: "A full market terminal, built with these charts.", link: { label: "Open the dashboard", href: dashboardHref("trading-desk") } },
-        { title: "Built on FusionTime", text: "Years of prices stay quick to zoom, because the same engine draws them.", link: { label: "Meet FusionTime", href: ROUTES.fusionTime } },
-      ],
-    },
-  ],
-  closing: {
-    heading: { first: "Put your prices", second: "on screen" },
-    line: "The stock charts are in every FusionCharts plan, and in the free trial.",
-    actions: [TRIAL, PRICES],
-  },
-};
-
-export const FUSIONTIME: WebsitePage = {
-  path: ROUTES.fusionTime,
-  title: "FusionTime",
-  description: "FusionTime draws time series and stock charts that stay quick with millions of points, on any screen.",
-  hero: {
-    heading: "Millions of points, one smooth chart",
-    line: "FusionTime shows years of data at a glance, and people zoom in to the moment they want.",
-    shape: "candles",
-    actions: [TRIAL, { label: "Try a live chart", href: "#live" }],
-  },
-  parts: [
-    {
-      kind: "live",
-      id: "live",
-      slug: "multi-panel-time-series",
-      heading: "Drag to look closer",
-      text: "Six months of the Moon, on one time axis. Move the handles under the chart to pick your own dates.",
-      link: demo("multi-panel-time-series", "See how it's built"),
-    },
-    {
-      kind: "points",
-      id: "features",
+      id: "time",
       heading: "Made for exploring time",
       items: [
         { title: "Groups points for you", text: "Zoomed out, it groups readings into days or months. Zoomed in, every reading is there.", link: demo("half-a-million-points", "See half a million points") },
-        { title: "The whole story below", text: "A small chart underneath always shows the full range, so nobody gets lost.", link: learn("fusiontime", "time-navigator") },
-        { title: "Quick ranges", text: "One click shows the last month or quarter. People can type exact dates too.", link: learn("fusiontime", "time-navigator") },
-        { title: "Panels that move together", text: "Compare measures with different units. One tooltip reads them all.", link: learn("fusiontime", "several-series") },
-        { title: "Events on the axis", text: "Mark a launch or a holiday where it happened, with a note to point at.", link: demo("time-series-with-events") },
-        { title: "Gaps stay gaps", text: "Where a reading is missing, the line breaks instead of guessing.", link: learn("fusiontime", "data-and-dates") },
+        { title: "The whole story below", text: "A small chart underneath always shows the full range, so nobody gets lost.", link: learn("fusionstock", "time-navigator") },
+        { title: "Panels that move together", text: "Compare measures with different units. One tooltip reads them all.", link: learn("fusionstock", "several-series") },
       ],
     },
     {
@@ -202,22 +162,22 @@ export const FUSIONTIME: WebsitePage = {
       picture: { chart: "large-time-series" },
       heading: "No trip back to the server",
       text: "Give it the data once. It filters and groups in the browser, whether your readings are milliseconds or years apart.",
-      link: docs("fusiontime", "first-chart"),
+      link: docs("fusionstock", "first-chart"),
     },
     {
       kind: "points",
-      id: "stock",
-      heading: "At home on the trading floor",
+      id: "desk",
+      heading: "From one chart to a whole desk",
       items: [
-        { title: "Candles and bars", text: "Draw prices as candlesticks or OHLC bars, with volume in a panel below.", link: demo("stock-chart-with-volume") },
-        { title: "Every kind of plot", text: "Lines and columns share one time axis, and you can stack them.", link: { label: "Browse the stock charts", href: ROUTES.stock } },
+        { title: "Trading Desk", text: "A full market terminal, built with these charts.", link: { label: "Open the dashboard", href: dashboardHref("trading-desk") } },
+        { title: "Any time series", text: "Sensor readings and web traffic share the same time axis and the same tools.", link: demo("multi-panel-time-series") },
       ],
     },
   ],
   closing: {
-    heading: { first: "Bring your longest", second: "time series" },
-    line: "FusionTime is in every FusionCharts plan, and in the free trial.",
-    actions: [TRIAL, PRICES],
+    heading: { first: "Put your prices", second: "on screen" },
+    line: "FusionStock is in every FusionCharts plan, and in the free trial.",
+    action: TRIAL,
   },
 };
 
@@ -266,7 +226,7 @@ export const FUSIONMAPS: WebsitePage = {
   closing: {
     heading: { first: "Find your map", second: "and color it in" },
     line: "Every map is in the free trial.",
-    actions: [TRIAL, PRICES, docs("fusionmaps", "overview")],
+    action: TRIAL,
   },
 };
 
@@ -348,7 +308,7 @@ grid.render();`,
   closing: {
     heading: { first: "Give your charts", second: "a table to match" },
     line: "Try FusionGrid now, and talk to us when you need a license.",
-    actions: [TRIAL, SALES, PRICES],
+    action: TRIAL,
   },
 };
 
@@ -421,82 +381,6 @@ new ExportManager()
   closing: {
     heading: { first: "Send the dashboard", second: "not a screenshot" },
     line: "FusionExport is in every FusionCharts plan, and in the free trial.",
-    actions: [TRIAL, PRICES],
-  },
-};
-
-export const LENS: WebsitePage = {
-  path: ROUTES.lens,
-  title: "FusionLens",
-  description: "FusionLens adds an analysis toolbar and a chat to your charts. It works out every answer in the browser.",
-  hero: {
-    heading: "Ask your chart a question",
-    line: "Coming soon: an analysis toolbar and a chat for the charts your app already has. Every answer shows its working.",
-    shape: "bloom",
-    actions: [{ label: "See an answer", href: "#chat" }, { label: "Talk to us about Lens", href: ROUTES.contact }],
-  },
-  parts: [
-    {
-      kind: "picture",
-      id: "chat",
-      heading: "The answer sits beside the chart",
-      text: "Type a question the way you'd ask a colleague. Lens reads the chart and replies in a sentence.",
-      image: {
-        src: "/products/lens-chat.webp",
-        width: 1600,
-        height: 895,
-        alt: "A column chart of sample media spend, with the FusionLens toolbar above it and the chat on its right. Asked which channel added most to the increase, Lens answers that spend grew $15,800, with Paid social up $18,500.",
-      },
-    },
-    {
-      kind: "points",
-      id: "kinds",
-      heading: "You always know what kind of number it is",
-      text: "Every answer carries one of three labels.",
-      items: [
-        { title: "Checked", text: "Exact math on the values in the chart, such as a change between two dates." },
-        { title: "Statistic", text: "An exact figure that rests on a method, such as an average. Lens names the method." },
-        { title: "Estimate", text: "A model's best guess, such as a forecast. It always comes with a range." },
-      ],
-    },
-    {
-      kind: "picture",
-      id: "working",
-      heading: "Open the working",
-      text: "One click shows the values behind a sentence, and how they add up to it.",
-      image: {
-        src: "/products/lens-working.webp",
-        width: 1600,
-        height: 907,
-        alt: "The same chart with a FusionLens panel open. Under the answer, it adds up the September total and the October total, value by value, and takes one from the other.",
-      },
-    },
-    {
-      kind: "points",
-      id: "limits",
-      heading: "It says when it can't know",
-      text: "Lens answers from the values it has. When a question needs more, it says what is missing.",
-      items: [
-        { title: "A cause", text: "The data can show that sales fell. It can't prove why." },
-        { title: "A what-if", text: "What would have happened isn't in the rows, so Lens doesn't make it up." },
-        { title: "A missing detail", text: "If the data has no stores, Lens won't split a total by store." },
-      ],
-    },
-    {
-      kind: "points",
-      id: "where",
-      heading: "Works with what is on the page",
-      items: [
-        { title: "Your charts", text: "Add one script, and Lens finds the charts it supports, also the ones drawn later." },
-        { title: "Your tables", text: "It reads an HTML table the same way." },
-        { title: "Your rows", text: "Hand it plain data, and it draws a chart with the toolbar on top." },
-        { title: "Your privacy", text: "It runs in the browser. Nothing leaves the page unless you connect an AI service of your own." },
-      ],
-    },
-  ],
-  closing: {
-    heading: { first: "Let your charts", second: "answer back" },
-    line: "Tell us about your charts, and we'll show you Lens on them.",
-    actions: [{ label: "Talk to us about Lens", href: ROUTES.contact }, { label: "See FusionCharts for AI", href: ROUTES.ai }, PRICES],
+    action: TRIAL,
   },
 };

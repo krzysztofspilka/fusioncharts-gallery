@@ -10119,7 +10119,7 @@
   },
   {
    "name": "dataReady",
-   "text": "Tells you when the chart can't draw its data. To know that a drawing is finished, listen to [renderComplete](/docs/api/fusiontime-events#rendercomplete).",
+   "text": "Tells you when the chart can't draw its data. To know that a drawing is finished, listen to [renderComplete](/docs/api/fusionstock-events#rendercomplete).",
    "params": [
     {
      "name": "available",
@@ -10435,7 +10435,7 @@
   },
   {
    "name": "getSVGString",
-   "text": "Gives you the drawing as SVG. Wait for [renderComplete](/docs/api/fusiontime-events#rendercomplete) first.",
+   "text": "Gives you the drawing as SVG. Wait for [renderComplete](/docs/api/fusionstock-events#rendercomplete) first.",
    "params": [
     {
      "name": "callback",
@@ -10519,7 +10519,7 @@
   },
   {
    "name": "hasRendered",
-   "text": "Tells you whether `render()` has been called. Listen to [renderComplete](/docs/api/fusiontime-events#rendercomplete) to know that the drawing is there.",
+   "text": "Tells you whether `render()` has been called. Listen to [renderComplete](/docs/api/fusionstock-events#rendercomplete) to know that the drawing is there.",
    "params": [],
    "returns": {
     "type": [
@@ -10873,7 +10873,7 @@
      "type": [
       "object"
      ],
-     "text": "The group you want. [getBinning()](/docs/api/fusiontime-methods#getbinning) lists the ones the chart knows, and others are ignored.",
+     "text": "The group you want. [getBinning()](/docs/api/fusionstock-methods#getbinning) lists the ones the chart knows, and others are ignored.",
      "fields": [
       {
        "name": "unit",
@@ -11394,7 +11394,7 @@
   },
   {
    "name": "chartClick",
-   "text": "Fires when the reader clicks anywhere on the chart. A click on a column fires [dataPlotClick](/docs/api/fusiontime-events#dataplotclick) first.",
+   "text": "Fires when the reader clicks anywhere on the chart. A click on a column fires [dataPlotClick](/docs/api/fusionstock-events#dataplotclick) first.",
    "data": [
     {
      "name": "chartX",
@@ -11817,7 +11817,7 @@
   },
   {
    "name": "dataMarkerClick",
-   "text": "Fires when the reader clicks a [marker](/docs/fusiontime/markers-and-zones) on the data.",
+   "text": "Fires when the reader clicks a [marker](/docs/fusionstock/markers-and-zones) on the data.",
    "data": [
     {
      "name": "identifier",
@@ -12222,7 +12222,7 @@
   },
   {
    "name": "dataPlotClick",
-   "text": "Fires when the reader clicks a column, a candle or a point. On a line, the points react and the line between them doesn't. Each one stands for a [group of time](/docs/fusiontime/grouping), such as three days.",
+   "text": "Fires when the reader clicks a column, a candle or a point. On a line, the points react and the line between them doesn't. Each one stands for a [group of time](/docs/fusionstock/grouping), such as three days.",
    "data": [
     {
      "name": "binValue",
@@ -12411,7 +12411,7 @@
   },
   {
    "name": "dataPlotRollOut",
-   "text": "Fires when the mouse leaves a column, a candle or a point. It brings the same fields as [dataPlotClick](/docs/api/fusiontime-events#dataplotclick).",
+   "text": "Fires when the mouse leaves a column, a candle or a point. It brings the same fields as [dataPlotClick](/docs/api/fusionstock-events#dataplotclick).",
    "data": [
     {
      "name": "binValue",
@@ -12594,7 +12594,7 @@
   },
   {
    "name": "dataPlotRollOver",
-   "text": "Fires when the mouse enters a column, a candle or a point. It brings the same fields as [dataPlotClick](/docs/api/fusiontime-events#dataplotclick).",
+   "text": "Fires when the mouse enters a column, a candle or a point. It brings the same fields as [dataPlotClick](/docs/api/fusionstock-events#dataplotclick).",
    "data": [
     {
      "name": "binValue",
@@ -12777,7 +12777,7 @@
   },
   {
    "name": "dataUpdateCancelled",
-   "text": "Fires when a listener calls `event.preventDefault()` in [beforeDataUpdate](/docs/api/fusiontime-events#beforedataupdate). The chart still takes the new data, so check it before you pass it in.",
+   "text": "Fires when a listener calls `event.preventDefault()` in [beforeDataUpdate](/docs/api/fusionstock-events#beforedataupdate). The chart still takes the new data, so check it before you pass it in.",
    "data": [
     {
      "name": "data",
@@ -12811,7 +12811,7 @@
   },
   {
    "name": "dataUpdated",
-   "text": "Fires when the chart has taken new data. The drawing follows, so wait for [renderComplete](/docs/api/fusiontime-events#rendercomplete) to read the finished chart.",
+   "text": "Fires when the chart has taken new data. The drawing follows, so wait for [renderComplete](/docs/api/fusionstock-events#rendercomplete) to read the finished chart.",
    "data": [
     {
      "name": "data",
@@ -12845,7 +12845,7 @@
   },
   {
    "name": "disposeCancelled",
-   "text": "Fires when a listener stops [beforeDispose](/docs/api/fusiontime-events#beforedispose). The chart stays on the page."
+   "text": "Fires when a listener stops [beforeDispose](/docs/api/fusionstock-events#beforedispose). The chart stays on the page."
   },
   {
    "name": "disposed",
@@ -12853,7 +12853,7 @@
   },
   {
    "name": "drawCancelled",
-   "text": "Fires when a listener stops [beforeDraw](/docs/api/fusiontime-events#beforedraw)."
+   "text": "Fires when a listener stops [beforeDraw](/docs/api/fusionstock-events#beforedraw)."
   },
   {
    "name": "drawComplete",
@@ -12891,7 +12891,7 @@
   },
   {
    "name": "exportCancelled",
-   "text": "Fires when a listener stops [beforeExport](/docs/api/fusiontime-events#beforeexport).",
+   "text": "Fires when a listener stops [beforeExport](/docs/api/fusionstock-events#beforeexport).",
    "data": [
     {
      "name": "exportformat",
@@ -13312,7 +13312,7 @@
   },
   {
    "name": "printCancelled",
-   "text": "Fires when a listener stops [beforePrint](/docs/api/fusiontime-events#beforeprint)."
+   "text": "Fires when a listener stops [beforePrint](/docs/api/fusionstock-events#beforeprint)."
   },
   {
    "name": "printComplete",
@@ -13320,7 +13320,7 @@
   },
   {
    "name": "ready",
-   "text": "Fires once, right after the library has loaded. A listener added later hears nothing, so use [FusionCharts.ready()](/docs/api/fusiontime-methods#ready), which always runs.",
+   "text": "Fires once, right after the library has loaded. A listener added later hears nothing, so use [FusionCharts.ready()](/docs/api/fusionstock-methods#ready), which always runs.",
    "static": true,
    "data": [
     {
@@ -13545,7 +13545,7 @@
   },
   {
    "name": "renderCancelled",
-   "text": "Fires when a listener stops [beforeRender](/docs/api/fusiontime-events#beforerender).",
+   "text": "Fires when a listener stops [beforeRender](/docs/api/fusionstock-events#beforerender).",
    "data": [
     {
      "name": "container",
@@ -13601,7 +13601,7 @@
   },
   {
    "name": "rendered",
-   "text": "Fires when `render()` has drawn the chart. For later changes too, listen to [renderComplete](/docs/api/fusiontime-events#rendercomplete).",
+   "text": "Fires when `render()` has drawn the chart. For later changes too, listen to [renderComplete](/docs/api/fusionstock-events#rendercomplete).",
    "data": [
     {
      "name": "renderer",
@@ -13614,7 +13614,7 @@
   },
   {
    "name": "resizeCancelled",
-   "text": "Fires when a listener stops [beforeResize](/docs/api/fusiontime-events#beforeresize).",
+   "text": "Fires when a listener stops [beforeResize](/docs/api/fusionstock-events#beforeresize).",
    "data": [
     {
      "name": "currentWidth",
@@ -13652,7 +13652,7 @@
   },
   {
    "name": "resized",
-   "text": "Fires when the chart has a new size, because you called [resizeTo()](/docs/api/fusiontime-methods#resizeto) or because its container changed.",
+   "text": "Fires when the chart has a new size, because you called [resizeTo()](/docs/api/fusionstock-methods#resizeto) or because its container changed.",
    "data": [
     {
      "name": "width",
@@ -13966,7 +13966,7 @@
   },
   {
    "name": "timeNavBrush",
-   "text": "Fires again and again while the reader drags the window or a handle of the [time navigator](/docs/fusiontime/time-navigator).",
+   "text": "Fires again and again while the reader drags the window or a handle of the [time navigator](/docs/fusionstock/time-navigator).",
    "data": [
     {
      "name": "start",

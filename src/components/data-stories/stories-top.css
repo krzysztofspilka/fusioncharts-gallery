@@ -1,0 +1,203 @@
+/* The opening of the Data stories overview: a green panel with the page's headline, and the findings that climb past it. */
+
+.stories-top {
+  --top-ground: #4fcf8f;
+  --top-ink: #08271a;
+  --top-quiet: #124a31;
+  --top-button-ink: #fff;
+  --top-block: #fff;
+  --top-card: #fff;
+  --top-card-ink: #14121f;
+  --top-card-quiet: #5f5b70;
+  --top-shade: 0 0.25rem 1.25rem rgb(4 66 38 / 0.08), 0 1.25rem 2rem -1rem rgb(4 66 38 / 0.35);
+}
+[data-theme="dark"] .stories-top {
+  --top-ground: #0d4a31;
+  --top-ink: #effaf4;
+  --top-quiet: #a5d3bc;
+  --top-button-ink: #0b3825;
+  --top-block: #35b377;
+  --top-card: #101713;
+  --top-card-ink: #effaf4;
+  --top-card-quiet: #9db3a8;
+  --top-shade: 0 0.25rem 1.25rem rgb(0 0 0 / 0.15), 0 1.25rem 2rem -1rem rgb(0 0 0 / 0.4);
+}
+
+.stories-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.stories-top-panel {
+  position: relative;
+  margin-top: 0.875rem;
+  padding: 2rem 1.5rem 0;
+  overflow: clip;
+  border-radius: 2rem;
+  background: var(--top-ground);
+  color: var(--top-ink);
+}
+.stories-top-words {
+  position: relative;
+  z-index: 1;
+}
+.stories-top h1 {
+  font-size: clamp(2.25rem, 12.6vw, 4.75rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.stories-top-words p {
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  line-height: 1.45;
+}
+.stories-top-words .pop-button {
+  margin-top: 1.75rem;
+  min-height: 3.25rem;
+  padding-inline: 1.5rem;
+  border-color: transparent;
+  border-radius: 12px;
+  background-color: var(--top-ink);
+  color: var(--top-button-ink);
+}
+@media (hover: hover) {
+  .stories-top-words .pop-button:hover:not(:active) {
+    box-shadow: 4px 4px 0 var(--top-block);
+  }
+}
+.stories-top-note {
+  display: none;
+  color: var(--top-quiet);
+  font-size: 1rem;
+}
+
+/* On a phone one leaning row of cards passes under the words and runs off the panel's sides. */
+.stories-top-cards {
+  height: 14rem;
+  margin: 2.25rem -1.5rem 0;
+  rotate: -4deg;
+}
+.stories-top-column {
+  display: flex;
+  width: max-content;
+  animation: stories-pass 90s linear infinite;
+}
+.stories-top-column:nth-child(2) {
+  display: none;
+}
+.stories-top-cards:hover .stories-top-column {
+  animation-play-state: paused;
+}
+/* The room between two cards belongs to each card, so half the length is exactly one set. */
+@keyframes stories-pass {
+  to {
+    translate: -50% 0;
+  }
+}
+@keyframes stories-climb {
+  to {
+    translate: 0 -50%;
+  }
+}
+.stories-top-card {
+  display: grid;
+  width: 13rem;
+  margin: 0 1rem 0 0;
+  padding: 1.125rem 1.25rem 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--top-card);
+  box-shadow: var(--top-shade);
+  color: var(--top-card-ink);
+  /* The ground around a mini chart's marked point. */
+  --mini-ground: var(--top-card);
+}
+.stories-top-card span {
+  color: var(--top-card-quiet);
+  font-size: 0.875rem;
+}
+.stories-top-card b {
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.stories-top-card svg {
+  width: 100%;
+  height: auto;
+  margin-top: 0.75rem;
+}
+
+/* With room beside the words the cards climb instead, in a column that leans and runs off the panel's top and bottom. */
+@media (width >= 48rem) {
+  .stories-top-panel {
+    display: grid;
+    grid-template-rows: 1fr auto 1.8fr;
+    min-height: clamp(30rem, 100svh - 15rem, 46rem);
+    padding: clamp(2rem, 3.2vw, 3.25rem);
+  }
+  .stories-top-words {
+    grid-row: 2;
+    justify-self: start;
+  }
+  .stories-top h1 {
+    font-size: clamp(3.5rem, 7.4vw, 7.75rem);
+  }
+  .stories-top-words p {
+    max-width: 24rem;
+    margin-top: 1.5rem;
+  }
+  .stories-top-words .pop-button {
+    margin-top: 2rem;
+  }
+  .stories-top-note {
+    display: block;
+    grid-row: 3;
+    align-self: end;
+  }
+  .stories-top-cards {
+    position: absolute;
+    inset-block: -6rem;
+    right: 3.25rem;
+    display: flex;
+    height: auto;
+    margin: 0;
+    rotate: 5deg;
+  }
+  .stories-top-column {
+    flex-direction: column;
+    width: auto;
+    height: max-content;
+    /* Room on both sides instead of a gap: the cards' leaning edges then stay smooth on screens with large pixels. */
+    padding-inline: 0.5rem;
+    animation-name: stories-climb;
+  }
+  .stories-top-card {
+    width: 15rem;
+    margin: 0 0 1rem;
+  }
+}
+/* A second column, half a card out of step with the first. */
+@media (width >= 75rem) {
+  .stories-top-words p {
+    max-width: none;
+  }
+  .stories-top-cards {
+    right: 5rem;
+  }
+  .stories-top-column:nth-child(2) {
+    display: flex;
+    margin-top: -7rem;
+    animation-duration: 82s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stories-top-column {
+    animation: none;
+  }
+}

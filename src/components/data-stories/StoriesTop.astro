@@ -1,0 +1,47 @@
+---
+import "@/components/data-stories/stories-top.css";
+import MiniChart from "@/components/data-stories/MiniChart.astro";
+import { MarkdownLink } from "@/components/MarkdownLink";
+import { numberWord } from "@/components/site/seo";
+import { withBase } from "@/lib/base-path";
+import { DATA_STORIES, DATA_STORIES_TAGLINE, DATA_STORIES_TITLE, dataStoryHref } from "@/lib/data-stories";
+import { STORY_CARDS } from "@/lib/data-stories/cards";
+import { ROUTES } from "@/lib/routes";
+
+/** The opening of the Data stories overview: what the stories are, beside a slow climb of their findings. */
+const count = numberWord(DATA_STORIES.length);
+const lead = `${count[0].toUpperCase()}${count.slice(1)} stories from public data. The charts change as you read.`;
+
+/** Two columns of cards, each story in one of them. A column holds its set twice, so its climb has no end. */
+const columns = [0, 1].map((side) => STORY_CARDS.filter((_, i) => i % 2 === side)).map((set) => [...set, ...set]);
+---
+
+<div class="stories-top">
+  <div class="stories-top-bar">
+    <p>{DATA_STORIES_TITLE}</p>
+    <MarkdownLink path={ROUTES.dataStories} what="This page" />
+  </div>
+  <div class="stories-top-panel">
+    <div class="stories-top-words">
+      <h1>Big questions, <br />chart by chart</h1>
+      <p>{lead}</p>
+      <a class="pop-button" href={withBase(dataStoryHref(DATA_STORIES[0].slug))}>Read the first story</a>
+    </div>
+    <p class="stories-top-note">{DATA_STORIES_TAGLINE}</p>
+    <div class="stories-top-cards" aria-hidden="true">
+      {
+        columns.map((cards) => (
+          <div class="stories-top-column">
+            {cards.map(({ topic, number, chart }) => (
+              <div class="stories-top-card">
+                <span>{topic}</span>
+                <b>{number.value}</b>
+                <MiniChart chart={chart} />
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>

@@ -4,9 +4,9 @@ import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance } from "@/lib/fusion";
 import { makeDataTable } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { alive, LiveChart, Panel, StatusBadge, TimeSeriesChart } from "@/components/dashboards/kit";
-import { dailySource, EXPIRIES, INTRADAY_WINDOW, intradayFeeds, intradaySource, smileSource, type IntradayData } from "@/components/dashboards/TradingDesk.charts";
-import { market, rows, schema, security, securityIndex } from "@/components/dashboards/TradingDesk.data";
+import { alive, LiveChart, Panel, StatusBadge, TimeSeriesChart, useAlone } from "@/components/dashboards/kit";
+import { EXPIRIES, INTRADAY_WINDOW, intradayFeeds, intradaySource, smileSource, weeklySource, type IntradayData } from "@/components/dashboards/TradingDesk.charts";
+import { fedMoves, security, securityIndex, WEEK_SCHEMA, weekRows, weeks } from "@/components/dashboards/TradingDesk.data";
 import type { Desk } from "@/components/dashboards/TradingDesk.engine";
 import { Flash, Key, useDesk, useDeskRead, useHover, usePhasedTick } from "@/components/dashboards/TradingDesk.hooks";
 import { bp, COLORS, day, dirClass, LABEL, move, pct, px } from "@/components/dashboards/TradingDesk.theme";
@@ -100,7 +100,7 @@ const WatchRow = memo(function WatchRow({ symbol, last, change, spark, on, onPic
   );
 });
 
-/* Daily chart with a live quote ---------------------------------------------------------- */
+/* Price chart with a live quote ---------------------------------------------------------- */
 
 const Quote = memo(function Quote({ symbol }: { symbol: string }) {
   const s = security(symbol);
@@ -118,23 +118,27 @@ const Quote = memo(function Quote({ symbol }: { symbol: string }) {
 export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow }: { symbol: string; mode: ChartMode; narrow: boolean }) {
   const s = security(symbol);
   const today = useDeskRead((d) => d.day, 1000, (d) => d.day);
-  const m = market(symbol, today);
+  const alone = useAlone();
   const c = COLORS[mode];
-  const build = useCallback(async () => dailySource(s, m, await makeDataTable(rows(m.bars), schema(s)), mode, narrow), [s, m, mode, narrow]);
+  const build = useCallback(async () => {
+    // On Home the chart is lower, and shows fewer weeks, so the candles stay large.
+    const list = weeks(symbol, today).slice(alone ? -64 : 0);
+    return weeklySource(s, list, fedMoves(today), await makeDataTable(weekRows(list), WEEK_SCHEMA), mode, narrow, alone);
+  }, [s, symbol, today, mode, narrow, alone]);
   return (
-    <section aria-label="Daily chart" className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface">
+    <section aria-label="Price chart" className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         <div className="min-w-0">
           <h3 className="text-[0.9375rem] font-semibold text-ink">
             <span className="font-mono">{s.label}</span> {s.name}
           </h3>
-          <p className={cn(LABEL, "mt-0.5")}>Real daily closes, {s.source}</p>
+          <p className={cn(LABEL, "mt-0.5")}>Weekly candles of real daily closes, {s.source}</p>
         </div>
         <Quote symbol={symbol} />
       </header>
       <TimeSeriesChart
-        label={`${s.label} real daily closes with daily changes, moving averages and Bollinger Bands, to ${day(m.bars[m.bars.length - 1].t)}`}
-        className="h-[400px] sm:h-[440px]"
+        label={`${s.label} in weekly candles of real daily closes since ${day(Date.parse(`${weeks(symbol, today)[0].date}T12:00:00Z`))}, with Bollinger Bands, the RSI and the MACD`}
+        className="h-[420px] sm:h-[540px]"
         mountKey={`${mode}-${narrow ? "n" : "w"}`}
         dataKey={`${symbol}-${today}`}
         build={build}
@@ -142,11 +146,16 @@ export const ChartPanel = memo(function ChartPanel({ symbol, mode, narrow }: { s
         interactive
       />
       <ul className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-note text-muted sm:px-5" aria-label="Chart key">
-        {narrow && <Key color={c.today} label="Close" />}
-        {narrow && <Key color={c.sma20} label="SMA 20" />}
-        {narrow && <Key color={c.sma50} label="SMA 50" />}
-        {narrow && <Key color={c.band} label="Bands" dashed />}
-        <Key color={c.fed} label="Fed rate move" square />
+        <Key color={c.bull} label="Week up" square />
+        <Key color={c.bear} label="Week down" square />
+        <Key color={c.band} label="Bollinger Bands" square />
+        <Key color={c.sma20} label="20-week average" />
+        <li className="inline-flex items-center gap-1.5">
+          <span className="font-semibold text-ink" aria-hidden="true">
+            F
+          </span>
+          Fed rate move
+        </li>
       </ul>
     </section>
   );

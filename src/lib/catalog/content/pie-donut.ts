@@ -3,156 +3,192 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const pieDonutContent: Record<string, ChartContent> = {
   "pie-chart": {
     description:
-      "A pie chart cuts one whole into slices, and the size of a slice is its share. People get it without any explanation. It is good for rough questions: is it about half, or a quarter? In this one, oxygen makes up almost half of the Earth's crust, and together with silicon it is three quarters of it. Put the largest slice first and keep to five or six, with a last one for \"all others\". Our eyes are bad at comparing angles. When two slices are close, or when the exact order matters, a bar chart is fairer to your data.",
-    bestFor: {
-      intro: "It shows how one whole splits up, when a rough impression is enough.",
-      points: [
-        "Finance: where each dollar of the budget goes",
-        "Marketing: visits by source",
-        "Surveys: answers to a yes or no question",
-        "Retail: sales by category for one month",
-        "IT: storage by type of file",
-      ],
-    },
+      "A pie chart shows how one whole divides into parts. Each slice represents one part, and the angle of the slice represents its share of the total. The chart gives an approximate impression, such as a half or a quarter.\n\nThis example shows the composition of the Earth's crust by weight. Oxygen accounts for almost half, at 46.6%. Oxygen and silicon together account for about three quarters.\n\nA pie chart is suitable for five or six slices, with a final slice for all smaller parts. A bar chart is a better choice when shares are close or when their order matters.",
+    components: [
+      "Slices: one for each element, with an angle that represents its share by weight",
+      "Remainder slice: all other elements combined",
+      "Data labels: the name and percentage of each slice",
+      "Legend: the color of each element",
+    ],
+    bestFor: [
+      "Finance: operating costs by category for one year",
+      "Digital marketing: website visits by traffic source",
+      "Survey research: answers to a question with two or three options",
+      "Retail: revenue by product category for one month",
+      "IT administration: storage used by file type",
+    ],
   },
   "donut-chart": {
     description:
-      "A donut is a pie with the middle taken out, and the middle is the best part, because you can write the main number there. The ring gives the shares, and the center says what to remember. This one shows the air on Mars. The center reads 95.1% carbon dioxide, and the ring is one color almost all the way around. It also shows the limit of the form. Oxygen, at 0.16%, is too thin to see, so its label has to give the value. If the small parts are what you care about, put them in a table or a bar chart without the giant.",
-    bestFor: {
-      intro: "It gives one headline number and shows the shares around it.",
-      points: [
-        "Finance: total spend in the center, cost types around it",
-        "Projects: percent done in the center, open work around it",
-        "Web: total visits in the center, devices around it",
-        "Energy: today's output in the center, sources around it",
-        "HR: headcount in the center, offices around it",
-      ],
-    },
+      "A donut chart is a pie chart with an open center. The ring shows the share of each part, and the center provides space for a key figure.\n\nThis example shows the composition of the atmosphere of Mars. The center states the share of carbon dioxide, 95.1%, which fills almost the entire ring. Oxygen accounts for only 0.16%, which is too small to be visible as a segment.\n\nA donut chart does not suit data in which the small parts matter and one part dominates. A table is a better choice, or a bar chart without the dominant part.",
+    components: [
+      "Ring segments: one for each gas, with an arc that represents its share by volume",
+      "Center label: the key figure, here the share of carbon dioxide",
+      "Data labels: the name and percentage of each gas",
+      "Legend: the color of each gas",
+    ],
+    bestFor: [
+      "Procurement: spending by supplier category, with total spend in the center",
+      "Web analytics: sessions by device type, with total sessions in the center",
+      "Energy: daily generation by source, with total output in the center",
+      "Human resources: headcount by office, with the total workforce in the center",
+      "Software delivery: open work by status, with percent complete in the center",
+    ],
   },
   "pie-3d": {
     description:
-      "Tip a pie chart back, give it some thickness, and you have this one. It looks friendly on a poster or a slide. But in a tilted pie the slices in front grow while those at the back shrink. The example shows it. Shakespeare's First Folio has 14 comedies and 12 tragedies, yet the tragedies sit in front and look at least as big. So keep a 3D pie to three or four slices, and print the values. If anyone will compare the slices, use the flat pie, or bars.",
-    bestFor: {
-      intro: "It decorates a page with a simple split that everybody can check from the labels.",
-      points: [
-        "Marketing: a flyer that shows how gifts are spent",
-        "Education: a poster on what children eat in a day",
-        "Events: guests by country on a welcome screen",
-        "Sales: a slide with three product groups",
-        "Tourism: visitors by season in a brochure",
-      ],
-    },
+      "A 3D pie chart is a pie chart that is tilted and drawn with depth. The slices still represent shares of one whole, but the perspective enlarges those at the front and reduces those at the back.\n\nThis example shows the 36 plays in Shakespeare's First Folio of 1623. The book contains 14 comedies and 12 tragedies. The slice for the tragedies nevertheless appears at least as large, because it is at the front.\n\nA 3D pie chart is suitable for three or four slices with printed values. A flat pie chart or a bar chart is a better choice when readers compare the slices.",
+    components: [
+      "Slices: one for each type of play, with an angle that represents the number of plays",
+      "Depth: the visible side of the slices, which does not represent data",
+      "Data labels: the name and number of plays for each slice",
+      "Legend: the color of each type of play",
+    ],
+    bestFor: [
+      "Nonprofits: use of donations on a printed flyer",
+      "Nutrition education: food groups of a daily diet on a classroom poster",
+      "Event management: guests by country on a welcome screen",
+      "Corporate communications: revenue of three product groups in a presentation",
+      "Tourism: visitors by season in a regional brochure",
+    ],
   },
   "donut-3d": {
     description:
-      "Give a donut some height and it becomes a solid ring, with space in the middle for the total. Here the ring is the salt in a kilogram of seawater, and the center gives the sum, 35 g. Chloride and sodium are the two big arcs. Together they are more than 85%, and they are also what table salt is made of. As with every tilted chart, the arcs in front look larger than the ones behind, so lean on the labels. It does well in a printed report or on a screen in the lobby. On a dashboard that people work with, the flat donut is the honest choice.",
-    bestFor: {
-      intro: "It shows the parts of a total where looks matter and the labels carry the numbers.",
-      points: [
-        "Nutrition: what a meal consists of, with calories in the center",
-        "Finance: a fund's holdings on a fact sheet",
-        "Construction: materials in a building, with the total weight",
-        "Charity: donations by source in a yearly report",
-        "Travel: a trip's budget with the full price in the middle",
-      ],
-    },
+      "A 3D donut chart shows the parts of a whole as a solid ring with depth. The open center holds the total or another key figure.\n\nThis example shows the salt in a kilogram of seawater, with the total of 35 g in the center. Chloride and sodium together account for more than 85% of the salt. Table salt consists of the same two substances.\n\nThe tilt makes the segments at the front appear larger than those at the back, so the labels must carry the values. A flat donut chart is a better choice for dashboards in daily use.",
+    components: [
+      "Ring segments: one for each dissolved substance, with an arc that represents its mass",
+      "Ring depth: the visible side of the ring, which does not represent a value",
+      "Center figure: the total mass of salt in one kilogram of seawater",
+      "Data labels: the name of each substance and its mass in grams",
+      "Legend: the color of each substance",
+    ],
+    bestFor: [
+      "Investment funds: asset allocation on a printed fact sheet",
+      "Food industry: nutrients in one serving, with total calories in the center",
+      "Construction: materials in a building by weight, with the total in the center",
+      "Charities: donations by source in an annual report",
+      "Travel: cost components of a trip, with the full price in the center",
+    ],
   },
   "pie-styling": {
     description:
-      "Sometimes one slice is the whole story, and this pie shows how to say so. The main slice is pulled out a little and filled with stripes, so it still stands out in black and white. The labels sit outside on thin lines, which keeps even the narrow slices readable. The slice in question is Jupiter. It holds 71.2% of the mass of all the planets, two and a half times as much as the others together. All four rocky planets, ours included, make up 0.4%. Do this to one slice only. If you want to stress two or three, no slice stands out. Bars are better then.",
-    bestFor: {
-      intro: "Use it when one share is the message and the rest is there for scale.",
-      points: [
-        "Finance: the one customer who brings most of the revenue",
-        "Politics: the largest party after an election",
-        "Marketing: your share of the market",
-        "IT: the service that causes most of the cost",
-        "Energy: the source that supplies most homes",
-      ],
-    },
+      "A styled pie chart uses visual formatting to emphasize one slice of a pie. The main slice is separated from the others and filled with stripes, so the emphasis remains visible in black and white. Thin connector lines keep the labels of narrow slices readable.\n\nThis example shows the mass of the planets. Jupiter accounts for 71.2% of the total, about two and a half times the mass of all the other planets combined. The four rocky planets together account for 0.4%.\n\nThe emphasis is effective for one slice only. A bar chart is a better choice when two or three categories require emphasis.",
+    components: [
+      "Highlighted slice: the largest share, separated from the pie and filled with stripes",
+      "Plain slices: the other planets, in solid colors",
+      "Connector lines: thin lines from the slices to their labels",
+      "Data labels: the name of each planet and its percentage of the total mass",
+      "Legend: the color of each planet and of the rocky group",
+    ],
+    bestFor: [
+      "Sales: revenue share of the largest customer",
+      "Politics: vote share of the leading party after an election",
+      "Market analysis: market share of one company among its competitors",
+      "Cloud operations: share of the total cost that one service causes",
+      "Energy policy: share of electricity from the main source",
+    ],
   },
   "multi-level-pie": {
     description:
-      "Here the rings go from general to detailed. The inner ring has the main groups, and each group's parts sit right outside it, in the same slice of the circle. Read from the center outward. The example is the human genome. The inner ring separates the 22 ordinary chromosomes from X and Y, and the outer ring shows every one by length. They are numbered by size, more or less. Look closely and you find that 21 is actually smaller than 22. Two or three rings are enough, because the outer slices get narrow quickly. For deeper levels, or for long names, a treemap uses the space better.",
-    bestFor: {
-      intro: "It shows the groups inside a whole, and then the parts inside each group.",
-      points: [
-        "Finance: budget by department, then by project",
-        "Retail: sales by category, then by product",
-        "HR: staff by country, then by office",
-        "IT: storage by folder, then by subfolder",
-        "Libraries: books by subject, then by topic",
-      ],
-    },
+      "A multi-level pie chart shows a hierarchy as concentric rings. The center represents the whole, and each ring outward divides the groups of the previous ring into smaller parts.\n\nThis example shows the human genome by the length of its chromosomes. The inner ring separates the 22 autosomes from the X and Y chromosomes, and the outer ring shows each chromosome. The numbering follows size only approximately: chromosome 21 is shorter than chromosome 22.\n\nA multi-level pie chart is suitable for two or three rings, because the outer slices become narrow. A treemap uses the space better for deeper hierarchies or long names.",
+    components: [
+      "Center: the whole genome and its total length",
+      "Inner ring: the two main groups of chromosomes",
+      "Outer ring: one slice for each chromosome, next to its group",
+      "Slice angle: the length of the chromosome in millions of base pairs",
+      "Tooltip: the full name, the length and the share of the whole",
+    ],
+    bestFor: [
+      "Public finance: budget by department and then by project",
+      "E-commerce: sales by category and then by product",
+      "Human resources: workforce by country and then by office",
+      "IT administration: storage by folder and then by subfolder",
+      "Libraries: holdings by subject and then by topic",
+    ],
   },
   "funnel": {
     description:
-      "A funnel follows people through a process and shows how many are left at each step. The top is everyone who started, and it narrows as they drop out. You look for the place where it narrows most, since that is where you lose people. This one uses the Moon. In all, 28 people have traveled there, 12 of them walked on it, and only 6 drove the lunar rover. Each step has to be a part of the step before, or the picture makes no sense. If you want to compare the steps of two groups, or read the losses exactly, sorted bars do that better.",
-    bestFor: {
-      intro: "It answers where in the process you lose people.",
-      points: [
-        "Sales: from first call to signed contract",
-        "E-commerce: from product page to paid order",
-        "Hiring: from application to job offer",
-        "Marketing: from newsletter sent to link clicked",
-        "Healthcare: from invitation to screening done",
-      ],
-    },
+      "A funnel chart shows how many people or items remain after each stage of a process. Each stage is a part of the stage before, so the shape narrows from top to bottom. The chart identifies the stage with the largest loss.\n\nThis example shows the people who traveled to the Moon between 1968 and 2026. Of the 28 travelers, 12 walked on the surface and 6 rode the lunar rover. The largest loss, 16 people, occurs between the first and the second stage.\n\nA funnel chart is valid only when every stage is contained in the one before. A sorted bar chart is a better choice for two groups or for exact losses.",
+    components: [
+      "Slices: one for each step between two stages, with a height that represents the loss",
+      "Slice width: the number of people who remain at a stage",
+      "Stage labels: the name and number of people for each stage",
+      "Tooltip: the exact number of people at the stage",
+    ],
+    bestFor: [
+      "Sales: opportunities from first contact to signed contract",
+      "E-commerce: sessions from product page to paid order",
+      "Recruitment: candidates from application to job offer",
+      "Email marketing: recipients from delivery to click",
+      "Healthcare: patients from screening invitation to completed test",
+    ],
   },
   "pyramid": {
     description:
-      "A pyramid chart stacks layers that rest on each other, with the widest at the bottom. It suits things that thin out toward the top. The height of a layer is its value, so compare heights and not areas. The wide base always looks a bit bigger than it is. The example is a spring in Florida. Plants catch 20,810 kcal per square meter in a year, and only 21 of them reach the fish at the top. Three of the four layers squeeze into the tip, and that is exactly the point. If you need to read the small layers, use bars with a log scale.",
-    bestFor: {
-      intro: "It shows levels that build on each other and get smaller toward the top.",
-      points: [
-        "HR: staff by grade, from entry level to the board",
-        "Marketing: customers by tier, from free to premium",
-        "Safety: near misses at the base, serious accidents at the top",
-        "Ecology: energy or animals at each feeding level",
-        "Learning: students by level, from beginner to expert",
-      ],
-    },
+      "A pyramid chart shows ordered levels as stacked layers, with the largest at the base. The height of a layer represents its value. The wide base appears larger than its value, so readers must compare heights rather than areas.\n\nThis example shows the energy at each feeding level of a spring in Florida. Plants capture 20,810 kcal per square meter in a year. Only 21 kcal reach the fish at the top level.\n\nThe small layers near the tip are difficult to read. A bar chart with a logarithmic scale is a better choice when those layers matter.",
+    components: [
+      "Layers: one for each feeding level, with a height that represents its energy",
+      "Base: the plants, which capture the most energy",
+      "Tip: the top carnivores, which receive the least energy",
+      "Layer labels: the name and energy of each level",
+    ],
+    bestFor: [
+      "Human resources: employees by grade, from entry level to the board",
+      "Occupational safety: incidents by severity, from near misses to serious accidents",
+      "Subscription services: customers by plan, from free to premium",
+      "Ecology: animals at each feeding level of a habitat",
+      "Language schools: learners by level, from beginner to expert",
+    ],
   },
   "semi-circle-donut": {
     description:
-      "Half a donut, resting on its flat side. It takes up half the height, which makes it handy at the top of a dashboard. The total fits below the arch. This one divides a year into the four northern seasons. They look the same, and that is almost true: summer is the longest with 93.65 days and winter the shortest with 88.98. The difference of almost five days is lost in the picture, and only the labels give it. So use the half ring for three or four parts that differ clearly. For close values, a small table is better.",
-    bestFor: {
-      intro: "It shows a simple split where there is little height to spare.",
-      points: [
-        "Politics: seats in a parliament by party",
-        "Finance: budget spent and budget left",
-        "Projects: tasks done and tasks open",
-        "IT: used and free storage",
-        "Surveys: happy and unhappy customers",
-      ],
-    },
+      "A semi-circle donut chart shows the parts of a whole as half a ring. The chart needs about half the height of a full donut chart, and the total fits below the arch.\n\nThis example divides one year into the four northern seasons. Summer is the longest at 93.65 days, and winter is the shortest at 88.98 days. The difference of almost five days is visible only in the labels.\n\nA semi-circle donut chart is suitable for three or four parts that differ clearly. A small table is a better choice for values that are close together.",
+    components: [
+      "Arc segments: one for each season, with a length that represents its days",
+      "Center text: the length of the full year in days",
+      "Data labels: the name and number of days of each season",
+      "Tooltip: the share of the year that each season covers",
+    ],
+    bestFor: [
+      "Politics: seats in a parliament by party",
+      "Finance: budget spent and budget remaining",
+      "Project management: tasks completed and tasks open",
+      "Hospitality: occupied and vacant rooms in a hotel",
+      "Customer research: satisfied and dissatisfied respondents",
+    ],
   },
   "nightingale-rose": {
     description:
-      "Twelve slices of the same width, and the value decides how far each reaches out. Florence Nightingale made this form famous in 1858. It suits things that come round again, like months, because December sits next to January. The example is sunshine in Abisko, in the far north of Sweden. June has 232 hours, and in December and January there is nothing at all. A slice twice as long covers four times the area, so big values look even bigger. When fair comparison matters more than the circle, use columns.",
-    bestFor: {
-      intro: "It shows which parts of a cycle are strong and which are weak.",
-      points: [
-        "Weather: sun or rain by month",
-        "Tourism: guests by month",
-        "Retail: sales by hour of the day",
-        "Hospitals: cases through the year",
-        "Agriculture: work on a farm through the year",
-      ],
-    },
+      "A Nightingale rose is a circular chart with wedges of equal angle. The radius of each wedge represents its value. Florence Nightingale made the form well known in 1858.\n\nThis example shows the hours of sunshine by month in Abisko, in the far north of Sweden. June has the most sunshine, with 232 hours, while December and January have none. The circle places December next to January, so the yearly cycle is continuous.\n\nA wedge with twice the radius covers four times the area, so large values appear even larger. A column chart is a better choice when an exact comparison is required.",
+    components: [
+      "Wedges: one for each month, with a radius that represents the hours of sunshine",
+      "Wedge colors: from blue for the darkest months to orange for the sunniest",
+      "Month labels: the names of the months around the circle",
+      "Grid rings: equal steps of the value from the center outward",
+    ],
+    bestFor: [
+      "Climatology: rainfall by month at a weather station",
+      "Tourism: overnight stays by month in a resort region",
+      "Retail: transactions by hour of the day",
+      "Epidemiology: reported cases of influenza by month",
+      "Agriculture: labor hours by month on a farm",
+    ],
   },
   "waffle-chart": {
     description:
-      "Take a hundred little squares and color them by share. That is a waffle chart, and one square is one percent. You can count, so nobody has to judge an angle. In this example the squares are the whole universe. Dark energy fills 68 of them and dark matter 27. The last five, at the bottom, are ordinary matter: every star and planet, and you too. It works well for people who don't read charts often, because \"5 out of 100\" is easy to picture. It is less good with many parts or with decimals. Then a bar chart is quicker to read.",
-    bestFor: {
-      intro: "It turns a percentage into something people can count.",
-      points: [
-        "Healthcare: how many in a hundred have a condition",
-        "Surveys: the share of people who agree",
-        "Charity: where each hundred dollars goes",
-        "Education: the share of students who passed",
-        "Public sector: how many homes out of a hundred have fiber",
-      ],
-    },
+      "A waffle chart shows percentages as a grid of 100 squares. Each square represents one percent, and its color identifies the part it belongs to. Readers can count the squares instead of estimating an angle.\n\nThis example shows the composition of the universe. Dark energy fills 68 squares, and dark matter fills 27. The last five squares, at the bottom of the grid, represent ordinary matter, which includes every star and planet.\n\nA waffle chart is suitable for a few parts with whole percentages. A bar chart is a better choice for many parts or for decimal values.",
+    components: [
+      "Squares: 100 cells, each of which represents one percent of the whole",
+      "Square colors: the part of the universe that a square belongs to",
+      "Grid: ten rows of ten squares, filled from the top",
+      "Legend: the name and percentage of each part",
+    ],
+    bestFor: [
+      "Healthcare: patients in every 100 who have a condition",
+      "Public policy: homes in every 100 with a fiber connection",
+      "Charities: use of every 100 dollars donated",
+      "Education: share of students who passed an exam",
+      "Survey research: share of respondents who agree with a statement",
+    ],
   },
 };

@@ -75,11 +75,14 @@ test.describe("the example card", () => {
 
     await example.getByRole("button", { name: "On", exact: true }).click();
     await expect(example.getByText("8.85K m").first()).toBeVisible();
+    await example.getByRole("tab", { name: "Code" }).click();
     const options = example.getByRole("textbox", { name: "Options of Tallest peak on every continent" });
     await expect(options).toHaveValue(/showValues: 1/);
 
     await options.fill((await options.inputValue()).replace("value: 8849", "value: 9500"));
+    await example.getByRole("tab", { name: "Preview" }).click();
     await expect(example.getByText("9.5K m").first()).toBeVisible();
+    await example.getByRole("tab", { name: "Code" }).click();
 
     await options.fill("{ type: ");
     await expect(example.getByRole("alert")).toContainText("Line 1");
@@ -93,10 +96,9 @@ test.describe("the example card", () => {
     await visit(page, COLUMN);
     const example = card(page, "Tallest peak on every continent");
     await example.scrollIntoViewIfNeeded();
+    await example.getByRole("tab", { name: "Code" }).click();
     await example.getByRole("tab", { name: "Vue" }).click();
-    await expect(example.getByRole("tabpanel")).toContainText("vue-fusioncharts");
-    // The picker over the list of pages follows, and the next page starts with it.
-    await expect((await sidebar(page)).locator("[data-docs-drop] summary").getByText("Vue", { exact: true })).toBeVisible();
+    await expect(example.getByRole("tabpanel", { name: "Vue" })).toContainText("vue-fusioncharts");
 
     await page.goto(QUICK_START);
     await expect(page.getByText("npm install fusioncharts vue-fusioncharts")).toBeVisible();
@@ -104,18 +106,31 @@ test.describe("the example card", () => {
   });
 });
 
+test("the framework tabs of one step change every step", async ({ page }) => {
+  await visit(page, QUICK_START);
+  const steps = page.getByRole("group", { name: "Framework" });
+  await steps.first().getByRole("button", { name: "Angular", exact: true }).click();
+  await expect(steps.nth(1).getByRole("button", { name: "Angular", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("npm install fusioncharts angular-fusioncharts")).toBeVisible();
+  await expect(page.getByText("npm install fusioncharts react-fusioncharts")).toBeHidden();
+  // A page without Angular text shows its first framework's.
+  await page.goto("/docs/advanced/bundle-size");
+  await expect(page.getByRole("group", { name: "Framework" }).first().locator('[aria-pressed="true"]')).toBeVisible();
+});
+
 test.describe("the list of pages", () => {
-  test("folds by product, with the one being read open", async ({ page }) => {
+  test("holds one product's pages, with the one being read marked, and the second row leads to the others", async ({ page }) => {
     await visit(page, COLUMN);
     const list = (await sidebar(page)).getByRole("navigation", { name: "Docs" });
     await expect(list.locator('a[aria-current="page"]')).toHaveAttribute("href", withBase(COLUMN));
     await expect(list.locator('a[aria-current="page"]')).toBeVisible();
 
-    const time = list.locator("details[name=docs]", { has: page.locator("summary", { hasText: "FusionTime" }) });
-    await expect(time).not.toHaveAttribute("open");
-    await time.locator("summary").first().click();
-    await time.getByRole("link", { name: "Overview", exact: true }).click();
-    await expect(page).toHaveURL(/\/docs\/fusiontime$/);
+    await visit(page, COLUMN);
+    const row = page.getByRole("navigation", { name: "Docs by product" });
+    await expect(row.getByRole("link")).toHaveText(["Charts", "Maps", "Stock", "Grid", "Export", "Dashboards"]);
+    await row.getByRole("link", { name: "Stock", exact: true }).click();
+    await expect(page).toHaveURL(/\/docs\/fusionstock$/);
+    await expect(row.locator("[aria-current]")).toHaveText("Stock");
   });
 
   test("its filter finds a page by name", async ({ page }) => {
@@ -125,34 +140,24 @@ test.describe("the list of pages", () => {
     await list.getByRole("link", { name: "Tooltips", exact: true }).click();
     await expect(page).toHaveURL(/\/docs\/customization\/tooltips$/);
   });
-
-  test("its framework picker changes the code of every example", async ({ page }) => {
-    await visit(page, QUICK_START);
-    const picker = (await sidebar(page)).locator("[data-docs-drop]");
-    await picker.locator("summary").click();
-    await picker.getByRole("button", { name: "Angular", exact: true }).click();
-    await expect(picker.getByRole("list", { name: "Framework" })).toBeHidden();
-    await expect(page.getByText("npm install fusioncharts angular-fusioncharts")).toBeAttached();
-    await expect(page.getByText("npm install fusioncharts react-fusioncharts")).toBeHidden();
-  });
 });
 
 test("a page can be copied as Markdown", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium", "Only Chromium lets a test read the clipboard.");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await visit(page, COLUMN);
-  await page.getByRole("button", { name: "Copy page" }).click();
+  await page.getByRole("button", { name: "Copy for LLM" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Column and bar charts");
 });
 
-test("the menu beside Copy page opens the page as Markdown or in an assistant, and Escape closes it", async ({ page }) => {
+test("the menu beside Copy for LLM opens the page as Markdown or in an assistant, and Escape closes it", async ({ page }) => {
   await visit(page, COLUMN);
   const more = page.locator('summary[aria-label="More ways to take this page along"]');
   const list = page.getByRole("list", { name: "Take this page along" });
   await expect(list).toBeHidden();
   await more.click();
-  await expect(list.getByRole("link", { name: "Open as Markdown" })).toHaveAttribute("href", withBase(`${COLUMN}.md`));
+  await expect(list.getByRole("link", { name: "View as Markdown" })).toHaveAttribute("href", withBase(`${COLUMN}.md`));
   await expect(list.getByRole("link", { name: "Ask Claude" })).toHaveAttribute("href", /column/);
   await page.keyboard.press("Escape");
   await expect(list).toBeHidden();
@@ -166,7 +171,7 @@ test("the menu beside Copy page opens the page as Markdown or in an assistant, a
 test.describe("finding things", () => {
   test("the site's search puts the docs first on a docs page", async ({ page }) => {
     await visit(page, "/docs");
-    await page.getByRole("button", { name: /Search guides, settings and methods/ }).click();
+    await page.getByRole("button", { name: /Search guides and settings/ }).click();
     const menu = page.getByRole("dialog", { name: "Command menu" });
     await menu.getByRole("combobox").fill("tooltips");
     await expect(menu.getByRole("option").first()).toContainText("Tooltips");

@@ -1,8 +1,7 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
-import MarkdownLink from "@/components/MarkdownLink.astro";
-import Playgrounds from "@/components/integrations/Playgrounds.astro";
+import { MarkdownLink } from "@/components/MarkdownLink";
 import IntegrationCard from "@/components/integrations/IntegrationCard.astro";
 import { INTEGRATION_GROUPS, INTEGRATIONS_DESCRIPTION, INTEGRATIONS_TAGLINE, INTEGRATIONS_TITLE } from "@/lib/integrations";
 import { ROUTES } from "@/lib/routes";
@@ -11,19 +10,11 @@ import { tintStyle } from "@/lib/tint";
 
 <SiteLayout title={INTEGRATIONS_TITLE} description={INTEGRATIONS_DESCRIPTION}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
-    <PageHeader title={INTEGRATIONS_TITLE} subtitle={INTEGRATIONS_TAGLINE} />
-
-    <div class="mt-5">
-      <MarkdownLink path={ROUTES.integrations} what="This page" />
-    </div>
-
-    <div class="mt-8">
-      <Playgrounds />
-    </div>
+    <PageHeader title={INTEGRATIONS_TITLE} subtitle={INTEGRATIONS_TAGLINE}><MarkdownLink slot="action" path={ROUTES.integrations} what="This page" /></PageHeader>
 
     {
       INTEGRATION_GROUPS.map((group) => (
-        <section id={group.id} aria-labelledby={`${group.id}-title`} class="mt-10 scroll-mt-24">
+        <section id={group.id} aria-labelledby={`${group.id}-title`} class="mt-10">
           <h2 id={`${group.id}-title`} class="pop-heading">
             {group.title}
           </h2>

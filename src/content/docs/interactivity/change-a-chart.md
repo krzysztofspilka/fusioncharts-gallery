@@ -43,9 +43,7 @@ Try the buttons. They work on one chart, and you can press them in any order.
 - **New title** changes one setting.
 - **Top three** reads the data and puts a shorter list back.
 
-::: react vue angular svelte
 In a framework you rarely need these methods. Change the props, and the component updates the chart. [Get the chart](/docs/interactivity/methods#get-the-chart) only for what props can't do.
-:::
 
 ## Pick the right method
 

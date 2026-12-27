@@ -1,9 +1,7 @@
-import { GROUP_PARAM } from "@/components/DetailNav";
-import { dashboardCategoryHref } from "@/components/dashboards/DashboardGallery";
 import { CATEGORY_HOME, categoryOf, getChart, groupOf } from "@/lib/catalog";
 import { buildDemo, loadAllBuilders } from "@/lib/builders";
 import { FRAMEWORKS } from "@/lib/frameworks";
-import { getDashboard } from "@/lib/dashboards";
+import { dashboardCategoryHref, getDashboard } from "@/lib/dashboards";
 import { absoluteUrl, isSitePage } from "@/lib/discovery/pages";
 import { structuredData, type DemoSchema, type PageSchema, type SchemaCrumb } from "@/lib/discovery/structured-data";
 import { getMapDemo, isMapChartDemo } from "@/lib/map-demos";
@@ -62,8 +60,8 @@ const CODE_LINE = `Copy its code in ${FRAMEWORK_COUNT} frameworks, or as a promp
  * results get a fuller title here, and a second sentence after the page's own line.
  */
 const FIXED: Record<string, { title: string; extras: string[] }> = {
-  [ROUTES.story]: {
-    title: fitTitle("The human story, told in live charts", []),
+  [ROUTES.showcase]: {
+    title: fitTitle("Showcase: the human story in live charts", []),
     extras: ["Every chart in it is a live FusionCharts demo, with code for your own app.", "Every chart in it is a live FusionCharts demo."],
   },
   ...Object.fromEntries(WEBSITE_PAGES.map((page) => [page.path, { title: fitTitle(page.title, []), extras: [...page.extras] }])),
@@ -112,7 +110,7 @@ const FIXED: Record<string, { title: string; extras: string[] }> = {
   },
 };
 
-const COLLECTIONS = new Set<string>([DOCS_ROOT, ROUTES.home, ROUTES.products, ROUTES.ai, ROUTES.enterprise, ROUTES.resources, ROUTES.customers, ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.dataStories, ROUTES.comparisons, ROUTES.dataSources, ROUTES.integrations]);
+const COLLECTIONS = new Set<string>([DOCS_ROOT, ROUTES.home, ROUTES.products, ROUTES.enterprise, ROUTES.resources, ROUTES.customers, ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.dataStories, ROUTES.comparisons, ROUTES.dataSources, ROUTES.integrations]);
 const TOOLS = new Set<string>([ROUTES.themeEditor, DYNAMIC_PATH]);
 
 /** The section of the docs a page is in, or whose landing page it is. */
@@ -123,7 +121,7 @@ const docsSectionOf = (path: string) => OUTLINE.find(({ slug }) => isWithin(path
  * products have a page called License key, so the words around it carry the subject. The longest that fits wins.
  */
 function docsQualifiers({ slug, label }: (typeof OUTLINE)[number], title: string): string[] {
-  const product = /^(?:FusionTime|FusionMaps|FusionGrid|FusionExport|FusionCharts\.NET)$/.test(label) && !title.includes(label) ? ` in ${label}` : "";
+  const product = /^(?:FusionStock|FusionMaps|FusionGrid|FusionExport|FusionCharts\.NET)$/.test(label) && !title.includes(label) ? ` in ${label}` : "";
   if (product) return [" guide with live examples", " guide with examples", " guide with code", " guide", ""].map((words) => product + words.replace(/^ guide/, ": guide"));
   if (slug === "api") return [": JavaScript charts API reference", ": JavaScript charts API", ": JavaScript API", ": API reference", " reference", ""];
   if (slug === "changelog") return [": release notes and changes", ": release notes", ""];
@@ -150,7 +148,7 @@ function chartCrumbs(slug: string): { label: string; href: string }[] {
   const home = CATEGORY_HOME[categoryOf(slug)];
   return [
     { label: home.label, href: home.href },
-    ...(group ? [{ label: group.label, href: `${home.href}?${GROUP_PARAM}=${group.id}` }] : []),
+    ...(group ? [{ label: group.label, href: `${home.href}#${group.id}` }] : []),
   ];
 }
 
@@ -281,7 +279,7 @@ async function itemSeo(path: string, title: string | undefined, description: str
   if (integration) {
     return {
       title: fitTitle(`Charts with ${integration.name}`, [": live demo and code", ": code", ""]),
-      description: fitDescription(integrationDescription(integration), [integrationAbout(integration.slug).pair.split(/(?<=\.)\s/)[0], "Copy it into your own app."]),
+      description: fitDescription(integrationDescription(integration), [integrationAbout(integration.slug).what.split(/(?<=\.)\s/)[0], "Copy it into your own app, or hand it to an AI assistant."]),
       image: SHARE_IMAGES.home,
     };
   }
@@ -356,10 +354,10 @@ export async function pageHead({ path, title, description, site, base }: PageInp
   } else if (path === ROUTES.allMaps) {
     // As src/pages/demos/maps/browse.astro shows it.
     schema = { kind: "page", ...common, crumbs: crumbs([{ label: "Maps", href: ROUTES.maps }], "Map explorer") };
-  } else if (path === ROUTES.story) {
+  } else if (path === ROUTES.showcase) {
     schema = { kind: "page", ...common, crumbs: [] };
   } else if (isWebsite(path)) {
-    const parent = [ROUTES.products, ROUTES.ai, ROUTES.enterprise, ROUTES.customers, ROUTES.resources].find((root) => path.startsWith(`${root}/`));
+    const parent = [ROUTES.products, ROUTES.enterprise, ROUTES.customers, ROUTES.resources].find((root) => path.startsWith(`${root}/`));
     schema = { kind: "page", ...common, crumbs: crumbs(parent ? [{ label: websiteName(parent), href: parent }] : [], websiteName(path)) };
   } else if (chartSlug) {
     const meta = getChart(chartSlug);

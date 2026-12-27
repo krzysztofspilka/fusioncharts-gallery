@@ -9,12 +9,12 @@ import styles from "./kit.module.css";
  */
 
 /** The dark panel behind every tile, in both site themes. */
-export const INK = "#0c0b14";
+export const INK = "#0b0d12";
 
-/** The dashboard tiles' accents. */
+/** The accents. The first two draw the land and its coasts, and each picture has them in a color of its own: `artTone`. */
 export const C = {
-  lavender: "#b9a8ff",
-  violet: "#8a6cff",
+  lavender: "var(--map-line, #b9a8ff)",
+  violet: "var(--map-land, #8a6cff)",
   teal: "#5fdcc0",
   green: "#3dd68c",
   amber: "#f5a623",
@@ -42,7 +42,7 @@ export function Art({ className, children }: { className?: string; children: Rea
 }
 
 /**
- * Land: a faint violet fill under a hairline coast. `dim` quiets a neighbour, `level` deepens the fill with data, and
+ * Land: a faint fill under a hairline coast. `dim` quiets a neighbour, `level` deepens the fill with data, and
  * `k` undoes a group's scale, so a scaled map keeps the same line weight as every other tile.
  */
 export function Land({ d, k = 1, dim = false, level }: { d: string; k?: number; dim?: boolean; level?: number }) {

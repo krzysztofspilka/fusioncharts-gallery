@@ -58,7 +58,7 @@ The chart below holds all 23 men's World Cups. Drag the chart or the bar under i
 | Too many labels for the width, each read by itself | A scroll chart |
 | A ranking where the top matters most | A [bar chart](/docs/charts/column-and-bar) with the first ten |
 | Hundreds of points in a row | A [zoom line chart](/docs/charts/zoom-line), which shows the whole and the detail |
-| Dates over months or years | [FusionTime](/docs/fusiontime/overview), with its own time navigator |
+| Dates over months or years | [FusionStock](/docs/fusionstock/overview), with its own time navigator |
 | Up to about a dozen long names | A [bar chart](/docs/charts/column-and-bar) |
 | Labels that are slightly too long | A normal chart with [rotated or shortened labels](/docs/customization/labels) |
 

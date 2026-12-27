@@ -1,15 +1,17 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
+import { MarkdownLink } from "@/components/MarkdownLink";
 import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
 import ChartBuilder from "@/components/builder/ChartBuilder";
 import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
+import { ROUTES } from "@/lib/routes";
 
 // The editor opens from the share link in the address's #fragment, which the build can't see, so it renders only in the browser.
 ---
 
 <SiteLayout title="Theme Editor" description="Style a FusionCharts chart and edit its data. Then export a ready-to-use theme.">
   <div class={`${PAGE_CONTAINER} page-room`}>
-    <PageHeader title="Theme Editor" subtitle="Customize the charts to match your design system" />
+    <PageHeader title="Theme Editor" subtitle="Customize the charts to match your design system"><MarkdownLink slot="action" path={ROUTES.themeEditor} what="This page" /></PageHeader>
     <div class="mt-10">
       {/* The packs the editor's previews draw with, as `PACKS` in ChartBuilder has them. */}
       <ChartsOnPage packs={["charts", "powercharts"]} />

@@ -1,5 +1,5 @@
 import { ROUTES } from "@/lib/routes";
-import { SALES, TRIAL } from "@/lib/website/links";
+import { TRIAL } from "@/lib/website/links";
 import type { Part, Point, WebsitePage } from "@/lib/website/types";
 
 /**
@@ -339,7 +339,7 @@ function storyPage({ slug, company, description, hero, makes, needed, did, chart
     description,
     hero: { ...hero, actions: [TRIAL, { label: "See all customers", href: ROUTES.customers }] },
     parts,
-    closing: { heading: { first: "Your story", second: "can start today" }, line: "Try FusionCharts free for 14 days.", actions: [TRIAL, SALES] },
+    closing: { heading: { first: "Your story", second: "can start today" }, line: "Try FusionCharts free for 14 days.", action: TRIAL },
   };
 }
 

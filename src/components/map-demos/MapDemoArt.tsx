@@ -1,3 +1,4 @@
+import { ALL_MAPS_ART } from "./art/tones";
 import { AirTrafficArt } from "./art/AirTrafficArt";
 import { BrowseArt } from "./art/BrowseArt";
 import { BubbleMapArt } from "./art/BubbleMapArt";
@@ -16,9 +17,6 @@ import { SongContestArt } from "./art/SongContestArt";
 import { SpaceStationArt } from "./art/SpaceStationArt";
 import { TradeChokepointsArt } from "./art/TradeChokepointsArt";
 import { WildfireSmokeArt } from "./art/WildfireSmokeArt";
-
-/** The Map explorer's tile, which is not an example and so has no slug in the catalog. */
-export const ALL_MAPS_ART = "all-maps";
 
 /** Tile art for each map example, and for the Map explorer. Still until its tile is hovered. */
 export function MapDemoArt({ slug, className }: { slug: string; className?: string }) {

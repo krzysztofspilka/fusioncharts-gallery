@@ -1,24 +1,7 @@
-import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { LoadFailed } from "@/components/ErrorBoundary";
 import { FusionRender } from "@/components/FusionRender";
-import { fusionCore } from "@/lib/fusion";
-
-const MOVES = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "]);
-
-/**
- * Gives each stop of the chart its place in the page's own order. The extension numbers them from 1, and a browser
- * visits numbered stops before everything else. It writes the numbers again on every draw, so this keeps watching.
- * The docs explain it at /docs/accessibility/keyboard.
- */
-function keepPageOrder(box: HTMLElement): () => void {
-  const fix = () => {
-    for (const part of box.querySelectorAll<SVGElement | HTMLElement>("[tabindex]")) if (part.tabIndex > 0) part.setAttribute("tabindex", "0");
-  };
-  const observer = new MutationObserver(fix);
-  observer.observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex"] });
-  fix();
-  return () => observer.disconnect();
-}
+import { holdPage, keepPageOrder, loadAccessibility } from "@/components/website/keys";
 
 /** The live chart on the Accessibility page, with the words a screen reader gets for the part that has the focus. */
 export function KeyboardDemo() {
@@ -29,10 +12,9 @@ export function KeyboardDemo() {
 
   useEffect(() => {
     let gone = false;
-    Promise.all([fusionCore(), import("fusioncharts/fusioncharts.accessibility"), import("@/lib/real-data/column-bar")])
-      .then(([FusionCharts, extension, { COLUMN_BAR }]) => {
+    Promise.all([import("@/lib/real-data/column-bar"), loadAccessibility()])
+      .then(([{ COLUMN_BAR }]) => {
         if (gone) return;
-        (extension.default as unknown as (core: unknown) => void)(FusionCharts);
         const { copy, data } = COLUMN_BAR["multi-series-column"];
         setDataSource({
           chart: {
@@ -63,10 +45,6 @@ export function KeyboardDemo() {
   useEffect(() => (box.current ? keepPageOrder(box.current) : undefined), []);
 
   const listen = ({ target }: FocusEvent) => setHeard(target.getAttribute("aria-label")?.trim() ?? "");
-  /** Without this, the keys that move through the chart scroll the page as well. */
-  const holdPage = (event: KeyboardEvent) => {
-    if (MOVES.has(event.key)) event.preventDefault();
-  };
 
   return (
     <div className="web-keys">

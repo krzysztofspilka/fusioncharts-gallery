@@ -23,7 +23,7 @@ The FusionCharts files are written in modern JavaScript (ES2015), which Internet
 
 If your readers use browsers from before 2020, for example on managed computers, do this:
 
-1. **For FusionTime, load a polyfill for `String.prototype.replaceAll`** before the FusionTime file. Browsers got this function in 2020.
+1. **For FusionStock, load a polyfill for `String.prototype.replaceAll`** before the FusionStock file. Browsers got this function in 2020.
 2. **Translate the FusionCharts package to older JavaScript** with your bundler, as it does with your own code. Most bundlers skip `node_modules`, so tell yours to include `fusioncharts`.
 3. **Open a page with your real charts in the oldest browser you support.** The charts should draw, and the console should show no red lines.
 
@@ -80,7 +80,7 @@ A content security policy tells the browser which scripts and styles a site may 
 | What you see | What to do |
 | --- | --- |
 | An empty place in one old browser, and charts everywhere else | Open the console of that browser. A "syntax error" means it can't read modern JavaScript. See [older browsers](#older-browsers) |
-| "replaceAll is not a function" | Load a polyfill for `String.prototype.replaceAll` before FusionTime |
+| "replaceAll is not a function" | Load a polyfill for `String.prototype.replaceAll` before FusionStock |
 | npm stops with `ERESOLVE` when you install a component | Your framework's version is outside the range in [the table](#frameworks). Update the framework, or install an older version of the component |
 | The chart is cut off on a phone | Its width is a fixed number. Use `"100%"` |
 | Styles are missing, and the console mentions a policy | Your content security policy blocks them. [Change the policy](/docs/security/content-security-policy) |

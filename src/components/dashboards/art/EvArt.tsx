@@ -26,9 +26,9 @@ function Car({ x, color }: { x: number; color: string }) {
   return (
     <g transform={`translate(${x} 18)`}>
       <path d="M2 17.5v-5.2q0-2 2-2.5l6.2-1.5 5.4-5.4Q17 1.5 19 1.5h7.4q2 0 3.3 1.5l4.2 5.4 4.4 1.2q1.7.5 1.7 2.3v5.6Z" fill={color} fillOpacity="0.9" />
-      <path d="m13.2 8.6 4-4q.8-.8 2-.8h2.3v4.8Zm10.6 0V3.8h2.4q1 0 1.7.8l3 4Z" fill="#0c0b14" fillOpacity="0.75" />
-      <circle cx="11" cy="17.6" r="3.6" fill="#0c0b14" stroke={color} strokeWidth="1.3" />
-      <circle cx="31" cy="17.6" r="3.6" fill="#0c0b14" stroke={color} strokeWidth="1.3" />
+      <path d="m13.2 8.6 4-4q.8-.8 2-.8h2.3v4.8Zm10.6 0V3.8h2.4q1 0 1.7.8l3 4Z" fill="#0b0d12" fillOpacity="0.75" />
+      <circle cx="11" cy="17.6" r="3.6" fill="#0b0d12" stroke={color} strokeWidth="1.3" />
+      <circle cx="31" cy="17.6" r="3.6" fill="#0b0d12" stroke={color} strokeWidth="1.3" />
     </g>
   );
 }

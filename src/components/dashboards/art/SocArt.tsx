@@ -59,7 +59,7 @@ export function SocArt({ className }: { className?: string }) {
     <svg viewBox="0 0 192 112" className={className} aria-hidden="true">
       <defs>
         <pattern id="security-ops-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="4" height="4" fill="#15131f" />
+          <rect width="4" height="4" fill="#14161d" />
           <line x1="0" y1="0" x2="0" y2="4" stroke="#3b3658" strokeWidth="1.4" />
         </pattern>
         <linearGradient id="security-ops-fade" x1="0" x2="1" y1="0" y2="0">

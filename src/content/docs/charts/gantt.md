@@ -59,7 +59,7 @@ Use a Gantt chart when both the start and the end of each item matter. Besides p
 | Your data | Use instead |
 | --- | --- |
 | How long each task took, but not when | A [bar chart](/docs/charts/column-and-bar) |
-| Measurements over time | A [line chart](/docs/charts/line-and-area) or [FusionTime](/docs/fusiontime) |
+| Measurements over time | A [line chart](/docs/charts/line-and-area) or [FusionStock](/docs/fusionstock) |
 | Amounts that flow from step to step | A [Sankey diagram](/docs/charts/sankey) |
 | A plan that readers should change | A [draggable Gantt](/demos/charts/draggable-gantt) |
 

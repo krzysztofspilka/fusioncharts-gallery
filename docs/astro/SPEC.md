@@ -63,8 +63,8 @@ Pages are grouped by what they are for. The docs sit under `/docs`, demos under 
 | Page | Old address | New address |
 | --- | --- | --- |
 | Home | none | `/` |
-| Scroll story, the home page in phase 1 | none | `/story` |
-| Website pages, added after phase 1 | those of fusioncharts.com | `/products`, `/ai`, `/enterprise`, `/customers`, `/resources`, `/pricing` and the pages under them |
+| Scroll story, the home page in phase 1 | none | `/showcase` |
+| Website pages, added after phase 1 | those of fusioncharts.com | `/products`, `/enterprise`, `/customers`, `/resources`, `/pricing` and the pages under them |
 | Docs, added after phase 1 | `/dev/...` on fusioncharts.com | `/docs` and `/docs/<section>/<page>` |
 | Charts gallery | `/` | `/demos/charts` |
 | Chart demo | `/c/<slug>` | `/demos/charts/<slug>` |

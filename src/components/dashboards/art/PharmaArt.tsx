@@ -33,9 +33,9 @@ export function PharmaArt({ className }: { className?: string }) {
         )),
       )}
       {/* Results: one approved, one failed, one due. */}
-      <path className="dash-pulse" d="M72 12.5 78 18.5 72 24.5 66 18.5Z" fill="#3dd68c" stroke="#0c0b14" strokeWidth="1.5" />
+      <path className="dash-pulse" d="M72 12.5 78 18.5 72 24.5 66 18.5Z" fill="#3dd68c" stroke="#0b0d12" strokeWidth="1.5" />
       <path d="m31 43.5 6 6m0-6-6 6" stroke="#ff5d6c" strokeWidth="2" strokeLinecap="round" />
-      <path className="dash-blink" d="M44 26.5 50 32.5 44 38.5 38 32.5Z" fill="#0c0b14" stroke="#e8ebf2" strokeWidth="1.5" />
+      <path className="dash-blink" d="M44 26.5 50 32.5 44 38.5 38 32.5Z" fill="#0b0d12" stroke="#e8ebf2" strokeWidth="1.5" />
       <line x1="34" y1="8" x2="34" y2="100" stroke="#e8ebf2" strokeOpacity="0.55" strokeWidth="1" strokeDasharray="3 3" />
 
       <line x1="114" y1="98" x2="184" y2="98" stroke="#e8ebf2" strokeOpacity="0.25" />

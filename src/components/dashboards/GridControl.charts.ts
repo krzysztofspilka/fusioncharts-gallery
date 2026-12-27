@@ -256,6 +256,9 @@ export function networkSource(level: Level, fr: Frame, mode: ChartMode, narrow: 
   return {
     chart: {
       ...chartSkin(mode),
+      // The dots of PowerFlow run behind the chart.
+      bgAlpha: "0",
+      canvasBgAlpha: "0",
       animation: "0",
       viewMode: "1",
       enableLink: "0",
@@ -291,6 +294,87 @@ export function networkSource(level: Level, fr: Frame, mode: ChartMode, narrow: 
     },
     dataset: [{ data: [...waypoints, ...nodes, ...linkNodes] }],
     connectors: [{ stdThickness: narrow ? "2" : "3", connector: [...circuits, ...linkConnectors] }],
+  };
+}
+
+/** The simple network on Home: the places on the main route, drawn as round nodes, each in the color of what stands there. */
+export const BACKBONE = {
+  nodes: [
+    { id: "CM", x: 21, y: 84, is: "wind" },
+    { id: "KP", x: 66, y: 84, is: "wind" },
+    { id: "BW", x: 43, y: 60, is: "wind" },
+    { id: "DV", x: 9, y: 50, is: "gas" },
+    { id: "EG", x: 90, y: 58, is: "gas" },
+    { id: "HC", x: 35, y: 22, is: "gas" },
+    { id: "TE", x: 64, y: 17, is: "city" },
+    { id: "SM", x: 90, y: 22, is: "sun" },
+  ],
+  kinds: { wind: { label: "Wind", color: "#0d8f83" }, gas: { label: "Gas", color: "#c2500c" }, sun: { label: "Sun", color: "#a16a07" }, city: { label: "City", color: "#6d3fe0" } },
+} as const;
+
+/** A line on a diagram, in its axis units, and the power along it. A minus means from its end to its start. */
+export interface FlowLine {
+  points: [number, number][];
+  mw: number;
+  /** The color of its dots. */
+  color?: string;
+}
+
+/** The routes between the places of the simple network. A double circuit counts as one. */
+export function backboneLines(fr: Frame): (FlowLine & { from: string; to: string })[] {
+  const at = Object.fromEntries(BACKBONE.nodes.map((node) => [node.id, [node.x, node.y] as [number, number]]));
+  const routes = new Map<string, FlowLine & { from: string; to: string }>();
+  for (const ci of LEVEL_CIRCUITS["400"]) {
+    const { from, to } = CIRCUITS[ci];
+    if (!at[from] || !at[to] || OPEN[ci]) continue;
+    const route = routes.get(from + to) ?? { from, to, points: [at[from], at[to]], mw: 0 };
+    routes.set(from + to, { ...route, mw: route.mw + fr.flow[ci] });
+  }
+  // Its dots have the color of the place they leave.
+  const colorOf = (id: string) => BACKBONE.kinds[BACKBONE.nodes.find((node) => node.id === id)!.is].color;
+  return [...routes.values()].map((route) => ({ ...route, color: colorOf(route.mw < 0 ? route.to : route.from) }));
+}
+
+/** The lines of one voltage level, as they stand on the full diagram. */
+export const levelLines = (level: Level, fr: Frame, narrow: boolean): FlowLine[] => LEVEL_CIRCUITS[level].filter((ci) => !OPEN[ci]).map((ci) => ({ points: circuitPath(ci, narrow), mw: fr.flow[ci] }));
+
+/** The simple network as a drag-node chart. */
+export function backboneSource(fr: Frame, mode: ChartMode, narrow: boolean) {
+  const { chart } = networkSource("400", fr, mode, narrow, { sub: null, circuit: null }, false);
+  return {
+    chart: { ...chart, showPlotBorder: "0" },
+    dataset: [
+      {
+        data: BACKBONE.nodes.map(({ id, x, y, is }) => ({
+          id,
+          x: String(x),
+          y: String(y),
+          label: "",
+          shape: "circle",
+          radius: narrow ? "16" : "25",
+          color: BACKBONE.kinds[is].color,
+          alpha: "100",
+          toolText: `<b>${SUB_BY_ID[id].name}</b>{br}${BACKBONE.kinds[is].label}`,
+        })),
+      },
+    ],
+    // The names of the top row stand over their places and the others under them, clear of the lines.
+    labels: { label: BACKBONE.nodes.map(({ id, x, y }) => ({ text: SUB_BY_ID[id].name, x: String(x), y: String(y + (narrow ? 6.5 : 10) * (y > 80 ? 1 : -1)), fontSize: "13", color: ink(mode), allowDrag: "0" })) },
+    connectors: [
+      {
+        stdThickness: "3",
+        connector: backboneLines(fr).map(({ from, to, mw }) => ({
+          from,
+          to,
+          color: mode === "dark" ? "#454a60" : "#dcd8ea",
+          strength: String(Math.min(2, 0.6 + Math.abs(mw) / 2500)),
+          arrowAtStart: "0",
+          arrowAtEnd: "0",
+          label: "",
+          toolText: `<b>${SUB_BY_ID[mw < 0 ? to : from].name} to ${SUB_BY_ID[mw < 0 ? from : to].name}</b>{br}${fmt(Math.abs(mw))} MW`,
+        })),
+      },
+    ],
   };
 }
 

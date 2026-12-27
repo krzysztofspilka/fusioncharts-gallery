@@ -3,7 +3,7 @@ import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import LibraryTile from "@/components/comparisons/LibraryTile.astro";
 import DynamicTile from "@/components/comparisons/DynamicTile.astro";
-import MarkdownLink from "@/components/MarkdownLink.astro";
+import { MarkdownLink } from "@/components/MarkdownLink";
 import { FUSIONCHARTS, KINDS, RIVALS, rivalsOf } from "@/lib/comparisons";
 import { COMPARISONS_TAGLINE, COMPARISONS_TITLE, comparisonsDescription } from "@/lib/comparisons/pages";
 import { ROUTES } from "@/lib/routes";
@@ -13,11 +13,7 @@ const groups = KINDS.map((k) => ({ ...k, libraries: rivalsOf(k.kind) })).filter(
 
 <SiteLayout title={COMPARISONS_TITLE} description={comparisonsDescription()}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
-    <PageHeader title={COMPARISONS_TITLE} subtitle={COMPARISONS_TAGLINE} />
-
-    <div class="mt-5">
-      <MarkdownLink path={ROUTES.comparisons} what="This page" />
-    </div>
+    <PageHeader title={COMPARISONS_TITLE} subtitle={COMPARISONS_TAGLINE}><MarkdownLink slot="action" path={ROUTES.comparisons} what="This page" /></PageHeader>
 
     {RIVALS.length > 0 && (
       <div class="mt-10">

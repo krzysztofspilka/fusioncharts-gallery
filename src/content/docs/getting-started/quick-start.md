@@ -10,7 +10,7 @@ It is for developers who use FusionCharts for the first time. The first chart ta
 ## Before you start
 
 - **Install Node.js.** You also need a code editor.
-- **Pick your framework in the docs menu.** The steps and the code on this page follow it.
+- **Pick your framework** in the tabs over the first step. The other steps follow it.
 - **No build step?** If your site is made of plain HTML or PHP pages, go to [the version with script tags](#without-a-build-step).
 
 You don't need a license key. Without one, each chart carries a small trial mark until you [add a key](/docs/getting-started/license).
@@ -233,7 +233,7 @@ You don't describe the axis or the width of a column. FusionCharts works both ou
 
 ## 4. Change the chart
 
-This is the same chart, live. Edit the options under it, and the chart redraws as you type. Try another `caption`, or add an entry of your own to `data`.
+This is the same chart, live. Open **Code**, edit the options, and go back to **Preview** to see your chart. Try another `caption`, or add an entry of your own to `data`.
 
 ```js example title="The highest peak on every continent" try="Chart = type: column2d|bar2d|column3d|line" try="Values = showValues: 0|1"
 {

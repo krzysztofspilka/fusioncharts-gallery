@@ -27,7 +27,7 @@ export const DATA_SOURCE_GROUPS: readonly DataSourceGroup[] = [
       builtIn("json-by-url", "JSON by URL", "The chart fetches a public JSON address by itself", "dataFormat jsonurl", DATA_SOURCE),
       builtIn("xml-by-url", "XML by URL", "The chart fetches a public XML address by itself", "dataFormat xmlurl", DATA_SOURCE),
       builtIn("map-data", "Map data", "A map reads its values by the id of each region", "FusionMaps", `${DOCS}/map-guide/simple-data-driven-maps`),
-      builtIn("time-series-table", "Time-series table", "A time-series chart reads rows with a schema", "FusionTime", `${DOCS}/fusiontime/fusiontime-data-engine/overview`),
+      builtIn("time-series-table", "Time-series table", "A time-series chart reads rows with a schema", "FusionStock", `${DOCS}/fusiontime/fusiontime-data-engine/overview`),
     ],
   },
   {
@@ -35,8 +35,8 @@ export const DATA_SOURCE_GROUPS: readonly DataSourceGroup[] = [
     tint: "pink",
     items: [
       builtIn("polling", "Polling an address", "A real-time chart asks an address for new readings on a timer", "dataStreamURL", `${DOCS}/chart-guide/standard-charts/real-time-charts`),
-      builtIn("push", "Push from your code", "Your code hands each new reading to a real-time chart", "feedData", `${DOCS}/api/fusioncharts/fusioncharts-methods`),
-      builtIn("live-time-series", "Live time-series rows", "New rows join a time-series chart as they arrive", "FusionTime", `${DOCS}/fusiontime/getting-started/real-time-data-in-fusiontime`),
+      builtIn("push", "Push from code", "An app hands each new reading to a real-time chart", "feedData", `${DOCS}/api/fusioncharts/fusioncharts-methods`),
+      builtIn("live-time-series", "Live time-series rows", "New rows join a time-series chart as they arrive", "FusionStock", `${DOCS}/fusiontime/getting-started/real-time-data-in-fusiontime`),
     ],
   },
   {
@@ -56,8 +56,8 @@ export const DATA_SOURCE_GROUPS: readonly DataSourceGroup[] = [
     title: "Files and spreadsheets",
     tint: "amber",
     items: [
-      dotNet("csv-file-on-the-server", "CSV file on the server", "The data engine reads a CSV file on your server", "FusionCharts.NET", NET_DATA),
-      dotNet("json-file-on-the-server", "JSON file on the server", "The data engine reads a JSON file on your server", "FusionCharts.NET", NET_DATA),
+      dotNet("csv-file-on-the-server", "CSV file on the server", "The data engine reads a CSV file on the server", "FusionCharts.NET", NET_DATA),
+      dotNet("json-file-on-the-server", "JSON file on the server", "The data engine reads a JSON file on the server", "FusionCharts.NET", NET_DATA),
       inBrowser("google-sheets-published", "Google Sheets, published", "The owner publishes the sheet and the page fetches it as CSV", "a published CSV link", "https://support.google.com/docs/answer/183965"),
       inBrowser("file-from-disk", "A file from disk", "The reader picks or drops a file, and it never leaves the page", "the File API", "https://developer.mozilla.org/en-US/docs/Web/API/File_API/Using_files_from_web_applications"),
       inBrowser("paste-from-a-spreadsheet", "A paste from a spreadsheet", "The reader copies cells and pastes them into the page", "the paste event", "https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event"),

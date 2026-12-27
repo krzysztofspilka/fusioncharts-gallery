@@ -73,7 +73,7 @@ Use a select scatter chart when readers choose items by their place on the chart
 | See a pattern, without selecting | A [scatter chart](/docs/charts/scatter-and-bubble) |
 | Look closer at many points | A [zoom scatter chart](/docs/charts/zoom-scatter) |
 | Select one item | Any chart, with a [click](/docs/interactivity/events) |
-| Select a range of dates | [FusionTime](/docs/fusiontime/overview), with its range selector |
+| Select a range of dates | [FusionStock](/docs/fusionstock/overview), with its range selector |
 
 ## Before you start
 

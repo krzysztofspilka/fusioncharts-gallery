@@ -131,7 +131,7 @@ export default async function Page() {
 The server sends the props as JSON, which sets two limits:
 
 - **No functions.** Keep the events of a chart, such as `dataPlotClick`, in the chart component.
-- **No finished FusionTime table.** Send the rows and the schema, and create the table in the browser.
+- **No finished FusionStock table.** Send the rows and the schema, and create the table in the browser.
 
 ## Leave room for the chart
 

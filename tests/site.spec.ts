@@ -3,7 +3,7 @@ import { chartHref, groupsIn, neighbors } from "@/lib/catalog";
 import { CDN } from "@/lib/cdn";
 import { linksOf, MENU } from "@/lib/menu";
 import { ROUTES } from "@/lib/routes";
-import { DEMOS, SECTION_HOME } from "@/lib/sections";
+import { DEMOS, SECTION_HOME, type Section } from "@/lib/sections";
 import { CHART_SVG, chartsDrawn, collectErrors, hydrated, linkTo, openCommandMenu, visit, withBase } from "./helpers";
 
 /** A demo's address, by its slug. */
@@ -17,7 +17,7 @@ test("robots.txt disallows all crawlers", async ({ request }) => {
 
 test("the story has one main heading, the header and the footer, and no sidebar", async ({ page }) => {
   const errors = collectErrors(page);
-  await visit(page, ROUTES.story);
+  await visit(page, ROUTES.showcase);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "FusionCharts home" })).toBeVisible();
@@ -59,28 +59,11 @@ test("the Charts overview ends with a tile that opens the dashboards", async ({ 
   await expect(page).toHaveURL(/\/demos\/dashboards$/);
 });
 
-test("category chips filter the gallery without jumping the page", async ({ page }) => {
+test("the gallery shows every group at once, with no search and no filters", async ({ page }) => {
   await visit(page, ROUTES.charts);
-  await page.evaluate(() => window.scrollTo(0, 400));
-  const before = await page.evaluate(() => window.scrollY);
-  await expect(page.getByRole("button", { name: "Maps", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Gauges & KPI", exact: true }).click();
-  await expect(page.locator("section[aria-labelledby^='gh-']")).toHaveCount(1);
-  await expect(page.locator('section[aria-labelledby="gh-kpi"]')).toBeVisible();
-  expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(before);
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.locator("section[aria-labelledby^='gh-']").first()).toBeVisible();
-  expect(await page.locator("section[aria-labelledby^='gh-']").count()).toBeGreaterThan(10);
-});
-
-test("gallery search matches titles and tags, not group labels", async ({ page }) => {
-  await visit(page, ROUTES.charts);
-  const search = page.getByLabel("Search the chart gallery");
-  await search.fill("hierarchy");
-  await expect(page.locator(`main ${linkTo(demo("tree-map"))}`)).toBeVisible();
-  await expect(page.locator(`main ${linkTo(demo("column-chart"))}`)).toHaveCount(0);
-  await search.fill("definitely-no-such-chart");
-  await expect(page.locator("main").getByText(/no charts match/i)).toBeVisible();
+  await expect(page.locator("section[aria-labelledby^='gh-']")).toHaveCount(groupsIn("charts").length);
+  await expect(page.locator("main").getByRole("searchbox")).toHaveCount(0);
+  await expect(page.locator("main button[aria-pressed]")).toHaveCount(0);
 });
 
 test("the menu opens each group of pages with a click, and Escape closes it", async ({ page, viewport }) => {
@@ -104,6 +87,15 @@ test("the menu opens each group of pages with a click, and Escape closes it", as
   await expect(page.getByRole("banner").getByRole("link", { name: "Try for free" })).toBeVisible();
 });
 
+test("a product still to come shows in the menu, and leads nowhere", async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1024, "desktop menu");
+  await visit(page, ROUTES.charts);
+  const menu = page.getByRole("navigation", { name: "Primary" });
+  await menu.getByRole("button", { name: "Products", exact: true }).click();
+  await expect(menu.getByText("FusionLens", { exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: /FusionLens/ })).toHaveCount(0);
+});
+
 test("logo loads and returns to the home page", async ({ page }) => {
   await visit(page, demo("column-chart"));
   const logo = page.getByRole("link", { name: "FusionCharts home" });
@@ -120,6 +112,15 @@ test("chart page says what the chart is, where it works best and which charts ar
   const points = page.locator('section[aria-labelledby="best-for"] li');
   expect(await points.count()).toBeGreaterThanOrEqual(4);
   await expect(page.getByRole("heading", { name: "Related charts" })).toBeVisible();
+});
+
+test("a chart links to the one it is built from, which shows its whole family", async ({ page }) => {
+  await visit(page, demo("lollipop-chart"));
+  await page.getByText("Built from: ").getByRole("link", { name: "Combination Chart" }).click();
+  await expect(page).toHaveURL(withBase(demo("combination-chart")));
+  const family = page.getByRole("region", { name: "Charts based on the Combination Chart" });
+  await family.getByRole("link", { name: "Lollipop Chart" }).click();
+  await expect(page).toHaveURL(withBase(demo("lollipop-chart")));
 });
 
 test("code tab offers every framework, including JavaScript", async ({ page }) => {
@@ -191,50 +192,45 @@ test("a chart that needs room comes back from the Code tab as it was, drawn once
   expect(seen).toEqual({ charts: 1, title: false });
 });
 
-test("previous and next navigate between demos", async ({ page }) => {
+test("the bracket keys move between demos", async ({ page }) => {
   await visit(page, demo("column-chart"));
-  await page.locator('a[rel="next"]').click();
+  await hydrated(page);
+  await page.keyboard.press("]");
   await expect(page).toHaveURL(/\/demos\/charts\/bar-chart$/);
+  await hydrated(page);
+  await page.keyboard.press("[");
+  await expect(page).toHaveURL(/\/demos\/charts\/column-chart$/);
 });
 
 test("sidebar search filters the catalog", async ({ page, viewport }) => {
   await visit(page, demo("column-chart"));
-  if ((viewport?.width ?? 0) < 1024) await page.getByRole("button", { name: "Open the Demos list" }).click();
-  const search = page.getByLabel("Search demos").filter({ visible: true });
+  if ((viewport?.width ?? 0) < 1024) await page.getByRole("button", { name: "Open the Charts list" }).click();
+  const search = page.getByLabel("Search charts").filter({ visible: true });
   await search.fill("pie");
-  await expect(page.locator(`${linkTo(demo("pie-chart"))}:visible`)).toBeVisible();
-  await expect(page.locator(`${linkTo(demo("sankey-diagram"))}:visible`)).toHaveCount(0);
+  await expect(page.locator(`aside ${linkTo(demo("pie-chart"))}:visible`)).toBeVisible();
+  await expect(page.locator(`aside ${linkTo(demo("sankey-diagram"))}:visible`)).toHaveCount(0);
 });
 
-test("every demo section shares one sidebar, with its own fold open and its overview first", async ({ page, viewport }) => {
+test("each demo section has a list of its own, and the second row leads from one to the next", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
-  const nav = page.getByRole("complementary", { name: "Demos" }).getByRole("navigation", { name: "Demos" });
-  for (const { section, label } of DEMOS) {
-    await visit(page, SECTION_HOME[section].href);
-    const open = nav.locator("details[open]");
-    await expect(open).toHaveCount(1);
-    await expect(open.locator("summary")).toHaveText(label);
-    await expect(open.getByRole("link").first()).toHaveText("Overview");
-    await expect(open.getByRole("link").first()).toHaveAttribute("aria-current", "page");
+  const row = page.getByRole("navigation", { name: "Demos pages" });
+  await visit(page, SECTION_HOME.charts.href);
+  for (const [section, noun] of Object.entries(DEMOS) as [Section, string][]) {
+    const { label, href } = SECTION_HOME[section];
+    await row.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(withBase(href));
+    await expect(row.locator('[aria-current="page"]')).toHaveText(label);
+    const sidebar = page.getByRole("complementary", { name: label });
+    await expect(sidebar.getByLabel(`Search ${noun}`)).toBeVisible();
+    // Its links stay in the section.
+    const elsewhere = await sidebar.getByRole("navigation", { name: label }).getByRole("link").evaluateAll((links, root) => links.map((link) => link.getAttribute("href")!).filter((to) => !to.startsWith(root)), withBase(href));
+    expect(elsewhere, label).toEqual([]);
   }
-  // Another fold opens in its place.
-  await nav.locator("summary", { hasText: "FusionStock" }).click();
-  await expect(nav.locator("details[open] summary")).toHaveText("FusionStock");
-  await nav.locator("details[open]").getByRole("link", { name: "Overview" }).click();
-  await expect(page).toHaveURL(new RegExp(`${ROUTES.stock}$`));
-
-  // One search looks through all of them, maps included, and leaves the folds as they were.
-  const search = page.getByLabel("Search demos").filter({ visible: true });
-  await search.fill("liechtenstein");
-  await expect(nav.getByRole("link", { name: "Liechtenstein", exact: true })).toBeVisible();
-  await expect(nav.locator("summary", { hasText: "FusionStock" })).toBeHidden();
-  await search.fill("");
-  await expect(nav.locator("details[open] summary")).toHaveText("FusionStock");
 });
 
 test("a collapsed sidebar stays collapsed on the next page, and an expanded one stays open", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
-  const sidebar = page.getByRole("complementary", { name: "Demos" });
+  const sidebar = page.getByRole("complementary", { name: "Charts" });
   const expand = page.getByRole("button", { name: "Expand sidebar" });
   await visit(page, demo("column-chart"));
   await expect(sidebar).toBeVisible();
@@ -242,7 +238,7 @@ test("a collapsed sidebar stays collapsed on the next page, and an expanded one 
   await expect(sidebar).toBeHidden();
   await expect(expand).toBeVisible();
 
-  await page.locator('a[rel="next"]').click();
+  await page.locator("main").getByRole("link", { name: "Bar Chart", exact: true }).first().click();
   await expect(page).toHaveURL(/\/demos\/charts\/bar-chart$/);
   // Hidden from the first paint, before the sidebar island hydrates.
   await expect(sidebar).toBeHidden();
@@ -251,7 +247,7 @@ test("a collapsed sidebar stays collapsed on the next page, and an expanded one 
   await hydrated(page);
   await expand.click();
   await expect(sidebar).toBeVisible();
-  await page.locator('a[rel="next"]').click();
+  await page.keyboard.press("]");
   await expect(page).toHaveURL(new RegExp(`${chartHref(neighbors("bar-chart").next!)}$`));
   await expect(sidebar).toBeVisible();
   await expect(expand).toBeHidden();
@@ -259,7 +255,7 @@ test("a collapsed sidebar stays collapsed on the next page, and an expanded one 
 
 test("the sidebar list keeps its scroll position on the next page", async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, "desktop layout");
-  const list = page.getByRole("complementary", { name: "Demos" }).locator('[data-scroll="charts"]');
+  const list = page.getByRole("complementary", { name: "Charts" }).getByRole("navigation", { name: "Charts" });
   await visit(page, demo("column-chart"));
   await expect(list).toBeVisible();
   const scrolled = await list.evaluate((nav) => {
@@ -270,12 +266,10 @@ test("the sidebar list keeps its scroll position on the next page", async ({ pag
   // A link already in view, so the click itself doesn't scroll the list.
   const href = await list.evaluate((nav) => {
     const box = nav.getBoundingClientRect();
-    // The fold's name stays on top of the list, over the rows that pass under it.
-    const top = box.top + nav.querySelector("summary")!.offsetHeight;
     const here = location.pathname;
     const link = [...nav.querySelectorAll("a")].find((a) => {
       const r = a.getBoundingClientRect();
-      return r.top >= top && r.bottom <= box.bottom && a.pathname !== here;
+      return r.top >= box.top && r.bottom <= box.bottom && a.pathname !== here;
     });
     return link?.getAttribute("href") ?? null;
   });
@@ -298,7 +292,7 @@ test("the sidebar list shows the current page's row where the browser blocks sto
   // The last demo in the list, far below the fold.
   const last = groupsIn("charts").at(-1)!.items.at(-1)!;
   await visit(page, chartHref(last));
-  await expect(page.getByRole("complementary", { name: "Demos" }).locator('a[aria-current="page"]')).toBeInViewport();
+  await expect(page.getByRole("complementary", { name: "Charts" }).locator('a[aria-current="page"]')).toBeInViewport();
 });
 
 test("the menu button opens the sidebar when a larger default font keeps the phone layout on a wide window", async ({ page, context, viewport }) => {
@@ -309,17 +303,16 @@ test("the menu button opens the sidebar when a larger default font keeps the pho
   await session.send("Page.setFontSizes", { fontSizes: { standard: 20 } });
   await page.setViewportSize({ width: 1100, height: 800 });
   await visit(page, demo("column-chart"));
-  const open = page.getByRole("button", { name: "Open the Demos list" });
+  const open = page.getByRole("button", { name: "Open the Charts list" });
   await expect(open).toBeVisible();
   await open.click();
-  await expect(page.getByRole("dialog", { name: "Demos menu" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Charts menu" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
 });
 
 test("command menu jumps to a chart", async ({ page }) => {
   await visit(page, ROUTES.charts);
-  await expect(page.getByLabel("Search the chart gallery")).toBeVisible();
   await openCommandMenu(page);
   await page.getByLabel("Command menu search").fill("donut chart");
   await page.keyboard.press("Enter");
@@ -342,19 +335,18 @@ test("keyboard shortcuts navigate and show help", async ({ page }) => {
   await expect(help).toHaveCount(0);
 });
 
-test("the / key focuses the search box on screen, the page's own when the sidebar is out of sight", async ({ page, viewport }) => {
+test("the / key focuses the sidebar's search, and opens the site's search when the sidebar is out of sight", async ({ page, viewport }) => {
   await visit(page, ROUTES.charts);
   const heading = page.getByRole("heading", { name: "Charts", exact: true, level: 1 });
   if ((viewport?.width ?? 0) >= 1024) {
-    // Beside the page, the sidebar's box comes first. Collapsed, it is out of reach.
     await heading.click();
     await page.keyboard.press("/");
-    await expect(page.getByLabel("Search demos", { exact: true })).toBeFocused();
+    await expect(page.getByLabel("Search charts", { exact: true })).toBeFocused();
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
   }
   await heading.click();
   await page.keyboard.press("/");
-  await expect(page.getByLabel("Search the chart gallery")).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible();
 });
 
 test("fullscreen keeps the keyboard inside the card, and Escape gives the focus back", async ({ page }) => {
@@ -501,8 +493,6 @@ test("the focus ring is a real outline in forced colours, and the logo keeps its
   // Box shadows, which draw the ring otherwise, are dropped in forced colours.
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => getComputedStyle(document.activeElement ?? document.body).outlineStyle)).toBe("solid");
-  await page.getByLabel("Search the chart gallery").focus();
-  await expect(page.getByLabel("Search the chart gallery")).toHaveCSS("outline-style", "solid");
   // The header takes the reader's own background, a light one here, so the white logo turns black.
   await expect(page.locator("header img")).toHaveCSS("filter", "brightness(0)");
 });
@@ -553,7 +543,7 @@ test("unknown pages show the 404 page", async ({ page }) => {
 });
 
 test("footer renders real links and copyright", async ({ page }) => {
-  await visit(page, ROUTES.story);
+  await visit(page, ROUTES.showcase);
   const footer = page.locator("footer");
   await expect(footer.locator('a[href="https://www.ideracorp.com/legal/fusioncharts"]')).toBeVisible();
   await expect(footer.getByText(/An Idera, Inc\. Company/)).toBeVisible();

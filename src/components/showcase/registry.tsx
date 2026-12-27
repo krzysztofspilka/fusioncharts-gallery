@@ -38,13 +38,14 @@ export function createShowcaseRegistry(loaders: Record<string, ShowcaseLoader>, 
     if (packs?.length) void loadFusion(packs).catch(() => undefined);
   }
 
-  function View({ slug }: { slug: string }) {
+  /** `on` can hold a showcase still while it is on the page but out of sight. */
+  function View({ slug, on }: { slug: string; on?: boolean }) {
     const mounted = useHydrated();
     const Showcase = views[slug];
     if (!Showcase || !mounted) return <Placeholder slug={slug} />;
     return (
       <ErrorBoundary what={what} className="min-h-80 rounded-2xl border border-line bg-surface">
-        <LiveProvider>
+        <LiveProvider on={on}>
           <Suspense fallback={<Placeholder slug={slug} />}>
             <Showcase />
           </Suspense>

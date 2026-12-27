@@ -290,17 +290,15 @@ test.describe("breadcrumbs", () => {
     await expect(trail.locator('[aria-current="page"]')).toHaveText("Draggable Column");
 
     await trail.getByRole("link", { name: group.label }).click();
-    await expect(page).toHaveURL(new RegExp(`${withBase(ROUTES.charts)}\\?group=${group.id}$`));
-    await expect(page.getByRole("button", { name: group.label, pressed: true })).toBeVisible();
-    await expect(page.locator(`main ${linkTo(demo("drag-column"))}`)).toBeVisible();
-    await expect(page.locator(`main ${linkTo(demo("column-chart"))}`)).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`${withBase(ROUTES.charts)}#${group.id}$`));
+    await expect(page.getByRole("heading", { level: 2, name: group.label })).toBeInViewport();
   });
 
   test("a Stock demo's group crumb opens the Stock gallery on its group", async ({ page }) => {
     await visit(page, chartHref({ slug: "average-true-range" }));
     const group = groupOf("average-true-range")!;
     const trail = page.getByRole("navigation", { name: "Breadcrumb" });
-    await expect(trail.getByRole("link", { name: group.label })).toHaveAttribute("href", withBase(`${ROUTES.stock}?group=${group.id}`));
+    await expect(trail.getByRole("link", { name: group.label })).toHaveAttribute("href", withBase(`${ROUTES.stock}#${group.id}`));
   });
 
   test("a map example's trail links back to the examples on the Maps page", async ({ page }) => {

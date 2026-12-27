@@ -1,10 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { ABOUT_TITLE, STEPS_TITLE } from "@/lib/about";
+import { aboutTitle } from "@/lib/about";
 import { snippetFiles } from "@/lib/chart-export";
 import { DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
 import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
-import { DATA_SOURCE_PAGES, dataSourceHref, dataSourceNeighbours, type DemoKind } from "@/lib/data-sources/pages";
+import { DATA_SOURCE_PAGES, dataSourceHref, type DemoKind } from "@/lib/data-sources/pages";
 import {
   GEOJSON_FILE,
   JSONP_FILES,
@@ -50,13 +50,12 @@ test("the menu item opens the page", async ({ page }) => {
   await expect(page).toHaveURL(withBase(ROUTES.dataSources));
   await hydrated(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(DATA_SOURCES_TITLE);
-  if (isDesktop(page)) await expect(page.getByRole("navigation", { name: "Primary" }).locator("[data-here]")).toHaveText(["Developers"]);
 });
 
 /** The background colors of each group's tiles, as drawn: one list for each `h2` of the page. */
 const categoryColors = (page: Page) =>
   page.locator("main section:has([data-source-tile])").evaluateAll((all) =>
-    all.map((section) => [...new Set([...section.querySelectorAll("[data-source-tile]")].map((tile) => getComputedStyle(tile).backgroundColor))]),
+    all.map((section) => [...new Set([...section.querySelectorAll("[data-source-tile]")].map((tile) => getComputedStyle(tile).borderTopColor))]),
   );
 
 /** Every link inside the tiles, as written. */
@@ -594,7 +593,7 @@ for (const entry of DATA_SOURCE_PAGES) {
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: DATA_SOURCES_TITLE })).toHaveAttribute("href", withBase(ROUTES.dataSources));
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText(item.name);
-    await expect(page.locator("main").getByRole("link", { name: "Markdown", exact: true })).toHaveAttribute("href", withBase(`${path}.md`));
+    await expect(page.locator("main").getByRole("link", { name: "View as Markdown", exact: true })).toHaveAttribute("href", withBase(`${path}.md`));
     // The documentation link reads "Read docs", and says where it goes to a screen reader.
     const docs = page.locator("main").getByRole("link", { name: `Read docs for ${item.name}`, exact: true });
     await expect(docs).toHaveText(/^\s*Read docs/);
@@ -602,13 +601,6 @@ for (const entry of DATA_SOURCE_PAGES) {
     const guide = docsPage(item.docs);
     await expect(docs).toHaveAttribute("href", guide.startsWith("/") ? withBase(guide) : guide);
 
-    // Previous and next, among the live pages only.
-    const { prev, next } = dataSourceNeighbours(entry.slug);
-    for (const [rel, neighbour] of [["prev", prev], ["next", next]] as const) {
-      const link = page.locator(`main a[rel="${rel}"]`);
-      if (neighbour) await expect(link).toHaveAttribute("href", withBase(neighbour.href));
-      else await expect(link).toHaveCount(0);
-    }
     // The sidebar marks the page, whether its panel is open or folded away on a phone.
     await expect(page.locator('aside[data-sidebar="data-sources"] nav a[aria-current="page"]')).toHaveText(item.name);
 
@@ -620,13 +612,10 @@ for (const entry of DATA_SOURCE_PAGES) {
     const { alone } = dataSourceCode(entry.slug, "light");
     for (const name of ["CodePen", "StackBlitz"]) await expect(page.locator("main").getByRole("button", { name })).toHaveCount(alone ? 1 : 0);
 
-    // Below it: what the source and FusionCharts each bring, then how it works.
-    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([ABOUT_TITLE, STEPS_TITLE]);
-    await expect(page.locator("main").getByRole("heading", { level: 3 })).toHaveText([entry.about.subject, "FusionCharts"]);
+    // Below it: what the source is and what it gives.
+    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([aboutTitle("data source"), "Where it works best"]);
     const plain = (text: string) => text.replace(/`/g, "");
-    for (const text of [entry.about.pair, entry.about.brings, entry.about.chart]) await expect(page.locator("main").getByText(plain(text), { exact: true })).toBeVisible();
-    const how = page.locator("main section", { has: page.getByRole("heading", { level: 2, name: STEPS_TITLE }) });
-    await expect(how.locator("ul > li")).toHaveText(entry.steps.map(plain));
+    for (const text of [entry.about.what, entry.about.gain]) await expect(page.locator("main").getByText(plain(text), { exact: true })).toBeVisible();
 
     // The demo: it says once that its data is sample data, its chart draws, and it answers the reader.
     const demo = page.locator("main [data-source-demo]");
@@ -736,7 +725,6 @@ test("the sample feed answers in the real-time chart's format, and each live pag
     expect(twin.status(), entry.slug).toBe(200);
     const text = await twin.text();
     expect(text, entry.slug).toContain(`\n# ${entry.item.name}\n`);
-    expect(text, entry.slug).toContain(`\n## ${ABOUT_TITLE}\n`);
-    expect(text, entry.slug).toContain(`\n## ${STEPS_TITLE}\n`);
+    expect(text, entry.slug).toContain(`\n## ${aboutTitle("data source")}\n`);
   }
 });

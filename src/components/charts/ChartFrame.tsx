@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { categoryOf, chartHref, docsHref, getChart, mapAlias } from "@/lib/catalog";
+import { categoryOf, docsHref, getChart, mapAlias } from "@/lib/catalog";
 import { settingsPageHref } from "@/lib/docs/guides";
 import { withBase } from "@/lib/base-path";
-import { twinPath } from "@/lib/markdown/twin-path";
 import { buildChart, buildDemo, buildersReady, dataSummary, ensureBuilders, type DataTable } from "@/lib/builders";
 import type { ChartConfig } from "@/lib/builders/shared";
 import { chartSource, codeFiles, installSteps, openInCodePen, openInStackBlitz, type Framework, type PkgManager } from "@/lib/chart-export";
@@ -11,16 +10,16 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { useCodeFramework } from "@/lib/code-framework";
 import { FusionChart } from "@/components/charts/FusionChart";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { CodePanel, FooterButton, FooterLink, framePanel, framePanelId, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
+import { CodePanel, COVER, FooterButton, FooterLink, framePanel, framePanelId, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
 import { useScrollsSideways } from "@/lib/use-scrolls-sideways";
 import type { ChartMode } from "@/lib/skins";
 import { ExternalIcon } from "@/components/Icon";
 import { ErrorBoundary, LoadFailed } from "@/components/ErrorBoundary";
 
 /** The most a proportion chart's box is tall, in pixels. */
-const TALLEST = 500;
+const TALLEST = 460;
 /** Width over height of a proportion chart inside its card, which has 32px padding all round. */
-const cardShape = (ratio: number) => Number(((TALLEST * ratio - 64) / (TALLEST - 64)).toFixed(4));
+const cardShape = (ratio: number) => Number(((TALLEST * ratio - 32) / (TALLEST - 32)).toFixed(4));
 
 /**
  * Charts that read best smaller than the card: their box inside the frame and, for the flat ones, a shorter frame on
@@ -176,7 +175,6 @@ export function ChartFrame({ slug }: { slug: string }) {
 
   if (!meta) return null;
   // The example as Markdown, at the page's own address plus .md, written at build time by the twin endpoints.
-  const markdown = twinPath(chartHref(meta));
   const compact = COMPACT_FRAME[meta.type];
   const frame = compact?.box;
   // A drawing scales to the frame's width on a phone: the chart moves it below its caption and keeps its text legible,
@@ -205,10 +203,10 @@ export function ChartFrame({ slug }: { slug: string }) {
     meta.phoneAspect ?? compact?.phone ?? (meta.tall ? "4/5" : mapAlias(meta) ? "16/10" : TALL_ON_PHONES.has(meta.type) ? "4/5" : "1/1");
   const rowsHeight = meta.ratio || meta.phoneAspect || compact ? 0 : phoneRowsHeight(built);
   // Stock charts stack a price panel over volume and indicator panels, with long axis names, so on desktop they get a
-  // taller frame than other charts: 5:4, and at least 220 px a panel for a time series with several.
+  // taller frame than other charts: 5:4, and at least 180 px a panel for a time series with several.
   const stock = categoryOf(slug) === "stock" && !meta.ratio && !meta.aspect && !compact;
   const panels = built?.type === "timeseries" ? ((built.dataSource as { yAxis?: unknown[] }).yAxis?.length ?? 1) : 1;
-  const deskHeight = stock && panels > 1 ? Math.min(880, 240 + panels * 220) : 0;
+  const deskHeight = stock && panels > 1 ? Math.min(740, 200 + panels * 180) : 0;
 
   function codePen() {
     if (!ready) return;
@@ -253,7 +251,8 @@ export function ChartFrame({ slug }: { slug: string }) {
         style={{ colorScheme: tab === "preview" ? mode : site }}
       >
         <div
-          // The Preview tab's panel. The box stays while another tab covers it, as it gives the card its height.
+          // The Preview tab's panel. In fullscreen the box stays under the other tabs, which cover it.
+          hidden={!full && tab !== "preview"}
           {...(tab === "preview" ? framePanel(cardId, "preview") : { id: framePanelId(cardId, "preview") })}
           className={cn(
             "relative w-full",
@@ -264,8 +263,8 @@ export function ChartFrame({ slug }: { slug: string }) {
                 : cn(
                     "aspect-[var(--phone-aspect)]",
                     meta.aspect ? "sm:aspect-[var(--aspect)]" : stock ? "sm:aspect-[5/4]" : meta.tall ? "sm:aspect-[4/3]" : "sm:aspect-[16/9]",
-                    // Wide as it is, a chart needs no more height than this. Stock charts stack panes, and keep theirs.
-                    stock ? null : meta.tall ? "sm:max-h-[560px]" : "sm:max-h-[460px]",
+                    // Wide as it is, a chart needs no more height than this. Stock charts stack panes, so they get more.
+                    stock ? "sm:max-h-[600px]" : meta.tall ? "sm:max-h-[520px]" : "sm:max-h-[420px]",
                     rowsHeight ? "max-sm:min-h-[var(--phone-min-h)]" : null,
                     deskHeight ? "sm:min-h-[var(--desk-min-h)]" : null,
                   ),
@@ -297,7 +296,7 @@ export function ChartFrame({ slug }: { slug: string }) {
             role={meta.grid ? "group" : drawFailed || imageInside ? undefined : "img"}
             aria-label={meta.grid || !(drawFailed || imageInside) ? chartLabel : undefined}
             hidden={tab !== "preview"}
-            className={cn("absolute inset-0 p-5 sm:p-8", drawn || needs ? "max-sm:px-2 max-sm:py-4" : null, tab === "preview" ? "flex flex-col" : null)}
+            className={cn("absolute inset-0 p-4", drawn || needs ? "max-sm:px-2 max-sm:py-4" : null, tab === "preview" ? "flex flex-col" : null)}
           >
             {/* The chart keeps its place in the tree when a title comes or goes, so FusionCharts does not draw it twice. */}
             {tab === "preview" && title && <ChartTitle caption={title.caption} subtitle={title.subtitle} />}
@@ -310,7 +309,7 @@ export function ChartFrame({ slug }: { slug: string }) {
                 style={full && meta.ratio ? { containerType: "size" } : undefined}
               >
                 {full && meta.ratio && !title ? (
-                  // Fullscreen keeps the shape the chart has in the card (the box less its 32px padding): the largest that fits.
+                  // Fullscreen keeps the shape the chart has in the card (the box less its 16px padding): the largest that fits.
                   <div
                     className="mx-auto"
                     style={{ width: `min(100cqw, ${cardShape(meta.ratio)} * 100cqh)`, height: `min(100cqh, 100cqw / ${cardShape(meta.ratio)})` }}
@@ -335,22 +334,20 @@ export function ChartFrame({ slug }: { slug: string }) {
             )}
           </div>
         </div>
-        {source && <p className="px-4 pb-3 text-center text-note text-muted">{source}</p>}
-        {/* Code and Install cover the whole card width at the preview's height, even when a chart with fixed proportions
-            draws narrower than the card. */}
-        <div {...framePanel(cardId, "code")} hidden={tab !== "code"} className="absolute inset-0 bg-surface2">
+        {source && tab === "preview" && <p className="px-4 pb-2.5 text-center text-note text-muted">{source}</p>}
+        <div {...framePanel(cardId, "code")} hidden={tab !== "code"} className={full ? "absolute inset-0 bg-surface2" : COVER}>
           {tab === "code" && (ready ? <ChartCode slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
         </div>
-        <div {...framePanel(cardId, "install")} hidden={tab !== "install"} className="absolute inset-0 bg-surface2">
+        <div {...framePanel(cardId, "install")} hidden={tab !== "install"} className={full ? "absolute inset-0 bg-surface2" : COVER}>
           {tab === "install" && (ready ? <ChartInstall slug={slug} mode={mode} seed={seed} way={way} /> : failed && <LoadFailed />)}
         </div>
       </div>
 
       {!full && (
-        <div className="border-t border-line px-4 py-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="pop-snug border-t border-line px-3 py-2">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {table ? <DataToggle open={dataOpen} controls={dataId} onToggle={() => setDataOpen((o) => !o)} /> : <span />}
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <FooterButton onClick={codePen}>
               <ExternalIcon size={14} /> CodePen
             </FooterButton>
@@ -362,9 +359,6 @@ export function ChartFrame({ slug }: { slug: string }) {
             </FooterLink>
             <FooterLink href={withBase(docsHref(meta))} className="hidden sm:inline-flex">
               Docs <ExternalIcon size={14} />
-            </FooterLink>
-            <FooterLink href={withBase(markdown)} title="This example as Markdown, for AI agents and plain-text readers">
-              Markdown
             </FooterLink>
           </div>
         </div>

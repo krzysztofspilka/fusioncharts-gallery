@@ -1,0 +1,192 @@
+---
+import type { Mini } from "@/lib/data-stories/cards";
+import "./mini-chart.css";
+
+/** A small, still chart of a story's finding, drawn as SVG when the site is built. Without a label it is decoration. */
+interface Props {
+  chart: Mini;
+  label?: string;
+  class?: string;
+}
+const { chart, label, class: className } = Astro.props;
+
+const WIDTH = 240;
+const START = 3;
+/** A marked point at the top has a halo. */
+const TOP = 14;
+/** Where the drawing ends when a row of labels follows it. */
+const FLOOR = 106;
+const LABELS = 125;
+const round = (value: number) => Math.round(value * 10) / 10;
+
+type Point = readonly [number, number];
+
+/** Drops the wiggles that are smaller than the line is thick, so a long series is calm and keeps every turn (Douglas and Peucker). */
+const thin = (points: readonly Point[]): readonly Point[] => {
+  const [first, last] = [points[0], points[points.length - 1]];
+  const away = points.map(([x, y]) => Math.abs(y - first[1] - ((x - first[0]) / (last[0] - first[0])) * (last[1] - first[1])));
+  const far = away.indexOf(Math.max(...away));
+  return points.length > 2 && away[far] > 3 ? [...thin(points.slice(0, far + 1)), ...thin(points.slice(far)).slice(1)] : [first, last];
+};
+
+/** A smooth line that never swings past its points (Fritsch and Carlson). */
+const curve = (points: readonly Point[]) => {
+  const at = ([x, y]: Point) => `${round(x)} ${round(y)}`;
+  const slopes = points.slice(1).map(([x, y], index) => (y - points[index][1]) / (x - points[index][0]));
+  const lean = points.map((_, index) => {
+    const before = slopes[index - 1] ?? slopes[index];
+    const after = slopes[index] ?? before;
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  return points.slice(1).reduce((path, [x, y], index) => {
+    const [fromX, fromY] = points[index];
+    const third = (x - fromX) / 3;
+    return `${path}C${at([fromX + third, fromY + lean[index] * third])} ${at([x - third, y - lean[index + 1] * third])} ${at([x, y])}`;
+  }, `M${at(points[0])}`);
+};
+
+const drawLine = (mini: Extract<Mini, { kind: "line" }>) => {
+  const all = mini.series.flatMap((one) => one.values);
+  // An area stands for an amount, so it starts at zero.
+  const low = Math.min(...all, ...(mini.series.some((one) => one.area) ? [0] : []));
+  const high = Math.max(...all);
+  // A marked point at the bottom or at the end needs room for its halo too.
+  const marked = mini.mark === undefined ? undefined : mini.series[0].values[mini.mark];
+  const floor = marked === low ? FLOOR - 10 : FLOOR;
+  const end = mini.mark === mini.series[0].values.length - 1 ? WIDTH - 14 : WIDTH - START;
+  const y = (value: number) => floor - ((value - low) / (high - low)) * (floor - TOP);
+  const series = mini.series.map(({ values, hue, area }) => {
+    const points = values.map((value, index) => [START + (index / (values.length - 1)) * (end - START), y(value)] as const);
+    const path = curve(values.length > 60 ? thin(points) : points);
+    return { hue, points, path, area: area && `${path}L${end} ${round(y(0))}L${START} ${round(y(0))}Z` };
+  });
+  // The first line is the one the story is about, so it lies on top.
+  return { series: [...series].reverse(), mark: mini.mark === undefined ? undefined : series[0].points[mini.mark], hue: series[0].hue };
+};
+
+const drawBars = ({ items }: Extract<Mini, { kind: "bars" }>) => {
+  const all = items.flatMap((item) => [item.value, item.then ?? 0]);
+  const low = Math.min(0, ...all);
+  const high = Math.max(0, ...all);
+  const y = (value: number) => FLOOR - ((value - low) / (high - low)) * (FLOOR - 4);
+  const slot = (WIDTH - 4) / items.length;
+  const twins = items.some((item) => item.then !== undefined);
+  const wide = slot * (twins ? 0.4 : 0.74);
+  const anyHot = items.some((item) => item.hot);
+  const bar = (value: number, x: number) => {
+    const height = Math.max(Math.abs(y(value) - y(0)), 2);
+    return { x: round(x), y: round(value < 0 ? y(0) : y(0) - height), width: round(wide), height: round(height), rx: round(Math.min(6, wide / 3, height / 2)) };
+  };
+  const bars = items.map((item, index) => {
+    const middle = 2 + slot * (index + 0.5);
+    return {
+      hot: item.hot || !anyHot,
+      now: bar(item.value, twins ? middle + 1 : middle - wide / 2),
+      then: item.then === undefined ? undefined : bar(item.then, middle - 1 - wide),
+    };
+  });
+  // With many bars only the ends and the marked ones keep their names, where there is room.
+  const taken: [number, number][] = [];
+  const names = items
+    .map(({ label: text, hot }, index) => {
+      const end = items.length > 6 && index === 0 ? "start" : items.length > 6 && index === items.length - 1 ? "end" : "middle";
+      const x = end === "start" ? 2 : end === "end" ? WIDTH - 2 : 2 + slot * (index + 0.5);
+      return { text, hot, end, x: round(x), first: end !== "middle", place: items.length > 6 ? undefined : index === 0 ? "first" : index === items.length - 1 ? "last" : "inner" };
+    })
+    .filter(({ hot, first }) => items.length <= 6 || hot || first)
+    .sort((a, b) => Number(b.first) - Number(a.first))
+    .filter(({ text, end, x }) => {
+      const room = text.length * 6.4;
+      const from = end === "start" ? x : end === "end" ? x - room : x - room / 2;
+      if (items.length > 6 && taken.some(([left, right]) => from < right + 6 && from + room > left - 6)) return false;
+      taken.push([from, from + room]);
+      return true;
+    });
+  return { bars, names, half: round(twins ? wide + 1 : wide / 2), zero: low < 0 ? round(y(0)) : undefined };
+};
+
+/** The colors of the climate stripes, from the coldest to the hottest (ColorBrewer's blues and reds). */
+const STRIPES = ["#08306b", "#08519c", "#2171b5", "#4292c6", "#6baed6", "#9ecae1", "#c6dbef", "#deebf7", "#fee0d2", "#fcbba1", "#fc9272", "#fb6a4a", "#ef3b2c", "#cb181d", "#a50f15", "#67000d"];
+const drawStripes = ({ values }: Extract<Mini, { kind: "stripes" }>) => {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const wide = WIDTH / values.length;
+  const shade = (value: number) => Math.min(STRIPES.length - 1, Math.floor(((value - low) / (high - low)) * STRIPES.length));
+  // One path for each color. Each stripe reaches a little under the next one, so no gap shows between them.
+  return STRIPES.map((fill, step) => ({ fill, d: values.map((value, index) => (shade(value) === step ? `M${round(index * wide)} 0h${round(wide + 0.4)}V${FLOOR}h-${round(wide + 0.4)}z` : "")).join("") }));
+};
+
+/** The dots lie in rows, as large as they can be. Each is a line without a length, whose round ends make the dot. */
+const drawDots = ({ total, filled }: Extract<Mini, { kind: "dots" }>) => {
+  const sizes = Array.from({ length: total }, (_, index) => ({ columns: index + 1, cell: Math.min(WIDTH / (index + 1), 130 / Math.ceil(total / (index + 1))) }));
+  const { columns, cell } = sizes.reduce((best, one) => (one.cell > best.cell ? one : best));
+  const left = (WIDTH - columns * cell) / 2;
+  const top = (130 - Math.ceil(total / columns) * cell) / 2;
+  const dots = Array.from({ length: total }, (_, index) => `M${round(left + ((index % columns) + 0.5) * cell)} ${round(top + (Math.floor(index / columns) + 0.5) * cell)}h0`);
+  return { size: round(cell * 0.76), full: dots.slice(0, filled).join(""), rest: dots.slice(filled).join("") };
+};
+
+/** The round ends of the arc reach past it, so it is drawn that much shorter. */
+const CAP = 100 * (10 / (2 * Math.PI * 50));
+
+const line = chart.kind === "line" ? drawLine(chart) : undefined;
+const bars = chart.kind === "bars" ? drawBars(chart) : undefined;
+const dots = chart.kind === "dots" ? drawDots(chart) : undefined;
+
+// A pattern needs an id of its own on the page: the count of the charts drawn on it so far.
+const page = Astro.locals as { miniCharts?: number };
+page.miniCharts = (page.miniCharts ?? 0) + 1;
+const hatch = `mini-hatch-${page.miniCharts}`;
+---
+
+<svg viewBox="0 0 240 130" class:list={["mini-chart", className]} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} data-kind={chart.kind}>
+  {line && (
+    <>
+      {line.series.map(({ hue, area }) => area && <path data-hue={hue} class="mini-area" d={area} />)}
+      {line.series.map(({ hue, path }) => <path data-hue={hue} class="mini-line" d={path} />)}
+      {line.mark && (
+        <g data-hue={line.hue}>
+          <circle class="mini-halo" cx={round(line.mark[0])} cy={round(line.mark[1])} r="13" />
+          <circle class="mini-mark" cx={round(line.mark[0])} cy={round(line.mark[1])} r="7" />
+        </g>
+      )}
+    </>
+  )}
+  {chart.kind === "bars" && bars && (
+    <g data-hue={chart.hue} style={`--half: ${bars.half}px`}>
+      {bars.bars.some((one) => one.then) && (
+        <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line class="mini-hatch" x1="0" y1="0" x2="0" y2="6" />
+        </pattern>
+      )}
+      {bars.zero !== undefined && <line class="mini-zero" x1="2" x2="238" y1={bars.zero} y2={bars.zero} />}
+      {bars.bars.map(({ now, then, hot }) => (
+        <>
+          {then && <rect class="mini-hatched" fill={`url(#${hatch})`} {...then} />}
+          <rect class={hot ? "mini-full" : "mini-soft"} {...now} />
+        </>
+      ))}
+      {bars.names.map(({ text, x, end, hot, place }) => <text class:list={["mini-label", hot && "mini-label-hot", place && `mini-label-${place}`]} x={x} y={LABELS} text-anchor={end}>{text}</text>)}
+    </g>
+  )}
+  {chart.kind === "stripes" && <g class="mini-stripes">{drawStripes(chart).map((one) => <path {...one} />)}</g>}
+  {chart.kind === "dots" && dots && (
+    <g data-hue={chart.hue} class="mini-dots" stroke-width={dots.size}>
+      <path d={dots.full} />
+      <path class="mini-rest" d={dots.rest} />
+    </g>
+  )}
+  {chart.kind === "ring" && (
+    <g data-hue={chart.hue}>
+      <circle class="mini-arc mini-track" cx="120" cy="65" r="50" />
+      <circle class="mini-arc" cx="120" cy="65" r="50" pathLength="100" stroke-linecap="round" stroke-dasharray={`${round(Math.max(chart.share * 100 - 2 * CAP, 0.1))} 100`} stroke-dashoffset={round(-CAP)} transform="rotate(-90 120 65)" />
+      <text class="mini-share" x="120" y="75" text-anchor="middle">{Math.round(chart.share * 100)}%</text>
+    </g>
+  )}
+  {(chart.kind === "line" || chart.kind === "stripes") && (
+    <>
+      <text class="mini-label" x="0" y={LABELS}>{chart.from}</text>
+      <text class="mini-label" x="240" y={LABELS} text-anchor="end">{chart.to}</text>
+    </>
+  )}
+</svg>

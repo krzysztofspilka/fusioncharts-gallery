@@ -89,7 +89,7 @@ A shape or text of your own, drawn on top of a chart or behind it. In settings: 
 
 ### Binning
 
-Putting many points of time into fewer groups, such as days into months. FusionTime does this as people zoom, so a long history stays readable. See [grouping](/docs/fusiontime/grouping).
+Putting many points of time into fewer groups, such as days into months. FusionStock does this as people zoom, so a long history stays readable. See [grouping](/docs/fusionstock/grouping).
 
 ### Canvas
 
@@ -135,7 +135,7 @@ The object with a chart's settings and data. In options: `dataSource`. See [key 
 
 ### Data table
 
-The rows and columns FusionTime draws from. You make a data table in a data store. In code: `DataStore`, `createDataTable`. See [the data engine](/docs/fusiontime/data-engine).
+The rows and columns FusionStock draws from. You make a data table in a data store. In code: `DataStore`, `createDataTable`. See [the data engine](/docs/fusionstock/data-engine).
 
 ### Dataset
 
@@ -185,7 +185,7 @@ A function of the chart object that changes a chart or reads from it, such as gi
 
 ### Navigator
 
-The small chart under a FusionTime chart. Drag its ends to choose the time you see. In settings: `navigator`. See [time navigator](/docs/fusiontime/time-navigator).
+The small chart under a FusionStock chart. Drag its ends to choose the time you see. In settings: `navigator`. See [time navigator](/docs/fusionstock/time-navigator).
 
 ### Option
 

@@ -266,7 +266,7 @@ events: {
 | April comes before January | The rows are sorted by the name of the month. Sort by the date, then make the label |
 | Labels are missing | A year from a database is a number, and labels must be text. Wrap it in `String()` |
 | A sum in your code joins the numbers as text | Some drivers return decimals as text, such as `"1200.50"`. Turn them into numbers with `Number()` first |
-| The page is slow | Thousands of points don't fit on a normal axis. Group them by day or month, or use a [FusionTime chart](/docs/fusiontime/overview) |
+| The page is slow | Thousands of points don't fit on a normal axis. Group them by day or month, or use a [FusionStock chart](/docs/fusionstock/overview) |
 | The chart shows yesterday's numbers | The browser or a server in between kept the last answer. Send a shorter `max-age`, or `Cache-Control: no-store` |
 | Everyone can read the data | An endpoint is as public as any page. Check who is asking before you answer |
 

@@ -3,744 +3,965 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const stockContent: Record<string, ChartContent> = {
   "candlestick": {
     description:
-      "Traders look at this chart all day. Each candle is one stretch of time, here a week. The thick part runs from the first price to the last, and the thin lines reach the highest and the lowest. Green closed higher than it opened, red closed lower. The example is the US dollar in Japanese yen through 2026. Of the 50 weeks, 29 were green. Now find the long red one at the end of July: the dollar opened near its high for the year and lost more than four yen by Friday. For people who only want the direction, a plain line is quicker to read.",
-    bestFor: {
-      intro: "It shows what a price did inside each period, and not just where it ended.",
-      points: [
-        "Trading: the main view of any price screen",
-        "Currency desks: weekly moves of a pair",
-        "Commodities: oil or gold through a year",
-        "Research: a price around an important event",
-        "Weather: warmest and coldest hour of each day",
-      ],
-    },
+      "A candlestick chart shows how a price moved within each period, with one candle for each period. The body spans the opening and closing prices, and the wicks reach the highest and lowest prices.\n\nThis example shows the dollar in yen through 2026, with one candle for each week. In 29 of the 50 weeks, the rate closed above its open. In the last week of July, the dollar opened close to its high for the year and lost more than four yen by Friday.\n\nA candlestick chart is suitable when the range within each period matters. A line chart of closing prices is a better choice when only the direction is of interest.",
+    components: [
+      "Body: the range between the opening and the closing rate of the week",
+      "Wicks: thin lines that extend to the highest and the lowest rate",
+      "Color: green for a close above the open, red for a close below it",
+      "Time axis: the weeks of 2026, labeled by month",
+      "Price axis: the value of one dollar in yen",
+    ],
+    bestFor: [
+      "Brokerage: daily share prices on the main screen of a trading app",
+      "Treasury: weekly movement of a currency pair before payments abroad",
+      "Commodities: price of crude oil futures over the life of a contract",
+      "Equity research: price reaction around an earnings release",
+      "Meteorology: daily temperature range with a morning and an evening reading",
+    ],
   },
   "ohlc-chart": {
     description:
-      "The same four prices as a candle, drawn with less ink. A thin bar runs from the week's low to its high. The tick on the left is the first price and the tick on the right is the last. Because the bars are so slim, two years fit where candles would touch each other. The example has 102 weeks of the dollar in yen. You can follow it down to 141 in April 2025 and up to almost 164 in July 2026. The ticks are small, so nobody will read them on a phone. There, use candles, or a line of closing prices.",
-    bestFor: {
-      intro: "It answers how prices moved within each period, over a stretch too long for candles.",
-      points: [
-        "Trading: a dense view of two or more years",
-        "Print: price charts in black and white",
-        "Research: many charts in one report",
-        "Commodities: long histories of a contract",
-        "Teaching: the four prices of a period",
-      ],
-    },
+      "An OHLC chart draws the open, high, low and close of each period on one thin vertical bar. The bar spans the low to the high. A tick on the left marks the open, and a tick on the right marks the close.\n\nThis example shows 102 weeks of the dollar in yen. The rate fell to about 141 yen in April 2025 and reached almost 164 yen in July 2026.\n\nAn OHLC chart has room for more periods than a candlestick chart because its bars are narrower. The ticks are hard to read on a small screen, where candles or a line of closing prices are more suitable.",
+    components: [
+      "Vertical bar: the range from the lowest to the highest rate of the week",
+      "Left tick: the first rate of the week",
+      "Right tick: the last rate of the week",
+      "Range selector: buttons that show one year or the full period",
+      "Time navigator: a small overview with handles that set the visible dates",
+    ],
+    bestFor: [
+      "Publishing: price history in black-and-white print",
+      "Energy trading: two years of natural gas futures in one view",
+      "Fund research: price history of a security in a compact report",
+      "Agriculture: weekly wheat prices across several harvests",
+      "University courses: the four prices of a trading period in an introductory lecture",
+    ],
   },
   "stock-chart-with-volume": {
     description:
-      "Price on top, volume below, one calendar for both. The bars at the bottom say how many shares changed hands that day. That matters, because a jump with heavy trading tells you more than the same jump on a quiet day. Zoom in, and both panels follow. The prices and the volume here are simulated, since no open source publishes trading volume. The made-up share dips to 45 dollars in June and then climbs to over 60, while its volume stays about the same. In real life you would ask why nobody got excited. If you need no volume, a candlestick chart alone gives the price more room.",
-    bestFor: {
-      intro: "It tells you if a price move had real trading behind it.",
-      points: [
-        "Trading: check a breakout before you believe it",
-        "Investor relations: the share on the company site",
-        "Research: reactions to a set of results",
-        "Crypto: price and turnover of a coin",
-        "Trading apps: the standard screen for one stock",
-      ],
-    },
+      "A stock chart with volume combines a price chart with a panel that shows how much was traded in each period. Both panels share one time axis. Analysts read a price change on high volume as better supported than the same change on low volume.\n\nThis example uses simulated daily prices and volume because no open source publishes trading volume. The price falls to about 45 dollars in June and then rises above 60 dollars, while the volume stays at a similar level.\n\nThe volume panel takes space from the price. A candlestick chart is more suitable when volume is not relevant.",
+    components: [
+      "Candles: the daily price of the simulated share in the upper panel",
+      "Volume columns: the number of shares traded on each day",
+      "Shared time axis: the trading days of both panels",
+      "Value axes: separate scales for dollars and shares",
+      "Range selector: buttons for the last six months or all data",
+      "Time navigator: an overview that zooms both panels at once",
+    ],
+    bestFor: [
+      "Investor relations: share price and turnover on a company website",
+      "Brokerage apps: the default view of a listed company",
+      "Cryptocurrency: price and traded amount of a coin on an exchange",
+      "Equity research: trading activity on the day of quarterly results",
+      "Market surveillance: unusual volume before a public announcement",
+    ],
   },
   "candlestick-with-moving-average": {
     description:
-      "A price jumps around, and an average of the last ten weeks doesn't. Put both on one chart and you see the noise and the direction at the same time. When the price stays above the line, the trend is up. The example is the dollar in yen, week by week. From October 2025 the candles closed above the orange line 16 weeks in a row, and in late January they fell through it. The average is always late, because it needs the past. A short one reacts sooner and gives more false alarms. To compare a fast and a slow one, look at the crossover chart.",
-    bestFor: {
-      intro: "It separates the direction of a price from its daily noise.",
-      points: [
-        "Trading: is the trend still in place?",
-        "Currency desks: the direction of a pair",
-        "Sales: weekly orders with a smooth line on top",
-        "Energy: gas prices without the spikes",
-        "Teaching: a first lesson about trends",
-      ],
-    },
+      "A candlestick chart with a moving average shows each price together with the average of a fixed number of past periods. The average removes short-term variation and makes the direction visible. Analysts read closes above the average as a rising trend and closes below it as a falling trend.\n\nThis example shows the dollar in yen with the average of the last 10 weekly closes. From October 2025 the rate closed above the average for 16 weeks in a row. The series ended in late January 2026.\n\nA moving average follows the price with a delay because it uses past values. A shorter average reacts sooner but gives more false signals. A moving average crossover chart compares a short and a long average.",
+    components: [
+      "Candles: the weekly range and direction of the rate",
+      "Average line: the mean close of the past 10 weeks",
+      "Value axis: the exchange rate in yen per dollar",
+      "Time axis: the weeks from January 2025 to December 2026",
+      "Crossline: the date under the pointer, with the rate in a tooltip",
+    ],
+    bestFor: [
+      "Foreign exchange: direction of a currency pair without weekly fluctuations",
+      "Utilities: wholesale gas prices and their underlying trend",
+      "Portfolio management: position of a share relative to its recent average",
+      "Procurement: steel prices against a 10-week average before contract talks",
+      "Investor education: effect of averaging on a price series",
+    ],
   },
   "kagi": {
     description:
-      "A kagi chart has no calendar. The line goes up as long as the price goes up, no matter how many weeks that takes. It turns only when the price comes back by a set amount, here 1%. Then it steps to the right and runs the other way. Passing the last high makes the line thick and green. Dropping below the last low makes it thin and red. The example squeezes 102 weeks of the dollar in yen into a few dozen turns. You lose the dates, so you can't say how fast anything happened. When timing matters, stay with candles.",
-    bestFor: {
-      intro: "It strips the small moves away and shows which way a price is really going.",
-      points: [
-        "Trading: long trends of a currency or a share",
-        "Commodities: turning points of gold",
-        "Research: how often a market changes its mind",
-        "Crypto: calm view of a nervous coin",
-        "Teaching: how price charts looked before screens",
-      ],
-    },
+      "A kagi chart shows the direction of a price with one continuous line and leaves out time. The line extends while the price moves in one direction. When the price reverses by a set amount, the line steps to the right and continues in the opposite direction.\n\nThis example shows 102 weekly closes of the dollar in yen, with a reversal amount of 1%. The line becomes thick and green above the previous high. Below the previous low, the line becomes thin and red.\n\nA kagi chart does not show how long a movement lasted. A candlestick chart is a better choice when dates matter.",
+    components: [
+      "Vertical lines: movements of the rate in one direction",
+      "Horizontal steps: reversals of 1% or more",
+      "Thick green line: a rate above the previous high",
+      "Thin red line: a rate below the previous low",
+      "Price axis: the weekly close in yen per dollar",
+    ],
+    bestFor: [
+      "Precious metals: main turning points of the gold price",
+      "Currency research: number of reversals in a pair over two years",
+      "Cryptocurrency: direction of a volatile coin without small fluctuations",
+      "Long-term investing: major movements of a share over several years",
+      "Financial history: price charting methods that predate computers",
+    ],
   },
   "real-time-candlestick": {
     description:
-      "This is a candlestick chart that doesn't stand still. New candles join on the right as the prices come in. The older ones stay, so you can zoom back while the chart goes on. The prices here are simulated, because no open source publishes prices by the minute. To keep you from waiting, a one-minute candle arrives every second. In your app you send new prices to the chart as they come in. A moving chart is hard to discuss in a meeting. For a report, take a finished day as a normal candlestick chart.",
-    bestFor: {
-      intro: "It shows what the price is doing at this moment, with the last hour for context.",
-      points: [
-        "Trading apps: the live price of a share",
-        "Crypto: a market that never closes",
-        "Currency desks: a pair during the trading day",
-        "Energy: power prices through the day",
-        "Demos: a screen at a trade fair",
-      ],
-    },
+      "A real-time candlestick chart adds new candles as prices arrive. Earlier candles remain in the chart, so users can zoom into past data while the chart continues to update.\n\nThis example simulates one-minute candles because no open source publishes intraday prices. A new candle arrives every second, which shortens the wait for an update. In an application, the candles come from a live price feed.\n\nA live chart is less suitable for reports because its content changes. A standard candlestick chart of a completed trading day serves that purpose better.",
+    components: [
+      "Candles: one minute of simulated prices each",
+      "Latest candle: the most recent minute, added on the right",
+      "Time axis: the minutes after the market opens at 09:30",
+      "Price axis: the simulated price in dollars",
+      "Time navigator: an overview of all candles received so far",
+      "Pause button: a control that stops and resumes the updates",
+    ],
+    bestFor: [
+      "Brokerage apps: current price of a share during market hours",
+      "Crypto exchanges: a market that trades around the clock",
+      "Power trading: intraday electricity prices in a control room",
+      "Foreign exchange: a currency pair on the screen of a dealing desk",
+      "Broadcasting: a live market price in a financial news studio",
+    ],
   },
   "bollinger-bands": {
     description:
-      "Two lines wrap around the price, one above and one below. They sit at an equal distance from the 20-week average, and that distance grows when the price is wild. So the width tells you how nervous the market is. Most of the time the price stays inside. In the example, the dollar in yen, the bands were narrowest in mid July 2026. One week later the price closed above them, and the week after that it fell by more than four yen. A narrow band says that something may happen, but not which way. To see only how nervous the market is, use average true range.",
-    bestFor: {
-      intro: "Use it to judge if a price is unusually high or low for how much it normally moves.",
-      points: [
-        "Trading: calm periods before a larger move",
-        "Currency desks: how far a pair has stretched",
-        "Quality control: a measurement with moving limits",
-        "Commodities: swings of an oil price",
-        "Research: volatility and price in one picture",
-      ],
-    },
+      "Bollinger Bands are two lines at an equal distance above and below a 20-period moving average of a price. The distance is two standard deviations of the same 20 closes. The bands therefore widen when the price varies more, and they narrow when it varies less.\n\nThis example applies the bands to weekly rates of the dollar in yen. The bands were narrowest in mid-July 2026. One week later the rate closed above the upper band, and in the following week the dollar fell by more than four yen.\n\nBollinger Bands show how far a price is from its average, but not the direction of the next movement. Average true range is more suitable when only volatility is of interest.",
+    components: [
+      "Upper band: the 20-week average plus two standard deviations",
+      "Lower band: the 20-week average minus two standard deviations",
+      "Middle line: the average of the last 20 weekly closes",
+      "Candles: weekly rates, which close inside the bands most of the time",
+      "Marker S: the week with the narrowest bands",
+    ],
+    bestFor: [
+      "Options trading: periods of low volatility in an underlying share",
+      "Treasury: distance of an exchange rate from its 20-week average",
+      "Quality control: process measurements inside limits that adapt to variation",
+      "Oil trading: volatility of crude prices around supply news",
+      "Quantitative research: price and volatility in a single chart",
+    ],
   },
   "rsi": {
     description:
-      "RSI tells you, on a scale up to 100, who has been winning lately. It compares the gains with the losses of the last 14 weeks. Above 70 the price has risen so much that many call it overbought, and below 30 it is oversold. The example teaches a useful lesson. The dollar went from 142 to 164 yen in these two years, and RSI never left the middle: it stayed between 34 and 68. So a long, steady climb doesn't have to look extreme. In a strong trend the reverse happens, and the number sits above 70 for weeks. Never use it alone.",
-    bestFor: {
-      intro: "It measures if a move has gone too far, too fast.",
-      points: [
-        "Trading: a second opinion before buying",
-        "Currency desks: pairs that have run hot",
-        "Screeners: shares with an extreme reading",
-        "Crypto: spotting a rush in a coin",
-        "Teaching: what momentum means",
-      ],
-    },
+      "The relative strength index (RSI) measures the momentum of a price on a scale from 0 to 100. The index compares the average gain with the average loss of the last 14 periods. Analysts call a reading above 70 overbought and a reading below 30 oversold.\n\nThis example calculates RSI from weekly closes of the dollar in yen. The rate rose from 142 yen in April 2025 to almost 164 yen in July 2026, while RSI stayed between 34 and 68. A long and steady rise therefore does not require an extreme reading.\n\nIn a strong trend, RSI can remain above 70 for many weeks. The index is therefore usually read together with a second indicator, for example ADX for trend strength.",
+    components: [
+      "RSI line: the 14-week index in the lower panel",
+      "Normal range: the shaded zone between 30 and 70",
+      "Index axis: the fixed scale from 0 to 100",
+      "Candles: the weekly rate in the upper panel",
+      "Marker D: a divergence, where the rate made a higher high and RSI a lower one",
+    ],
+    bestFor: [
+      "Stock screening: shares with a reading above 70 or below 30",
+      "Currency research: momentum of several pairs on one common scale",
+      "Cryptocurrency: speed of a price rise over 14 days",
+      "Brokerage apps: a momentum panel below the share price",
+      "Investor education: difference between the level and the momentum of a price",
+    ],
   },
   "macd": {
     description:
-      "MACD measures the gap between a fast and a slow average of the price. When the gap widens, the move is gaining speed. A second line follows it a little later, and the columns show how far apart the two are. The columns are the part to watch: they start to shrink before the lines cross. In the example the gap is largest in January 2026, and a pin marks the crossing two weeks later. The dollar in yen dipped for a few weeks and then climbed on. That's typical, because MACD tells you about speed and not about direction. To judge the strength of a trend, look at ADX.",
-    bestFor: {
-      intro: "It tells a trend that is speeding up from one that is running out of breath.",
-      points: [
-        "Trading: momentum on daily or weekly prices",
-        "Currency desks: when a trend begins to tire",
-        "Commodities: turning points in oil",
-        "Screeners: shares that crossed this week",
-        "Teaching: how two averages make an indicator",
-      ],
-    },
+      "Moving average convergence divergence (MACD) measures momentum as the difference between a fast and a slow exponential average. The averages cover 12 and 26 periods. A nine-period average of the difference forms the signal line, and a histogram shows the gap between the two lines.\n\nThis example calculates MACD from weekly closes of the dollar in yen. The MACD line reached its highest value in mid-January 2026 and crossed below the signal line two weeks later. The rate declined until February and then resumed its rise.\n\nTraders read a cross above the signal line as rising momentum and a cross below it as falling momentum. MACD does not measure the strength of a trend, for which ADX is more suitable.",
+    components: [
+      "MACD line: the 12-week exponential average minus the 26-week average",
+      "Signal line: the nine-week exponential average of the MACD line",
+      "Histogram: the MACD line minus the signal line",
+      "Markers B and S: crossings above and below the signal line",
+      "Marker Z: a crossing of the zero line",
+      "Candles: the weekly rate above the MACD panel",
+    ],
+    bestFor: [
+      "Futures trading: momentum of crude oil on daily or weekly prices",
+      "Foreign exchange: loss of momentum in a long currency trend",
+      "Stock screening: shares that crossed the signal line in the past week",
+      "Technical research: comparison of momentum phases in market history",
+      "Financial training: construction of an indicator from two averages",
+    ],
   },
   "technical-analysis-dashboard": {
     description:
-      "The price with its bands is on top, and two indicators sit below it. They share a calendar, so when you zoom into a month, every panel shows that month. The idea is to ask several questions about the same week. Go to April 2025. The dollar is close to its low. RSI drops to 34, and the MACD columns are at their deepest. Three witnesses, one story, but remember that all of them were calculated from the same price. There is no volume panel, because no open source publishes trading volume for currencies. On a phone, show the price with one indicator at most.",
-    bestFor: {
-      intro: "It puts the usual indicators next to the price, so you can check one against the other.",
-      points: [
-        "Trading: a full screen for one market",
-        "Research: a page in a weekly report",
-        "Trading apps: the expert view",
-        "Currency desks: a morning look at one pair",
-        "Teaching: how indicators agree and disagree",
-      ],
-    },
+      "A technical analysis dashboard combines a price chart with several indicators in separate panels. All panels share one time axis, so a change of the visible period applies to each of them. Analysts compare the price and the indicators for the same week.\n\nThis example shows the dollar in yen with Bollinger Bands, above panels for RSI and MACD. In April 2025 the rate was close to its low, and RSI fell to 34. The MACD histogram reached its lowest value in the same week.\n\nEvery panel is calculated from the same price, so agreement between the indicators is not independent confirmation. On a phone, a price chart with one indicator is easier to read.",
+    components: [
+      "Price panel: weekly candles inside Bollinger Bands",
+      "RSI panel: the 14-week index with the range from 30 to 70 shaded",
+      "MACD panel: two lines and a histogram of their difference",
+      "Shared time axis: the same weeks in all three panels",
+      "Crossline: a vertical line that marks one date in the panels",
+      "Range selector: buttons for one year or the complete history",
+    ],
+    bestFor: [
+      "Trading desks: a complete technical view of one market",
+      "Sell-side research: the chart page of a weekly currency report",
+      "Brokerage apps: an advanced view for experienced clients",
+      "Energy trading: price and momentum of a futures contract before the opening",
+      "Professional training: agreement and conflict between common indicators",
+    ],
   },
   "money-flow-chart": {
     description:
-      "Who is stronger, buyers or sellers? This chart looks for the answer in the volume. A day that closes near its high on heavy trading counts for the buyers, and one that closes near its low counts for the sellers. The bottom panel averages that over 20 days, green for buyers and red for sellers. Prices and volume are simulated here, because no open source publishes trading volume. In the story they tell, the price peaks on 20 August, and three weeks later the panel turns red and stays red. Four panels need the full height of a screen. If you have less, use Chaikin money flow with just two.",
-    bestFor: {
-      intro: "It looks for money coming into a share or leaving it.",
-      points: [
-        "Trading: is a rise backed by buying?",
-        "Funds: signs that large holders are selling",
-        "Research: volume behind a new high",
-        "Crypto: flows into a coin",
-        "Trading apps: a tab for advanced users",
-      ],
-    },
+      "A money flow chart shows whether trading volume is concentrated on days that close near the high or near the low of their range. Closes near the high count as buying pressure, and closes near the low count as selling pressure. The money flow value averages this pressure over 20 days.\n\nThis example analyzes simulated prices and volume, because open sources do not provide trading volume. The price reaches its peak on 20 August. Three weeks later, the money flow turns negative and remains below zero.\n\nFour panels need the full height of a screen. When space is limited, a Chaikin money flow chart shows the price and the indicator in two panels.",
+    components: [
+      "Price bars: the daily open, high, low and close of the simulated share",
+      "Volume columns: shares traded on rising and on falling days",
+      "A/D line: the running total of volume, weighted by the position of each close",
+      "Money flow area: buying pressure in green above zero, selling pressure in red below it",
+      "Marker Z: a change of sign that lasts for ten days or more",
+      "Marker D: a divergence between the price and the money flow",
+    ],
+    bestFor: [
+      "Institutional trading: buying and selling pressure in a share over 20 days",
+      "Fund management: signs of distribution in a large holding",
+      "Market research: volume behind a new annual high",
+      "Crypto exchanges: net pressure on a coin in an advanced chart view",
+      "Compliance: unusual accumulation ahead of a takeover offer",
+    ],
   },
   "performance-comparison": {
     description:
-      "You can't put a yen and a euro on one axis, since one costs less than a cent and the other more than a dollar. So this chart sets them all to zero on the first day and shows the change in percent. Now they race fairly. In 2026 the yuan is the only one of five that gained on the US dollar, 4.25%. The euro came last with a loss of 8.9%. Mind the start date, because another one can turn the ranking around. Up to about six lines you can follow. For more, use bars of the final change, or small charts next to each other.",
-    bestFor: {
-      intro: "It lets several prices race from the same starting line.",
-      points: [
-        "Investors: shares of rivals since January",
-        "Funds: a fund against its index",
-        "Treasury: currencies you are paid in",
-        "Sales: regions since the start of the year",
-        "Marketing: channels since a campaign began",
-      ],
-    },
+      "A performance comparison chart shows the percentage change of several prices since a common start date. Every line starts at zero, so prices with different units and levels become comparable.\n\nThis example compares five currencies against the dollar in 2026. The yuan is the only currency that gained, with a rise of 4.25%. The euro recorded the largest loss, at 8.9%.\n\nThe result depends on the start date, and another date can change the order of the lines. The chart is suitable for up to about six lines. For more items, a bar chart of the final change is clearer.",
+    components: [
+      "Lines: the change in value of each currency since 2 January 2026",
+      "Zero line: the common starting level",
+      "Percentage axis: the gain or loss against the dollar",
+      "Legend: the five currencies and their colors",
+      "Time navigator: a control that limits the view to a shorter period",
+    ],
+    bestFor: [
+      "Fund reporting: a fund against its benchmark index",
+      "Corporate treasury: invoice currencies against the home currency",
+      "Investor relations: the company share against its main competitors",
+      "Retail: sales growth of regions since the start of the year",
+      "Marketing: growth of channels since the launch of a campaign",
+    ],
   },
   "stock-events-and-levels": {
     description:
-      "A price shows that something happened. The notes on it say what. Each flag here marks the week of a piece of news, and the columns below show how many yen Japan's finance ministry bought that week. At the end of April 2026 the dollar reached 160 yen, and Japan stepped in. A month later the dollar was above 160 again. At the end of July it stood at almost 164, and Japan bought more yen in one day than ever before. By September the dollar cost 153.5 yen, and in December it was past 160 once more. So the line at 160 matters: it is where people start to expect the ministry. Keep a chart like this to five or six notes. With twenty, there is always one that seems to explain everything.",
-    bestFor: {
-      intro: "It shows a price together with the news that moved it.",
-      points: [
-        "Trading: levels to watch this week",
-        "Investor relations: results and news on the share price",
-        "Currency desks: round numbers that matter",
-        "Research: a story told on one chart",
-        "Journalism: a price with its turning points",
-      ],
-    },
+      "Stock events and levels are annotations that place a price chart in context. A flag marks the period of a news event, and a horizontal line marks a price that the market has returned to several times.\n\nThis example shows the dollar in yen with five news events and a line at 160 yen. At the end of April 2026 the rate passed 160 yen, and Japan began to buy yen. At the end of July, when the rate was almost 164 yen, Japan bought a record amount in one day.\n\nA flag shows that an event and a price change occurred together, not that one caused the other. Five or six annotations are a practical limit. A table is more suitable for a complete list of events.",
+    components: [
+      "Candles: the weekly rate of the dollar in yen",
+      "Flags: news events, with the details in a tooltip",
+      "Level line: the rate of 160 yen per dollar",
+      "Lower columns: the yen bought by Japan in each week, in trillions",
+      "Time axis: the common dates of the rate and the purchases",
+    ],
+    bestFor: [
+      "Investor relations: quarterly results and announcements on the share price",
+      "Central banking: an exchange rate and the dates of market interventions",
+      "Financial journalism: a price history with its turning points",
+      "Commodities: production decisions and their dates on the oil price",
+      "Compliance: share price around the publication of inside information",
+    ],
   },
   "intraday-with-vwap": {
     description:
-      "VWAP is the average price of the day, with large trades counting more. It tells you whether you paid more or less than the others today. The chart shows five trading days in steps of 15 minutes and leaves out the nights. The line starts fresh each morning, because yesterday's trades don't belong in today's average. Prices and volume are simulated, as no open source publishes prices during the day. In the first hour the line jumps, since there is little to average, and by the afternoon it hardly moves. It says nothing over weeks. For an average since a certain event, use anchored VWAP.",
-    bestFor: {
-      intro: "It compares the current price with what others paid today.",
-      points: [
-        "Trading desks: was a large order filled well?",
-        "Brokers: a benchmark for the client's report",
-        "Day trading: the line everybody watches",
-        "Crypto: the average price since midnight",
-        "Energy: hourly power prices and their average",
-      ],
-    },
+      "An intraday chart with VWAP shows prices within the trading day together with the volume-weighted average price. VWAP is the average price since the start of the session, with each price weighted by its volume. A price above VWAP is higher than the average paid on that day.\n\nThis example covers five trading days in steps of 15 minutes. The data is simulated because intraday prices are not available from an open source. The average starts again each morning.\n\nVWAP varies most in the first hour, when few trades contribute to the average. The measure does not extend beyond one session. Anchored VWAP is a better choice for an average since a certain date.",
+    components: [
+      "Candles: simulated prices in steps of 15 minutes",
+      "VWAP line: the average price paid since the start of the day",
+      "Band: one standard deviation above and below VWAP",
+      "Volume columns: the volume of rising and falling intervals",
+      "Time axis: trading hours only, without the nights",
+    ],
+    bestFor: [
+      "Trade execution: fill price of a large order against the daily average",
+      "Brokerage: an execution benchmark in a client report",
+      "Power trading: hourly electricity prices against their weighted average",
+      "Cryptocurrency: average price of a coin since midnight",
+      "Transaction cost analysis: execution quality across several brokers",
+    ],
   },
   "heikin-ashi": {
     description:
-      "These candles are smoothed. Each one is averaged with the one before, so small reversals vanish and long runs of one color stand out. It's a calm way to look at a trend. But calm has a price: the candles no longer show the real prices. That's why the dotted line gives the true close of the dollar in yen. Look at March 2025. After nine red candles the first green one appears, and yet the dollar fell for another month. In July 2026 eleven green ones end with a red pin, and that time it was right. For orders and exact levels, go back to normal candles.",
-    bestFor: {
-      intro: "It shows if a trend is still running, without the nervous back and forth.",
-      points: [
-        "Trading: staying in a trend",
-        "Currency desks: long moves of a pair",
-        "Crypto: a clearer picture of a wild price",
-        "Commodities: seasons of rising prices",
-        "Teaching: what smoothing gives and takes",
-      ],
-    },
+      "A Heikin Ashi chart is a candlestick chart with averaged prices. Each candle combines the prices of its own period with the previous candle. Short reversals therefore disappear, and longer movements keep one color.\n\nThis example shows weekly candles of the dollar in yen, with the real close as a dotted line. In March 2025 the first green candle appeared after nine red ones, but the rate did not reach its low until mid-April. In late July 2026 a red candle ended a series of 11 green ones, and the decline continued.\n\nAveraged candles do not show real prices. A standard candlestick chart is a better choice for orders and exact price levels.",
+    components: [
+      "Averaged open: the midpoint of the body of the previous candle",
+      "Averaged close: the mean of the four prices of the week",
+      "Dotted line: the real close of each week",
+      "Marker G: the first green candle after six or more red ones",
+      "Marker R: the first red candle after six or more green ones",
+    ],
+    bestFor: [
+      "Trend research: length of price trends in different markets",
+      "Commodities: sustained rises in raw material prices",
+      "Crypto trading: trend of a coin with high daily volatility",
+      "Brokerage apps: an alternative candle style for clients",
+      "Technical training: benefits and limits of smoothed prices",
+    ],
   },
   "depth-chart": {
     description:
-      "Here are all the waiting orders, added up from the middle. The buyers are on the left and the sellers on the right. The gap between them is where the price is now. The higher the slope, the more someone would have to buy or sell to push the price that far. The order book is simulated, because no open source publishes one. A steep step is called a wall. Here a large order to buy waits at $98.00, and one to sell at $102.50. Walls can vanish in a second, since orders can be canceled. To see each price and its size, look at the order book.",
-    bestFor: {
-      intro: "It gives you a feeling for how much trading it would take to move the price.",
-      points: [
-        "Crypto exchanges: the chart next to the order form",
-        "Trading desks: placing a large order in parts",
-        "Market makers: how thin a market is",
-        "Energy: bids for power in an auction",
-        "Teaching: how a price comes about",
-      ],
-    },
+      "A depth chart shows the total size of the orders that wait in a market up to each price. Buy orders accumulate to the left of the current price, and sell orders accumulate to the right. A steep step, known as a wall, represents a large order at one price.\n\nThis example is based on a simulated order book because no open source publishes one. A large order to buy waits at $98.00, and a large order to sell waits at $102.50.\n\nOrders can be canceled at any time, so a depth chart describes only the current moment. An order book is more suitable for the size at each individual price.",
+    components: [
+      "Bid area: the total size of the buy orders down to each price",
+      "Ask area: the total size of the sell orders up to each price",
+      "Mid price: the dashed line at $100.00, halfway between the best orders",
+      "Price axis: the levels from $95.00 to $105.00",
+      "Size axis: the orders waiting, added up from the mid price",
+    ],
+    bestFor: [
+      "Crypto exchanges: market depth beside the order form",
+      "Institutional trading: price impact of a large order before execution",
+      "Market making: liquidity on both sides of the spread",
+      "Electricity markets: supply and demand bids in an auction",
+      "Economics courses: price formation from supply and demand",
+    ],
   },
   "volume-profile": {
     description:
-      "Normal volume bars ask when people traded. This chart asks at what price. Every row is a price range, and the longer it is, the more shares changed hands there. The rows in full color hold about 70% of all trading. The prices and the volume are simulated, because no open source publishes trading volume. The longest row, at 101.60 dollars, is where most buyers and sellers agreed. From 120 dollars up, the rows get shorter and shorter. Long rows often slow a price down when it comes back. You can't see time here, so keep the price chart next to it.",
-    bestFor: {
-      intro: "It finds the prices where most of the trading happened.",
-      points: [
-        "Trading: prices where a move may slow down",
-        "Funds: at what level most holders bought",
-        "Auctions: bids by price range",
-        "Crypto: busy price zones of a coin",
-        "Retail: units sold at each price",
-      ],
-    },
+      "A volume profile shows how much was traded at each price over a period. Each row represents a price range, and its length represents the volume. The value area is the group of rows that holds about 70% of the volume.\n\nThis example distributes simulated volume over 14 price ranges, because no open source publishes real volume. The longest row, near $101.60, is the point of control. Above $120.00, each row is shorter than the one below it.\n\nA volume profile does not show when the trades took place. A stock chart with volume is a better choice for the volume of each day.",
+    components: [
+      "Rows: 14 price ranges of equal width",
+      "Green and red segments: the volume of rising and falling days",
+      "Value area: the rows in full color, with 71% of the volume",
+      "Point of control: the row with the highest volume, labeled POC",
+      "Volume axis: the traded volume in millions",
+    ],
+    bestFor: [
+      "Futures trading: price ranges with high and low liquidity",
+      "Fund management: price levels at which most shares changed hands",
+      "Auction houses: number of bids in each price range",
+      "Cryptocurrency: most traded price ranges of a coin",
+      "Retail pricing: units sold at each price point",
+    ],
   },
   "market-map": {
     description:
-      "One picture for a whole market. Every tile is a member, its size is its weight and its color is how it did. Red lost and green gained. Here the members are the currencies in the Federal Reserve's broad dollar index, grouped by region. The year 2026 is mostly red, because nearly all of them lost against the dollar. The two green tiles stand out at once: the won with 7.7% and the yuan with 4.3%. The largest tile is the euro. Small tiles have no room for a name, so give them a tooltip. To rank the changes exactly, use bars.",
-    bestFor: {
-      intro: "One look tells you how the whole market did, and who pulled it up or down.",
-      points: [
-        "Trading: the index at the end of the day",
-        "Funds: holdings by size and result",
-        "Investor news: the picture above the article",
-        "Crypto: coins by market value",
-        "Retail: departments by sales and growth",
-      ],
-    },
+      "A market map shows the members of a market as tiles in a tree map. The area of a tile represents the weight of a member, and the color represents its change in value.\n\nThis example shows 16 currencies from the broad dollar index of the Federal Reserve, grouped by region. Only two of them gained against the dollar in 2026. The won rose by 7.7% and the yuan by 4.3%.\n\nSmall tiles have little room for a label, so a tooltip provides the details. A bar chart is more suitable for an exact ranking of the changes.",
+    components: [
+      "Tiles: one for each currency, sized by its weight in the index",
+      "Tile color: red for a loss and green for a gain against the dollar",
+      "Groups: the three regions that contain the tiles",
+      "Tile labels: the name of the currency and its change in percent",
+      "Color scale: the range from the weakest to the strongest change",
+    ],
+    bestFor: [
+      "Stock exchanges: index members at the close of trading",
+      "Asset management: portfolio holdings by size and return",
+      "Financial news: a market overview above the daily report",
+      "Cryptocurrency: coins by market capitalization and daily change",
+      "Retail: departments by revenue and annual growth",
+    ],
   },
   "monthly-returns-heat-map": {
     description:
-      "This is a calendar of results. Years go down and months go across, and every cell tells how that month went. Green gained and red lost, and the darker, the more. Read across for the story of one year. Read down to see whether a month has a habit. The example is the dollar against the yen since 2019. October gained in 6 of 8 years, by 2% on average. July gained in only 2 of 8. That's interesting, but eight years are few, and one wild month moves an average a lot. For what you would have earned by the end, use a line of the running total.",
-    bestFor: {
-      intro: "It lays out the good and the bad months, year after year.",
-      points: [
-        "Funds: the results page of a factsheet",
-        "Trading: checking whether a season effect is real",
-        "Retail: sales growth by month",
-        "Energy: mild and cold months",
-        "Web: change in visits by month",
-      ],
-    },
+      "A monthly returns heat map shows the percentage change of a price in a grid of years and months. Green cells represent gains, and red cells represent losses. A stronger color represents a larger change.\n\nThis example shows the dollar against the yen since 2019. October was positive in six of eight years, with an average gain of 2%. July was positive in only two of eight years.\n\nEight years are a small sample, and one extreme month changes an average considerably. A line chart of the running total is more suitable for the overall result.",
+    components: [
+      "Rows: the years from 2019 to 2026",
+      "Columns: the months from January to December",
+      "Cells: the change of one month in percent",
+      "Average row: the mean change of each month over all years",
+      "Color scale: the relation between color and percentage change",
+    ],
+    bestFor: [
+      "Fund reporting: the track record in a monthly factsheet",
+      "Commodities: seasonal patterns in natural gas prices",
+      "Retail planning: year-on-year sales growth by month",
+      "Tourism: change in overnight stays by season",
+      "Web analytics: monthly change in visits over several years",
+    ],
   },
   "moving-average-crossover": {
     description:
-      "Two averages follow the price. When the fast one crosses above the slow one, many read it as the start of a rise. Crossing below means the opposite. The example has the dollar in yen with 10 and 40 weeks. It gives four signals in two years. The one of October 2025 came at 152 yen and was followed by a long climb. The one of September 2026 came after the fall was over. That's the weakness of all averages: they confirm, they don't warn. In a market that goes sideways they cross all the time, and ADX can tell you when that is the case.",
-    bestFor: {
-      intro: "It marks the weeks when a trend may have changed direction.",
-      points: [
-        "Trading: a simple rule to test",
-        "Funds: when to look at a position again",
-        "Commodities: long swings of a metal",
-        "Sales: recent orders against the yearly pace",
-        "Teaching: why a signal comes late",
-      ],
-    },
+      "A moving average crossover is the point where a fast average of a price crosses a slow average. Traders read a cross above the slow average as the start of a rise. A cross below the slow average is read as the start of a decline.\n\nThis example shows the dollar in yen with averages over 10 and 40 weeks, which cross four times in two years. The cross of October 2025, at 152 yen, preceded a long rise. The cross of September 2026 came after the decline had ended.\n\nAverages react with a delay, so a crossover confirms a trend and does not predict one. In a market without a trend, the averages cross often. ADX is more suitable for the question of whether a trend is present.",
+    components: [
+      "Fast average: the mean close of 10 weeks, which reacts sooner",
+      "Slow average: the mean close of 40 weeks, which reacts later",
+      "Marker B: a cross of the fast average above the slow average",
+      "Marker S: a cross of the fast average below the slow average",
+      "Candles: the weekly rate behind both averages",
+    ],
+    bestFor: [
+      "Systematic trading: historical tests of a rule-based trend strategy",
+      "Fund management: trend changes in long-term positions",
+      "Metals trading: multi-month cycles in copper prices",
+      "Supply chain planning: recent demand against the average of the year",
+      "Finance courses: delay of signals that are based on averages",
+    ],
   },
   "stochastic-oscillator": {
     description:
-      "Where did the week close within its recent range, near the top or near the bottom? That is all this indicator asks. At 100 the price closed at the highest point of 14 weeks, at 0 at the lowest. The second line is an average of the first. Many people take a reading above 80 as too high. The example shows why that can go wrong. From October 2025 to January 2026 the line stayed above 80 for 14 weeks, while the dollar kept climbing. It works better in a market that moves sideways. If a trend is on, moving averages are the better guide.",
-    bestFor: {
-      intro: "It places today's price between the top and the bottom of its recent range.",
-      points: [
-        "Trading: swings in a quiet market",
-        "Currency desks: pairs without a clear trend",
-        "Screeners: shares at the edge of their range",
-        "Commodities: short swings of an oil price",
-        "Teaching: the difference between high and too high",
-      ],
-    },
+      "The stochastic oscillator shows where a price closed within its recent range, on a scale from 0 to 100. A value of 100 represents the highest price of the last 14 periods, and 0 represents the lowest. Analysts call a reading above 80 overbought and a reading below 20 oversold.\n\nThis example applies the oscillator to weekly rates of the dollar in yen. From October 2025 to January 2026, the %K line stayed above 80 for 14 weeks while the rate continued to rise.\n\nThe oscillator is most informative in a market that moves sideways. Moving averages are more suitable for a market with a strong trend.",
+    components: [
+      "Line %K: the position within the 14-week range, averaged over three weeks",
+      "Line %D: the three-week average of %K",
+      "Normal range: the shaded zone from 20 to 80",
+      "Marker H: a week when %K falls back below 80",
+      "Marker L: a week when %K rises back above 20",
+      "Candles: the weekly prices that define the range",
+    ],
+    bestFor: [
+      "Foreign exchange: short-term swings in a pair without a clear trend",
+      "Stock screening: shares close to the top or bottom of their 14-day range",
+      "Oil trading: position of the price within a stable trading range",
+      "Algorithmic trading: a normalized input for rule-based models",
+      "Professional certification: exam material on momentum oscillators",
+    ],
   },
   "ichimoku-cloud": {
     description:
-      "There is a lot on this chart, so start with the cloud. When the candles are above it, the trend is up. When they are below, it is down, and inside it nobody knows. The cloud is built from prices of half a year earlier. The two thin lines are short-term guides. In the example, the dollar in yen climbs out of the cloud in October 2025 and never drops through it again. The purple line is the price itself, moved back by half a year. The whole thing takes practice. For a quick answer to the same question, one moving average is enough.",
-    bestFor: {
-      intro: "It tells you with one look at a cloud where the trend stands.",
-      points: [
-        "Trading: trends that last for months",
-        "Currency desks: the yen, where the method comes from",
-        "Crypto: long swings of a coin",
-        "Research: support and trend on one chart",
-        "Trading apps: an option for experienced users",
-      ],
-    },
+      "The Ichimoku cloud is a trend indicator with five lines, two of which enclose a shaded area called the cloud. Analysts read a price above the cloud as a rising trend and a price below the cloud as a falling trend. Within the cloud, the trend is unclear.\n\nThis example shows the dollar in yen by week. The rate closed above the cloud in October 2025 and did not close below it again. The cloud of each week is calculated from prices of half a year earlier.\n\nThe Ichimoku cloud contains many elements and requires practice. A single moving average is a better choice for a quick view of the trend.",
+    components: [
+      "Candles: the weekly rate in relation to the cloud",
+      "Conversion and base lines: the midpoints of the 9-week and 26-week ranges",
+      "Span A: the average of the conversion and base lines, moved 26 weeks ahead",
+      "Span B: the midpoint of the 52-week range, moved 26 weeks ahead",
+      "Cloud: the area between both spans, green when span A is the higher one",
+      "Lagging span: the weekly close, moved back by 26 weeks",
+    ],
+    bestFor: [
+      "Foreign exchange: medium-term trend of yen pairs",
+      "Asset management: trends that last for several months",
+      "Cryptocurrency: long price cycles on weekly data",
+      "Technical research: support levels and trend in one chart",
+      "Brokerage apps: an optional indicator for experienced users",
+    ],
   },
   "fibonacci-retracement": {
     description:
-      "After a big move, how much is given back? This chart marks the answer with lines. It takes a low and a high and divides the distance at fixed percentages, such as 38.2% and 50%. The example uses the climb of the dollar from 146 to 164 yen, from September 2025 to July 2026. Then it fell. Arrows show how it closed below three of the levels, one after another. It stopped just short of the fourth, 61.8%, and turned up again. The numbers have no deep reason, but enough people watch them. Choose another low or high, and all lines move. So always say which swing you used.",
-    bestFor: {
-      intro: "It measures how much of a rise has been lost again.",
-      points: [
-        "Trading: where a fall may pause",
-        "Currency desks: levels everybody is looking at",
-        "Crypto: pullbacks after a steep rise",
-        "Research: comparing how deep corrections went",
-        "Teaching: how a habit becomes a rule",
-      ],
-    },
+      "Fibonacci retracement is a set of horizontal levels that divide the distance between a low and a high at fixed percentages. The levels show how much of a price movement has been reversed.\n\nThis example measures the rise of the dollar from 146 to 164 yen between September 2025 and July 2026. The rate then closed below the first three levels. The decline ended slightly above the fourth level, 61.8%.\n\nThe percentages are a convention, and their influence comes from the number of traders who observe them. The levels depend on the selected low and high, so a report has to name both. Pivot points are more suitable when levels must follow a fixed calculation.",
+    components: [
+      "Level 0%: the high of the movement, at ¥163.86",
+      "Level 100%: the low of the movement, at ¥146.36",
+      "Intermediate levels: five fixed percentages, from 23.6% to 78.6%",
+      "Arrow markers: the first close below each level after the high",
+      "Candles: weekly rates before and after the high",
+    ],
+    bestFor: [
+      "Technical trading: depth of a decline after a strong rise",
+      "Currency research: comparison of corrections in different pairs",
+      "Commodities: share of a copper price rise that has been reversed",
+      "Cryptocurrency: extent of a pullback after a rally",
+      "Behavioral finance: effect of price levels that many traders observe",
+    ],
   },
   "supertrend": {
     description:
-      "One line, and it's either below the price or above it. Below means the trend is up, above means it's down. The line keeps a distance that depends on how much the price usually moves, so it doesn't jump at every small dip. When the price breaks through, it switches sides, and a pin marks the week. In these two years of the dollar in yen it switched six times. The switch of February 2026 was a false alarm, reversed four weeks later. That will happen in any market that goes sideways. It is easy to read, and that's its strength. For how strong a trend is, use ADX.",
-    bestFor: {
-      intro: "One line says it: the trend is up, or the trend is down.",
-      points: [
-        "Trading: a simple rule for getting in and out",
-        "Trading apps: a first indicator for beginners",
-        "Currency desks: the state of ten pairs in a minute",
-        "Commodities: long moves in metals",
-        "Teaching: how a stop can follow a price",
-      ],
-    },
+      "Supertrend is a single line that shows the direction of a trend by its position. The line is below the price in a rising trend and above the price in a falling trend. The distance depends on average true range, a measure of how much the price usually moves.\n\nThis example shows the dollar in yen with a distance of three average true ranges, each calculated over 14 weeks. The line changed sides six times in two years. The change of February 2026 was reversed four weeks later.\n\nSupertrend produces false changes in a market that moves sideways, and the line does not show how strong a trend is. ADX is a better choice for the strength of a trend.",
+    components: [
+      "Green line: the trend line below the rate during a rising trend",
+      "Red line: the trend line above the rate during a falling trend",
+      "Marker B: a close above the line, which moves below the rate",
+      "Marker S: a close below the line, which moves above the rate",
+      "Candles: the weekly closes that decide the side of the line",
+    ],
+    bestFor: [
+      "Brokerage apps: a first trend indicator for new investors",
+      "Foreign exchange: trend direction of ten pairs in one overview",
+      "Metals trading: long price movements in silver and platinum",
+      "Risk management: a stop level that follows the price",
+      "Quantitative research: a baseline rule for comparison with trend models",
+    ],
   },
   "trend-channel": {
     description:
-      "Draw the straight line that fits a price best, and add one line above and one below at an equal distance. That's the channel. It gives you the direction of the price and how far it strays from it. In the example, the dollar gains about 15 yen along the middle line in two years. The first four weeks closed above the channel. After that, no week closed outside it. Keep in mind that the line was fitted afterwards, with everything known. It describes the past and moves when new weeks come in. If the price bends rather than follows a straight line, use a moving average.",
-    bestFor: {
-      intro: "It sketches where a price has been heading and what counts as a normal swing.",
-      points: [
-        "Trading: a price at the edge of its channel",
-        "Research: the pace of a long rise",
-        "Real estate: house prices over some years",
-        "Sales: revenue around its trend",
-        "Energy: demand that grows year by year",
-      ],
-    },
+      "A trend channel is a straight line fitted to a price series, with one parallel line above and one below. The middle line shows the direction of the price. The outer lines show how far the price usually deviates from that direction.\n\nThis example fits the line to 102 weekly closes of the dollar in yen. The middle line rises by about 15 yen in two years. Only the first four weeks closed outside the channel, above the upper line.\n\nThe channel is fitted to the complete period and changes when new data arrives. A moving average is more suitable for a price that does not follow a straight line.",
+    components: [
+      "Middle line: the straight line with the best fit to the weekly closes",
+      "Outer lines: two standard deviations above and below the middle line",
+      "Shaded area: the range of normal deviation from the trend",
+      "Candles: weekly rates inside and outside the channel",
+      "Time axis: the two years that the line is fitted to",
+    ],
+    bestFor: [
+      "Real estate: house prices in relation to their long-term trend",
+      "Equity research: pace of a price rise over several years",
+      "Revenue planning: monthly revenue above and below its trend",
+      "Energy forecasting: annual growth in electricity demand",
+      "Pension funds: deviation of an index from its historical trend",
+    ],
   },
   "drawdown-chart": {
     description:
-      "How far are you below your best day? This chart asks that every week. At a new peak the line is at zero. When the price falls, it sinks, and it stays down until the old peak is reached again. The depth is the loss, and the width is the wait. The example is the euro in dollars. It peaked at the end of January 2026 at $1.1885. By December it was 10% lower, and that is the deepest point on the chart, with no recovery yet. People feel losses more than gains, so show this next to any success. For gains by month, use the returns heat map.",
-    bestFor: {
-      intro: "It shows how bad it got, and how long it took to recover.",
-      points: [
-        "Funds: risk in a language clients understand",
-        "Trading: an honest look at a strategy",
-        "Pension plans: how a crisis was digested",
-        "Crypto: the falls between the headlines",
-        "Sales: revenue compared with its best month",
-      ],
-    },
+      "A drawdown chart shows how far a value is below its highest level so far. The line is at zero when the value reaches a new peak. The depth of the area represents the loss, and its width represents the time to recovery.\n\nThis example shows the weekly value of the euro in dollars. The euro reached its peak of $1.1885 at the end of January 2026. By December the value was 10% lower, which is the deepest point of the chart.\n\nA drawdown chart contains losses only. A monthly returns heat map is a better choice for gains and losses by month.",
+    components: [
+      "Euro line: the weekly close in dollars",
+      "Peak line: the highest close so far",
+      "Drawdown area: the distance below the peak in percent",
+      "Marker M: the deepest point of the period",
+      "Value axes: dollars in the upper panel and percent in the lower panel",
+    ],
+    bestFor: [
+      "Fund reporting: maximum loss and recovery time in a client document",
+      "Risk management: loss of a trading strategy against its limit",
+      "Pension funds: effect of a market crisis on total assets",
+      "Private banking: risk of a portfolio in a client meeting",
+      "Online retail: distance of weekly revenue from its best week",
+    ],
   },
   "order-book": {
     description:
-      "Who is ready to trade, and at what price? The order book lists them. Sellers are at the top in red and buyers at the bottom in green. The gap in the middle is the spread, here 50 cents. The longer the bar, the more is waiting at that price. The book is simulated, because no open source publishes one. One order dwarfs the rest: 240 to buy at $98.00. It may hold the price up, or it may be gone in a second. You see only the best eight prices on each side. For the sum of everything further out, use the depth chart.",
-    bestFor: {
-      intro: "It lets you look at the offers behind the price.",
-      points: [
-        "Trading apps: the panel beside the chart",
-        "Crypto exchanges: live orders for a coin",
-        "Trading desks: splitting up a large order",
-        "Ticket resale: offers and requests by price",
-        "Teaching: how buyers and sellers meet",
-      ],
-    },
+      "An order book lists the orders that wait in a market at each price. Sell orders are above the spread, and buy orders are below it. The spread is the difference between the lowest selling price and the highest buying price.\n\nThis example shows the best eight prices on each side, with a spread of 50 cents. The orders are simulated because real order books are not published as open data. The largest order, with a size of 240, is an order to buy at $98.00.\n\nAn order book shows only the prices nearest to the spread, and any order can be canceled within a second. A depth chart is more suitable for the total size over a wider price range.",
+    components: [
+      "Red bars: the size of the sell orders at each price",
+      "Green bars: the size of the buy orders at each price",
+      "Spread row: the empty row between both sides, labeled $0.50",
+      "Price labels: steps of 25 cents along the vertical axis",
+      "Bar labels: the exact size at each price",
+    ],
+    bestFor: [
+      "Trading platforms: current bids and offers beside the price chart",
+      "Trade execution: division of a large order into smaller parts",
+      "Ticket resale: offers and requests at each price",
+      "Carbon markets: open bids for emission allowances",
+      "Market structure research: width of the spread at different times of day",
+    ],
   },
   "renko-chart": {
     description:
-      "A brick appears only when the price has moved by a full step, here one yen. If nothing much happens, nothing is drawn. So noise is gone, and a trend looks like stairs. The bottom axis counts bricks and not days. The example takes 492 daily rates of the dollar and turns them into 103 bricks. May 2025 alone made twelve of them, and in the quiet April of 2026 there were two. The size of the brick decides everything. Make it smaller and the noise comes back, make it larger and you see turns late. If the date matters to your reader, use candles.",
-    bestFor: {
-      intro: "It shows the trend of a price with everything smaller than one step removed.",
-      points: [
-        "Trading: trends in a noisy market",
-        "Currency desks: moves that are worth a call",
-        "Crypto: a coin without the hourly drama",
-        "Commodities: long rises and falls of a metal",
-        "Teaching: what a chart looks like without time",
-      ],
-    },
+      "A renko chart shows price movement as bricks of equal size, without a time axis. A new brick appears only when the price has moved by the full brick size. Smaller fluctuations disappear, and a trend forms a series of steps in one direction.\n\nThis example converts 492 daily rates of the dollar in yen into 103 bricks of one yen each. May 2025 produced 12 bricks, and April 2026 produced only two.\n\nThe brick size determines the level of detail. Small bricks show more fluctuation, and large bricks show a reversal later. A candlestick chart is more suitable when the timing of a movement is relevant.",
+    components: [
+      "Green bricks: rises of one yen",
+      "Red bricks: falls of one yen",
+      "Brick axis: the order of the bricks, labeled with the month",
+      "Price axis: the rate at the edges of each brick",
+      "Tooltip: the price range of a brick and the day it formed",
+    ],
+    bestFor: [
+      "Foreign exchange: trends without fluctuations below a set size",
+      "Crypto trading: price direction of a coin without hourly variation",
+      "Procurement: metal price changes that exceed a contract threshold",
+      "Algorithmic trading: price data converted to equal steps",
+      "Finance courses: comparison of price-based and time-based charts",
+    ],
   },
   "relative-rotation-graph": {
     description:
-      "The dots here are currencies, and they wander around four corners. Those on the right are stronger than before against the dollar, and those at the top are gaining speed. So the healthy ones sit in the top right. The usual path goes clockwise, and the tail shows the last eight weeks. In December 2026 all five dots are on the left, so all have lost ground to the dollar. Only the Australian one is at the top left, where things begin to improve. Beyond ten items the tails tangle. For a first impression, a performance chart is easier to explain.",
-    bestFor: {
-      intro: "It sorts the leaders from those who are about to take over.",
-      points: [
-        "Funds: sectors compared with the index",
-        "Trading: where money is moving next",
-        "Currency desks: several pairs against one",
-        "Sales: regions against the company average",
-        "Research: a weekly page on market leaders",
-      ],
-    },
+      "A relative rotation graph plots several items by relative strength and momentum. The two axes divide the graph into four quadrants, and items usually move through them in a clockwise direction. A trail shows the recent path of each item.\n\nThis example shows five currencies against the dollar over the last eight weeks. In December 2026 all five were on the left side, which means below their 10-week average. Only the Australian dollar was in the improving quadrant.\n\nThe trails overlap when the graph contains more than about ten items. A performance comparison chart is easier to explain to a general audience.",
+    components: [
+      "Trails: the last eight weekly positions of each currency",
+      "Large dot: the latest week",
+      "Strength axis: the value in relation to its 10-week average, which equals 100",
+      "Momentum axis: the strength in relation to four weeks earlier, which equals 100",
+      "Quadrants: leading, weakening, lagging and improving",
+      "Legend: the color of each currency",
+    ],
+    bestFor: [
+      "Portfolio management: sectors relative to a benchmark index",
+      "Currency strategy: rotation of several currencies against one base",
+      "Equity research: a weekly page on changes in market leadership",
+      "Sales management: regions relative to the company average",
+      "Fund selection: momentum of country funds over recent weeks",
+    ],
   },
   "hollow-candlestick": {
     description:
-      "Normal candles compare the close with the open. These also compare it with the week before. The body tells you about this week: hollow means the price rose, filled means it fell. The color tells you about the change since last week. Most of the time both agree. The interesting candles are those where they don't. In the example, 13 weeks are hollow and red: the dollar opened lower, gained during the week and still ended below the last one. A normal candle would have been green and hidden that. You have to explain this to readers once. If you can't, use normal candles.",
-    bestFor: {
-      intro: "It answers who won this week, and whether that was enough to beat last week.",
-      points: [
-        "Trading: gaps between one day and the next",
-        "Currency desks: moves over a weekend",
-        "Research: how a market opened after news",
-        "Trading apps: an option for the candle style",
-        "Teaching: the difference between open and last close",
-      ],
-    },
+      "A hollow candlestick chart shows two comparisons in each candle. The body compares the close with the open: a hollow body means a rise, and a filled body means a fall. The color compares the close with the close of the previous period.\n\nThis example shows the dollar in yen over 102 weeks. In 10 of these weeks the candle is hollow and red: the rate rose during the week but closed below the previous week. A standard candlestick chart would show these weeks in green.\n\nReaders need an explanation of both comparisons. A standard candlestick chart is a better choice for a general audience.",
+    components: [
+      "Hollow body: a close above the open of the week",
+      "Filled body: a close below the open of the week",
+      "Green candle: a close above the close of the previous week",
+      "Red candle: a close below the close of the previous week",
+      "Wicks: the full range of rates within the week",
+    ],
+    bestFor: [
+      "Stock trading: price gaps between one session and the next",
+      "Foreign exchange: weekend movement of a currency pair",
+      "News analysis: opening price after an announcement outside trading hours",
+      "Brokerage apps: an additional candle style in the chart settings",
+      "Investor education: difference between the open and the previous close",
+    ],
   },
   "weekly-data-grouping": {
     description:
-      "Give the chart daily prices and it makes the weekly candles itself. The first rate of the week becomes the open and the last one the close, and you don't have to prepare anything. The example puts in 492 days of the dollar in yen and gets about a hundred candles. Your data stays daily, so the same table can also be shown by month. Daily candles over two years would be a forest of thin lines, and by week you see the trees. Small moves inside the week are lost. If your readers care about single days, zoom in or show fewer months.",
-    bestFor: {
-      intro: "It turns many days into a few candles without touching your data.",
-      points: [
-        "Trading: one switch from days to weeks",
-        "Web teams: less work before the data goes in",
-        "Energy: hourly prices shown by day",
-        "Research: long histories in a readable form",
-        "Logistics: daily freight rates by week",
-      ],
-    },
+      "Weekly data grouping combines daily values into one candle for each week. The first value of the week becomes the open, and the last value becomes the close. The chart performs the calculation, so the source data remains daily.\n\nThis example receives 492 daily rates of the dollar in yen and draws about 100 weekly candles. The same daily table can also be shown by month.\n\nWeekly candles hide the movements within a week. A chart of daily values over fewer months is more suitable when single days matter.",
+    components: [
+      "Weekly candles: a summary of the daily rates of each week",
+      "Wicks: the highest and the lowest daily rate of the week",
+      "Time axis: two years in weekly intervals",
+      "Range selector: buttons for the last year or the complete data",
+      "Time navigator: an overview for the selection of a shorter period",
+    ],
+    bestFor: [
+      "Web development: aggregation in the chart instead of the database",
+      "Energy management: hourly consumption grouped by day",
+      "Logistics: daily freight rates shown by week",
+      "Economic research: long daily series in a readable form",
+      "Brokerage apps: a switch between daily and weekly candles",
+    ],
   },
   "average-true-range": {
     description:
-      "How much does this price move in a normal week? ATR gives the answer in yen, not in percent, averaged over 14 weeks. It doesn't care about direction. The lower panel shows it. In May 2025 the dollar moved 2.68 yen in a typical week, and in June 2026 only 1.49. The pink line under the candles sits two ATRs below each close. Many people put a stop at such a distance, so that a normal swing doesn't throw them out. A higher ATR is not a bad sign, it only means a bumpier road. To compare markets with different prices, turn it into a percentage first.",
-    bestFor: {
-      intro: "It puts a normal move into money.",
-      points: [
-        "Trading: how far away to put a stop",
-        "Risk teams: smaller positions in wild weeks",
-        "Currency desks: what to expect until Friday",
-        "Energy: daily swings in power prices",
-        "Insurance: normal range before a claim counts",
-      ],
-    },
+      "Average true range (ATR) measures how much a price usually moves in one period. The true range is the distance between the high and the low, extended to the previous close when the price opens with a gap. ATR is the smoothed average of this range over 14 periods.\n\nThis example calculates ATR from weekly rates of the dollar in yen. The average weekly range was ¥2.68 in May 2025 and only ¥1.49 in June 2026.\n\nATR shows the size of movements, not their direction. The value is expressed in the unit of the price. A comparison of markets with different prices requires a conversion to percent.",
+    components: [
+      "ATR line: the average range of 14 weeks, in yen",
+      "Line below the candles: the weekly close minus two ATR",
+      "Candles: the weekly rate in the main panel",
+      "Marker H: the week with the highest ATR",
+      "Marker L: the week with the lowest ATR",
+    ],
+    bestFor: [
+      "Risk management: position size in relation to price volatility",
+      "Trading: distance of a stop order from the current price",
+      "Treasury: usual weekly movement of a payment currency",
+      "Energy trading: average daily range of power prices",
+      "Insurance: normal variation of a weather index in a parametric policy",
+    ],
   },
   "on-balance-volume": {
     description:
-      "The idea is simple. On days when the price rises, add the volume, and on days when it falls, take it away. The running sum is this line. If it climbs together with the price, more shares change hands on good days than on bad ones. The prices and the volume are simulated, because no open source publishes trading volume. Here the line and the price peak on the same day, 20 August, and fall together afterwards. What you look for is a new high in price without one in the line. The level itself has no meaning. For a measure you can compare, use Chaikin money flow.",
-    bestFor: {
-      intro: "It checks if volume goes along with the price or against it.",
-      points: [
-        "Trading: a rise that nobody joins",
-        "Research: quiet buying before the news",
-        "Crypto: volume behind a rally",
-        "Funds: a check before adding to a position",
-        "Teaching: the first indicator built on volume",
-      ],
-    },
+      "On-balance volume (OBV) is a running total of trading volume. The volume of a period is added when the price closes higher and subtracted when the price closes lower. Analysts read a rising line as volume that supports a price rise.\n\nThis example is based on simulated daily data because trading volume is not available from an open source. The price and the OBV line both reach their peak on 20 August and decline afterwards.\n\nOnly the direction of the line is meaningful, because its level depends on the start date. Chaikin money flow is more suitable for a comparison between securities.",
+    components: [
+      "OBV line: the running total of volume, in millions",
+      "Volume columns: the daily volume, green for rising days and red for falling days",
+      "Candles: the simulated daily price in the top panel",
+      "Marker P: the peak of the OBV line",
+      "Common time axis: the trading days of all three panels",
+    ],
+    bestFor: [
+      "Equity trading: volume behind a price rise",
+      "Fund management: accumulation of a share before company news",
+      "Crypto research: volume trend during a rally",
+      "Stock screening: shares with a price high but no OBV high",
+      "Technical training: the principle of volume-based indicators",
+    ],
   },
   "awesome-oscillator": {
     description:
-      "Forget the name, it's a plain tool. It subtracts a long average of the price from a short one and draws the result as columns. Above zero the last weeks were higher than usual, and below zero lower. Green means the column grew, red means it shrank. In the example the columns stand tallest in December 2025, months before the dollar reached its high in yen. So the fastest part of a climb often comes well before the top. Pins mark patterns that some traders follow, and there are many of them, so don't take each one seriously. MACD does nearly the same and is better known.",
-    bestFor: {
-      intro: "It compares the push of the latest weeks with the long run.",
-      points: [
-        "Trading: momentum with one row of columns",
-        "Currency desks: the pace of a pair",
-        "Crypto: when a rally loses speed",
-        "Trading apps: one more choice in the indicator list",
-        "Teaching: speed and price are not the same",
-      ],
-    },
+      "The awesome oscillator measures momentum as the difference between a short and a long moving average. The averages cover 5 and 34 periods and use the midpoint between the high and the low. A value above zero means that recent prices are higher than the longer average.\n\nThis example calculates the oscillator from weekly rates of the dollar in yen. The highest column appears in December 2025, more than seven months before the rate reached its peak. Momentum can therefore decline long before a price does.\n\nThe markers identify patterns that occur often, so a single marker carries little information. MACD follows the same principle and is more widely known.",
+    components: [
+      "Green columns: values higher than in the previous week",
+      "Red columns: values lower than in the previous week",
+      "Zero line: the level at which both averages are equal",
+      "Marker Z: a change between positive and negative values",
+      "Markers S and T: the patterns known as saucer and twin peaks",
+      "Candles: the weekly rate above the oscillator",
+    ],
+    bestFor: [
+      "Currency trading: acceleration and slowdown of a pair",
+      "Cryptocurrency: decline in momentum during a price rally",
+      "Futures trading: change of momentum in stock index contracts",
+      "Brokerage apps: an entry in the list of momentum indicators",
+      "Technical analysis courses: recognition of saucer and twin peaks patterns",
+    ],
   },
   "keltner-channels": {
     description:
-      "A band around the price, like Bollinger's, but built from the usual size of a week's move. That makes it smoother, because one big jump hardly changes it. When the price closes outside, something out of the ordinary is going on. The example marks two such weeks, both upward, in October 2025 and in June 2026. After the first one the dollar went on climbing for months. After the second the rise lasted about a month, and then it fell hard. So a close outside tells you about strength today, and not about how long it lasts. To spot the quiet times, use the volatility squeeze.",
-    bestFor: {
-      intro: "It flags the weeks when a price leaves its normal range.",
-      points: [
-        "Trading: the start of a strong move",
-        "Currency desks: a pair that breaks out",
-        "Commodities: oil or gas after a shock",
-        "Quality control: a process that leaves its limits",
-        "Research: calm and unusual weeks",
-      ],
-    },
+      "Keltner Channels are two lines above and below an exponential moving average of a price. The distance is a multiple of average true range, which changes slowly. A single large movement therefore affects Keltner Channels less than Bollinger Bands.\n\nThis example uses a 20-week average and a distance of two average true ranges for the dollar in yen. After the marked close of October 2025, the rate rose for months. After the marked close of June 2026, the rise lasted about one month and a sharp fall followed.\n\nA close outside the channel shows current strength, not how long a movement will last. A volatility squeeze chart is a better choice for the identification of calm periods.",
+    components: [
+      "Upper channel line: the average plus two average true ranges",
+      "Lower channel line: the average minus two average true ranges",
+      "Center line: the exponential average of the weekly close over 20 weeks",
+      "Candles: weekly rates in relation to the channel",
+      "Arrow markers: the first close outside the channel after ten weeks inside",
+    ],
+    bestFor: [
+      "Commodity trading: oil prices after a supply disruption",
+      "Foreign exchange: first close of a pair outside its usual range",
+      "Process engineering: measurements that leave their expected range",
+      "Volatility research: calm and exceptional weeks in a price history",
+      "Grain trading: wheat prices during a drought",
+    ],
   },
   "price-channels": {
     description:
-      "The upper line is the highest price of the last 20 weeks, and the lower line is the lowest. Nothing is averaged, so you can check it with a pencil. As long as no record is broken, the lines are flat. A close beyond them is a breakout. Between January 2025 and December 2026 there are three. The one of October 2025, at 152 yen, came early in a long rise. The one of August 2026 pointed down, a week before the dollar turned up again. Breakouts look good in hindsight and fail often. For a band that also shows how nervous the price is, use Bollinger Bands.",
-    bestFor: {
-      intro: "It shows when a price has set a new high or low for its period.",
-      points: [
-        "Trading: a classic rule for breakouts",
-        "Commodities: highest price of the last months",
-        "Energy: record demand of the season",
-        "Weather: warmest and coldest day of the month",
-        "Sales: best and worst week of the quarter",
-      ],
-    },
+      "Price channels show the highest and the lowest price of a fixed number of past periods. The lines stay flat until the price sets a new extreme. A close beyond a line is called a breakout.\n\nThis example uses the 20 weeks before each candle for the dollar in yen. The breakout of October 2025, at 152 yen, came early in a long rise. The downward breakout of August 2026 came one week before the decline ended.\n\nMany breakouts are not followed by a longer movement, and the channel does not measure volatility. Bollinger Bands are more suitable when volatility is of interest.",
+    components: [
+      "Upper line: the highest rate of the previous 20 weeks",
+      "Lower line: the lowest rate of the previous 20 weeks",
+      "Middle line: the midpoint between the upper and the lower line",
+      "Candles: the weekly rate inside the channel or beyond it",
+      "Arrow markers: closes beyond the channel in a new direction",
+    ],
+    bestFor: [
+      "Systematic trading: breakout rules based on 20-day extremes",
+      "Procurement: highest and lowest purchase price of recent months",
+      "Grid operation: record electricity demand of the season",
+      "Climate monitoring: temperature records over a moving period",
+      "Sales reporting: best and weakest week of the quarter",
+    ],
   },
   "zig-zag": {
     description:
-      "Here the chart does what you do with a pencil: it joins the highs and the lows and skips the rest. A move counts only if it is larger than 3%. In the example, two years of the dollar in yen shrink to six straight lines. Down almost 10% by April 2025, then up 11% until January 2026, and so on. Higher highs and higher lows, that's what a rise looks like. The last line is a guess, because the turn isn't confirmed. So use it to describe the past, and never as a signal. For the trend of today, take a moving average.",
-    bestFor: {
-      intro: "It keeps the big swings and drops the small ones.",
-      points: [
-        "Trading: the waves of a market",
-        "Research: how large and how long moves were",
-        "Reports: a short story of the year",
-        "Commodities: booms and slumps of a metal",
-        "Teaching: what a higher low is",
-      ],
-    },
+      "Zig zag is an indicator that connects the main highs and lows of a price with straight lines. A new line starts only when the price reverses by a set percentage. Smaller movements are ignored.\n\nThis example uses a threshold of 3% for the weekly close of the dollar in yen, which reduces two years to six lines. The first line is a fall of almost 10% to April 2025. The second line is a rise of 11% to January 2026.\n\nThe last line is provisional because its end point is not yet confirmed. Zig zag therefore describes the past and is not suitable as a signal. A moving average is a better choice for the current trend.",
+    components: [
+      "Zig zag line: movements of 3% or more between two turning points",
+      "Marker H: a high, with the change since the previous turning point",
+      "Marker L: a low, with the change since the previous turning point",
+      "Last segment: a movement that is not yet confirmed",
+      "Candles: the weekly data behind the simplified line",
+    ],
+    bestFor: [
+      "Equity research: size and duration of past market movements",
+      "Annual reports: main phases of a share price in one year",
+      "Metals markets: sequence of rises and declines in the copper price",
+      "Risk modeling: sample of historical declines above a threshold",
+      "Trading courses: higher highs and higher lows in a rising trend",
+    ],
   },
   "cumulative-profit-and-loss": {
     description:
-      "Would this rule have made money? The upper panel adds up the results week by week, and the lower one shows each week alone. Here the rule is simple: hold 10,000 dollars after each week that closes above its 10-week average, and nothing otherwise. The honest answer for 2026 is no. It ends with a loss of 43,700 yen. One week in late July cost 45,500 on its own, so without it the year would have been slightly positive. That's what the two panels are for. It's a test of the chart and not advice. To see how deep the losses went, add a drawdown chart.",
-    bestFor: {
-      intro: "It adds up what was made or lost, and shows which weeks did it.",
-      points: [
-        "Trading: a rule before real money is used",
-        "Funds: results of a strategy by month",
-        "Projects: monthly surplus and running balance",
-        "Retail: profit of a shop since it opened",
-        "Betting markets: a season, week by week",
-      ],
-    },
+      "Cumulative profit and loss is the running total of the results of an investment or a rule. The chart combines this total with the gain or loss of each period, so readers can identify the periods with the largest effect.\n\nThis example tests a rule for 2026 that holds $10,000 in each week after a close above the 10-week average. The rule ends the year with a loss of 43,700 yen. One week in late July lost 45,500 yen, which is more than the total loss.\n\nThe rule illustrates the chart and is not investment advice. A drawdown chart is more suitable for the depth and duration of losses.",
+    components: [
+      "Running total: the sum of all weekly results so far, in yen",
+      "Green columns: weeks with a gain",
+      "Red columns: weeks with a loss",
+      "Plus and minus markers: the best and the worst week",
+      "Shared time axis: the 50 weeks of 2026 in both panels",
+    ],
+    bestFor: [
+      "Quantitative trading: historical test of a strategy before use",
+      "Fund reporting: contribution of each month to the annual result",
+      "Project finance: monthly surplus and cumulative balance",
+      "Retail: profit of a branch since its opening",
+      "Proprietary trading: daily result of a desk and its total for the quarter",
+    ],
   },
   "logarithmic-price": {
     description:
-      "On a normal scale, a step from 10 to 20 dollars is as tall as one from 100 to 110. On a logarithmic one, it's as tall as the step from 100 to 200, because both double the price. For long histories that is fairer. The example has the oil price since 1987, on both scales. At the top, the fall of 1998 looks like nothing. Below you see that oil lost 59% of its value then, not much less than the 70% of 2008. A log scale can't show zero or negative numbers. For a year or two, or for readers who don't know it, use a plain scale.",
-    bestFor: {
-      intro: "It lets you compare rises and falls in percent, decades apart.",
-      points: [
-        "Investors: a share since the company went public",
-        "Commodities: decades of oil or gold",
-        "Crypto: a coin that grew a hundredfold",
-        "Startups: users from the first ten to a million",
-        "Science: growth of anything that doubles",
-      ],
-    },
+      "A logarithmic price chart uses a scale on which equal distances represent equal percentage changes. A rise from 10 to 20 dollars has the same height as a rise from 100 to 200 dollars. On a linear scale, the second rise is ten times as high.\n\nThis example shows the price of Brent crude oil since 1987 on both scales. The 59% fall that ended in 1998 is barely visible on the linear scale. The logarithmic scale shows that this fall was not much smaller than the 70% fall of 2008.\n\nA logarithmic scale cannot represent zero or negative values. A linear scale is a better choice for a period of one or two years and for readers who do not know logarithms.",
+    components: [
+      "Upper line: the monthly price on a linear scale",
+      "Lower line: the same price on a logarithmic scale",
+      "Markers: the lowest point of each fall of 40% or more",
+      "Price axes: dollars a barrel on both scales",
+      "Time axis: the months since May 1987",
+    ],
+    bestFor: [
+      "Long-term investing: a share price since the initial public offering",
+      "Energy economics: oil price shocks over several decades",
+      "Cryptocurrency: price history of a coin that grew a hundredfold",
+      "Venture capital: user growth of a young company",
+      "Epidemiology: case numbers during exponential growth",
+    ],
   },
   "point-and-figure": {
     description:
-      "It looks like tic-tac-toe, but with prices. A column of X means the price is rising, a column of O means it's falling, and every box is one yen. A new column begins only when the price turns by three boxes. So 492 days of the dollar fit into 17 columns. The second one is a long row of O's from 157 down to 141, all of early 2025 in one stroke. Gold boxes mark where a column goes beyond the last one of its kind. People drew this by hand once, and it is still good for levels. Time is missing. If you need dates, use candles.",
-    bestFor: {
-      intro: "It shows where a price breaks its old highs and lows, and ignores everything else.",
-      points: [
-        "Trading: price targets the old way",
-        "Currency desks: support and resistance of a pair",
-        "Commodities: long moves on one page",
-        "Research: comparing markets without a calendar",
-        "Teaching: a chart you can draw yourself",
-      ],
-    },
+      "A point and figure chart shows price movement in columns of X and O, without a time axis. A column of X represents a rising price, and a column of O represents a falling price. A new column starts only after a reversal of a set number of boxes.\n\nThis example uses boxes of one yen and a reversal of three boxes. The 492 daily rates of the dollar form 17 columns. The second column shows the fall from 157 to 141 yen in early 2025.\n\nThe chart emphasizes price levels and contains no dates. A candlestick chart is a better choice for the timing of a movement.",
+    components: [
+      "X columns: rising rates, with one X for each yen",
+      "O columns: falling rates, with one O for each yen",
+      "Breakout boxes: the first box beyond the previous column of the same kind",
+      "Price axis: one grid line for each yen",
+      "Legend: the symbols for rising and falling columns",
+    ],
+    bestFor: [
+      "Foreign exchange: support and resistance levels of a pair",
+      "Commodities: price movements of several years on one page",
+      "Technical research: comparison of markets without calendar effects",
+      "Equity trading: breakouts above earlier highs of a share",
+      "University courses: a chart type that students can draw by hand",
+    ],
   },
   "impulse-candles": {
     description:
-      "Candles with a traffic light. Green means that trend and speed both point up, red means both point down. Blue means they disagree, and that's the color to watch. The trend comes from the 13-week average, the gray line, and the speed from MACD. In the example nine blue candles in a row start in late November 2025, and then the first red one comes. At the end of July 2026 green turns to red without any blue, because that fall came in a single week. The color no longer tells you whether the week closed higher, so explain it in the legend. For that, use normal candles.",
-    bestFor: {
-      intro: "Its colors say if trend and speed agree about a price.",
-      points: [
-        "Trading: when to do nothing",
-        "Currency desks: pairs with a clear push",
-        "Trading apps: a color mode for candles",
-        "Research: how often a trend fades before it turns",
-        "Teaching: two ideas in one color",
-      ],
-    },
+      "Impulse candles are candles colored by trend and momentum instead of price direction. Green means that both rise, and red means that both fall. Blue means that trend and momentum disagree.\n\nThis example uses a 13-week exponential average for the trend and the MACD histogram for the momentum of the dollar in yen. Nine blue candles in a row started in late November 2025, followed by a red candle. In late July 2026 the color changed from green to red without a blue candle.\n\nThe color does not show whether a week closed higher or lower than it opened. A standard candlestick chart is more suitable for that purpose.",
+    components: [
+      "Green candles: a rising average and a rising histogram",
+      "Red candles: a falling average and a falling histogram",
+      "Blue candles: one of the two measures rises while the other falls",
+      "Gray line: the exponential average of 13 weeks",
+      "Color key: the meaning of the three colors, inside the chart",
+    ],
+    bestFor: [
+      "Momentum trading: weeks when trend and momentum point in one direction",
+      "Foreign exchange: identification of pairs with a clear direction",
+      "Brokerage apps: a color mode for candles that includes two indicators",
+      "Market research: frequency of neutral phases before a reversal",
+      "Technical training: combination of two indicators in one color",
+    ],
   },
   "moving-average-ribbon": {
     description:
-      "Take eight averages instead of one, from 5 weeks to 40, and draw them together. In a strong trend they spread like a fan. When the trend gets tired, they come together and start to cross. So you read the shape and not the single lines. In the example the fan opens in autumn 2025 and stays open for most of a year. In October and November 2026 it folds up, and the fastest line crosses the slowest three times within a few weeks. That's how a market without direction looks. Eight colors are a lot on a small screen. If you only need the signal, two averages do it.",
-    bestFor: {
-      intro: "It shows how healthy a trend is by the shape of a fan.",
-      points: [
-        "Trading: strong trends at first sight",
-        "Currency desks: when a pair goes sideways",
-        "Crypto: long runs and their end",
-        "Energy: demand over short and long spans",
-        "Teaching: how the length of an average matters",
-      ],
-    },
+      "A moving average ribbon is a group of moving averages with different lengths on one price chart. The averages spread apart during a strong trend and converge when the trend weakens. The shape of the group is more important than any single line.\n\nThis example draws eight averages over 5 to 40 weeks for the dollar in yen. The ribbon opened in autumn 2025 and stayed open for most of a year. In October and November 2026 the fastest average crossed the slowest three times, which is typical of a market without direction.\n\nEight lines are difficult to distinguish on a small screen. A moving average crossover chart is a better choice when only the change of direction matters.",
+    components: [
+      "Average lines: eight exponential averages in steps of five weeks",
+      "Close line: the weekly close, drawn as a thicker line",
+      "Marker U: a cross of the 5-week average above the 40-week average",
+      "Marker D: a cross of the 5-week average below the 40-week average",
+      "Legend: the length of each average",
+    ],
+    bestFor: [
+      "Trend trading: strength of a trend from the distance between averages",
+      "Foreign exchange: transition of a pair from a trend to a sideways phase",
+      "Cryptocurrency: start and end of a long rise",
+      "Utilities: electricity demand over short and long periods",
+      "Investor education: influence of the averaging period on the result",
+    ],
   },
   "pivot-points": {
     description:
-      "Last month's prices are enough to calculate five levels for this month. The middle one is the pivot. Two levels lie above it and two below. Everybody who does the sum gets the same lines, and that's why people watch them. The steps on the chart show how the levels change with each month. In the week of 31 March 2025 the dollar closed below the first support and fell further. After the same signal in late April 2026 it soon turned up. The levels are a map and not a forecast. For prices where the market really turned, look at events and levels.",
-    bestFor: {
-      intro: "It gives you the prices to watch this month, from last month's numbers.",
-      points: [
-        "Day trading: levels before the market opens",
-        "Currency desks: a plan for the week",
-        "Brokers: the morning note to clients",
-        "Commodities: levels for a contract",
-        "Trading apps: lines that update by themselves",
-      ],
-    },
+      "Pivot points are price levels for one period that are calculated from the high, low and close of the previous period. The central level, the pivot, is the average of these prices. Support levels are below the pivot, and resistance levels are above it.\n\nThis example calculates five levels for each month from the month before, for the dollar in yen. In the week of 31 March 2025 the rate closed below the first support level and fell further. After the same signal in late April 2026, the rate soon rose again.\n\nPivot points follow a fixed formula and do not predict a reversal. A chart with events and levels is more suitable for prices at which a market has turned in the past.",
+    components: [
+      "Pivot: the average of the high, low and close of the previous month",
+      "Support 1 and 2: two levels below the pivot",
+      "Resistance 1 and 2: two levels above the pivot",
+      "Marker R: a close above the first resistance level",
+      "Marker S: a close below the first support level",
+      "Candles: weekly rates in relation to the monthly levels",
+    ],
+    bestFor: [
+      "Day trading: reference levels before the market opens",
+      "Brokerage research: price levels in a morning report to clients",
+      "Foreign exchange: a weekly outlook with levels that readers can verify",
+      "Futures trading: monthly levels for a grain contract",
+      "Trading platforms: levels that update at the start of each month",
+    ],
   },
   "candlestick-patterns": {
     description:
-      "Some shapes of candles have names, and people have looked for them for a long time. A hammer has a long tail below, because the price fell and came back. A doji has almost no body, because nobody won. This chart shows five of them with a light band behind each. The prices are simulated, made by hand, since a real market seldom offers five clean ones in a row. Each comes with the move you would hope for afterwards. In real life it often doesn't. So treat a pattern as a hint and look for a second reason, such as an old support level or heavy volume.",
-    bestFor: {
-      intro: "It explains what those candle names mean, and what they look like.",
-      points: [
-        "Teaching: the lesson after the basics",
-        "Trading apps: a help page for new users",
-        "Trading: a checklist for turning points",
-        "Books: a page with examples",
-        "Research: a test of whether patterns work",
-      ],
-    },
+      "Candlestick patterns are named shapes of one or more candles that traders associate with a possible turn in price. A hammer has a long lower wick because the price fell and then recovered. A doji has almost no body because the open and the close are nearly equal.\n\nThis example marks five patterns in simulated prices. The prices were created by hand because a real market rarely contains five clear patterns in a row.\n\nA pattern does not determine the next movement, and the expected turn often does not occur. Analysts therefore combine a pattern with other evidence, for example a support level or high volume.",
+    components: [
+      "Candles: 23 days of simulated prices",
+      "Shaded bands: the candles that belong to each pattern",
+      "Pattern names: labels from hammer to shooting star",
+      "Price axis: the scale of the simulated prices",
+      "Tooltip: the four prices of a day",
+    ],
+    bestFor: [
+      "Investor education: a visual reference for pattern names",
+      "Brokerage apps: a help page for new clients",
+      "Technical publishing: illustrations in a book on chart analysis",
+      "Quantitative research: statistical tests of pattern reliability",
+      "Analyst training: exercises in pattern recognition",
+    ],
   },
   "adx-trend-strength": {
     description:
-      "ADX tells you how strong a trend is and says nothing about its direction. For that there are two more lines, green for the buyers and red for the sellers. Above 25 most people speak of a trend. Below that the market drifts, and trend signals are often wrong. In the example the dark line passes 25 in November 2025 and stays above it until May. But look at spring 2025. The dollar fell by 15 yen, and ADX never got past 25. It is slow, because it averages over 14 weeks, twice. When you want to know early that a move is starting, watch the price channel.",
-    bestFor: {
-      intro: "It answers whether there is a trend worth following at all.",
-      points: [
-        "Trading: which rule fits this market",
-        "Currency desks: sort pairs into trending and drifting",
-        "Funds: when trend strategies tend to work",
-        "Commodities: the strength of a boom",
-        "Screeners: markets that are on the move",
-      ],
-    },
+      "The average directional index (ADX) measures the strength of a trend on a scale from 0 to 100, regardless of direction. Analysts commonly read a value above 25 as a trend. Two additional lines, +DI and -DI, show the strength of upward and downward movement.\n\nThis example calculates ADX over 14 weeks for the dollar in yen. ADX rose above 25 in November 2025 and stayed above this level until May 2026. In early 2025 the rate fell by 15 yen, but ADX did not reach 25.\n\nADX reacts slowly because the calculation smooths the data twice. Price channels are a better choice for early signs of a new movement.",
+    components: [
+      "ADX line: the strength of the trend over 14 weeks",
+      "Green line, +DI: the strength of upward movement",
+      "Red line, -DI: the strength of downward movement",
+      "Dashed line: the threshold of 25",
+      "Markers T and D: weeks when ADX rises above or falls below 25",
+      "Markers B and S: weeks when +DI and -DI cross, shown on the candles",
+    ],
+    bestFor: [
+      "Strategy selection: choice between trend rules and range rules",
+      "Foreign exchange: separation of trending pairs from sideways pairs",
+      "Fund management: market phases that suit trend-following strategies",
+      "Energy markets: strength of a price rise in natural gas",
+      "Stock screening: shares with an ADX value above 25",
+    ],
   },
   "relative-strength-ratio": {
     description:
-      "Divide one price by another and you see who is doing better. When the line rises, the first one is ahead, even if both are falling. The example divides the yen by the euro, both in US dollars, for 2026. Both lost against the dollar. But the euro lost more, so the ratio climbs to 106 by December, which means the yen did about 6% better. The turn came at the end of August. Don't mix this up with RSI, which compares a price only with its own past. For more than two at a time, use the performance comparison.",
-    bestFor: {
-      intro: "It picks the better of two, whatever the market did.",
-      points: [
-        "Funds: a share against its index",
-        "Trading: one bank against another",
-        "Commodities: gold against silver",
-        "Treasury: two currencies you hold",
-        "Retail: a store against the chain average",
-      ],
-    },
+      "A relative strength ratio divides the price of one asset by the price of another. A rising line means that the first asset performs better than the second, even when both lose value.\n\nThis example compares the yen with the euro, both priced in dollars, for 2026. Both currencies lost value, but the euro lost more. The ratio started at 100 and reached 106 in December, which means that the yen performed about 6% better.\n\nThe ratio differs from the relative strength index (RSI), which compares a price only with its own past. A performance comparison chart is more suitable for more than two assets.",
+    components: [
+      "Upper lines: the value of the yen and the euro, with 2 January set to 100",
+      "Ratio line: the value of the yen divided by the value of the euro",
+      "Average line: the 10-week average of the ratio",
+      "Dashed line: the level of 100, where both currencies perform equally",
+      "Markers A and B: lasting crosses of the ratio above and below its average",
+    ],
+    bestFor: [
+      "Fund management: a share in relation to its benchmark index",
+      "Pair trading: performance of one bank share against another",
+      "Precious metals: gold price in relation to the silver price",
+      "Treasury: relative value of two cash holdings",
+      "Retail management: revenue of one store against the chain average",
+    ],
   },
   "mini-chart-grid": {
     description:
-      "Twelve small charts on one page, all the same size and without axes. You don't read them, you let your eyes run over them, and the odd one catches you. Each is a currency pair over the last 26 weeks, with its change in the title. The Mexican one climbs hardest, with 15.8%. The Korean one falls all the way, by 12.8%, and the yen ends where it started. Every chart has its own scale. So a pair that moved 1% can look as dramatic as one that moved 15, and only the number in the title helps. To compare sizes, put them on one axis as a performance comparison.",
-    bestFor: {
-      intro: "It helps you find the one of many that deserves a closer look.",
-      points: [
-        "Trading: a watch list on one screen",
-        "Currency desks: all pairs before the morning call",
-        "IT: the same metric for every server",
-        "Retail: sales of each store",
-        "Public health: cases by state",
-      ],
-    },
+      "A mini chart grid shows many small charts of equal size on one page. The charts omit axes and labels, so readers compare shapes and find exceptions quickly.\n\nThis example shows 12 currency pairs over the last 26 weeks, with the change of each pair in its title. The dollar rose by 15.8% against the Mexican peso and fell by 12.8% against the Korean won. The yen rate ended almost where it started.\n\nEach chart has its own scale, so a change of 1% can look as large as a change of 15%. A performance comparison chart is a better choice for a comparison of sizes.",
+    components: [
+      "Small charts: 26 weekly candles for each currency pair",
+      "Titles: the currency pair and its change in percent",
+      "Title color: green for a rise and red for a fall",
+      "Tooltip: the open and the close of a week",
+    ],
+    bestFor: [
+      "Brokerage: a watch list with 12 markets on one screen",
+      "Currency research: overview of all pairs before a morning meeting",
+      "IT operations: the same metric for every server",
+      "Retail: weekly sales of each store",
+      "Public health: reported cases by region",
+    ],
   },
   "three-line-break": {
     description:
-      "Another Japanese chart without a calendar. A new block comes only when the price closes beyond the last one. To change color it has to pass the last three blocks, and that's a high bar. So small dips don't show up at all. In the example, 492 daily rates of the dollar become 121 blocks, 72 up and 49 down. When the color changes, something has really happened. The price for this patience is that the change comes late, after a good part of the move. The number of blocks isn't fixed by a step in yen, as with renko, but by the prices themselves. For exact timing, use candles.",
-    bestFor: {
-      intro: "It tells a real turn from a pause.",
-      points: [
-        "Trading: staying in until a real reversal",
-        "Currency desks: long trends of a pair",
-        "Commodities: a calm view of a metal",
-        "Research: how long trends last",
-        "Teaching: charts from before the computer",
-      ],
-    },
+      "A three line break chart shows price movement in blocks, without a time axis. A new block appears when the price closes beyond the last block. A change of color requires a close beyond the last three blocks, so small corrections do not appear.\n\nThis example draws 121 blocks from 492 daily rates of the dollar in yen. The chart contains 72 rising blocks and 49 falling blocks.\n\nA reversal appears late, after a considerable part of the movement. Unlike a renko chart, a three line break chart has no fixed block size. A candlestick chart is more suitable for exact timing.",
+    components: [
+      "Green blocks: closes above the earlier blocks",
+      "Red blocks: closes below the earlier blocks",
+      "Block height: the size of the movement in yen",
+      "Block axis: the order of the blocks, without dates",
+      "Tooltip: the date and the price range of a block",
+    ],
+    bestFor: [
+      "Position trading: reversals that exceed the last three movements",
+      "Foreign exchange: long trends without small corrections",
+      "Commodities: simplified price history of silver",
+      "Market research: typical length of a trend",
+      "Financial history: Japanese charting methods from before the computer",
+    ],
   },
   "anchored-vwap": {
     description:
-      "Pick a day that mattered and ask what people have paid on average since then. That's one line. This chart has three, and the first starts on the day of an earnings report. The prices and the volume are simulated, because no open source publishes trading volume. At the end the price is $108.08 and all three lines are above it. So the average buyer since each of those days is losing money, and some may sell once they get back to zero. The start day is your choice, and it decides the result. For the average of one trading day, use plain VWAP.",
-    bestFor: {
-      intro: "It shows if the buyers since a certain day are winning or losing.",
-      points: [
-        "Trading: price paid since the last results",
-        "Funds: how the buyers of a new share are doing",
-        "Crypto: average cost since a crash",
-        "Research: who is under water after a peak",
-        "Investor relations: the mood since a big announcement",
-      ],
-    },
+      "Anchored VWAP is the volume-weighted average price since a selected date. The date usually marks an event, for example an earnings report. A price below the line means that the average buyer since that date has a loss.\n\nThis example draws three averages over simulated prices, because no open source publishes trading volume. On the last day the price is $108.08, and all three lines are above it. The average buyer since each start date therefore has a loss.\n\nThe result depends on the selected date. An intraday chart with VWAP is a better choice for the average of a single trading day.",
+    components: [
+      "Line since earnings: the average price paid from the earnings report on 17 June",
+      "Line since the low: the average price paid from the summer low on 29 June",
+      "Line since the high: the average price paid from the highest price on 20 August",
+      "Candles: simulated daily prices",
+      "Lettered markers: the start date of each average",
+    ],
+    bestFor: [
+      "Equity research: average price paid since the latest results",
+      "Initial public offerings: result of early buyers after the listing",
+      "Cryptocurrency: average purchase price since a market crash",
+      "Fund management: price level of recent buyers in a large holding",
+      "Investor relations: market response since a strategic announcement",
+    ],
   },
   "volatility-squeeze": {
     description:
-      "Quiet markets don't stay quiet. This chart finds those times and shades them. Under the hood it compares two bands, and when Bollinger's fits inside Keltner's, the market is unusually calm. The columns below show which way the pressure goes. In the example there are two quiet times. The first lasted 16 weeks and ended in October 2025. In the two months after that the dollar went from 153 to about 157 yen. The end of a squeeze tells you that something is moving, and only the columns hint at the direction. For everyday use, Bollinger Bands alone are easier to explain.",
-    bestFor: {
-      intro: "It spots the calm that may come before a larger move.",
-      points: [
-        "Trading: a list of markets to watch",
-        "Options: periods when protection is cheap",
-        "Currency desks: pairs that have gone to sleep",
-        "Crypto: the calm before a jump",
-        "Research: how long quiet times last",
-      ],
-    },
+      "A volatility squeeze is a period when Bollinger Bands lie inside Keltner Channels. This position means that the price varies unusually little. Traders observe such periods because a larger movement can follow.\n\nThis example marks two squeezes in the weekly rate of the dollar in yen. The first lasted 16 weeks and ended in October 2025. In the following two months the rate rose from 153 to about 157 yen.\n\nThe end of a squeeze shows that the price varies more again, but not in which direction. Only the momentum columns indicate a direction. Bollinger Bands alone are easier to explain to a general audience.",
+    components: [
+      "Shaded periods: the weeks of each squeeze",
+      "Momentum columns: direction and speed of the price in the lower panel",
+      "Column color: green above zero and red below zero, paler when momentum fades",
+      "Markers S and B: the start and the end of a squeeze",
+      "Candles: the weekly rate during and after quiet periods",
+    ],
+    bestFor: [
+      "Options trading: quiet phases in an equity index",
+      "Foreign exchange: a watch list of pairs with little movement",
+      "Crypto trading: consolidation phases of a coin",
+      "Volatility research: duration of calm periods in different markets",
+      "Commodity trading: narrow price ranges in sugar and coffee futures",
+    ],
   },
   "chaikin-money-flow": {
     description:
-      "Where in the day's range did the price close, and how much was traded? Put both together over 20 days and you get this. Green columns mean most trading happened on days that closed near the high, a sign of buying. Red means the opposite. The prices and the volume are simulated, because no open source publishes trading volume. In this made-up share the columns turn red on 10 September and grow to −24%, while the price is on its way down. A value near zero says nothing, so don't read too much into small ones. If you want the raw running total, use on-balance volume.",
-    bestFor: {
-      intro: "It weighs buyers against sellers over the last month.",
-      points: [
-        "Trading: is the rise supported by money?",
-        "Funds: early signs of selling",
-        "Crypto: pressure behind a coin",
-        "Research: comparing shares of different size",
-        "Trading apps: a panel below the price",
-      ],
-    },
+      "Chaikin money flow (CMF) measures buying and selling pressure from the position of each close within its daily range. The indicator weights this position by volume over 20 days. Values above zero indicate buying pressure, and values below zero indicate selling pressure.\n\nThis example applies the indicator to simulated prices and volume, because real volume is not published as open data. The columns turn negative on 10 September and reach -24% while the price declines.\n\nValues close to zero carry little information. On-balance volume is a better choice for a running total of volume.",
+    components: [
+      "Green columns: net buying pressure over 20 days",
+      "Red columns: net selling pressure over 20 days",
+      "Percentage axis: money flow as a share of the total volume",
+      "Candles: the simulated daily price above the indicator",
+      "Markers B and S: changes of sign that last for two weeks or more",
+    ],
+    bestFor: [
+      "Equity research: comparison of shares with different trading volumes",
+      "Institutional sales: demand for a share over one month",
+      "Cryptocurrency: pressure behind a price change",
+      "Brokerage apps: an optional volume panel below the price",
+      "Fund trading: demand for an exchange-traded fund during a market decline",
+    ],
   },
   "multi-timeframe-view": {
     description:
-      "The same price appears three times here, in longer and longer periods. Start with the quarters on the right, because they show the big picture. Then go left for the details. The shaded parts cover the same weeks in all of them, so you never get lost. In the example the fall of summer 2026 runs from the top of the weekly chart almost to the bottom. In the quarterly one it fits into a single candle. That's a healthy thing to see before anyone panics. Each chart has its own scale, so compare the shapes. When space is short, one chart with a zoom does the job.",
-    bestFor: {
-      intro: "It puts a scary week into the long run.",
-      points: [
-        "Trading: the long trend before the entry",
-        "Investors: a cool head after bad news",
-        "Currency desks: short and long view of a pair",
-        "Energy: today's price against the season",
-        "Sales: this week against the year",
-      ],
-    },
+      "A multi-timeframe view shows one price in several charts with different period lengths. The long periods show the general trend, and the short periods show recent detail.\n\nThis example shows the dollar in yen in weekly, monthly and quarterly candles. The decline of summer 2026 covers almost the full range of the weekly chart. In the quarterly chart, the same decline fits into a single candle.\n\nEach chart has its own scale, so the views are comparable in shape but not in size. One chart with a zoom function is more suitable when space is limited.",
+    components: [
+      "Weekly chart: the last 44 weeks",
+      "Monthly chart: the last 24 months",
+      "Quarterly chart: the last 16 quarters",
+      "Shaded area: the weeks of the weekly chart within the longer views",
+      "Candles: the range of rates in one week, month or quarter",
+    ],
+    bestFor: [
+      "Swing trading: long-term trend behind a short-term movement",
+      "Private banking: a recent decline in its historical context",
+      "Treasury: short and long view of an exchange rate on one page",
+      "Energy procurement: current gas price against previous seasons",
+      "Business intelligence: weekly revenue beside monthly and quarterly results",
+    ],
   },
   "pitchfork": {
     description:
-      "Think of the prongs of a fork: three lines that run parallel. You choose three turning points. The middle line starts at the first and goes through the center between the other two. The idea is that the price swings around the middle and stays between the outer ones. In the example, the dollar in yen ends 2026 right next to the middle line, 161.67 against 162.08. With only three points it's easy to see what you want to see. Another choice gives another fork. If you prefer a line that nobody can argue about, use the trend channel, which is calculated from every price.",
-    bestFor: {
-      intro: "It draws where a price might go if it keeps its rhythm.",
-      points: [
-        "Trading: a target for the next weeks",
-        "Currency desks: the slope of a trend",
-        "Commodities: swings of oil around a middle",
-        "Research: ideas to be tested later",
-        "Teaching: how much a choice shapes a chart",
-      ],
-    },
+      "A pitchfork consists of three parallel lines that start from three turning points of a price. The middle line runs from the first point through the midpoint between the other two. The method assumes that the price moves around the middle line and stays between the outer lines.\n\nThis example applies a pitchfork to the dollar in yen, with three turning points in 2026. In the last week the rate closed at 161.67 yen, close to the middle line at 162.08 yen.\n\nThe result depends on the selected points, and other points produce different lines. A trend channel is a better choice for an objective calculation because it uses every price.",
+    components: [
+      "Middle line: a line from the first point through the midpoint of the other two",
+      "Upper and lower lines: parallels that start at the second and the third point",
+      "Markers 1 to 3: the turning points that define the lines",
+      "Candles: the weekly rate between the outer lines",
+    ],
+    bestFor: [
+      "Technical trading: possible range of a price in the coming weeks",
+      "Foreign exchange: slope of a trend between two parallel lines",
+      "Oil trading: movement of a price around a rising middle line",
+      "Quantitative research: hypotheses for a later statistical test",
+      "Trading courses: influence of the selected points on a chart",
+    ],
   },
 };

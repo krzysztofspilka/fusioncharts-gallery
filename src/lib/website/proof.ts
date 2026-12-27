@@ -24,3 +24,5 @@ export const BRANDS: readonly string[] = [
   "Google", "Boeing", "Nike", "Siemens", "Shell", "Intel", "McDonald's", "FedEx", "HSBC", "Sony", "Ford", "GE", "Airbus", "eBay", "John Deere", "Nikon",
   "Cisco", "Coca-Cola", "Honda", "Goldman Sachs", "UPS", "Nokia", "American Express", "DHL", "Volvo", "VMware", "NBC", "HP", "Wells Fargo", "Nissan", "Intuit", "Facebook",
 ];
+/** The eight best known of them, for a row that stands still. */
+export const LEADING_BRANDS: readonly string[] = ["Google", "Coca-Cola", "Boeing", "Nike", "Intel", "McDonald's", "Sony", "Ford"];

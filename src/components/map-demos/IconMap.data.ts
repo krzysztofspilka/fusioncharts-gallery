@@ -1,5 +1,5 @@
 /**
- * Nineteen great observatories at work today, of three kinds, for the Icon Map example. Positions, sizes and first-light
+ * Nineteen large observatories at work today, of three kinds, for the Icon Map example. Positions, sizes and first-light
  * years are confirmed in two sources each; see the entry's sources in `src/lib/map-demos.ts`. Heights are above sea
  * level, null where no source gives one.
  */

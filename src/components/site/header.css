@@ -18,13 +18,13 @@
   }
   [data-theme="dark"] :is(.bar, .bar-menu),
   :is(.bar, .bar-menu)[data-theme="dark"] {
-    --bar-ground: #100c1f;
-    --bar-ink: #f3f1fd;
-    --bar-quiet: #aaa4c8;
-    --bar-line: #2b2547;
-    --bar-soft: #1d1735;
+    --bar-ground: #0b0c10;
+    --bar-ink: #f1f3f8;
+    --bar-quiet: #a2a9ba;
+    --bar-line: #262a35;
+    --bar-soft: #1b1e27;
     --bar-brand: #c4a5ff;
-    --bar-tint: #2a1f4d;
+    --bar-tint: #272c39;
     --bar-mark: #f06bb5;
   }
 
@@ -79,7 +79,7 @@
   .bar-logo img {
     width: auto;
     max-width: 100%;
-    height: 27px;
+    height: 23.5px;
     object-fit: contain;
     object-position: left;
     /* The logo file has the brand's indigo. Here it is as dark as the headings. */
@@ -125,7 +125,7 @@
     opacity: 0.65;
     transition: rotate 0.2s;
   }
-  .bar-item:is(:hover, [aria-expanded="true"], [aria-current], [data-here]) {
+  .bar-item:hover {
     color: var(--bar-brand);
   }
   /* An item whose panel is open stands out as what can be pressed does. */
@@ -137,6 +137,35 @@
   }
   .bar-item[aria-expanded="true"] svg {
     rotate: 180deg;
+  }
+
+  /* The second row: the pages of the item above that is open. */
+  .bar-tabs ul {
+    display: flex;
+    gap: 1.5rem;
+    height: var(--tabs);
+    padding: 0.5rem 1rem 0;
+  }
+  .bar-tabs a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    border-block: 2px solid transparent;
+    color: var(--bar-ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: border-color 0.18s;
+  }
+  .bar-tabs a:hover {
+    border-bottom-color: var(--bar-line);
+  }
+  .bar-tabs a[aria-current] {
+    border-bottom-color: var(--bar-brand);
+    font-weight: 600;
+  }
+  .bar-tabs a:focus-visible {
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 
   /* Every panel opens in the same place, in the middle of the bar. The room above the box is part of the panel, so the pointer can cross it. */
@@ -167,20 +196,17 @@
     border-radius: 18px;
     background: var(--bar-ground);
   }
-  .bar-box:is([data-panel="AI"], [data-panel="Demos"], [data-panel="Developers"]) {
+  .bar-box:is([data-panel="Demos"], [data-panel="Developers"], [data-panel="Resources"]) {
     --side-ink: #1e0f3c;
-  }
-  .bar-box[data-panel="AI"] {
-    --side: #ff9fd0;
   }
   .bar-box[data-panel="Demos"] {
     --side: #ffd84a;
   }
+  .bar-box[data-panel="Resources"] {
+    --side: #ff9fd0;
+  }
   .bar-box[data-panel="Developers"] {
     --side: #8fe9c6;
-  }
-  .bar-box[data-panel="Enterprise"] {
-    --side: #1e0f3c;
   }
   .bar-main {
     display: grid;
@@ -212,7 +238,7 @@
     gap: 0.4rem 0.5rem;
   }
   /* Four cards have the panel to themselves, so they fill it. */
-  .bar-cards:not(:has(li:nth-child(5))) a {
+  .bar-cards:not(:has(li:nth-child(5))) :is(a, .bar-soon) {
     min-height: 7.5rem;
     padding-inline: 1.1rem;
     font-size: 1.0625rem;
@@ -221,7 +247,7 @@
     width: 4.25rem;
     height: 4.25rem;
   }
-  .bar-cards a {
+  .bar-cards :is(a, .bar-soon) {
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -248,15 +274,14 @@
   .bar-main li:nth-child(4n) {
     --pop: #e0479e;
   }
-  :is(.bar-cards, .bar-menu-cards) small {
-    display: inline-block;
-    padding: 0.15rem 0.55rem;
-    border-radius: 99px;
-    background: #ffe08a;
-    color: #1e0f3c;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
+  /* A product without a page yet: gray, and nothing to press. */
+  .bar-soon {
+    color: var(--bar-quiet);
+    cursor: default;
+  }
+  .bar-soon .product-icon {
+    filter: grayscale(1);
+    opacity: 0.55;
   }
 
   .bar-groups {
@@ -268,10 +293,9 @@
     padding: 0.25rem 0.8rem 0.5rem;
     font-size: 1.25rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.011em;
   }
-  .bar-groups a,
-  .bar-more a {
+  .bar-groups a {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -281,19 +305,9 @@
     font-weight: 500;
     line-height: 1.4;
   }
-  .bar-main :is(.bar-groups, .bar-more) a:is(:hover, :focus-visible) {
+  .bar-groups a:is(:hover, :focus-visible) {
     translate: -2px -2px;
     box-shadow: 4px 4px 0 var(--pop, #7127ea);
-  }
-  .bar-more {
-    display: flex;
-    gap: 0.25rem;
-    margin-top: 0.9rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--bar-line);
-  }
-  .bar-more a {
-    font-size: 1rem;
   }
 
   /* The block of color at a panel's end. */
@@ -311,7 +325,7 @@
     margin-top: auto;
     font-size: 1.5rem;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.017em;
     line-height: 1.15;
     text-wrap: balance;
   }
@@ -334,23 +348,11 @@
   .bar-side-go:hover svg {
     translate: 5px 0;
   }
-  .bar-side :is(.bar-side-links, .bar-logos) {
+  .bar-side .bar-logos {
     margin-bottom: auto;
   }
-  .bar-side:has(.bar-side-links, .bar-logos) > p {
+  .bar-side:has(.bar-logos) > p {
     margin-top: 0;
-  }
-  .bar-side-links a {
-    display: block;
-    padding: 0.55rem 0;
-    border-bottom: 2px solid color-mix(in srgb, var(--side-ink) 18%, transparent);
-    font-size: 1.125rem;
-    font-weight: 600;
-    transition: padding 0.18s, border-color 0.18s;
-  }
-  .bar-side-links a:hover {
-    padding-left: 0.5rem;
-    border-color: var(--side-ink);
   }
   .bar-logos {
     display: grid;
@@ -473,6 +475,10 @@
     .bar-row {
       position: relative;
     }
+    /* The first name starts where the list under it does. */
+    .bar-tabs ul {
+      padding-inline: 0.75rem;
+    }
     .bar-nav {
       display: block;
       align-self: stretch;
@@ -523,7 +529,7 @@
     padding: 0.85rem 0;
     font-size: 1.5rem;
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.014em;
     line-height: 1.2;
     cursor: pointer;
     list-style: none;
@@ -557,7 +563,9 @@
   .bar-menu-cards {
     padding-bottom: 0.9rem;
   }
-  .bar-menu .bar-menu-cards a {
+  .bar-menu .bar-menu-cards :is(a, .bar-soon) {
+    display: flex;
+    align-items: center;
     gap: 0.9rem;
     min-height: 3.75rem;
   }
@@ -567,7 +575,7 @@
     gap: 0.55rem;
     font-weight: 600;
   }
-  .bar-menu a[aria-current] {
+  .bar-menu li a[aria-current] {
     color: var(--bar-brand);
   }
   .bar-menu > .bar-button {

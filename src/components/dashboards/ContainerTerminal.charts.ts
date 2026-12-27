@@ -374,7 +374,7 @@ export function ganttSource({ s, win, mode, narrow, width, selected, levels, cla
     const hi = Math.min(b, win.to);
     return hi - lo >= 5 ? [lo, hi] : null;
   };
-  const onBar = "#0c0b14";
+  const onBar = "#0b0d12";
   const short = (name: string) => name.split(" ").slice(-1)[0];
   const sel = s.calls.find((c) => c.id === selected) ?? null;
   const tint = mode === "dark" ? "#231e3f" : "#ece8ff";

@@ -1,5 +1,5 @@
 ---
-import { FrameworkLogo } from "@/components/docs/FrameworkLogo";
+import { FrameworkLogo, logoColor } from "@/components/docs/FrameworkLogo";
 import PlainLine from "@/components/docs/PlainLine.astro";
 import { withBase } from "@/lib/base-path";
 import { thumbnailPath } from "@/lib/routes";
@@ -21,7 +21,7 @@ const { href, name, line, tint, picture, logo } = Astro.props;
 const PICTURE = "aspect-[16/9] w-full border-b border-line bg-surface";
 ---
 
-<li style={tintStyle(tint)} class="pop-tile tint-tile relative min-w-0 overflow-hidden">
+<li style={logo ? `${tintStyle(tint)}; --pop: ${logoColor(logo)}` : tintStyle(tint)} class="pop-tile tint-tile relative min-w-0 overflow-hidden">
   {
     picture && (
       <>

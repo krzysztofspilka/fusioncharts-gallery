@@ -1,36 +1,27 @@
 ---
-import "@/components/nav/demos.css";
-import { ChevronDownIcon } from "@/components/Icon";
 import { ChartNav } from "@/components/nav/ChartNav";
 import { DashboardNav } from "@/components/nav/DashboardNav";
 import { MapNav } from "@/components/nav/MapNav";
-import { NavNoMatch, NavSearch } from "@/components/nav/parts";
-import ProductIcon from "@/components/site/ProductIcon.astro";
+import { NavList, NavNoMatch, NavSearch } from "@/components/nav/parts";
 import { mapOutline } from "@/lib/map-tree";
-import { DEMOS, type Section } from "@/lib/sections";
+import { DEMOS, SECTION_HOME, type Section } from "@/lib/sections";
 
 /**
- * Every demo on the site, in one list for the frame in `Sidebar.astro`: a fold for each product, with the one being
- * read open. Only the maps are an island, as their catalog of 2,000 loads when the list needs it.
+ * Every demo of the section being read, for the frame in `Sidebar.astro`. Only the maps are an island, as their catalog
+ * of 2,000 loads when the list needs it.
  */
 interface Props {
   section: Section;
   path: string;
 }
-const { section: here, path } = Astro.props;
+const { section, path } = Astro.props;
+const noun = DEMOS[section]!;
 ---
 
-<NavSearch placeholder="Search all demos" label="Search demos" />
-<nav aria-label="Demos" class="demo-nav">
-  {DEMOS.map(({ section, label, icon }) => (
-    <details name="demos" data-nav-group data-scroll={section} open={section === here}>
-      <summary><ProductIcon icon={icon} />{label}<ChevronDownIcon size={16} /></summary>
-      <div class="demo-list">
-        {section === "maps" && <MapNav client:idle path={path} outline={mapOutline()} />}
-        {section === "dashboards" && <DashboardNav path={path} />}
-        {(section === "charts" || section === "stock") && <ChartNav category={section} path={path} />}
-      </div>
-    </details>
-  ))}
-  <NavNoMatch noun="demos" />
-</nav>
+<NavSearch placeholder={`Search ${noun}`} label={`Search ${noun}`} />
+<NavList label={SECTION_HOME[section].label}>
+  {section === "maps" && <MapNav client:idle path={path} outline={mapOutline()} />}
+  {section === "dashboards" && <DashboardNav path={path} />}
+  {(section === "charts" || section === "stock") && <ChartNav category={section} path={path} />}
+  <NavNoMatch noun={noun} />
+</NavList>

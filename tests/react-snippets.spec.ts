@@ -228,7 +228,7 @@ function svelteParts(files: CodeFile[]) {
   return { code, script, markup: code.slice(end + "\n</script>\n".length).trim() };
 }
 
-/** Demos that cover what the Svelte snippets translate: a timer feed, dragging, a globe, FusionTime, fetched data, links, a grid and maps. */
+/** Demos that cover what the Svelte snippets translate: a timer feed, dragging, a globe, FusionStock, fetched data, links, a grid and maps. */
 const SVELTE_CASES = [
   "column-chart",
   "drag-column",
@@ -302,7 +302,7 @@ test.describe("Svelte snippets", () => {
     expect(parts("drill-down-column").script).toContain("$effect(() => {\n  chart?.configureLink(linkSettings);\n});");
     // Snippets without a bound chart use no runes, so they compile in any Svelte mode.
     expect(parts("column-chart").script).not.toMatch(/\$state|\$effect/);
-    // A FusionTime chart builds its DataStore table as the other snippets do.
+    // A FusionStock chart builds its DataStore table as the other snippets do.
     expect(parts("time-series").script).toContain("data: new FusionCharts.DataStore().createDataTable(data, schema),");
     // A grid draws one chart for each item.
     expect(parts("mini-chart-grid").markup).toContain("{#each charts as item (item.name)}");

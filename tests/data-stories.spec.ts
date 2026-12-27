@@ -14,7 +14,9 @@ const readStep = async (page: Page, scene: number, step: number) =>
 
 test("the overview opens every story", async ({ page }) => {
   await visit(page, ROUTES.dataStories);
-  for (const { slug } of DATA_STORIES) await expect(page.locator("main").locator(linkTo(dataStoryHref(slug)))).toBeVisible();
+  for (const { slug } of DATA_STORIES) await expect(page.locator(".story-cards").locator(linkTo(dataStoryHref(slug)))).toBeVisible();
+  await page.getByRole("link", { name: "Read the first story" }).click();
+  await expect(page).toHaveURL(new RegExp(`${dataStoryHref(DATA_STORIES[0].slug)}$`));
 });
 
 for (const { slug } of DATA_STORIES) {

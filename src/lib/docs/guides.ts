@@ -46,7 +46,7 @@ const GUIDES: Record<string, string> = {
   "gauges/thermometer": "thermometer",
   "gauges/cylinder": "cylinder",
   "gauges/bulb": "bulb",
-  "fusiontime/overview": "timeseries",
+  "fusionstock/overview": "timeseries",
   "fusionmaps/overview": "map",
 };
 
@@ -65,5 +65,5 @@ export function guideHref(type: string): string | null {
 
 /** Where a chart type's settings are listed. FusionTime's have a written page of their own. */
 export function settingsPageHref(type: string): string {
-  return keyOf(type) === "timeseries" ? docHref("api", "fusiontime-settings") : settingsHref(settingsPageOf(type));
+  return keyOf(type) === "timeseries" ? docHref("api", "fusionstock-settings") : settingsHref(settingsPageOf(type));
 }

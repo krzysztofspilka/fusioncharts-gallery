@@ -1,0 +1,249 @@
+/* Home's part for developers: a row of tabs, and a sheet of the picked tab's color with a live chart and its code. */
+@layer theme, base, components, utilities;
+@layer components {
+.web-workbench-head {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.web-workbench-head p {
+  max-width: 40rem;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+.web-abilities {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.web-abilities button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.6rem;
+  height: 5.75rem;
+  border-radius: 1.5rem 1.5rem 0 0;
+  color: var(--web-text);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+.web-abilities svg {
+  color: color-mix(in oklab, var(--pop), var(--web-ink) 25%);
+  transition: translate 0.25s ease;
+}
+.web-abilities button:hover {
+  color: var(--web-ink);
+}
+.web-abilities button:hover svg {
+  translate: 0 -3px;
+}
+.web-abilities [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--web-ink);
+}
+/* The tab flows into the sheet: a round corner on each side of its foot. */
+.web-abilities [aria-pressed="true"]::before,
+.web-abilities [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: radial-gradient(circle at 0 0, transparent 1.45rem, var(--tint) 1.5rem);
+}
+.web-abilities [aria-pressed="true"]::before {
+  right: 100%;
+}
+.web-abilities [aria-pressed="true"]::after {
+  left: 100%;
+  scale: -1 1;
+}
+.web-abilities button:first-child::before,
+.web-abilities button:last-child::after {
+  display: none;
+}
+.web-workbench-sheet {
+  display: grid;
+  gap: 2rem;
+  padding: 1.25rem;
+  border-radius: 2rem;
+  background: var(--tint);
+  transition: background 0.25s ease;
+}
+.web-workbench-sheet[data-edge="first"] {
+  border-top-left-radius: 0;
+}
+.web-workbench-sheet[data-edge="last"] {
+  border-top-right-radius: 0;
+}
+.web-workbench-charts {
+  display: grid;
+  min-width: 0;
+  height: 25rem;
+}
+.web-workbench-chart {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  height: 25rem;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.web-workbench-chart[data-on] {
+  z-index: 1;
+  opacity: 1;
+}
+.web-workbench-chart > div {
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1rem 0.75rem 0.5rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 24px 48px -36px color-mix(in oklab, var(--pop), #000 45%);
+  transition: width 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), background 0.25s ease;
+}
+.web-workbench-chart > [data-screen] {
+  border: 0.45rem solid #17151f;
+}
+.web-workbench-chart[data-look="dark"] > div {
+  background: #0e0f1a;
+}
+.web-workbench-chart[data-look="candy"] > div {
+  background: #262a33;
+}
+.web-workbench-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.5rem 0.25rem 0.25rem;
+  animation: web-words-in 0.35s ease both;
+}
+@keyframes web-words-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.web-workbench-words h3 {
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+.web-workbench-words > p {
+  margin-top: 0.6rem;
+  color: var(--web-ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.web-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.1rem;
+}
+.web-choices button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.4rem;
+  padding: 0 0.95rem;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.65);
+  color: var(--web-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.web-choices button:hover {
+  background: #fff;
+}
+.web-choices [aria-pressed="true"],
+.web-choices [aria-pressed="true"]:hover {
+  background: #17151f;
+  color: #fff;
+}
+.web-choices [aria-pressed="false"] svg {
+  display: none;
+}
+.web-lines {
+  overflow-x: auto;
+  margin: 1.1rem 0 0.9rem;
+  padding: 0.9rem 0;
+  border-radius: 1rem;
+  background: #17151f;
+  color: #e6e3f0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.52;
+}
+.web-lines code {
+  display: block;
+  min-width: max-content;
+}
+.web-lines code > span {
+  display: block;
+  padding-inline: 1.1rem;
+}
+.web-lines [data-lit] {
+  background: rgb(255 255 255 / 0.11);
+  box-shadow: inset 3px 0 0 var(--pop);
+}
+.web-workbench-words .web-more {
+  align-self: start;
+  margin-top: auto;
+}
+@media (max-width: 63.99rem) {
+  .web-abilities {
+    grid-template-columns: none;
+    grid-auto-columns: 8.25rem;
+    grid-auto-flow: column;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .web-abilities button {
+    height: 5.5rem;
+  }
+  .web-abilities button:focus-visible {
+    outline-offset: -4px;
+  }
+  .web-workbench-sheet {
+    padding: 0.75rem 0.75rem 1.25rem;
+    border-radius: 1.5rem;
+  }
+  .web-workbench-charts,
+  .web-workbench-chart {
+    height: 21rem;
+  }
+  .web-workbench-words {
+    padding-inline: 0.5rem;
+  }
+  .web-workbench-words .web-more {
+    margin-top: 0.25rem;
+  }
+}
+@media (min-width: 64rem) {
+  .web-workbench-sheet {
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    padding: 1.5rem 2rem 1.5rem 1.5rem;
+  }
+  .web-workbench-charts,
+  .web-workbench-chart {
+    height: 27.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-workbench-words {
+    animation: none;
+  }
+  .web-workbench-chart > div,
+  .web-abilities svg {
+    transition: none;
+  }
+}
+}

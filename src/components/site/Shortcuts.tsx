@@ -5,6 +5,7 @@ import { keepTabInside } from "@/lib/modal";
 import { ROUTES } from "@/lib/routes";
 import { useTheme } from "@/components/theme";
 import { Switch } from "@/components/builder/controls";
+import { OPEN_SEARCH } from "@/lib/site";
 import { SHOW_SHORTCUTS, singleKeysOn, useSingleKeys } from "@/components/site/shortcut-keys";
 
 /** `single` marks a key pressed on its own, which the sheet's switch turns off. */
@@ -97,14 +98,11 @@ export function Shortcuts({ path, themed }: { path: string; themed: boolean }) {
           toggle();
           break;
         case "/": {
-          // The first search box on screen: the sidebar's while it shows, otherwise the page's own. A page whose own
-          // box finds more than the sidebar's marks it with `data-page-search`, and that one goes first.
-          const boxes = [...document.querySelectorAll<HTMLInputElement>('input[type="search"]')].filter(isShown);
-          const input = boxes.find((box) => "pageSearch" in box.dataset) ?? boxes[0];
-          if (input) {
-            e.preventDefault();
-            input.focus();
-          }
+          // The sidebar's search while it shows, and the site's own search otherwise.
+          e.preventDefault();
+          const box = [...document.querySelectorAll<HTMLInputElement>('input[type="search"]')].find(isShown);
+          if (box) box.focus();
+          else window.dispatchEvent(new Event(OPEN_SEARCH));
           break;
         }
         case "?":

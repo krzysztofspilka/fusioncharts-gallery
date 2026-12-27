@@ -131,8 +131,6 @@ Keep every number as it is in the table. Don't round and don't fill gaps.
 
 The assistant answers with its plan first. Check there that it leaves out the row of totals. A total drawn as a column makes all other columns very small.
 
-You can also paste the table into the [AI Builder](/ai/builder), which draws the chart without a prompt.
-
 ### Prompt to change an existing chart
 
 ```text title="Prompt"

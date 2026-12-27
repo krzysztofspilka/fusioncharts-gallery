@@ -1,4 +1,3 @@
-import { neighboursIn } from "@/lib/neighbours";
 import { ROUTES } from "@/lib/routes";
 import type { DataStory } from "@/lib/data-stories/types";
 
@@ -69,6 +68,5 @@ export const dataStoryHref = (slug: string): string => `${ROUTES.dataStories}/${
 export const DATA_STORY_PATHS: readonly string[] = DATA_STORIES.map((story) => dataStoryHref(story.slug));
 export const getDataStory = (slug: string | undefined): DataStory | undefined => DATA_STORIES.find((story) => story.slug === slug);
 
-/** The stories before and after one, for its Previous and Next links. */
-export const dataStoryNeighbours = (slug: string) =>
-  neighboursIn([...DATA_STORIES], DATA_STORIES.findIndex((story) => story.slug === slug), (story) => ({ href: dataStoryHref(story.slug), title: story.title }));
+/** The story to read after one. The last leads back to the first. */
+export const nextDataStory = (slug: string): DataStory => DATA_STORIES[(DATA_STORIES.findIndex((story) => story.slug === slug) + 1) % DATA_STORIES.length];

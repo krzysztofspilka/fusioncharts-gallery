@@ -27,7 +27,7 @@ import {
 import { dataSourceCode } from "@/lib/data-sources/sources";
 import { ROUTE_INFO, type DataSource } from "@/lib/data-sources/types";
 import { FEED_PATH } from "@/lib/edge/sample-feed";
-import { aboutSections, count, fence, heading, inline, itemLine, link, section, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
+import { aboutSection, count, fence, heading, inline, itemLine, link, section, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
 import { ROUTES } from "@/lib/routes";
 
 /** The Markdown twins of the Data sources section: the overview and each data source's page. */
@@ -170,7 +170,7 @@ export function dataSourcePageTwin(slug: string, site: MarkdownSite): string {
     site,
     [`${item.how}.`, "", `- Live page: ${link(item.name, site.url(path))}`, `- ${link("Read docs", docs.startsWith("/") ? site.url(`${docs}.md`) : docs)}`],
     [
-      ...aboutSections(about, page.steps),
+      aboutSection("data source", about),
       section("Code", ...codeLines(page.slug)),
       section("Try it", `${page.try} The live page runs on sample data.`),
       section("Sample data", ...sampleLines(page, site)),

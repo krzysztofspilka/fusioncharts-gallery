@@ -55,7 +55,7 @@ const GUIDES: readonly Guide[] = [
         ],
       },
     ],
-    closing: { heading: { first: "Know the question?", second: "See the charts" }, line: "Every type has a live demo with its code.", actions: [{ label: "Browse all charts", href: ROUTES.charts }, { label: "Read the chart guides", href: `${ROUTES.resources}#charts` }] },
+    closing: { heading: { first: "Know the question?", second: "See the charts" }, line: "Every type has a live demo with its code.", action: { label: "Browse all charts", href: ROUTES.charts } },
   },
   {
     slug: "5-tips-for-writing-chart-captions",

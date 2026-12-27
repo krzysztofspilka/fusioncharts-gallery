@@ -246,7 +246,7 @@ The class is `Charts.TimeSeriesChart`. [Time series](/docs/dotnet/time-series) h
 | `TimeMarker.AddMarker("Summer")` | Marks a date or a span |
 | `OutputTime.DayFormat` | How a day is written, with a property for each unit |
 
-`OutputTime` has a format for each unit, from `YearFormat` down to `MilliSecondFormat`. The axis shows days when the reader zooms in, and years when they zoom out. The formats take the same [codes](/docs/fusiontime/data-and-dates#date-formats) as FusionTime, such as `"%b %-d, %Y"`.
+`OutputTime` has a format for each unit, from `YearFormat` down to `MilliSecondFormat`. The axis shows days when the reader zooms in, and years when they zoom out. The formats take the same [codes](/docs/fusionstock/data-and-dates#date-formats) as FusionStock, such as `"%b %-d, %Y"`.
 
 ```csharp
 timeSeries.TimeAxis.OutputTime.MonthFormat = "%B, %Y";

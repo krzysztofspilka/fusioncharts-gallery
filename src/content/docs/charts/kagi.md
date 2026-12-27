@@ -60,7 +60,7 @@ Use a kagi chart when readers ask where a price turned, not what the price was o
 | Readers need to know how long a move took | A [line chart](/docs/charts/line-and-area) |
 | The highest and lowest price of each day matter | A [candlestick chart](/docs/charts/candlestick) |
 | Several prices, compared with each other | [One line for each](/docs/charts/multi-series) |
-| Years of prices with zoom | [FusionTime](/docs/fusiontime/overview) |
+| Years of prices with zoom | [FusionStock](/docs/fusionstock/overview) |
 
 ## Before you start
 

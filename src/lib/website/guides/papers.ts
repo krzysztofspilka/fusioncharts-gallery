@@ -36,7 +36,7 @@ const paper = ({ slug, name, description, heading, line, shape, about, covers, n
     { kind: "points", id: "covers", heading: "What it covers", ...covers },
     { kind: "points", id: "next", heading: "Read now, right here", items: next },
   ],
-  closing: { heading: { first: "Want the", second: "full paper?" }, line: "Write to us, and we'll send it to you.", actions: [ask(name), { label: "See all guides", href: ROUTES.resources }] },
+  closing: { heading: { first: "Want the", second: "full paper?" }, line: "Write to us, and we'll send it to you.", action: ask(name) },
 });
 
 const GUIDES: readonly Guide[] = [

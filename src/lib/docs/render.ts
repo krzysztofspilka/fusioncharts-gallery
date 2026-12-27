@@ -14,7 +14,7 @@ import { tokenize } from "@/lib/highlight";
  *   ` ```js program ` for the same options as a whole program in each framework,
  *   ` ```settings <type> ` for a table of chart settings and ` ```tiles ` for links;
  * - `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` callouts;
- * - `::: react vue` … `:::` for text only readers of those frameworks see.
+ * - `::: react vue` … `:::` for text about those frameworks. Several in a row share a row of tabs, a tab for each framework.
  */
 export type DocBlock =
   | { kind: "html"; html: string }
@@ -23,7 +23,13 @@ export type DocBlock =
   | { kind: "parts"; title: string; height: number; source: string; parts: ChartPart[] }
   | { kind: "settings"; type: string; object: string | null; names: string[] }
   | { kind: "tiles"; tiles: { href: string; title: string; text: string }[] }
-  | { kind: "only"; frameworks: string[]; blocks: DocBlock[] };
+  | { kind: "ways"; ways: FrameworkWay[] };
+
+/** What one framework, or several that work alike, need to know. */
+interface FrameworkWay {
+  frameworks: string[];
+  blocks: DocBlock[];
+}
 
 export interface CodeTab {
   label: string;
@@ -134,8 +140,8 @@ const CALLOUT_NAME = { NOTE: "Good to know", TIP: "Tip", WARNING: "Watch out" } 
 const unescape = (html: string) => html.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Code in colors. Plain text, such as a prompt or a folder tree, has none. */
-export const highlighted = (code: string, lang?: string) => lang === "text" ? escape(code) : tokenize(code).map(({ type, value }) => (type === "text" ? escape(value) : `<span class="tok-${type}">${escape(value)}</span>`)).join("");
+/** Code in colors. Plain text, such as a folder tree, has none. */
+export const highlighted = (code: string, lang?: string) => tokenize(code, lang || undefined).map(({ type, value }) => (type === "text" ? escape(value) : `<span class="tok-${type}">${escape(value)}</span>`)).join("");
 
 export interface RenderOptions {
   /** Turns a site address into the one links use, which adds the base path. */
@@ -198,7 +204,13 @@ export function renderDoc(markdown: string, options: RenderOptions = {}): Doc {
       const joined = joins;
       joins = false;
       if (part.kind === "text") blocks.push({ kind: "html", html: renderMarkdown(part.text, options, headings, used) });
-      else if (part.kind === "only") blocks.push({ kind: "only", frameworks: part.frameworks, blocks: draw(part.parts) });
+      else if (part.kind === "only") {
+        const way = { frameworks: part.frameworks, blocks: draw(part.parts) };
+        const last = blocks.at(-1);
+        // A framework named again starts a new row of tabs.
+        if (last?.kind === "ways" && !last.ways.some(({ frameworks }) => frameworks.some((id) => way.frameworks.includes(id)))) last.ways.push(way);
+        else blocks.push({ kind: "ways", ways: [way] });
+      }
       else {
         const { lang, flags, values, tries } = infoOf(part.info);
         if (flags.has("example")) {
@@ -235,7 +247,7 @@ export function renderDoc(markdown: string, options: RenderOptions = {}): Doc {
 
 /** Every live example of a page, those inside framework sections included. */
 export function examplesOf(blocks: DocBlock[]): Extract<DocBlock, { kind: "example" }>[] {
-  return blocks.flatMap((block) => (block.kind === "example" ? [block] : block.kind === "only" ? examplesOf(block.blocks) : []));
+  return blocks.flatMap((block) => (block.kind === "example" ? [block] : block.kind === "ways" ? block.ways.flatMap((way) => examplesOf(way.blocks)) : []));
 }
 
 /** Markdown as one plain line, cut at the end of a sentence near `limit`, for search results. */

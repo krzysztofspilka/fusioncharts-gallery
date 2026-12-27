@@ -145,7 +145,7 @@ Braces turn your data into text and back on every change. For a long list, bind 
 <div fusioncharts type="line" width="100%" height="400" dataFormat="json" datasource-dt="vm.dataSource"></div>
 ```
 
-The chart follows changes inside the object too. FusionTime needs this form, because its data table can't become text.
+The chart follows changes inside the object too. FusionStock needs this form, because its data table can't become text.
 
 ## Change the data
 
@@ -240,7 +240,7 @@ With script tags, `fusioncharts.js` loads the other parts by itself when a chart
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, which you make from your rows and a schema. Make the table in the controller:
+A FusionStock chart reads its rows from a data table, which you make from your rows and a schema. Make the table in the controller:
 
 ```js
 const schema = [
@@ -262,7 +262,7 @@ Bind the data source with `datasource-dt`:
 <div fusioncharts type="timeseries" width="100%" height="440" dataFormat="json" datasource-dt="vm.daylight"></div>
 ```
 
-For new rows, make a new table and set it as `vm.daylight.data`. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+For new rows, make a new table and set it as `vm.daylight.data`. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Common problems
 

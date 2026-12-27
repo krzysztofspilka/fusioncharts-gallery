@@ -110,13 +110,12 @@ export function initSidebar() {
 
   initListFilter(aside);
 
-  // The list keeps its place for the next page; the inline script after the markup puts it back. With folds, that is the
-  // open one, which may be another product's than this page's.
+  // The list keeps its place for the next page; the inline script after the markup puts it back.
   window.addEventListener("pagehide", () => {
-    const list = aside.querySelector<HTMLElement>("details[data-scroll][open]") ?? aside.querySelector("nav");
+    const list = aside.querySelector("nav");
     if (!list) return;
     try {
-      sessionStorage.setItem(listKey(list.dataset.scroll ?? section), String(Math.round(list.scrollTop)));
+      sessionStorage.setItem(listKey(aside.dataset.list ?? ""), String(Math.round(list.scrollTop)));
     } catch {
       // Nothing to keep without storage.
     }
@@ -126,7 +125,7 @@ export function initSidebar() {
   const warm = (e: Event) => {
     const row = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-warm]") : null;
     const slug = row?.dataset.warm;
-    const warmer = WARMERS[row?.closest<HTMLElement>("[data-scroll]")?.dataset.scroll ?? ""];
+    const warmer = WARMERS[section];
     if (!slug || !warmer || warmed.has(slug)) return;
     warmed.add(slug);
     warmer().then((prefetch) => prefetch(slug), () => warmed.delete(slug));

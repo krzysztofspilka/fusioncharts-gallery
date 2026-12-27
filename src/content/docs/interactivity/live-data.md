@@ -12,7 +12,7 @@ Use a real-time chart when points arrive every few seconds. For other data, anot
 | New points every few seconds | A real-time chart, as on this page |
 | Only the latest value matters | A [gauge](#move-a-gauge) |
 | A new list every minute or so | Any chart, [updated on a timer](/docs/data/update#update-on-a-timer) |
-| New points after months of history | [FusionTime](/docs/fusiontime/live-data) |
+| New points after months of history | [FusionStock](/docs/fusionstock/live-data) |
 
 Press "Launch" to send nine points to this chart, one a second.
 
@@ -369,7 +369,7 @@ Gauges also wait up to two seconds unless `refreshInterval` is `0`. The [angular
 
 ```tiles
 - [Real-time charts](/docs/charts/real-time) Every real-time type, with its data.
-- [Live data in FusionTime](/docs/fusiontime/live-data) Add rows to a time series with years of history.
+- [Live data in FusionStock](/docs/fusionstock/live-data) Add rows to a time series with years of history.
 - [Update the data](/docs/data/update) Swap all the data at once, on a timer or on demand.
 - [Angular gauge](/docs/gauges/angular) A needle you can move from your code.
 ```

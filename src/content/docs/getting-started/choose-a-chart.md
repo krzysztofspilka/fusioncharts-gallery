@@ -76,7 +76,7 @@ A line shows how a value changes, because time runs from left to right. The numb
 | --- | --- |
 | Up to about 50 points | [Line](/docs/charts/line-and-area) |
 | Hundreds of points, by label | [Zoom line](/docs/charts/zoom-line) |
-| Dates, and years of them | [FusionTime](/docs/fusiontime/overview) |
+| Dates, and years of them | [FusionStock](/docs/fusionstock/overview) |
 | New values every second | [Real-time](/docs/charts/real-time) |
 | Two measures in different units | [Combination](/docs/charts/combination) |
 | Values that go up in jumps | [Step line](/docs/charts/spline-and-step) |

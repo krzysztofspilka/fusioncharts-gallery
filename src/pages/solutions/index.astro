@@ -1,12 +1,14 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
+import { MarkdownLink } from "@/components/MarkdownLink";
 import { SolutionsGallery } from "@/components/solutions/SolutionsGallery";
+import { ROUTES } from "@/lib/routes";
 ---
 
 <SiteLayout title="Solutions" description="How teams in twelve industries use FusionCharts, with live dashboards to try.">
   <div class={`${PAGE_CONTAINER} page-room`}>
-    <PageHeader title="Solutions" subtitle="How teams in each industry put FusionCharts to work" />
+    <PageHeader title="Solutions" subtitle="How teams in each industry put FusionCharts to work"><MarkdownLink slot="action" path={ROUTES.solutions} what="This page" /></PageHeader>
     <div class="mt-10">
       <SolutionsGallery />
     </div>

@@ -3,10 +3,10 @@ import { BLOG_URL, FORUM_URL } from "@/lib/site";
 
 /*
  * The site's menu. The bar at the top, the phone's menu and the footer are all drawn from it, so a page added here has
- * its place in all three. The bar stays short: six names, five of which open a panel. Each panel has a main part and a block
+ * its place in all three. The bar stays short: six names, four of which open a panel. Each panel has a main part and a block
  * of color of its own. Products shows only the main four, and the footer lists them all.
  */
-interface MenuLink {
+export interface MenuLink {
   label: string;
   href: string;
 }
@@ -15,57 +15,53 @@ export interface MenuGroup {
   links: readonly MenuLink[];
 }
 /** The pictures of `ProductIcon.astro`. */
-export type ProductPicture = "columns" | "candles" | "globe" | "lens" | "panels" | "chat" | "spark" | "plug" | "book" | "shield" | "seal" | "person" | "ring" | "sheet" | "table" | "code";
-/** A page with its picture and a few words in the panel. `soon` makes the words a label. */
-interface MenuCard extends MenuLink {
+export type ProductPicture = "columns" | "candles" | "globe" | "lens" | "panels" | "building" | "book" | "planet" | "sheet";
+/** A page with its picture and a few words in the panel. One without an address has no page yet, so it is gray and can't be opened. */
+interface MenuCard {
+  label: string;
   line: string;
+  href?: string;
   icon: ProductPicture;
-  soon?: boolean;
 }
 /** A framework, whose logo has the name of its page in the docs. */
 interface MenuLogo extends MenuLink {
   logo: string;
 }
-/** The block of color at the end of a panel: one thing worth a visit, with a drawing, a list or logos. */
+/** The block of color at the end of a panel: one thing worth a visit, with a drawing or logos. */
 interface MenuSide {
   title: string;
   /** Where the block leads, in a few words. */
   link: MenuLink;
-  art?: "suite" | "prompt" | "desk";
-  links?: readonly MenuLink[];
+  art?: "suite" | "story" | "papers";
   logos?: readonly MenuLogo[];
 }
 interface MenuPanel {
   label: string;
   cards?: readonly MenuCard[];
   groups?: readonly MenuGroup[];
-  /** Pages with only a name, in a row under the rest. */
-  more?: readonly MenuLink[];
   side: MenuSide;
-  /** The addresses whose pages belong to the item without a link of their own in it. */
-  within?: readonly string[];
 }
-export type MenuItem = { label: string; href: string } | MenuPanel;
+export type MenuItem = MenuLink | MenuPanel;
 
 const PRODUCTS: readonly MenuCard[] = [
   { label: "FusionCharts", line: "Over 100 chart types", href: ROUTES.fusionCharts, icon: "columns" },
   { label: "FusionStock", line: "Charts for trading", href: ROUTES.fusionStock, icon: "candles" },
   { label: "FusionMaps", line: "Over 2,000 maps", href: ROUTES.fusionMaps, icon: "globe" },
-  { label: "FusionLens", line: "Coming soon", href: ROUTES.lens, icon: "lens", soon: true },
-];
-
-const WITH_AI: readonly MenuCard[] = [
-  { label: "AI Builder", line: "Describe a chart", href: ROUTES.aiBuilder, icon: "spark" },
-  { label: "MCP server", line: "For your assistant", href: ROUTES.aiMcp, icon: "plug" },
-  { label: "Skills", line: "Teach it our way", href: ROUTES.aiSkills, icon: "book" },
-  { label: "Charts for AI", line: "How it all fits", href: ROUTES.ai, icon: "chat" },
+  { label: "FusionLens", line: "Coming soon", icon: "lens" },
 ];
 
 const DEMO_CARDS: readonly MenuCard[] = [
   { label: "Charts", line: "Every type, live", href: ROUTES.charts, icon: "columns" },
-  { label: "Stock charts", line: "Prices and indicators", href: ROUTES.stock, icon: "candles" },
+  { label: "Stock", line: "Prices and indicators", href: ROUTES.stock, icon: "candles" },
   { label: "Maps", line: "From the world to a county", href: ROUTES.maps, icon: "globe" },
   { label: "Dashboards", line: "Whole screens at work", href: ROUTES.dashboards, icon: "panels" },
+];
+
+const RESOURCE_CARDS: readonly MenuCard[] = [
+  { label: "Solutions", line: "Twelve industries", href: ROUTES.solutions, icon: "building" },
+  { label: "Showcase", line: "The human story in charts", href: ROUTES.showcase, icon: "planet" },
+  { label: "Guides", line: "Which chart, and how", href: ROUTES.resources, icon: "book" },
+  { label: "White papers", line: "Longer reads for your team", href: `${ROUTES.resources}#papers`, icon: "sheet" },
 ];
 
 const LIBRARIES: MenuGroup = {
@@ -74,38 +70,29 @@ const LIBRARIES: MenuGroup = {
     { label: "FusionCharts", href: ROUTES.fusionCharts },
     { label: "FusionStock", href: ROUTES.fusionStock },
     { label: "FusionMaps", href: ROUTES.fusionMaps },
-    { label: "FusionTime", href: ROUTES.fusionTime },
     { label: "FusionGrid", href: ROUTES.fusionGrid },
     { label: "FusionExport", href: ROUTES.fusionExport },
     { label: "All products", href: ROUTES.products },
   ],
 };
-const AI: MenuGroup = {
-  title: "With AI",
-  links: [
-    { label: "FusionLens", href: ROUTES.lens },
-    { label: "AI Builder", href: ROUTES.aiBuilder },
-    { label: "MCP server", href: ROUTES.aiMcp },
-    { label: "Skills", href: ROUTES.aiSkills },
-    { label: "FusionCharts for AI", href: ROUTES.ai },
-  ],
-};
 const GALLERIES: MenuGroup = {
-  title: "Galleries",
+  title: "Demos",
   links: [
     { label: "Charts", href: ROUTES.charts },
-    { label: "Stock charts", href: ROUTES.stock },
+    { label: "Stock", href: ROUTES.stock },
     { label: "Maps", href: ROUTES.maps },
     { label: "Dashboards", href: ROUTES.dashboards },
+    { label: "Data stories", href: ROUTES.dataStories },
   ],
 };
-const IN_USE: MenuGroup = {
-  title: "In use",
+const RESOURCES: MenuGroup = {
+  title: "Resources",
   links: [
     { label: "Solutions", href: ROUTES.solutions },
-    { label: "Data stories", href: ROUTES.dataStories },
-    { label: "The human story", href: ROUTES.story },
-    { label: "Theme Editor", href: ROUTES.themeEditor },
+    { label: "Showcase", href: ROUTES.showcase },
+    { label: "Guides", href: ROUTES.resources },
+    { label: "White papers", href: `${ROUTES.resources}#papers` },
+    { label: "Blog", href: BLOG_URL },
   ],
 };
 const BUILD: MenuGroup = {
@@ -115,13 +102,13 @@ const BUILD: MenuGroup = {
     { label: "API reference", href: ROUTES.docsApi },
     { label: "Integrations", href: ROUTES.integrations },
     { label: "Data sources", href: ROUTES.dataSources },
-    { label: "Releases", href: ROUTES.releases },
+    { label: "Theme Editor", href: ROUTES.themeEditor },
   ],
 };
 const LEARN: MenuGroup = {
   title: "Learn",
   links: [
-    { label: "Resources", href: ROUTES.resources },
+    { label: "Releases", href: ROUTES.releases },
     { label: "Comparisons", href: ROUTES.comparisons },
     { label: "Blog", href: BLOG_URL },
     { label: "Forum", href: FORUM_URL },
@@ -148,14 +135,6 @@ const REVIEW: MenuGroup = {
     { label: "Support", href: ROUTES.support },
   ],
 };
-const REVIEW_CARDS: readonly MenuCard[] = [
-  { label: "Overview", line: "For everyone who signs", href: ROUTES.enterprise, icon: "columns" },
-  { label: "Security", line: "Answers for your review", href: ROUTES.security, icon: "shield" },
-  { label: "Licensing", line: "Terms in plain words", href: ROUTES.licensing, icon: "sheet" },
-  { label: "Accessibility", line: "Charts for everyone", href: ROUTES.accessibility, icon: "person" },
-  { label: "Support", line: "People who know charts", href: ROUTES.support, icon: "ring" },
-  { label: "Customers", line: "Who builds with us", href: ROUTES.customers, icon: "seal" },
-];
 const COMPANY: MenuGroup = {
   title: "Company",
   links: [
@@ -171,30 +150,31 @@ const COMPANY: MenuGroup = {
 
 export const MENU: readonly MenuItem[] = [
   { label: "Products", cards: PRODUCTS, side: { title: "Every product, in every plan", art: "suite", link: { label: "See all products", href: ROUTES.products } } },
-  { label: "AI", cards: WITH_AI, side: { title: "Ask for a chart. Get its code.", art: "prompt", link: { label: "Try the AI Builder", href: ROUTES.aiBuilder } }, within: [ROUTES.ai] },
-  { label: "Demos", cards: DEMO_CARDS, side: { title: "See them at work", links: IN_USE.links.slice(0, 3), link: { label: "Open the Theme Editor", href: ROUTES.themeEditor } } },
+  { label: "Demos", cards: DEMO_CARDS, side: { title: "Data stories with live charts", art: "story", link: { label: "See all stories", href: ROUTES.dataStories } } },
   { label: "Developers", groups: [BUILD, LEARN], side: { title: "Works with your stack", logos: LOGOS, link: { label: "All integrations", href: ROUTES.integrations } } },
-  {
-    label: "Enterprise",
-    cards: REVIEW_CARDS,
-    side: { title: "Talk to our team", art: "desk", link: { label: "Contact us", href: ROUTES.contact } },
-    more: COMPANY.links.filter(({ href }) => href !== ROUTES.customers && href !== ROUTES.contact),
-  },
+  { label: "Resources", cards: RESOURCE_CARDS, side: { title: "Tips and news about charts", art: "papers", link: { label: "Read our blog", href: BLOG_URL } } },
+  { label: "Enterprise", href: ROUTES.enterprise },
   { label: "Pricing", href: ROUTES.pricing },
 ];
 
 /** The footer's columns: the menu's groups again, side by side. */
-export const FOOTER_GROUPS: readonly MenuGroup[] = [LIBRARIES, AI, { title: "Demos", links: [...GALLERIES.links, ...IN_USE.links] }, { title: "Developers", links: [...BUILD.links, ...LEARN.links] }, { ...REVIEW, title: "Enterprise" }, COMPANY];
+export const FOOTER_GROUPS: readonly MenuGroup[] = [LIBRARIES, GALLERIES, { title: "Developers", links: [...BUILD.links, ...LEARN.links.filter(({ href }) => href !== BLOG_URL)] }, RESOURCES, { ...REVIEW, title: "Enterprise" }, COMPANY];
 
 /** Every link an item of the menu leads to, its block's last. */
 export function linksOf(item: MenuItem): readonly MenuLink[] {
   if ("href" in item) return [item];
-  const { cards = [], groups = [], more = [], side } = item;
-  return [...cards, ...groups.flatMap((group) => group.links), ...more, ...(side.links ?? []), ...(side.logos ?? []), side.link];
+  const { cards = [], groups = [], side } = item;
+  return [...cards.flatMap(({ label, href }) => (href ? [{ label, href }] : [])), ...groups.flatMap((group) => group.links), ...(side.logos ?? []), side.link];
 }
 
-/** The menu's link for the page at `path`: its own, or its section's. The longest address wins, so /ai/mcp is not /ai. */
+/** The menu's link for the page at `path`: its own, or its section's. The longest address wins, so /enterprise/security is not /enterprise. */
 export function currentLink(path: string): string | null {
   const hrefs = MENU.flatMap(linksOf).map((link) => link.href);
   return hrefs.filter((href) => isWithin(path, href)).sort((a, b) => b.length - a.length)[0] ?? null;
+}
+
+/** The item of the menu the page at `path` belongs to. */
+export function currentItem(path: string): MenuItem | null {
+  const here = currentLink(path);
+  return MENU.find((item) => linksOf(item).some((link) => link.href === here)) ?? null;
 }

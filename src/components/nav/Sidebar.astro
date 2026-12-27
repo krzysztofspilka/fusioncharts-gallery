@@ -1,20 +1,22 @@
 ---
 import { withBase } from "@/lib/base-path";
-import { sidebarOf, type Section } from "@/lib/sections";
+import { SECTION_HOME, type Section } from "@/lib/sections";
 import { CloseIcon, PanelLeftIcon } from "@/components/Icon";
 import { sidebarListScript } from "@/components/nav/sidebar-state";
 
 interface Props {
   /** The section being read. Its list goes in the default slot, built from the parts in `nav/parts.tsx`. */
   section: Section;
+  /** What its title says and where that leads, where the list is only a part of the section, such as one product's docs. */
+  title?: { label: string; href: string };
 }
 
 /**
  * The frame around a section's list, as static HTML: a panel beside the page on desktop that collapses to a single
  * button, and the same panel as a modal menu on phones. The list is drawn once for both. `sidebar.ts` does the rest.
  */
-const { section } = Astro.props;
-const { label, href } = sidebarOf(section);
+const { section, title = SECTION_HOME[section] } = Astro.props;
+const list = title.href;
 const button = "place-items-center rounded-lg text-muted transition hover:text-ink";
 ---
 
@@ -31,16 +33,13 @@ const button = "place-items-center rounded-lg text-muted transition hover:text-i
 </div>
 <aside
   data-sidebar={section}
-  aria-label={label}
+  aria-label={SECTION_HOME[section].label}
+  data-list={list}
   class="w-82 shrink-0 max-lg:invisible max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:max-w-[86vw] max-lg:-translate-x-full max-lg:border-r max-lg:border-line max-lg:bg-surface max-lg:shadow-[var(--shadow-raised)] max-lg:transition-[translate,visibility] max-lg:duration-200 max-lg:data-open:transition-[translate] max-lg:ease-out max-lg:data-open:visible max-lg:data-open:translate-x-0 lg:sticky lg:top-(--below-bar) lg:h-[calc(100vh-var(--below-bar))] lg:px-3 lg:pb-6 lg:pt-7 lg:[[data-sidebar-collapsed]_&]:hidden"
 >
   <div data-sidebar-panel class="flex h-full flex-col lg:overflow-hidden lg:rounded-xl lg:border lg:border-line lg:bg-surface">
     <div class="flex items-center justify-between gap-2 pb-3 pl-5 pr-4 pt-4">
-      {href ? (
-        <a href={withBase(href)} data-astro-prefetch="tap" class="text-lg font-extrabold tracking-tight text-ink transition hover:text-brand">{label}</a>
-      ) : (
-        <span class="text-lg font-extrabold tracking-tight text-ink">{label}</span>
-      )}
+      <a href={withBase(title.href)} data-astro-prefetch="tap" class="text-lg font-semibold tracking-tight text-ink transition hover:text-brand">{title.label}</a>
       <button type="button" data-sidebar-collapse aria-label="Collapse sidebar" title="Collapse sidebar" class:list={["hidden h-9 w-9 border border-line bg-surface lg:grid", button]}>
         <PanelLeftIcon size={18} />
       </button>
@@ -51,7 +50,7 @@ const button = "place-items-center rounded-lg text-muted transition hover:text-i
     <slot />
   </div>
 </aside>
-<script is:inline set:html={sidebarListScript(section)} />
+<script is:inline set:html={sidebarListScript(list)} />
 <script>
   import { initSidebar } from "@/components/nav/sidebar";
 

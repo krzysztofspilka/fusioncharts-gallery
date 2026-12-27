@@ -256,7 +256,7 @@ A new type and a new theme need no Python. Change them in `chart.js`, as [Change
 
 ## Draw a time series
 
-A [FusionTime chart](/docs/fusiontime/overview) reads its rows from a data table, which you make in the browser. Send each row as a plain list, from the oldest day to the newest:
+A [FusionStock chart](/docs/fusionstock/overview) reads its rows from a data table, which you make in the browser. Send each row as a plain list, from the oldest day to the newest:
 
 ```python
 def daylight(request):
@@ -264,7 +264,7 @@ def daylight(request):
     return JsonResponse(list(rows), safe=False)
 ```
 
-`JsonResponse` writes a date as `2026-03-20`. Keep `safe=False`, because without it `JsonResponse` takes only a dictionary. [Your first time series](/docs/fusiontime/first-chart#load-the-rows-from-your-server) has the lines that turn such an answer into a table.
+`JsonResponse` writes a date as `2026-03-20`. Keep `safe=False`, because without it `JsonResponse` takes only a dictionary. [Your first time series](/docs/fusionstock/first-chart#load-the-rows-from-your-server) has the lines that turn such an answer into a table.
 
 ## Use the Python class
 

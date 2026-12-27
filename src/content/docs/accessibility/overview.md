@@ -5,7 +5,7 @@ description: Make charts work with a keyboard and a screen reader, and keep them
 
 An accessible chart gives everyone the same facts, including people who can't see it or don't use a mouse. FusionCharts comes with an accessibility extension, which is one more file to load. The extension adds keyboard control and the sentences that a screen reader speaks. You add the text and choose the colors.
 
-Use this page to set up a chart, and to check it before you publish it. The extension is in beta and covers the [most common chart types](/docs/accessibility/screen-readers#chart-types-with-sentences). Maps and FusionTime aren't among them. Give those [a name and a table](/docs/accessibility/screen-readers#charts-without-sentences) instead.
+Use this page to set up a chart, and to check it before you publish it. The extension is in beta and covers the [most common chart types](/docs/accessibility/screen-readers#chart-types-with-sentences). Maps and FusionStock aren't among them. Give those [a name and a table](/docs/accessibility/screen-readers#charts-without-sentences) instead.
 
 ## Set it up
 

@@ -231,10 +231,6 @@ Two more lines matter:
 
 In a framework, keep the chosen year in the state of the component. A click sets the state, and the charts get their data from it. You don't need the function `show`.
 
-::: javascript
-Choose your framework at the top of the sidebar to see its version here.
-:::
-
 ::: react
 This component shows the same two charts. `power.js` holds the lists `years` and `sources` from `dashboard.js`, with `export` in front of each. `FusionChart.js` is the [file that connects the library](/docs/frameworks/react).
 

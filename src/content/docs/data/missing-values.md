@@ -142,7 +142,7 @@ Use dots on any line with gaps. They show which values were measured, even where
 > [!WARNING]
 > In a stacked area, a missing part makes everything on top of it fall, and it looks as if the other parts had changed. Use stacked columns for data with gaps, and say in the chart's text that a total isn't complete.
 
-FusionTime charts have a real time axis and rules of their own. [Data and dates](/docs/fusiontime/data-and-dates) covers their missing values.
+FusionStock charts have a real time axis and rules of their own. [Data and dates](/docs/fusionstock/data-and-dates) covers their missing values.
 
 ## Missing values in several series
 
@@ -190,5 +190,5 @@ A sentence in the `subCaption` works too, as in both charts on this page. If the
 - [Data format](/docs/data/format) The shape each kind of chart needs.
 - [Line and area charts](/docs/charts/line-and-area) Every setting for lines.
 - [Messages](/docs/customization/messages) What a chart says when it can't draw.
-- [Dates and data in FusionTime](/docs/fusiontime/data-and-dates) Long series with a real date axis.
+- [Dates and data in FusionStock](/docs/fusionstock/data-and-dates) Long series with a real date axis.
 ```

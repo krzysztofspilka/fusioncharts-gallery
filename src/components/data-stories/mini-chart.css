@@ -1,0 +1,68 @@
+/* The small charts of the data stories. The colors follow the nearest theme, so a dark block on a light page sets data-theme="dark" and gets the dark ones. */
+
+:root,
+[data-theme="light"] {
+  --hue-green: #0fa968;
+  --hue-blue: #2f7df6;
+  --hue-orange: #f26a1b;
+  --hue-red: #e8384f;
+  --hue-violet: #7b4dff;
+  --hue-yellow: #e2a400;
+  --hue-ink: #1e0f3c;
+}
+[data-theme="dark"] {
+  --hue-green: #3ddc91;
+  --hue-blue: #5ea1ff;
+  --hue-orange: #ff8c42;
+  --hue-red: #ff6673;
+  --hue-violet: #a68bff;
+  --hue-yellow: #ffd052;
+  --hue-ink: #e8ebf2;
+}
+
+/* A container, so the labels can grow as the chart gets small. A container doesn't know the viewBox, so the shape is written down too. */
+.mini-chart {
+  container: mini / inline-size;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 240 / 130;
+  overflow: visible;
+  font-family: var(--font-sans);
+}
+.mini-chart [data-hue="green"] { --hue: var(--hue-green); }
+.mini-chart [data-hue="blue"] { --hue: var(--hue-blue); }
+.mini-chart [data-hue="orange"] { --hue: var(--hue-orange); }
+.mini-chart [data-hue="red"] { --hue: var(--hue-red); }
+.mini-chart [data-hue="violet"] { --hue: var(--hue-violet); }
+.mini-chart [data-hue="yellow"] { --hue: var(--hue-yellow); }
+.mini-chart [data-hue="ink"] { --hue: var(--hue-ink); }
+
+.mini-full { fill: var(--hue); }
+.mini-soft { fill: var(--hue); fill-opacity: 0.32; }
+.mini-area { fill: var(--hue); fill-opacity: 0.16; }
+.mini-line { fill: none; stroke: var(--hue); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mini-hatch { stroke: var(--hue); stroke-width: 2.25; }
+.mini-hatched { stroke: var(--hue); stroke-width: 1.5; }
+.mini-halo { fill: var(--hue); fill-opacity: 0.22; }
+/* The ring around the marked point is the ground the chart lies on. */
+.mini-mark { fill: var(--hue); stroke: var(--mini-ground, var(--surface)); stroke-width: 3; }
+.mini-zero { stroke: var(--border-strong); stroke-width: 1.5; stroke-linecap: round; }
+.mini-stripes { clip-path: inset(0 round 10px); }
+.mini-dots { fill: none; stroke: var(--hue); stroke-linecap: round; }
+.mini-rest { stroke-opacity: 0.32; }
+.mini-arc { fill: none; stroke: var(--hue); stroke-width: 20; }
+.mini-track { stroke-opacity: 0.18; }
+.mini-label { fill: var(--text-muted); font-size: 11.5px; font-weight: 500; }
+.mini-label-hot { fill: var(--text); font-weight: 700; }
+/* On a small tile only the first and the last name stay, in line with the outer edges of their bars. */
+@container mini (max-width: 215px) {
+  .mini-label { font-size: 14px; }
+  .mini-label-inner { display: none; }
+  .mini-label-first { text-anchor: start; transform: translateX(calc(var(--half) * -1)); }
+  .mini-label-last { text-anchor: end; transform: translateX(var(--half)); }
+}
+@container mini (max-width: 170px) {
+  .mini-label { font-size: 17px; }
+}
+.mini-share { fill: var(--text); font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }

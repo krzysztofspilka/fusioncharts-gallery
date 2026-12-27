@@ -62,7 +62,6 @@ The request names no settings, because the assistant finds them on the docs page
 | --- | --- |
 | Create one chart from a docs page | [The list under "On this page"](#give-a-docs-page-to-your-assistant) |
 | Create a chart that looks like a demo | [Build with AI](#start-from-a-chart-demo) |
-| See the chart before you see code | The [AI Builder](#use-the-ai-builder) |
 | Give the docs to your assistant in every task of a project | [Project instructions](#add-the-docs-to-your-project-instructions) |
 | Let the assistant search the docs and check its charts | The [MCP server](/docs/ai/mcp-server) |
 | Teach the assistant a whole task, such as a dashboard | The [agent skills](/docs/ai/agent-skills) |
@@ -72,15 +71,15 @@ You can combine these options. For example, the MCP server and the agent skills 
 
 ## Give a docs page to your assistant
 
-Every docs page has a **Copy page** button above its title. The arrow beside it opens a menu with the other ways.
+Every docs page has a **Copy for LLM** button above its title. The arrow beside it opens a menu with the other ways.
 
 | Choice | What it does |
 | --- | --- |
-| **Copy page** | Copies the page as plain text. Paste it into any assistant |
-| **Open as Markdown** | Opens the same text in a new tab, at an address you can share |
+| **Copy for LLM** | Copies the page as plain text. Paste it into any assistant |
+| **View as Markdown** | Opens the same text in a new tab, at an address you can share |
 | **Ask Claude**, and the other assistants | Opens the assistant with a message that tells it to read the page |
 
-If your assistant can't open web pages, use **Copy page**.
+If your assistant can't open web pages, use **Copy for LLM**.
 
 ## Start from a chart demo
 
@@ -91,12 +90,6 @@ If your assistant can't open web pages, use **Copy page**.
 5. When the demo draws, ask the assistant to use your data.
 
 If the chart breaks in step 5, check your data first, because the code worked with the data of the demo.
-
-## Use the AI Builder
-
-In the [AI Builder](/ai/builder) you describe a chart or paste your rows, and the page draws the chart. Then you copy the code for your framework.
-
-The AI Builder runs in your browser. What you type and paste stays there.
 
 ## Add the docs to your project instructions
 
@@ -135,6 +128,6 @@ Draw every chart before you use its code, and compare two or three values with y
 ```tiles
 - [Write a prompt](/docs/ai/prompts) Prompts to copy for common tasks.
 - [Check the code](/docs/ai/check-the-code) Typical mistakes, and how to find them.
-- [AI Builder](/ai/builder) Describe a chart and copy its code.
+- [MCP server](/docs/ai/mcp-server) Let your assistant search the docs by itself.
 - [Data format](/docs/data/format) The page assistants need most.
 ```

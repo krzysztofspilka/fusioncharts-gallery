@@ -32,7 +32,7 @@ The chart below holds one value for every day since 2017, more than 3,600 in all
 }
 ```
 
-`type: "timeseries"` draws the chart with FusionTime. When the screen has no room for each day, FusionTime joins days into weeks or months. The drawing stays small however many days the data holds.
+`type: "timeseries"` draws the chart with FusionStock. When the screen has no room for each day, FusionStock joins days into weeks or months. The drawing stays small however many days the data holds.
 
 ## Measure the time
 
@@ -60,7 +60,7 @@ A chart passes through several steps before a reader sees it:
 | --- | --- | --- |
 | Loading the library | Depends on the connection | Load [only the parts you use](/docs/advanced/bundle-size) |
 | Loading the data | Depends on your server | Send fewer rows, or averages |
-| Building the table, FusionTime only | 0.2 seconds for 100,000 rows | Build it once and keep it |
+| Building the table, FusionStock only | 0.2 seconds for 100,000 rows | Build it once and keep it |
 | Drawing | See the table of chart types | Pick a type made for the number of points |
 | The opening animation | 1 second | Set `animation: 0` |
 
@@ -69,7 +69,7 @@ A chart passes through several steps before a reader sees it:
 | You have | Use |
 | --- | --- |
 | Up to about 5,000 points | Any chart type |
-| More, along a time axis | [FusionTime](/docs/fusiontime/overview) |
+| More, along a time axis | [FusionStock](/docs/fusionstock/overview) |
 | More, along any other axis | [Zoom line](/docs/charts/zoom-line) |
 | Up to about 20,000 dots | [Zoom scatter](/docs/charts/zoom-scatter) |
 | More dots than that | A [heat map](/docs/charts/heat-map) of how many fall in each cell |
@@ -87,8 +87,8 @@ These recommendations come from our own measurements. We drew each chart with ra
 | Heat map | 4,900 cells | 0.12 s | 0.4 s |
 | Zoom line, data as text | 50,000 | 0.3 s | 1 s |
 | Zoom scatter | 20,000 | 0.4 s | 1.4 s |
-| FusionTime | 50,000 | 0.2 s | 0.6 s |
-| FusionTime | 500,000 | 1.4 s | 5.2 s |
+| FusionStock | 50,000 | 0.2 s | 0.6 s |
+| FusionStock | 500,000 | 1.4 s | 5.2 s |
 
 Your own times will differ. Use the table to compare the types with each other.
 
@@ -170,14 +170,14 @@ A zoom line can read its data as one long text with a separator between the numb
 
 In our test, 50,000 points took 0.3 seconds as text and 4 seconds as objects. With a few thousand points there is no real difference, so use objects there. [Zoom line](/docs/charts/zoom-line#the-data) explains the format.
 
-## Build a FusionTime table once
+## Build a FusionStock table once
 
-FusionTime first builds a table from your rows, and then draws it. Of the 1.4 seconds that half a million rows took, the table needed 0.9. Two habits save that time:
+FusionStock first builds a table from your rows, and then draws it. Of the 1.4 seconds that half a million rows took, the table needed 0.9. Two habits save that time:
 
 - **Reuse the table.** Give the same table to the new chart when readers change the look or the type.
 - **Add rows to the table you have** when new data arrives. In a table of 10,000 rows, one more row took 4 milliseconds and a new table took 30.
 
-[Data engine](/docs/fusiontime/data-engine) shows both.
+[Data engine](/docs/fusionstock/data-engine) shows both.
 
 ## Update a chart instead of replacing it
 
@@ -234,6 +234,6 @@ The components for Angular, Vue, Svelte and React do this for you, with a few ex
 ```tiles
 - [Many charts on a page](/docs/advanced/many-charts) Draw each chart when readers scroll to it.
 - [Bundle size](/docs/advanced/bundle-size) Load only the chart types you use.
-- [FusionTime](/docs/fusiontime/overview) Charts for long histories.
+- [FusionStock](/docs/fusionstock/overview) Charts for long histories.
 - [Live data](/docs/interactivity/live-data) How often new points are drawn.
 ```

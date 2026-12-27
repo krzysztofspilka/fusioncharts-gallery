@@ -3,13 +3,7 @@ title: Component props
 description: Every prop, input and event of the React, Angular, Vue and Svelte components, with defaults and what happens on a change.
 ---
 
-::: react angular vue svelte
-Look up what each prop of the FusionCharts component takes, and what the chart does when its value changes. The page shows the framework that you choose above the list of pages.
-:::
-
-::: javascript
-Look up what each option of `new FusionCharts()` takes, and how to change it later. Plain JavaScript has no component. To see the props of a component, choose its framework above the list of pages.
-:::
+Look up what each prop of the FusionCharts component takes, and what the chart does when its value changes. Pick your framework in any of the tabs, and the whole page follows. Plain JavaScript has no component, so its tab shows the options of `new FusionCharts()`.
 
 To set up an app for the first time, follow the [guide for your framework](/docs/frameworks) instead. For the settings inside `dataSource`, see the [settings of each chart type](/docs/api/settings).
 
@@ -173,10 +167,9 @@ A `class` on the component goes to the element around the chart.
 The Svelte component has no `events` or `link` prop. Set both on [the chart object](#reach-the-chart-object).
 :::
 
-::: javascript react angular vue
 ## Messages
 
-A chart shows a message in place of the data when it can't draw. Set its text beside `type`, not in `dataSource`:
+A chart shows a message in place of the data when it can't draw. Set its text beside `type`, not in `dataSource`. The Svelte component doesn't take these props:
 
 | Name | Default text | When the chart shows it |
 | --- | --- | --- |
@@ -202,14 +195,13 @@ These settings change how all the messages look:
 
 ## Container
 
-FusionCharts makes an element for the chart. These settings change that element:
+FusionCharts makes an element for the chart. These settings change that element, except in Svelte:
 
 | Name | What it sets |
 | --- | --- |
 | `containerBackgroundColor` | The color behind the chart |
 | `containerBackgroundOpacity` | How solid that color is |
 | `containerClassName` | A class for the element |
-:::
 
 ## What happens when a value changes
 
@@ -300,9 +292,7 @@ If your app changes them together, put the component in a `{#key}` block with it
 ```
 :::
 
-::: react angular vue svelte
-The component compares a FusionTime data table as a whole. To show new rows, make a new table.
-:::
+A component compares a FusionStock data table as a whole. To show new rows, make a new table.
 
 ## Listen to events
 
@@ -345,7 +335,7 @@ An output has the name of its event. These four are spelled differently:
 Three more facts about events in Angular:
 
 - The `(initialized)` output passes the chart object before the chart is drawn.
-- FusionTime events have no outputs. Use `[events]`, with the names and arguments of JavaScript.
+- FusionStock events have no outputs. Use `[events]`, with the names and arguments of JavaScript.
 - Handlers run outside Angular's zone. Keep the values they change in a signal, or wrap the change in `NgZone.run()`.
 :::
 

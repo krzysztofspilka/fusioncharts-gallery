@@ -31,7 +31,7 @@ export function Snippet({ label, code, compact = false, fill = false }: { label:
         aria-label={label}
         className={fill ? "min-h-0 flex-1 overflow-auto p-3.5 text-note leading-[1.55]" : compact ? "max-h-80 overflow-auto p-3 text-note leading-[1.55]" : "max-h-[28rem] overflow-auto p-3.5 text-note leading-[1.55]"}
       >
-        <CodeBlock code={code} />
+        <CodeBlock code={code} file={label} />
       </pre>
     </figure>
   );

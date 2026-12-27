@@ -152,7 +152,7 @@ You can use both. If you want only one, use the skills to build new charts, and 
 ## Related
 
 ```tiles
-- [Skills on one page](/ai/skills) The six skills at a glance.
+- [Build with AI](/docs/ai/overview) All the ways to work with an assistant.
 - [MCP server](/docs/ai/mcp-server) Let your assistant look up facts.
 - [Build a dashboard](/docs/dashboards/overview) The task of the dashboard skill.
 - [Create your own theme](/docs/themes/create-your-own) The task of the theme skill.

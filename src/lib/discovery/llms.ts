@@ -137,7 +137,7 @@ export function llmsTxt(url: UrlOf): string {
     item(url, "Integrations", ROUTES.integrations, "FusionCharts with popular frameworks and tools, each with a live demo and its code"),
     ...INTEGRATIONS.map((integration) => item(url, `Integration: ${integrationTitle(integration)}`, integrationHref(integration.slug), integration.line)),
     ...WEBSITE_PAGES.map((page) => item(url, page.name, page.path, page.line)),
-    item(url, "Story", ROUTES.story, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
+    item(url, "Showcase", ROUTES.showcase, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
     "",
   ].join("\n");
 }

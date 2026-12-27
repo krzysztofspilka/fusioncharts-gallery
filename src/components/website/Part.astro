@@ -1,21 +1,26 @@
 ---
-import { AnswerChart } from "@/components/website/AnswerChart";
+import Answers from "@/components/website/Answers.astro";
+import { Assistant } from "@/components/website/Assistant";
 import Brands from "@/components/website/Brands.astro";
 import Button from "@/components/website/Button.astro";
 import Code from "@/components/website/Code.astro";
 import { GridDemo } from "@/components/website/GridDemo";
 import { KeyboardDemo } from "@/components/website/KeyboardDemo";
 import Feature from "@/components/website/Feature.astro";
+import DataPath from "@/components/website/DataPath.astro";
+import { Industries } from "@/components/website/Industries";
 import Mosaic from "@/components/website/Mosaic.astro";
 import Pattern from "@/components/website/Pattern.astro";
 import Points from "@/components/website/Points.astro";
-import { FrameworkLogo } from "@/components/docs/FrameworkLogo";
+import Signs from "@/components/website/Signs.astro";
+import { Workbench } from "@/components/website/Workbench";
 import { FusionChart } from "@/components/charts/FusionChart";
 import { ExternalIcon, PlusIcon } from "@/components/Icon";
 import { Link } from "@/components/Link";
-import { withBase } from "@/lib/base-path";
+import MiniChart from "@/components/data-stories/MiniChart.astro";
+import { storyCard } from "@/lib/data-stories/cards";
 import { ROUTES } from "@/lib/routes";
-import { patternAt, toneAt, type Pattern as Kind, type Tone } from "@/lib/website/tones";
+import { toneAt, type Pattern as Kind, type Tone } from "@/lib/website/tones";
 import type { Part } from "@/lib/website/types";
 
 /** One part of a website page. A soft ground takes the color of its tone, and a pattern stands on it. */
@@ -29,17 +34,59 @@ interface Props {
 const { part, ground = "white", tone = "violet", pattern, flip } = Astro.props;
 const heading = `${part.id}-heading`;
 /** Parts as wide as the page's frame. Their pattern stands on their top edge, and any other one on the end of the part. */
-const wide = ["points", "live", "grid", "picture", "keyboard", "answer", "logos"].includes(part.kind);
+const wide = ["path", "timeline", "points", "live", "grid", "keyboard"].includes(part.kind);
 const soft = ground === "soft";
+/** The tone of a story's card, by the color of its chart. */
+const STORY_TONES: Record<string, Tone> = { green: "mint", blue: "sky", orange: "peach", red: "rose", yellow: "sun" };
+/** These show a picture of their own, so no pattern stands beside their heading. */
+const plain = part.kind === "path" || part.kind === "timeline";
 ---
 
 {
-  part.kind === "feature" ? (
+  part.kind === "map" ? (
+    <nav class="web-map shell" aria-label="On this page">
+      <ul>
+        {part.items.map(({ title, text, href }, i) => (
+          <li data-tone={toneAt(i)}>
+            <a href={href}><strong>{title}</strong><span>{text}</span></a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  ) : part.kind === "feature" ? (
     <Feature {part} {tone} {pattern} {flip} />
+  ) : part.kind === "industries" ? (
+    <section id={part.id} class="web-part" aria-labelledby={heading}>
+      <div class="shell"><Industries client:visible {part} /></div>
+    </section>
+  ) : part.kind === "workbench" ? (
+    <section id={part.id} class="web-part" aria-labelledby={heading}>
+      <div class="shell"><Workbench client:visible {part} /></div>
+    </section>
+  ) : part.kind === "assistant" ? (
+    <section id={part.id} class="web-part" aria-labelledby={heading}>
+      <div class="shell">
+        <div class="web-assistant">
+          <div class="web-assistant-words">
+            <h2 id={heading} class="web-heading">{part.heading}</h2>
+            <p>{part.text}</p>
+            <div class="web-assistant-ways">
+              <Button action={part.action} />
+              <Button action={part.link} look="words" />
+            </div>
+          </div>
+          <Assistant client:visible asks={part.asks} />
+        </div>
+      </div>
+    </section>
+  ) : part.kind === "answers" ? (
+    <section id={part.id} class="web-part" aria-labelledby={heading}>
+      <div class="shell"><Answers {part} /></div>
+    </section>
   ) : part.kind === "brands" ? (
-    <section id={part.id} class="web-night" aria-labelledby={heading}>
+    <section id={part.id} class={part.still ? "web-used web-used-still" : "web-night"} aria-labelledby={heading}>
       <h2 id={heading}>{part.heading}</h2>
-      <Brands names={part.names} />
+      <Brands names={part.names} still={part.still} />
     </section>
   ) : part.kind === "quote" ? (
     <section id={part.id} class="web-quote" data-ground={ground} data-tone={tone} aria-label={`${part.name}, ${part.from}`}>
@@ -71,29 +118,60 @@ const soft = ground === "soft";
       <div class="shell">
         <div class="web-head">
           <h2 id={heading} class="web-heading">{part.kind === "questions" ? "Common questions" : part.heading}</h2>
-          {part.kind !== "questions" && part.text && <p>{part.text}</p>}
-          {soft && wide && pattern && <Pattern kind={pattern} />}
+          {"text" in part && part.text && <p>{part.text}</p>}
+          {soft && wide && !plain && pattern && <Pattern kind={pattern} />}
         </div>
         {part.kind === "mosaic" && <Mosaic charts={part.charts} />}
-        {part.kind === "logos" && (
-          <ul class="web-logos">
-            {part.items.map(({ label, logo, href }) => (
-              <li><Link href={href}><FrameworkLogo name={logo} size={40} />{label}</Link></li>
-            ))}
-          </ul>
-        )}
         {part.kind === "cards" && (
           <ul class="web-cards">
-            {part.items.map(({ title, text, href }, i) => (
-              <li data-tone={toneAt(i + 3)}>
-                <h3><Link href={href}>{title}</Link></h3>
+            {part.items.map(({ title, text, href, story }) => {
+              const { number, chart, hue } = storyCard(story);
+              return (
+                <li data-tone={STORY_TONES[hue] ?? "violet"}>
+                  <div class="web-card-paper">
+                    <strong>{number.value}</strong>
+                    <span>{number.label}</span>
+                    <MiniChart {chart} />
+                  </div>
+                  <h3><Link href={href}>{title}</Link></h3>
+                  <p>{text}</p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {part.kind === "path" && <DataPath carries={part.carries} steps={part.steps} />}
+        {part.kind === "timeline" && (
+          <ol class="web-timeline">
+            {part.items.map(({ title, date, text }) => (
+              <li>
+                <h3>{title}</h3>
+                <p class="web-note">{date}</p>
                 <p>{text}</p>
-                <Pattern kind={patternAt(i + 2)} />
+              </li>
+            ))}
+          </ol>
+        )}
+        {part.kind === "numbers" && (
+          <dl class="web-numbers">
+            {part.items.map(({ value, label }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+        )}
+        {part.kind === "numbers" && <div class="web-number-brands"><Brands names={part.brands} size={2.4} single /></div>}
+        {part.kind === "points" && <Points items={part.items} />}
+        {part.kind === "signs" && <Signs items={part.items} />}
+        {part.kind === "quotes" && (
+          <ul class="web-quotes">
+            {part.items.map(({ text, name, from }, i) => (
+              <li data-tone={toneAt(i)}>
+                <figure>
+                  <blockquote>{text}</blockquote>
+                  <figcaption><strong>{name}</strong><span>{from}</span></figcaption>
+                </figure>
               </li>
             ))}
           </ul>
         )}
-        {part.kind === "points" && <Points items={part.items} />}
         {part.kind === "code" && <div class="web-narrow"><Code id={part.id} samples={part.samples} /></div>}
         {part.kind === "live" && (
           <div class="web-live-scroll" tabindex="0" role="region" aria-labelledby={heading}>
@@ -108,17 +186,6 @@ const soft = ground === "soft";
           </div>
         )}
         {part.kind === "keyboard" && <KeyboardDemo client:visible />}
-        {part.kind === "picture" && (
-          <div class="web-live-scroll" tabindex="0" role="region" aria-labelledby={heading}>
-            <img src={withBase(part.image.src)} alt={part.image.alt} width={part.image.width} height={part.image.height} loading="lazy" decoding="async" class="web-picture" />
-          </div>
-        )}
-        {part.kind === "answer" && (
-          <div class="web-answer">
-            <pre id={`${part.id}-json`} tabindex="0" aria-label="What the model returns"><code>{part.json}</code></pre>
-            <AnswerChart client:visible json={part.json} describedBy={`${part.id}-json`} />
-          </div>
-        )}
         {part.kind === "names" && <ul class="web-names">{part.names.map((name) => <li>{name}</li>)}</ul>}
         {part.kind === "table" && (
           <div class="web-table web-narrow" tabindex="0" role="region" aria-labelledby={heading}>
@@ -162,7 +229,8 @@ const soft = ground === "soft";
             </div>
           </div>
         )}
-        {part.kind !== "questions" && part.kind !== "answer" && part.kind !== "grid" && part.kind !== "keyboard" && part.link && <p class="web-foot"><Button action={part.link} look="quiet" /></p>}
+        {part.kind !== "questions" && part.kind !== "grid" && "link" in part && part.link && <p class="web-foot"><Button action={part.link} look="quiet" /></p>}
+        {"links" in part && <p class="web-foot">{part.links.map((action, i) => <Button action={action} look={i ? "words" : "quiet"} />)}</p>}
       </div>
     </section>
   )

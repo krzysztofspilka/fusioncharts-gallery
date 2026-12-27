@@ -3,478 +3,628 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const columnBarContent: Record<string, ChartContent> = {
   "column-chart": {
     description:
-      "A column chart draws one upright bar for each thing you compare, and the taller the bar, the bigger the number. You read it by looking along the tops: which one stands out, and by how much. This one puts the highest peak of each continent side by side. Everest is nearly 1,900 m taller than Aconcagua, the next in line, while the last two peaks are only 8 m apart. Keep it to about a dozen columns. If your names are long or the list is really a ranking, turn it into a bar chart. If the categories are dates, a line usually reads better.",
-    bestFor: {
-      intro: "It answers the most common question in any report: who has more, and is the difference big or small?",
-      points: [
-        "Retail: units sold in each store last month",
-        "Marketing: leads from each channel",
-        "HR: people in each department",
-        "Manufacturing: defects found on each production line",
-        "Support: tickets opened for each product",
-      ],
-    },
+      "A column chart compares values across categories with vertical bars, called columns. The height of each column represents one value, measured from a common baseline.\n\nThis example compares the highest peaks of the seven continents. Mount Everest is nearly 1,900 m higher than Aconcagua, the second highest. The last two peaks, Vinson and Puncak Jaya, differ by only 8 m.\n\nA column chart is suitable for up to about 12 categories. A bar chart is a better choice for long names, and a line chart for a long series of dates.",
+    components: [
+      "Columns: one for each category, with a height that represents the value",
+      "Baseline: the zero line from which all heights are measured",
+      "Category axis: the names of the categories along the bottom",
+      "Value axis: the scale that the heights are read against",
+      "Tooltip: the name of the peak and its exact height, shown when the pointer is over a column",
+    ],
+    bestFor: [
+      "Retail: sales by product line in one quarter",
+      "Healthcare: admissions by hospital department",
+      "Manufacturing: monthly output by plant",
+      "Education: student enrollment by faculty",
+      "Government: annual spending by department",
+    ],
   },
   "bar-chart": {
     description:
-      "Turn a column chart on its side and you get a bar chart. The names get all the room they need on the left, and the eye goes down the list the way it reads a page. Sort it, and you have a ranking. Here it shows how long eight mammals sleep. The little brown bat gets almost 20 hours a day and the horse under three, with people in between at eight. Sorting matters more than color or style: an unsorted bar chart makes the reader do the work. For a series of months, stay with upright columns, because people expect time to run from left to right.",
-    bestFor: {
-      intro: "Reach for it when the reader wants to know who is at the top of the list and who is at the bottom.",
-      points: [
-        "Sales: your ten largest customers by revenue",
-        "Surveys: answers to one question, most common first",
-        "Finance: cost centers ranked by spend",
-        "Web: pages with the most visits",
-        "Procurement: suppliers by number of late deliveries",
-      ],
-    },
+      "A bar chart compares values across categories with horizontal bars. The length of each bar represents the value, and the left side has room for long names. Bars sorted by length form a ranking.\n\nThis example ranks eight mammals by their average sleep per day. The little brown bat sleeps almost 20 hours, while the horse sleeps fewer than three. Humans are between these extremes, with eight hours.\n\nA column chart is more suitable for periods such as months, because readers expect time to run from left to right.",
+    components: [
+      "Bars: one for each category, with a length that represents the value",
+      "Sort order: the longest bar at the top, so that the position shows the rank",
+      "Category axis: the names on the left, written horizontally",
+      "Value axis: the scale along the bottom that the lengths are read against",
+    ],
+    bestFor: [
+      "Sales: the ten largest customers by annual revenue",
+      "Market research: answers to a survey question, from the most common to the least",
+      "Web analytics: pages ranked by number of visits",
+      "Procurement: suppliers ranked by number of late deliveries",
+      "Media: television programs ranked by audience size",
+    ],
   },
   "multi-series-column": {
     description:
-      "Grouped columns put two or more measures next to each other in every category, one color for each. Read it twice: inside a group to see who leads, then across the groups to see whether the gap holds. The example sets the men's and women's world records in the four jumps next to each other. The gap grows with the distance, from 0.35 m in the high jump to 2.55 m in the triple jump. Two or three series work well. With five, the groups turn into a fence, and a line for each series is kinder to the reader.",
-    bestFor: {
-      intro: "Use it when two or three numbers belong to the same category and the reader should see them side by side.",
-      points: [
-        "Finance: budget next to actual for each quarter",
-        "Retail: this year next to last year, month by month",
-        "Sales: new and repeat orders in each region",
-        "HR: people hired and people who left, by department",
-        "Education: results before and after a course, by subject",
-      ],
-    },
+      "A multi-series column chart, also called a grouped column chart, compares two or more data series across the same categories. Each category holds one column for every series, placed side by side. Readers compare the columns within a group first, and then the pattern across the groups.\n\nThis example compares the men's and women's world records in the four jumps. The difference grows with the distance, from 0.35 m in the high jump to 2.55 m in the triple jump.\n\nThe chart is clearest with two or three series. A multi-series line chart is easier to read for five or more.",
+    components: [
+      "Column groups: one for each category, with a column for every series",
+      "Series colors: one color for each series, repeated in every group",
+      "Category axis: the events that the groups belong to",
+      "Value axis: one scale, shared by all series",
+      "Legend: the name and color of each series, which hides the series when its entry is selected",
+    ],
+    bestFor: [
+      "Finance: budget and actual costs by quarter",
+      "Retail: monthly sales for this year and the previous year",
+      "Human resources: new hires and departures by department",
+      "Education: average test scores before and after a course, by subject",
+      "Tourism: domestic and international arrivals by season",
+    ],
   },
   "multi-series-bar": {
     description:
-      "This is the grouped column chart lying down. Each category gets a small bundle of horizontal bars, so long names fit on one line and nobody has to tilt their head. In the example every lake has two bars, its deepest point and its average depth. Lake Erie stands out: even its deepest point, 64 m, is less than half the average depth of Lake Superior. Keep the bundles to two or three bars, and sort the rows by the bar that matters most. If only the difference between the two bars counts, a dumbbell chart shows it with less ink.",
-    bestFor: {
-      intro: "It compares two or three numbers for each row when the row names are too long for columns.",
-      points: [
-        "HR: survey scores by department, this year and last",
-        "Retail: sales in each city against the same month a year ago",
-        "Projects: planned and actual hours for each team",
-        "Education: average grade in each subject for two classes",
-        "Logistics: promised and real delivery times by carrier",
-      ],
-    },
+      "A multi-series bar chart, also called a grouped bar chart, compares two or more series with horizontal bars. Each category forms a row that contains one bar for each series. The horizontal layout keeps long category names readable.\n\nThis example compares the deepest point and the average depth of five North American lakes. The deepest point of Lake Erie, at 64 m, is less than half the average depth of Lake Superior.\n\nTwo or three bars in each row are a practical limit. When only the difference between two values matters, a dumbbell chart shows it more directly.",
+    components: [
+      "Bar groups: one row for each lake, with a bar for every measure",
+      "Series colors: the measure that each bar represents",
+      "Category axis: the names of the lakes to the left of the rows",
+      "Value axis: the depth scale along the bottom, shared by both measures",
+      "Legend: the key to the two colors",
+    ],
+    bestFor: [
+      "Project management: planned and actual hours by team",
+      "Logistics: promised and actual delivery times by carrier",
+      "Human resources: engagement scores by department for two survey years",
+      "Retail: store sales by city, compared with the same month a year earlier",
+      "Banking: loan applications received and approved by branch",
+    ],
   },
   "stacked-column": {
     description:
-      "Stacked columns build each total out of its parts. The full height is the sum, and each colored block is one part's contribution. This example shows Britain's electricity over fifteen years. Coal gave 107.6 TWh in 2010 and nothing at all in 2025, while renewables grew to more than half of the total. The column as a whole got shorter too, which a chart of shares would hide. Only the block at the bottom sits on a flat line, so put the part you care about most there. When readers need to compare the middle blocks precisely, grouped columns are the better pick.",
-    bestFor: {
-      intro: "Pick it when the total matters and people will ask right away what it is made of.",
-      points: [
-        "Finance: revenue each quarter, split by product line",
-        "Marketing: leads each month, split by channel",
-        "Support: open tickets each week, split by priority",
-        "Energy: power generated each year, split by source",
-        "HR: headcount each year, split by contract type",
-      ],
-    },
+      "A stacked column chart shows a total and its parts in the same column. The full height represents the total for a category, and each colored segment represents the contribution of one part.\n\nThis example shows the electricity generated in Britain from 2010 to 2025, by source. Coal fell from 107.6 TWh to zero, while renewables grew to more than half of the total. The total itself also decreased over the period.\n\nOnly the bottom segment starts from the baseline, so the segments above it are harder to compare. A multi-series column chart is a better choice when readers need to compare each part precisely.",
+    components: [
+      "Columns: one for each year, with a height that represents the total",
+      "Segments: the parts of the total, stacked in the same order in every column",
+      "Total labels: the sum of all parts, printed above each column",
+      "Category axis: the years that are compared",
+      "Value axis: the scale for the segments and the totals",
+      "Legend: the energy source behind each color",
+    ],
+    bestFor: [
+      "Energy: electricity generated by source, for each year",
+      "Finance: quarterly revenue by product line",
+      "Marketing: monthly leads by acquisition channel",
+      "Human resources: annual headcount by contract type",
+      "Customer support: weekly open tickets by priority",
+    ],
   },
   "stacked-bar": {
     description:
-      "A stacked bar lays the total out flat and cuts it into pieces. You compare the full lengths first, then look at how each one is divided. Here every bar is a triathlon format, split into its three legs. The bike leg takes close to four fifths of the distance at every length, and the swim hardly shows. That tells you something about the race, but remember that distance is not effort: another measure would cut the same bars differently. Use this layout when the row names are long. If only the split counts and the totals would distract, use a 100% stacked bar.",
-    bestFor: {
-      intro: "It shows how big each row is and what fills it, with space for a proper name on every row.",
-      points: [
-        "Budgeting: spend by type for each department",
-        "Sales: open deals by stage for each team",
-        "Logistics: shipments by status for each depot",
-        "Projects: hours by phase for each client",
-        "IT: storage by file type on each server",
-      ],
-    },
+      "A stacked bar chart divides horizontal bars into segments to show how each total is composed. The full length of a bar represents the total, and each segment represents one part.\n\nThis example divides the distance of four triathlon formats into the three legs of the race. The bike leg accounts for close to four fifths of the distance in every format, while the swim is only a small fraction.\n\nThe layout suits long category names. A 100% stacked bar chart is a better choice when only the proportions matter and the totals would distract.",
+    components: [
+      "Bars: one for each race format, with a length that represents the full distance",
+      "Segments: the legs of the race, placed end to end",
+      "Total labels: the sum of the segments, printed at the end of each bar",
+      "Category axis: the names of the race formats on the left",
+      "Value axis: the distance scale along the bottom",
+      "Legend: the leg of the race behind each color",
+    ],
+    bestFor: [
+      "Sales: open deals by stage for each sales team",
+      "Logistics: shipments by status for each depot",
+      "Consulting: billable hours by project phase for each client",
+      "Information technology: storage by file type on each server",
+      "Public sector: department budgets by type of expense",
+    ],
   },
   "stacked-grouped-column": {
     description:
-      "Here each category holds more than one column, and each of those columns is a stack. It sounds like a lot, but you read it in two steps: compare the totals inside a group, then look at what changed in the mix. The example has two columns per nation, Tokyo 2020 and Paris 2024, stacked by medal color. Great Britain won 124 medals both times. The total hides the real news, because eight more of them were gold in Paris. Two columns to a group and three parts to a stack are about the limit. Beyond that, split it into two stacked charts.",
-    bestFor: {
-      intro: "It answers two questions at once: did the total change, and did the mix behind it change too?",
-      points: [
-        "Sales: new and repeat revenue by region, this year against last",
-        "Manufacturing: good and rejected units by line, for each shift",
-        "Healthcare: planned and emergency admissions by hospital, for two years",
-        "Finance: planned and actual spend by department, each split by cost type",
-        "HR: full-time and part-time staff by site, for two years",
-      ],
-    },
+      "A stacked grouped column chart places two or more stacked columns side by side in each category. Each stack represents one group, and its segments represent the parts of the group total. Readers compare the totals first, and then the composition of each stack.\n\nThis example compares the Paralympic medals of four nations at Tokyo 2020 and Paris 2024. The British team won 124 medals at both Games, but eight more of them were gold in Paris.\n\nTwo stacks in each category with three segments each are a practical limit. Two separate stacked column charts are clearer for more detailed data.",
+    components: [
+      "Stacks: one for each Games, side by side within a nation",
+      "Segments: the medals of each type, stacked in the same order",
+      "Color shades: one hue for each medal type, paler for the earlier Games",
+      "Total labels: the number of medals above each stack",
+      "Value axis: the scale for medals won",
+      "Legend: the Games and the medal type behind each color",
+    ],
+    bestFor: [
+      "Sales: new and repeat revenue by region, for two years",
+      "Manufacturing: accepted and rejected units by production line, for each shift",
+      "Healthcare: planned and emergency admissions by hospital, for two years",
+      "Finance: planned and actual spending by department, divided by cost type",
+      "Higher education: full-time and part-time enrollment by faculty, for two semesters",
+    ],
   },
   "multi-series-stacked-bar": {
     description:
-      "Every row holds several bars, and every bar is built from parts. Lying flat, it leaves room for names, which is why it suits things with proper names. The rows here are the four Grand Slam tournaments. Each player has a color, and the shade gets darker with each decade. One bar jumps out: Rafael Nadal's 14 titles at Roland-Garros, eight of them in the 2010s. It rewards a reader who stays with it for a minute. For a slide that is up for ten seconds, show only the totals in a grouped bar and keep this one for the report.",
-    bestFor: {
-      intro: "Use it when each row has two or three groups to compare and each group has its own makeup.",
-      points: [
-        "Sales: new and renewal revenue by region, one bar per product",
-        "Logistics: on-time and late deliveries by warehouse, one bar per carrier",
-        "HR: staff by site and contract type, one bar per year",
-        "Finance: planned and actual costs by department, split by type",
-        "Sport: goals by club and competition, one bar per season",
-      ],
-    },
+      "A stacked grouped bar chart combines several stacked horizontal bars in each category. Each bar represents one group, and its segments show how the group total is composed. The horizontal layout provides space for long category names.\n\nThis example shows the Grand Slam titles of three tennis players by tournament and decade. The longest bar represents the 14 titles of Rafael Nadal at Roland-Garros, eight of which date from the 2010s.\n\nThe level of detail suits a report rather than a slide. A multi-series bar chart of the totals is more suitable for a short presentation.",
+    components: [
+      "Bars: one for each player within a tournament",
+      "Segments: the titles won in each decade",
+      "Color shades: one hue for each player, with a stronger shade for each later decade",
+      "Total labels: the number of titles at the end of each bar",
+      "Category axis: the names of the tournaments on the left",
+      "Legend: the player and the decade behind each color",
+    ],
+    bestFor: [
+      "Sales: new and renewal revenue by region, with one bar for each product",
+      "Logistics: on-time and late deliveries by warehouse, with one bar for each carrier",
+      "Human resources: staff by site and contract type, with one bar for each year",
+      "Sports: goals by club and competition, with one bar for each season",
+      "Telecommunications: prepaid and contract subscribers by country, with one bar for each brand",
+    ],
   },
   "overlapped-column": {
     description:
-      "Overlapped columns put two numbers in the same spot, one in front of the other. The wide pale column is the reference, and the narrow solid one is what really happened. If the solid column sticks out at the top, the goal was beaten. You see it without reading a number. All four countries here beat their 2020 target for renewable energy. Sweden did it by 11 points, Austria by 2.5. The trick only works for numbers that belong together, such as a target and its result. For two unrelated measures, use grouped columns, or people will look for a link that isn't there.",
-    bestFor: {
-      intro: "It shows whether each result reached the number it was meant to reach.",
-      points: [
-        "Sales: revenue against quota for each rep",
-        "Finance: spend against budget each month",
-        "Manufacturing: units made against units planned, by plant",
-        "Fundraising: money raised against the goal of each campaign",
-        "Fitness: steps walked against the daily goal",
-      ],
-    },
+      "An overlapped column chart draws two series in the same position, with a narrow column in front of a wide one. The wide column represents a reference such as a target, and the narrow column represents the result. A result that rises above the reference has exceeded the target.\n\nThis example compares the share of renewable energy in four EU countries with their targets for 2020. All four countries exceeded the target, Sweden by 11 percentage points and Austria by 2.5.\n\nThe chart is suitable only for values that belong together. A multi-series column chart is a better choice for two unrelated measures.",
+    components: [
+      "Wide columns: the targets, in a pale color with a solid outline",
+      "Narrow columns: the achieved values, in front of the targets",
+      "Value labels: the exact share that each country achieved",
+      "Category axis: the names of the countries",
+      "Value axis: one percentage scale for targets and results",
+      "Legend: the colors of target and result",
+    ],
+    bestFor: [
+      "Sales: revenue against quota for each representative",
+      "Finance: monthly spending against the approved budget",
+      "Manufacturing: units produced against units planned, by plant",
+      "Fundraising: donations received against the goal of each campaign",
+      "Energy policy: installed renewable capacity against the national target, by country",
+    ],
   },
   "overlapped-bar": {
     description:
-      "Think of it as a progress bar for each row. The pale band is the goal and the solid bar inside it is the count so far. While the solid bar stays within the band, you are not there yet. Nepal's tigers show how that feels over time. In 2018 the count stood at 235, just short of the goal of 250. By 2022 it was 355. The goal has to come first in the data, because the first series is drawn widest. If the goal is the same in every row, as it is here, a plain bar chart with one line at 250 also does the job.",
-    bestFor: {
-      intro: "It tells you how far along each row is, and which rows have already passed their goal.",
-      points: [
-        "Projects: hours used against hours planned, by workstream",
-        "Warehousing: space in use against capacity, by site",
-        "Sales: closed revenue against forecast, by account manager",
-        "Conservation: animals counted against the recovery goal",
-        "Hiring: roles filled against roles approved, by team",
-      ],
-    },
+      "An overlapped bar chart draws two horizontal bars in the same row, with the actual value in front of a thicker reference bar. The chart shows progress toward a goal. A front bar that is shorter than the reference bar has not reached the goal.\n\nThis example compares the wild tigers counted in Nepal with the goal of 250. The survey of 2018 counted 235 tigers, slightly below the goal. The survey of 2022 counted 355.\n\nA bar chart with one target line is a simpler alternative when every row has the same goal, as in this example.",
+    components: [
+      "Reference bars: the goal for each survey, as a thick and pale bar",
+      "Progress bars: the tigers counted, as a thin and solid bar",
+      "Value labels: the exact count of each survey",
+      "Category axis: the surveys, from the earliest to the latest",
+      "Value axis: the number of tigers along the bottom",
+      "Legend: the colors of goal and count",
+    ],
+    bestFor: [
+      "Project management: hours used against hours planned, by workstream",
+      "Warehousing: occupied space against total capacity, by site",
+      "Nature conservation: animals counted against the recovery goal, by survey",
+      "Recruitment: positions filled against positions approved, by team",
+      "Insurance: policies renewed against the annual target, by branch",
+    ],
   },
   "column-3d": {
     description:
-      "This is a column chart with some depth added. You read it by the height of the front face. The extra side is there for looks. The example shows the ten tallest buildings in the world, and the Burj Khalifa stands 149 m above the runner-up. Look at the other end, though. The last three buildings are within 2 m of each other, and in 3D you can't tell them apart. That is the price of depth. Use it on a title slide or a poster, and switch to flat columns when anyone will compare values that are close.",
-    bestFor: {
-      intro: "It suits a short list with big differences, in a setting where the look counts as much as the number.",
-      points: [
-        "Sales: revenue by region on the opening slide of a review",
-        "Events: visitors per day on a screen in the lobby",
-        "Education: students per program on an open-day poster",
-        "Marketing: campaign results in a client presentation",
-        "Real estate: homes sold per district in a brochure",
-      ],
-    },
+      "A column 3D chart is a column chart in which each column is drawn as a solid block with depth. The height of the front face represents the value. The depth is decorative and carries no data.\n\nThis example compares the ten tallest buildings in the world. The Burj Khalifa is 149 m taller than the second tallest building. The last three buildings differ by no more than 2 m, which is hardly visible in 3D.\n\nThe chart suits presentations of a short list with large differences. A flat column chart is a better choice when the values are close.",
+    components: [
+      "Front faces: one for each building, with a height that represents the value",
+      "Depth: the top and side faces of each block, which carry no data",
+      "Category axis: the names of the buildings, written at an angle",
+      "Value axis: the height scale in meters",
+    ],
+    bestFor: [
+      "Sales: annual revenue by region on the opening slide of a review",
+      "Event management: visitors per day on a lobby display",
+      "Real estate: homes sold by district in a brochure",
+      "Architecture: building heights in a project proposal",
+      "Higher education: graduates by program on an open-day poster",
+    ],
   },
   "bar-3d": {
     description:
-      "A 3D bar chart is a ranking with a bit of weight to it. The names sit on the left, and the depth makes the bars look solid. Follow the front edge of each bar to its value. This one ranks the main mirrors of the largest optical telescopes. Two of them share first place at 11 m, and the last of the eight is still over 8 m across. Differences that small are easy to miss once you add depth, so print the values on the bars or go back to the flat version when the order is close.",
-    bestFor: {
-      intro: "Choose it for a short ranking that people will look at on a slide rather than study at a desk.",
-      points: [
-        "Sales: top regions in a yearly presentation",
-        "Sport: team standings on a broadcast graphic",
-        "Surveys: the most common answers on a report cover",
-        "Tourism: most visited museums in a city guide",
-        "Finance: largest cost centers in a summary deck",
-      ],
-    },
+      "A bar 3D chart ranks categories with horizontal bars that are drawn with depth. The front edge of each bar marks its value on the scale. The names on the left are flat text, so they remain readable.\n\nThis example ranks the primary mirrors of the largest optical telescopes by diameter. Two telescopes share first place at 11 m, and the smallest mirror in the list is still more than 8 m wide.\n\nDifferences of this size are difficult to see in 3D. A flat bar chart is a better choice for a close ranking, and value labels also help.",
+    components: [
+      "Bars: one solid block for each telescope, with a length that represents the diameter",
+      "Depth: the upper and side faces of the blocks, drawn for appearance only",
+      "Category axis: the full names of the telescopes on the left",
+      "Value axis: the diameter scale along the bottom",
+    ],
+    bestFor: [
+      "Sports: team standings in a broadcast graphic",
+      "Tourism: the most visited museums in a city guide",
+      "Market research: the most common answers on a report cover",
+      "Finance: the largest cost centers in a management summary",
+      "Astronomy: instrument sizes on an exhibition panel",
+    ],
   },
   "multi-series-column-3d": {
     description:
-      "Grouped columns with depth, for when the chart goes on a slide. Each group holds one column per series, and the front faces carry the values. The example counts solar eclipses over five half-centuries. In every one of them there are more annular eclipses, where a ring of sunlight stays visible, than total ones. In the last century it was close, 37 against 36 in its first half, and depth tends to blur a difference like that. Flat grouped columns take the same data, so you can switch between the two by changing only the chart type. Do that whenever exact values matter.",
-    bestFor: {
-      intro: "It sets two or three series next to each other for an audience that sees the slide once.",
-      points: [
-        "Finance: budget and actual by quarter in a board pack",
-        "Retail: this season against last in a kickoff deck",
-        "Marketing: spend and leads by channel in a client review",
-        "Sales: results by region for two product families",
-        "Tourism: arrivals by season for two years",
-      ],
-    },
+      "A multi-series column 3D chart compares several series with groups of columns drawn in 3D. Each group contains one column for each series, and the front face of a column represents its value.\n\nThis example counts three types of solar eclipse in five periods of 50 years. Annular eclipses outnumber total eclipses in every period. The difference is smallest in the 20th century, for example 37 against 36 between 1901 and 1950.\n\nDepth makes differences of this size difficult to see. A flat multi-series column chart uses the same data and is a better choice when exact values matter.",
+    components: [
+      "Column groups: one for each period of 50 years",
+      "Columns: one solid block for each type of eclipse",
+      "Depth: the top and side faces, which have no meaning in the data",
+      "Category axis: the first and last year of each period",
+      "Value axis: the count of eclipses in each period",
+      "Legend: the type of eclipse behind each color",
+    ],
+    bestFor: [
+      "Finance: budget and actual results by quarter in a board presentation",
+      "Retail: sales of two seasons by product category at a kickoff meeting",
+      "Advertising: spending and leads by channel in a client review",
+      "Automotive: vehicles sold by segment for two model years, on a trade fair screen",
+      "Science education: event counts by period and type in classroom material",
+    ],
   },
   "multi-series-bar-3d": {
     description:
-      "Two or three solid-looking bars for every row, with the names written out in full. The example compares five famous mountains by height and by prominence, which is how far a peak rises above the pass that links it to higher ground. K2 is the surprise. It is the second-highest mountain on Earth, yet its prominence is less than half its height, because it is joined to other high peaks. Gaps that wide survive the third dimension. Small ones don't, so keep this chart for clear stories and use flat grouped bars for close numbers.",
-    bestFor: {
-      intro: "Use it to present two measures per row when the names are long and the differences are wide.",
-      points: [
-        "HR: survey scores by department for two years, in a briefing",
-        "Retail: store sales by city, this year and last",
-        "Education: results by subject for two year groups",
-        "Projects: planned and actual hours by team, for a steering meeting",
-        "Tourism: summer and winter visitors by resort",
-      ],
-    },
+      "A multi-series bar 3D chart compares two or more values for each category with horizontal bars drawn in 3D. Each row contains one bar for every series, next to the full name of the category.\n\nThis example compares the elevation and the prominence of five mountains. Prominence is the height of a peak above the pass that connects it to higher ground. K2 is the second highest mountain on Earth, but its prominence is less than half its elevation.\n\nThe chart is suitable for large differences. A flat multi-series bar chart is more precise for values that are close.",
+    components: [
+      "Bar groups: one row for each mountain",
+      "Bars: the elevation and the prominence, in separate colors",
+      "Depth: a visual effect that adds no information",
+      "Category axis: the names of the mountains on the left",
+      "Value axis: the scale in meters along the bottom",
+      "Legend: the measure behind each color",
+    ],
+    bestFor: [
+      "Human resources: survey scores by department for two years, in a staff briefing",
+      "Tourism: summer and winter visitors by resort, in an annual report",
+      "Construction: planned and actual costs by building site, for a steering committee",
+      "Geography: highest and average elevation by country, in an atlas",
+      "Wholesale: orders by city for two years, in a partner presentation",
+    ],
   },
   "stacked-column-3d": {
     description:
-      "Blocks piled up to a total, drawn with depth. You read the full height for the sum and each color for its part. The four columns here are sets of adult teeth. A pig has 44, a cat only 30, and most of that difference sits in the molars at the top. All four species have exactly four canines, and it takes a second look to see that, because the blocks start at different heights. Stacks are hard to compare in the middle, and depth makes it harder. Keep the parts few, and use the flat version when someone will measure the blocks.",
-    bestFor: {
-      intro: "It presents a few totals and their parts when the picture has to carry a room.",
-      points: [
-        "Finance: revenue by product line over a few quarters",
-        "Energy: power by source over a few years",
-        "Marketing: leads by channel in a quarterly review",
-        "Support: tickets by priority in a team briefing",
-        "Logistics: parcels by size class for each depot",
-      ],
-    },
+      "A stacked column 3D chart shows totals and their parts as solid columns divided into colored blocks. The full height of a column represents the total, and each block represents one part.\n\nThis example compares the permanent teeth of four species by type. A pig has 44 teeth and a cat has 30, and most of the difference is in the molars. All four species have four canines, although these blocks start at different heights.\n\nDepth makes the middle blocks harder to compare. A flat stacked column chart is a better choice when readers need the size of each part.",
+    components: [
+      "Columns: one for each species, with a height that represents all teeth",
+      "Blocks: the number of teeth of each type, stacked in a fixed order",
+      "Depth: the faces beside and above each block, without a data value",
+      "Total labels: the number of teeth, printed above each column",
+      "Value axis: the scale for the number of teeth",
+      "Legend: the type of tooth behind each color",
+    ],
+    bestFor: [
+      "Finance: revenue by product line for four quarters, in an investor presentation",
+      "Energy: power generation by source for a few years, on an exhibition screen",
+      "Postal services: parcels by size class for each depot, in a management briefing",
+      "Veterinary education: teeth by type for each species, in teaching material",
+      "Customer support: monthly tickets by priority, in a team meeting",
+    ],
   },
   "stacked-bar-3d": {
     description:
-      "Horizontal totals, cut into parts and given some depth. The example shows how the Apollo crews spent their time on the Moon. Every row is one landing, split into moonwalks and hours inside the lander. On Apollo 11 the walk lasted 2.5 hours. By Apollo 17 it was 22.1 hours, almost nine times as long, spread over a stay of 75. Because the first part starts at the same line in every row, you can still compare it well in 3D. The second part you can only estimate. If that one matters, put it first or switch to flat bars.",
-    bestFor: {
-      intro: "Good for showing how a few totals split in two or three, with full names beside them.",
-      points: [
-        "Budgeting: spend by type for each department, in a deck",
-        "Sales: deals by stage for each team in a summary",
-        "Projects: finished and remaining work by workstream",
-        "Logistics: delivered and open shipments by depot",
-        "Education: classroom and home study hours by course",
-      ],
-    },
+      "A stacked bar 3D chart divides horizontal bars into parts and draws them with depth. The length of a bar represents the total, and the full name of the category is on the left.\n\nThis example divides the time that six Apollo crews spent on the Moon into moonwalks and time inside the lander. The moonwalk of Apollo 11 lasted 2.5 hours. The moonwalks of Apollo 17 lasted 22.1 hours, almost nine times as long, in a stay of 75 hours.\n\nOnly the first part starts from a common line, so its values are the easiest to compare. A flat stacked bar chart is a better choice when the second part is also important.",
+    components: [
+      "Bars: one for each landing, with a length that represents the whole stay",
+      "Segments: the moonwalks first, then the time inside the lunar module",
+      "Depth: the visible sides of the bars, for appearance only",
+      "Total labels: the hours on the surface, at the end of each bar",
+      "Category axis: each mission with its landing site",
+      "Legend: the activity behind each color",
+    ],
+    bestFor: [
+      "Sales: deals by stage for each team, in a quarterly presentation",
+      "Project management: completed and remaining work by workstream, on a status slide",
+      "Aerospace: mission time by activity for each flight, in a public exhibition",
+      "Distance learning: classroom and home study hours by course, in a prospectus",
+      "Local government: budget by service for each district, in a citizen brochure",
+    ],
   },
   "pareto": {
     description:
-      "A Pareto chart helps you decide what to fix first. It sorts the causes from largest to smallest and adds a line that keeps a running total up to 100%. Follow the line to the point where it goes flat. Everything to the left of that point deserves your time, and the rest can wait. The example uses the salt in seawater: chloride and sodium alone make up 86% of it. In a factory those would be your two defects to work on this month. If your columns are all about the same height, no few causes stand out. A sorted bar chart says so more plainly.",
-    bestFor: {
-      intro: "It answers what every improvement meeting is about: which few causes make most of the trouble?",
-      points: [
-        "Quality: defects by type, before you plan the next fix",
-        "Support: tickets by root cause",
-        "Maintenance: hours of downtime by machine",
-        "Finance: revenue by customer, to see how much rests on a few",
-        "Software: errors by module after a release",
-      ],
-    },
+      "A Pareto chart ranks causes by size and adds a line with their cumulative share. The columns are sorted from the largest to the smallest, and the line rises to 100%. The point where the line becomes flat separates the few important causes from the many minor ones.\n\nThis example ranks the ions dissolved in seawater by their share of the salt. Chloride and sodium together make up 86% of the total.\n\nWhen all columns have a similar height, no small group of causes dominates. A sorted bar chart presents such data more clearly.",
+    components: [
+      "Columns: one for each cause, sorted from the largest to the smallest",
+      "Cumulative line: the running total of all causes up to that point",
+      "Left axis: the share of each individual cause",
+      "Right axis: the cumulative share, from 0% to 100%",
+      "Category axis: the causes in order of size",
+    ],
+    bestFor: [
+      "Quality control: defects by type, to select the next corrective action",
+      "Maintenance: hours of downtime by machine",
+      "Customer support: tickets by root cause",
+      "Finance: revenue by customer, to measure dependence on a few accounts",
+      "Software development: errors by module after a release",
+    ],
   },
   "pareto-3d": {
     description:
-      "The same idea as the flat Pareto chart, with columns that have depth. The causes stand in order of size, and the line adds them up. Here the causes are the elements in your body. Oxygen and carbon already reach 83.5%, and after nitrogen the line barely climbs, because the other seven add less than 4% together. That shape is what you look for: a steep start and a long flat tail. The depth makes the line harder to match with the columns. Take the flat version if people will read percentages from it.",
-    bestFor: {
-      intro: "It presents the few causes that matter most to people who were not in the analysis.",
-      points: [
-        "Quality: defect types in a management review",
-        "Operations: reasons for downtime in a plant report",
-        "Sales: revenue by customer on a board slide",
-        "Support: causes of complaints in a quarterly update",
-        "Safety: types of incidents in a site briefing",
-      ],
-    },
+      "A Pareto 3D chart combines sorted columns drawn with depth and a line that shows their cumulative share. The shape of the line shows how strongly a few categories dominate the total.\n\nThis example ranks the elements in the human body by their share of body mass. Oxygen and carbon together reach 83.5%. The seven elements after nitrogen add less than 4%, so the end of the line is almost flat.\n\nDepth makes the line harder to match with the columns. A flat Pareto chart is a better choice when readers need exact percentages.",
+    components: [
+      "Columns: one solid block for each element, in descending order of share",
+      "Cumulative line: the combined share of an element and all larger ones",
+      "Depth: the top and side faces of the columns, without a data value",
+      "Left axis: the share of body mass for each element",
+      "Right axis: the scale of the cumulative line, up to 100%",
+    ],
+    bestFor: [
+      "Operations: causes of downtime in a plant report",
+      "Workplace safety: incidents by type in a site briefing",
+      "Hospitality: guest complaints by cause in a quarterly review",
+      "Wholesale: revenue by customer on a board slide",
+      "Nutrition: ingredients by share of weight in training material",
+    ],
   },
   "log-column": {
     description:
-      "A logarithmic column chart squeezes a huge range of values into one picture. Every main gridline is ten times the one below it, so a step up means \"ten times more\", not \"a bit more\". It lets this example show a day on Jupiter, 0.41 Earth days, beside a year on Neptune, 60,190 Earth days. On a normal axis the days would vanish. It also reveals an odd one: on Mercury the day lasts longer than the year. Write \"log scale\" on the axis, because most readers compare the heights as they are. When your values sit within a factor of ten, a normal column chart is more honest.",
-    bestFor: {
-      intro: "It keeps tiny and huge values readable on the same chart.",
-      points: [
-        "IT: requests per service, from a handful to millions",
-        "Science: concentrations that change by powers of ten",
-        "Finance: revenue of business units, from the smallest to the largest",
-        "Public health: cases per region, from villages to large cities",
-        "Media: views per video, from a hundred to a million",
-      ],
-    },
+      "A logarithmic column chart shows values of very different size on one axis. Each main gridline represents ten times the value of the gridline below it. Equal steps in height therefore represent equal ratios, not equal differences.\n\nThis example compares the length of a day and of a year on eight planets, measured in Earth days. The values range from 0.41 for a day on Jupiter to 60,190 for a year on Neptune. On Mercury, a day lasts longer than a year.\n\nThe axis title should state that the scale is logarithmic. A standard column chart is a better choice when the largest value is less than ten times the smallest.",
+    components: [
+      "Columns: two for each planet, with heights read against the logarithmic scale",
+      "Logarithmic axis: a scale on which each main step multiplies the value by ten",
+      "Axis title: the unit, with a note that the scale is logarithmic",
+      "Category axis: the names of the planets",
+      "Legend: the colors of day and year",
+    ],
+    bestFor: [
+      "Information technology: requests per service, from a few to several million",
+      "Chemistry: concentrations by sample that differ by powers of ten",
+      "Public health: reported cases by region, from villages to large cities",
+      "Digital media: views per video, from a hundred to a million",
+      "Payments: transactions by payment method, from rare to very frequent",
+    ],
   },
   "log-stacked-column": {
     description:
-      "This chart stacks parts on an axis where each main gridline is ten times the last. It shows totals that a normal axis could never fit together, such as the 15 brightest stars and more than 3,000 faint ones. Trust the full height of each column, not the parts. The southern sky has more stars in every column here, yet its block on top looks thinner than the northern one below it. That is the log scale at work: the same number of stars takes less room higher up. If the split is your point, use a 100% stacked column instead.",
-    bestFor: {
-      intro: "It shows totals that differ by factors of ten, with a rough idea of what is in them.",
-      points: [
-        "Astronomy: stars by brightness, north and south",
-        "IT: log entries by severity, split by data center",
-        "Finance: revenue by segment for companies of every size",
-        "Energy: installed capacity by source, from small to large countries",
-        "Public health: cases by age group in regions of all sizes",
-      ],
-    },
+      "A logarithmic stacked column chart stacks the parts of each total on a scale where each main gridline is ten times the previous one. Totals of very different size remain visible in one chart. The scale compresses large values, so segments of equal height do not represent equal amounts.\n\nThis example counts the stars at each level of brightness in the northern and southern sky. The totals range from the 15 brightest stars to more than 3,000 faint ones. The southern segment looks smaller in every column, although the southern sky has more stars at each level.\n\nThe full height of a column is reliable, but the size of an upper segment is not. A 100% stacked column chart is a better choice when the proportions matter.",
+    components: [
+      "Columns: the combined number of stars, read at the top edge",
+      "Segments: the stars of each hemisphere, with heights distorted by the scale",
+      "Logarithmic axis: main gridlines at 1, 10, 100 and further powers of ten",
+      "Category axis: the levels of brightness, from bright to faint",
+      "Legend: the colors of the northern and southern sky",
+    ],
+    bestFor: [
+      "Astronomy: stars by brightness and hemisphere",
+      "Information technology: log entries by severity, divided by data center",
+      "Corporate finance: revenue by segment for companies of very different size",
+      "Energy: installed capacity by source, for small and large countries",
+      "Seismology: earthquakes by magnitude class, divided by region",
+    ],
   },
   "inverse-column": {
     description:
-      "On this chart the axis runs downward. Zero sits at the top and the columns hang from it, so a short column is a good result. That suits anything where less is better. The example shows world records for solving puzzles against the clock. The Skewb, on the left, is done in 0.73 seconds, while the standard cube takes 5.62 seconds with one hand. The average of five solves always hangs lower than the single best, as you would expect. Say in the axis title that lower is better. If people see the chart only for a moment, sorted bars on a normal axis are safer.",
-    bestFor: {
-      intro: "It ranks results where the smallest number wins.",
-      points: [
-        "Support: time to first reply by team",
-        "Sport: finishing times or league positions",
-        "Search: the position of your pages in the results",
-        "Quality: defects per thousand units by plant",
-        "IT: response time by service",
-      ],
-    },
+      "An inverse y-axis column chart reverses the value axis, so zero is at the top and the columns extend downward. A short column represents a low value. The chart suits measures where a lower value is the better result.\n\nThis example shows speedcubing world records in five events. The single-solve records range from 0.73 seconds for the Skewb to 5.62 seconds for the standard cube solved with one hand. The average of five solves is longer than the single record in every event.\n\nReaders who see the chart only briefly can misread the reversed direction. A sorted bar chart on a standard axis is a safer choice in that case.",
+    components: [
+      "Columns: two for each event, extending downward from zero",
+      "Reversed value axis: zero at the top and larger values below",
+      "Axis title: the measure, with a note that lower is better",
+      "Category axis: the events, sorted from the fastest to the slowest",
+      "Legend: the colors of the single solve and the average",
+    ],
+    bestFor: [
+      "Customer support: time to first reply by team",
+      "Sports: finishing times by athlete",
+      "Search marketing: position in search results by page",
+      "Manufacturing: defects per thousand units by plant",
+      "Web operations: response time by service",
+    ],
   },
   "negative-columns": {
     description:
-      "These columns start at zero and go either way: up for a plus, down for a minus. The direction is the first thing you see, and the color repeats it. Qiqihar, a city in north-east China, shows it well. From November to March its monthly average stays below freezing. Between January and July it climbs by almost 42 degrees. Always keep zero on the axis, or the columns lose their meaning. When you have many periods, such as daily profit over a year, an area around zero reads more calmly than hundreds of columns.",
-    bestFor: {
-      intro: "It answers two things together: did it go up or down, and by how much?",
-      points: [
-        "Finance: profit or loss each quarter",
-        "Budgeting: over or under plan by department",
-        "Sales: growth against last year by region",
-        "Treasury: money in minus money out, by month",
-        "Weather: monthly temperature around freezing point",
-      ],
-    },
+      "Negative columns are the columns of a column chart that extend below the zero line. Columns above the line represent positive values, and columns below it represent negative ones. A second color can repeat the direction.\n\nThis example shows the mean monthly temperature in Qiqihar, a city in northeast China. The temperature stays below freezing from November to March. From January to July, the monthly mean rises by almost 42 degrees.\n\nThe zero line must always be visible, because both directions are measured from it. An area chart is easier to read for a long series, such as daily profit over a year.",
+    components: [
+      "Positive columns: values above zero, in a warm color",
+      "Negative columns: values below zero, in a cool color",
+      "Zero line: the baseline for both directions",
+      "Data labels: the temperature of each month, printed at the end of its column",
+      "Category axis: the twelve months of the year",
+      "Value axis: a scale with negative and positive temperatures",
+    ],
+    bestFor: [
+      "Finance: quarterly profit and loss",
+      "Retail: sales growth by region, compared with the previous year",
+      "Treasury: net cash flow by month",
+      "Budget control: variance from plan by department",
+      "Meteorology: monthly mean temperature in regions with frost",
+    ],
   },
   "population-pyramid": {
     description:
-      "A population pyramid shows how old a group of people is, with one side for men and one for women. Each row is an age band, and the youngest are at the top here. Look at the overall shape first. Many children mean a young population, and a bulge in the middle means many people of working age. Iceland has that bulge, and its largest band is 30 to 39. Then compare the two sides. Men outnumber women in every band up to 59, and after that it turns around. For the age mix of a single group, a histogram is all you need.",
-    bestFor: {
-      intro: "It answers who is in this population, by age and by sex, in one look.",
-      points: [
-        "HR: the age of your workforce, men and women",
-        "Healthcare: patients by age band and sex",
-        "City planning: who will need schools and who will need care",
-        "Insurance: policyholders by age and gender",
-        "Marketing: customers by age, in two regions",
-      ],
-    },
+      "A population pyramid shows the age and sex structure of a population. Each row represents an age band, with a bar for men on the left and a bar for women on the right. The overall shape shows whether a population is young or aging.\n\nThis example shows the population of Iceland on 1 January 2025. The largest band is 30 to 39, so the pyramid is widest among people of working age. Men outnumber women in every band up to 59, and women outnumber men above that age.\n\nThe chart compares two groups. A histogram is sufficient for the age structure of a single group.",
+    components: [
+      "Left bars: the number of men in each age band",
+      "Right bars: the number of women in each age band",
+      "Center line: the zero point from which both sides are measured",
+      "Age axis: the age bands, with the youngest at the top",
+      "Value axis: the number of people, without minus signs on the left side",
+      "Legend: the colors of the two groups",
+    ],
+    bestFor: [
+      "Demography: population by age and sex, for a country or a region",
+      "Human resources: workforce by age band and gender",
+      "Healthcare: patients by age group and sex",
+      "Urban planning: residents by age, to estimate demand for schools and care",
+      "Insurance: policyholders by age and gender",
+    ],
   },
   "data-labels": {
     description:
-      "Data labels print the number on the column itself, so nobody has to guess it from the axis. That changes how people use the chart. The columns still show the order, and the labels answer the follow-up question right away. This one shows five long-distance trails, with the length written in white inside each column. The Continental Divide Trail is 4,989 km, almost five times the Bibbulmun Track in Australia. With labels on, you can often drop the gridlines. With more than about ten columns the numbers start to crowd each other, and then a table next to a clean chart does a better job.",
-    bestFor: {
-      intro: "Turn labels on when people will quote the exact number and not just the order.",
-      points: [
-        "Finance: revenue by quarter in a board deck",
-        "Sales: headline figures by region in a monthly email",
-        "Marketing: campaign results in a printed report",
-        "Operations: output by line on a wall screen",
-        "Nonprofits: money raised by event in a yearly report",
-      ],
-    },
+      "Data labels print the exact value of each data point on a chart, here inside the columns of a column chart. Readers do not have to estimate the values from the axis. The columns show the order, and the labels give the precise numbers.\n\nThis example compares the length of five long-distance trails. The Continental Divide Trail is 4,989 km long, almost five times the length of the Bibbulmun Track in Australia.\n\nLabels become crowded with more than about ten columns. A data table next to a chart without labels is a better choice for larger sets.",
+    components: [
+      "Data labels: the value and its unit, in white text inside each column",
+      "Columns: one for each trail, wide enough to hold the label",
+      "Category axis: the names of the trails",
+      "Value axis: the length scale in kilometers",
+    ],
+    bestFor: [
+      "Finance: quarterly revenue in a board report, where exact figures are quoted",
+      "Nonprofit organizations: donations by event in an annual report",
+      "Operations: output by production line on a wall display",
+      "Sales: headline figures by region in a monthly email",
+      "Public relations: campaign results in a printed press kit",
+    ],
   },
   "rotated-labels": {
     description:
-      "Long names under a column chart soon run into each other, and this is one way out: slant them. Here twelve moons share one axis, each with its planet in brackets, and every name can still be read. The data is worth a look too. Four of Jupiter's moons are among the six largest, and the top two of all are bigger than the planet Mercury. Slanted text is slower to read, though, so treat it as a fix, not a default. If you are free to choose, turn the chart into horizontal bars and the problem goes away.",
-    bestFor: {
-      intro: "Use it when you must keep upright columns and the names no longer fit underneath.",
-      points: [
-        "Sales: revenue by country, with the names in full",
-        "Retail: turnover by store address",
-        "Education: results by course title",
-        "Purchasing: orders by supplier name",
-        "Media: viewers by program title",
-      ],
-    },
+      "Rotated labels are category names that are drawn at an angle below a column chart. The angle allows long names to fit next to each other without overlap. Every name remains visible, although angled text takes longer to read.\n\nThis example shows the diameter of the twelve largest moons in the Solar System, each with its planet in brackets. Four of the six largest moons orbit Jupiter. The two largest moons have a greater diameter than the planet Mercury.\n\nRotated labels suit charts that need vertical columns. A bar chart avoids the problem, because its names are written horizontally.",
+    components: [
+      "Rotated labels: the full name of each moon, at an angle below the axis",
+      "Columns: one for each moon, with a height that represents the diameter",
+      "Value axis: the diameter scale in kilometers",
+      "Axis titles: the category and the measure, printed beside each axis",
+    ],
+    bestFor: [
+      "International trade: exports by country, with full country names",
+      "Retail: turnover by store address",
+      "Education: exam results by course title",
+      "Procurement: order value by supplier name",
+      "Broadcasting: audience by program title",
+    ],
   },
   "100-stacked-column": {
     description:
-      "Every column here has the same height, 100%, so all you see is the mix. The question changes from \"how much?\" to \"which share?\", and that makes periods of different size easy to compare. The data is the UK's electricity again, the same as in the stacked column demo. This time one message comes through: renewables went from 7% to 52% in fifteen years, while coal went from 28% to nothing. What you can't see is that the country also generated about a quarter less. If the total matters to your reader, show it in the caption or use normal stacked columns.",
-    bestFor: {
-      intro: "It shows how a mix changes over time when the totals would only distract.",
-      points: [
-        "Sales: share of revenue by channel, each quarter",
-        "Marketing: where your traffic comes from, month by month",
-        "Energy: the share of each power source, year by year",
-        "HR: office work and remote work over time",
-        "IT: browser versions in use, month by month",
-      ],
-    },
+      "A 100% stacked column chart shows the composition of each total as percentages. All columns have the same height, so readers compare shares instead of amounts. Periods of different size can be compared directly.\n\nThis example shows the sources of electricity in the United Kingdom from 2010 to 2025. The share of renewables increased from 7% to 52%, while the share of coal decreased from 28% to zero.\n\nThe chart does not show that total generation also fell by about a quarter. A stacked column chart is a better choice when the total matters.",
+    components: [
+      "Columns: one for each year, all with a height of 100%",
+      "Segments: the share of each energy source in that year",
+      "Percentage labels: the share, printed inside each segment of 5% or more",
+      "Category axis: the four years that the chart covers",
+      "Percentage axis: a scale from 0% to 100%",
+      "Legend: the sources of electricity and their colors",
+    ],
+    bestFor: [
+      "Sales: share of revenue by channel, for each quarter",
+      "Marketing: share of website traffic by source, for each month",
+      "Energy policy: share of each source in the national power mix, by year",
+      "Workplace planning: share of office and remote work, by month",
+      "Information technology: share of browser versions in use, by month",
+    ],
   },
   "100-stacked-bar": {
     description:
-      "Each row is stretched to 100% and cut into shares, so rows compare fairly whatever their size. The names have space on the left, which is why survey results so often look like this. Here the rows are gemstones, split by the weight of the elements in them. Diamond is one solid bar of carbon. Ruby, which looks nothing like metal, is 53% aluminum. Compare the parts that touch the left or right edge, since those start from a straight line. The ones in the middle are harder to judge. If it is only one row, a donut or a single sentence will do.",
-    bestFor: {
-      intro: "It compares what things are made of, row by row, without the size getting in the way.",
-      points: [
-        "Surveys: the answers to each question, from agree to disagree",
-        "HR: answers to the yearly survey by team",
-        "Retail: product mix in each store",
-        "Finance: cost types in each project",
-        "Food: what each product is made of, by weight",
-      ],
-    },
+      "A 100% stacked bar chart divides horizontal bars of equal length into percentage shares. Each row represents one whole, and each segment represents the share of one part. Long category names fit on the left.\n\nThis example shows the chemical elements in five types of gemstone, by share of weight. Diamond consists entirely of carbon. Aluminum accounts for 53% of the weight of ruby and sapphire.\n\nSegments at the left and right edges are easy to compare, but those in the middle are not. A donut chart is sufficient for a single row.",
+    components: [
+      "Bars: one for each type of gemstone, all of equal length",
+      "Segments: the share of each chemical element",
+      "Percentage labels: the rounded share inside each segment",
+      "Category axis: the names of the gemstones on the left",
+      "Percentage axis: a scale from 0% to 100% along the bottom",
+      "Legend: the chemical element behind each color",
+    ],
+    bestFor: [
+      "Market research: answers to each survey question, from agree to disagree",
+      "Food industry: ingredients of each product by share of weight",
+      "Retail: product mix of each store by share of sales",
+      "Construction: cost types of each project by share of budget",
+      "Metallurgy: composition of each alloy by element",
+    ],
   },
   "patterned-columns": {
     description:
-      "Patterned columns use dots and stripes as well as color. It looks like a small thing until the report comes out of a black-and-white printer, or a reader finds red and green hard to tell apart. About one man in twelve does. The example compares two space missions that measured what the universe is made of. Planck came a year after WMAP's final result, and put dark energy a little lower and dark matter a little higher. You can tell the two missions apart without the colors. Two or three patterns are plenty. With more, the page starts to flicker.",
-    bestFor: {
-      intro: "Use it whenever color alone should not decide whether someone understands the chart.",
-      points: [
-        "Government: publications that must meet accessibility rules",
-        "Education: worksheets that get printed in black and white",
-        "Finance: actual figures in solid color, forecasts in stripes",
-        "Research: figures for a journal that prints without color",
-        "Reporting: audited and unaudited numbers side by side",
-      ],
-    },
+      "Patterned columns identify the series of a column chart with a fill pattern as well as a color. Readers can distinguish the series in a black-and-white print. The patterns also support readers with color vision deficiency.\n\nThis example compares two space missions that measured the composition of the universe. The Planck results of 2013 show less dark energy and more dark matter than the WMAP results of 2012.\n\nTwo or three patterns are a practical limit. A chart with more series is easier to read when it is divided into several smaller charts.",
+    components: [
+      "Dotted columns: the results of the WMAP mission",
+      "Striped columns: the results of the Planck mission",
+      "Outlines: a solid border in the color of the series",
+      "Category axis: the components of the universe",
+      "Value axis: the share of mass and energy",
+      "Legend: the name and year of each mission",
+    ],
+    bestFor: [
+      "Government: statistics that must meet accessibility requirements",
+      "Education: worksheets that are printed in black and white",
+      "Scientific publishing: figures for journals without color printing",
+      "Auditing: audited and unaudited figures by year",
+      "Financial planning: actual and forecast revenue by quarter",
+    ],
   },
   "diverging-stacked-bar": {
     description:
-      "This chart puts two sides back to back. Votes against go to the left of zero and votes for go to the right, so you see at once which way a row leans. The rows are the state conventions that voted on the US Constitution, in the order they ratified. Three of them, Delaware first, had no vote against. Later it got tight: New York passed it by three votes and Rhode Island by two. The lengths show votes, so big conventions get long bars. When you want to compare opinion rather than numbers, turn each row into percentages first.",
-    bestFor: {
-      intro: "It answers how strongly each row leans, and to which side.",
-      points: [
-        "HR: agree and disagree for every survey statement",
-        "Product: happy and unhappy ratings by feature",
-        "Politics: votes for and against, by region",
-        "Marketing: positive and negative comments by campaign",
-        "Support: solved and reopened tickets by team",
-      ],
-    },
+      "A diverging stacked bar chart shows two opposing sides of a result on either side of a zero line. Negative responses extend to the left, and positive responses extend to the right. The longer side of a row shows which response prevails.\n\nThis example shows how eleven state conventions voted on the Constitution of the United States, in the order of ratification. Three conventions, the first of them in Delaware, had no votes against. New York ratified by three votes and Rhode Island by two.\n\nThe bars show numbers of votes, so large conventions have longer bars. Percentages are a better basis when readers need to compare opinion between rows of different size.",
+    components: [
+      "Left bars: the votes against, measured from zero to the left",
+      "Right bars: the votes in favor, measured from zero to the right",
+      "Zero line: the vertical line that separates the two sides",
+      "Value labels: the number of votes, printed inside each bar that has enough space",
+      "Category axis: the states, in the order of ratification",
+      "Legend: the colors of the votes for and against",
+    ],
+    bestFor: [
+      "Human resources: agreement and disagreement for each survey statement",
+      "Product management: positive and negative ratings by feature",
+      "Politics: votes for and against a proposal, by region",
+      "Marketing: favorable and unfavorable comments by campaign",
+      "Healthcare: satisfied and dissatisfied patients by ward",
+    ],
   },
   "column-with-target-line": {
     description:
-      "Here a column chart gets one extra line, drawn across at the number that counts. Every column then answers a yes or no question: did it reach the line? In this example the line is 100 m and the columns are the tallest known trees of five species. Four of them make it, though the Sitka spruce does so by only 20 cm. The giant sequoia falls 5.1 m short, so it gets a different color. The line carries its own label, and you can leave the legend out. If every column has its own target, one line can't work. Then you need overlapped columns.",
-    bestFor: {
-      intro: "It shows which of your results cleared one shared bar.",
-      points: [
-        "Sales: monthly revenue against the plan",
-        "Support: reply times against the promised limit",
-        "Manufacturing: daily output against the quota",
-        "Finance: spending against the monthly budget",
-        "Health: daily readings against the safe limit",
-      ],
-    },
+      "A column chart with a target line compares every category with one reference value. A horizontal line marks the target, and each column either reaches the line or stays below it.\n\nThis example compares the tallest known trees of five species with a line at 100 m. Four species reach the line, the Sitka spruce by only 20 cm. The giant sequoia is 5.1 m below it and has a different color.\n\nOne line can represent only one target. An overlapped column chart is a better choice when each category has its own target.",
+    components: [
+      "Columns: one for each species, with a height that represents its tallest tree",
+      "Target line: a dashed line across the chart at the reference value",
+      "Line label: the value of the target, printed next to the line",
+      "Status colors: one color for columns that reach the target and another for the rest",
+      "Category axis: the names of the trees",
+      "Value axis: the scale shared by the columns and the line",
+    ],
+    bestFor: [
+      "Sales: monthly revenue against a fixed monthly target",
+      "Customer support: average reply time by team, against the agreed service level",
+      "Manufacturing: daily output against the production quota",
+      "Environmental monitoring: pollutant levels by station, against the legal limit",
+      "Banking: capital ratio by year, against the regulatory minimum",
+    ],
   },
   "highlighted-column": {
     description:
-      "One column gets the color and the others step back into gray. It is still a normal column chart, but now it has an opinion: this is the one to look at. The example uses it for the meteor showers of the year. The Geminids in December reach 150 meteors an hour at their peak, half as many again as the Perseids that everyone knows from August. Only that column carries a value. Write a title that says the same thing as the color. If you can't decide which column to highlight, you may not have one message yet, and an ordinary column chart is more honest.",
-    bestFor: {
-      intro: "Use it when the chart exists to make one point.",
-      points: [
-        "Sales: the best month of the year, in a slide",
-        "Marketing: the channel that brought most of the leads",
-        "HR: the team with the highest turnover",
-        "Manufacturing: the shift with the most defects",
-        "Journalism: the country the story is about",
-      ],
-    },
+      "A highlighted column chart uses one strong color for a single column and a neutral gray for all others. The chart directs attention to one category, while the other columns provide context.\n\nThis example compares the peak rates of six meteor showers. The Geminids in December reach 150 meteors per hour, 50% more than the Perseids in August. Only the highlighted column shows its value.\n\nThe chart is suitable when it supports one clear statement, ideally repeated in the title. A standard column chart is a better choice when all categories are equally important.",
+    components: [
+      "Highlighted column: the category in focus, in a strong color",
+      "Context columns: the other categories, in gray",
+      "Data label: the value of the highlighted column",
+      "Category axis: the showers and the month of their peak",
+      "Value axis: the number of meteors per hour",
+    ],
+    bestFor: [
+      "Sales: the best month of the year in a presentation",
+      "Digital marketing: the channel with the most leads in a campaign report",
+      "Human resources: the department with the highest staff turnover",
+      "Quality control: the shift with the most defects",
+      "Journalism: the country that an article describes, compared with its neighbors",
+    ],
   },
   "lollipop-chart": {
     description:
-      "A lollipop chart swaps the column for a thin stem with a dot on top. The value is at the center of the dot. It carries the same information as a column chart and weighs far less on the page, which helps when you have many bars of similar height. This one counts foggy days at Milan's city airport. December has 14 of them on average, while June and July have next to none. The worst month gets its own color. Dots are a bit harder to compare than flat tops, so when small differences matter, go back to columns.",
-    bestFor: {
-      intro: "It compares many values where solid columns would look like a wall.",
-      points: [
-        "Sales: revenue by month over two or three years",
-        "Web: visits by page",
-        "Surveys: average score for each question",
-        "Weather: days with rain or fog in each month",
-        "Support: tickets closed by agent",
-      ],
-    },
+      "A lollipop chart represents each value with a thin stem and a dot. The center of the dot marks the value. The chart contains the same information as a column chart, but covers less of the page when there are many categories.\n\nThis example shows the average number of foggy days per month at Milan Linate airport. December has the highest value, about 14 days. June and July have almost none.\n\nThe center of a dot is harder to compare than the flat top of a column. A column chart is a better choice when small differences matter.",
+    components: [
+      "Dots: one for each month, centered on the value",
+      "Stems: thin lines that connect each dot with the baseline",
+      "Highlight: a second color for the month with the highest value",
+      "Category axis: the months from January to December",
+      "Value axis: the number of days, starting from zero",
+    ],
+    bestFor: [
+      "Aviation: days with fog at an airport, by month",
+      "Web analytics: visits by landing page",
+      "Market research: average score by survey question",
+      "Sales: monthly revenue over two or three years",
+      "Customer support: closed tickets by agent",
+    ],
   },
   "dumbbell-chart": {
     description:
-      "Two dots and a bar between them: that is a dumbbell. The dots are two values for the same thing, and the length of the bar is the gap, which is what you came for. This example marks the least and the most daylight in a year for seven cities, ordered from the equator to the north. In Singapore the dots sit on top of each other. In London they are almost nine hours apart, and in Tromsø the full 24. Sort the categories, and the gaps tell a story by themselves. With three values or more for each category, a line for each series is easier to follow.",
-    bestFor: {
-      intro: "It answers how far apart two values are, and where that gap is widest.",
-      points: [
-        "HR: pay of two groups in the same role",
-        "Retail: the price of a product in two shops",
-        "Education: scores at the start and at the end of a course",
-        "Real estate: asking price and selling price by district",
-        "Healthcare: a measure before and after treatment",
-      ],
-    },
+      "A dumbbell chart shows two values for each category as dots connected by a line. The length of the line represents the difference between the two values.\n\nThis example shows the shortest and longest day of the year in seven cities, ordered from the equator to the Arctic. The two dots almost coincide in Singapore. The difference is almost nine hours in London and 24 hours in Tromsø.\n\nThe chart is most useful when the categories are sorted. A multi-series line chart is a better choice for three or more values in each category.",
+    components: [
+      "Lower dots: the smaller value of each pair, here the shortest day",
+      "Upper dots: the larger value of each pair, here the longest day",
+      "Connecting lines: the difference between the two values",
+      "Category axis: the cities with their latitude",
+      "Value axis: the length of the day, from 0 to 24 hours",
+      "Legend: the meaning of the two dot colors",
+    ],
+    bestFor: [
+      "Human resources: average pay of two groups in the same role",
+      "Real estate: asking price and selling price by district",
+      "E-commerce: lowest and highest price of each product",
+      "Healthcare: blood pressure before and after treatment, by patient group",
+      "Meteorology: daily minimum and maximum temperature by city",
+    ],
   },
   "variable-width-column": {
     description:
-      "In this chart the width counts as well as the height. Height is one measure and width is another, so the area is the two multiplied. In the example a column is an ocean, as wide as its share of the surface and as tall as its average depth. The area is the water inside. The Pacific holds half of it. The Arctic Ocean covers 4.3% of the surface but is so shallow that it holds only 1.4%. People are not used to reading widths, so explain it in the caption. If the area means nothing in your data, draw two ordinary charts.",
-    bestFor: {
-      intro: "Use it when a rate makes sense only next to the size of the group behind it.",
-      points: [
-        "Economics: income per person by number of people",
-        "Sales: margin by share of revenue",
-        "Energy: cost per unit by amount produced",
-        "HR: average pay by team size",
-        "Marketing: conversion rate by number of visitors",
-      ],
-    },
+      "A variable-width column chart represents two measures with each column, one by the height and one by the width. The area of a column is therefore the product of both measures.\n\nThis example compares five oceans by average depth and share of the ocean surface, so the area of a column represents the volume of water. The Pacific holds about half of the water. The Arctic Ocean covers 4.3% of the surface but holds only 1.4% of the water.\n\nReaders rarely expect the width to carry a value, so a note should explain it. Two separate column charts are a better choice when the area has no meaning.",
+    components: [
+      "Column height: the average depth of each ocean",
+      "Column width: the share of the ocean surface",
+      "Column area: the volume of water, as the product of height and width",
+      "Data labels: the depth, printed on the wider columns",
+      "Category axis: the names of the oceans, with a title that explains the width",
+      "Value axis: the depth scale in meters",
+    ],
+    bestFor: [
+      "Economics: income per person by country, with population as the width",
+      "Energy: cost per unit by power plant, with output as the width",
+      "Retail: profit margin by category, with share of revenue as the width",
+      "Human resources: average pay by department, with headcount as the width",
+      "Digital marketing: conversion rate by channel, with visitors as the width",
+    ],
   },
 };

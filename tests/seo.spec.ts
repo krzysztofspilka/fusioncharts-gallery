@@ -16,7 +16,7 @@ test.use({ javaScriptEnabled: false });
 
 /** One page of each kind. */
 const SAMPLES: { name: string; path: string }[] = [
-  { name: "story", path: ROUTES.story },
+  { name: "showcase", path: ROUTES.showcase },
   ...WEBSITE_PAGES,
   { name: "charts gallery", path: ROUTES.charts },
   { name: "chart demo", path: chartHref({ slug: "column-chart" }) },
@@ -202,9 +202,6 @@ test.describe("page heads", () => {
   });
 });
 
-/** Pages whose outline skips a level today. Remove a page once its headings are fixed. */
-const KNOWN_SKIPS = new Set<string>([]);
-
 test.describe("headings and content without JavaScript", () => {
   test.skip(({ isMobile }) => isMobile, "The HTML is the same at every width");
 
@@ -223,15 +220,14 @@ test.describe("headings and content without JavaScript", () => {
       });
       expect(outline.h1).toBe(1);
       expect(outline.first).toBe(1);
-      // The dashboards gallery's tiles are h3 straight under its h1, with no h2 between: a fix for its own files.
-      if (!KNOWN_SKIPS.has(sample.path)) expect(outline.skips).toBe(0);
+      expect(outline.skips).toBe(0);
       expect(outline.unnamedImages).toEqual([]);
       expect(outline.unnamedLinks).toEqual([]);
     });
   }
 
   test("the home page's story is in its HTML: chapters, copy and quotations", async ({ page }) => {
-    await page.goto(withBase(ROUTES.story));
+    await page.goto(withBase(ROUTES.showcase));
     const story = await page.evaluate(() => ({
       h1: document.querySelector("h1")?.textContent?.trim() ?? "",
       h2: [...document.querySelectorAll("main h2")].map((h) => h.textContent?.trim() ?? ""),

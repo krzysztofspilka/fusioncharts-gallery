@@ -1,7 +1,7 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
-import MarkdownLink from "@/components/MarkdownLink.astro";
+import { MarkdownLink } from "@/components/MarkdownLink";
 import { ROUTES } from "@/lib/routes";
 import { Gallery } from "@/components/charts/Gallery";
 import DashboardsTile from "@/components/charts/DashboardsTile.astro";
@@ -9,12 +9,9 @@ import DashboardsTile from "@/components/charts/DashboardsTile.astro";
 
 <SiteLayout title="Charts">
   <div class={`${SIDEBAR_PAGE} page-room`}>
-    <PageHeader title="Charts" subtitle="High-performance, beautiful charts for your app" />
-    <div class="mt-5">
-      <MarkdownLink path={ROUTES.charts} what="This page" />
-    </div>
-    <div class="mt-10">
-      <Gallery client:load />
+    <PageHeader title="Charts" subtitle="High-performance, beautiful charts for your app"><MarkdownLink slot="action" path={ROUTES.charts} what="This page" /></PageHeader>
+    <div class="mt-8">
+      <Gallery client:idle />
     </div>
     <div class="mt-10">
       <DashboardsTile />

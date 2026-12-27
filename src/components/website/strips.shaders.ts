@@ -21,6 +21,8 @@ uniform int uTo;
 /** Where the shape stands on the canvas, and how large. */
 uniform vec3 uPlace;
 uniform vec2 uTilt;
+/** Where a hand rests on the ribbon: along it, across it from -1 to 1, and how far it presses. */
+uniform vec3 uTouch;
 uniform sampler2D uWater;
 out vec3 vNormal;
 out vec3 vPoint;
@@ -43,14 +45,16 @@ vec3 ribbon(float i, float s, float v) {
   float w = (i + 0.5 + v * 0.5) / 4.5 - 1.0;
   float t = uTime * 0.10;
   float x = (s * 2.0 - 1.0) * 4.6;
-  // It opens up toward the sides, where nothing stands in its way. The function ribbonAt in strips.ts repeats these two lines.
+  // It opens up toward the sides, where nothing stands in its way. The function ribbonAt in strips.ts repeats this rule.
   float aside = smoothstep(1.2, 3.6, abs(x));
   float middle = 0.36 * sin(x * 0.95 + t) + 0.13 * sin(x * 1.9 - t * 0.8) + 0.30 * aside;
   float wide = 0.70 + 0.16 * sin(x * 1.15 - t * 0.7) + 0.62 * aside;
   float twist = 0.90 * sin(x * 0.8 + t * 0.9) * (1.0 - 0.45 * aside) + 0.42 * sin(x * 1.5 - t * 0.6) + w * 0.6;
   float fold = 0.10 * sin(w * 4.2 + x * 1.6 + t * 2.0) + 0.05 * sin(w * 7.0 - x * 2.3 - t * 1.4);
-  // The waves people make lift it off its own surface.
+  // The waves people make lift it off its own surface, and a hand presses it in. Only the part under the hand gives way.
   float lift = textureLod(uWater, vec2(s, w * 0.5 + 0.5), 0.0).r;
+  vec2 off = vec2((x - uTouch.x) / 0.46, (w - uTouch.y) * wide / 0.32);
+  lift += uTouch.z * exp(-dot(off, off));
   fold += lift * 0.75;
   return vec3(x, middle + w * wide * cos(twist) - fold * sin(twist) + lift * 0.62, w * wide * sin(twist) + fold * cos(twist));
 }
@@ -248,7 +252,9 @@ void main() {
   float ds = s > 0.5 ? -0.004 : 0.004, dv = v > 0.0 ? -0.03 : 0.03;
   vec3 n = cross(at(i, s + ds, v, m) - p, at(i, s, v + dv, m) - p) * sign(ds * dv);
 
-  mat2 yaw = turn(uTilt.x * 0.16), pitch = turn(-uTilt.y * 0.10);
+  // A shape turns with the pointer. The ribbon stays where it is, and answers only where it is touched.
+  float silk = (uFrom == 0 ? 1.0 - m : 0.0) + (uTo == 0 ? m : 0.0);
+  mat2 yaw = turn(uTilt.x * 0.42 * (1.0 - silk)), pitch = turn(-uTilt.y * 0.24 * (1.0 - silk));
   p.xz *= yaw; n.xz *= yaw;
   p.yz *= pitch; n.yz *= pitch;
 
@@ -257,7 +263,7 @@ void main() {
   vAlong = s;
   vVeins = mix(veins(uFrom, i, s, v), veins(uTo, i, s, v), m);
   vGlobe = (uFrom == 3 ? 1.0 - m : 0.0) + (uTo == 3 ? m : 0.0);
-  vSilk = (uFrom == 0 ? 1.0 - m : 0.0) + (uTo == 0 ? m : 0.0);
+  vSilk = silk;
   vEarth = vec2((i + 0.5 + v * 0.5) / 9.0, s);
   // Color runs with the waves.
   vVeins.y += vSilk * 1.5 * textureLod(uWater, vec2(s, (i + 0.5 + v * 0.5) / 9.0), 0.0).r;

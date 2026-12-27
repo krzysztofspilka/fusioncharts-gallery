@@ -57,7 +57,7 @@ To check the version, open a page with a chart and run this in the browser's con
 FusionCharts.getVersion("fcs");
 ```
 
-The number starts with 4. If it starts with 3, the page still loads an old file. FusionTime has version numbers of its own, so `getVersion("all")` shows a different number after `ft`.
+The number starts with 4. If it starts with 3, the page still loads an old file. FusionStock has version numbers of its own, so `getVersion("all")` shows a different number after `ft`.
 
 ## Set your license key
 
@@ -94,7 +94,7 @@ These settings do something different in version 4. Search your code for them.
 | Bars that are very thin | Values that were hidden now show | Set `showValues` to `0` |
 | Gantt charts with `allowDrag` | People can also drag the ends of a task, and its connectors follow | |
 
-FusionTime also applies styles that it ignored before:
+FusionStock also applies styles that it ignored before:
 
 | If you use | What changed |
 | --- | --- |

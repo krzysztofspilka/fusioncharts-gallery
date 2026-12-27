@@ -62,7 +62,7 @@ export function AirlineArt({ className }: { className?: string }) {
       ))}
       <circle className="dash-ripple" style={{ animationDuration: "2.8s" }} cx={HUB[0]} cy={HUB[1]} r="12" fill="none" stroke="#5fdcc0" strokeOpacity="0.6" />
       <circle cx={HUB[0]} cy={HUB[1]} r="4.2" fill="#5fdcc0" />
-      <circle cx={HUB[0]} cy={HUB[1]} r="1.6" fill="#0c0b14" />
+      <circle cx={HUB[0]} cy={HUB[1]} r="1.6" fill="#0b0d12" />
 
       <g clipPath="url(#airline-occ-strip)">
         {[0, 1, 2, 3].map((r) => (

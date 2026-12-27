@@ -4,6 +4,7 @@ import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
 import { FUSIONCHARTS_REDIRECTS } from "@/lib/redirects/fusioncharts";
+import { docHref } from "@/lib/docs/outline";
 import { ROUTES } from "@/lib/routes";
 
 /**
@@ -49,11 +50,16 @@ const RENAMED_DASHBOARDS: Record<string, string> = {
   "offshore-platform": "offshore-wind",
 };
 
-/** Pages of the website that moved. Home had an address of its own while the scroll story was at /. */
+/** Pages of the website that moved. Home had an address of its own while the scroll story was at /, and AI had pages here before the docs had them all. */
 const MOVED_PAGES: Redirect[] = [
+  { from: "/story", to: ROUTES.showcase },
+  { from: "/ai", to: docHref("ai", "overview") },
+  { from: "/ai/builder", to: docHref("ai", "overview") },
+  { from: "/ai/mcp", to: docHref("ai", "mcp-server") },
+  { from: "/ai/skills", to: docHref("ai", "agent-skills") },
   { from: "/home", to: ROUTES.home },
-  { from: "/tools/lens", to: ROUTES.lens },
-  { from: "/lens", to: ROUTES.lens },
+  { from: "/tools/lens", to: ROUTES.products },
+  { from: "/lens", to: ROUTES.products },
 ];
 
 /** Data sources was called Connectors for a day. */

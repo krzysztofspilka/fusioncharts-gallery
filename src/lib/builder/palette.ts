@@ -60,9 +60,3 @@ export function generatePalette(base: string, harmony: Harmony, size = 8): strin
       return Array.from({ length: size }, (_, i) => hslToHex({ h: h + (i * 360) / size, s: Math.max(sat, 70), l: i % 2 ? mid + 6 : mid }));
   }
 }
-
-export function readableOn(hex: string): string {
-  const n = parseInt(hex.slice(1), 16);
-  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
-  return lum > 150 ? "#14161d" : "#ffffff";
-}

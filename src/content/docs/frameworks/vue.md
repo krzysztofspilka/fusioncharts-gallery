@@ -36,7 +36,7 @@ In this example, the buttons change the `type` prop:
 }
 ```
 
-All three types read the same `data`, so nothing else changes. The Vue tab under the chart shows the whole program.
+All three types read the same `data`, so nothing else changes. Under **Code**, the Vue tab shows the whole program.
 
 ## Before you start
 
@@ -317,7 +317,7 @@ See [which part has my chart](/docs/getting-started/installation#which-part-has-
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, which you make from your rows and a schema. Make the table inside a `computed`, so a new one is made only when the rows change:
+A FusionStock chart reads its rows from a data table, which you make from your rows and a schema. Make the table inside a `computed`, so a new one is made only when the rows change:
 
 ```vue title="Daylight.vue"
 <script setup>
@@ -344,7 +344,7 @@ const dataSource = computed(() => ({
 </template>
 ```
 
-Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. The chart compares a data table as a whole, so pass a new list to show new rows. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. The chart compares a data table as a whole, so pass a new list to show new rows. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Use TypeScript
 

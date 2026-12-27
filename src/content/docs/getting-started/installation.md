@@ -299,7 +299,7 @@ Most charts are in `charts`. Import another part when you use one of its types. 
 | `fusioncharts/charts` | `Charts` | Column, bar, line, area, pie and most others |
 | `fusioncharts/powercharts` | `PowerCharts` | Heat map, radar, sankey, sunburst, waterfall, candlestick and draggable charts |
 | `fusioncharts/widgets` | `Widgets` | Gauges, funnels, sparklines and real-time charts |
-| `fusioncharts/timeseries` | `TimeSeries` | FusionTime |
+| `fusioncharts/timeseries` | `TimeSeries` | FusionStock |
 | `fusioncharts/maps` | `Maps` | Maps, together with one file for each map |
 | `fusioncharts/gantt` | `Gantt` | Gantt |
 | `fusioncharts/treemap` | `TreeMap` | Treemap |

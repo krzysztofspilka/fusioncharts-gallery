@@ -38,7 +38,6 @@ test("the menu item opens the section", async ({ page }) => {
   await openFromMenu(page, "Comparisons");
   await expect(page).toHaveURL(withBase(ROUTES.comparisons));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Comparisons");
-  if (isDesktop(page)) await expect(page.getByRole("navigation", { name: "Primary" }).locator("[data-here]")).toHaveText(["Developers"]);
 });
 
 test("the overview shows a tile per library, with its logo, in two groups", async ({ page }) => {
@@ -61,7 +60,7 @@ test("the overview shows a tile per library, with its logo, in two groups", asyn
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
   }
   await expect(page.getByText(/facts? (were )?checked/i)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Open as Markdown" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View as Markdown" })).toBeVisible();
 });
 
 test("the sidebar lists the libraries and marks the current one", async ({ page }) => {
@@ -102,7 +101,7 @@ test("a comparison shows its table and both lists of points, with one link to ea
 
   await expect(page.getByRole("heading", { name: "Side by side comparison" })).toBeVisible();
   await expect(page.getByText(/facts? checked/i)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Open as Markdown" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View as Markdown" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^Where .+ shines$/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Where FusionCharts fits better" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sources" })).toHaveCount(0);

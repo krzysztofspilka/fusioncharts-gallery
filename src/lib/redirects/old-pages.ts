@@ -10,12 +10,12 @@ import { ROUTES } from "@/lib/routes";
 export const OLD_PAGES: Record<string, string> = {
   // Products
   "/fusioncharts": ROUTES.fusionCharts,
-  "/fusiontime": ROUTES.fusionTime,
-  "/time": ROUTES.fusionTime,
+  "/fusiontime": ROUTES.fusionStock,
+  "/time": ROUTES.fusionStock,
   "/fusionmaps": ROUTES.fusionMaps,
   "/fusiongrid": ROUTES.fusionGrid,
   "/fusionexport": ROUTES.fusionExport,
-  "/askfusiondev-ai": ROUTES.aiBuilder,
+  "/askfusiondev-ai": docHref("ai", "overview"),
   "/features": ROUTES.fusionCharts,
   "/extensions/accessibility": ROUTES.accessibility,
   "/extensions/accessibility/usage-guide": docHref("accessibility", "overview"),
@@ -28,7 +28,7 @@ export const OLD_PAGES: Record<string, string> = {
   "/area-charts": `${ROUTES.charts}/area-chart`,
   "/charts/stock-charts": ROUTES.stock,
   "/features/zooming-and-scrolling": `${ROUTES.charts}/zoom-line`,
-  "/fusiontime/examples": `${ROUTES.charts}?group=time-finance`,
+  "/fusiontime/examples": `${ROUTES.charts}#time-finance`,
   "/explore/dashboards": ROUTES.dashboards,
 
   // Company
@@ -156,7 +156,7 @@ export const OLD_MAPS: Record<string, string | { map: string }> = {
 };
 
 /**
- * Dashboards, by the slug of the closest one we have. A value that starts with "?" opens the gallery on one category:
+ * Dashboards, by the slug of the closest one we have. A value that starts with "#" opens the gallery at one category:
  * those have no dashboard on the same subject.
  */
 export const OLD_DASHBOARDS: Record<string, string> = {
@@ -164,20 +164,20 @@ export const OLD_DASHBOARDS: Record<string, string> = {
   "business-operation-monitoring-dashboard": "revenue-drilldown",
   "flight-planner": "airline-occ",
   "football-league-dashboard": "match-day",
-  "fusioncharts-covid19-tracker": "?category=science-health",
-  "google-analytics-web-dashboard": "?category=technology",
-  "healthcare-expenditure-dashboard": "?category=science-health",
+  "fusioncharts-covid19-tracker": "#science-health",
+  "google-analytics-web-dashboard": "#technology",
+  "healthcare-expenditure-dashboard": "#science-health",
   "investment-portfolio": "hedge-fund",
   "manufacturing-quality-dashboard": "semiconductor-fab",
-  "marketing-dashboard": "?category=finance",
-  "membership-monitoring-dashboard": "?category=finance",
+  "marketing-dashboard": "#finance",
+  "membership-monitoring-dashboard": "#finance",
   "music-player-with-graphic-equalizer": "chart-art",
   "online-retail-dashboard": "ecommerce-ops",
   "pediatrics-center-dashboard": "hospital-capacity",
-  "product-ratings-dashboard": "?category=sport-media",
+  "product-ratings-dashboard": "#sport-media",
   "real-time-patient-monitoring-dashboard": "hospital-capacity",
   "real-time-twitter-hashtag-tracker": "social-monitoring",
-  "realty-information-dashboard": "?category=finance",
+  "realty-information-dashboard": "#finance",
   "saas-dashboard": "revenue-drilldown",
   "sales-and-collaboration-dashboard": "revenue-drilldown",
   "sales-management-dashboard": "revenue-drilldown",
@@ -186,13 +186,13 @@ export const OLD_DASHBOARDS: Record<string, string> = {
   "sales-performance-tracker-3d": "revenue-drilldown",
   "shipment-analysis-dashboard": "container-terminal",
   "smart-energy-monitoring-dashboard": "grid-control",
-  "smart-weather-dashboard": "?category=science-health",
-  "technology-dashboard": "?category=technology",
-  "united-states-department-of-veterans-affairs": "?category=finance",
-  "venture-financing": "?category=finance",
-  "venture-financing-dashboard": "?category=finance",
+  "smart-weather-dashboard": "#science-health",
+  "technology-dashboard": "#technology",
+  "united-states-department-of-veterans-affairs": "#finance",
+  "venture-financing": "#finance",
+  "venture-financing-dashboard": "#finance",
   "wealth-management-dashboard": "hedge-fund",
-  "web-series-dashboard": "?category=sport-media",
+  "web-series-dashboard": "#sport-media",
 };
 
 /**
@@ -201,7 +201,7 @@ export const OLD_DASHBOARDS: Record<string, string> = {
  * pages the old site no longer had.
  */
 export const OLD_FOLDERS: readonly (readonly [folder: string, to: string])[] = [
-  ["/devfusiontime", docHref("fusiontime", "overview")],
+  ["/devfusiontime", docHref("fusionstock", "overview")],
   ["/university", docHref("getting-started", "quick-start")],
   ["/whitepapers", `${ROUTES.resources}/whitepapers/:splat`],
   ["/datastories", `${ROUTES.dataStories}/:splat`],
@@ -209,7 +209,7 @@ export const OLD_FOLDERS: readonly (readonly [folder: string, to: string])[] = [
   ["/buy/resellers", ROUTES.resellers],
   ["/download", ROUTES.trial],
   ["/charts", ROUTES.charts],
-  ["/fusiontime", `${ROUTES.charts}?group=time-finance`],
+  ["/fusiontime", `${ROUTES.charts}#time-finance`],
   ["/fusionmaps/features", ROUTES.fusionMaps],
   ["/fusionmaps", ROUTES.maps],
   ["/fusiongrid", ROUTES.fusionGrid],

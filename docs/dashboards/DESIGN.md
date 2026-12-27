@@ -6,19 +6,19 @@ belongs near the top of the screen. Per-dashboard notes, with what to move and w
 
 ## The target
 
-**The primary chart's top edge sits at most 560 px below the top of the page**, at 1440×900 and at 1280×800, with the
-section sidebar open and a mouse. That leaves 340 px of it on screen at 1440×900 and 240 px at 1280×800, which is most
-of a typical 400 px chart. The limit was 520 px before the page got more air.
+**The primary chart's top edge sits at most 620 px below the top of the page**, at 1440×900 and at 1280×800, with the
+section sidebar open and a mouse. That leaves 280 px of it on screen at 1440×900 and 180 px at 1280×800, almost half
+of a typical 400 px chart. The limit was 560 px before the row of demo sections came under the site bar.
 
-The shared page header already ends at 198 px, so a dashboard has about 360 px of its own above the primary chart.
+The shared page header already ends at 254 px, so a dashboard has about 345 px of its own above the primary chart.
 The usual stack fits:
 
 | Block | Height | Running total |
 | --- | --- | --- |
-| Site bar and page header (shared, done) | 198 px | 198 px |
-| Status bar (`StatusBar`) and gap | 77 + 23 px | 298 px |
-| One KPI row (`KpiGrid oneRow`) and gap | 140 + 23 px | 461 px |
-| Primary panel padding and header | 80 px | **about 541 px** |
+| Site bar and page header (shared, done) | 254 px | 254 px |
+| Status bar (`StatusBar`) and gap | 77 + 19 px | 350 px |
+| One KPI row (`KpiGrid oneRow`) and gap | 140 + 19 px | 509 px |
+| Primary panel padding and header | 80 px | **about 589 px** |
 
 `tests/dashboards.spec.ts` measures this. Remove your dashboard's slug from `LAYOUT_PENDING` there once it passes.
 
@@ -29,7 +29,7 @@ its panel title, so keep that title, or update `PRIMARY_PANEL` in `tests/dashboa
 
 | Dashboard | Designed for | Primary view, by panel title |
 | --- | --- | --- |
-| trading-desk | Macro trader | Daily chart, with the watchlist beside it |
+| trading-desk | Macro trader | Price chart, with the watchlist beside it |
 | retirement-odds | Financial planner | Portfolio over time, with the plan inputs beside it |
 | revenue-drilldown | Finance lead | Revenue against budget and forecast |
 | hedge-fund | Portfolio manager | NAV vs benchmark |
@@ -263,7 +263,7 @@ With the sidebar open the dashboard is narrower than the window. Plan for these 
 ## Checking your work
 
 - No console errors at 1440×900 and 390×844, in both themes.
-- The primary chart's top is at most 560 px at 1440×900 and 1280×800. The spec measures the first chart inside
+- The primary chart's top is at most 620 px at 1440×900 and 1280×800. The spec measures the first chart inside
   the primary panel.
 - Click every control with a real mouse, not `element.click()`, and Tab through the status bar.
 - These stay clean:

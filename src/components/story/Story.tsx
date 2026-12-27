@@ -193,29 +193,6 @@ const Chapter = memo(function Chapter({
   );
 });
 
-/**
- * The name, huge and dark, as the very last thing on the page: below the site's footer, the full width of the screen,
- * with its lower third cut off by the page's bottom edge. It is decoration, so screen readers skip it; the name is in
- * the page's heading. It is placed after the footer with a portal, since the footer comes after the page's main content.
- */
-function Wordmark({ text }: { text: string }) {
-  const [host] = useState(() => {
-    const el = document.createElement("div");
-    el.className = "story-wordmark-host";
-    return el;
-  });
-  useEffect(() => {
-    document.body.append(host);
-    return () => host.remove();
-  }, [host]);
-  return createPortal(
-    <div className="story-wordmark" aria-hidden="true">
-      <span>{text}</span>
-    </div>,
-    host,
-  );
-}
-
 function Credits({ title, items }: { title: string; items: Credit[] }) {
   return (
     <div>
@@ -403,7 +380,7 @@ export function Story({ model }: { model: StoryModel }) {
     return () => window.clearTimeout(id);
   }, [place.chapter]);
 
-  const { opening, coda, quotes } = model;
+  const { opening, quotes } = model;
 
   return (
     <div ref={root} className="story" data-theme="dark" data-motion={still ? "off" : "on"} data-chapter={place.chapter}>
@@ -465,7 +442,6 @@ export function Story({ model }: { model: StoryModel }) {
       </section>
 
       {hydrated && <PauseControl paused={paused} onToggle={() => setPaused((p) => !p)} />}
-      {hydrated && <Wordmark text={coda.wordmark} />}
     </div>
   );
 }

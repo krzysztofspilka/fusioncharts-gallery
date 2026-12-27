@@ -134,7 +134,7 @@ A theme can have these parts:
 | --- | --- |
 | `base` | All charts |
 | The name of a type, such as `column2d` | Only that type |
-| `timeseries` | All time series of FusionTime |
+| `timeseries` | All time series of FusionStock |
 | `geo` | All maps |
 | `world` or the name of another map | Only that map |
 

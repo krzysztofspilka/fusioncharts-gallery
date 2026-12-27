@@ -320,7 +320,7 @@ For one new point a second, use a [real-time chart](/docs/charts/real-time), and
 
 ## Draw a time series
 
-A [FusionTime chart](/docs/fusiontime/overview) reads its rows from a data table, which the element makes in the browser. Replace the element's `get source()` with this one, which reads a second attribute with the columns:
+A [FusionStock chart](/docs/fusionstock/overview) reads its rows from a data table, which the element makes in the browser. Replace the element's `get source()` with this one, which reads a second attribute with the columns:
 
 ```js
 get source() {
@@ -354,7 +354,7 @@ private object Source => new
 };
 ```
 
-FusionCharts loads the part for time series by itself. [Your first time series](/docs/fusiontime/first-chart) explains the columns and the formats of dates.
+FusionCharts loads the part for time series by itself. [Your first time series](/docs/fusionstock/first-chart) explains the columns and the formats of dates.
 
 ## Use the BlazorFusionCharts package
 

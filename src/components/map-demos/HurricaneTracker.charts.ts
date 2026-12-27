@@ -61,7 +61,7 @@ export const LETTER_COLOR: Record<Letter, Pair> = {
   M: { dark: "#b9a8ff", light: "#6d4bff" },
 };
 
-const LETTER_TEXT: Pair = { dark: "#0c0b14", light: "#ffffff" };
+const LETTER_TEXT: Pair = { dark: "#0b0d12", light: "#ffffff" };
 
 export const fmtPeople = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(Math.round(n)));
 const num = (v: number) => v.toFixed(2);

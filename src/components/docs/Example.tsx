@@ -4,11 +4,13 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { useDataTable, useRows } from "@/components/docs/chart-data";
 import { setFramework, useFramework } from "@/components/docs/framework";
 import { FusionRender } from "@/components/FusionRender";
-import { CheckIcon, CopyIcon, ExternalIcon, ResetIcon } from "@/components/Icon";
+import { CheckIcon, CodeIcon, CopyIcon, ExternalIcon, EyeIcon, ResetIcon } from "@/components/Icon";
+import { framePanel, frameTabId, framePanelId, TabButton } from "@/components/charts/FrameParts";
 import { useTheme } from "@/components/theme";
+import { arrowKeys } from "@/lib/arrow-keys";
 import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/cn";
-import { DOC_FRAMEWORKS } from "@/lib/docs/frameworks";
+import { DOC_FRAMEWORKS, isDocFramework } from "@/lib/docs/frameworks";
 import { FunctionSource, LiteralError, parseLiteral, withSetting, type Literal } from "@/lib/docs/literal";
 import { linkedTypes, needsOf } from "@/lib/docs/packs";
 import type { ExampleMeta, TryControl } from "@/lib/docs/render";
@@ -52,23 +54,26 @@ function withFunctions(value: unknown, functions: Functions, path = ""): unknown
   return value;
 }
 
-const BUTTON = "pop-small inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-note font-medium text-muted pointer-coarse:min-h-10";
+const VIEWS = ["preview", "code"] as const;
 
 /**
- * A live chart with its code under it. The options can be edited in place, and the chart follows. The same example is one
- * click away as a whole program in each framework. `page` is the docs page it is on, such as "charts/column-and-bar".
+ * A live chart in a card like the demos' own: a toolbar on top switches between the chart and its code. The options can be
+ * edited there, and the chart follows. The same example is one click away as a whole program in each framework. `page` is
+ * the docs page it is on, such as "charts/column-and-bar".
  */
 export function Example({ page, id, source, meta }: { page: string; id: string; source: string; meta: ExampleMeta }) {
   const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
   const { mode: site } = useTheme();
   const mode: ChartMode = hydrated ? site : "light";
   const framework = useFramework();
-  const [view, setView] = useState<"options" | "code">("options");
+  const [view, setView] = useState<(typeof VIEWS)[number]>("preview");
+  /** What the code shows: the options alone, or the whole program in the reader's framework. */
+  const [whole, setWhole] = useState(false);
   const [state, setState] = useState(() => ({ mode, text: source, literal: parseLiteral(source), error: null as LiteralError | null, edited: false }));
   const [output, setOutput] = useState<string[]>([]);
   const [functions, setFunctions] = useState<Functions | null>(state.literal.functions.size ? null : {});
   const chart = useRef<object | null>(null);
-  const panel = useId();
+  const card = useId();
 
   function apply(text: string, edited = true, theme = mode) {
     try {
@@ -105,7 +110,7 @@ export function Example({ page, id, source, meta }: { page: string; id: string; 
   const rows = useRows(file);
 
   const example = { title: meta.title, source: text, height: meta.height, grid: meta.grid, rows };
-  const files = useMemo(() => (view === "code" && !error ? exampleFiles({ title: meta.title, source: text, height: meta.height, grid: meta.grid }, framework) : []), [view, error, meta.title, meta.height, meta.grid, text, framework]);
+  const files = useMemo(() => (view === "code" && whole && !error ? exampleFiles({ title: meta.title, source: text, height: meta.height, grid: meta.grid }, framework) : []), [view, whole, error, meta.title, meta.height, meta.grid, text, framework]);
   // Functions run as the site compiled them, so an edited one only takes effect in the project it is opened in.
   const edits = useMemo(() => {
     const written = parseLiteral(source).functions;
@@ -113,79 +118,92 @@ export function Example({ page, id, source, meta }: { page: string; id: string; 
   }, [source, literal]);
   const actions = Object.keys((literal.value.actions as object | undefined) ?? {});
 
+  const program = meta.grid ? "javascript" : framework;
+  const tabs = [{ id: "options", label: "Options" }, ...(meta.grid ? [{ id: "javascript", label: "JavaScript" }] : DOC_FRAMEWORKS)];
+  const chosen = whole ? program : "options";
+  const choose = (id: string) => {
+    if (!meta.grid && isDocFramework(id)) setFramework(id);
+    setWhole(id !== "options");
+  };
+
   return (
     <figure className="doc-example" aria-label={meta.title}>
-      <div className="relative w-full bg-surface" style={{ height: Number(literal.value.height ?? meta.height) }}>
-        {meta.grid ? <GridDrawing literal={literal} functions={functions} rows={rows} onDrawn={(drawn) => (chart.current = drawn)} /> : <Drawing literal={literal} functions={functions} rows={schema ? rows : undefined} type={type} needs={needs} title={meta.title} onDrawn={(drawn) => (chart.current = drawn)} />}
-      </div>
-
-      {(meta.tries.length > 0 || actions.length > 0) && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line px-4 py-3">
-          {meta.tries.map((control) => (
-            <Try key={control.path} control={control} value={valueAt(literal.value, control.path)} onPick={(value) => apply(withSetting(text, control.path, value))} disabled={error !== null} />
-          ))}
-          {actions.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {actions.map((name) => (
-                <button key={name} type="button" className="pop-button" disabled={!functions} onClick={() => chart.current && functions?.[`actions.${name}`]?.(chart.current)}>
-                  {name}
-                </button>
-              ))}
-            </div>
-          )}
+      <div className="pop-snug flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
+        <div role="tablist" aria-label="Example view" onKeyDown={arrowKeys({ kind: "tabs", ids: VIEWS, chosen: view, choose: setView })} className="pop-tabs flex shrink-0">
+          <TabButton id={frameTabId(card, "preview")} controls={framePanelId(card, "preview")} active={view === "preview"} onClick={() => setView("preview")} label="Preview">
+            <EyeIcon size={15} /> Preview
+          </TabButton>
+          <TabButton id={frameTabId(card, "code")} controls={framePanelId(card, "code")} active={view === "code"} onClick={() => setView("code")} label="Code">
+            <CodeIcon size={15} /> Code
+          </TabButton>
         </div>
-      )}
-
-      {/console\./.test(source) && (
-        <div className="border-t border-line bg-surface2 px-4 py-3 font-mono text-note leading-6" role="log" aria-label="Output">
-          {output.length ? output.map((line, i) => <p key={i} className="break-words text-ink">{line}</p>) : <p className="text-muted">The output shows here. Use the {meta.grid ? "grid" : "chart"} to see it.</p>}
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line px-2 py-1.5">
-        <div role="tablist" aria-label="Code" className="flex max-w-full gap-0.5 overflow-x-auto">
-          {[{ id: "options" as const, label: "Options" }, ...(meta.grid ? [{ id: "javascript" as const, label: "JavaScript" }] : DOC_FRAMEWORKS)].map((tab) => {
-            const active = tab.id === "options" ? view === "options" : view === "code" && (meta.grid || framework === tab.id);
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-controls={panel}
-                className={cn("min-h-8 shrink-0 rounded-lg px-2.5 text-note font-semibold transition pointer-coarse:min-h-10", active ? "bg-surface2 text-brand" : "text-muted hover:text-ink")}
-                onClick={() => {
-                  if (tab.id !== "options" && !meta.grid) setFramework(tab.id);
-                  setView(tab.id === "options" ? "options" : "code");
-                }}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           {edited && (
-            <button type="button" className={BUTTON} onClick={() => apply(inTheme(source, mode), false)}>
+            <button type="button" className="pop-button" onClick={() => apply(inTheme(source, mode), false)}>
               <ResetIcon size={14} /> Reset
             </button>
           )}
-          <CopyButton text={() => (view === "options" ? text : (files[0]?.code ?? text))} />
-          <button type="button" className={BUTTON} disabled={error !== null} onClick={() => openExample(example, framework)}>
-            <ExternalIcon size={14} /> StackBlitz
+          <button type="button" className="pop-button" disabled={error !== null} onClick={() => openExample(example, framework)}>
+            StackBlitz <ExternalIcon size={14} />
           </button>
         </div>
       </div>
 
-      <div id={panel} role="tabpanel" aria-label={view === "options" ? "Options" : "Code"} className="border-t border-line bg-surface2">
-        {view === "options" ? <Editor text={text} label={`Options of ${meta.title}`} onChange={apply} /> : files.map((file) => <File key={file.name} {...file} />)}
-        {error && (
-          <p role="alert" className="border-t border-line px-4 py-2.5 text-sm font-medium text-bad">
-            Line {error.line}: {error.message}
-          </p>
+      <div className={cn("relative", view === "code" && "min-h-[30rem]")}>
+        {/* The chart stays on, out of sight, behind the code, so it is not drawn again. */}
+        <div {...framePanel(card, "preview")} aria-hidden={view === "code" || undefined} className={cn(view === "code" && "invisible")}>
+          <div className="relative w-full bg-surface" style={{ height: Number(literal.value.height ?? meta.height) }}>
+            {meta.grid ? <GridDrawing literal={literal} functions={functions} rows={rows} onDrawn={(drawn) => (chart.current = drawn)} /> : <Drawing literal={literal} functions={functions} rows={schema ? rows : undefined} type={type} needs={needs} title={meta.title} onDrawn={(drawn) => (chart.current = drawn)} />}
+          </div>
+
+          {(meta.tries.length > 0 || actions.length > 0) && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line px-4 py-3">
+              {meta.tries.map((control) => (
+                <Try key={control.path} control={control} value={valueAt(literal.value, control.path)} onPick={(value) => apply(withSetting(text, control.path, value))} disabled={error !== null} />
+              ))}
+              {actions.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {actions.map((name) => (
+                    <button key={name} type="button" className="pop-button" disabled={!functions} onClick={() => chart.current && functions?.[`actions.${name}`]?.(chart.current)}>
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/console\./.test(source) && (
+            <div className="border-t border-line bg-surface2 px-4 py-3 font-mono text-note leading-6" role="log" aria-label="Output">
+              {output.length ? output.map((line, i) => <p key={i} className="break-words text-ink">{line}</p>) : <p className="text-muted">The output shows here. Use the {meta.grid ? "grid" : "chart"} to see it.</p>}
+            </div>
+          )}
+        </div>
+
+        {view === "code" && (
+          <div {...framePanel(card, "code")} className="absolute inset-0 flex flex-col bg-surface2">
+            <div className="pop-snug flex items-end justify-between gap-4 border-b border-line bg-surface px-4">
+              <div role="tablist" aria-label="Code" onKeyDown={arrowKeys({ kind: "tabs", ids: tabs.map((tab) => tab.id), chosen, choose })} className="pop-snug pop-subtabs flex min-w-0 overflow-x-auto pb-px">
+                {tabs.map((tab) => (
+                  <button key={tab.id} type="button" role="tab" id={`${card}-code-${tab.id}`} aria-selected={chosen === tab.id} aria-controls={`${card}-code`} tabIndex={chosen === tab.id ? 0 : -1} className="pop-subtab shrink-0" onClick={() => choose(tab.id)}>
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <CopyButton text={() => (whole ? (files.map((file) => file.code).join("\n\n") || text) : text)} />
+            </div>
+            <div id={`${card}-code`} role="tabpanel" aria-labelledby={`${card}-code-${chosen}`} className="min-h-0 flex-1 overflow-auto">
+              {whole ? files.map((file) => <File key={file.name} {...file} />) : <Editor text={text} label={`Options of ${meta.title}`} onChange={apply} />}
+              {whole && error && <p className="px-4 py-3 text-sm text-muted">Fix the options to see the whole program.</p>}
+            </div>
+            {error && (
+              <p role="alert" className="border-t border-line px-4 py-2.5 text-sm font-medium text-bad">
+                Line {error.line}: {error.message}
+              </p>
+            )}
+            {edits && !whole && !error && <p className="border-t border-line px-4 py-2.5 text-sm text-muted">Edited functions run when you open the example in StackBlitz.</p>}
+          </div>
         )}
-        {view === "code" && error && <p className="px-4 py-3 text-sm text-muted">Fix the options to see the whole program.</p>}
-        {edits && view === "options" && !error && <p className="border-t border-line px-4 py-2.5 text-sm text-muted">Edited functions run when you open the example in StackBlitz.</p>}
       </div>
     </figure>
   );
@@ -303,7 +321,7 @@ function Editor({ text, label, onChange }: { text: string; label: string; onChan
     document.execCommand("insertText", false, `\n${depth}`);
   }
   return (
-    <div className="max-h-[27rem] overflow-auto">
+    <div className="min-h-full">
       <div className="relative w-fit min-w-full">
         <pre aria-hidden="true" className={CODE}>
           <CodeBlock code={`${text}\n`} />
@@ -328,8 +346,8 @@ function File({ name, code }: { name: string; code: string }) {
   return (
     <div className="border-line not-first:border-t">
       <p className="px-4 pt-3 font-mono text-note font-medium text-muted">{name}</p>
-      <pre tabIndex={0} className="max-h-[27rem] overflow-auto px-4 pb-3.5 pt-2 font-mono text-note leading-[1.65]">
-        <CodeBlock code={code} />
+      <pre tabIndex={0} className="overflow-x-auto px-4 pb-3.5 pt-2 font-mono text-note leading-[1.65]">
+        <CodeBlock code={code} file={name} />
       </pre>
     </div>
   );
@@ -343,7 +361,7 @@ function CopyButton({ text }: { text: () => string }) {
     return () => clearTimeout(timer);
   }, [copied]);
   return (
-    <button type="button" className={BUTTON} onClick={() => copyText(text()).then(setCopied)}>
+    <button type="button" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-note font-medium text-muted transition hover:text-ink" onClick={() => copyText(text()).then(setCopied)}>
       {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />} {copied ? "Copied" : "Copy"}
     </button>
   );

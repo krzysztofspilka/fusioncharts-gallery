@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
+import { useLeftOut } from "./excerpt";
 
 export type Tone = "ok" | "warn" | "bad" | "info";
 
@@ -67,6 +68,7 @@ export function Panel({
   bodyClassName?: string;
   children: ReactNode;
 }) {
+  if (useLeftOut(title)) return null;
   return (
     <section className={cn("flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 sm:p-5 xl:p-6", className)} aria-label={title}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">

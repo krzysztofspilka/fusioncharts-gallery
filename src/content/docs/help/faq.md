@@ -128,7 +128,7 @@ Yes, with a second y-axis if the units differ. See [combination charts](/docs/ch
 
 ### How much data can a chart take?
 
-Up to about 5,000 points, any chart type works well. For more, use [FusionTime](/docs/fusiontime/overview) or a [zoom line](/docs/charts/zoom-line). [Performance](/docs/advanced/performance) has the measurements.
+Up to about 5,000 points, any chart type works well. For more, use [FusionStock](/docs/fusionstock/overview) or a [zoom line](/docs/charts/zoom-line). [Performance](/docs/advanced/performance) has the measurements.
 
 ### Why does my chart say 1.2K and not 1,200?
 
@@ -207,11 +207,11 @@ If you come from version 3, [Upgrade](/docs/changelog/upgrade) lists what looks 
 
 ### Does my AI assistant know FusionCharts?
 
-It may know an older version, so give it a page from these docs first. Add `.md` to the page's address, or press **Copy page** above the title. [Build with AI](/docs/ai/overview) has a prompt to start from.
+It may know an older version, so give it a page from these docs first. Add `.md` to the page's address, or press **Copy for LLM** above the title. [Build with AI](/docs/ai/overview) has a prompt to start from.
 
 ### Can AI make the whole chart for me?
 
-Yes. Describe the chart in the [AI Builder](/ai/builder), or paste your data. You get a live chart and its code.
+Yes. Open a [demo](/demos/charts) that looks like your chart and click **Build with AI**. Your assistant gets a prompt with the complete code and data of the demo. Then ask it to use your data.
 
 ## Related
 

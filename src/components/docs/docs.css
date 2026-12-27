@@ -7,7 +7,7 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* A menu that drops from its button: the frameworks, and the ways to take a page along. */
+  /* A menu that drops from its button, with the ways to take a page along. */
   .docs-drop {
     position: relative;
   }
@@ -66,27 +66,41 @@
   .docs-menu [aria-pressed="true"] {
     background: var(--surface-2);
   }
-  .docs-picked {
-    display: none;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  html[data-framework="javascript"] .docs-picked[data-for="javascript"],
-  html[data-framework="react"] .docs-picked[data-for="react"],
-  html[data-framework="angular"] .docs-picked[data-for="angular"],
-  html[data-framework="vue"] .docs-picked[data-for="vue"],
-  html[data-framework="svelte"] .docs-picked[data-for="svelte"] {
-    display: flex;
-  }
-
-  /* The tabs of a code box that follow the framework. The attribute on <html> picks them, so they are right from the first paint. */
-  html[data-framework="javascript"] .doc-pick[data-pick="javascript"],
-  html[data-framework="react"] .doc-pick[data-pick="react"],
-  html[data-framework="angular"] .doc-pick[data-pick="angular"],
-  html[data-framework="vue"] .doc-pick[data-pick="vue"],
-  html[data-framework="svelte"] .doc-pick[data-pick="svelte"] {
-    background: var(--chosen);
+  /*
+   * The tabs that follow the reader's framework. The attribute on <html> picks them, so they are right from the first
+   * paint. Where a page has nothing for that framework, it shows the first one it has.
+   */
+  html[data-framework="javascript"] .doc-pick:is([data-pick="javascript"], [data-lacks~="javascript"] .doc-pick:first-child),
+  html[data-framework="react"] .doc-pick:is([data-pick="react"], [data-lacks~="react"] .doc-pick:first-child),
+  html[data-framework="angular"] .doc-pick:is([data-pick="angular"], [data-lacks~="angular"] .doc-pick:first-child),
+  html[data-framework="vue"] .doc-pick:is([data-pick="vue"], [data-lacks~="vue"] .doc-pick:first-child),
+  html[data-framework="svelte"] .doc-pick:is([data-pick="svelte"], [data-lacks~="svelte"] .doc-pick:first-child) {
     color: var(--brand-ink);
+  }
+  html[data-framework="javascript"] .doc-pick.pop-tab:is([data-pick="javascript"], [data-lacks~="javascript"] .doc-pick:first-child),
+  html[data-framework="react"] .doc-pick.pop-tab:is([data-pick="react"], [data-lacks~="react"] .doc-pick:first-child),
+  html[data-framework="angular"] .doc-pick.pop-tab:is([data-pick="angular"], [data-lacks~="angular"] .doc-pick:first-child),
+  html[data-framework="vue"] .doc-pick.pop-tab:is([data-pick="vue"], [data-lacks~="vue"] .doc-pick:first-child),
+  html[data-framework="svelte"] .doc-pick.pop-tab:is([data-pick="svelte"], [data-lacks~="svelte"] .doc-pick:first-child) {
+    background: var(--chosen);
+  }
+  html[data-framework="javascript"] .doc-pick.pop-subtab:is([data-pick="javascript"], [data-lacks~="javascript"] .doc-pick:first-child),
+  html[data-framework="react"] .doc-pick.pop-subtab:is([data-pick="react"], [data-lacks~="react"] .doc-pick:first-child),
+  html[data-framework="angular"] .doc-pick.pop-subtab:is([data-pick="angular"], [data-lacks~="angular"] .doc-pick:first-child),
+  html[data-framework="vue"] .doc-pick.pop-subtab:is([data-pick="vue"], [data-lacks~="vue"] .doc-pick:first-child),
+  html[data-framework="svelte"] .doc-pick.pop-subtab:is([data-pick="svelte"], [data-lacks~="svelte"] .doc-pick:first-child) {
+    border-color: var(--brand-ink);
+  }
+  .doc-ways {
+    margin-top: 1.5rem;
+  }
+  .doc-ways-tabs {
+    display: flex;
+    overflow-x: auto;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1px;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
   }
 
   /* Copy the page, with more ways to take it in the menu beside it. It stays at the right, where its menu has room. */
@@ -215,16 +229,16 @@
   }
   .doc h2 {
     margin-top: 3.25rem;
-    font-size: 1.75rem;
-    line-height: 1.2;
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.018em;
   }
   .doc h3 {
     margin-top: 2.25rem;
-    font-size: 1.25rem;
+    font-size: 1.1875rem;
     line-height: 1.3;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: -0.015em;
   }
   .doc h4 {
@@ -441,18 +455,17 @@
     }
   }
 
-  /* One framework's text or code at a time. Without JavaScript the first one shows. */
+  /* One framework's text or code at a time. */
   .doc-only {
     display: none;
   }
-  html[data-framework="javascript"] .doc-only[data-for~="javascript"],
-  html[data-framework="react"] .doc-only[data-for~="react"],
-  html[data-framework="angular"] .doc-only[data-for~="angular"],
-  html[data-framework="vue"] .doc-only[data-for~="vue"],
-  html[data-framework="svelte"] .doc-only[data-for~="svelte"] {
+  html[data-framework="javascript"] .doc-only:is([data-for~="javascript"], [data-lacks~="javascript"] .doc-only[data-first]),
+  html[data-framework="react"] .doc-only:is([data-for~="react"], [data-lacks~="react"] .doc-only[data-first]),
+  html[data-framework="angular"] .doc-only:is([data-for~="angular"], [data-lacks~="angular"] .doc-only[data-first]),
+  html[data-framework="vue"] .doc-only:is([data-for~="vue"], [data-lacks~="vue"] .doc-only[data-first]),
+  html[data-framework="svelte"] .doc-only:is([data-for~="svelte"], [data-lacks~="svelte"] .doc-only[data-first]) {
     display: block;
   }
-
 
   /* The settings tables: a name and its kind on the left, what it does on the right. */
   .doc-settings {
@@ -511,7 +524,7 @@
     margin-top: 0;
     font-family: var(--font-mono);
     font-size: 1.25rem;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.011em;
     overflow-wrap: anywhere;
   }
   .doc-badge {

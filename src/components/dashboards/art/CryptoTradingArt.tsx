@@ -39,7 +39,7 @@ export function CryptoTradingArt({ className }: { className?: string }) {
       <circle className="dash-pulse" cx="182" cy="26" r="4.5" fill="#ffffff" stroke="#ff9447" strokeWidth="2" />
       {COINS.map((c, i) => (
         <g key={c.x} className="dash-rise" style={{ animationDelay: `${i * -0.7}s` }}>
-          <circle cx={c.x} cy={c.y} r={c.r} fill={c.face} stroke="#0c0b14" strokeWidth="1.5" />
+          <circle cx={c.x} cy={c.y} r={c.r} fill={c.face} stroke="#0b0d12" strokeWidth="1.5" />
           <circle cx={c.x} cy={c.y} r={c.r - 4} fill="none" stroke={c.rim} strokeWidth="1.6" />
         </g>
       ))}

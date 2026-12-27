@@ -106,7 +106,7 @@ For the text and the box of the tooltip, see [Tooltips](/docs/customization/tool
 
 - **Pie and scatter charts** have no crosshair. Each slice or point shows its own tooltip.
 - **Zoom line charts** use other names. `useCrossLine` turns the crosshair on, and `crossLineThickness` sets its width. See [Zoom line](/docs/charts/zoom-line).
-- **FusionTime** has a crosshair of its own. See [Styles](/docs/fusiontime/styles).
+- **FusionStock** has a crosshair of its own. See [Styles](/docs/fusionstock/styles).
 
 ## Common problems
 

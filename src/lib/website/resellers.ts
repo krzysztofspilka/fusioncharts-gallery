@@ -1,5 +1,4 @@
 import { ROUTES } from "@/lib/routes";
-import { SALES } from "@/lib/website/links";
 import type { WebsitePage } from "@/lib/website/types";
 
 /**
@@ -189,5 +188,5 @@ export const RESELLERS = {
   heading: "Find a reseller",
   search: "Search by country, city or name",
   none: "No reseller matches that, but these sell worldwide.",
-  closing: { heading: { first: "Or buy", second: "straight from us" }, line: "Every plan is online, with its price.", actions: [{ label: "See pricing", href: ROUTES.pricing }, SALES] } satisfies WebsitePage["closing"],
+  closing: { heading: { first: "Or buy", second: "straight from us" }, line: "Every plan is online, with its price.", action: { label: "See pricing", href: ROUTES.pricing } } satisfies WebsitePage["closing"],
 };

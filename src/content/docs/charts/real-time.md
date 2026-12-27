@@ -65,7 +65,7 @@ Use a real-time chart when new points arrive every few seconds and readers need 
 | Your data | Use instead |
 | --- | --- |
 | Only the latest value matters | A [gauge](/docs/gauges/angular) |
-| Live points after months of history | [FusionTime](/docs/fusiontime/live-data) |
+| Live points after months of history | [FusionStock](/docs/fusionstock/live-data) |
 | A long series that is complete | A [zoom line chart](/docs/charts/zoom-line) |
 | New numbers once a minute or less | Any chart, with [new data](/docs/data/update) |
 

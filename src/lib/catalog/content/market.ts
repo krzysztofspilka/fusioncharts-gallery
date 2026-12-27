@@ -3,142 +3,187 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const marketContent: Record<string, ChartContent> = {
   "advance-decline-line": {
     description:
-      "When an index rises, is everybody rising or only a few giants? This chart counts. Each day it takes the number that went up and subtracts the number that went down. The result is added to a running line. If the line and the index climb together, the move is broad. The example counts 18 currencies against the US dollar. The line climbs through 2025 and drops well below zero in late 2026, when most of them were losing. For shares, count every stock in the index the same way. Only the direction of the line matters. To know how many are strong today, use percent above moving average.",
-    bestFor: {
-      intro: "It answers whether a move is shared by many or carried by a few.",
-      points: [
-        "Trading: check a rally in an index",
-        "Research: compare the breadth of two markets",
-        "Crypto: count coins that rise and fall",
-        "Funds: see how many holdings help the result",
-        "Commodities: count which raw materials gain",
-      ],
-    },
+      "An advance-decline line measures how many members of a market take part in a move. Each day, the number of falling members is subtracted from the number of rising ones, and the result is added to a running total. A line that climbs together with the index indicates a broad move.\n\nThis example counts 18 currencies against the dollar. The line climbs through 2025 and drops well below zero in late 2026, when most of the currencies lost value.\n\nOnly the direction of the line carries meaning, not its level. Percent above moving average is a better choice for the strength of a market on one day.",
+    components: [
+      "Index panel: the combined value of the 18 currencies, which starts at 100",
+      "Advance-decline line: the running total of the net results",
+      "Net columns: rising minus falling currencies in each period",
+      "Column colors: one for a majority of rising currencies and one for falling ones",
+      "Time axis: business days, shared by the three panels",
+      "Crosshair: the values of all panels on one date",
+    ],
+    bestFor: [
+      "Equity research: number of stocks that take part in the rise of an index",
+      "Fund management: number of holdings that contribute to a gain",
+      "Currency analysis: breadth of a move in the dollar",
+      "Commodity research: share of raw materials that follow a price trend",
+      "Financial education: introduction to the concept of market breadth",
+    ],
   },
   "percent-above-moving-average": {
     description:
-      "Take every member of a group and ask whether its price is above its own average. This line is the share that says yes. The example has 18 currencies against the dollar, with one line for the 50-day average and one for the 200-day. In August 2026, 17 of the 18 stood above the shorter one. By December only one was left. Pins mark the days when the share leaves the middle zone. In a small group a single member moves the line a lot, so the reading gets better with hundreds. For one price alone, draw the price with its average.",
-    bestFor: {
-      intro: "It counts how many in a group are doing well, not how well the group is doing.",
-      points: [
-        "Trading: the health of an index",
-        "Portfolios: how many holdings are in an uptrend",
-        "Research: sectors compared side by side",
-        "Crypto: how broad a rally is",
-        "Sales: stores above their own average",
-      ],
-    },
+      "Percent above moving average is the share of a group whose prices are higher than their own moving averages. A high reading means that most members are in an uptrend, and a low reading means that few are.\n\nThis example tracks 18 currencies against the dollar, with a 50-day and a 200-day average. In August 2026, 17 of the 18 currencies were above their 50-day average. By December, only one remained above it.\n\nIn a small group, a single member has a strong effect on the reading, so larger groups give more reliable results. For one instrument, a price chart with its moving average is a better choice.",
+    components: [
+      "Share lines: the percentage above the 50-day and the 200-day average",
+      "Normal range: a shaded zone between 30% and 70%",
+      "Pins: dates when the share moves above or below the normal range",
+      "Percentage axis: a fixed scale from 0% to 100%",
+      "Index panel: the value of the whole group on the same dates",
+      "Legend: the color of each line",
+    ],
+    bestFor: [
+      "Index analysis: share of member stocks in an uptrend",
+      "Wealth management: share of portfolio holdings above their average",
+      "Sector research: comparison of breadth between industries",
+      "Digital assets: number of coins that support a rally",
+      "Retail operations: share of stores above their own average sales",
+    ],
   },
   "volatility-index": {
     description:
-      "Volatility is how much a price jumps around, whichever way it goes. This chart draws it below the price, as a percentage for a whole year, the way option traders quote it. High means nervous, low means quiet. The example works it out from the last 21 daily changes of the euro against the dollar. In April 2025 it shot up to almost 14%, while the euro was rising. So a high reading doesn't have to mean a fall. The dashed lines mark the calmest and the busiest tenth of days since 1999. It looks back and predicts nothing. To see whether today's price is unusual, use Bollinger Bands.",
-    bestFor: {
-      intro: "It answers how nervous a market is right now, compared with its own past.",
-      points: [
-        "Trading: how large a position to take",
-        "Risk teams: a warning when markets get rough",
-        "Treasury: when to protect a payment in dollars",
-        "Options: compare it with what the market expects",
-        "Energy: how wild power prices are",
-      ],
-    },
+      "A volatility index measures the size of recent price changes, regardless of their direction. The value is a percentage scaled to one year, which is the convention in options markets.\n\nThis example calculates volatility from the last 21 daily changes of the euro against the dollar. In April 2025, volatility rose to almost 14% while the euro gained value. A high reading therefore does not imply a falling price.\n\nThe measure describes the past and does not predict future changes. Bollinger Bands are a better choice for the position of the current price within its recent range.",
+    components: [
+      "Price panel: the value of the euro in dollars",
+      "Volatility area: the size of the last 21 daily changes, scaled to one year",
+      "Calm level: a dashed line at 5%, the limit of the calmest tenth of days",
+      "Busy level: a dashed line at 12.7%, the limit of the busiest tenth of days",
+      "Pins: the start and the end of each busy period",
+      "Time axis: business days, shared by both panels",
+    ],
+    bestFor: [
+      "Risk management: alerts when market conditions become unstable",
+      "Corporate treasury: uncertainty of payments in a foreign currency",
+      "Options trading: comparison of past volatility with the expected level",
+      "Energy trading: variability of daily power prices",
+      "Finance research: comparison of calm and turbulent periods",
+    ],
   },
   "yield-curve": {
     description:
-      "What does a government pay to borrow for a month, and what for thirty years? Put the answers in a row and you have the yield curve. Normally it rises, because lenders want more for waiting longer. When it bends down, many people expect lower rates ahead. The example draws the US curve on three days. At the end of 2025 it dips to 3.47% at two years and then climbs steeply. A year later all rates are higher. The steps along the bottom are even, though the times aren't, so the short end looks stretched. To follow a single rate over the years, use a time series.",
-    bestFor: {
-      intro: "It shows what borrowing costs for short and long periods on a given day.",
-      points: [
-        "Banks: pricing of loans and deposits",
-        "Pension funds: matching long promises",
-        "Economics: what markets expect of interest rates",
-        "Corporate finance: when and how long to borrow",
-        "Teaching: why longer loans tend to cost more",
-      ],
-    },
+      "A yield curve shows the interest rates of one borrower for different loan periods on a single day. The curve normally rises, because lenders expect a higher rate for a longer term. A falling section often reflects an expectation of lower rates.\n\nThis example compares the curve of the United States Treasury on three days. At the end of 2025, the curve falls to 3.47% at two years and then rises steeply. About a year later, the rates are higher at every maturity.\n\nThe maturities are evenly spaced although the intervals between them differ, so the short end of the curve looks stretched. A time series chart is a better choice for the history of a single rate.",
+    components: [
+      "Curves: one for each day, drawn through the published rates",
+      "Markers: the rate at each maturity",
+      "Maturity axis: loan periods from one month to 30 years",
+      "Yield axis: the annual interest rate in percent",
+      "Legend: the date of each curve",
+    ],
+    bestFor: [
+      "Retail banking: pricing of loans and term deposits",
+      "Pension funds: comparison of assets with long-term obligations",
+      "Economics: market expectations of future interest rates",
+      "Corporate finance: borrowing costs by length of the loan",
+      "Government debt offices: cost of new bonds by maturity",
+    ],
   },
   "yield-spread-and-recessions": {
     description:
-      "This line is what the US pays to borrow for ten years minus what it pays for two. Economists watch for the moment it falls below zero. That is odd, since lending for longer should pay more, and it often came before a recession. The gray areas are the four recessions since 1990. The gap was below zero before those of 2001 and 2008. From July 2022 it stayed there for 26 months, the longest time on the chart, and no recession has been dated since. So treat it as a hint. For rates of all lengths on one day, draw the yield curve.",
-    bestFor: {
-      intro: "It answers whether the bond market is sending its old warning sign.",
-      points: [
-        "Economics: a watch list for downturns",
-        "Banks: the margin between saving and lending rates",
-        "Investors: context for a decision on bonds",
-        "Journalism: a story about the economy",
-        "Teaching: why a signal is not a proof",
-      ],
-    },
+      "A yield spread and recessions chart plots the difference between a long-term and a short-term interest rate, with recessions shaded. A value below zero means that long-term borrowing costs less than short-term borrowing. Economists monitor this condition because it has often preceded a recession.\n\nThis example shows the gap between the 10-year and the 2-year Treasury yield since 1990. The gap was negative before the recessions of 2001 and 2008. The longest negative period began in July 2022 and lasted 26 months, and no recession has been dated since.\n\nThe spread is an indicator, not a proof. A yield curve is a better choice for the rates of all maturities on one day.",
+    components: [
+      "Spread line: the 10-year yield minus the 2-year yield, by month",
+      "Zero line: a dashed level that marks the start of negative values",
+      "Shaded periods: the four recessions since 1990",
+      "Pins: months in which the spread falls below zero",
+      "Value axis: the size of the spread in percent",
+    ],
+    bestFor: [
+      "Economic research: history of a common recession indicator",
+      "Commercial banking: margin between deposit and lending rates",
+      "Fixed income: slope of the yield curve over several decades",
+      "Financial journalism: background graphic for a report on the economy",
+      "Economics teaching: difference between an indicator and a forecast",
+    ],
   },
   "valuation-bands": {
     description:
-      "Is it cheap or expensive? This chart answers by comparing a value with its own history. The dashed line is the long average, and the band covers what is usual, here 10% to each side. The example judges the euro, measured against 40 currencies and adjusted for prices. In 2000 it was about 11% below its average, which is cheap. In 2009 it was 12% above, which is expensive. In 2026 it sits almost exactly in the middle. For a share you would use its price against its earnings. Cheap can stay cheap for years, so this isn't a signal to buy. For short-term swings, Bollinger Bands fit better.",
-    bestFor: {
-      intro: "It tells you if something is cheap or expensive compared with its own past.",
-      points: [
-        "Investors: a share against its usual multiple",
-        "Treasury: a currency before a large payment",
-        "Real estate: prices against local incomes",
-        "Commodities: today's price in long perspective",
-        "Research: a sector against its average",
-      ],
-    },
+      "Valuation bands compare a value with its own long-term average. A shaded band marks the usual range around the average, so a value outside the band is unusually high or low.\n\nThis example measures the euro against 40 currencies, adjusted for prices, with a band of 10% on each side of the average. The euro was about 11% below its average in 2000 and 12% above it in 2009. In 2026, the euro is almost exactly at the average.\n\nA value can remain outside the band for years, so the bands are not a trading signal. Bollinger Bands are a better choice for short-term price movements.",
+    components: [
+      "Value line: the real exchange rate of the euro",
+      "Average line: a dashed level at the mean since 1999",
+      "Band: the usual range, 10% above and below the average",
+      "Band edges: the limits that the legend names dear and cheap",
+      "Index axis: values relative to the first quarter of 1999, which equals 100",
+    ],
+    bestFor: [
+      "Equity analysis: price-to-earnings ratio of a share against its history",
+      "International treasury: level of a currency against its long-term average",
+      "Real estate: home prices relative to local incomes",
+      "Commodities: oil price in a perspective of several decades",
+      "Industry research: valuation of a sector against its own average",
+    ],
   },
   "seasonality": {
     description:
-      "Some prices have a calendar. This chart puts all Januaries together, then all Februaries, and so on. The columns count in how many years the price rose that month, and the line shows by how much on average. You need both, because one wild year can lift an average on its own. The example is US natural gas over 20 years. In May it rose 15 times. In February and in March it rose only 6 times each, when the heating season runs out. Twenty years are still a small sample, and the past doesn't have to repeat. To see one particular year, draw it as a plain line.",
-    bestFor: {
-      intro: "It tells you if a month is usually good or bad, and how reliably.",
-      points: [
-        "Energy: when gas or power gets expensive",
-        "Retail: strong and weak months of a product",
-        "Travel: when prices go up",
-        "Farming: harvest prices through the year",
-        "Trading: a check on a saying about the month of May",
-      ],
-    },
+      "A seasonality chart shows how a price typically behaves in each calendar month. The columns represent the share of years in which the price rose, and the line represents the average change. Both measures are necessary, because one exceptional year can distort an average.\n\nThis example covers 20 years of natural gas prices in the United States. The price rose most often in May, in 15 of the 20 years. The steepest average decline, about 7%, occurs in March, when the heating season ends.\n\nA sample of 20 years is small, and past patterns do not have to repeat. A line chart is a better choice for the course of one specific year.",
+    components: [
+      "Columns: the percentage of years in which the price rose",
+      "Line: the average change from the previous month",
+      "Left axis: the scale for the columns, from 0% to 100%",
+      "Right axis: the scale for the average change",
+      "Reference line: a dashed level at half of the years",
+      "Legend: the measure behind the columns and the line",
+    ],
+    bestFor: [
+      "Energy procurement: months in which gas or power prices usually rise",
+      "Demand planning: strong and weak sales months of a product",
+      "Travel agencies: ticket prices by month of departure",
+      "Agriculture: grain prices before and after the harvest",
+      "Investment research: average return of an index by calendar month",
+    ],
   },
   "new-highs-and-lows": {
     description:
-      "Two counts and a zero line are all there is here. Green bars show how many members of a group reached their highest value in a year that day. Red bars hang down and count the ones at their lowest. Many green bars mean strength is widespread. The example follows 18 currencies against the US dollar. In January 2026 they set 63 new highs between them. In December of the same year they set 61 new lows, and the picture had turned over. A one-year high needs a year of data first, so new members don't count at once. For a smoother view, use the advance-decline line.",
-    bestFor: {
-      intro: "It answers how many are breaking records, and in which direction.",
-      points: [
-        "Trading: strength behind a new high of the index",
-        "Research: the breadth of a sector",
-        "Crypto: how many coins join a rally",
-        "Commodities: shortages that show up in prices",
-        "Retail: products with record or worst sales",
-      ],
-    },
+      "New highs and lows are counts of the market members that reach their highest or lowest value in a year. Columns above zero represent new highs, and columns below zero represent new lows. A large number of new highs indicates widespread strength.\n\nThis example covers 18 currencies against the dollar. The currencies set 63 one-year highs in January 2026 and 61 one-year lows in December 2026, which indicates a reversal of the trend.\n\nThe count requires a full year of history, so a new member does not contribute at first. The advance-decline line is a better choice for a smoother view of the same market.",
+    components: [
+      "High columns: the number of new one-year highs, above zero",
+      "Low columns: the number of new one-year lows, below zero",
+      "Count axis: the number of records in each period",
+      "Index panel: the combined value of the 18 currencies",
+      "Time axis: two years of business days",
+    ],
+    bestFor: [
+      "Stock exchanges: number of record prices in daily market statistics",
+      "Sector analysis: strength within one industry",
+      "Digital asset research: number of coins at a one-year high",
+      "Raw materials: supply shortages that appear as price records",
+      "Merchandising: products with record or lowest sales by week",
+    ],
   },
   "rolling-correlation": {
     description:
-      "Do two things move together? The answer changes, so this chart asks again every day, looking at the last 20. Bars above zero mean the two went the same way, and bars below mean they went apart. The example compares the Mexican peso and the Japanese yen, both against the dollar. For most of the two years they moved together. In December 2026 the bars were below zero again. A window of 20 days reacts quickly but jumps a lot, and a longer one is calmer. Moving together doesn't mean one causes the other. For a single verdict, draw a scatter plot.",
-    bestFor: {
-      intro: "It answers when two things moved together, and when they stopped.",
-      points: [
-        "Portfolios: whether two holdings still balance each other",
-        "Treasury: a hedge that may have stopped working",
-        "Trading: pairs that usually move as one",
-        "Marketing: ad spend and sales over time",
-        "IT: load and response time of a service",
-      ],
-    },
+      "Rolling correlation measures how closely two series move together within a moving window of recent observations. Values above zero indicate movement in the same direction, and values below zero indicate movement in opposite directions.\n\nThis example compares the Mexican peso and the Japanese yen against the dollar over a window of 20 days. The correlation is positive for most of the two years and negative in December 2026.\n\nA short window reacts quickly but fluctuates, while a longer window is more stable. Correlation does not prove cause and effect. A scatter plot is a better choice for one overall result.",
+    components: [
+      "Price panel: the peso and the yen, both set to 100 at the start",
+      "Correlation columns: the result for the last 20 daily changes",
+      "Column colors: one for movement together and one for movement apart",
+      "Correlation axis: a fixed scale from -1 to 1",
+      "Pins: dates when the relationship changes for two weeks or more",
+      "Legend: the series and the two directions of movement",
+    ],
+    bestFor: [
+      "Portfolio construction: diversification effect between two holdings",
+      "Currency hedging: effectiveness of a hedge over time",
+      "Quantitative research: stability of pairs that usually move together",
+      "Marketing analytics: relationship between advertising spend and sales",
+      "IT operations: relationship between server load and response time",
+    ],
   },
   "mcclellan-oscillator": {
     description:
-      "Is a market's breadth getting better or worse? The oscillator takes each day's risers minus its fallers and averages them twice, once fast and once slow. The bars are the difference. Above zero more members are joining the rise, and below zero more are leaving it. The line at the bottom adds up the bars and gives the slow view. Here 18 currencies stand in for the stocks of an index. The deepest red bars, in September 2026, mark weeks when the dollar pushed most of them back. It flips often, so don't act on every pin. Beginners read the advance-decline line more easily.",
-    bestFor: {
-      intro: "It answers whether more members of a market are joining a move or leaving it.",
-      points: [
-        "Trading: early signs that a rally is tired",
-        "Research: breadth of an index over the years",
-        "Futures: short-term swings of the whole market",
-        "Crypto: breadth across many coins",
-        "Teaching: how a breadth indicator is built",
-      ],
-    },
+      "The McClellan oscillator measures whether participation in a market move grows or shrinks. The calculation takes the daily number of rising members minus falling members and subtracts its slow average from its fast average. Values above zero mean that more members join the rise.\n\nThis example uses 18 currencies against the dollar in place of the stocks of an index. The lowest values occur in September 2026, when most of the currencies lost value against the dollar.\n\nThe oscillator crosses zero often, so a single crossing has limited meaning. The advance-decline line is a better choice for readers who are new to this type of indicator.",
+    components: [
+      "Oscillator columns: the difference between the fast and the slow average",
+      "Column colors: one for values above zero and one for values below",
+      "Summation line: the running total of the oscillator, which moves slowly",
+      "Pins: crossings of zero that last two weeks or more",
+      "Index panel: the value of the 18 currencies as one line",
+    ],
+    bestFor: [
+      "Technical analysis: loss of participation during a rally",
+      "Index research: breadth of a stock market over several years",
+      "Futures markets: short-term swings of the market as a whole",
+      "Crypto research: participation across a large set of coins",
+      "University courses: construction of a breadth indicator",
+    ],
   },
 };

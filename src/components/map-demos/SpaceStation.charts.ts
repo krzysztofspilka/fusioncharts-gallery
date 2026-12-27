@@ -582,7 +582,7 @@ export function altitudeSource(table: unknown, craft: CraftId, t: number, marks:
       time: stamp(Math.min(t, r.at - (r.at % ALT_STEP) + ALT_STEP)),
       timeFormat: "%Y-%m-%d %H:%M",
       identifier: "R",
-      tooltext: `${r.scenario ? "Your reboost" : "Reboost"} +${r.gain.toFixed(1)} km`,
+      tooltext: `${r.scenario ? "Simulated reboost" : "Reboost"} +${r.gain.toFixed(1)} km`,
       style: markerStyle(r.scenario ? c.burn : c.line),
     })),
   };

@@ -187,7 +187,7 @@ For years with two digits, set the last year they can mean. With `2010`, the yea
 model.Culture.Calendar.TwoDigitYearMax = 2010;
 ```
 
-If the file has times too, write them into the format, as in `"MM/dd/yyyy hh:mm tt"`. The letters are those of [.NET](https://learn.microsoft.com/dotnet/standard/base-types/custom-date-and-time-format-strings), and not those of FusionTime.
+If the file has times too, write them into the format, as in `"MM/dd/yyyy hh:mm tt"`. The letters are those of [.NET](https://learn.microsoft.com/dotnet/standard/base-types/custom-date-and-time-format-strings), and not those of FusionStock.
 
 ## See what the model holds
 

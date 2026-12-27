@@ -15,7 +15,7 @@ Use FusionCharts when people have to read numbers in a web page or an app. Each 
 | --- | --- |
 | A dashboard where one chart filters the others | [Dashboards](/docs/dashboards/overview) |
 | A screen with live values | [Real-time charts](/docs/charts/real-time) and [gauges](/docs/gauges) |
-| A page with prices or readings over years | [FusionTime](/docs/fusiontime/overview) |
+| A page with prices or readings over years | [FusionStock](/docs/fusionstock/overview) |
 | Results by country or region | [FusionMaps](/docs/fusionmaps/overview) |
 | A project plan | [Gantt charts](/docs/charts/gantt) |
 | A planning tool where people drag the numbers | [Draggable charts](/docs/charts/draggable) |
@@ -80,7 +80,7 @@ These features need a setting or some code:
 | Save a chart as a file | [Export](/docs/export/in-the-browser) |
 | Click a column to see the details behind it | [Drill-down](/docs/interactivity/drill-down) |
 | Watch new values arrive | [Live data](/docs/interactivity/live-data) |
-| Zoom into years of history | [FusionTime](/docs/fusiontime/overview) |
+| Zoom into years of history | [FusionStock](/docs/fusionstock/overview) |
 | Use a chart with a keyboard or a screen reader | [Accessibility](/docs/accessibility/overview) |
 
 ## How FusionCharts works
@@ -132,7 +132,7 @@ These docs cover every product. Each one has its own place in the docs menu.
 | Product | What it is for | How you get it |
 | --- | --- | --- |
 | [FusionCharts](/docs/charts) | Over 100 chart types, and [gauges](/docs/gauges) | The npm package `fusioncharts` |
-| [FusionTime](/docs/fusiontime) | Data over time, with zooming from years to seconds | Inside `fusioncharts` |
+| [FusionStock](/docs/fusionstock) | Data over time, with zooming from years to seconds | Inside `fusioncharts` |
 | [FusionMaps](/docs/fusionmaps) | Over 2,000 maps, from the world down to a county | The world and the USA are inside `fusioncharts`. The others are in `fusionmaps` |
 | [FusionGrid](/docs/fusiongrid) | Tables that people sort and filter | A separate install |
 | [FusionExport](/docs/fusionexport) | Images and PDF files of dashboards, made on your server | A separate install |
@@ -158,9 +158,9 @@ You don't need a license key to start. Without a key every chart and every featu
 ## How to use these docs
 
 - **Docs menu.** It has a part for each product, with the guides first.
-- **Framework picker.** It sets the language of the code on every page, and the site remembers your choice.
-- **Live examples.** Edit the options and copy the code. **StackBlitz** opens the example as a project that runs.
-- **Copy page.** It gives you a page as plain text for an [AI assistant](/docs/ai/overview).
+- **Framework tabs.** They stand over code that differs from one framework to another. The site remembers your choice.
+- **Live examples.** Open **Code** to edit the options or copy the whole program. **StackBlitz** opens the example as a project that runs.
+- **Copy for LLM.** It gives you a page as plain text for an [AI assistant](/docs/ai/overview).
 - **Glossary.** It [explains the words](/docs/help/glossary) that settings are made of.
 
 ## Where to go next

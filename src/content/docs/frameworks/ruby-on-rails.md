@@ -236,7 +236,7 @@ Give each row a `link`, and a click opens a second chart in place of the first. 
 
 ## Draw a time series
 
-A [FusionTime chart](/docs/fusiontime/overview) reads its rows from a data table, which you make in the browser. Rails sends each row as a plain list, such as `["2026-03-20", 12.2]`, from the oldest day to the newest:
+A [FusionStock chart](/docs/fusionstock/overview) reads its rows from a data table, which you make in the browser. Rails sends each row as a plain list, such as `["2026-03-20", 12.2]`, from the oldest day to the newest:
 
 ```ruby
 @rows = Daylight.order(:day).pluck(:day, :hours)
@@ -260,7 +260,7 @@ get source() {
 }
 ```
 
-The layout stays as it is, because FusionCharts loads the part for time series by itself. [Your first time series](/docs/fusiontime/first-chart) explains the columns and the formats of dates.
+The layout stays as it is, because FusionCharts loads the part for time series by itself. [Your first time series](/docs/fusionstock/first-chart) explains the columns and the formats of dates.
 
 ## Use the Ruby classes
 

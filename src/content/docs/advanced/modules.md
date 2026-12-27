@@ -13,7 +13,7 @@ Three words are used throughout this page:
 | Module | A file you import from a package. The core, `fusioncharts/core`, draws titles and axes. Other modules add the chart types |
 | Pack | A module that holds many chart types, such as `fusioncharts/charts` |
 
-The chart below needs a different pack for each of its three types. Pick a type and open the JavaScript tab under the chart to see the import lines change.
+The chart below needs a different pack for each of its three types. Pick a type, then open **Code** and the JavaScript tab to see the import lines change.
 
 ```js example title="Three types from three packs" height=400 try="Chart = type: column2d|waterfall2d|pyramid"
 {
@@ -44,7 +44,7 @@ Most projects install two packages: `fusioncharts` and the one for their framewo
 
 | Package | What it is |
 | --- | --- |
-| `fusioncharts` | All charts and gauges, FusionTime, the themes, and the maps of the world and the USA |
+| `fusioncharts` | All charts and gauges, FusionStock, the themes, and the maps of the world and the USA |
 | `fusionmaps` | The shapes of all other [maps](/docs/fusionmaps/overview) |
 | `fusiongrid` | [FusionGrid](/docs/fusiongrid/overview), a data grid |
 | `react-fusioncharts` | A component for [React](/docs/frameworks/react) and [Next.js](/docs/frameworks/nextjs) |
@@ -161,13 +161,13 @@ All gauges come from `fusioncharts/widgets`.
 
 | Chart | Types | Import |
 | --- | --- | --- |
-| [FusionTime](/docs/fusiontime/overview) | `timeseries` | `fusioncharts/timeseries` |
+| [FusionStock](/docs/fusionstock/overview) | `timeseries` | `fusioncharts/timeseries` |
 | The world and the USA | `maps/world`, `maps/usa` | `fusioncharts/maps`, and `fusioncharts/maps/es/fusioncharts.world` or `fusioncharts.usa` |
 | All other [maps](/docs/fusionmaps/overview) | `maps/japan` and so on | `fusioncharts/maps`, and `fusionmaps/maps/es/fusioncharts.japan` |
 
 A map always takes two modules: one that draws maps, and one with the shapes of the place.
 
-For FusionTime, import the pack rather than `fusioncharts/viz/timeseries`. The pack adds `FusionCharts.DataStore`, the [data engine](/docs/fusiontime/data-engine) that takes your rows. The module in `viz` leaves it out.
+For FusionStock, import the pack rather than `fusioncharts/viz/timeseries`. The pack adds `FusionCharts.DataStore`, the [data engine](/docs/fusionstock/data-engine) that takes your rows. The module in `viz` leaves it out.
 
 ## Modules that aren't charts
 
@@ -175,7 +175,7 @@ For FusionTime, import the pack rather than `fusioncharts/viz/timeseries`. The p
 | --- | --- |
 | `fusioncharts/themes/es/fusioncharts.theme.nova-light` | One of the [themes](/docs/themes/overview), a file for each |
 | `fusioncharts/features/excelexport` | Saves the numbers of a chart as an [Excel file](/docs/export/in-the-browser) |
-| `fusioncharts/datastore` | The data engine of FusionTime without the charts |
+| `fusioncharts/datastore` | The data engine of FusionStock without the charts |
 | `fusioncharts/utils` | Helpers for dates, such as `parseDate` and `formatDate` |
 
 Add the themes and the Excel export to the core with `addDep`, like a chart. Import `datastore` and `utils` into your own code, without `addDep`.

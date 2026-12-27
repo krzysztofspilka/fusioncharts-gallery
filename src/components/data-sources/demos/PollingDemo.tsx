@@ -100,7 +100,7 @@ export function PollingDemo() {
         <div className="flex flex-wrap items-center gap-3">
           {expired ? (
             <button type="button" className={CONTROL} onClick={() => setSeconds(0)}>
-              Carry on
+              Continue
             </button>
           ) : (
             <PlayPause running={!paused} onToggle={() => setChoice(!paused)} />

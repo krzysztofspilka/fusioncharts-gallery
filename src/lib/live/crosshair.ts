@@ -57,13 +57,16 @@ export function crosshair(ctx: BuildContext): Live {
         const panel = panels(box).find((p) => at!.x >= p.left && at!.x <= p.right && at!.y >= p.top && at!.y <= p.bottom);
         if (!panel) return hide();
         const value = panel.valueAt(at.y);
+        // A card may show the whole chart scaled down. What is measured on the screen is then smaller than what is drawn.
+        const scale = box.getBoundingClientRect().width / box.offsetWidth || 1;
+        const y = at.y / scale;
         line.style.display = "block";
-        line.style.width = `${panel.right - panel.left}px`;
-        line.style.transform = `translate(${panel.left}px, ${Math.round(at.y)}px)`;
+        line.style.width = `${(panel.right - panel.left) / scale}px`;
+        line.style.transform = `translate(${panel.left / scale}px, ${Math.round(y)}px)`;
         tag.textContent = panel.format(value);
         tag.style.display = "block";
         // Right-aligned against the panel's left edge, over the axis labels, like the date tag under the time axis.
-        tag.style.transform = `translate(${Math.max(0, panel.left - tag.offsetWidth - 2)}px, ${Math.round(at.y - tag.offsetHeight / 2)}px)`;
+        tag.style.transform = `translate(${Math.max(0, panel.left / scale - tag.offsetWidth - 2)}px, ${Math.round(y - tag.offsetHeight / 2)}px)`;
       };
 
       const move = (e: PointerEvent) => {

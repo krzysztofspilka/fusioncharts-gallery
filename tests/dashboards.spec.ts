@@ -9,7 +9,7 @@ import { chartsDrawn, collectErrors, hydrated, linkTo, ticked, visit, withBase }
  * topmost chart. See docs/dashboards/DESIGN.md.
  */
 const PRIMARY_PANEL: Record<string, string | null> = {
-  "trading-desk": "Daily chart",
+  "trading-desk": "Price chart",
   "retirement-odds": "Portfolio over time",
   "revenue-drilldown": "Revenue against budget and forecast",
   "hedge-fund": "NAV vs benchmark",
@@ -52,7 +52,7 @@ const LAYOUT_PENDING = new Set<string>([
 const STILL = new Set(["revenue-drilldown", "retirement-odds", "earthquake-watch", "chart-art"]);
 
 /** The furthest the primary chart's top may sit below the top of the page, at 1440×900 and at 1280×800. */
-const FIRST_CHART_MAX = 560;
+const FIRST_CHART_MAX = 620;
 
 /** Where the primary view's chart starts, in page pixels: its first chart, or its panel's top plus a panel header. */
 function primaryChartTop(page: Page, label: string | null): Promise<number> {
@@ -105,25 +105,16 @@ test.describe("dashboard catalog", () => {
   });
 });
 
-test("dashboards have their own page with every dashboard in one grid, and are not on the charts page", async ({ page }) => {
+test("dashboards have their own page with a group for each field, and are not on the charts page", async ({ page }) => {
   await visit(page, ROUTES.dashboards);
   await expect(page.getByRole("heading", { name: "Dashboards", exact: true, level: 1 })).toBeVisible();
-  await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("main h2")).toHaveText(["Dashboards"]);
+  await expect(page.locator("main h2")).toHaveText([...DASHBOARD_CATEGORIES]);
   await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(DASHBOARDS.length);
   for (const d of DASHBOARDS) await expect(page.locator(`main ${linkTo(dashboardHref(d.slug))}`)).toBeVisible();
-
-  await page.getByRole("button", { name: "Industry", exact: true }).click();
-  await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(DASHBOARDS.filter((d) => d.category === "Industry").length);
-  await page.getByRole("button", { name: "Industry", exact: true }).click();
-  await page.getByLabel("Search dashboards").fill("flight director");
-  await expect(page.locator(`main ${linkTo(dashboardHref("mars-mission"))}`)).toBeVisible();
-  await expect(page.locator(`main a[href^='${withBase(ROUTES.dashboards)}/']`)).toHaveCount(1);
 
   await visit(page, ROUTES.charts);
   const dashboardLinks = [ROUTES.dashboards, "/dashboards", "/advanced"].map((root) => `main a[href^='${withBase(root)}/']`);
   await expect(page.locator(dashboardLinks.join(", "))).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Advanced", exact: true })).toHaveCount(0);
 });
 
 test("old advanced links redirect to dashboards", async ({ page }) => {
@@ -184,19 +175,12 @@ for (const d of DASHBOARDS) {
   });
 }
 
-test("a dashboard's category crumb opens the gallery filtered to that category", async ({ page }) => {
+test("a dashboard's category crumb opens the overview on that category", async ({ page }) => {
   const category = "Science & health";
-  const inCategory = DASHBOARDS.filter((d) => d.category === category).length;
   await visit(page, dashboardHref("hospital-capacity"));
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: category }).click();
-  await hydrated(page);
-  await expect(page).toHaveURL(/\/demos\/dashboards\?category=science-health$/);
-  await expect(page.getByRole("button", { name: category, exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(inCategory);
-
-  await page.getByRole("button", { name: category, exact: true }).click();
-  await expect(page).toHaveURL(/\/demos\/dashboards$/);
-  await expect(page.locator("main a[data-dashboard-tile]")).toHaveCount(DASHBOARDS.length);
+  await expect(page).toHaveURL(/\/demos\/dashboards#science-health$/);
+  await expect(page.getByRole("heading", { level: 2, name: category })).toBeInViewport();
 });
 
 // These dashboards draw one map from the FusionCharts CDN: another host, which a network can block or lose.

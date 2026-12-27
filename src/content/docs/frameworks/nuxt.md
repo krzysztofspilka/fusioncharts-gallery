@@ -217,7 +217,7 @@ const events = {
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, and a server can't pass that table to the browser. Pass the rows, and make the table in a second `.client.vue` file:
+A FusionStock chart reads its rows from a data table, and a server can't pass that table to the browser. Pass the rows, and make the table in a second `.client.vue` file:
 
 ```vue title="app/components/Daylight.client.vue"
 <script>
@@ -252,7 +252,7 @@ export default {
 </template>
 ```
 
-Then write `<Daylight :rows="rows" />` on a page. Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Then write `<Daylight :rows="rows" />` on a page. Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Register the plugin for the whole app
 

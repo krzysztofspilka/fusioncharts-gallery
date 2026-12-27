@@ -50,7 +50,7 @@ In this example, the buttons change the `type` prop:
 }
 ```
 
-All three types read the same `categories` and `dataset`, so nothing else changes. The Svelte tab under the chart shows the whole component.
+All three types read the same `categories` and `dataset`, so nothing else changes. Under **Code**, the Svelte tab shows the whole component.
 
 ## Before you start
 
@@ -328,7 +328,7 @@ When `load` changes, the needle moves. See [which part has my chart](/docs/getti
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, which you make from your rows and a schema:
+A FusionStock chart reads its rows from a data table, which you make from your rows and a schema:
 
 ```svelte title="Daylight.svelte"
 <script>
@@ -357,7 +357,7 @@ A FusionTime chart reads its rows from a data table, which you make from your ro
 
 Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first.
 
-Keep the `{#key rows}` block. The component compares text and numbers, and can't see that one data table differs from another. The block makes a new chart when `rows` is a new list. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Keep the `{#key rows}` block. The component compares text and numbers, and can't see that one data table differs from another. The block makes a new chart when `rows` is a new list. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Render on a server
 

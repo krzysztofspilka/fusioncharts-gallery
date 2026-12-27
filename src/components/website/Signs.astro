@@ -1,0 +1,31 @@
+---
+import type { Part } from "@/lib/website/types";
+
+/** What comes with something: a title and a line, each under a white sign on a rounded block of color. */
+type Item = Extract<Part, { kind: "signs" }>["items"][number];
+interface Props {
+  items: readonly Item[];
+}
+const { items } = Astro.props;
+/** Each sign's shapes on a grid of 24, and the color of its block. */
+const SIGNS: Record<Item["sign"], { path: string; color: string }> = {
+  charts: { color: "#3d9bff", path: "M5 13.5a1.5 1.5 0 0 1 3 0V18a1.5 1.5 0 0 1-3 0ZM10.5 6.5a1.5 1.5 0 0 1 3 0V18a1.5 1.5 0 0 1-3 0ZM16 10.5a1.5 1.5 0 0 1 3 0V18a1.5 1.5 0 0 1-3 0Z" },
+  maps: { color: "#f0529c", path: "M12 3.5a6.2 6.2 0 0 1 6.2 6.2c0 4.3-4.6 9.2-6.2 10.8-1.6-1.6-6.2-6.5-6.2-10.8A6.2 6.2 0 0 1 12 3.5Zm0 3.9a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" },
+  stock: { color: "#f0592a", path: "M8 4a.8.8 0 0 1 .8.8V7h.7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-.7v3.2a.8.8 0 0 1-1.6 0V16h-.7a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h.7V4.8A.8.8 0 0 1 8 4ZM16 3.5a.8.8 0 0 1 .8.8V9h.7a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-.7v2.7a.8.8 0 0 1-1.6 0V17h-.7a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h.7V4.3a.8.8 0 0 1 .8-.8Z" },
+  gauges: { color: "#f6b91c", path: "M12 5a9 9 0 0 1 9 9v2.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V14a9 9 0 0 1 9-9Zm3.3 4.7-3.8 3.6a1.6 1.6 0 1 0 1.7 1.7l2.9-4.6a.5.5 0 0 0-.8-.7Z" },
+  export: { color: "#22b07d", path: "M7 3.5h6.5V8a1.5 1.5 0 0 0 1.5 1.5h4V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Zm8 .4L18.6 8H15Zm-5.7 9.3a.8.8 0 0 0-1.1 1.1l3.2 3.2a.8.8 0 0 0 1.2 0l3.2-3.2a.8.8 0 0 0-1.1-1.1L12.8 15v-3.5a.8.8 0 0 0-1.6 0V15Z" },
+  help: { color: "#9a33e0", path: "M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.3 3.8a.7.7 0 0 1-1.2-.5V16A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4Zm1.9 4.8a.9.9 0 0 0 0 1.8h7.2a.9.9 0 0 0 0-1.8Z" },
+};
+---
+
+<ul class="web-signs">
+  {
+    items.map(({ title, text, sign }) => (
+      <li>
+        <svg width="56" height="56" viewBox="-12 -12 48 48" style={`--sign:${SIGNS[sign].color}`} aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d={SIGNS[sign].path} /></svg>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </li>
+    ))
+  }
+</ul>

@@ -170,9 +170,9 @@ For a variable that holds a chart, use the type of what `new FusionCharts()` ret
 let chart: InstanceType<typeof FusionCharts> | null = null;
 ```
 
-## Type a FusionTime table
+## Type a FusionStock table
 
-[FusionTime](/docs/fusiontime/data-engine) takes a table that you create from rows and a schema. The package has a type for the table, `DataTable`. It accepts `any` for the rows and the schema, so describe those yourself:
+[FusionStock](/docs/fusionstock/data-engine) takes a table that you create from rows and a schema. The package has a type for the table, `DataTable`. It accepts `any` for the rows and the schema, so describe those yourself:
 
 ```ts title="table.ts"
 import FusionCharts from "fusioncharts/core";
@@ -204,7 +204,7 @@ Some calls work in the browser but don't compile, because the types of the packa
 | --- | --- |
 | `setChartAttribute("showValues", 0)` | The value as text |
 | `setChartAttribute({ caption: "Visits" })` | The options of a whole chart |
-| `feedData([["May", 12]])` on a FusionTime chart | A text |
+| `feedData([["May", 12]])` on a FusionStock chart | A text |
 | `Operators.equals("Source", "Coal")` | A number |
 | `chart.disposed` | Not in the types |
 

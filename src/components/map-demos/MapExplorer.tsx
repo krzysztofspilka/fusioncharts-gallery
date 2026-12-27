@@ -8,7 +8,7 @@ import { OPEN_SIDEBAR } from "@/lib/site";
 import { ThemeScope } from "@/components/theme";
 import { SearchIcon } from "@/components/Icon";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { framePanel, FrameToolbar, useFrameTabs, useFullscreen } from "@/components/charts/FrameParts";
+import { COVER, COVERED, framePanel, FrameToolbar, useFrameTabs, useFullscreen } from "@/components/charts/FrameParts";
 import { MapStage, type AreaClick } from "./MapExplorer.map";
 import { AboutMap, AreaList, MapKey, MapSource, RelatedMaps, Trail } from "./MapExplorer.parts";
 import { retirePin, WorldPin } from "./MapExplorer.pin";
@@ -107,7 +107,7 @@ export function MapExplorer() {
             data-theme={mode}
             style={{ colorScheme: mode }}
             aria-hidden={tab !== "preview" || undefined}
-            className={cn("bg-surface text-ink", full && "flex min-h-0 flex-1 flex-col", tab !== "preview" && "invisible")}
+            className={cn("bg-surface text-ink", full && "flex min-h-0 flex-1 flex-col", tab !== "preview" && (full ? "invisible" : COVERED))}
           >
             <ThemeScope mode={mode}>
               <header className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
@@ -122,7 +122,7 @@ export function MapExplorer() {
                   <span className="sr-only">, {MAPS.length.toLocaleString("en-US")} in all</span>
                 </button>
               </header>
-              <div className={cn("grid lg:grid-cols-[minmax(0,1fr)_16rem]", full && "min-h-0 flex-1")}>
+              <div className={cn("grid lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_18rem]", full && "min-h-0 flex-1")}>
                 <div className={cn("min-w-0", full && "flex min-h-0 flex-col")}>
                   <div ref={stage} className={cn("relative", full ? "min-h-[320px] flex-1" : "h-[320px] sm:h-[440px] lg:h-[500px]")}>
                     <MapStage alias={alias} name={name} mode={mode} onArea={onArea} onShown={onShown} picked={picked?.id} />
@@ -140,7 +140,7 @@ export function MapExplorer() {
             </ThemeScope>
           </div>
           {tab !== "preview" && (
-            <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
+            <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className={full ? "absolute inset-0 bg-surface2 text-ink" : COVER}>
               <MapSource row={row} mode={mode} tab={tab} way={way} />
             </div>
           )}

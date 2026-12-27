@@ -82,14 +82,14 @@ export function MetroArt({ className }: { className?: string }) {
       <circle cx="129" cy="70" r="16" fill="url(#metro-control-glow)" />
       <circle className="dash-ripple" cx="129" cy="70" r="11" fill="none" stroke="#ff6b9d" strokeWidth="1" />
       <path className="dash-blink" d="M118 70 H140" stroke="#ff6b9d" strokeWidth="3.4" strokeLinecap="round" />
-      <rect x="125.5" y="66.5" width="7" height="7" rx="1.4" fill="#f5a623" stroke="#0c0b14" strokeWidth="1" />
+      <rect x="125.5" y="66.5" width="7" height="7" rx="1.4" fill="#f5a623" stroke="#0b0d12" strokeWidth="1" />
 
       {/* Stations and interchanges. */}
       {LINES.flatMap((l) =>
-        l.stations.map(([x, y]) => <circle key={`${l.color}${x}-${y}`} cx={x} cy={y} r="2.4" fill="#0c0b14" stroke={l.color} strokeWidth="1.3" />),
+        l.stations.map(([x, y]) => <circle key={`${l.color}${x}-${y}`} cx={x} cy={y} r="2.4" fill="#0b0d12" stroke={l.color} strokeWidth="1.3" />),
       )}
       {HUBS.map(([x, y]) => (
-        <circle key={`h${x}-${y}`} cx={x} cy={y} r="3.4" fill="#0c0b14" stroke="#e8ebf2" strokeWidth="1.5" />
+        <circle key={`h${x}-${y}`} cx={x} cy={y} r="3.4" fill="#0b0d12" stroke="#e8ebf2" strokeWidth="1.5" />
       ))}
 
       {/* Trains: short bright segments running along each line. */}
@@ -110,7 +110,7 @@ export function MetroArt({ className }: { className?: string }) {
 
       {/* A small emergency panel: three lamps, one lit. */}
       <g transform="translate(150 92)">
-        <rect x="-4" y="-6" width="34" height="14" rx="4" fill="#15131f" stroke="#2a2740" strokeWidth="1" />
+        <rect x="-4" y="-6" width="34" height="14" rx="4" fill="#14161d" stroke="#2a2f3b" strokeWidth="1" />
         <circle cx="3" cy="1" r="2.6" fill="#3dd68c" />
         <circle cx="13" cy="1" r="2.6" fill="#f5a623" className="dash-blink" />
         <circle cx="23" cy="1" r="2.6" fill="#3a3f4e" />

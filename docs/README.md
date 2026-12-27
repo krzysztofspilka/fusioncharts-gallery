@@ -18,10 +18,11 @@ What each document in this folder is for. Start with the spec. The repository's 
 | [`health-check.md`](health-check.md) | Where the codebase stands before hand-over: what is in place and what is left |
 | [`legal-review.md`](legal-review.md) | Licence, terms and attribution for every real-data source, with the decisions the owner needs to make |
 | [`writing-docs.md`](writing-docs.md) | How to write a page of the docs: the copy rules, the blocks and live examples, and how to check a claim with the library |
+| [`writing-demos.md`](writing-demos.md) | How to write the text under a demo: what the chart is, its components and where it works best, in a formal voice |
 | [`website-claims.md`](website-claims.md) | Every number and promise on the website's pages, with its source |
 | [`data-refresh.md`](data-refresh.md) | Every data script: what it reads and writes, what it needs and how often to run it |
 | [`ai-readiness.md`](ai-readiness.md) | How ready the site and the repository are for AI, part by part, and how to check each part |
-| [`showcase/STORY.md`](showcase/STORY.md) | The design contract for the scroll story at `/story` |
+| [`showcase/STORY.md`](showcase/STORY.md) | The design contract for the scroll story at `/showcase` |
 
 ## Demo data
 

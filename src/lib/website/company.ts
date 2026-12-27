@@ -1,5 +1,5 @@
 import { ROUTES } from "@/lib/routes";
-import { DEMOS, LINKS, SALES, TRIAL } from "@/lib/website/links";
+import { DEMOS, LINKS, TRIAL } from "@/lib/website/links";
 import { STORIES, storyHref } from "@/lib/website/stories";
 import type { WebsitePage } from "@/lib/website/types";
 
@@ -45,7 +45,7 @@ export const CUSTOMERS: WebsitePage = {
       names: ["Google", "Microsoft", "IBM", "Oracle", "Adobe", "Facebook", "Intel", "Cisco", "LinkedIn", "Deloitte", "Philips", "Walmart"],
     },
   ],
-  closing: { heading: { first: "Build", second: "the next story" }, line: "Try FusionCharts free for 14 days.", actions: [TRIAL, SALES] },
+  closing: { heading: { first: "Build", second: "the next story" }, line: "Try FusionCharts free for 14 days.", action: TRIAL },
 };
 
 export const COMPANY: WebsitePage = {
@@ -81,7 +81,7 @@ export const COMPANY: WebsitePage = {
       ],
     },
   ],
-  closing: { heading: { first: "Say hello", second: "to your data" }, line: "Try FusionCharts free for 14 days.", actions: [TRIAL, DEMOS] },
+  closing: { heading: { first: "Say hello", second: "to your data" }, line: "Try FusionCharts free for 14 days.", action: TRIAL },
 };
 
 export const CONTACT: WebsitePage = {
@@ -122,5 +122,5 @@ export const CONTACT: WebsitePage = {
       ],
     },
   ],
-  closing: { heading: { first: "Rather look around", second: "on your own?" }, line: "Every demo is open, with its code.", actions: [DEMOS, TRIAL] },
+  closing: { heading: { first: "Rather look around", second: "on your own?" }, line: "Every demo is open, with its code.", action: DEMOS },
 };

@@ -249,7 +249,7 @@ Methods, such as [`exportChart`](/docs/export/in-the-browser), belong to the cha
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, and a server can't pass that table to the browser. Pass the rows, and make the table in the browser:
+A FusionStock chart reads its rows from a data table, and a server can't pass that table to the browser. Pass the rows, and make the table in the browser:
 
 ```jsx title="components/DaylightInBrowser.jsx"
 import { useMemo } from "react";
@@ -281,9 +281,9 @@ export default function DaylightInBrowser({ rows }) {
 }
 ```
 
-Load this file through a second small file with `next/dynamic`, as in [step 4](#4-keep-fusioncharts-off-the-server). Pages without a time series then never load FusionTime.
+Load this file through a second small file with `next/dynamic`, as in [step 4](#4-keep-fusioncharts-off-the-server). Pages without a time series then never load FusionStock.
 
-Write the dates as text in the form that `format` names, such as `"2026-03-20"`. A database often returns `Date` objects, so turn them into text on the server. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Write the dates as text in the form that `format` names, such as `"2026-03-20"`. A database often returns `Date` objects, so turn them into text on the server. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Use the Pages Router
 

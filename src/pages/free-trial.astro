@@ -1,33 +1,53 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import "@/components/website/bench.css";
 import "@/components/website/trial.css";
 import Closing from "@/components/website/Closing.astro";
 import Frame from "@/components/website/Frame.astro";
 import Part from "@/components/website/Part.astro";
+import Pause from "@/components/website/Pause.astro";
 import Pictures from "@/components/website/Pictures.astro";
-import { Trial } from "@/components/website/Trial";
+import Stars from "@/components/website/Stars.astro";
+import { TrialStart } from "@/components/website/TrialStart";
+import { withBase } from "@/lib/base-path";
+import { getChart } from "@/lib/catalog";
+import { thumbnailPath } from "@/lib/routes";
 import { FACTS } from "@/lib/website/proof";
-import { TRIAL_PAGE, TRIAL_PICTURES } from "@/lib/website/trial";
+import { TRIAL_FORM_ID, TRIAL_PAGE, TRIAL_PICTURES, TRIAL_WALL } from "@/lib/website/trial";
 
 const { title, description, hero, parts, closing } = TRIAL_PAGE;
-const [rated] = FACTS;
-const grounds = ["white", "white", "soft", "white", "soft"] as const;
+const ratings = FACTS.filter((fact) => fact.stars);
+// Some pictures are the demo in its dark theme, but none in the column that fades out beside the form.
+const columns = TRIAL_WALL.map((slugs, column) => slugs.map((slug, i) => ({ slug, name: getChart(slug)!.title, mode: column === 1 && i % 3 === 0 ? ("dark" as const) : ("light" as const) })));
 ---
 
 <SiteLayout title={title} description={description}>
-  <Frame shapes={false}>
-    <section class="web-trial-top" aria-labelledby="title">
-      <div class="shell px-5 sm:px-6 lg:px-3">
+  <Frame shapes={false} pause={false}>
+    <div class="trial" id={TRIAL_FORM_ID}>
+      <section class="trial-start" aria-labelledby="title">
         <h1 id="title" class="web-title-hero">{hero.heading}</h1>
         <p class="web-lead">{hero.line}</p>
-        <Trial client:load rating={`Rated ${rated.value} out of 5 on ${rated.name}`} />
+        <TrialStart client:load />
+        <ul class="trial-rated">
+          {ratings.map(({ value, stars, name, detail, href }) => <li><a href={href} target="_blank" rel="noopener"><Stars of={stars!} /><strong>{value}</strong> {name}, {detail}</a></li>)}
+        </ul>
+      </section>
+      <div class="trial-wall">
+        <div class="trial-columns" role="img" aria-label="Pictures of FusionCharts demos">
+          {columns.map((pictures) => (
+            <div class="trial-column">
+              {[...pictures, ...pictures].map(({ slug, mode }) => (
+                <img class:list={[mode]} src={withBase(thumbnailPath(mode, slug))} alt="" width="320" height="180" decoding="async" />
+              ))}
+            </div>
+          ))}
+        </div>
+        <Pause class="trial-pause" />
       </div>
-    </section>
-    {parts.map((part, i) => (
+    </div>
+    {parts.map((part) => (
       <Fragment>
-        {part.id === "inside" && <Pictures rows={TRIAL_PICTURES} />}
-        <Part part={part} ground={grounds[i]} />
+        <Part part={part} />
+        {part.kind === "brands" && <Pictures rows={TRIAL_PICTURES} />}
       </Fragment>
     ))}
     <Closing {...closing} />

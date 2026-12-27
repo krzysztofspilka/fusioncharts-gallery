@@ -227,7 +227,7 @@ The common charts and the `fusion` theme are always there. Name anything else in
 | --- | --- |
 | More charts | `powercharts`, `gantt`, `treemap`, `zoomline`, `zoomscatter` |
 | Gauges and small charts | `widgets` |
-| FusionTime | `timeseries` |
+| FusionStock | `timeseries` |
 | Themes | `candy`, `carbon`, `fint`, `gammel`, `ocean`, `umber`, `zune` |
 
 The component reads `modules` once. To add one later, give the component a new `key`.
@@ -262,7 +262,7 @@ Each kind of chart reads its own shape of data. A gauge, for example, takes a ra
 
 ## Draw a time series
 
-A FusionTime chart takes its rows and its columns apart from the rest. Pass them as `dataJson` and `schemaJson` inside `chartConfig`, and leave `data: null` in the data source:
+A FusionStock chart takes its rows and its columns apart from the rest. Pass them as `dataJson` and `schemaJson` inside `chartConfig`, and leave `data: null` in the data source:
 
 ```jsx title="Daylight.jsx"
 import ReactNativeFusionCharts from "react-native-fusioncharts";
@@ -297,7 +297,7 @@ export default function Daylight({ rows }) {
 }
 ```
 
-Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. Keep the first line of the function, because the rows have to be there when the component starts. After that, a new list of rows redraws the chart. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. Keep the first line of the function, because the rows have to be there when the component starts. After that, a new list of rows redraws the chart. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Save a chart as a file
 

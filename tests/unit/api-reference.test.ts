@@ -31,7 +31,7 @@ describe("API reference links", () => {
     }
   });
 
-  it("sends time series to FusionTime's attributes and every map to the maps reference", () => {
+  it("sends time series to FusionStock's settings and every map to the maps reference", () => {
     expect(apiReferenceUrl("timeseries")).toBe(TIME_SERIES);
     expect(apiReferenceUrl("maps/world")).toBe(MAPS);
     expect(apiReferenceUrl("maps/usa")).toBe(MAPS);

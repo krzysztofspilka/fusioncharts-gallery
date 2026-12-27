@@ -342,7 +342,7 @@ The chart sends a plain `GET` request with a few headers of its own, such as `X-
 
 ## Thousands of dated values
 
-For a long series with dates, use FusionTime. Its charts take plain rows and a `schema` that describes them, so you don't have to map anything. See [your first FusionTime chart](/docs/fusiontime/first-chart).
+For a long series with dates, use FusionStock. Its charts take plain rows and a `schema` that describes them, so you don't have to map anything. See [your first FusionStock chart](/docs/fusionstock/first-chart).
 
 ## Common problems
 

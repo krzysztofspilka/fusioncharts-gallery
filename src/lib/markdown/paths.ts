@@ -17,7 +17,7 @@ import { twinPath } from "@/lib/markdown/twin-path";
  */
 export const MARKDOWN_PAGES: readonly string[] = [
   ...WEBSITE_PAGES.map((page) => page.path),
-  ROUTES.story,
+  ROUTES.showcase,
   ROUTES.charts,
   ROUTES.stock,
   ROUTES.maps,

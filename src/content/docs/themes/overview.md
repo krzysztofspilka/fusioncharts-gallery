@@ -103,7 +103,7 @@ Set `defaultTheme` once, before you make the first chart:
 FusionCharts.options.defaultTheme = "nova-light";
 ```
 
-Every chart that you make after this line has the theme. A chart with its own `theme` keeps that one. Gauges and maps use the same theme names, and so does [FusionTime](/docs/fusiontime/styles).
+Every chart that you make after this line has the theme. A chart with its own `theme` keeps that one. Gauges and maps use the same theme names, and so does [FusionStock](/docs/fusionstock/styles).
 
 ## Change the theme of a chart on the page
 

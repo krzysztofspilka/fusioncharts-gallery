@@ -64,7 +64,7 @@ Use a candlestick chart for prices that move all day, such as stocks and currenc
 | Your data | Use instead |
 | --- | --- |
 | Only closing prices | A [line chart](/docs/charts/line-and-area) |
-| Thousands of periods, with zoom and real dates | [Candles in FusionTime](/docs/fusiontime/plot-types) |
+| Thousands of periods, with zoom and real dates | [Candles in FusionStock](/docs/fusionstock/plot-types) |
 | Only the turns of a price | A [kagi chart](/docs/charts/kagi) |
 | Several prices compared | [One line for each](/docs/charts/multi-series), as a change in percent |
 
@@ -442,6 +442,6 @@ events: {
 ```tiles
 - [Candlestick demo](/demos/stock/candlestick) The chart with its code in every framework.
 - [Candlestick settings](/docs/api/settings/candlestick) Every setting, by the part of the chart it changes.
-- [Candles in FusionTime](/docs/fusiontime/plot-types) Years of prices with zoom and real dates.
+- [Candles in FusionStock](/docs/fusionstock/plot-types) Years of prices with zoom and real dates.
 - [Kagi chart](/docs/charts/kagi) Only the turns of a price, without the noise.
 ```

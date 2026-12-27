@@ -2,14 +2,16 @@
 import "@/components/data-stories/stories.css";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PAGE_CONTAINER } from "@/components/PageHeader";
-import { Crumbs, PrevNextLinks } from "@/components/DetailNav";
-import MarkdownLink from "@/components/MarkdownLink.astro";
+import { Crumbs } from "@/components/DetailNav";
 import { StoryScene } from "@/components/data-stories/StoryScene";
+import StoryOpening from "@/components/data-stories/StoryOpening.astro";
 import StoryTable from "@/components/data-stories/StoryTable.astro";
+import NextStory from "@/components/data-stories/NextStory.astro";
 import { ArrowRightIcon, ExternalIcon } from "@/components/Icon";
 import { withBase } from "@/lib/base-path";
 import { chartHref, getChart } from "@/lib/catalog";
-import { DATA_STORIES, DATA_STORIES_TITLE, dataStoryHref, dataStoryNeighbours, getDataStory } from "@/lib/data-stories";
+import { DATA_STORIES, DATA_STORIES_TITLE, dataStoryHref, getDataStory } from "@/lib/data-stories";
+import { storyCard } from "@/lib/data-stories/cards";
 import { loadStory } from "@/lib/data-stories/load";
 import { ROUTES } from "@/lib/routes";
 
@@ -23,94 +25,70 @@ const story = getDataStory(slug);
 if (!story) throw new Error(`No data story for "${slug}"`);
 
 const { headline, lead, figures, scenes, meaning, about, sources } = await loadStory(story.slug);
-const { prev, next } = dataStoryNeighbours(story.slug);
-const after = next ?? { href: dataStoryHref(DATA_STORIES[0].slug), title: DATA_STORIES[0].title };
-const text = "mt-3 text-base leading-7 text-muted";
 ---
 
 <SiteLayout title={story.title} description={story.line}>
   <article class={`${PAGE_CONTAINER} page-room`}>
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <Crumbs trail={[{ label: DATA_STORIES_TITLE, href: ROUTES.dataStories }]} current={story.title} />
-      <PrevNextLinks prev={prev} next={next} />
-    </div>
+    <Crumbs trail={[{ label: DATA_STORIES_TITLE, href: ROUTES.dataStories }]} current={story.title} twin={{ path: dataStoryHref(story.slug), what: "This story" }} />
 
-    <header>
-      <div class="story-open">
-        <h1>{headline}</h1>
-        <p class="story-lead">{lead}</p>
-      </div>
+    <StoryOpening slug={story.slug} headline={headline} lead={lead} figures={figures} />
+
+    <div class="story-scenes">
       {
-        figures.length > 0 && (
-          <dl class="story-figures">
-            {figures.map(({ value, label }) => (
-              <div class="flex flex-col-reverse justify-end">
-                <dt>{label}</dt>
-                <dd>{value}</dd>
+        scenes.map((scene) => {
+          const demo = scene.demo ? getChart(scene.demo) : undefined;
+          return (
+            <section aria-label={scene.name}>
+              <StoryScene
+                client:visible
+                slug={story.slug}
+                id={scene.id}
+                name={scene.name}
+                measure={scene.measure}
+                steps={scene.steps.map(({ title, text: words }) => ({ title, text: words }))}
+                tableId={`${scene.id}-table`}
+              />
+              <div class="mt-6 flex flex-wrap items-start justify-between gap-x-6">
+                <div class="min-w-0 flex-1 basis-80">
+                  <StoryTable id={`${scene.id}-table`} table={scene.table} />
+                </div>
+                {demo && (
+                  <a href={withBase(chartHref(demo))} class="inline-flex items-center gap-1.5 py-3 text-base font-semibold text-brand hover:underline">
+                    Build this chart
+                    <ArrowRightIcon size={15} />
+                  </a>
+                )}
               </div>
-            ))}
-          </dl>
-        )
+            </section>
+          );
+        })
       }
-    </header>
-
-    {
-      scenes.map((scene) => {
-        const demo = scene.demo ? getChart(scene.demo) : undefined;
-        return (
-          <section class="mt-16 lg:mt-24" aria-label={scene.name}>
-            <StoryScene
-              client:visible
-              slug={story.slug}
-              id={scene.id}
-              name={scene.name}
-              measure={scene.measure}
-              steps={scene.steps.map(({ title, text: words }) => ({ title, text: words }))}
-              tableId={`${scene.id}-table`}
-            />
-            <div class="mt-4 flex flex-wrap items-start justify-between gap-x-6">
-              <div class="min-w-0 flex-1 basis-80">
-                <StoryTable id={`${scene.id}-table`} table={scene.table} />
-              </div>
-              {demo && (
-                <a href={withBase(chartHref(demo))} class="inline-flex items-center gap-1.5 py-3 text-base font-semibold text-brand hover:underline">
-                  Build this chart
-                  <ArrowRightIcon size={15} />
-                </a>
-              )}
-            </div>
-          </section>
-        );
-      })
-    }
+    </div>
 
     {
       meaning.length > 0 && (
-        <section class="story-meaning mt-20 lg:mt-28" aria-labelledby="what-it-means">
-          <h2 id="what-it-means" class="mb-4 text-base font-semibold text-brand">What it means</h2>
+        <section class="story-meaning" data-tone={storyCard(story.slug).hue} aria-labelledby="what-it-means">
+          <h2 id="what-it-means">What it means</h2>
           {meaning.map((paragraph) => <p>{paragraph}</p>)}
         </section>
       )
     }
 
-    <div class="mt-16 grid gap-10 border-t border-line pt-8 lg:mt-24 lg:grid-cols-2 lg:gap-14">
+    <div class="story-notes">
       <section aria-labelledby="about-the-numbers">
-        <h2 id="about-the-numbers" class="pop-heading">About the numbers</h2>
-        {about.map((paragraph) => <p class={text}>{paragraph}</p>)}
-        <div class="mt-5">
-          <MarkdownLink path={dataStoryHref(story.slug)} what="This story" />
-        </div>
+        <h2 id="about-the-numbers">About the numbers</h2>
+        {about.map((paragraph) => <p>{paragraph}</p>)}
       </section>
       {
         sources.length > 0 && (
           <section aria-labelledby="sources">
-            <h2 id="sources" class="pop-heading">Sources</h2>
-            <ul class="mt-3 space-y-2">
+            <h2 id="sources">Sources</h2>
+            <ul>
               {sources.map((source) => (
                 <li>
-                  <a href={source.url} target="_blank" rel="nofollow noopener noreferrer" class="inline-flex items-baseline gap-1.5 text-base leading-7 text-muted underline decoration-line underline-offset-4 transition hover:text-ink">
+                  <a href={source.url} target="_blank" rel="nofollow noopener noreferrer">
                     {source.name}
-                    <ExternalIcon size={13} className="shrink-0 text-dim" />
+                    <ExternalIcon size={13} className="ml-1.5 inline-block text-dim" />
                   </a>
                 </li>
               ))}
@@ -120,13 +98,7 @@ const text = "mt-3 text-base leading-7 text-muted";
       }
     </div>
 
-    <a href={withBase(after.href)} class="pop-tile group mt-12 flex items-center justify-between gap-6 px-6 py-6">
-      <span>
-        <span class="block text-base text-muted">Next story</span>
-        <span class="mt-1 block text-2xl font-extrabold tracking-tight text-ink">{after.title}</span>
-      </span>
-      <ArrowRightIcon size={22} className="shrink-0 text-dim transition group-hover:translate-x-1 group-hover:text-ink" />
-    </a>
+    <NextStory slug={story.slug} />
   </article>
   <noscript>
     <style>

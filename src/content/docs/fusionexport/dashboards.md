@@ -316,7 +316,7 @@ The third argument unpacks the answer into files. The C# client doesn't know `he
 
 ```tiles
 - [Files, sizes and quality](/docs/fusionexport/output) Paper sizes, margins and page numbers.
-- [Export charts](/docs/fusionexport/charts) One chart, or a FusionTime chart.
+- [Export charts](/docs/fusionexport/charts) One chart, or a FusionStock chart.
 - [Languages](/docs/fusionexport/languages) The same calls in five languages.
 - [Options](/docs/fusionexport/options) Everything you can set.
 ```

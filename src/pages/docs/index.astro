@@ -3,6 +3,7 @@ import "@/components/docs/docs.css";
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import Blocks from "@/components/docs/Blocks.astro";
 import DocTile from "@/components/docs/DocTile.astro";
+import Playgrounds from "@/components/docs/Playgrounds.astro";
 import DocsSearchButton from "@/components/docs/DocsSearchButton.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import { withBase } from "@/lib/base-path";
@@ -28,6 +29,7 @@ const frameworks = OUTLINE.find(({ slug }) => slug === "frameworks")!.pages;
         {HOME_FRAMEWORKS.map((slug) => <DocTile href={docHref("frameworks", slug)} name={frameworks.find((page) => page.slug === slug)!.label} logo={slug} tint="sky" />)}
       </ul>
     </section>
+    <div class="mt-12"><Playgrounds /></div>
     {
       HOME_GROUPS.map(({ title, tint, sections }) => (
         <section aria-label={title} class="mt-10">

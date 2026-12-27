@@ -149,7 +149,7 @@ export const library: LibraryEntry = {
   fusionFits: [
     "FusionCharts comes with over 2,000 ready-made maps, so there are no map files to source.",
     "Gauges and Gantt charts ship in the FusionCharts package, beside the standard chart types.",
-    "FusionTime brings a time navigator and automatic aggregation for long time series.",
+    "FusionStock brings a time navigator and automatic aggregation for long time series.",
   ],
   checked: "2026-12-24",
 };

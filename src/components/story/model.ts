@@ -1,7 +1,7 @@
 import { getChart, chartHref } from "@/lib/catalog";
 import { STORY } from "@/lib/real-data/story";
 import type { Real, Source } from "@/lib/real-data/types";
-import { CHAPTERS, CODA, OPENING, QUOTES, type ChapterCopy } from "@/components/story/copy";
+import { CHAPTERS, OPENING, QUOTES, type ChapterCopy } from "@/components/story/copy";
 
 /*
  * The whole story as plain data, built at build time from the copy and the real-data modules, and handed to the page's
@@ -47,7 +47,6 @@ export interface ChapterModel extends ChapterCopy {
 export interface StoryModel {
   opening: typeof OPENING;
   chapters: ChapterModel[];
-  coda: typeof CODA;
   quotes: typeof QUOTES;
 }
 
@@ -142,7 +141,6 @@ export function storyModel(): StoryModel {
   return {
     opening: OPENING,
     chapters: CHAPTERS.map((copy) => BUILD[copy.id](copy)),
-    coda: CODA,
     quotes: QUOTES,
   };
 }

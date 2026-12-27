@@ -28,11 +28,11 @@ Pages are grouped by purpose. The docs sit under `/docs`, demos under `/demos` a
 
 | Section | Address | What it is |
 | --- | --- | --- |
-| Story | `/story` | A scroll story of humanity told in live charts, from the young Earth to the Pale Blue Dot. On a phone each line of words comes in with the scroll, at the foot of the screen. Its design contract is [`docs/showcase/STORY.md`](docs/showcase/STORY.md) |
-| Website | `/`, `/products`, `/ai`, `/enterprise`, `/customers`, `/pricing` and the pages under them | What FusionCharts is, for the people who choose it. Always light, with one moving glass shape at a time. [`docs/website-claims.md`](docs/website-claims.md) lists the source of every claim |
-| AI Builder | `/ai/builder` | Turns a request or pasted data into a chart with its code. It runs in the browser without a language model |
-| Docs | `/docs` and `/docs/<section>/<page>` | Guides with live examples a reader can edit, for FusionCharts and every other product, and the full API reference. A bar over the docs switches between products, tabs and frameworks. [`docs/writing-docs.md`](docs/writing-docs.md) is how to write a page |
-| Resources | `/resources`, `/data-stories` | Chart guides, white papers and data stories |
+| Showcase | `/showcase` | A scroll story of humanity told in live charts, from the young Earth to the Pale Blue Dot. On a phone each line of words comes in with the scroll, at the foot of the screen. Its design contract is [`docs/showcase/STORY.md`](docs/showcase/STORY.md) |
+| Website | `/`, `/products`, `/enterprise`, `/customers`, `/pricing` and the pages under them | What FusionCharts is, for the people who choose it. Always light, with one moving glass shape at a time. [`docs/website-claims.md`](docs/website-claims.md) lists the source of every claim |
+| Docs | `/docs` and `/docs/<section>/<page>` | Guides with live examples a reader can edit, for FusionCharts and every other product, and the full API reference. A second row under the menu leads from one product to the next. [`docs/writing-docs.md`](docs/writing-docs.md) is how to write a page |
+| Resources | `/resources` | Chart guides and white papers |
+| Data stories | `/data-stories` and `/data-stories/<slug>` | Eleven stories told with live charts that change as you read. Each names its source |
 | Charts | `/demos/charts` and `/demos/charts/<slug>` | 215 demos covering every chart type in the `fusioncharts` package. The last section, Custom, holds 34 charts that FusionCharts has no type for. Each is drawn with annotations or built from another type, and labelled as a custom example |
 | Stock | `/demos/stock` and `/demos/stock/<slug>` | 63 stock and market demos. Their indicators are worked out in code, with the signals marked |
 | Maps | `/demos/maps` | The way into every map, then tiles for the advanced examples |
@@ -94,7 +94,7 @@ GitHub Actions (`.github/workflows/ci.yml`) checks every pull request, and every
 6. `pnpm test:unit`
 7. `pnpm build`
 
-Once they pass, the second job runs `pnpm test:e2e` on desktop Chrome and a Pixel 7, against the same build. Run the same checks before you push.
+Once they pass, the second job runs `pnpm test:e2e` on desktop Chrome and a Pixel 7, against the same build. Four machines share it, a quarter of the tests each. Run the same checks before you push.
 
 ## Project structure
 
@@ -107,8 +107,8 @@ netlify/edge-functions/   three functions that run only on Netlify: the Markdown
 src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the home page)
-    story.astro           the scroll story
-    products/, ai/ …      the website's pages, one thin file each
+    showcase.astro        the scroll story
+    products/ …           the website's pages, one thin file each
     docs/                 the docs: one route for the guides, one for each section and one for the API
     demos/                one folder per demo section
     tools/                theme-editor.astro
@@ -125,8 +125,8 @@ src/
     SiteLayout.astro      the page shell, its metadata and the theme script
   components/
     site/                 the shell around every page, such as the header
-    docs/                 the bar over the docs, their pages, and the card of a live example
-    nav/                  the sidebars: the static frame in Sidebar.astro and a list per section. The demos share one, in DemoNav.astro
+    docs/                 the pages of the docs, the card of a live example and the playgrounds
+    nav/                  the sidebars: the static frame in Sidebar.astro and a list per section
     charts/               the Charts and Stock gallery, the demo page and the chart card with its tabs
     map-demos/            the Maps overview, the map browser and the 17 map examples; each example keeps its
                           simulation and chart configs in files beside its UI, and registry.tsx loads one at a time
@@ -139,7 +139,7 @@ src/
     comparisons/          the parts of the Comparisons pages, such as the side-by-side table
     data-sources/         the Data sources tiles, their pages' card, and the demos in demos/
     integrations/         the Integrations demos, the parts of their pages, and the files only readers use
-    website/              the website's pages: their parts, their glass shapes and the AI Builder
+    website/              the website's pages: their parts and their glass shapes
     ui/                   the shadcn/ui components the integrations use, in the site's own colors
     *.tsx                 small parts shared by several sections, such as Link and Icon
   lib/                    plain TypeScript with no markup
@@ -160,7 +160,6 @@ src/
     map-demos.ts          the map example catalog
     map-tree.ts           the 2,154 maps as a tree, and map search
     website/              the words of the website's pages
-    ask/                  how the AI Builder reads a request and answers it
     comparisons/          the Comparisons section: one file per library in libraries/, with its facts and sources
     data-sources/         the Data sources catalog: groups.ts has the tiles, and pages.ts the pages' words.
                           Their code is in sources.ts and their data in samples.ts
@@ -239,7 +238,7 @@ Each dashboard is a React island. Its simulation lives in `X.sim.ts` and its cha
 
 - **One clock.** `useSimulation` and `useTick` subscribe to one scheduler in `kit/clock.ts`. It wakes once for every subscriber that is due, so React batches all panel updates into one render. It stops while the tab is hidden.
 - **Pause off screen.** `LiveProvider` wraps every dashboard. Its simulations stop when the dashboard is scrolled out of view.
-- **Charts update in place.** `LiveChart` renders a chart once and hands back the instance. Ticks push data with `feedData` or `setJSONData`, so React never compares a large `dataSource`. `TimeSeriesChart` does the same for FusionTime.
+- **Charts update in place.** `LiveChart` renders a chart once and hands back the instance. Ticks push data with `feedData` or `setJSONData`, so React never compares a large `dataSource`. `TimeSeriesChart` does the same for time series.
 - **Code on demand.** Each dashboard is its own chunk. `registry.tsx` loads only the one on screen, and prefetches it with its chart modules when a reader points at its tile.
 - **A fresh start per page.** Each link loads a full page, so leaving a dashboard stops all its timers.
 - **Tiles.** Tile art stays still until a reader hovers or focuses the tile, then loops slowly. It is pure CSS, some of it in CSS modules beside the art.
@@ -277,7 +276,7 @@ The Data sources catalog is `src/lib/data-sources/`. The overview, the sidebar, 
 
 ## Adding an integration
 
-An integration shows FusionCharts with one tool. The catalog is `src/lib/integrations/`. The page, its sidebar list and its Markdown twin all read from it. A page has the same card as a chart's, with Preview, Code and Install tabs. The text below it, on what each side brings, is in `about.ts`.
+An integration shows FusionCharts with one tool. The catalog is `src/lib/integrations/`. The page, its sidebar list and its Markdown twin all read from it. A page has the same card as a chart's, with Preview, Code and Install tabs. The text below it, under About this integration, is in `about.ts`, and the logo of its tile in `logos.ts`.
 
 - **A live integration** runs on its page. Put its files in `src/components/integrations/demos/<slug>/`, mount it in `src/components/integrations/IntegrationDemo.astro` and give it an action in `tests/integrations.spec.ts`. If it draws more than the common charts, name its FusionCharts packs in the catalog, so the page loads them early.
 - **An example project** is for a tool that needs an app of its own. Put it in `starters/<slug>/`, say in `scripts/lib/integration-demos.mjs` how it is built, and run `pnpm gen:integration-demos <slug>`. pnpm, ESLint and Knip leave the starters alone.

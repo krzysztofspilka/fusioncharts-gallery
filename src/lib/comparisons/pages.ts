@@ -45,9 +45,3 @@ export function sourcesOf(library: Library): Source[] {
   for (const fact of Object.values(library.facts)) for (const source of fact.sources) if (!seen.has(source.url)) seen.set(source.url, source);
   return [...seen.values()];
 }
-
-/** The libraries before and after one in the section's order, for the Prev and Next links. */
-export function rivalNeighbours(slug: string): { prev?: Library; next?: Library } {
-  const at = RIVALS.findIndex((l) => l.slug === slug);
-  return { prev: at > 0 ? RIVALS[at - 1] : undefined, next: at >= 0 && at < RIVALS.length - 1 ? RIVALS[at + 1] : undefined };
-}

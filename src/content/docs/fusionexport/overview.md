@@ -128,7 +128,7 @@ The server draws with its own copy of FusionCharts. To get the same themes and c
 
 ## What it can read
 
-- [Charts, also from FusionTime](/docs/fusionexport/charts), as JSON.
+- [Charts, also from FusionStock](/docs/fusionexport/charts), as JSON.
 - [Whole dashboards](/docs/fusionexport/dashboards), as an HTML page with places for the charts.
 - [Charts of other libraries](/docs/fusionexport/dashboards#export-charts-of-another-library), as an HTML page.
 - [SVG files](/docs/fusionexport/charts#convert-an-svg-file), to turn into a PNG or a PDF.

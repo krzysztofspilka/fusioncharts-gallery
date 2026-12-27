@@ -1,6 +1,6 @@
 # Writing the docs
 
-The docs live in `src/content/docs/<section>/<page>.md`. The table of contents is `src/lib/docs/outline.ts`: it holds every page and its address. `src/lib/docs/nav.ts` puts each page in one product, one part and one group of the sidebar. For a new page, add it to both and write the file: the section's landing page, the search and the Markdown copy follow.
+The docs live in `src/content/docs/<section>/<page>.md`. The table of contents is `src/lib/docs/outline.ts`: it holds every page and its address. `src/lib/docs/nav.ts` puts each page in one product and one group of its sidebar. The products are the row under the menu. The .NET guides have no place in that row: the ASP.NET integration leads to them. Say FusionStock for everything with a time axis, never FusionTime, except in a class name or an old address. For a new page, add it to both and write the file: the section's landing page, the search and the Markdown copy follow.
 
 Read these three pages first. They set the standard:
 
@@ -79,16 +79,16 @@ The block holds one object: the options `new FusionCharts()` takes, without `ren
 - **Keep charts colorful.** The Nova themes draw one series in one color, so a chart with one series needs `paletteColors`, for example `"#8A6EFF,#1FBD87,#F0722A,#3E92F0,#F0507A,#12C0DE,#C99A1E"`. Charts with several series are colorful as they are.
 - Functions work, as in `events: { dataPlotClick(event, args) { console.log(args.displayValue); } }`. What they log shows in a box under the chart.
 - `actions` adds buttons above the code: `actions: { "Add a day": (chart) => chart.setJSONData(…) }`. Each gets the drawn chart.
-- For FusionTime use `type: "timeseries"` with `schema` and `data` beside `dataSource`. `data` holds rows, or the name of a file in `public/docs/data/`.
+- For FusionStock use `type: "timeseries"` with `schema` and `data` beside `dataSource`. `data` holds rows, or the name of a file in `public/docs/data/`.
 - For a map use `type: "maps/world"`.
 - ` ```js example grid ` draws a FusionGrid. Its object holds `schema`, `data`, the grid's own options and `events`.
-- An example is short enough to read: about 40 lines at most. Put longer data in a file for FusionTime, or choose fewer rows.
+- An example is short enough to read: about 40 lines at most. Put longer data in a file for FusionStock, or choose fewer rows.
 
 ### Data
 
 Every number on the site is real and confirmed by two independent sources. Take data from `src/lib/real-data/*.ts`, with its notes in `docs/real-world-data/*.md`. Never make numbers up, and never use fake sales or revenue. Code that isn't drawn may use neutral placeholders, such as `rows` or `value: 12`.
 
-For FusionTime, save rows as JSON in `public/docs/data/<name>.json`, under 150 kB each. Reuse a file that is there before adding one.
+For FusionStock, save rows as JSON in `public/docs/data/<name>.json`, under 150 kB each. Reuse a file that is there before adding one.
 
 ## Other blocks
 
@@ -102,7 +102,7 @@ For FusionTime, save rows as JSON in `public/docs/data/<name>.json`, under 150 k
 | ` ```settings column2d ` | A table of settings, one name per line. Add the part they belong to for others: ` ```settings column2d data ` |
 | ` ```tiles ` | Links as tiles: `- [Title](/docs/…) One short line.` |
 | `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` | A callout. One a page is plenty |
-| `::: react vue` … `:::` | Text only readers of those frameworks see. Use it when the code differs in more than the example card shows |
+| `::: react vue` … `:::` | Text about those frameworks. Several in a row become tabs, so write at least two. Use it when the code differs in more than the example card shows |
 
 Use the settings block instead of writing a table of settings by hand. Look names up first:
 

@@ -6,8 +6,8 @@ import SolarChart from "./SolarChart";
 import { LAST_YEAR, SOLAR, solarIn, YEARS } from "./solar";
 
 /** The same colors as tokens.css, for the native half of the screen. */
-const LIGHT = { background: "#f7f8fb", text: "#14161d", muted: "#5a6175", card: "#ffffff", border: "#e6e9f0", accent: "#6d4bff" };
-const DARK = { background: "#0b0c10", text: "#e8ebf2", muted: "#9098aa", card: "#14161d", border: "#262a36", accent: "#6d4bff" };
+const LIGHT = { background: "#ffffff", text: "#14161d", muted: "#5a6175", card: "#ffffff", border: "#e6e9f0", accent: "#6d4bff" };
+const DARK = { background: "#14161d", text: "#e8ebf2", muted: "#9098aa", card: "#14161d", border: "#262a36", accent: "#6d4bff" };
 
 export function App() {
   const dark = useColorScheme() === "dark";

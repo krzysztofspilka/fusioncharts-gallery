@@ -312,8 +312,6 @@ This way is safer than a list of forbidden settings, because a setting that you 
 3. **Test rows that contain instructions.** A customer can write "ignore your instructions" into a field of your database. The check in step 3 limits the damage to an unsuitable chart or a strange sentence. Show the sentence with `textContent`, so that it stays text.
 4. **Log the replies that failed.** They show which rule is missing in the instructions.
 
-To see the idea in use, look at the [example with its JSON](/ai#products), or enter a question in the [AI Builder](/ai/builder).
-
 ## Common problems
 
 | Problem | Cause and solution |
@@ -330,5 +328,5 @@ To see the idea in use, look at the [example with its JSON](/ai#products), or en
 - [Text and links from users](/docs/security/text-from-users) Clean text that other people wrote.
 - [Choose a chart](/docs/getting-started/choose-a-chart) Rules to use in your instructions.
 - [Turn rows into series](/docs/data/from-rows) From a database query to a chart.
-- [FusionCharts for AI](/ai) What this site offers to AI tools.
+- [Build with AI](/docs/ai/overview) Use an assistant for your own code.
 ```

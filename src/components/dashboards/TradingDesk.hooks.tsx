@@ -114,7 +114,7 @@ export function Slot({ id, className, children }: { id: string; className?: stri
   }, []);
   return (
     // Paint containment keeps a changed number from repainting the whole page.
-    <div ref={cell} id={`td-${id}`} tabIndex={-1} className={cn("flex min-w-0 scroll-mt-20 flex-col rounded-2xl outline-none [contain:layout_paint] [&>section]:flex-1", className)}>
+    <div ref={cell} id={`td-${id}`} tabIndex={-1} className={cn("flex min-w-0 scroll-mt-20 flex-col rounded-xl outline-none [contain:layout_paint] [&>section]:flex-1", className)}>
       <SlotVisible.Provider value={visible}>{children}</SlotVisible.Provider>
     </div>
   );

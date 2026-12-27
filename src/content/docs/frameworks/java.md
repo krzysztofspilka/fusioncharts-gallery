@@ -262,7 +262,7 @@ A new type and a new theme need no Java. Change them in `chart.js`, as [Change a
 
 ## Draw a time series
 
-A [FusionTime chart](/docs/fusiontime/overview) reads its rows from a data table, which you make in the browser. Send each row as a plain list, from the oldest day to the newest:
+A [FusionStock chart](/docs/fusionstock/overview) reads its rows from a data table, which you make in the browser. Send each row as a plain list, from the oldest day to the newest:
 
 ```java
 @GetMapping("/api/daylight")
@@ -273,7 +273,7 @@ List<List<Object>> daylight() {
 }
 ```
 
-`toString()` writes a SQL date as `2026-03-20`. Keep `ORDER BY`, because the line is missing when the rows aren't in order. [Your first time series](/docs/fusiontime/first-chart#load-the-rows-from-your-server) has the lines that turn such an answer into a table.
+`toString()` writes a SQL date as `2026-03-20`. Keep `ORDER BY`, because the line is missing when the rows aren't in order. [Your first time series](/docs/fusionstock/first-chart#load-the-rows-from-your-server) has the lines that turn such an answer into a table.
 
 ## Use a servlet without Spring
 

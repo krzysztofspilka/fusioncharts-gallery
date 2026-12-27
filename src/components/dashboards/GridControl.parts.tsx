@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import "./flow.css";
 import { FusionRender } from "@/components/FusionRender";
 import { CONTROL, StatusIcon, statusHex, statusText, toneHex, type Status } from "@/components/dashboards/kit";
 import type { Pack } from "@/lib/catalog";
@@ -7,7 +8,7 @@ import { makeDataTable, type FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import { CIRCUITS, circuitName, SGT_LIMIT, SGTS, SUB_BY_ID, type Sub } from "@/components/dashboards/GridControl.net";
 import { ampsOf, BAND_SHARE, clock, DAY, forecastAt, loadStatus, pctText, RATING_A, SUB_INDEX, type Frame, type MinuteRow } from "@/components/dashboards/GridControl.sim";
-import { ink, SERIES, surface } from "@/components/dashboards/GridControl.charts";
+import { ink, SERIES, surface, type FlowLine } from "@/components/dashboards/GridControl.charts";
 import { REAL_DATE, SOURCES } from "@/components/dashboards/GridControl.real";
 
 const LABEL = "text-note text-muted";
@@ -25,6 +26,21 @@ export function Key({ color, label, line, dashed }: { color: string; label: stri
       )}
       {label}
     </li>
+  );
+}
+
+/** How fast the dots of a line run, in seconds for each step of 30 px: the more power, the faster. Steps, so a small change doesn't restart them. */
+const pace = (mw: number) => (30 / (16 + Math.min(4, Math.round(Math.abs(mw) / 500)) * 11)).toFixed(2);
+
+/** The power on the move: dots behind a network diagram that run along its lines, in the direction of the flow. */
+export function PowerFlow({ lines, mode }: { lines: readonly FlowLine[]; mode: ChartMode }) {
+  return (
+    <svg className="power-flow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {lines.map(({ points, mw, color }, i) => {
+        const way = mw < 0 ? [...points].reverse() : points;
+        return Math.abs(mw) > 1 && <path key={i} d={`M${way.map(([x, y]) => `${x.toFixed(2)} ${(100 - y).toFixed(2)}`).join("L")}`} stroke={color ?? (mode === "dark" ? "#28d9c5" : "#17b8a6")} style={{ animationDuration: `${pace(mw)}s` }} />;
+      })}
+    </svg>
   );
 }
 

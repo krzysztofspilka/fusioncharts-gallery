@@ -327,7 +327,7 @@ This example does so with [24 rows](/docs/data/germany-power.json), whose dates 
 
 `timeZone: "UTC"` matters. Without it, a reader west of London sees December for January, because `2025-01` means midnight in UTC.
 
-For thousands of dates, use [FusionTime](/docs/fusiontime/grouping). It takes the rows as they are and groups them itself.
+For thousands of dates, use [FusionStock](/docs/fusionstock/grouping). It takes the rows as they are and groups them itself.
 
 ## Check the values
 

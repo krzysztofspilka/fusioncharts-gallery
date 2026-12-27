@@ -36,7 +36,7 @@ In this example, the buttons change the `type` prop:
 }
 ```
 
-All three types read the same `categories` and `dataset`, so nothing else changes. The React tab under the chart shows the whole program.
+All three types read the same `categories` and `dataset`, so nothing else changes. Under **Code**, the React tab shows the whole program.
 
 ## Before you start
 
@@ -334,7 +334,7 @@ When `load` changes, the needle moves. To find what your chart needs, see [which
 
 ## Draw a time series
 
-A FusionTime chart reads its rows from a data table, which you make from your rows and a schema. Make the table with `useMemo`. Two tables are never equal, even with the same rows in them. Without `useMemo`, every render would draw the chart again.
+A FusionStock chart reads its rows from a data table, which you make from your rows and a schema. Make the table with `useMemo`. Two tables are never equal, even with the same rows in them. Without `useMemo`, every render would draw the chart again.
 
 ```jsx title="Daylight.jsx"
 import { useMemo } from "react";
@@ -366,7 +366,7 @@ export default function Daylight({ rows }) {
 }
 ```
 
-Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. [Your first time series](/docs/fusiontime/first-chart) explains the schema.
+Each row is an array, such as `["2026-03-20", 12.3]`, with the oldest row first. [Your first time series](/docs/fusionstock/first-chart) explains the schema.
 
 ## Maps, heat maps and treemaps
 

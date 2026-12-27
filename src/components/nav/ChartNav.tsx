@@ -6,7 +6,7 @@ import { iconSprite } from "@/components/nav/sprite";
 /** What the filter box looks in: the title, the chart type and the tags, as `matchesQuery` in the catalog does. */
 const searchText = (chart: ChartMeta) => [chart.title, chart.type, ...chart.tags].join("\n").toLowerCase();
 
-/** Every demo of FusionCharts or FusionStock, by group, for its fold in `DemoNav.astro`. Static HTML: `path` is the current page's address. */
+/** Every demo of FusionCharts or FusionStock, by group, for `DemoNav.astro`. Static HTML: `path` is the current page's address. */
 export function ChartNav({ category, path }: { category: Category; path: string }) {
   const home = CATEGORY_HOME[category];
   const sprite = iconSprite(`nav-${category}`, "0 0 64 40");

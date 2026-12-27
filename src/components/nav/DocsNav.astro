@@ -1,52 +1,41 @@
 ---
-import "@/components/nav/demos.css";
-import { ChevronDownIcon } from "@/components/Icon";
-import { NAV_STEP, NavFold, NavHeading, NavNoMatch, NavOverview, NavRow, NavSearch } from "@/components/nav/parts";
-import FrameworkPicker from "@/components/docs/FrameworkPicker.astro";
-import ProductIcon from "@/components/site/ProductIcon.astro";
-import { DOC_PRODUCTS, docPlace, type NavPage } from "@/lib/docs/nav";
-import { DOCS_ROOT, sectionHref } from "@/lib/docs/outline";
+import { NAV_STEP, NavFold, NavHeading, NavList, NavNoMatch, NavOverview, NavRow, NavSearch } from "@/components/nav/parts";
+import { docPlace, productHome, type DocProduct, type NavPage } from "@/lib/docs/nav";
+import { DOCS_ROOT } from "@/lib/docs/outline";
 
 /**
- * Every page of the docs in one list, for the frame in `Sidebar.astro`: a fold for each product, as the demos have, with
- * the one being read open. Inside it stand its parts, such as "Before you ship", and the groups of each part fold.
+ * The docs of the product being read, for the frame in `Sidebar.astro`: its parts, such as "Before you ship", and the groups
+ * of each, which fold. The row under the bar leads to the other products.
  */
-const { path } = Astro.props as { path: string };
-const here = docPlace(path);
+interface Props {
+  path: string;
+  product: DocProduct;
+}
+const { path, product } = Astro.props;
+const { group: here } = docPlace(path);
 const words = ({ label, path: page }: NavPage, group: string) => `${label} ${group} ${page.split("/").at(-1)}`.toLowerCase();
 ---
 
-<FrameworkPicker />
 <NavSearch placeholder="Search the docs" label="Filter pages" />
-<nav aria-label="Docs" class="demo-nav">
-  {DOC_PRODUCTS.map((product) => {
-    const home = product.slug ? sectionHref(product.slug) : DOCS_ROOT;
-    return (
-      <details name="docs" data-nav-group data-scroll={`docs-${product.slug || "charts"}`} open={product === here.product}>
-        <summary><ProductIcon icon={product.icon} />{product.label}<ChevronDownIcon size={16} /></summary>
-        <div class="demo-list">
-          <NavOverview href={home} active={path === home} />
-          {product.parts.map((part) => (
-            <div class="mb-3" data-nav-group>
-              <NavHeading>{part.label}</NavHeading>
-              <div class={NAV_STEP}>
-                {part.groups.map((group) =>
-                  part.groups.length > 1 && group.pages.length > 1 ? (
-                    <NavFold label={group.label} open={group === here.group || group.pages.some((page) => page.path.startsWith(`${path}/`) && path !== DOCS_ROOT)}>
-                      {group.pages.map((page) => <NavRow href={page.path} active={path === page.path} search={words(page, group.label)}>{page.label}</NavRow>)}
-                    </NavFold>
-                  ) : (
-                    <ul class="space-y-0.5" data-nav-group>
-                      {group.pages.map((page) => <NavRow href={page.path} active={path === page.path} search={words(page, group.label)}>{page.label}</NavRow>)}
-                    </ul>
-                  ),
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </details>
-    );
-  })}
+<NavList label={`${product.label} docs`}>
+  <NavOverview href={productHome(product)} active={path === productHome(product)} />
+  {product.parts.map((part) => (
+    <div class="mb-3" data-nav-group>
+      <NavHeading>{part.label}</NavHeading>
+      <div class={NAV_STEP}>
+        {part.groups.map((group) =>
+          part.groups.length > 1 && group.pages.length > 1 ? (
+            <NavFold label={group.label} open={group === here || group.pages.some((page) => page.path.startsWith(`${path}/`) && path !== DOCS_ROOT)}>
+              {group.pages.map((page) => <NavRow href={page.path} active={path === page.path} search={words(page, group.label)}>{page.label}</NavRow>)}
+            </NavFold>
+          ) : (
+            <ul class="space-y-0.5" data-nav-group>
+              {group.pages.map((page) => <NavRow href={page.path} active={path === page.path} search={words(page, group.label)}>{page.label}</NavRow>)}
+            </ul>
+          ),
+        )}
+      </div>
+    </div>
+  ))}
   <NavNoMatch noun="pages" />
-</nav>
+</NavList>

@@ -4,7 +4,7 @@ import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import { describe, expect, it } from "vitest";
 import { searchPages } from "@/components/site/command-search";
-import { ABOUT_TITLE, STEPS_TITLE } from "@/lib/about";
+import { aboutTitle } from "@/lib/about";
 import { snippetFiles, sourceInstallSteps } from "@/lib/chart-export";
 import { DATA_SOURCES_DESCRIPTION, DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE, searchText } from "@/lib/data-sources";
 import { CSV_DEFAULTS, decodeCsv, detectDelimiter, detectEncoding, encodeCsv, parseCsv, withDecimalComma } from "@/lib/data-sources/csv";
@@ -12,7 +12,7 @@ import type { CsvSetup } from "@/lib/data-sources/csv-setup";
 import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
 import { demoLook, jsonWithLook, timeLook, xmlWithLook } from "@/lib/data-sources/look";
 import { DATA_SOURCE_TWINS, dataSourcePageTwin, dataSourcesTwin } from "@/lib/data-sources/markdown";
-import { DATA_SOURCE_PAGE_PATHS, DATA_SOURCE_PAGES, PAGE_SLUGS, dataSourceHref, dataSourceNeighbours, dataSourcePageDescription, dataSourcePageSeo, getDataSourcePage } from "@/lib/data-sources/pages";
+import { DATA_SOURCE_PAGE_PATHS, DATA_SOURCE_PAGES, PAGE_SLUGS, dataSourceHref, dataSourcePageDescription, dataSourcePageSeo, getDataSourcePage } from "@/lib/data-sources/pages";
 import {
   CSV_SAMPLE,
   CSV_SAMPLES,
@@ -150,7 +150,7 @@ describe("data source pages", () => {
     "Map data",
     "Time-series table",
     "Polling an address",
-    "Push from your code",
+    "Push from code",
     "Live time-series rows",
     "CSV",
     "JSON in another structure",
@@ -196,17 +196,6 @@ describe("data source pages", () => {
     expect(new Set(DATA_SOURCE_PAGES.map((page) => page.demo)).size).toBe(DATA_SOURCE_PAGES.length);
   });
 
-  it("links each page to the one before and the one after, in the overview's order, without wrapping", () => {
-    DATA_SOURCE_PAGES.forEach((page, i) => {
-      const { prev, next } = dataSourceNeighbours(page.slug);
-      const before = DATA_SOURCE_PAGES[i - 1];
-      const after = DATA_SOURCE_PAGES[i + 1];
-      expect(prev).toEqual(before && { href: dataSourceHref(before.slug), title: before.item.name });
-      expect(next).toEqual(after && { href: dataSourceHref(after.slug), title: after.item.name });
-    });
-    expect(dataSourceNeighbours("no-such-page")).toEqual({});
-  });
-
   /** What a page's Code tab shows for plain JavaScript, or the files that run on a server. */
   const code = (slug: string) => {
     const { source, server } = dataSourceCode(slug, "light");
@@ -219,25 +208,25 @@ describe("data source pages", () => {
       expect(page.try, page.slug).toMatch(/^[A-Z].*\.$/);
       expect(page.steps.length, page.slug).toBeGreaterThanOrEqual(2);
       expect(page.steps.length, page.slug).toBeLessThanOrEqual(4);
-      const { subject, ...texts } = page.about;
-      expect(subject, page.slug).not.toMatch(/[.·]$|·/);
-      for (const line of [...page.steps, ...Object.values(texts)]) {
+      const texts = [page.about.what, page.about.gain];
+      expect(page.about.what, page.slug).toMatch(/\ballows?\b/);
+      expect(page.about.gain, page.slug).toMatch(/\b(users|teams|developers|readers) can .* because /i);
+      for (const line of [...page.steps, ...texts]) {
         expectNoLists(line, page.slug);
         expect(line, page.slug).toMatch(/\.$/);
         // Backticks come in pairs, as they mark code.
         expect(line.split("`").length % 2, line).toBe(1);
         expect(line, page.slug).not.toMatch(/\bv?\d+\.\d+/);
       }
-      for (const step of page.steps) expect(step.length, step).toBeLessThanOrEqual(125);
-      for (const text of Object.values(texts)) {
-        expect(text.length, text).toBeLessThanOrEqual(200);
+      for (const text of texts) {
+        expect(text.length, text).toBeLessThanOrEqual(260);
         // At most three sentences each, so the text under a demo stays a short read.
         expect(text.split(/(?<=[.?!])\s+/).length, text).toBeLessThanOrEqual(3);
       }
       expect(dataSourcePageDescription(page)).toBe(`${page.item.how}. ${page.try}`);
     }
     // Every page says something of its own.
-    const texts = DATA_SOURCE_PAGES.flatMap(({ about: { pair, brings, chart } }) => [pair, brings, chart]);
+    const texts = DATA_SOURCE_PAGES.flatMap(({ about: { what, gain } }) => [what, gain]);
     expect(new Set(texts).size).toBe(texts.length);
   });
 
@@ -830,10 +819,9 @@ describe("data sources Markdown twin", () => {
       const docs = docsPage(page.item.docs);
       expect(text).toContain(`- [Read docs](${docs.startsWith("/") ? `https://example.test${docs}.md` : docs})`);
       expect(text).not.toContain("- Route:");
-      expect(headings(text)).toEqual([ABOUT_TITLE, STEPS_TITLE, "Code", "Try it", "Sample data", "More data sources"]);
-      const { subject, pair, brings, chart } = page.about;
-      expect(text).toContain(`\n## ${ABOUT_TITLE}\n\n${pair}\n\n### ${subject}\n\n${brings}\n\n### FusionCharts\n\n${chart}\n`);
-      for (const step of page.steps) expect(text).toContain(`\n- ${step}\n`);
+      expect(headings(text)).toEqual([aboutTitle("data source"), "Where it works best", "Code", "Try it", "Sample data", "More data sources"]);
+      const { what, gain } = page.about;
+      expect(text).toContain(`\n## ${aboutTitle("data source")}\n\n${what}\n\n${gain}\n`);
       const { source, server, also } = dataSourceCode(page.slug, "light");
       for (const file of [...(source ? snippetFiles(source, "javascript") : server!), ...(also ? [also] : [])]) {
         expect(text).toContain(`\n${file.name}:\n\n\`\`\``);

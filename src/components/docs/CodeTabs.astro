@@ -4,7 +4,7 @@ import { DOC_FRAMEWORKS } from "@/lib/docs/frameworks";
 import { highlighted, type CodeTab } from "@/lib/docs/render";
 
 /**
- * A block of code, or several in tabs. Tabs named after the docs' frameworks follow the framework switch. Others, such
+ * A block of code, or several in tabs. Tabs named after the docs' frameworks follow the reader's choice on every page. Others, such
  * as npm and pnpm, follow each other across the page. `docs.ts` runs the tabs and the copy button.
  */
 interface Props {
@@ -19,7 +19,7 @@ const groups = labels.length ? labels.map((label) => ({ label, files: tabs.filte
 const TAB = "pop-tab shrink-0 pointer-coarse:min-h-10";
 ---
 
-<div class="doc-code group/code" data-code>
+<div class="doc-code group/code" data-code data-lacks={byFramework ? DOC_FRAMEWORKS.filter(({ label }) => !labels.includes(label)).map(({ id }) => id).join(" ") : undefined}>
   {
     (groups.length > 1 || groups[0].files[0].title) && (
       <div class="flex items-center gap-2 border-b border-line px-2 py-1.5">
@@ -46,7 +46,7 @@ const TAB = "pop-tab shrink-0 pointer-coarse:min-h-10";
   <div class="relative">
     {
       groups.map(({ label, files }, i) => (
-        <div class={byFramework ? "doc-only" : undefined} data-for={byFramework ? frameworkOf(label) : undefined} data-panel={label} hidden={!byFramework && i > 0}>
+        <div class={byFramework ? "doc-only" : undefined} data-for={byFramework ? frameworkOf(label) : undefined} data-first={byFramework && i === 0 ? "" : undefined} data-panel={label} hidden={!byFramework && i > 0}>
           {files.map((file) => (
             <>
               {file.title && groups.length > 1 && <p class="px-4 pt-3 font-mono text-note font-medium text-muted">{file.title}</p>}

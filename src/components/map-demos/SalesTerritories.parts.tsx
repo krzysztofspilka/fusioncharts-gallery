@@ -61,8 +61,8 @@ export function PersonIcon({ color, size = 16, ring }: { color: string; size?: n
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
       <circle cx="12" cy="12" r="10.6" fill={color} stroke={ring ?? "currentColor"} strokeOpacity={ring ? 1 : 0.25} strokeWidth="1.6" />
-      <circle cx="12" cy="9.3" r="3.3" fill="#0c0b14" />
-      <path d="M6.3 17.9c.7-3 3-4.6 5.7-4.6s5 1.6 5.7 4.6Z" fill="#0c0b14" />
+      <circle cx="12" cy="9.3" r="3.3" fill="#0b0d12" />
+      <path d="M6.3 17.9c.7-3 3-4.6 5.7-4.6s5 1.6 5.7 4.6Z" fill="#0b0d12" />
     </svg>
   );
 }

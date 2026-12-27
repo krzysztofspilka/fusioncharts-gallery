@@ -258,7 +258,7 @@ const GUIDES: readonly ChartGuide[] = [
     tips: [
       ["Pick the period for the reader", "Someone who trades today needs minutes. Someone who saves for years needs weeks."],
       ["Don't rely on color alone", "Hollow candles show the direction even without color.", "hollow-candlestick"],
-      ["Let people zoom", "Years of candles need a way in. FusionTime regroups them as you zoom."],
+      ["Let people zoom", "Years of candles need a way in. FusionStock regroups them as you zoom."],
     ],
   },
   {
@@ -725,7 +725,7 @@ const GUIDES: readonly ChartGuide[] = [
     avoid: [
       ["You have a few dozen points", "A plain line shows them all.", "line-chart"],
       ["The units differ", "Use the zoom line with a second axis.", "zoom-line-dual-axis"],
-      ["There are millions of points", "FusionTime regroups them as you zoom.", "large-time-series"],
+      ["There are millions of points", "FusionStock regroups them as you zoom.", "large-time-series"],
     ],
     tips: [
       ["Say that it zooms", "Nothing about a line tells people to drag it. Add a short note under the caption."],

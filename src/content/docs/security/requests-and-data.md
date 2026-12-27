@@ -141,7 +141,7 @@ These requests go to the address in your settings. If that is your own server, y
 
 ## Cookies and storage
 
-FusionCharts stores nothing on the visitor's computer. The same is true for FusionTime and FusionGrid.
+FusionCharts stores nothing on the visitor's computer. The same is true for FusionStock and FusionGrid.
 
 | Place | What the library puts there |
 | --- | --- |

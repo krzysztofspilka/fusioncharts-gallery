@@ -36,7 +36,7 @@ type Pair = Record<ChartMode, string>;
 const SURFACE: Pair = { dark: "#14161d", light: "#ffffff" };
 const INK: Pair = { dark: "#e8ebf2", light: "#14161d" };
 const MUTED: Pair = { dark: "#9098aa", light: "#5a6175" };
-const DOT: Pair = { dark: "#0c0b14", light: "#14161d" };
+const DOT: Pair = { dark: "#0b0d12", light: "#14161d" };
 const DOT_EDGE: Pair = { dark: "#f2f4f8", light: "#ffffff" };
 
 const fillOf = (t: number, mode: ChartMode) => TERRITORIES[t].fill[mode];
@@ -68,8 +68,8 @@ const uri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURICompon
 
 /** A rep's home base: a person in a disc of the territory's colour. */
 function repSvg(t: number, px: number, selected: boolean, mode: ChartMode): string {
-  const ring = selected ? INK[mode] : mode === "dark" ? "#0c0b14" : "#ffffff";
-  const glyph = mode === "dark" ? "#0c0b14" : "#ffffff";
+  const ring = selected ? INK[mode] : mode === "dark" ? "#0b0d12" : "#ffffff";
+  const glyph = mode === "dark" ? "#0b0d12" : "#ffffff";
   return uri(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="${inkOf(t, mode)}" stroke="${ring}" stroke-width="${selected ? 2.2 : 1.6}"/><circle cx="12" cy="9.3" r="3.3" fill="${glyph}"/><path d="M6.3 17.9c.7-3 3-4.6 5.7-4.6s5 1.6 5.7 4.6Z" fill="${glyph}"/></svg>`,
   );
@@ -77,7 +77,7 @@ function repSvg(t: number, px: number, selected: boolean, mode: ChartMode): stri
 
 /** A split state: a disc in its two largest owners' colours. */
 function splitSvg(a: number, b: number, px: number, mode: ChartMode): string {
-  const ring = mode === "dark" ? "#0c0b14" : "#ffffff";
+  const ring = mode === "dark" ? "#0b0d12" : "#ffffff";
   return uri(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 20 20"><path d="M10 2.2A7.8 7.8 0 0 0 10 17.8Z" fill="${inkOf(a, mode)}"/><path d="M10 2.2A7.8 7.8 0 0 1 10 17.8Z" fill="${inkOf(b, mode)}"/><circle cx="10" cy="10" r="7.8" fill="none" stroke="${ring}" stroke-width="1.6"/><path d="M10 2.2V17.8" stroke="${ring}" stroke-width="1.2"/></svg>`,
   );

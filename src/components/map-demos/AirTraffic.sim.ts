@@ -2,7 +2,7 @@
  * Sky over Europe: a seeded, deterministic model of one summer day of European air traffic.
  *
  * Everything is a function of the time of day and whether the storm scenario is on, so the
- * scrubber can jump anywhere and the same picture comes back. Aircraft are a 1-in-10 sample
+ * scrubber can jump anywhere and the same picture comes back. Aircraft are a 1-in-12 sample
  * of the network; the counts, rates and delays on screen are at network scale.
  */
 import { rng } from "@/lib/data";

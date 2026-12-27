@@ -1,3 +1,5 @@
+import { TOOL_LOGOS } from "@/lib/integrations/logos";
+
 /** The logos of the frameworks the docs cover, from Simple Icons (CC0), by the name of their page under /docs/frameworks. */
 const PATHS = {
   javascript: "M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z",
@@ -19,7 +21,8 @@ const PATHS = {
   rubyonrails: "M.741 19.365h8.36s-1.598-7.291 3.693-10.243l.134-.066c1.286-.637 4.907-2.431 10.702 1.854.19-.159.37-.286.37-.286s-5.503-5.492-11.63-4.878c-3.079.275-6.867 3.079-9.09 6.783C1.058 16.233.741 19.365.741 19.365Zm8.804-.783a10.682 10.682 0 0 1-.127-1.333l1.143.412c.063.498.159.963.254 1.376l-1.27-.455Zm-7.799-4.317L.529 13.82c-.201.455-.423.984-.529 1.27l1.217.444c.137-.359.36-.878.529-1.269Zm7.831.296.857.677c.042-.413.116-.825.222-1.238l-.762-.603c-.137.391-.233.783-.317 1.164Zm2.042-2.646-.508-.762c.191-.243.413-.486.656-.709l.476.72a5.958 5.958 0 0 0-.624.751ZM4.19 8.878l.752.656c-.254.265-.498.551-.72.836l-.815-.698c.244-.265.508-.529.783-.794Zm9.799 1.027-.243-.73c.265-.117.571-.233.931-.339l.233.698a6.82 6.82 0 0 0-.921.371Zm3.122-.656.042-.667c.339.021.688.064 1.048.138l-.042.656a5.859 5.859 0 0 0-1.048-.127ZM8.942 6.392l-.476-.731c-.265.138-.54.286-.826.455l.487.741c.275-.169.54-.328.815-.465Zm9.217-.053.042-.709c-.095-.053-.36-.18-1.026-.371l-.043.699c.349.116.688.243 1.027.381ZM13.238 5.28h.106l-.212-.645c-.328 0-.666.021-1.016.063l.201.625a8.87 8.87 0 0 1 .921-.043Z",
 };
 
-const LOGOS: Record<string, { path: string; color: string }> = {
+const LOGOS: typeof TOOL_LOGOS = {
+  ...TOOL_LOGOS,
   javascript: { path: PATHS.javascript, color: "#e0bd00" },
   react: { path: PATHS.react, color: "#149eca" },
   nextjs: { path: PATHS.nextdotjs, color: "currentColor" },
@@ -39,13 +42,17 @@ const LOGOS: Record<string, { path: string; color: string }> = {
   blazor: { path: PATHS.blazor, color: "#7c5cff" },
   django: { path: PATHS.django, color: "#2ba977" },
   "ruby-on-rails": { path: PATHS.rubyonrails, color: "#d30001" },
+  rails: { path: PATHS.rubyonrails, color: "#d30001" },
 };
 
 export function FrameworkLogo({ name, size = 18, className }: { name: string; size?: number; className?: string }) {
   const logo = LOGOS[name];
   return logo ? (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill={logo.color} className={className} aria-hidden="true">
-      <path d={logo.path} />
+    <svg viewBox={logo.box ?? "0 0 24 24"} width={size} height={size} fill={logo.color} className={className} aria-hidden="true">
+      <path d={logo.path} fillRule="evenodd" />
     </svg>
   ) : null;
 }
+
+/** The logo's color, for the block that slides out from under its tile. A black logo takes the text's. */
+export const logoColor = (name: string): string | undefined => LOGOS[name]?.color.replace("currentColor", "var(--text)");

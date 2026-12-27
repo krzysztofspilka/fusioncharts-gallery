@@ -1,6 +1,6 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { FooterLink, framePanel, FrameToolbar, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
+import { COVER, COVERED, FooterLink, framePanel, FrameToolbar, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
 import { ExternalIcon } from "@/components/Icon";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
@@ -13,6 +13,7 @@ import type { ChartMode } from "@/lib/skins";
 export function ExampleFrame({
   title,
   hint,
+  source,
   inset = false,
   code,
   install,
@@ -23,6 +24,8 @@ export function ExampleFrame({
   title: string;
   /** What to do with the demo, in a line above it. */
   hint?: string;
+  /** Who the figures come from, in a line under the demo, as on a chart's page. */
+  source?: ReactNode;
   /** Leaves room around a demo made of cards of its own. */
   inset?: boolean;
   /** What the Code and Install tabs show, in the theme the chart is drawn in. Install gets the tab picked inside it. */
@@ -45,7 +48,7 @@ export function ExampleFrame({
   return (
     <section ref={card} data-full={full || undefined} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "pop-card overflow-hidden"}>
       <FrameToolbar id={cardId} label="Demo view" tab={tab} onTab={setTab} way={way} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
-      <div className={cn("relative", full ? "min-h-0 flex-1" : !preview && "max-h-[720px] min-h-[480px] overflow-hidden")}>
+      <div className={cn("relative", full ? "min-h-0 flex-1" : !preview && "overflow-hidden")}>
         {/* The demo stays on, out of sight, behind the code, so it keeps its state and its charts are not drawn again. */}
         <div
           {...framePanel(cardId, "preview")}
@@ -54,19 +57,20 @@ export function ExampleFrame({
           data-theme={mode}
           style={{ colorScheme: mode }}
           aria-hidden={!preview || undefined}
-          className={cn("text-ink", inset ? "bg-bg" : "bg-surface", full && "h-full overflow-auto", !preview && "invisible")}
+          className={cn("bg-surface text-ink", full && "h-full overflow-auto", !preview && COVERED)}
         >
           {hint && <p className="border-b border-line bg-surface px-4 py-2.5 text-sm leading-6 text-muted">{hint}</p>}
-          <div className={inset ? "p-3 sm:p-5" : undefined}>{children}</div>
+          <div className={inset ? "p-3 sm:p-4" : undefined}>{children}</div>
+          {source && <p className={cn("px-4 pb-3 text-center text-note text-muted", !inset && "pt-3")}>{source}</p>}
         </div>
         {!preview && (
-          <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
+          <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className={full ? "absolute inset-0 bg-surface2 text-ink" : COVER}>
             {tab === "code" ? code(mode) : install(mode, way)}
           </div>
         )}
       </div>
-      {!full && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3 sm:justify-end">
+      {!full && (actions || links.data || links.docs) && (
+        <div className="pop-snug flex flex-wrap items-center gap-2 border-t border-line px-3 py-2 sm:justify-end">
           {actions?.(mode)}
           {links.data && (
             <FooterLink href={links.data}>
@@ -81,16 +85,13 @@ export function ExampleFrame({
               <ExternalIcon size={14} />
             </FooterLink>
           )}
-          <FooterLink href={links.markdown} title="This page as Markdown, for AI agents and plain-text readers">
-            Markdown
-          </FooterLink>
         </div>
       )}
     </section>
   );
 }
 
-/** The addresses in a card's footer: the sample's data file, the tool's documentation and the page's Markdown twin. */
+/** The addresses in a card's footer: the sample's data file and the tool's documentation. */
 export interface ExampleLinks {
   data?: string;
   docs?: string;
@@ -98,5 +99,4 @@ export interface ExampleLinks {
   docsAddress?: string;
   /** Whose documentation it is, for a screen reader. */
   docsOf?: string;
-  markdown: string;
 }

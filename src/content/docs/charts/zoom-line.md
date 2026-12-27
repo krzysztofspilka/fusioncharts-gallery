@@ -51,7 +51,7 @@ Use a zoom line chart for hundreds or thousands of points in one order, such as 
 | Your data | Use instead |
 | --- | --- |
 | Fewer than a hundred points | A [line chart](/docs/charts/line-and-area), which shows them all |
-| Dates with different distances between them | [FusionTime](/docs/fusiontime/overview), which has a real time axis and a range selector |
+| Dates with different distances between them | [FusionStock](/docs/fusionstock/overview), which has a real time axis and a range selector |
 | Labels that readers go through one by one | A [scroll chart](/docs/charts/scroll) |
 | Two numbers for every item | A [zoom scatter chart](/docs/charts/zoom-scatter) |
 
@@ -160,7 +160,7 @@ const dataSource = {
 - The short format is smaller to load, because the normal one wraps every value in braces and the word `value`.
 - Use a separator that isn't in your labels.
 - An empty place between two separators leaves a gap in the line.
-- Labels are names, not dates. The distance between two points is always the same, even if a month is missing between them. Add an empty place for a missing period, or use FusionTime.
+- Labels are names, not dates. The distance between two points is always the same, even if a month is missing between them. Add an empty place for a missing period, or use FusionStock.
 
 ## Zoom in and out
 

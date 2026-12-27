@@ -6,7 +6,7 @@ export type DashboardCategory = "Finance" | "Technology" | "Transport" | "Indust
 /** Category order on the Dashboards page. */
 export const DASHBOARD_CATEGORIES: DashboardCategory[] = ["Finance", "Technology", "Transport", "Industry", "Science & health", "Sport & media"];
 
-/** One colour per category, for the filter chips and the sidebar glyphs. */
+/** One colour per category, for the tiles and the sidebar glyphs. */
 export const DASHBOARD_TINT: Record<DashboardCategory, string> = {
   Finance: "#eab308",
   Technology: "#5b8def",
@@ -51,6 +51,16 @@ export function dashboardHref(slug: string): string {
   return `${ROUTES.dashboards}/${slug}`;
 }
 
+/** A category as the gallery's address has it, such as "science-health". */
+export const dashboardCategoryId = (category: DashboardCategory): string =>
+  category
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** The gallery at one category, such as /demos/dashboards#finance. */
+export const dashboardCategoryHref = (category: DashboardCategory): string => `${ROUTES.dashboards}#${dashboardCategoryId(category)}`;
+
 export function matchesDashboard(item: Dashboard, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
@@ -73,7 +83,7 @@ export const DASHBOARDS: Dashboard[] = [
     ],
     fit: "A macro desk needs two years of history beside a price that moves as you watch. FusionCharts draws both, and it also draws the yield curve and the market map, so you don't have to stitch separate tools together.",
     elements: [
-      { name: "Daily closes", chart: "time-series-with-events", text: "About two years of real closes for the instrument you picked, with the Fed's rate moves marked. You see whether today is a blip or part of a trend." },
+      { name: "Price chart", chart: "technical-analysis-dashboard", text: "Nearly two years of weekly candles for the instrument you picked, made from its real daily closes, with a flag on every Fed rate move. The RSI and the MACD below tell you whether a move still has strength in it." },
       { name: "Today's price", chart: "realtime-line", text: "The last hour against the previous close and the day's average. This is where you watch the decision land." },
       { name: "Market map", chart: "market-map", text: "Every instrument as a tile, colored by how unusual today's move is for it. Click a tile to open that market." },
       { name: "Yield curve", chart: "dual-axis", text: "The Treasury curve today against the one a month ago, with the change drawn as columns. It shows which maturities have been repriced." },

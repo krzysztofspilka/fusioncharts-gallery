@@ -73,8 +73,8 @@ const BROWSER = [
   { name: "victory", walk: true, use: "The Victory comparison" },
   { name: "@antv/g2", walk: true, use: "The AntV G2 comparison" },
   { name: "@bokeh/bokehjs", walk: true, use: "The Bokeh comparison" },
-  { name: "@fontsource/inter", walk: false, use: "The text font of the demos and docs" },
-  { name: "@fontsource-variable/hanken-grotesk", walk: false, use: "The text font of the website's pages, such as Home and Pricing" },
+  { name: "@fontsource-variable/inter", walk: false, use: "The text font of the pages and the charts" },
+  { name: "@fontsource/inter", walk: false, use: "The letters in the pictures that links share" },
   { name: "@fontsource/instrument-serif", walk: false, use: "The scroll story's serif font" },
   { name: "@fontsource-variable/bricolage-grotesque", walk: false, use: "The scroll story's display font" },
 ];

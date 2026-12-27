@@ -76,7 +76,7 @@ export function FabArt({ className }: { className?: string }) {
           <rect x={CX - R - 14} y={CY - R - 2} width="12" height={2 * R + 4} fill="url(#semiconductor-fab-sweep)" />
         </g>
       </g>
-      <circle cx={CX} cy={CY + R + 3} r="2.4" fill="#0c0b14" stroke="#b9a8ff" strokeOpacity="0.5" strokeWidth="1" />
+      <circle cx={CX} cy={CY + R + 3} r="2.4" fill="#0b0d12" stroke="#b9a8ff" strokeOpacity="0.5" strokeWidth="1" />
 
       <line x1={LEFT - 2} x2="186" y1={MEAN - 3 * SIGMA} y2={MEAN - 3 * SIGMA} stroke="#ff6b9d" strokeOpacity="0.75" strokeWidth="1" strokeDasharray="3 2.5" />
       <line x1={LEFT - 2} x2="186" y1={MEAN} y2={MEAN} stroke="#b9a8ff" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="1.5 2.5" />

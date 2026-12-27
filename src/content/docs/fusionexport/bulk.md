@@ -5,7 +5,7 @@ description: Export many charts with one call. Pass a list, name each file after
 
 FusionExport can export many charts with one call, for example one for each store or each city. Pass a list of charts in `chartConfig`, and you get one file for each. That is faster than one call per chart.
 
-The charts can have different types and sizes, and can include [FusionTime charts](/docs/fusionexport/charts#export-a-fusiontime-chart). The format and the quality are the same for all charts of a call.
+The charts can have different types and sizes, and can include [FusionStock charts](/docs/fusionexport/charts#export-a-fusionstock-chart). The format and the quality are the same for all charts of a call.
 
 You need a [running server](/docs/fusionexport/installation) and a [client](/docs/fusionexport/languages). If your charts are files already, you can [export a folder](#export-a-folder-of-chart-files) without a program.
 

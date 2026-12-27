@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { chartsIn } from "@/lib/fusion";
 import { ThemeScope } from "@/components/theme";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { CodePanel, framePanel, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
+import { CodePanel, COVER, COVERED, framePanel, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type FrameTab } from "@/components/charts/FrameParts";
 
 /**
  * The code of the main map a live example draws, read from the chart on screen: its type and its data as they are now.
@@ -55,7 +55,7 @@ export function MapFrame({ title, children }: { title: string; children: ReactNo
   return (
     <section ref={card} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "pop-card overflow-hidden"}>
       <FrameToolbar id={cardId} label="Map view" tab={tab} onTab={show} way={way} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
-      <div className={cn("relative", full && "min-h-0 flex-1", tab !== "preview" && "min-h-[480px]")}>
+      <div className={cn("relative", full ? "min-h-0 flex-1" : tab !== "preview" && "overflow-hidden")}>
         {/* The example stays on, out of sight, behind the code, so it keeps its state and the code its moment. */}
         <div
           ref={preview}
@@ -65,14 +65,14 @@ export function MapFrame({ title, children }: { title: string; children: ReactNo
           data-theme={mode}
           style={{ colorScheme: mode }}
           aria-hidden={tab !== "preview" || undefined}
-          className={cn("bg-bg p-3 text-ink sm:p-4", full && "h-full overflow-auto", tab !== "preview" && "invisible")}
+          className={cn("bg-surface p-3 text-ink sm:p-4", full && "h-full overflow-auto", tab !== "preview" && COVERED)}
         >
           <div data-dense="">
             <ThemeScope mode={mode}>{children}</ThemeScope>
           </div>
         </div>
         {tab !== "preview" && (
-          <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className="absolute inset-0 bg-surface2 text-ink">
+          <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className={full ? "absolute inset-0 bg-surface2 text-ink" : COVER}>
             {source === null ? (
               // Nothing for the moment the read takes, so the notice doesn't flash before the code.
               reading ? null : <p className="p-6 text-sm text-muted">The map is still loading. Open this tab again in a moment.</p>

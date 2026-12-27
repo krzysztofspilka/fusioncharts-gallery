@@ -3,7 +3,8 @@ import { ArrowRightIcon } from "@/components/Icon";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
 import { ShowcaseTile } from "@/components/showcase/ShowcaseTile";
-import { ALL_MAPS_ART, MapDemoArt } from "@/components/map-demos/MapDemoArt";
+import { ALL_MAPS_ART, artTone } from "@/components/map-demos/art/tones";
+import { MapDemoArt } from "@/components/map-demos/MapDemoArt";
 import { prefetchMapDemo } from "@/components/map-demos/registry";
 
 /**
@@ -15,13 +16,9 @@ function ExplorerTile() {
     <Link
       href={ROUTES.allMaps}
       data-explorer-tile=""
+      style={artTone(ALL_MAPS_ART)}
       className="pop-tile dash-tile group relative flex flex-col items-stretch gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6"
     >
-      {/* A soft wash of the brand colour behind the art. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-16 -top-24 size-72 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_22%,transparent),transparent)]"
-      />
       <span className="relative grid aspect-[16/9] w-full shrink-0 place-items-center overflow-hidden rounded-xl art-panel p-3 sm:w-72">
         <span className="h-full w-full opacity-85 transition duration-1000 ease-out group-hover:scale-[1.04] group-hover:opacity-100">
           <MapDemoArt slug={ALL_MAPS_ART} className="h-full w-full" />
@@ -31,7 +28,7 @@ function ExplorerTile() {
         <span className="block pop-heading">Map explorer</span>
         <span className="mt-1 block max-w-xl text-sm leading-6 text-muted">Click from the world down to any region, and take the code for the map you find.</span>
       </span>
-      <span className="relative pop-button pop-button-solid self-start sm:self-center">
+      <span className="relative pop-button self-start sm:self-center">
         Open the explorer
         <ArrowRightIcon size={15} className="transition group-hover:translate-x-0.5" />
       </span>
@@ -47,7 +44,7 @@ export function MapGallery() {
   return (
     <div className="space-y-10">
       <ExplorerTile />
-      <section id="mh-advanced" aria-labelledby="mh-heading" className="scroll-mt-24">
+      <section id="mh-advanced" aria-labelledby="mh-heading">
         <h2 id="mh-heading" className="sr-only">
           Map examples
         </h2>
@@ -59,6 +56,7 @@ export function MapGallery() {
               title={d.title}
               order={order}
               onWarm={() => prefetchMapDemo(d.slug)}
+              tone={artTone(d.slug)}
               art={<MapDemoArt slug={d.slug} className="h-full w-full" />}
             />
           ))}

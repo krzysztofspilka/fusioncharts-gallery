@@ -20,9 +20,7 @@ export interface Integration {
   data?: string;
   /** The FusionCharts packs a live demo draws with, loaded as its page opens. Most need only the common charts, so they leave it out. */
   packs?: Pack[];
-  /** What to do with the demo, in one or two short sentences. */
-  try: string;
-  /** What else a reader should know about the demo. */
+  /** What else a reader should know about the demo, after how it works. */
   note?: string;
   /** How the two meet. Words between backticks are code. */
   steps: string[];

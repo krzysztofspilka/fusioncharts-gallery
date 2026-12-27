@@ -1,11 +1,13 @@
 ---
 import { Link } from "@/components/Link";
 import { ArrowRightIcon, ExternalIcon } from "@/components/Icon";
+import { FrameworkLogo } from "@/components/docs/FrameworkLogo";
 import { LiveCharts } from "@/components/website/LiveCharts";
 import Brands from "@/components/website/Brands.astro";
 import Button from "@/components/website/Button.astro";
 import Proof from "@/components/website/Proof.astro";
 import Still from "@/components/website/Still.astro";
+import { withBase } from "@/lib/base-path";
 import type { WebsitePage } from "@/lib/website/types";
 
 /**
@@ -48,14 +50,26 @@ const words = hero.line.split(/(\S+-\S+)/);
       }
       {hero.actions && <div class="web-hero-actions">{hero.actions.map((action, i) => <Button action={action} look={i ? "quiet" : "main"} />)}</div>}
     </div>
-    {demos.length > 0 && <LiveCharts client:load demos={demos} />}
+    {demos.length > 0 && (
+      <div class="web-show">
+        <LiveCharts client:load demos={demos} />
+        {hero.frameworks && (
+          <div class="web-for">
+            <p>Available for</p>
+            <ul>
+              {hero.frameworks.map(({ label, logo, href }) => <li><a href={withBase(href)} title={label}><FrameworkLogo name={logo} size={24} /><span class="sr-only">{label}</span></a></li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    )}
     {hero.center && <Proof />}
   </div>
   {
     hero.brands && (
       <div class="web-used">
         <p>{hero.brands.line}</p>
-        <Brands names={hero.brands.names} size={2.4} single />
+        <Brands names={hero.brands.names} size={2.9} still />
       </div>
     )
   }

@@ -1,46 +1,163 @@
-/* A data story: its finding across the page, a chart that stays while the words go past, and what it means. */
+/* A data story: its finding in a panel of the story's color, a chart that stays while the words go past, and what it means. */
 
-.story-open {
-  max-width: 62rem;
-  padding-block: clamp(1.5rem, 5vh, 4rem) 0;
+/*
+ * The story's color: a light panel in the light theme and a deep one in the dark theme, a darker one for what the story
+ * means, and the block that the next story lifts off when pointed at.
+ */
+[data-tone] {
+  --panel: #dcdfea;
+  --panel-deep: #1d2130;
+  --panel-block: #3d4560;
 }
-.story-open h1 {
+[data-tone="green"] {
+  --panel: #b4ebcc;
+  --panel-deep: #0d3324;
+  --panel-block: #1f9d61;
+}
+[data-tone="blue"] {
+  --panel: #b9d5ff;
+  --panel-deep: #10294f;
+  --panel-block: #2f74de;
+}
+[data-tone="orange"] {
+  --panel: #ffcf9c;
+  --panel-deep: #54250c;
+  --panel-block: #e0750f;
+}
+[data-tone="red"] {
+  --panel: #ffc4ba;
+  --panel-deep: #54191c;
+  --panel-block: #e04f3d;
+}
+[data-tone="violet"] {
+  --panel: #d8cbff;
+  --panel-deep: #2b1d59;
+  --panel-block: #7b52e0;
+}
+[data-tone="yellow"] {
+  --panel: #ffe28c;
+  --panel-deep: #4a3205;
+  --panel-block: #d9a400;
+}
+[data-theme="dark"] [data-tone] {
+  --panel: var(--panel-deep);
+}
+
+/* The opening and the next story share one shape: words at the left, and at the right a number with its small chart, at a tilt. */
+.story-open,
+.story-next {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  border-radius: 2rem;
+  background: var(--panel);
+  padding: clamp(1.75rem, 3.6vw, 3.25rem) clamp(1.25rem, 3.6vw, 3.25rem);
+}
+.story-open {
+  margin-top: 1.25rem;
+  gap: 2rem;
+}
+.story-words :is(h1, h2) {
   color: var(--text);
-  font-size: clamp(2.75rem, 1.4rem + 4.6vw, 5.125rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  font-size: clamp(2.5rem, 1.2rem + 4.4vw, 5.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
   text-wrap: balance;
 }
+.story-words .story-short {
+  font-size: clamp(3rem, 1.2rem + 5.4vw, 6.375rem);
+}
+.story-short span {
+  display: block;
+}
 .story-lead {
-  margin-top: 1.75rem;
-  max-width: 46rem;
-  color: var(--muted);
-  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+  margin-top: 1.5rem;
+  max-width: 44rem;
+  color: color-mix(in oklab, var(--text) 82%, var(--panel));
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
   line-height: 1.5;
+  text-wrap: pretty;
+}
+.story-paper {
+  border-radius: 1.375rem;
+  background: var(--surface);
+  padding: 1.375rem 1.5rem 1.5rem;
+  box-shadow: 0 1.5rem 2.5rem -1.75rem rgb(20 12 40 / 0.4);
+}
+.story-number {
+  color: var(--text);
+  font-size: clamp(2.125rem, 1.6rem + 1.4vw, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.story-label {
+  margin-top: 0.5rem;
+  max-width: 24rem;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.story-mini {
+  margin-top: 1.25rem;
 }
 .story-figures {
   display: grid;
-  gap: 1.5rem 3rem;
-  margin-top: clamp(2.5rem, 6vh, 4rem);
-  padding-top: 2rem;
-  border-top: 1px solid var(--border);
+  gap: 0.75rem;
 }
-.story-figures dd {
-  color: var(--brand);
-  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
+.story-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
 }
-.story-figures dt {
-  margin-top: 0.5rem;
-  max-width: 24rem;
-  color: var(--muted);
-  font-size: 1.0625rem;
-  line-height: 1.5;
+.story-tilt {
+  justify-self: center;
+  width: min(100%, 24rem);
+  margin-block: 0.75rem;
+  rotate: 4deg;
+  transition: rotate 0.35s;
+}
+.story-open .story-tilt {
+  animation: story-land 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes story-land {
+  from {
+    opacity: 0;
+    rotate: 10deg;
+    translate: 1rem 3rem;
+  }
 }
 
+@media (min-width: 40rem) {
+  .story-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .story-open {
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 27vw, 26rem);
+    column-gap: clamp(2rem, 4.5vw, 4.5rem);
+  }
+  .story-tilt {
+    align-self: center;
+    width: 100%;
+    margin-block: 0;
+    rotate: 5deg;
+  }
+  .story-open .story-tilt {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+
+.story-scenes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(4rem, 8vw, 7rem);
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
 .story-scene {
   position: relative;
 }
@@ -56,17 +173,28 @@
   flex-direction: column;
   height: 48svh;
   min-height: 19rem;
-  padding: 0.875rem;
+  border-radius: 1.5rem;
+  padding: 1rem 0.875rem 0.875rem;
 }
 .story-measure {
-  color: var(--muted);
+  padding-inline: 0.25rem;
+  color: var(--text-muted);
   font-size: 0.9375rem;
   font-weight: 500;
+  line-height: 1.4;
 }
 .story-chart {
   flex: 1;
   min-height: 0;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+}
+/* An axis label may start a pixel or two outside the drawing. */
+.story-chart svg {
+  overflow: visible !important;
+}
+/* Two steps in quick succession can leave the legend's measuring marks in the corner. Everything a reader sees is in a group. */
+.story-chart svg > path {
+  visibility: hidden;
 }
 .story-step {
   display: flex;
@@ -75,66 +203,178 @@
   min-height: 46svh;
   padding-block: 2rem;
 }
+.story-step > h2 {
+  font-size: clamp(1.625rem, 1.3rem + 0.9vw, 2.125rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
 .story-step > p {
-  margin-top: 0.875rem;
-  color: var(--muted);
+  margin-top: 1rem;
+  color: var(--text-muted);
   font-size: 1.1875rem;
   line-height: 1.6;
 }
 
-@media (min-width: 40rem) {
-  .story-figures {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 @media (min-width: 64rem) {
   .story-scene {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 26rem);
     gap: clamp(2.5rem, 5vw, 5rem);
   }
   .story-stage {
-    top: 5.25rem;
+    top: 5.5rem;
     align-self: start;
     padding-block: 0;
   }
   .story-card {
-    height: min(calc(100svh - 7rem), 46rem);
-    padding: 1.5rem;
+    height: min(calc(100svh - 7.5rem), 46rem);
+    border-radius: 2rem;
+    padding: 2rem 2rem 1.5rem;
   }
   .story-measure {
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
   }
   .story-step {
     min-height: 78svh;
-    opacity: 0.32;
-    transition: opacity 0.35s ease;
   }
-  .story-step[data-on] {
-    opacity: 1;
+  /* The steps before and after wait in gray, still dark enough to read. */
+  .story-step > * {
+    transition: color 0.35s ease;
+  }
+  .story-step:not([data-on]) > * {
+    color: var(--text-dim);
+  }
+  .story-step[data-on] > p {
+    color: color-mix(in oklab, var(--text) 82%, var(--bg));
+  }
+  /* As tall as the card, so the whole chart is still there when the last words are read. */
+  .story-step:last-child {
+    min-height: min(calc(100svh - 7.5rem), 46rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .story-step {
+  .story-step > *,
+  .story-tilt,
+  .story-next {
+    animation: none;
     transition: none;
   }
 }
-@media (prefers-contrast: more), (forced-colors: active) {
-  .story-step {
-    opacity: 1;
-  }
-}
-
 .story-meaning {
-  max-width: 50rem;
+  margin-top: clamp(4rem, 8vw, 7rem);
+  border-radius: 2rem;
+  background: var(--panel-deep);
+  color: #fff;
+  padding: clamp(1.75rem, 4.5vw, 4rem) clamp(1.25rem, 4.5vw, 4rem);
+}
+.story-meaning h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  opacity: 0.8;
 }
 .story-meaning p {
-  color: var(--text);
-  font-size: clamp(1.375rem, 1.05rem + 1.1vw, 1.875rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.4;
+  margin-top: 1.25rem;
+  max-width: 62rem;
+  font-size: clamp(1.5rem, 1rem + 1.7vw, 2.375rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 .story-meaning p + p {
-  margin-top: 1.5rem;
+  max-width: 46rem;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.55;
+  text-wrap: pretty;
+  opacity: 0.82;
+}
+
+.story-notes {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: clamp(3rem, 5vw, 4.5rem);
+}
+.story-notes h2 {
+  color: var(--text);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.017em;
+}
+.story-notes :is(p, li) {
+  margin-top: 0.875rem;
+  max-width: 44rem;
+  color: var(--text-muted);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.story-notes li + li {
+  margin-top: 0.5rem;
+}
+.story-notes a {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.25em;
+  transition: color 0.18s;
+}
+.story-notes a:hover {
+  color: var(--text);
+}
+
+.story-next {
+  align-items: center;
+  gap: 2rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  transition: translate 0.18s, box-shadow 0.18s;
+}
+.story-next:has(a:hover, a:focus-visible) {
+  translate: -3px -3px;
+  box-shadow: 6px 6px 0 var(--panel-block);
+}
+.story-next:has(a:hover, a:focus-visible) .story-tilt {
+  rotate: 2deg;
+}
+.story-next:has(a:active) {
+  translate: 0 0;
+  box-shadow: 0 0 0 var(--panel-block);
+}
+.story-next a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.story-kicker {
+  margin-bottom: 1rem;
+  color: color-mix(in oklab, var(--text) 82%, var(--panel));
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.story-next h2 {
+  font-size: clamp(2.25rem, 1.3rem + 3.2vw, 4rem);
+}
+
+@media (min-width: 64rem) {
+  .story-meaning {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+  .story-meaning h2 {
+    grid-column: 1 / -1;
+  }
+  .story-meaning p + p {
+    align-self: end;
+  }
+  .story-notes {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+    padding-inline: clamp(0rem, 4.5vw, 4rem);
+  }
+  .story-next {
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 24vw, 22rem);
+    column-gap: clamp(2rem, 4.5vw, 4.5rem);
+  }
 }

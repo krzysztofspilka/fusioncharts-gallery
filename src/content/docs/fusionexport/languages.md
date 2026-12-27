@@ -281,7 +281,7 @@ Two clients behave in their own way:
 ## Related
 
 ```tiles
-- [Export charts](/docs/fusionexport/charts) FusionTime, SVG files and your own copy of FusionCharts.
+- [Export charts](/docs/fusionexport/charts) FusionStock, SVG files and your own copy of FusionCharts.
 - [Export dashboards](/docs/fusionexport/dashboards) Several charts on one page.
 - [Options](/docs/fusionexport/options) Everything you can set.
 - [Command line](/docs/fusionexport/command-line) The same without code.

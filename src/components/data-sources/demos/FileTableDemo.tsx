@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/CodeBlock";
 import { useMemo } from "react";
 import { SALES_CAPTION, SALES_FILES, SHEET_ADDRESS, SHEET_CAPTION, SHEET_FILE, fileName } from "@/lib/data-sources/samples";
 import { parseDelimited, recordsToTable, toTable, type Table } from "@/lib/data-sources/tables";
@@ -44,8 +45,8 @@ export function FileTableDemo({ source }: { source: keyof typeof SOURCES }) {
           />
           <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-surface2">
             <figcaption className="border-b border-line px-3 py-1.5 font-mono text-xs text-muted">{name}</figcaption>
-            <pre tabIndex={0} aria-label={`The text of ${name}`} className="max-h-64 overflow-auto p-3 font-mono text-note leading-[1.55] text-ink">
-              {text ?? ""}
+            <pre tabIndex={0} aria-label={`The text of ${name}`} className="max-h-64 overflow-auto p-3 font-mono text-note leading-[1.55]">
+              <CodeBlock code={text ?? ""} file={name} />
             </pre>
           </figure>
           {table && <ColumnSelect label="Column to draw" table={table} columns={picked.values} value={picked.value} onChange={picked.setValue} />}

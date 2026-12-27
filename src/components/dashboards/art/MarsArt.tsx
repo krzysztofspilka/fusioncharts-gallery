@@ -27,8 +27,8 @@ export function MarsArt({ className }: { className?: string }) {
           <stop offset="1" stopColor="#7a3354" />
         </radialGradient>
         <linearGradient id="mars-mission-night" x1="0" x2="1" y1="0" y2="0.35">
-          <stop offset="0.5" stopColor="#0c0b14" stopOpacity="0" />
-          <stop offset="1" stopColor="#0c0b14" stopOpacity="0.7" />
+          <stop offset="0.5" stopColor="#0b0d12" stopOpacity="0" />
+          <stop offset="1" stopColor="#0b0d12" stopOpacity="0.7" />
         </linearGradient>
         <radialGradient id="mars-mission-earth" cx="0.35" cy="0.35" r="0.8">
           <stop offset="0" stopColor="#9fc0ff" />

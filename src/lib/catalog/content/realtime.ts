@@ -3,184 +3,232 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const realtimeContent: Record<string, ChartContent> = {
   "realtime-line": {
     description:
-      "A real-time line keeps drawing while you watch. New points come in on the right and old ones drop out, so you always see the latest stretch. Look for a jump or a slow drift out of the normal range. The example is the solar wind that blows past the Earth. The values here are simulated, but they move between 300 and 800 km/s, as the real wind does. In your own app you push new values in with feedData, or give the chart an address to ask. It forgets what has scrolled away. To look back over weeks, use a time series chart.",
-    bestFor: {
-      intro: "It answers what is happening right now, and whether it just changed.",
-      points: [
-        "IT: requests per second on a service",
-        "Factories: pressure or heat in a machine",
-        "Finance: a price during the trading day",
-        "Hospitals: pulse of a patient",
-        "Energy: load on the grid",
-      ],
-    },
+      "A real-time line chart shows a continuous measure that updates while the chart is open. New values enter on the right and the oldest values leave on the left, so the chart always shows the most recent period.\n\nThis example shows the speed of the solar wind that reaches the Earth. The values are simulated between 300 and 800 km/s, the range of the real solar wind.\n\nAn application supplies new values through the feedData method or a data URL. The chart does not retain values that have left the screen. A time series chart is a better choice for the analysis of past weeks.",
+    components: [
+      "Line: the sequence of the most recent values",
+      "Markers: the individual readings on the line",
+      "Value axis: the speed in kilometers per second",
+      "Time axis: the time at which each value arrived",
+    ],
+    bestFor: [
+      "IT operations: requests per second on a web service",
+      "Oil and gas: pressure in a pipeline",
+      "Capital markets: price of a security during the trading day",
+      "Healthcare: heart rate of a monitored patient",
+      "Telecommunications: packet loss on a network link",
+    ],
   },
   "realtime-line-dual-axis": {
     description:
-      "Two live values with a scale each, moving along together. It's useful when one explains the other, and the second axis keeps the smaller one from lying flat. The example replays the launch of Apollo 11, ten seconds of flight at a time. Altitude reads on the left and speed on the right. After about eight minutes the rocket hardly climbs any more, but it goes on gaining speed, because orbit is about going sideways fast. The key moments are measured, and the points between them are filled in with straight lines. If both values share a unit, a single axis is simpler and nobody can misread it.",
-    bestFor: {
-      intro: "It shows whether two live values move together.",
-      points: [
-        "IT: requests per second and response time",
-        "Factories: speed of a motor and its temperature",
-        "Energy: wind speed and power from a turbine",
-        "Call centers: calls waiting and people on duty",
-        "Sport: speed and heart rate of a rider",
-      ],
-    },
+      "A dual-axis real-time line chart shows two live measures with separate scales. Each line has its own vertical axis, so a measure with small values remains visible beside one with large values. Both lines share one time axis.\n\nThis example replays the ascent of Apollo 11 to orbit, ten seconds of flight at a time. After about eight minutes, the altitude hardly increases, while the speed continues to rise. The key moments are measured, and the points between them are interpolated in straight lines.\n\nTwo scales require additional attention from the reader. A single axis is a better choice when both measures share a unit.",
+    components: [
+      "Altitude line: the height of the rocket, read on the left axis",
+      "Speed line: the speed of the rocket, read on the right axis",
+      "Left axis: altitude in kilometers",
+      "Right axis: speed in kilometers per second",
+      "Time axis: minutes and seconds after liftoff",
+      "Legend: the color of each line",
+    ],
+    bestFor: [
+      "Web services: request rate and response time of an API",
+      "Manufacturing: speed and temperature of a motor",
+      "Wind energy: wind speed and power output of a turbine",
+      "Contact centers: waiting calls and available agents",
+      "Sports science: speed and heart rate of a cyclist",
+    ],
   },
   "realtime-area": {
     description:
-      "Put a fill under a live line, and a flow looks like a flow. You feel it getting stronger or weaker. The example is the water going over Niagara Falls on a summer day, 15 minutes at a time. At 22:00 the area drops to half. That isn't nature. A treaty from 1950 lets the power stations take more water at night, when fewer visitors are looking. The levels are real and the small ripples are simulated. Start the axis at zero, or the fill misleads. If you only follow the shape, a line is calmer to watch for hours.",
-    bestFor: {
-      intro: "It shows how much of something is flowing at this moment.",
-      points: [
-        "IT: data through a network",
-        "Water: flow through a pipe or a dam",
-        "Web: people on the site right now",
-        "Energy: solar output during the day",
-        "Transport: cars per minute on a bridge",
-      ],
-    },
+      "A real-time area chart shows a live quantity as a filled area that scrolls as new values arrive. The fill emphasizes volume, so the form suits flows and loads.\n\nThis example replays a summer day at Niagara Falls in steps of 15 minutes. At 22:00 the flow falls by half, because a treaty of 1950 allows power stations to take more water at night. The flow levels are real, and the small variations around them are simulated.\n\nThe value axis must start at zero, because the filled area otherwise misrepresents the quantity. A real-time line chart is a better choice when only the shape of the trend matters.",
+    components: [
+      "Filled area: the volume of water over the falls",
+      "Upper edge: the flow at each moment",
+      "Value axis: the flow in cubic meters per second",
+      "Time axis: the local time of the replayed day",
+    ],
+    bestFor: [
+      "Telecommunications: bandwidth in use on a backbone link",
+      "Water management: discharge through a dam",
+      "Media streaming: concurrent viewers of a live event",
+      "Solar energy: output of a solar park during the day",
+      "Road traffic: vehicles per minute on a bridge",
+    ],
   },
   "realtime-column": {
     description:
-      "Every few seconds a new column appears on the right and the oldest one drops off. Each column is a count for its own slice of time, and that is the difference from a line: nothing flows from one to the next. The example counts babies born in the world, five seconds to a column. About 21 is normal, since there are 4.2 births every second. The count in each column is simulated around that real rate. Watch it for a minute, and the number stops being a statistic. If the readings come so fast that single columns lose their meaning, switch to a real-time line.",
-    bestFor: {
-      intro: "It counts events as they happen, one interval at a time.",
-      points: [
-        "E-commerce: orders per minute",
-        "IT: errors every ten seconds",
-        "Call centers: calls per five minutes",
-        "Factories: units finished per minute",
-        "Social media: mentions per minute",
-      ],
-    },
+      "A real-time column chart counts events in equal intervals of time. Each column represents one interval, and a new column appears on the right when the next interval ends. Unlike the points of a line, the columns are independent counts.\n\nThis example counts births worldwide, with one column for every five seconds. At 4.2 births per second, a column represents about 21 births. The count in each column is simulated around that real rate.\n\nIndividual columns lose their meaning when readings arrive in rapid succession. A real-time line chart is a better choice for such data.",
+    components: [
+      "Columns: one for each interval, with a height that represents the births",
+      "Column colors: a visual separation of the intervals, without a value of their own",
+      "Value axis: the number of births in five seconds",
+      "Time axis: the time at which each interval ended",
+    ],
+    bestFor: [
+      "E-commerce: orders placed per minute",
+      "Software operations: errors logged every ten seconds",
+      "Emergency services: calls received every five minutes",
+      "Manufacturing: units completed per minute",
+      "Social media: mentions of a brand per minute",
+    ],
   },
   "realtime-stacked-area": {
     description:
-      "Several live streams on top of each other. The top edge is the total and each band is one stream, so you see at once whether the total changed or only the mix. The example shows that nicely. The Niagara River carries about 6,000 m³ of water a second, and that barely changes through the day. But at 22:00 the band for the falls shrinks to half, and the two bands for the power stations take over what it loses. Only the lowest band has a flat base to read from, so put the critical one there. To compare the bands with each other, use separate live lines.",
-    bestFor: {
-      intro: "It answers what a live total is made of, and what shifts inside it.",
-      points: [
-        "Energy: power by source on the grid",
-        "IT: traffic by service",
-        "Web: visitors by device right now",
-        "Factories: output by production line",
-        "Call centers: calls in progress by subject",
-      ],
-    },
+      "A real-time stacked area chart shows several live streams and their total. Each band represents one stream, and the upper edge of the stack represents the sum. The chart shows whether the total changes or only its composition.\n\nThis example replays the flow of the Niagara River on a summer day. The total stays close to 6,000 m³/s, with small simulated variations. At 22:00 the band for the falls shrinks to half, and the two bands for the power stations together gain the same amount.\n\nOnly the lowest band has a level base, so the most important stream belongs there. Separate real-time lines are a better choice for a comparison of the streams.",
+    components: [
+      "Bands: one for each destination of the water, with a height that represents its flow",
+      "Upper edge: the total flow of the river",
+      "Lowest band: the flow over the falls, measured from zero",
+      "Value axis: cubic meters of water per second",
+      "Time axis: the local time, in steps of 15 minutes",
+      "Legend: the destination that each color represents",
+    ],
+    bestFor: [
+      "Power grids: electricity generation by source",
+      "Cloud operations: network traffic by service",
+      "Web analytics: active visitors by device type",
+      "Manufacturing: output by production line",
+      "Contact centers: calls in progress by subject",
+    ],
   },
   "realtime-stacked-column": {
     description:
-      "Each new column brings a total and shows what it is made of. The older ones move left and disappear. The example counts births by region, one column every five seconds. Out of about 21 births, ten or so are in Asia and seven in Africa, and the rest of the world shares three. The counts jump around from column to column, as real counts do, but they are simulated around the true rates. Keep it to three or four parts, because nobody can study a column that is about to leave. When the total alone is what you watch, plain real-time columns are quieter.",
-    bestFor: {
-      intro: "It shows how many just arrived, and of which kind.",
-      points: [
-        "E-commerce: orders per minute by channel",
-        "IT: log messages by severity",
-        "Support: new tickets per hour by priority",
-        "Factories: good and rejected parts per minute",
-        "Payments: card and app payments per minute",
-      ],
-    },
+      "A real-time stacked column chart counts live events by type. The height of a column shows the total for one interval, and the segments show how that total divides. Older columns move to the left until they leave the chart.\n\nThis example shows births by region, with a new column every five seconds. Of about 21 births, approximately ten are in Asia and seven in Africa. The counts vary from column to column and are simulated around the real rates.\n\nEach column is visible for a limited time, so three or four segments are the practical maximum. A real-time column chart is a better choice when only the total matters.",
+    components: [
+      "Segments: the births in each region during one interval",
+      "Column height: the total number of births in the interval",
+      "Value axis: births in five seconds, across all regions",
+      "Time axis: the time of each interval",
+      "Legend: the region that each color represents",
+    ],
+    bestFor: [
+      "Retail: orders per minute by sales channel",
+      "IT security: log messages per minute by severity",
+      "Customer support: new tickets per hour by priority",
+      "Quality control: accepted and rejected parts per minute",
+      "Payment services: transactions per minute by payment method",
+    ],
   },
   "realtime-angular-gauge": {
     description:
-      "A dial whose needle moves with the data. You check it the way you check your speed in a car: a short look, and you know the zone. The example replays Usain Bolt's world record of 9.58 seconds, one stretch of ten meters each second. The needle swings up to 44.4 km/h between 60 and 70 meters, and then it slips back a little. Even he slowed down before the line. The speeds are averages over each stretch, from laser timing. The needle shows only now. If someone will ask how it got there, put a small real-time line next to it.",
-    bestFor: {
-      intro: "It tells you if a live value is in the safe zone at this second.",
-      points: [
-        "Factories: revolutions of a motor",
-        "IT: processor load of a server",
-        "Energy: power drawn by a factory hall",
-        "Vehicles: speed or battery level",
-        "Call centers: average waiting time now",
-      ],
-    },
+      "A real-time angular gauge is a dial with a needle that follows a live value. Colored bands mark the ranges of the scale, so a change of state is visible when the needle crosses a boundary.\n\nThis example replays the 100 m world record of Usain Bolt, 9.58 seconds, at one 10 m stretch per second. The needle reaches 44.4 km/h between 60 and 70 m and then falls slightly before the finish. Each speed is an average over its stretch, based on laser timing.\n\nThe gauge shows only the present value. A small real-time line chart beside the gauge provides the history.",
+    components: [
+      "Needle: the average speed over the current stretch",
+      "Colored bands: the phases of the race, from the start to top speed",
+      "Scale: speeds from 0 to 50 km/h",
+      "Value label: the current speed in figures below the pivot",
+    ],
+    bestFor: [
+      "Manufacturing: rotational speed of a spindle",
+      "Data centers: processor load of a database server",
+      "Energy management: power drawn by a factory hall",
+      "Fleet management: speed of a vehicle on the road",
+      "Contact centers: current average waiting time",
+    ],
   },
   "realtime-linear-gauge": {
     description:
-      "A pointer travels along a colored ruler as new values come in. It needs less height than a dial, so you can fit a column of them on one screen. This one waits for the geyser Old Faithful. The pointer moves on by a minute every second, and the bands say how close the next eruption is. The colored window follows the official forecast: 94 minutes, give or take ten. When it erupts, the pointer jumps back to zero. The moment itself is simulated. It gives a position and no history, so for trends use a real-time line.",
-    bestFor: {
-      intro: "It shows how close a live value is to a limit or a deadline.",
-      points: [
-        "Manufacturing: hours since the last service",
-        "Projects: minutes until the build is done",
-        "Buildings: number of people against the limit",
-        "Energy: charge of an electric car",
-        "Logistics: load on a scale",
-      ],
-    },
+      "A real-time linear gauge shows a live value with a pointer that moves along a straight track. Colored bands divide the track, which makes the distance to a limit or a deadline visible. The gauge needs less height than a dial.\n\nThis example shows the minutes since the last eruption of the geyser Old Faithful. One band marks the official forecast, from 84 to 104 minutes. The pointer advances by one minute every second until a simulated eruption returns it to zero.\n\nThe gauge shows a position without a history. A real-time line chart is a better choice for trends.",
+    components: [
+      "Pointer: the minutes that have passed since the last eruption",
+      "Colored bands: how close the next eruption is, from too soon to any minute now",
+      "Scale: minutes from 0 to 140 below the track",
+      "Value label: the current number of minutes at the pointer",
+    ],
+    bestFor: [
+      "Maintenance: operating hours of a machine since the last service",
+      "Software development: elapsed time of a build against its limit",
+      "Venue safety: number of visitors against the permitted maximum",
+      "Electric mobility: battery charge of a vehicle at a charging station",
+      "Airports: minutes until a gate closes",
+    ],
   },
   "realtime-thermometer": {
     description:
-      "The tube fills and empties as the readings come in. For temperature there is nothing more natural, and nobody needs a legend. The example takes you to Mars. At Gale crater the air warms up to about 0 °C in the early afternoon and falls to about −70 °C before dawn. Here a whole Martian day passes in 48 seconds, as a smooth wave that simplifies the real curve. A thermometer shows how things are, not where they are heading. For a freezer that must not warm up overnight, add a line chart, so somebody can see when it started.",
-    bestFor: {
-      intro: "It shows a temperature, or anything else that rises in a tube, as it is now.",
-      points: [
-        "Cold chain: a freezer or a truck",
-        "Factories: an oven or a cooling tank",
-        "Buildings: a server room",
-        "Agriculture: a greenhouse",
-        "Labs: an incubator",
-      ],
-    },
+      "A real-time thermometer gauge shows a live temperature as the level in a tube. The level rises and falls with each new reading, and the scale beside the tube gives the temperature.\n\nThis example shows a day on Mars at Gale crater. The air warms to about 0 °C in the early afternoon and cools to about −70 °C before dawn. A Martian day passes in 48 seconds, as a smooth wave that simplifies the real curve.\n\nThe gauge shows the present temperature, not the direction of change. A line chart beside the gauge is necessary where the start of a change matters, for example in a freezer.",
+    components: [
+      "Fill level: the current air temperature",
+      "Tube: the range of the scale, from −90 to 10 °C",
+      "Scale: temperatures in degrees Celsius beside the tube",
+      "Value label: the current temperature in figures",
+    ],
+    bestFor: [
+      "Pharmaceutical storage: temperature of a vaccine freezer",
+      "Food processing: temperature of a cooling tank",
+      "Horticulture: air temperature in a greenhouse",
+      "Laboratories: temperature of a cell culture incubator",
+      "Data centers: temperature of a server room",
+    ],
   },
   "realtime-bulb": {
     description:
-      "A bulb is the simplest display there is. It has one light, and its color says whether things are fine. There's no scale to read, and that is what you want when you have fifty of them on a wall. The example is a northern lights alert. The Kp index says how disturbed the Earth's magnetic field is. At 5 or more it counts as a storm, and people far from the poles may see the sky glow. The value here moves at random every second. Color alone isn't enough for everyone, so write the status inside too. When people ask \"how bad?\", use a gauge.",
-    bestFor: {
-      intro: "It answers one question with a color: is it all right?",
-      points: [
-        "IT: is the service up?",
-        "Factories: is the machine running?",
-        "Buildings: is the door closed?",
-        "Healthcare: is the reading in the normal range?",
-        "Logistics: is the shipment on time?",
-      ],
-    },
+      "A real-time bulb gauge shows the state of a live value as the color of a single light. Each color represents a range of values, and the gauge has no scale. The form suits large sets of indicators where only the status matters.\n\nThis example shows an alert for the northern lights, based on the Kp index of disturbance in the Earth's magnetic field. A value of 5 or more counts as a storm, when the lights can be visible far from the poles. The value is simulated and changes at random every second.\n\nSome readers cannot distinguish the colors, so the bulb also needs a value or a status in text. An angular gauge is a better choice when the severity matters.",
+    components: [
+      "Bulb: a single light that represents the current state",
+      "Bulb color: the range of the value, from quiet to storm",
+      "Value label: the current Kp value inside the bulb",
+      "Tooltip: the status in words",
+    ],
+    bestFor: [
+      "Web hosting: availability of each customer site",
+      "Manufacturing: running state of a machine on the shop floor",
+      "Building security: open or closed state of each door",
+      "Healthcare: vital signs of a patient inside or outside the normal range",
+      "Logistics: delivery status of a shipment, on schedule or delayed",
+    ],
   },
   "realtime-cylinder": {
     description:
-      "The level in this glass goes up and down with your data. It's the picture people already have in mind for tanks and stocks, so they understand it without thinking. The example is the tide at Burntcoat Head in Canada, which has the highest tides in the world. In a little over six hours the water climbs 14.5 m and then drains away again. Here that takes under half a minute, and a smooth wave stands in for the real tide. The height of the glass must mean something, such as the capacity. If the level can go below zero, or if its history matters, use a line.",
-    bestFor: {
-      intro: "It shows how full something is at the moment.",
-      points: [
-        "Fuel: a tank at a station",
-        "Water: a reservoir or a boiler",
-        "Warehousing: a silo or a bin",
-        "IT: a disk filling up",
-        "Agriculture: milk in a cooling tank",
-      ],
-    },
+      "A real-time cylinder gauge shows a live value as the level of liquid in a cylinder. The height of the cylinder represents a fixed maximum, such as the capacity of a tank.\n\nThis example shows the tide at Burntcoat Head in Canada, which has the highest tides in the world. The water rises by 14.5 m in a little over six hours and then falls again. The gauge shows each rise in less than half a minute, with a smooth wave in place of the measured tide.\n\nA cylinder gauge does not suit values below zero or values with a relevant history. A line chart is a better choice in both cases.",
+    components: [
+      "Liquid level: the current height of the water above low tide",
+      "Cylinder: the full scale, from 0 to 16 m",
+      "Tick marks: heights in meters beside the cylinder",
+      "Value label: the current height in figures",
+    ],
+    bestFor: [
+      "Fuel retail: volume in the underground tank of a station",
+      "Heating plants: water level in a boiler",
+      "Warehousing: stock level of a bulk material bin",
+      "IT administration: used capacity of a disk",
+      "Dairy farming: volume of milk in a cooling tank",
+    ],
   },
   "bar-chart-race": {
     description:
-      "A ranking that moves. The bars grow and swap places from year to year, and the big number in the corner tells you when you are. It turns a dry table into a story people watch to the end. This one follows solar power in eight countries. In 2014 Germany is ahead. A year later China and the United States have both passed it, and by 2024 China makes 839 TWh, more than the other seven together. A race is for telling a story, not for looking things up. Nobody can compare two years while everything moves. For that, draw the same data as a line chart.",
-    bestFor: {
-      intro: "It tells how the order changed over the years, to people who watch rather than study.",
-      points: [
-        "Marketing: a clip on the history of your market",
-        "Education: the largest cities through the centuries",
-        "Media: the most used apps year by year",
-        "Sales: products by revenue since the launch",
-        "Sport: all-time top scorers, season by season",
-      ],
-    },
+      "A bar chart race is an animated bar chart that shows how a ranking changes over time. The bars grow and exchange positions from year to year. A large figure in the corner states the current year.\n\nThis example shows solar power generation in eight countries from 2014 to 2024. Germany leads in 2014, and both China and the United States pass it a year later. In 2024, China generates 839 TWh, more than the other seven countries combined.\n\nA bar chart race suits presentation rather than analysis, because the values change constantly. A line chart of the same data is a better choice for a comparison of two years.",
+    components: [
+      "Bars: one for each country, with a length that represents its annual generation",
+      "Bar order: the ranking of the countries in the current year",
+      "Country labels: the names at the base of the bars",
+      "Data labels: the generation in terawatt-hours at the end of each bar",
+      "Year figure: the year that the bars represent",
+      "Playback controls: a play button and a slider for the year",
+    ],
+    bestFor: [
+      "Media: most used apps by year in a video report",
+      "Urban studies: population of the largest cities through the centuries",
+      "Marketing: market share of competing brands over a decade",
+      "Product management: revenue by product since the launch",
+      "Sports: career goals of the leading scorers, season by season",
+    ],
   },
   "animated-bubble-chart": {
     description:
-      "Press play, and the bubbles start to travel. Each one sits at the crossing of two measures, its size is a third, and time does the rest. You follow one bubble and see the path it takes. The example shows four comets and Pluto. Watch Hale–Bopp, the big one. It falls toward the Sun faster and faster. Then it swings around and flies off, slower with every year. Pluto hardly moves. People remember such a film, but they can't quote numbers from it. When they need to, freeze a few years and put them side by side, or draw the path as a connected scatter plot.",
-    bestFor: {
-      intro: "It shows how several things move in two directions at once over time.",
-      points: [
-        "Public health: countries by income and life expectancy",
-        "Finance: funds by risk and return over the years",
-        "Retail: products by price and sales during a season",
-        "HR: teams by size and satisfaction since the merger",
-        "Education: schools by size and results over ten years",
-      ],
-    },
+      "An animated bubble chart shows how three measures change over time for several items. The position of a bubble represents two measures, and its size represents the third. The path of a bubble shows the development of one item.\n\nThis example follows four comets and Pluto from 1980 to 2030. Comet Hale–Bopp accelerates toward the Sun until 1997, then moves away and slows down every year. Pluto changes far less in both distance and speed.\n\nAn animation conveys direction and pace but not exact values. A few static years side by side, or a connected scatter plot, are a better choice for detailed reading.",
+    components: [
+      "Bubbles: one for each comet and one for Pluto",
+      "Horizontal axis: the distance from the Sun",
+      "Vertical axis: the speed away from the Sun, negative for a body that approaches",
+      "Bubble size: the time that one orbit takes",
+      "Legend: the color of each body",
+      "Playback controls: a button and a slider that move the bubbles through the years",
+    ],
+    bestFor: [
+      "Public health: income and life expectancy by country",
+      "Fund management: risk and return of each fund by year",
+      "Retail: price and sales volume of each product during a season",
+      "Human resources: size and satisfaction score of each team by year",
+      "Education: size and exam results of each school over ten years",
+    ],
   },
 };

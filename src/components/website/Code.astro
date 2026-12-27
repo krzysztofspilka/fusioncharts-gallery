@@ -1,5 +1,6 @@
 ---
 import { CheckIcon, CopyIcon } from "@/components/Icon";
+import { highlighted } from "@/lib/docs/render";
 
 /** Code to copy. With more than one sample there is a tab for each, which needs no script: radio buttons pick the panel. */
 interface Props {
@@ -24,11 +25,11 @@ const { id, samples } = Astro.props;
     )
   }
   {
-    samples.map(({ lead, code, label }, i) => (
+    samples.map(({ lead, code, label, lang }, i) => (
       <div data-panel={i}>
         <p>{lead}</p>
         <div class="web-snippet">
-          <pre tabindex="0" aria-label={label}><code>{code}</code></pre>
+          <pre tabindex="0" aria-label={label} data-theme="dark"><code set:html={highlighted(code, lang)} /></pre>
           <button type="button" class="web-copy" data-web-copy>
             <CopyIcon size={16} className="web-copy-idle" />
             <CheckIcon size={16} className="web-copy-done" />

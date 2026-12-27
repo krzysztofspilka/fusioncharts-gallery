@@ -1,36 +1,16 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
-import { PAGE_CONTAINER, PageHeader } from "@/components/PageHeader";
-import MarkdownLink from "@/components/MarkdownLink.astro";
-import { withBase } from "@/lib/base-path";
-import { DATA_STORIES, DATA_STORIES_DESCRIPTION, DATA_STORIES_TAGLINE, DATA_STORIES_TITLE, dataStoryHref } from "@/lib/data-stories";
-import { loadStory } from "@/lib/data-stories/load";
-import { ROUTES } from "@/lib/routes";
+import { PAGE_CONTAINER } from "@/components/PageHeader";
+import StoriesTop from "@/components/data-stories/StoriesTop.astro";
+import StoryCards from "@/components/data-stories/StoryCards.astro";
+import { DATA_STORIES_DESCRIPTION, DATA_STORIES_TITLE } from "@/lib/data-stories";
 
-/** The Data stories overview: a tile for every story, with its first number and what it found. */
-const stories = await Promise.all(DATA_STORIES.map(async (story) => ({ ...story, ...(await loadStory(story.slug)) })));
+/** The Data stories overview: what the stories are, and a card for each with a small chart of its finding. */
 ---
 
 <SiteLayout title={DATA_STORIES_TITLE} description={DATA_STORIES_DESCRIPTION}>
   <div class={`${PAGE_CONTAINER} page-room`}>
-    <PageHeader title={DATA_STORIES_TITLE} subtitle={DATA_STORIES_TAGLINE} />
-
-    <div class="mt-5">
-      <MarkdownLink path={ROUTES.dataStories} what="This page" />
-    </div>
-
-    <ul class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        stories.map(({ slug, title, line, headline, figures }, i) => (
-          <li class:list={["pop-tile relative flex h-full flex-col p-6", i === 0 && "sm:col-span-2"]}>
-            <a href={withBase(dataStoryHref(slug))} class:list={["order-2 mt-3 font-bold leading-snug tracking-tight text-ink after:absolute after:inset-0 after:rounded-xl", i === 0 ? "text-3xl" : "text-xl"]} aria-label={`${title}: ${headline}`}>
-              {headline}
-            </a>
-            <span class:list={["order-1 font-extrabold tracking-tight text-brand", i === 0 ? "text-6xl" : "text-4xl"]} aria-hidden="true">{figures[0]?.value}</span>
-            <span class="order-3 mt-2 text-base leading-6 text-muted">{line}</span>
-          </li>
-        ))
-      }
-    </ul>
+    <StoriesTop />
+    <StoryCards />
   </div>
 </SiteLayout>

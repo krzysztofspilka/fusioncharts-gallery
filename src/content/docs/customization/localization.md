@@ -11,7 +11,7 @@ The text on a chart comes from different places, and you translate each one in i
 | --- | --- |
 | Titles and labels | Write them in any language |
 | Numbers and units | Change [the number settings](#write-numbers-the-local-way) |
-| Dates | [Write them as labels](#translate-dates), or set `lang` in FusionTime |
+| Dates | [Write them as labels](#translate-dates), or set `lang` in FusionStock |
 | The export menu | [Set `lang`](#translate-the-chart-s-own-words) |
 | The messages, such as "No data to display" | [Write the words yourself](#translate-the-chart-s-own-words) |
 
@@ -138,7 +138,7 @@ const month = new Intl.DateTimeFormat("fr-FR", { month: "long" });
 const data = rows.map(({ date, value }) => ({ label: month.format(new Date(date)), value }));
 ```
 
-FusionTime writes the dates itself, and `lang` sets their language. It also translates the buttons and the date picker:
+FusionStock writes the dates itself, and `lang` sets their language. It also translates the buttons and the date picker:
 
 ```js example title="Strom aus Wind und Sonne" height=460 try="Language = dataSource.chart.lang: german|english|french|spanish"
 {
@@ -165,7 +165,7 @@ FusionTime writes the dates itself, and `lang` sets their language. It also tran
 }
 ```
 
-`decimalSeparator` and `thousandSeparator` have no effect in FusionTime. Give its axis a `formatter` instead, as in this example.
+`decimalSeparator` and `thousandSeparator` have no effect in FusionStock. Give its axis a `formatter` instead, as in this example.
 
 ## Translate the chart's own words
 
@@ -258,13 +258,13 @@ Words often get longer in translation. "Speed limit" is "Geschwindigkeitsbegrenz
 | The menu stays in English | Write the language in full, such as `lang: "german"` |
 | Numbers lost their decimals | The data has a comma in it. Set `inDecimalSeparator` |
 | Letters such as é turn into odd signs | See [Special characters](/docs/data/special-characters) |
-| FusionTime ignores the separators | Give its axis a `formatter` |
+| FusionStock ignores the separators | Give its axis a `formatter` |
 
 ## Related
 
 ```tiles
 - [Number formats](/docs/customization/numbers) Units, decimals and scales.
 - [Messages](/docs/customization/messages) What a chart says while it loads or has no data.
-- [Dates in FusionTime](/docs/fusiontime/axes) The order and parts of a date.
+- [Dates in FusionStock](/docs/fusionstock/axes) The order and parts of a date.
 - [Export options](/docs/export/options) The menu and its entries.
 ```

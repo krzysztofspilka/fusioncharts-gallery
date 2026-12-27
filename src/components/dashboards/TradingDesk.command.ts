@@ -8,7 +8,7 @@ interface Fn {
 }
 
 const FUNCTIONS: Fn[] = [
-  { code: "CHART", name: "Daily chart", panel: "chart" },
+  { code: "CHART", name: "Price chart", panel: "chart" },
   { code: "INTRA", name: "Intraday chart", panel: "intraday" },
   { code: "BOOK", name: "Order book", panel: "book" },
   { code: "VOL", name: "Option volatility", panel: "vol" },

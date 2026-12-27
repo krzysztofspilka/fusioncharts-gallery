@@ -4,7 +4,7 @@ import { heading, inline, link, section, sentence, table, twin, type MarkdownSit
 import { ROUTES } from "@/lib/routes";
 
 /** The story is the home page. */
-const SHOWCASE_PATH = ROUTES.story;
+const SHOWCASE_PATH = ROUTES.showcase;
 
 function quoteLines(q: Quote): string[] {
   return [`> ${inline(q.text)}`, ">", `> ${q.who}, ${q.work}. ${q.cite}`, ""];
