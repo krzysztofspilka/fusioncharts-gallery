@@ -1,4 +1,5 @@
 import { RIBBON, VERTEX } from "@/components/website/ribbon.shaders";
+import { chipContext } from "@/lib/webgl";
 
 /**
  * Runs the closing's silk ribbon. It draws only while the canvas is on screen and the tab is in front, and gives up
@@ -29,7 +30,7 @@ function compile(gl: WebGL2RenderingContext): WebGLProgram | null {
 
 /** Starts the ribbon and returns the switch for its motion, or null where it can't be drawn. */
 export function startRibbon(canvas: HTMLCanvasElement, moving: boolean): ((on: boolean) => void) | null {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
+  const gl = chipContext(canvas, { alpha: true, antialias: false, depth: false, stencil: false });
   const program = gl && compile(gl);
   if (!gl || !program) return null;
   gl.useProgram(program);

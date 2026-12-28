@@ -31,7 +31,7 @@ export function DashboardPage({ slug, children }: { slug: string; children: Reac
       audience={item.audience}
       fit={item.fit}
       elements={item.elements}
-      next={{ href: dashboardHref(next.slug), title: next.title, label: "Next dashboard", art: <DashboardArt slug={next.slug} className="h-full w-full" /> }}
+      next={{ href: dashboardHref(next.slug), title: next.title, label: "Next dashboard", art: <span className="grid h-full w-full place-items-center art-panel p-1.5"><DashboardArt slug={next.slug} className="h-full w-full" /></span> }}
       path={dashboardHref(slug)}
     >
       {children}

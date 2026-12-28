@@ -1,4 +1,5 @@
 import type { Pack } from "@/lib/catalog";
+import { CITIES_NOTE, CITIES_SOURCES } from "@/lib/real-data/maps-shared";
 import type { Source } from "@/lib/real-data/types";
 import { ROUTES } from "@/lib/routes";
 
@@ -507,11 +508,11 @@ export const MAP_CHART_DEMOS: MapDemo[] = [
     slug: "bubble-map",
     title: "Bubble Map",
     tagline: "Circles sized by value at each location",
-    summary: "A bubble map places a circle on each location and sizes it by a value. This example shows simulated monthly users in four cities.",
+    summary: "A bubble map places a circle on each location and sizes it by a value. This example shows the 82 cities with more than 5 million people.",
     about: [
       "A bubble map represents the value of a location by the size of a circle. A choropleth map gives large countries more visual weight, because they fill more of the picture. On a bubble map, a city stands out for its value and not for the country around it.",
-      "This example shows the monthly active users of four cities. Tokyo has the largest circle, with 150 thousand users. The cities are real, and the user counts are simulated sample data.",
-      "A bubble map is suitable for values that belong to exact places. The circles begin to overlap beyond a few dozen locations. A choropleth map with totals by region is then the better choice.",
+      "This example shows every city with more than 5 million people in 2025, as counted by the United Nations. Jakarta is the largest, with 41.9 million. More than half of the cities are in Asia, and the circles of eastern China and northern India almost join.",
+      "A bubble map is suitable for values that belong to exact places. Circles that overlap remain readable when they are transparent and the small ones lie on top. For totals by country, a choropleth map is the better choice.",
     ],
     bestFor: [
       "Retail: weekly revenue by store for area managers",
@@ -520,14 +521,16 @@ export const MAP_CHART_DEMOS: MapDemo[] = [
       "Seismology: earthquakes by magnitude for monitoring centers",
       "Hospitality: occupied rooms by hotel for revenue managers",
     ],
-    fit: "FusionCharts calculates the size of each circle from its value. The chart settings define the smallest and the largest radius, and every value receives a size between them.",
+    fit: "FusionCharts places each circle by its coordinates on the map and draws it with its own radius and color. The circles keep their proportions when the map changes size.",
     elements: [
-      { name: "Circles", text: "Each circle represents one city, sized by its monthly users. Tokyo is the largest, with 150 thousand." },
-      { name: "City names", text: "The name of each city appears above its circle. The tooltip gives the number of users." },
-      { name: "Quiet land", text: "The countries share one pale color and hold no data, which keeps the emphasis on the circles." },
-      { name: "One color", text: "Every circle has the same color, so size is the only difference between them." },
+      { name: "Circles", text: "Each circle represents one city. Its area represents the population, so a city with twice the people has a circle of twice the area." },
+      { name: "Colors", text: "The color represents the region of the world, which separates neighboring groups of cities." },
+      { name: "City names", text: "Names appear beside some of the best-known cities. The tooltip gives the name and the population of every city." },
+      { name: "Quiet land", text: "The continents share one pale color and hold no data, which keeps the emphasis on the circles." },
     ],
     packs: ["maps"],
+    note: CITIES_NOTE,
+    sources: CITIES_SOURCES,
   },
   {
     slug: "diverging-choropleth",

@@ -7,11 +7,17 @@ import { CUSTOM_RELATIONS } from "@/lib/real-data/custom-relations";
 
 /**
  * Bubble sizes are in pixels, so a layout in axis units only fits when the bubble scale matches the plot. FIT is the plot
- * height divided by the largest bubble's radius at bubbleScale 1, and ASPECT the plot's width over its height, both
- * measured in the chart's frame at full size. A narrower frame draws the bubbles a little smaller, so they never overlap.
+ * height divided by the largest bubble's radius at bubbleScale 1. ASPECT makes the pack wider than high, and SHAPE is the
+ * plot's width over its height in the chart's frame at full size. A narrower frame draws the bubbles a little smaller, so
+ * they never overlap.
  */
 const PACK_FIT = 7.95;
 const PACK_ASPECT = 1.9;
+const PACK_SHAPE = 1.62;
+/** The plot is this much higher than the circles, which leaves room for the title. */
+const PACK_TITLE = 1.11;
+/** The largest circle's radius, in pixels, on a chart 430 pixels high. */
+const PACK_RADIUS = 86;
 
 /** Largest first: each circle is tried against every placed one, all the way round, and keeps the free spot nearest the middle. */
 function pack(radii: number[], gap: number, aspect: number) {
@@ -44,9 +50,23 @@ interface Bands {
   widths: number[];
 }
 
+/** Stars of one color: `points` corners, `inner` the depth between them, and the middle and radius of each star. */
+interface Stars {
+  color: string;
+  points: number;
+  inner: number;
+  at: [x: number, y: number, radius: number][];
+}
+
+/**
+ * Stars and emblems are drawn as paths, where 0,0 is the middle of the bubble and 100 is its radius. FusionCharts reads
+ * letters that touch as one, so a path keeps a space between Z and M.
+ */
 interface Flag {
   stripes: (Bands & { angle: number })[];
   discs: (Bands & { box: number[] })[];
+  stars?: Stars[];
+  emblem?: { color: string; path: string }[];
 }
 
 const THIRDS = [33.3, 33.4, 33.3];
@@ -74,9 +94,26 @@ const ensign = (blue: string, red: string): Flag["stripes"] => [
   { angle: 270, colors: ["none", blue], widths: HALVES },
 ];
 
+/** The depth of a star whose sides line up from corner to corner. */
+const SHARP = 0.382;
+
+/** The Southern Cross: four large stars. */
+const CROSS: [number, number][] = [
+  [42, -66],
+  [42, 38],
+  [14, -12],
+  [68, -26],
+];
+
+/** The fifty stars of the United States in their nine rows, as far as the round edge leaves them whole. */
+const FIFTY = Array.from({ length: 9 }, (_, row) => Array.from({ length: row % 2 ? 5 : 6 }, (_, k): [number, number, number] => [-18 - (row % 2 ? 12.6 : 0) - k * 25.2, -89.2 + row * 10.77, 6.2]))
+  .flat()
+  .filter(([x, y]) => Math.hypot(x, y) < 87);
+
 /**
  * Each team's flag in its official colours, drawn on its bubble. Crosses and saltires are stripes laid over each
- * other, a canton is painted over where the flag has none, and stars, maple leaf, emblem and shield become plain discs.
+ * other, and a canton is painted over where the flag has none. A flag is a rectangle and a bubble is round, so stars and
+ * emblems stand a little closer to the middle than on the flag.
  */
 const FLAGS: Record<string, Flag> = {
   "United States": {
@@ -86,29 +123,43 @@ const FLAGS: Record<string, Flag> = {
       { angle: 270, colors: ["none", "#FFFFFF", "#B22234", "#FFFFFF", "#B22234", "#FFFFFF", "#B22234"], widths: [53.85, ...Array.from({ length: 6 }, () => STRIPE)] },
     ],
     discs: [],
+    stars: [{ color: "#FFFFFF", points: 5, inner: SHARP, at: FIFTY }],
   },
-  China: { stripes: [{ angle: 0, colors: ["#EE1C25"], widths: [100] }], discs: [{ box: [-1, -1, 0, 0], colors: ["#FFFF00", "none"], widths: [45, 55] }] },
+  China: { stripes: [{ angle: 0, colors: ["#EE1C25"], widths: [100] }], discs: [], stars: [{ color: "#FFFF00", points: 5, inner: SHARP, at: [[-46, -36, 27], [-4, -66, 9], [16, -48, 9], [16, -20, 9], [-4, -2, 9]] }] },
   "Great Britain": { stripes: unionJack("#012169", "#C8102E"), discs: [] },
   France: { stripes: [{ angle: 0, colors: ["#0055A4", "#FFFFFF", "#EF4135"], widths: THIRDS }], discs: [] },
   Australia: {
     stripes: ensign("#012169", "#E4002B"),
-    discs: [
-      { box: [-1, 0, 0, 1], colors: ["#FFFFFF", "none"], widths: [50, 50] },
-      { box: [0, -1, 1, 0], colors: ["#FFFFFF", "none"], widths: [30, 70] },
-      { box: [0, 0, 1, 1], colors: ["#FFFFFF", "none"], widths: [30, 70] },
+    discs: [],
+    stars: [
+      { color: "#FFFFFF", points: 7, inner: 4 / 9, at: [[-48, 25, 27], ...CROSS.map(([x, y]): [number, number, number] => [x, y, 14])] },
+      { color: "#FFFFFF", points: 5, inner: 4 / 9, at: [[53, 9, 8]] },
     ],
   },
   Japan: { stripes: [], discs: [{ box: WHOLE, colors: ["#BC002D", "#FFFFFF"], widths: [60, 40] }] },
   Italy: { stripes: [{ angle: 0, colors: ["#009246", "#FFFFFF", "#CE2B37"], widths: THIRDS }], discs: [] },
   Netherlands: { stripes: [{ angle: 270, colors: ["#AE1C28", "#FFFFFF", "#21468B"], widths: THIRDS }], discs: [] },
   Germany: { stripes: [{ angle: 270, colors: ["#000000", "#DD0000", "#FFCE00"], widths: THIRDS }], discs: [] },
-  "South Korea": { stripes: [{ angle: 270, colors: ["#CD2E3A", "#0047A0"], widths: HALVES }], discs: [{ box: WHOLE, colors: ["none", "#FFFFFF"], widths: HALVES }] },
-  Canada: { stripes: [{ angle: 0, colors: ["#D52B1E", "#FFFFFF", "#D52B1E"], widths: [25, 50, 25] }], discs: [{ box: WHOLE, colors: ["#D52B1E", "none"], widths: [35, 65] }] },
+  "South Korea": {
+    stripes: [{ angle: 0, colors: ["#FFFFFF"], widths: [100] }],
+    discs: [],
+    emblem: [
+      { color: "#CD2E3A", path: "M40,0C40,22.1 22.1,40 0,40C-22.1,40 -40,22.1 -40,0C-40,-22.1 -22.1,-40 0,-40C22.1,-40 40,-22.1 40,0Z" },
+      { color: "#0047A0", path: "M-33.3,-22.2C-39.4,-13 -36.9,-0.6 -27.7,5.5C-18.5,11.7 -6.1,9.2 0,0C6.1,-9.2 18.5,-11.7 27.7,-5.5C36.9,0.6 39.4,13 33.3,22.2C21,40.6 -3.8,45.5 -22.2,33.3C-40.6,21 -45.5,-3.8 -33.3,-22.2Z" },
+      { color: "#000000", path: "M-52.4,-13.3L-32.4,-43.3L-37.4,-46.6L-57.4,-16.6Z M-62.4,-20L-42.4,-49.9L-47.4,-53.3L-67.4,-23.3Z M-72.4,-26.6L-52.4,-56.6L-57.4,-59.9L-77.4,-30Z M32.4,43.3L41.6,29.5L46.6,32.9L37.4,46.6Z M43.3,27L52.4,13.3L57.4,16.6L48.3,30.4Z M42.4,49.9L51.6,36.2L56.6,39.5L47.4,53.3Z M53.3,33.7L62.4,20L67.4,23.3L58.2,37Z M52.4,56.6L61.6,42.9L66.6,46.2L57.4,59.9Z M63.2,40.4L72.4,26.6L77.4,30L68.2,43.7Z M-32.4,43.3L-52.4,13.3L-57.4,16.6L-37.4,46.6Z M-42.4,49.9L-51.6,36.2L-56.6,39.5L-47.4,53.3Z M-53.3,33.7L-62.4,20L-67.4,23.3L-58.2,37Z M-52.4,56.6L-72.4,26.6L-77.4,30L-57.4,59.9Z M52.4,-13.3L43.3,-27L48.3,-30.4L57.4,-16.6Z M41.6,-29.5L32.4,-43.3L37.4,-46.6L46.6,-32.9Z M62.4,-20L42.4,-49.9L47.4,-53.3L67.4,-23.3Z M72.4,-26.6L63.2,-40.4L68.2,-43.7L77.4,-30Z M61.6,-42.9L52.4,-56.6L57.4,-59.9L66.6,-46.2Z" },
+    ],
+  },
+  Canada: {
+    stripes: [{ angle: 0, colors: ["#D52B1E", "#FFFFFF", "#D52B1E"], widths: [18, 64, 18] }],
+    discs: [],
+    emblem: [{ color: "#D52B1E", path: "M-2.6,58.9L-1.3,33.9L-4.5,31L-29.5,35.4L-26.1,26.1L-26.7,24L-54,1.9L-47.8,-1L-46.9,-3.3L-52.3,-19.9L-36.5,-16.5L-34.4,-17.7L-31.4,-24.8L-19.1,-11.6L-15.9,-13.3L-21.8,-43.8L-12.3,-38.4L-9.6,-39.1L0,-58.1L9.6,-39.1L12.3,-38.4L21.8,-43.8L15.9,-13.3L19.1,-11.6L31.4,-24.8L34.4,-17.7L36.5,-16.5L52.3,-19.9L46.9,-3.3L47.8,-1L54,1.9L26.7,24L26.1,26.1L29.5,35.4L4.5,31L1.3,33.9L2.6,58.9Z" }],
+  },
   "New Zealand": {
     stripes: ensign("#00247D", "#CC142B"),
-    discs: [
-      { box: [0, -1, 1, 0], colors: ["#CC142B", "#FFFFFF", "none"], widths: [30, 12, 58] },
-      { box: [0, 0, 1, 1], colors: ["#CC142B", "#FFFFFF", "none"], widths: [30, 12, 58] },
+    discs: [],
+    stars: [
+      { color: "#FFFFFF", points: 5, inner: SHARP, at: CROSS.map(([x, y]) => [x, y, 21]) },
+      { color: "#CC142B", points: 5, inner: SHARP, at: CROSS.map(([x, y]) => [x, y, 14]) },
     ],
   },
   Brazil: {
@@ -118,11 +169,25 @@ const FLAGS: Record<string, Flag> = {
       { angle: 135, colors: ["#009C3B", "none", "#009C3B"], widths: [27.5, 45, 27.5] },
     ],
     discs: [{ box: WHOLE, colors: ["#002776", "none"], widths: HALVES }],
+    emblem: [{ color: "#FFFFFF", path: "M-48.4,-12.6Q6.3,-22.2 47.7,14.9L49.5,7Q8,-27.9 -45.7,-20.2Z" }],
   },
   Hungary: { stripes: [{ angle: 270, colors: ["#CD2A3E", "#FFFFFF", "#436F4D"], widths: THIRDS }], discs: [] },
   Spain: { stripes: [{ angle: 270, colors: ["#AA151B", "#F1BF00", "#AA151B"], widths: [25, 50, 25] }], discs: [] },
-  Uzbekistan: { stripes: [{ angle: 270, colors: ["#0099B5", "#CE1126", "#FFFFFF", "#CE1126", "#1EB53A"], widths: [32.6, 2.2, 30.4, 2.2, 32.6] }], discs: [] },
-  Iran: { stripes: [{ angle: 270, colors: ["#239F40", "#FFFFFF", "#DA0000"], widths: THIRDS }], discs: [{ box: WHOLE, colors: ["#DA0000", "none"], widths: [22, 78] }] },
+  Uzbekistan: {
+    stripes: [{ angle: 270, colors: ["#0099B5", "#CE1126", "#FFFFFF", "#CE1126", "#1EB53A"], widths: [32.6, 2.2, 30.4, 2.2, 32.6] }],
+    discs: [],
+    emblem: [
+      { color: "#FFFFFF", path: "M-31,-65C-31,-56.7 -37.7,-50 -46,-50C-54.3,-50 -61,-56.7 -61,-65C-61,-73.3 -54.3,-80 -46,-80C-37.7,-80 -31,-73.3 -31,-65Z" },
+      { color: "#0099B5", path: "M-26,-65C-26,-57.8 -31.8,-52 -39,-52C-46.2,-52 -52,-57.8 -52,-65C-52,-72.2 -46.2,-78 -39,-78C-31.8,-78 -26,-72.2 -26,-65Z" },
+    ],
+    // Twelve stars in rows of three, four and five.
+    stars: [{ color: "#FFFFFF", points: 5, inner: SHARP, at: [3, 4, 5].flatMap((n, row) => Array.from({ length: n }, (_, k): [number, number, number] => [38 - k * 13, -79 + row * 13.5, 4])) }],
+  },
+  Iran: {
+    stripes: [{ angle: 270, colors: ["#239F40", "#FFFFFF", "#DA0000"], widths: THIRDS }],
+    discs: [],
+    emblem: [{ color: "#DA0000", path: "M0,-17L2.4,-9L2.4,16L0,21L-2.4,16L-2.4,-9Z M5,-15C15,-7 15,8 4,16C9,7 9,-6 5,-15Z M-5,-15C-15,-7 -15,8 -4,16C-9,7 -9,-6 -5,-15Z M11,-18C28,-7 26,13 9,20C19,9 20,-6 11,-18Z M-11,-18C-28,-7 -26,13 -9,20C-19,9 -20,-6 -11,-18Z M-5,-24C-4,-21 -1,-21 0,-23.5C1,-21 4,-21 5,-24C5,-17.5 1,-18 0,-20C-1,-18 -5,-17.5 -5,-24Z" }],
+  },
   Ukraine: { stripes: [{ angle: 270, colors: ["#0057B7", "#FFD700"], widths: HALVES }], discs: [] },
   Sweden: {
     stripes: [
@@ -133,7 +198,13 @@ const FLAGS: Record<string, Flag> = {
   },
   Kenya: {
     stripes: [{ angle: 270, colors: ["#000000", "#FFFFFF", "#BB0000", "#FFFFFF", "#006600"], widths: [30, 5, 30, 5, 30] }],
-    discs: [{ box: WHOLE, colors: ["#BB0000", "#000000", "none"], widths: [16, 14, 70] }],
+    discs: [],
+    emblem: [
+      { color: "#FFFFFF", path: "M-25.9,36.8L19.4,-27.1L23.5,-28.8L27,-40L17.6,-33L17.3,-28.6L-28.1,35.2Z M28.1,35.2L-17.3,-28.6L-17.6,-33L-27,-40L-23.5,-28.8L-19.4,-27.1L25.9,36.8Z" },
+      { color: "#000000", path: "M0,-34Q30,0 0,34Q-30,0 0,-34Z" },
+      { color: "#BB0000", path: "M0,-34Q15,0 0,34Q-15,0 0,-34Z" },
+      { color: "#FFFFFF", path: "M0,-13Q6,0 0,13Q-6,0 0,-13Z" },
+    ],
   },
   Belgium: { stripes: [{ angle: 0, colors: ["#000000", "#FDDA24", "#EF3340"], widths: THIRDS }], discs: [] },
   Poland: { stripes: [{ angle: 270, colors: ["#FFFFFF", "#DC143C"], widths: HALVES }], discs: [] },
@@ -166,19 +237,39 @@ function flagShapes(i: number, flag: Flag) {
   }));
 }
 
+/** A star as a path, its first corner up. */
+const star = ([x, y, r]: number[], points: number, inner: number) =>
+  `M${Array.from({ length: 2 * points }, (_, k) => {
+    const angle = (k * Math.PI) / points;
+    const far = k % 2 ? r * inner : r;
+    return `${(x + far * Math.sin(angle)).toFixed(2)},${(y - far * Math.cos(angle)).toFixed(2)}`;
+  }).join("L")}Z`;
+
+/** A flag's emblem and stars as annotations on bubble `i`, whose radius is `size` pixels on a chart 430 pixels high. */
+const flagMarks = (i: number, flag: Flag, size: number) =>
+  [...(flag.emblem ?? []), ...(flag.stars ?? []).map((s) => ({ color: s.color, path: s.at.map((at) => star(at, s.points, s.inner)).join(" ") }))].map((m) => ({
+    type: "path",
+    x: `$dataset.0.set.${i}.x`,
+    y: `$dataset.0.set.${i}.y`,
+    path: m.path.replace(/-?\d+(\.\d+)?/g, (n) => ((Number(n) * size) / 100).toFixed(2)),
+    color: m.color,
+    borderThickness: "0",
+  }));
+
 /** A flag's entry in the Code tab's table: on one line when it is short, else one layer to a line. */
 function flagCode(name: string, flag: Flag): string {
   const code = (v: unknown) =>
     json(v)
       .replace(/"(\w+)":/g, "$1: ")
-      .replace(/,(?=["\w[{-])/g, ", ")
+      .replace(/,(?=["\w[{-])(?![^"]*Z")/g, ", ")
       .replace(/\{/g, "{ ")
       .replace(/\}/g, " }");
+  const marks = { ...(flag.stars && { stars: flag.stars }), ...(flag.emblem && { emblem: flag.emblem }) };
   const short = `  { name: ${json(name)}, stripes: ${code(flag.stripes)}, discs: ${code(flag.discs)} },`;
-  if (short.length <= 150) return short;
+  if (short.length <= 150 && !Object.keys(marks).length) return short;
   const layers = (key: string, entries: unknown[]) =>
     entries.length ? [`    ${key}: [`, ...entries.map((l) => `      ${code(l)},`), "    ],"] : [`    ${key}: [],`];
-  return ["  {", `    name: ${json(name)},`, ...layers("stripes", flag.stripes), ...layers("discs", flag.discs), "  },"].join("\n");
+  return ["  {", `    name: ${json(name)},`, ...layers("stripes", flag.stripes), ...layers("discs", flag.discs), ...Object.entries(marks).flatMap(([key, entries]) => layers(key, entries)), "  },"].join("\n");
 }
 
 /** One circle per team, its area the team's medals, painted with the team's flag. */
@@ -189,11 +280,20 @@ export const packedBubble: Builder = (ctx) => {
   const gap = 0.04;
   const radii = items.map((d) => Math.sqrt(d.value / items[0].value));
   const placed = pack(radii, gap, PACK_ASPECT);
-  const half = Math.max(...placed.map((p, i) => Math.max(Math.abs(p.y), Math.abs(p.x) / PACK_ASPECT) + radii[i])) + 0.05;
-  const width = half * PACK_ASPECT;
+  const reach = (axis: "x" | "y", sign: 1 | -1) => Math.max(...placed.map((p, i) => sign * p[axis] + radii[i])) + 0.05;
+  const [left, right, bottom, top] = [reach("x", -1), reach("x", 1), reach("y", -1), reach("y", 1)];
+  const height = Math.max((bottom + top) * PACK_TITLE, (left + right) / PACK_SHAPE);
+  const width = height * PACK_SHAPE;
+  const middle = { x: (width + left - right) / 2, y: (height / PACK_TITLE + bottom - top) / 2 };
   const options = chart(ctx, {
     ...blankAxes,
     ...copyAttrs(set.copy, false),
+    // The canvas is the whole chart, with the title over its top, so everything in it keeps its proportions at any size.
+    chartTopMargin: "6",
+    chartBottomMargin: "0",
+    chartLeftMargin: "0",
+    chartRightMargin: "0",
+    captionPadding: "-60",
     showLegend: "0",
     plotFillAlpha: "0",
     plotFillHoverAlpha: "0",
@@ -212,6 +312,8 @@ export const packedBubble: Builder = (ctx) => {
     valueBorderPadding: "4",
   });
   const fmt = unitText(set.copy);
+  const named = items.slice(0, 9);
+  const toolText = (d: (typeof items)[number]) => `<b>${d.name}</b><br/>${d.group}: ${d.value}${unit}<br/>Gold: ${d.gold}<br/>Silver: ${d.silver}<br/>Bronze: ${d.bronze}`;
   return {
     config: {
       type: ctx.meta.type,
@@ -219,28 +321,47 @@ export const packedBubble: Builder = (ctx) => {
         chart: {
           ...options,
           xAxisMinValue: "0",
-          xAxisMaxValue: (2 * width).toFixed(3),
+          xAxisMaxValue: width.toFixed(3),
           yAxisMinValue: "0",
-          yAxisMaxValue: (2 * half).toFixed(3),
-          bubbleScale: (PACK_FIT / (2 * half)).toFixed(3),
+          yAxisMaxValue: height.toFixed(3),
+          bubbleScale: (PACK_FIT / height).toFixed(3),
         },
         dataset: [
           {
-            showValues: "1",
+            showValues: "0",
             // The nova themes give each bubble series a ring in its palette colour, so the neutral ring is set here.
             plotBorderColor: ctx.ink.text,
-            // Big bubbles carry their name on a label box, about 6 px a letter and 20 px tall; `minRadiusForValue` hides
-            // the name when the box no longer fits inside the bubble, as on a phone.
             data: items.map((d, i) => ({
-              x: (placed[i].x + width).toFixed(3),
-              y: (placed[i].y + half).toFixed(3),
+              x: (placed[i].x + middle.x).toFixed(3),
+              y: (placed[i].y + middle.y).toFixed(3),
               z: String(d.value),
-              ...(radii[i] > 0.42 ? { displayValue: d.name, minRadiusForValue: String(Math.ceil(Math.hypot(d.name.length * 3 + 4, 10))) } : { showValue: "0" }),
-              toolText: `<b>${d.name}</b><br/>${d.group}: ${d.value}${unit}<br/>Gold: ${d.gold}<br/>Silver: ${d.silver}<br/>Bronze: ${d.bronze}`,
+              toolText: toolText(d),
+            })),
+          },
+          {
+            showValues: "1",
+            plotBorderAlpha: "0",
+            plotBorderHoverAlpha: "0",
+            // The largest teams carry their name at the foot of their flag, on a small clear bubble of its own. The name
+            // is a label box, about 6 px a letter and 20 px tall; `minRadiusForValue` hides it when the box no longer fits
+            // inside the flag, as on a phone.
+            data: named.map((d, i) => ({
+              x: (placed[i].x + middle.x).toFixed(3),
+              y: (placed[i].y + middle.y - radii[i] * 0.7).toFixed(3),
+              z: String(d.value / 25),
+              displayValue: d.name,
+              minRadiusForValue: String(Math.ceil(Math.hypot(d.name.length * 3 + 4, 10) / 5)),
+              toolText: toolText(d),
             })),
           },
         ],
-        annotations: { groups: [{ id: "flags", items: items.flatMap((d, i) => flagShapes(i, FLAGS[d.name])) }] },
+        annotations: {
+          groups: [
+            { id: "flags", items: items.flatMap((d, i) => flagShapes(i, FLAGS[d.name])) },
+            // Paths are sized for a chart 430 px high, and grow and shrink with it.
+            { id: "emblems", origW: "445", origH: "430", items: items.flatMap((d, i) => flagMarks(i, FLAGS[d.name], radii[i] * PACK_RADIUS)) },
+          ],
+        },
       },
       code: {
         before: [
@@ -253,6 +374,8 @@ export const packedBubble: Builder = (ctx) => {
           `const options = ${JSON.stringify(options, null, 2)};`,
           `const fit = ${PACK_FIT};`,
           `const aspect = ${PACK_ASPECT};`,
+          `const shape = ${PACK_SHAPE};`,
+          `const title = ${PACK_TITLE};`,
           `const gap = ${gap};`,
           "const radii = items.map((d) => Math.sqrt(d.value / items[0].value));",
           "const placed = radii.map(() => ({ x: 0, y: 0 }));",
@@ -270,31 +393,59 @@ export const packedBubble: Builder = (ctx) => {
           "  }",
           "  placed[i] = { x: best.x, y: best.y };",
           "}",
-          "const half = Math.max(...placed.map((p, i) => Math.max(Math.abs(p.y), Math.abs(p.x) / aspect) + radii[i])) + 0.05;",
-          "const width = half * aspect;",
+          "const xs = placed.map((p) => p.x);",
+          "const ys = placed.map((p) => p.y);",
+          "const reach = (along = xs, sign = 1) => Math.max(...along.map((v, i) => sign * v + radii[i])) + 0.05;",
+          "const [left, right, bottom, top] = [reach(xs, -1), reach(xs, 1), reach(ys, -1), reach(ys, 1)];",
+          "const height = Math.max((bottom + top) * title, (left + right) / shape);",
+          "const width = height * shape;",
+          "const middle = { x: (width + left - right) / 2, y: (height / title + bottom - top) / 2 };",
+          `const toolText = (d = items[0]) => \`<b>\${d.name}</b><br/>\${d.group}: \${d.value}${unit}<br/>Gold: \${d.gold}<br/>Silver: \${d.silver}<br/>Bronze: \${d.bronze}\`;`,
+          "const star = (at = [0, 0, 0], points = 5, inner = 0.4) => {",
+          "  const [x, y, r] = at;",
+          "  const corners = Array.from({ length: 2 * points }, (_, k) => {",
+          "    const angle = (k * Math.PI) / points;",
+          "    const far = k % 2 ? r * inner : r;",
+          "    return `${(x + far * Math.sin(angle)).toFixed(2)},${(y - far * Math.cos(angle)).toFixed(2)}`;",
+          "  });",
+          '  return `M${corners.join("L")}Z`;',
+          "};",
+          `const scaled = (path = "", i = 0) => path.replace(/-?\\d+(\\.\\d+)?/g, (n) => ((Number(n) * radii[i] * ${PACK_RADIUS}) / 100).toFixed(2));`,
         ].join("\n"),
         fields: {
           chart: [
             "{",
             "    ...options,",
             '    xAxisMinValue: "0",',
-            "    xAxisMaxValue: (2 * width).toFixed(3),",
+            "    xAxisMaxValue: width.toFixed(3),",
             '    yAxisMinValue: "0",',
-            "    yAxisMaxValue: (2 * half).toFixed(3),",
-            "    bubbleScale: (fit / (2 * half)).toFixed(3),",
+            "    yAxisMaxValue: height.toFixed(3),",
+            "    bubbleScale: (fit / height).toFixed(3),",
             "  }",
           ].join("\n"),
           dataset: [
             "[",
             "    {",
-            '      showValues: "1",',
+            '      showValues: "0",',
             `      plotBorderColor: ${json(ctx.ink.text)},`,
             "      data: items.map((d, i) => ({",
-            "        x: (placed[i].x + width).toFixed(3),",
-            "        y: (placed[i].y + half).toFixed(3),",
+            "        x: (placed[i].x + middle.x).toFixed(3),",
+            "        y: (placed[i].y + middle.y).toFixed(3),",
             "        z: String(d.value),",
-            '        ...(radii[i] > 0.42 ? { displayValue: d.name, minRadiusForValue: String(Math.ceil(Math.hypot(d.name.length * 3 + 4, 10))) } : { showValue: "0" }),',
-            `        toolText: \`<b>\${d.name}</b><br/>\${d.group}: \${d.value}${unit}<br/>Gold: \${d.gold}<br/>Silver: \${d.silver}<br/>Bronze: \${d.bronze}\`,`,
+            "        toolText: toolText(d),",
+            "      })),",
+            "    },",
+            "    {",
+            '      showValues: "1",',
+            '      plotBorderAlpha: "0",',
+            '      plotBorderHoverAlpha: "0",',
+            "      data: items.slice(0, 9).map((d, i) => ({",
+            "        x: (placed[i].x + middle.x).toFixed(3),",
+            "        y: (placed[i].y + middle.y - radii[i] * 0.7).toFixed(3),",
+            "        z: String(d.value / 25),",
+            "        displayValue: d.name,",
+            "        minRadiusForValue: String(Math.ceil(Math.hypot(d.name.length * 3 + 4, 10) / 5)),",
+            "        toolText: toolText(d),",
             "      })),",
             "    },",
             "  ]",
@@ -325,6 +476,23 @@ export const packedBubble: Builder = (ctx) => {
             '              .join(","),',
             '            fillAlpha: l.colors.flatMap((c) => (c === "none" ? [0, 0] : [100, 100])).join(","),',
             '            fillRatio: l.widths.flatMap((w) => [0, w]).join(","),',
+            "          }));",
+            "        }),",
+            "      },",
+            "      {",
+            '        id: "emblems",',
+            '        origW: "445",',
+            '        origH: "430",',
+            "        items: flags.flatMap((f) => {",
+            "          const i = items.findIndex((d) => d.name === f.name);",
+            '          const stars = (f.stars ?? []).map((s) => ({ color: s.color, path: s.at.map((at) => star(at, s.points, s.inner)).join(" ") }));',
+            "          return [...(f.emblem ?? []), ...stars].map((m) => ({",
+            '            type: "path",',
+            "            x: `$dataset.0.set.${i}.x`,",
+            "            y: `$dataset.0.set.${i}.y`,",
+            "            path: scaled(m.path, i),",
+            "            color: m.color,",
+            '            borderThickness: "0",',
             "          }));",
             "        }),",
             "      },",

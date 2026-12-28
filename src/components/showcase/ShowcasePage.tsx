@@ -119,7 +119,7 @@ export function ShowcasePage({
             style={next.tone}
             className="pop-tile dash-tile group flex w-full items-center gap-4 p-3 md:w-96"
           >
-            <span className="grid h-14 w-24 shrink-0 place-items-center rounded-lg art-panel p-1.5">{next.art}</span>
+            <span className="h-14 w-24 shrink-0 overflow-hidden rounded-lg">{next.art}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-note font-medium text-muted">{next.label}</span>
               <span className="block text-base font-bold leading-6 text-ink">{next.title}</span>

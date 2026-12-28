@@ -90,7 +90,7 @@ export const CHAPTERS: ChapterCopy[] = [
     headline: "The Earth formed",
     line: "Our story began.",
     scene: "earth",
-    // Earth's history squeezed into one day, then a zoom into its last minute. Each line names what its zoom shows.
+    // Earth's history squeezed into one day, then its last minute opened under it. Each line names what is new.
     screens: [
       { scene: "earth-day", chart: true, focus: 0, line: "If the Earth's history were one day, everything human would happen just before midnight." },
       { scene: "earth-day", chart: true, focus: 1, line: "Our species would arrive about 6 seconds before midnight." },

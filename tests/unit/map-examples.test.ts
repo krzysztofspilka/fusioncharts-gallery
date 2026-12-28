@@ -6,6 +6,8 @@ import { MAX_DAYS, MODELS, pathRuns, positionAt } from "@/components/map-demos/R
 import { buildDemo, loadAllBuilders } from "@/lib/builders";
 import { MAP_CHART_DEMOS, MAP_DEMOS, MAP_EXAMPLES } from "@/lib/map-demos";
 import { siteOf } from "@/lib/real-data";
+import { CUSTOM_RELATIONS } from "@/lib/real-data/custom-relations";
+import { MAPS } from "@/lib/real-data/maps";
 
 const hm = (d: number, h: number, m: number) => d * 24 + h + m / 60;
 
@@ -99,5 +101,41 @@ describe("what each map example says about its data", () => {
       expect(demo?.sources, d.slug).toBeUndefined();
       expect(demo?.source, d.slug).toMatch(/^Simulated data: \S/);
     }
+  });
+});
+
+describe("the Bubble Map", () => {
+  beforeAll(loadAllBuilders);
+
+  it("shows every city of the United Nations' list, sized by area and colored by region", () => {
+    const { cities } = MAPS["bubble-map"].data;
+    // 33 cities with more than 10 million people, and 49 with 5 to 10 million.
+    expect(cities.filter((c) => c.people > 10_000)).toHaveLength(33);
+    expect(cities).toHaveLength(82);
+    expect(new Set(cities.map((c) => c.region)).size).toBe(8);
+
+    const { markers } = buildDemo("bubble-map", "light")!.config.dataSource as unknown as { markers: { shapes: { id: string; fillColor: string }[]; items: { id: string; radius: string; shapeId: string }[] } };
+    expect(markers.items).toHaveLength(82);
+    expect(new Set(markers.shapes.map((s) => s.fillColor)).size).toBe(8);
+    for (const [i, item] of markers.items.entries()) {
+      expect(markers.shapes.some((s) => s.id === item.shapeId), item.id).toBe(true);
+      // The area follows the population, within the rounding of a radius.
+      expect((Number(item.radius) / Number(markers.items[0].radius)) ** 2, item.id).toBeCloseTo(cities[i].people / cities[0].people, 1);
+    }
+  });
+});
+
+describe("the flags of the packed bubbles", () => {
+  beforeAll(loadAllBuilders);
+
+  it("give each star its real number of points", () => {
+    const { annotations } = buildDemo("packed-bubble", "light")!.config.dataSource as unknown as { annotations: { groups: { id: string; items: { x: string; path?: string }[] }[] } };
+    const emblems = annotations.groups.find((g) => g.id === "emblems")!.items;
+    // A star's outline has a corner for each point and one between each two.
+    const points = (team: number) => emblems.filter((m) => m.x === `$dataset.0.set.${team}.x`).flatMap((m) => m.path!.split(" ").map((star) => star.split("L").length / 2));
+    const teams = CUSTOM_RELATIONS["packed-bubble"].data.teams.map((t) => t.name);
+    // Australia: the Commonwealth Star and four of the Southern Cross have seven points, and the smallest has five.
+    expect(points(teams.indexOf("Australia"))).toEqual([7, 7, 7, 7, 7, 5]);
+    expect(points(teams.indexOf("China"))).toEqual([5, 5, 5, 5, 5]);
   });
 });

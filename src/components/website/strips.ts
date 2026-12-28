@@ -1,5 +1,6 @@
 import { SHAPES, STRIPS, STRIPS_FRAGMENT, STRIPS_VERTEX, type Shape } from "@/components/website/strips.shaders";
 import { BROAD, LONG, water } from "@/components/website/water";
+import { chipContext } from "@/lib/webgl";
 
 /**
  * Draws the nine strips on a canvas. A page says which two shapes to show and how far along the change is, and where
@@ -123,7 +124,7 @@ function grid(gl: WebGL2RenderingContext, made: WebGLProgram): number {
 
 /** Returns null where the strips can't be drawn, or only without a graphics chip. `onStill` runs if they have to stop later. */
 export function startStrips(canvas: HTMLCanvasElement, first: View, landUrl: string, moving: boolean, onStill: () => void): Strips | null {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, depth: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
+  const gl = chipContext(canvas, { alpha: true, antialias: true, depth: true });
   if (!gl) return null;
   const made = program(gl);
   if (!made) return null;

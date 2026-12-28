@@ -249,7 +249,7 @@ Dashboards are laid out for the site's content width of about 1,200 px. Small pa
 
 1. Add an entry to `src/lib/map-demos.ts`, with its copy and `packs`.
 2. Create `src/components/map-demos/<Name>.tsx` with a default export, and add it to `registry.tsx`.
-3. Add tile art in `src/components/map-demos/art/`, and a case in `MapDemoArt.tsx`. Draw it with the parts in `art/kit.tsx`, so it matches the other tiles.
+3. Add its picture to `src/components/map-demos/MapDemoArt.tsx`, drawn with the parts in `art/kit.tsx`: soft land and one or two bold shapes, without panels, legends or small text.
 4. Run the tests. `tests/map-demos.spec.ts` renders every entry.
 
 The tiles draw real outlines from `art/geo.ts`, which `scripts/map-tile-geo.mjs` writes from world-atlas and the FusionCharts usa map. To add a place or a region, change the script and run `pnpm gen:map-tiles`. Tiles never load TopoJSON in the browser.

@@ -1,11 +1,20 @@
 /*
- * Map tile art. Tiles stay still until hovered through the `.dash-tile` rule in global.css, and most motion reuses
- * its `dash-*` classes. This file adds what only maps need.
+ * Map tile art. Tiles stay still until hovered through the `.dash-tile` rule in global.css.
  */
 
-/* Moves an element along its CSS `offset-path`, such as a satellite and its footprint along the ground track. */
+.art {
+  --map-ground: color-mix(in oklab, var(--map-land, #8a6cff) 10%, #ffffff);
+  --map-mark: #1c1440;
+  --map-stroke: color-mix(in oklab, var(--map-land, #8a6cff) 88%, #1c1440);
+}
+:global([data-theme="dark"]) .art {
+  --map-ground: color-mix(in oklab, var(--map-land, #8a6cff) 13%, #0d0f15);
+  --map-mark: #ffffff;
+  --map-stroke: var(--map-line, #b9a8ff);
+}
+
+/* Moves an element along its CSS `offset-path`, such as a plane along its route. */
 .travel {
-  offset-rotate: 0deg;
   animation: map-travel 9s linear infinite;
 }
 
@@ -15,6 +24,37 @@
   }
   to {
     offset-distance: 100%;
+  }
+}
+
+.ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-ripple 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes map-ripple {
+  from {
+    opacity: 0.7;
+    scale: 0.45;
+  }
+  to {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+/* Turns a storm around its own middle. */
+.spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-spin 5s linear infinite;
+}
+
+@keyframes map-spin {
+  to {
+    rotate: -360deg;
   }
 }
 

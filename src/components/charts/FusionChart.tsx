@@ -260,7 +260,8 @@ const PIES = new Set(["pie2d", "pie3d", "doughnut2d", "doughnut3d"]);
  * notice, so the chart keeps a margin over it. A Sankey diagram zoomed out to fit gets a larger legend and, when its
  * nodes stand in columns with room between them, larger node labels, so they stay legible once the frame shrinks them.
  * A vertical one prints its labels inside its nodes, which have no more room. The labels beside a pie would leave it a
- * third of the width, so a pie with a legend, which names every slice and its share, goes without them.
+ * third of the width, so a pie with a legend, which names every slice and its share, goes without them. The names beside
+ * the markers of a map keep their size while the map shrinks, so they would cover each other; the tooltips name them.
  */
 function onPhone(chart: Record<string, unknown>, type: string, zoomed: boolean): Record<string, unknown> {
   const own = Number(chart.chartBottomMargin ?? 0);
@@ -271,6 +272,7 @@ function onPhone(chart: Record<string, unknown>, type: string, zoomed: boolean):
     ...chart,
     chartBottomMargin: String(margin),
     ...(PIES.has(type) && chart.showLegend !== "0" ? { showLabels: "0", showValues: "0" } : {}),
+    ...(chart.showMarkerLabels === "1" ? { showMarkerLabels: "0" } : {}),
     ...(sankey ? { legendItemFontSize: "14" } : {}),
     ...(sankey && chart.orientation !== "vertical" ? { nodeLabelFontSize: "13" } : {}),
   };

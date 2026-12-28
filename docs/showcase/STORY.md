@@ -141,7 +141,7 @@ Two scenes go beyond the globe:
 
 - **The Moon at true scale.** Scenes with `lunar` move the Earth to where the whole Earth–Moon gap fits on screen (`LUNAR` and `MOON` in `layout.ts`); the Moon is drawn at 60.3 Earth radii and 27% of the Earth's size, across the screen on wide screens and up it on narrow ones. `trace` draws the line from the Earth to the Moon.
 
-- **The one-day gauge.** The seconds zooms run forward from minus the zoom's length to 0 at midnight: FusionCharts places a linear gauge's trend labels as if a reversed scale were not reversed, so the scale is never reversed.
+- **The one-day gauge.** The day of 24 hours stays on the screen. At the second line its last minute opens under it as a second gauge, joined by a beam that spreads from midnight, so the reader sees where the minute sits in the day. Both scales read as a clock: 0:00 to 24:00, then 23:59:00 to midnight. A gauge can't write 23:59:20 under its scale, so `DayChart` writes the minute's times itself, over the ticks that FusionCharts drew.
 
 To add a screen: add it to a chapter's `screens` in `copy.ts` with a new scene key, add that key to `SCENES`, and, if it names a new thing, add a uniform to `SKY_FRAG` and set it in `Stage.render`. Keep to the budget: measure idle CPU with the browser's own process tree, not every Chromium on the machine.
 

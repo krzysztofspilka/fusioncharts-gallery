@@ -112,9 +112,6 @@ function build(seed: number) {
     /** Flights a week on four long-haul routes. */
     routeFlights: [84, 21, 28, 14].map(j.int),
 
-    /** Monthly active users (thousands) in four cities. */
-    cityUsers: [90, 120, 150, 60].map(j.int),
-
     /** Revenue ($K) by world region and quarter. */
     regionQuarters: [
       { id: "NA", name: "North America", quarters: [412, 438, 455, 497] },

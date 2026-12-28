@@ -503,7 +503,30 @@ body:has(.story[data-gl="software"]) .bar {
 .story-plot {
   position: absolute;
   transform: translateY(0);
-  transition: transform 2400ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 2400ms cubic-bezier(0.16, 1, 0.3, 1), top 900ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+/* The beam from midnight on the day to the minute it opens. */
+.story-beam {
+  position: absolute;
+  inset: 0;
+  fill: rgb(165 140 255 / 0.16);
+  animation: story-beam 900ms ease both;
+}
+/* The minute's times, in the size and color of the day's scale. */
+.story-beam text {
+  fill: #c9c6e6;
+  font: 400 0.9375rem var(--font-sans);
+  text-anchor: middle;
+}
+@media (width < 64rem) {
+  .story-beam text {
+    font-size: 0.75rem;
+  }
+}
+@keyframes story-beam {
+  from {
+    opacity: 0;
+  }
 }
 .story-figure[data-show="false"] .story-plot {
   transform: translateY(24px);
@@ -687,6 +710,7 @@ body:has(.story[data-gl="software"]) .bar {
 
 @media (prefers-reduced-motion: reduce) {
   .story-cue,
+  .story-beam,
   .story-opening .story-quote,
   .story-opening .story-h1 {
     animation: none;

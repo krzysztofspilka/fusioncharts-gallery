@@ -26,7 +26,7 @@ export type Figure =
 /** One zoom of the Earth's history as a day: a stretch of the clock, read up to midnight, and what happens in it. */
 interface DayZoom {
   title: string;
-  /** Hours from the day's start, or seconds before midnight. */
+  /** Hours from the day's start, with marks in hours, or a minute in seconds, with marks in seconds before midnight. */
   unit: "h" | "s";
   max: number;
   marks: { label: string; value: number; text: string }[];
@@ -88,7 +88,7 @@ function earth(copy: ChapterCopy): ChapterModel {
   const species = moments[0];
   const zooms: DayZoom[] = [
     { title: "The Earth's history as one day", unit: "h", max: 24, marks: [{ label: "Everything human", value: 24, text: "midnight" }] },
-    { title: "The last minute before midnight", unit: "s", max: 60, marks: [{ label: species.label, value: species.value, text: species.text }] },
+    { title: "The Earth's history as one day, and its last minute", unit: "s", max: 60, marks: [{ label: species.label, value: species.value, text: species.text }] },
   ];
   return {
     ...copy,

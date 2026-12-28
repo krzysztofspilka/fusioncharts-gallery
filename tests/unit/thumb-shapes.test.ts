@@ -65,3 +65,13 @@ describe("gauge tile ticks", () => {
     }
   });
 });
+
+describe("packed bubble tile", () => {
+  it("draws the stars and emblems of the flags, each around the middle of its bubble", async () => {
+    const ds = buildDemo("packed-bubble", "light", 0)?.config.dataSource as unknown as { annotations: { groups: { id: string; items: unknown[] }[] } };
+    const emblems = ds.annotations.groups.find((g) => g.id === "emblems")?.items ?? [];
+    const svg = (await thumbnailFile("packed-bubble", "light")) ?? "";
+    expect(emblems.length).toBeGreaterThan(10);
+    expect(svg.match(/<path [^>]*transform='translate/g)).toHaveLength(emblems.length);
+  });
+});

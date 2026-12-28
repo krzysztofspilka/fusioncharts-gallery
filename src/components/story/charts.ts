@@ -81,28 +81,26 @@ function base(still: boolean, narrow: boolean): Attrs {
 
 
 /**
- * The Earth's history as one day, one zoom at a time: a linear gauge read up to midnight, with what happens in it marked
- * by thin lines. Each zoom is an honest linear scale; the next zoom is the last sliver of this one.
+ * The Earth's history as one day: a linear gauge read up to midnight, with what happens in it marked by thin lines. The
+ * first zoom is the whole day, and the second is its last minute. Both read as a clock.
  */
-export function daySource(fig: FigureOf<"day">, still: boolean, fit: Fit, focus: number) {
-  const zoom = fig.zooms[Math.max(0, Math.min(fig.zooms.length - 1, focus))];
+export function daySource(fig: FigureOf<"day">, still: boolean, fit: Fit, index: number) {
+  const zoom = fig.zooms[index];
   const hours = zoom.unit === "h";
-  // Seconds before midnight run up to 0 at midnight, on the right, as negative values on a forward scale: FusionCharts
-  // places trend labels as if a reversed scale were not reversed, so the scale is never reversed.
-  const at = (v: number) => (hours ? v : -v);
-  const decimals = zoom.max >= 10 ? 0 : zoom.max >= 1 ? 1 : 3;
+  // The minute's marks are given in seconds before midnight, and midnight is on the right.
+  const at = (v: number) => (hours ? v : zoom.max - v);
   const size = fit.narrow ? "12" : "15";
   const first = Math.max(...zoom.marks.map((m) => m.value));
   return {
     chart: {
       ...base(still, fit.narrow),
       animation: "0",
-      lowerLimit: hours ? "0" : String(-zoom.max),
-      upperLimit: hours ? String(zoom.max) : "0",
-      numberSuffix: hours ? " h" : " s",
-      decimals: String(decimals),
-      forceTickValueDecimals: "1",
-      tickValueDecimals: String(decimals),
+      lowerLimit: "0",
+      upperLimit: String(zoom.max),
+      numberSuffix: ":00",
+      decimals: "0",
+      // A gauge can't write 23:59:20 under its scale, so `DayChart` writes the minute's times there.
+      showTickValues: hours ? "1" : "0",
       majorTMNumber: hours ? "5" : "4",
       minorTMNumber: "4",
       majorTMColor: "#ffffff",
@@ -120,8 +118,9 @@ export function daySource(fig: FigureOf<"day">, still: boolean, fit: Fit, focus:
       pointerBgAlpha: "0",
       pointerBorderAlpha: "0",
       chartTopMargin: fit.narrow ? "30" : "40",
-      chartBottomMargin: "26",
-      chartLeftMargin: fit.narrow ? "18" : "24",
+      // The minute has its times where the day has the numbers of its scale.
+      chartBottomMargin: hours ? "34" : "56",
+      chartLeftMargin: fit.narrow ? "22" : "34",
       chartRightMargin: fit.narrow ? "52" : "90",
       trendValueFontSize: size,
       trendValueFontBold: "1",
@@ -130,8 +129,8 @@ export function daySource(fig: FigureOf<"day">, still: boolean, fit: Fit, focus:
     },
     colorRange: {
       color: [
-        { minValue: hours ? "0" : String(-zoom.max), maxValue: hours ? String(zoom.max) : "0", code: "#2b2452", alpha: "95" },
-        ...(hours ? [] : [{ minValue: String(-first), maxValue: "0", code: "#8a6cff", alpha: "95" }]),
+        { minValue: "0", maxValue: String(zoom.max), code: "#2b2452", alpha: "95" },
+        ...(hours ? [] : [{ minValue: String(at(first)), maxValue: String(zoom.max), code: "#8a6cff", alpha: "95" }]),
       ],
     },
     pointers: { pointer: [{ value: String(at(zoom.marks[0].value)), alpha: "0" }] },

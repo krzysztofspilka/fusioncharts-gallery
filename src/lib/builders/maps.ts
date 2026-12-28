@@ -1,16 +1,7 @@
-import { chart, mix, num, str, surface, table, type BuildContext, type Builder } from "@/lib/builders/shared";
+import { chart, mix, str, surface, table, type BuildContext, type Builder } from "@/lib/builders/shared";
 import { mapHover } from "@/lib/map-hover";
-
-/**
- * The Bubble Map example on the Maps page. Marker x and y are positions on the world map's own canvas, not latitude and
- * longitude; these four were checked against the rendered map.
- */
-const CITIES = [
-  { id: "lon", label: "London", x: "340", y: "125", airport: "LHR" },
-  { id: "ny", label: "New York", x: "200", y: "150", airport: "JFK" },
-  { id: "tok", label: "Tokyo", x: "620", y: "165", airport: "HND" },
-  { id: "syd", label: "Sydney", x: "650", y: "335", airport: "SYD" },
-];
+import { cited, copyAttrs } from "@/lib/real-data";
+import { MAPS } from "@/lib/real-data/maps";
 
 /** Quiet land, so the bubbles carry the picture. Countries hold no data, so under the shared map hover rule they stay still. */
 const worldChart = (ctx: BuildContext, extra: Record<string, unknown> = {}) => {
@@ -31,23 +22,55 @@ const worldChart = (ctx: BuildContext, extra: Record<string, unknown> = {}) => {
   });
 };
 
+/** Each region has a color of its own, and these cities carry their name, on the side with room for it. */
+const REGIONS = ["East Asia", "South Asia", "Southeast Asia", "Middle East", "Africa", "Europe", "North America", "Latin America"];
+const NAMED: Readonly<Record<string, string>> = {
+  Jakarta: "bottom",
+  Tokyo: "right",
+  "New Delhi": "top",
+  Cairo: "left",
+  "São Paulo": "left",
+  "Mexico City": "left",
+  Moscow: "top",
+  "New York": "right",
+  "Los Angeles": "left",
+  Lagos: "top",
+  London: "left",
+  "Buenos Aires": "right",
+  Johannesburg: "right",
+};
+/** The radius of the largest circle, in the map's own units. */
+const LARGEST = 21;
+
 const bubbleMap: Builder = (ctx) => {
-  const { meta, d } = ctx;
+  const set = MAPS["bubble-map"];
+  const cities = set.data.cities;
+  const color = (region: string) => ctx.palette[REGIONS.indexOf(region)];
+  const millions = (people: number) => (people / 1000).toFixed(1);
   return {
     config: {
-      type: meta.type,
+      type: ctx.meta.type,
       dataSource: {
-        // Every bubble in one colour, so size is the only signal.
-        chart: worldChart(ctx, { useValuesForMarkers: "1", markerMaxRadius: "34", markerMinRadius: "10" }),
+        chart: worldChart(ctx, { ...copyAttrs(set.copy), autoScaleMarkers: "1", markerFontSize: "11" }),
         markers: {
-          shapes: [{ id: "bubble", type: "circle", fillColor: ctx.palette[0], fillAlpha: "70", showBorder: "1", borderColor: ctx.palette[0], borderThickness: "1.5" }],
-          items: CITIES.map((c, i) => ({ id: c.id, label: c.label, x: c.x, y: c.y, value: str(d.cityUsers[i]), shapeid: "bubble", labelPos: "top", tooltext: `${c.label}: ${d.cityUsers[i]}K monthly active users` })),
+          shapes: REGIONS.map((region, i) => ({ id: `region-${i}`, type: "circle", fillColor: color(region), fillAlpha: "62", showBorder: "1", borderColor: color(region), borderThickness: "1" })),
+          // The largest come first, so a small circle is never hidden under a large one.
+          items: cities.map((c) => ({
+            id: c.name,
+            label: NAMED[c.name] ? c.name : "",
+            x: str(c.x),
+            y: str(c.y),
+            // The area of a circle stands for the population, so the radius grows with its square root.
+            radius: (LARGEST * Math.sqrt(c.people / cities[0].people)).toFixed(1),
+            shapeId: `region-${REGIONS.indexOf(c.region)}`,
+            labelPos: NAMED[c.name] ?? "center",
+            toolText: `<b>${c.name}</b>, ${c.region}<br/>${millions(c.people)} million people`,
+          })),
         },
       },
     },
-    table: table("Monthly active users by city.", ["City", "Monthly active users"], CITIES.map((c, i) => [c.label, `${num(d.cityUsers[i])}K`])),
-    // The cities are real and the user counts are not, so the line under the chart says so.
-    source: "Simulated data: sample user counts for four cities",
+    table: table(`${set.copy.caption}.`, ["City", "Region", "People, millions"], cities.map((c) => [c.name, c.region, millions(c.people)])),
+    ...cited(set),
   };
 };
 

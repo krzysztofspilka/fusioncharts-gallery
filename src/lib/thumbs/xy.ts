@@ -470,19 +470,29 @@ function annotationFill(item: Raw, id: string): { fill: string; opacity?: number
 }
 
 /**
- * Rectangles an annotation pins to bubbles with `$dataset.<i>.set.<j>` macros, such as the flags on packed bubbles:
- * each spans its bubble's box or part of it, with its rounded corners (pixels, at `px` units each) and its fill. Groups
- * draw below the bubbles unless `showBelow` is 0. `on` lists the bubbles they cover, as "<i>.<j>".
+ * Shapes an annotation pins to bubbles with `$dataset.<i>.set.<j>` macros, such as the flags on packed bubbles. A
+ * rectangle spans its bubble's box or part of it, with its rounded corners (pixels, at `px` units each) and its fill. A
+ * path, such as a star, is drawn around its bubble's middle and scales from its group's `origW` and `origH` to `side`, the
+ * plot's shorter side. Groups draw below the bubbles unless `showBelow` is 0. `on` lists the bubbles that rectangles
+ * cover, as "<i>.<j>".
  */
-function pinnedShapes(ds: Raw, spot: (i: number, j: number) => { at: Pt; r: number } | undefined, px: number) {
+function pinnedShapes(ds: Raw, spot: (i: number, j: number) => { at: Pt; r: number } | undefined, px: number, side: number) {
   const out = { below: "", above: "", on: new Set<string>(), texts: [] as Labelled[] };
   let count = 0;
   for (const group of list(attr((ds.annotations ?? {}) as Raw, "groups"))) {
     const below = str(attr(group, "showBelow")) !== "0";
+    const scale = side / Math.min(num(attr(group, "origW")) || 706, num(attr(group, "origH")) || 430);
     for (const item of list(group.items)) {
       const [atX, atY] = ["x", "y"].map((name) => BUBBLE_EDGE.exec(str(attr(item, name)).replace(/\s+/g, "")));
       const pin = str(item.type).toLowerCase() === "text" && atX && atY ? spot(Number(atX[1]), Number(atX[2])) : undefined;
       if (pin) out.texts.push({ x: pin.at[0], y: pin.at[1], label: str(item.text), color: MUTED });
+      const middle = str(item.type).toLowerCase() === "path" && atX && atY ? spot(Number(atX[1]), Number(atX[2])) : undefined;
+      if (middle) {
+        const d = str(item.path).replace(/-?\d+(\.\d+)?/g, (v) => n(Number(v) * scale));
+        const shape = el("path", { d, transform: `translate(${n(middle.at[0])} ${n(middle.at[1])})`, fill: str(item.color) });
+        if (below) out.below += shape;
+        else out.above += shape;
+      }
       if (!["rectangle", "rect"].includes(str(item.type).toLowerCase())) continue;
       const pins = ["x", "y", "toX", "toY"].map((name) => BUBBLE_EDGE.exec(str(attr(item, name)).replace(/\s+/g, "")));
       const ends = pins.map((m) => {
@@ -539,7 +549,7 @@ export function bubble(meta: ChartMeta, ds: Raw): string {
   const borderColor = onTheme(colour(c, "plotBorderColor", ""));
   const borderWidth = Math.max(0.3, num(attr(c, "plotBorderThickness") ?? 1) * px);
   const spots = raw.map((s) => list(s.data).map((d) => ({ at: [sx(num(d.x)), sy(num(d.y))] as Pt, r: Math.sqrt(Math.abs(num(d.z)) / zmax) * rmax })));
-  const pinned = pinnedShapes(ds, (i, j) => spots[i]?.[j], px);
+  const pinned = pinnedShapes(ds, (i, j) => spots[i]?.[j], px, Math.min(box.x1 - box.x0, box.y1 - box.y0));
   const valueBg = attr(c, "valueBgColor") ? { color: onTheme(colour(c, "valueBgColor", "")), opacity: alpha(c, "valueBgAlpha") } : undefined;
   let out = p.back + pinned.below;
   const texts: Labelled[] = [];

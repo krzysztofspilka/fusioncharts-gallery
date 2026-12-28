@@ -3,6 +3,7 @@ import { apply, clamp, galaxyMatrix, lerp, seeded, transpose, unit, viewMatrix }
 import { HORIZON_TOP, LUNAR, MOON, NARROW_BELOW } from "@/components/story/layout";
 import type { SceneState } from "@/components/story/engine/scenes";
 import { POINTS_FRAG, POINTS_VERT, QUAD_VERT, SKY_FRAG } from "@/components/story/engine/shaders";
+import { drawsInSoftware } from "@/lib/webgl";
 
 /** What the stage needs each frame besides the scene. */
 export interface FrameInput {
@@ -139,8 +140,7 @@ export class Stage {
     private phone: boolean,
   ) {
     this.gl = gl;
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    this.software = /swiftshader|llvmpipe|softpipe|software/i.test(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "");
+    this.software = drawsInSoftware(gl);
     this.sky = link(gl, QUAD_VERT, SKY_FRAG, SKY_UNIFORMS);
     this.points = link(gl, POINTS_VERT, POINTS_FRAG, POINT_UNIFORMS);
     this.quad = gl.createBuffer();

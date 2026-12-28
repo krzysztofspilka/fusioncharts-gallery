@@ -122,7 +122,7 @@ test("the story opens on a quotation and draws every chapter's chart without err
     // The big number, read once the chapter has been read; a number that counts has reached today's.
     await expect(section.locator(".story-stat-value")).toHaveText(chapter.number);
     if (chapter.screens.some((screen) => screen.chart)) {
-      await expect(section.locator('.story-chart [role="img"]')).toHaveAttribute("aria-label", /.{40,}/);
+      await expect(section.locator('.story-chart [role="img"]').first()).toHaveAttribute("aria-label", /.{40,}/);
     } else {
       await expect(section.locator(".story-chart")).toHaveCount(0);
     }
@@ -559,3 +559,16 @@ for (const theme of ["dark", "light"] as const) {
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
   });
 }
+
+test("the day keeps its 24 hours on the screen while its last minute opens under it", async ({ page }) => {
+  await visit(page, PATH);
+  const charts = page.locator("#earth .story-chart");
+  const steps = page.locator('#earth [data-kind="chart"]');
+  await readTo(page, `#earth [data-step="${await steps.first().getAttribute("data-step")}"]`, true);
+  await expect(charts.getByText("24:00", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(charts.getByText("23:59:00", { exact: true })).toHaveCount(0);
+  await readTo(page, `#earth [data-step="${await steps.nth(1).getAttribute("data-step")}"]`, true);
+  await expect(charts.getByText("23:59:00", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(charts.getByText("Midnight", { exact: true })).toBeVisible();
+  await expect(charts.getByText("24:00", { exact: true })).toBeVisible();
+});
