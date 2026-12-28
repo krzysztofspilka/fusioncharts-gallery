@@ -40,6 +40,9 @@ function scenarioDay(progress: number): number {
   return Math.min(DAYS - 1, Math.floor(d));
 }
 
+/** Where the time-lapse opens: the virus is in every country, and the wave still rises. The slider goes back to the first case. */
+const START_DAY = 110;
+
 const pct = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(x * 100))}%`;
 
 function headline(tl: Timeline, day: number, s: Series, place: string, country: number | null): { title: string; detail: string } {
@@ -85,8 +88,8 @@ export default function Outbreak() {
   const tl = useMemo(() => getTimeline(variant), [variant]);
 
   /* Time: the transport's own position, or the scenario's while it runs. */
-  const [pos, setPos] = useState(0);
-  const exact = useRef(0);
+  const [pos, setPos] = useState(START_DAY);
+  const exact = useRef(START_DAY);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>(1);
   const scenario = useScenario(SCENARIO_SECONDS, TICK_MS);
@@ -133,7 +136,7 @@ export default function Outbreak() {
   // Sizes snap to 24 px steps, so a resize redraws the map a few times rather than on every pixel.
   const snapped = Math.floor(width / 24) * 24;
   const { chartWidth, height: mapHeight } = snapped ? worldSize(snapped) : { chartWidth: 0, height: 0 };
-  const world = usePusher({ minGap: MAP_REDRAW_GAP });
+  const world = usePusher({ minGap: MAP_REDRAW_GAP, steady: true });
   const worldFrame = useRef<{ key: string; build: () => object }>({ key: "", build: () => ({}) });
   const worldKey = `${variant}|${day}|${mode}|${narrow}|${Math.round(width / 40)}`;
   useEffect(() => {
@@ -184,7 +187,7 @@ export default function Outbreak() {
   );
 
   /* The country map. */
-  const regionPusher = usePusher({ minGap: MAP_REDRAW_GAP });
+  const regionPusher = usePusher({ minGap: MAP_REDRAW_GAP, steady: true });
   const regionFrame = useRef<{ key: string; build: () => object } | null>(null);
   const regionKey = regions ? `${drill}|${variant}|${day}|${mode}|${narrow}` : "";
   useEffect(() => {
@@ -255,10 +258,10 @@ export default function Outbreak() {
     if (scenario.playing || scenario.done) {
       stopScenarioAt(day);
       setPlaying(scenario.done ? true : false);
-      if (scenario.done) jump(0);
+      if (scenario.done) jump(START_DAY);
       return;
     }
-    if (!playing && day >= DAYS - 1) jump(0);
+    if (!playing && day >= DAYS - 1) jump(START_DAY);
     setPlaying((p) => !p);
   };
   const onScrub = (v: number) => {

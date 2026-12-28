@@ -55,7 +55,7 @@ test.describe("every example draws", () => {
 
 test.describe("the example card", () => {
   test("a data grid stays drawn when the page turns dark", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript(() => localStorage.setItem("fc-theme", "dark"));
     await visit(page, "/docs/fusiongrid/sort-filter-search");
     const example = card(page, "Medals at Paris 2024");
     await example.scrollIntoViewIfNeeded();

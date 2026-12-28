@@ -47,6 +47,8 @@ export interface PusherOptions {
   holdFor?: number;
   /** Extra hold: while this returns true, frames that are not urgent wait. */
   holding?: () => boolean;
+  /** Keeps a picture of the last frame over the chart until the next one is drawn, and fades it out. */
+  steady?: boolean;
 }
 
 export interface Pusher {
@@ -63,8 +65,34 @@ export interface Pusher {
   last: () => number;
 }
 
+/** How long the picture of the last frame takes to fade once the next one is drawn, in ms. */
+const FADE = 220;
+
+/**
+ * Lays a picture of the chart as it is now over the chart, and gives back what takes it away. A map that redraws clears
+ * its land first and fills it a frame later, so without the picture the whole map would blink.
+ */
+function cover(chart: FusionChartInstance): () => void {
+  const drawing = chart.ref?.querySelector("svg");
+  if (!drawing) return () => undefined;
+  const picture = drawing.cloneNode(true) as SVGSVGElement;
+  picture.removeAttribute("id");
+  picture.setAttribute("aria-hidden", "true");
+  Object.assign(picture.style, { position: "absolute", left: "0", top: "0", pointerEvents: "none", transition: `opacity ${FADE}ms linear` });
+  drawing.after(picture);
+  return () => {
+    // Two frames on, the new land is on the screen.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        picture.style.opacity = "0";
+        setTimeout(() => picture.remove(), FADE);
+      }),
+    );
+  };
+}
+
 /** Pushes frames into a chart one at a time: a new frame waits until the chart has drawn the last one. */
-function createPusher({ minGap = 0, holdFor = 4000, holding }: PusherOptions = {}): Pusher {
+function createPusher({ minGap = 0, holdFor = 4000, holding, steady = false }: PusherOptions = {}): Pusher {
   let chart: FusionChartInstance | null = null;
   let busy = 0;
   let lastStart = -Infinity;
@@ -73,6 +101,7 @@ function createPusher({ minGap = 0, holdFor = 4000, holding }: PusherOptions = {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let held = 0;
   let took = 0;
+  let uncover: () => void = () => undefined;
 
   function later(ms: number) {
     timer = setTimeout(flush, ms);
@@ -92,6 +121,7 @@ function createPusher({ minGap = 0, holdFor = 4000, holding }: PusherOptions = {
     if (next.key === drawn) return;
     drawn = next.key;
     busy = lastStart = performance.now();
+    if (steady) uncover = cover(chart);
     chart.setJSONData(next.build());
   }
 
@@ -109,6 +139,8 @@ function createPusher({ minGap = 0, holdFor = 4000, holding }: PusherOptions = {
         if (chart !== next) return;
         if (busy) took = performance.now() - busy;
         busy = 0;
+        uncover();
+        uncover = () => undefined;
         if (pending) setTimeout(flush, 0);
       });
       flush();

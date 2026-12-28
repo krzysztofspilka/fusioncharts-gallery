@@ -55,7 +55,7 @@ const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.
 ---
 
 <!doctype html>
-<html lang="en" data-theme={website ? "light" : undefined} data-fixed={website ? "" : undefined} data-tabs={secondRow(path) ? "" : undefined}>
+<html lang="en" data-theme={website ? "light" : undefined} data-theme-start={docs ? "light" : undefined} data-fixed={website ? "" : undefined} data-tabs={secondRow(path) ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -102,7 +102,7 @@ const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.
       Skip to content
     </a>
     <div class="flex min-h-screen flex-col">
-      <Header path={path} look={website ? "website" : path === ROUTES.showcase ? "story" : "app"} list={section ? SECTION_HOME[section].label : undefined} />
+      <Header path={path} look={website ? "website" : path === ROUTES.showcase ? "story" : "app"} list={section ? SECTION_HOME[section].label : undefined} start={docs ? "light" : "auto"} />
       <div class:list={["flex flex-1", path !== ROUTES.showcase && !website && "shell"]}>
         {/* Each list is static HTML in one frame. */}
         {section && DEMOS[section] && <Sidebar section={section}><DemoNav section={section} path={path} /></Sidebar>}

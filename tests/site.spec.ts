@@ -522,6 +522,20 @@ test("the theme follows the device until the reader picks one, and charts follow
   expect(errors).toEqual([]);
 });
 
+test("the docs open in light on a device set to dark, until the reader picks a theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await visit(page, ROUTES.docs);
+  const html = page.locator("html");
+  const theme = page.getByRole("combobox", { name: "Theme", exact: true });
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await expect(theme).toHaveValue("light");
+  await theme.selectOption("auto");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(theme).toHaveValue("auto");
+});
+
 test("the website stays light on a device set to dark", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() => localStorage.setItem("fc-theme", "dark"));

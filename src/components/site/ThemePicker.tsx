@@ -8,8 +8,8 @@ const THEMES = [
 ] as const;
 
 /** The theme of the demos and docs: a native menu under one icon, so it works the same with a finger and a keyboard. */
-export function ThemePicker() {
-  const { choice, choose } = useThemeChoice();
+export function ThemePicker({ start }: { start: SiteThemeChoice }) {
+  const { choice, choose } = useThemeChoice(start);
   const { Icon } = THEMES.find((theme) => theme.value === choice)!;
   return (
     <div className="bar-icon relative">

@@ -7,6 +7,7 @@ import MenuArt from "@/components/site/MenuArt.astro";
 import MenuEntry from "@/components/site/MenuEntry.astro";
 import ProductIcon from "@/components/site/ProductIcon.astro";
 import { ThemePicker } from "@/components/site/ThemePicker";
+import type { SiteThemeChoice } from "@/components/theme";
 import { withBase } from "@/lib/base-path";
 import { currentItem, currentLink, MENU, type MenuItem } from "@/lib/menu";
 import { ROUTES } from "@/lib/routes";
@@ -23,8 +24,10 @@ interface Props {
   look: "website" | "app" | "story";
   /** The name of the list beside the page, which a button opens on a phone. */
   list?: string;
+  /** The theme the page begins with, until the reader picks one. */
+  start: SiteThemeChoice;
 }
-const { path, look, list } = Astro.props;
+const { path, look, list, start } = Astro.props;
 const here = currentLink(path);
 const current = (href: string) => (href === here ? (href === path ? "page" : "true") : undefined);
 const mine = currentItem(path);
@@ -96,7 +99,7 @@ const listsOf = (item: MenuItem) => ("href" in item ? [] : [...(item.groups ?? [
       </ul>
     </nav>
     <div class="bar-end">
-      {look === "app" && <ThemePicker client:load />}
+      {look === "app" && <ThemePicker client:load start={start} />}
       <Link href={ROUTES.contact} className="bar-button bar-button-quiet max-[88rem]:hidden" aria-current={current(ROUTES.contact)}>Contact us</Link>
       <Link href={ROUTES.trial} className="bar-button max-sm:hidden">Try for free</Link>
       {list && (

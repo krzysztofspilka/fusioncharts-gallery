@@ -246,8 +246,9 @@ export function DynamicComparison() {
           aria-label="Dynamic Comparison table"
           tabIndex={0}
           data-dynamic-scroller=""
-          // Positioned, so the row names hidden on a phone, which screen readers keep, stay inside the frame.
-          className="relative max-h-[calc(100dvh-6rem)] overflow-auto overscroll-x-contain rounded-xl border border-line bg-surface"
+          // Positioned, so the row names hidden on a phone, which screen readers keep, stay inside the frame. Its layers stay
+          // inside it too, or its fixed cells would lie over the open menu.
+          className="relative isolate max-h-[calc(100dvh-6rem)] overflow-auto overscroll-x-contain rounded-xl border border-line bg-surface"
         >
           <table className="min-w-full border-separate border-spacing-0 text-left text-sm">
             <caption className="sr-only">{caption}, fact by fact</caption>

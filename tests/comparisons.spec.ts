@@ -305,6 +305,22 @@ test("a comparison with a long package name still fits a narrow phone", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
+test("an open menu lies over the Dynamic Comparison's fixed cells", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, "the menu of a wide screen");
+  await visit(page, DYNAMIC_PATH);
+  await page.evaluate(() => scrollTo(0, 200));
+  await page.getByRole("button", { name: "Resources", exact: true }).click();
+  const box = page.locator("[data-open] .bar-box");
+  await expect(box).toBeVisible();
+  await page.waitForTimeout(400);
+  const covered = await box.evaluate((el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    const points = [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((x) => [0.1, 0.5, 0.95].map((y) => [left + width * x, top + height * y]));
+    return points.filter(([x, y]) => !el.contains(document.elementFromPoint(x, y))).length;
+  });
+  expect(covered).toBe(0);
+});
+
 test("Dynamic Comparison scrolls sideways once the libraries don't fit, keeping FusionCharts and the add button in view", async ({ page }) => {
   const every = COMPARISON_ORDER.filter((slug) => slug !== "fusioncharts");
   await visit(page, `${DYNAMIC_PATH}?with=${every.join(",")}`);

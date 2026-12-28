@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from "react";
 import type { ChartMode } from "@/lib/skins";
 
-/** What the reader picked for the demos and docs. Auto, the default, follows the device. The website is always light. */
+/** What the reader picked for the demos and docs. Auto follows the device. The demos start with it, and the docs with light. The website is always light. */
 export type SiteThemeChoice = ChartMode | "auto";
 
 const THEME_STORAGE_KEY = "fc-theme";
 const LIGHT = "(prefers-color-scheme: light)";
 
-export const themeInitScript = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');if(t!=='light'&&t!=='dark'){t=window.matchMedia('${LIGHT}').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+/** Sets the theme before the first paint. A page whose `<html>` names a `data-theme-start` begins with that until the reader picks one. */
+export const themeInitScript = `(function(){var d=document.documentElement.dataset,t=null;try{t=localStorage.getItem('${THEME_STORAGE_KEY}');}catch(e){}if(t!=='light'&&t!=='dark'&&t!=='auto')t=d.themeStart||'auto';d.theme=t==='auto'?(window.matchMedia('${LIGHT}').matches?'light':'dark'):t;})();`;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -16,12 +17,13 @@ let picked: SiteThemeChoice | null = null;
 
 function getChoice(): SiteThemeChoice {
   if (picked) return picked;
+  let value: string | null = null;
   try {
-    const value = localStorage.getItem(THEME_STORAGE_KEY);
-    picked = value === "light" || value === "dark" ? value : "auto";
+    value = localStorage.getItem(THEME_STORAGE_KEY);
   } catch {
-    picked = "auto";
+    // Storage is blocked, so the page starts as it does on a first visit.
   }
+  picked = value === "light" || value === "dark" || value === "auto" ? value : document.documentElement.dataset.themeStart === "light" ? "light" : "auto";
   return picked;
 }
 
@@ -82,9 +84,9 @@ export function useSiteTheme(): { mode: ChartMode; toggle: () => void } {
   return { mode, toggle };
 }
 
-/** The reader's own choice, for the menu that sets it. */
-export function useThemeChoice(): { choice: SiteThemeChoice; choose: (next: SiteThemeChoice) => void } {
-  const choice = useSyncExternalStore(subscribe, getChoice, () => "auto" as const);
+/** The reader's own choice, for the menu that sets it. `start` is what the page begins with. */
+export function useThemeChoice(start: SiteThemeChoice): { choice: SiteThemeChoice; choose: (next: SiteThemeChoice) => void } {
+  const choice = useSyncExternalStore(subscribe, getChoice, () => start);
   return { choice, choose: setTheme };
 }
 

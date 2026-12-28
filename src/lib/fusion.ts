@@ -13,6 +13,8 @@ export interface FusionChartInstance {
   /** Set by FusionCharts once the chart has been disposed. */
   disposed?: boolean;
   hasRendered?: () => boolean;
+  /** The element the chart draws in. */
+  ref?: HTMLElement;
   /** The chart's data as JSON, as the Code tab of a live example prints it. */
   getJSONData?: () => unknown;
   addEventListener?: (type: string, listener: () => void) => void;

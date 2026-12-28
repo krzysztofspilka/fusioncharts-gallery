@@ -90,6 +90,17 @@ test("a live map example prints its main map's code, and the chart theme menu re
   expect(errors).toEqual([]);
 });
 
+test("the outbreak opens in the middle of the wave, and its map never goes blank between two days", async ({ page }) => {
+  await visit(page, mapDemoHref("outbreak"));
+  const slider = page.locator("main").getByRole("slider").first();
+  await expect.poll(async () => Number(await slider.inputValue()), { timeout: 30_000 }).toBeGreaterThanOrEqual(111);
+  // While the map redraws, a picture of the last day covers it.
+  const covered = page.locator("main .fusioncharts-container > svg[aria-hidden]");
+  await expect(covered).toHaveCount(1, { timeout: 15_000 });
+  await page.getByRole("button", { name: /^Pause/ }).first().click();
+  await expect(covered).toHaveCount(0);
+});
+
 test("map tile art stays still until its tile is hovered", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await visit(page, ROUTES.maps);
