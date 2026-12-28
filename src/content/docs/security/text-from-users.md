@@ -1,9 +1,10 @@
 ---
 title: Text and links from users
+line: Show text from other people safely
 description: How charts treat text and links that come from other people, and how to clean them before a chart shows them.
 ---
 
-A chart often shows text that somebody typed, such as the name of a customer. A chart reads simple HTML in every text it draws, so `<b>` in a label makes bold text and `<a>` makes a link. In a tooltip, all HTML counts. A user who types HTML or an address can therefore change what your chart shows.
+A chart often shows text that somebody typed, such as the name of a customer. A chart reads HTML in the texts it draws, so `<b>` in a label makes bold text and `<a>` makes a link. In a tooltip, all HTML counts. A user who types HTML or an address can therefore change what your page shows and does.
 
 Clean text from users in your own code, before it reaches the chart. "Clean" on this page means that the text holds no angle brackets and no codes for them, so the chart finds no tag in it. Do this for every chart type. A chart can't know which texts are yours and which come from users.
 
@@ -220,7 +221,7 @@ Use these tables to see what a tag does when nobody cleaned the text. They say h
 
 ### In a caption, a label or a value
 
-All texts that a chart draws read the same tags. A code such as `&lt;b&gt;` works like the tag it stands for.
+Charts format these tags in captions, labels and values. A code such as `&lt;b&gt;` works like the tag it stands for.
 
 | Tag | What you see |
 | --- | --- |
@@ -232,7 +233,8 @@ All texts that a chart draws read the same tags. A code such as `&lt;b&gt;` work
 | `<br>` | A new line |
 | `<a>` with an `href` | A link that works |
 | `<span>` with a `style` | Text in another style, such as a larger one |
-| Other tags, such as `<div>` | The tag itself, as letters |
+
+Don't count on a chart to show other tags as letters. Treat every tag in a text from a user as live HTML. Clean the text with [`plain`](#clean-the-text), on every chart type.
 
 To write a symbol such as `<` in your own titles, see [Special characters](/docs/data/special-characters).
 

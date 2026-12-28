@@ -1,5 +1,6 @@
 ---
 title: AngularJS
+line: FusionCharts in an app on the first Angular
 description: Add FusionCharts to an app on AngularJS, the first Angular, with one directive that follows your controller.
 ---
 
@@ -236,7 +237,7 @@ Build each `dataSource` in the controller and keep it with its region. To let on
 
 ## Draw other kinds of charts
 
-With script tags, `fusioncharts.js` loads the other parts by itself when a chart needs them. With a bundler, import each part and call it with `FusionCharts`. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
+With script tags, `fusioncharts.js` loads the other parts by itself when a chart needs them. With a bundler, import each part and call it with `FusionCharts`. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
 
 ## Draw a time series
 

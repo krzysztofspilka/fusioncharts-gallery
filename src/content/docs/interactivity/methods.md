@@ -1,5 +1,6 @@
 ---
 title: Methods
+line: Read and change a chart from your own code
 description: Get the chart object in your framework, then read or change the chart from your own code.
 ---
 
@@ -134,7 +135,7 @@ const chart = FusionCharts.items.trails;
 chart?.chartType("pie2d");
 ```
 
-If no chart has the `id`, you get `undefined`, and the `?.` keeps that from being an error. Older code uses `FusionCharts("trails")`, without `new`, which returns the same chart.
+If no chart has the `id`, you get `undefined`, and the `?.` keeps that from being an error. Older code uses `FusionCharts("trails")`, without `new`. That call works with script tags and with `import FusionCharts from "fusioncharts"`. With `fusioncharts/core`, as on this page, use `FusionCharts.items`.
 
 Use each `id` for one chart at a time. A second chart with the same `id` gets a made-up name, and the browser's console shows a warning.
 

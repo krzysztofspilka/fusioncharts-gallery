@@ -84,7 +84,7 @@ const THEME_LOADERS: Record<string, () => Promise<FusionModule>> = {
   "nova-dark": () => import("fusioncharts/themes/fusioncharts.theme.nova-dark"),
 };
 
-/** The site's own type, which is self-hosted. It stands in for the Google fonts some FusionCharts themes ask for. */
+/** The site's own type, which is self-hosted. It stands in for the fonts the FusionCharts themes ask for: Arial, or one from Google. */
 const SITE_FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
 
 interface Core {
@@ -213,15 +213,16 @@ function loadExcelExport(): Promise<void> {
 /**
  * Registers a theme without the Google fonts it asks for. The fusion and candy themes add `@font-face` rules that
  * fetch their type from fonts.gstatic.com: the site's content security policy blocks that host, and the request would
- * send visitors' addresses to Google. The rules go before the browser reads them, and the families they named become
- * the site's own Inter, in the theme's settings and in the rest of its stylesheet.
+ * send visitors' addresses to Google. The rules go before the browser reads them. The families they named, and the
+ * Arial of the Nova themes, become the site's own Inter, in the theme's settings and in the rest of its stylesheet.
+ * Nothing on the site is heavier than 700, so a theme's heavier titles come down to that.
  */
 function registerTheme(FusionCharts: FusionChartsCore, factory: (fc: unknown) => void) {
   const before = new Set(document.querySelectorAll("style"));
   const themes: unknown[] = [];
   // The theme registers itself with addDep; it is held back until its fonts are known.
   factory(Object.create(FusionCharts as object, { addDep: { value: (theme: unknown) => void themes.push(theme) } }));
-  const families = new Set<string>();
+  const families = new Set(["Arial"]);
   for (const style of document.querySelectorAll("style")) {
     const css = style.textContent ?? "";
     if (before.has(style) || !css.includes("fonts.gstatic.com")) continue;
@@ -233,7 +234,7 @@ function registerTheme(FusionCharts: FusionChartsCore, factory: (fc: unknown) =>
     });
     style.textContent = kept.replace(/font-family:\s*([^;}]+)/g, (_, list: string) => `font-family: ${swapFamilies(list, families)}`);
   }
-  for (const theme of themes) FusionCharts.addDep(families.size ? withSiteFont(theme, families) : theme);
+  for (const theme of themes) FusionCharts.addDep(withSiteFont(theme, families));
 }
 
 /** A font list with the site's font in place of any of `families`, or the list as it was. */
@@ -242,12 +243,18 @@ function swapFamilies(list: string, families: Set<string>): string {
   return names.some((name) => families.has(name)) ? SITE_FONT : list;
 }
 
-/** A copy of a theme with every setting that names one of `families` set to the site's font. */
-function withSiteFont(value: unknown, families: Set<string>): unknown {
+/** A copy of a theme with every setting that names one of `families` set to the site's font, and no weight above 700. */
+function withSiteFont(value: unknown, families: Set<string>, setting = ""): unknown {
+  if (/weight$/i.test(setting) && Number(value) > 700) return "700";
   if (typeof value === "string") return swapFamilies(value, families);
+  // Nova works out the settings of most chart types in a function, from the settings of the chart itself.
+  if (typeof value === "function")
+    return function (this: unknown, ...args: unknown[]) {
+      return withSiteFont((value as (...args: unknown[]) => unknown).apply(this, args), families, setting);
+    };
   if (Array.isArray(value)) return value.map((item) => withSiteFont(item, families));
   if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withSiteFont(item, families)]));
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, withSiteFont(item, families, key)]));
   }
   return value;
 }

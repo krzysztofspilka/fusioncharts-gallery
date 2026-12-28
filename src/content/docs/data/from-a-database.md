@@ -1,5 +1,6 @@
 ---
 title: Load data from a database
+line: From a SQL query to a chart
 description: Turn a SQL query into a chart, with a small endpoint that returns rows as JSON and a page that draws them.
 ---
 

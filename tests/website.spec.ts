@@ -219,8 +219,9 @@ test("the trading chart plays one week after another, and says its news in words
   // The end of the weeks on screen, which the card names under the chart.
   const week = async () => Date.parse((await card.locator("[data-replay-end]").textContent())!);
   const first = await week();
-  await expect.poll(week).toBeGreaterThan(first);
-  const notes = card.locator(".web-notes b");
+  // A machine without a graphics card draws a week in several seconds.
+  await expect.poll(week, { timeout: 45_000 }).toBeGreaterThan(first);
+  const notes = card.locator(".chart-notes b");
   if (isPhone(page)) await expect(notes).toHaveCount(0);
   else {
     await expect(notes.first()).toBeVisible();
@@ -232,6 +233,8 @@ test("the trading chart plays one week after another, and says its news in words
 
 test("every button lifts onto a block of color when it is pointed at", async ({ page }) => {
   test.skip(isPhone(page), "a mouse");
+  // Contact us joins the bar on a window this wide.
+  await page.setViewportSize({ width: 1440, height: 800 });
   await visit(page, ROUTES.pricing);
   for (const button of [page.locator(".bar-button-quiet"), page.locator(".bar-button:not(.bar-button-quiet)"), page.locator(".web-plan .web-button")]) {
     const one = button.filter({ visible: true }).first();

@@ -1,5 +1,6 @@
 ---
 title: Background and borders
+line: Change what stands behind the data
 description: Remove the frame around a chart, make it see-through, or put a color or a picture behind the data.
 ---
 

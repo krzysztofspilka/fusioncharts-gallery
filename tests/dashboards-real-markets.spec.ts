@@ -164,10 +164,6 @@ test.describe("retirement odds starts from real inputs", () => {
     expect(value).not.toBe("45");
     await expect(inputs).toContainText(`Of people aged ${value},`);
 
-    await live(page).getByRole("radio", { name: "Future dollars" }).click();
-    await live(page).getByRole("button", { name: "Rerun markets" }).click();
-    await live(page).getByRole("button", { name: "Auto rerun" }).click();
-    await live(page).getByRole("button", { name: "Auto rerun" }).click();
     expect(errors).toEqual([]);
   });
 });

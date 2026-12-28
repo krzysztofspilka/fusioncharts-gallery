@@ -1,5 +1,6 @@
 ---
 title: Labels
+line: Keep the names on a chart readable
 description: Turn, wrap, thin out, style or hide the names along the axis and around a pie, so readers can read them.
 ---
 

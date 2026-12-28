@@ -239,8 +239,13 @@ function vue(p: Program): CodeFile[] {
   ];
 }
 
+/** The options `svelte-fusioncharts` takes as props, besides the ones every program writes. The chart object takes the others. */
+const SVELTE_PROPS = new Set(["id", "className", "inlineStyle"]);
+
 function svelte(p: Program): CodeFile[] {
-  const bound = p.actions.length > 0 || p.events || p.link || p.extra.length > 0;
+  const props = p.extra.filter(([key]) => SVELTE_PROPS.has(key));
+  const settings = p.extra.filter(([key]) => !SVELTE_PROPS.has(key));
+  const bound = p.actions.length > 0 || p.events || p.link || settings.length > 0;
   const script = paragraphs(
     modules(p, [`import SvelteFC, { fcRoot } from "svelte-fusioncharts";`]),
     `fcRoot(${register(p)});`,
@@ -248,9 +253,10 @@ function svelte(p: Program): CodeFile[] {
     bound ? "let chart = $state.raw();" : "",
     p.events ? ["$effect(() => {", "  for (const [name, listener] of Object.entries(events)) chart?.addEventListener(name, listener);", "});"].join("\n") : "",
     p.link ? "$effect(() => {\n  chart?.configureLink(link);\n});" : "",
+    settings.length ? `// The component has no prop for this, so the chart object takes it.\n$effect(() => {\n  chart?.configure({ ${settings.map(([key, code]) => `${key}: ${code}`).join(", ")} });\n});` : "",
     functions(p),
   );
-  const element = ["<SvelteFC", `  type="${p.type}"`, `  width="100%"`, `  height="${p.height}"`, `  dataFormat="json"`, "  {dataSource}", ...(bound ? ["  bind:chart"] : []), "/>"].join("\n");
+  const element = ["<SvelteFC", `  type="${p.type}"`, ...props.map(([key, code]) => `  ${key}={${code}}`), `  width="100%"`, `  height="${p.height}"`, `  dataFormat="json"`, "  {dataSource}", ...(bound ? ["  bind:chart"] : []), "/>"].join("\n");
   const buttons = p.actions.map(({ name, label }) => `<button type="button" onclick={() => ${name}(chart)}>${label}</button>`);
   return [{ name: "Chart.svelte", code: [`<script>\n${indent(script, 2)}\n</script>`, "", ...buttons, element].join("\n") }];
 }

@@ -1,5 +1,6 @@
 ---
 title: React
+line: FusionCharts in a React app
 description: Add FusionCharts to a React app with the react-fusioncharts component, and keep each chart in step with your props and state.
 ---
 
@@ -330,7 +331,7 @@ Each kind of chart reads its own shape of data. A gauge, for example, takes a ra
 />
 ```
 
-When `load` changes, the needle moves. To find what your chart needs, see [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) and [data format](/docs/data/format).
+When `load` changes, the needle moves. To find what your chart needs, see [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) and [data format](/docs/data/format).
 
 ## Draw a time series
 
@@ -411,7 +412,7 @@ A chart needs a browser, so load the component on the client only. [Next.js](/do
 | What you see | What to do |
 | --- | --- |
 | "ReactFC.fcRoot is not a function" | Add the `.default` line from [step 3](#3-connect-the-component-to-fusioncharts). If it is there, start Vite once with `npm run dev -- --force`, which clears its cache |
-| "Chart type not supported." | Add the part with your chart to `fcRoot`. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) |
+| "Chart type not supported." | Add the part with your chart to `fcRoot`. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) |
 | "No data to display." | The rows haven't arrived yet, or their shape belongs to another type. Wait for the rows before you draw |
 | "window is not defined" or "document is not defined" | The component ran on the server. Load it in the browser only |
 | A chart without height | `height="100%"` needs a parent with a height. A number always works |

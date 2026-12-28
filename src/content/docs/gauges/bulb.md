@@ -1,5 +1,6 @@
 ---
 title: Bulb
+line: A state as one colored light
 description: Show a state as one colored light, with a name for each range, and change it from your own code.
 ---
 
@@ -54,7 +55,7 @@ A bulb doesn't show how close the value is to the next state.
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The bulb is in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The bulb is in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build a bulb
 
@@ -225,7 +226,7 @@ The bulb applies new values every two seconds. If several arrive in that time, o
 
 ## Text of the tooltip
 
-Set `plotToolText` to write your own text. A bulb fills in `$dataValue`, the number with its unit, and `$value`, the plain number. That is useful when the bulb itself shows a name. `$label` stays empty. See [tooltips](/docs/customization/tooltips).
+Set `plotToolText` to write your own text. A bulb fills in `$dataValue`, the number with its unit, and `$value`, the plain number. That is useful when the bulb itself shows a name. A bulb has no name for `$label`, so leave it out, or the tooltip shows the word `$label`. See [tooltips](/docs/customization/tooltips).
 
 ## Common problems
 

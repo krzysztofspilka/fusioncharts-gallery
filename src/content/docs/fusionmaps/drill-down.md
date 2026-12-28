@@ -1,5 +1,6 @@
 ---
 title: Drill-down
+line: Open more detail when a reader clicks a region
 description: Open a chart or another map when a reader clicks a region of a FusionMaps map, and give them a way back.
 ---
 

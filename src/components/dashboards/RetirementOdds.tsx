@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { useTheme } from "@/components/theme";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
-import { CONTROL, Kpi, KpiStrip, Panel, Segmented, StatusBar, StatusDot, TONE_SOFT, TONE_TEXT, useNarrow, useTick, type Status, type Tone } from "@/components/dashboards/kit";
+import { CONTROL, Kpi, KpiStrip, Panel, Segmented, TONE_SOFT, TONE_TEXT, useNarrow } from "@/components/dashboards/kit";
 import {
   compareSource,
   fanSource,
@@ -37,7 +37,6 @@ import {
   type PlanKey,
   type Rule,
   type ScenarioId,
-  type View,
 } from "@/components/dashboards/RetirementOdds.sim";
 
 interface Control {
@@ -93,14 +92,7 @@ interface Alternative {
 const DEFAULT_ALT: Alternative = { retireAge: 67, spending: DEFAULT_PLAN.spending, rule: DEFAULT_PLAN.rule };
 const FIRST_SEED = 2026;
 const FIRST_YEAR = new Date().getFullYear();
-const CYCLE_MS = 3500;
 const RULE_OPTIONS = RULES.map((r) => ({ value: r.id, label: r.label }));
-const VIEW_OPTIONS: { value: View; label: string }[] = [
-  { value: "real", label: "Today's money" },
-  { value: "nominal", label: "Future dollars" },
-];
-
-const STATUS_OF: Record<Tone, Status> = { ok: "normal", warn: "watch", bad: "critical", info: "normal" };
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** The latest CPI reading, and December 2025's, as a change on a year earlier. */
@@ -114,12 +106,6 @@ const CPI_LATEST = (() => {
 const AS_OF_LABEL = `${Number(AS_OF.slice(8, 10))} ${MONTH_NAMES[Number(AS_OF.slice(5, 7)) - 1]} ${AS_OF.slice(0, 4)}`;
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
-const at = (o: Outcome, view: View, value: number, t: number) => (view === "nominal" ? value * o.deflator[Math.min(t, o.deflator.length - 1)] : value);
-const nextSeed = () => Math.floor(Math.random() * 900_000) + 100_000;
-
-function ruleLabel(rule: Rule): string {
-  return ruleOf(rule).label.toLowerCase();
-}
 
 export default function RetirementOdds() {
   const { mode } = useTheme();
@@ -127,20 +113,13 @@ export default function RetirementOdds() {
   const [plan, setPlan] = useState<Plan>(DEFAULT_PLAN);
   const [alt, setAlt] = useState<Alternative>(DEFAULT_ALT);
   const [scenario, setScenario] = useState<ScenarioId>("base");
-  const [view, setView] = useState<View>("real");
-  const [seed, setSeed] = useState(FIRST_SEED);
-  const [cycling, setCycling] = useState(false);
-
-  useTick(() => setSeed(nextSeed()), CYCLE_MS, cycling);
 
   const planB = useMemo(() => normalize({ ...plan, ...alt }, "retireAge"), [plan, alt]);
-  const { results, key } = usePlanner({ seed, scenario, plan, planB });
+  const { results, key } = usePlanner({ seed: FIRST_SEED, scenario, plan, planB });
 
   const main = results.main;
   const active = main.active ?? main.base;
   const stressed = main.active !== null;
-  const v = verdict(active.success);
-  const retireAt = active.retireAge - active.age;
   const safeStale = !results.safe || results.safe.key !== key;
 
   const update = useCallback((k: PlanKey, value: number) => setPlan((prev) => normalize({ ...prev, [k]: value }, k)), []);
@@ -151,28 +130,6 @@ export default function RetirementOdds() {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
-      <StatusBar
-        status={STATUS_OF[v.tone]}
-        title={`${v.text}, ${pct(active.success)} of markets fund the plan`}
-        detail={`Spending ${money(plan.spending)} a year from ${plan.retireAge}, ${ruleLabel(plan.rule)} rule`}
-        label="Plan status"
-      >
-        <Segmented label="Show money in" options={VIEW_OPTIONS} value={view} onChange={setView} />
-        <button type="button" onClick={() => setSeed(nextSeed())} title="Draw 1,000 new random markets and recalculate the odds" className={CONTROL}>
-          Rerun markets
-        </button>
-        <button
-          type="button"
-          aria-pressed={cycling}
-          onClick={() => setCycling((c) => !c)}
-          title="Rerun the markets every few seconds, to see how much the odds move by chance"
-          className={cn(CONTROL, cycling && "border-brand2 bg-control-selected")}
-        >
-          <StatusDot tone="info" pulse={cycling} />
-          Auto rerun
-        </button>
-      </StatusBar>
-
       {stressed && (
         <section aria-label="Stress view" className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-line px-4 py-3 text-sm sm:px-5", TONE_SOFT.warn)}>
           <span className={cn("font-semibold", TONE_TEXT.warn)}>Stress view, {scenarioOf(main.active?.scenario ?? scenario).label.toLowerCase()}</span>
@@ -188,7 +145,7 @@ export default function RetirementOdds() {
 
       <KpiStrip count={4}>
         <Kpi label="Spending at 90% odds" value={results.safe ? money(results.safe.spending) : "…"} note={safeStale ? "Updating" : "A year"} />
-        <Kpi label="At retirement" value={money(at(active, view, active.atRetire, retireAt))} note={`Median at ${active.retireAge}`} />
+        <Kpi label="At retirement" value={money(active.atRetire)} note={`Median at ${active.retireAge}`} />
         <Kpi label="Lowest income" value={money(active.lowIncome)} note="Worst 10%" tone={active.lowIncome < plan.spending * FLOOR - 1 ? "bad" : null} />
         <Kpi label="Holds until" value={`Age ${active.holdsTo}`} note={holds ? "Even in the worst 10%" : "Worst 10% fall short"} tone={holds ? "ok" : "warn"} />
       </KpiStrip>
@@ -197,7 +154,7 @@ export default function RetirementOdds() {
         <Inputs plan={plan} update={update} setRule={setRule} />
 
         <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
-          <FanPanel mode={mode} narrow={narrow} main={main} view={view} />
+          <FanPanel mode={mode} narrow={narrow} main={main} />
           <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
             <SuccessPanel mode={mode} narrow={narrow} main={main} floor={plan.spending * FLOOR} />
             <StressPanel stress={results.stress} stale={results.stress?.key !== key} scenario={scenario} onPick={pick} />
@@ -206,10 +163,10 @@ export default function RetirementOdds() {
       </div>
 
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-12">
-        <IncomePanel mode={mode} narrow={narrow} main={main} view={view} />
+        <IncomePanel mode={mode} narrow={narrow} main={main} />
         <TornadoPanel mode={mode} narrow={narrow} tornado={results.tornado} stale={results.tornado?.key !== key} />
-        <ComparePanel mode={mode} narrow={narrow} a={active} compare={results.compare} stale={results.compare?.key !== key} alt={planB} setAlt={setAlt} view={view} />
-        <OutcomesPanel mode={mode} narrow={narrow} main={main} view={view} />
+        <ComparePanel mode={mode} narrow={narrow} a={active} compare={results.compare} stale={results.compare?.key !== key} alt={planB} setAlt={setAlt} />
+        <OutcomesPanel mode={mode} narrow={narrow} main={main} />
       </div>
 
       <p className="text-note text-muted">
@@ -295,13 +252,12 @@ function Survival({ age, to }: { age: number; to: number }) {
 
 /* ---------- Portfolio fan ---------- */
 
-const FanPanel = memo(function FanPanel({ mode, narrow, main, view }: { mode: ChartMode; narrow: boolean; main: Results["main"]; view: View }) {
+const FanPanel = memo(function FanPanel({ mode, narrow, main }: { mode: ChartMode; narrow: boolean; main: Results["main"] }) {
   const shown = useThrottled(main, 120);
   const o = shown.active ?? shown.base;
   const ref = shown.active ? shown.base : null;
   const c = palette(mode);
-  const source = useMemo(() => fanSource(mode, o, ref, view, narrow, FIRST_YEAR), [mode, o, ref, view, narrow]);
-  const end = o.endAge - o.age;
+  const source = useMemo(() => fanSource(mode, o, ref, narrow, FIRST_YEAR), [mode, o, ref, narrow]);
   return (
     <Panel
       className="xl:flex-1"
@@ -320,7 +276,7 @@ const FanPanel = memo(function FanPanel({ mode, narrow, main, view }: { mode: Ch
         key={`${mode}-${narrow}`}
         type="stackedarea2dlinedy"
         source={source}
-        label={`Fan chart of the portfolio from age ${o.age} to ${o.endAge}. Median ${money(at(o, view, o.atRetire, o.retireAge - o.age))} at retirement. Median ${money(at(o, view, o.finalMid, end))} and worst 10% ${money(at(o, view, o.finalLow, end))} at ${o.endAge}.`}
+        label={`Fan chart of the portfolio from age ${o.age} to ${o.endAge}. Median ${money(o.atRetire)} at retirement. Median ${money(o.finalMid)} and worst 10% ${money(o.finalLow)} at ${o.endAge}.`}
         className="h-[320px] w-full sm:h-[400px] xl:h-auto xl:min-h-[400px] xl:flex-1"
       />
     </Panel>
@@ -410,13 +366,13 @@ const StressPanel = memo(function StressPanel({
 
 /* ---------- Income by source ---------- */
 
-const IncomePanel = memo(function IncomePanel({ mode, narrow, main, view }: { mode: ChartMode; narrow: boolean; main: Results["main"]; view: View }) {
+const IncomePanel = memo(function IncomePanel({ mode, narrow, main }: { mode: ChartMode; narrow: boolean; main: Results["main"] }) {
   const shown = useThrottled(main, 200);
   const o = shown.active ?? shown.base;
   const c = palette(mode);
-  const source = useMemo(() => incomeSource(mode, o, view, narrow), [mode, o, view, narrow]);
+  const source = useMemo(() => incomeSource(mode, o, narrow), [mode, o, narrow]);
   return (
-    <Panel className="xl:col-span-7" title="Retirement income by source" subtitle={`Median market, a year, ${view === "real" ? "today's money" : "future dollars"}`}>
+    <Panel className="xl:col-span-7" title="Retirement income by source" subtitle="Median market, a year, today's money">
       <Legend className="mb-2">
         <Key color={c.teal} label="Pension" />
         <Key color={c.brand} label="Portfolio" />
@@ -478,7 +434,6 @@ const ComparePanel = memo(function ComparePanel({
   stale,
   alt,
   setAlt,
-  view,
 }: {
   mode: ChartMode;
   narrow: boolean;
@@ -487,17 +442,15 @@ const ComparePanel = memo(function ComparePanel({
   stale: boolean;
   alt: Plan;
   setAlt: (update: (prev: Alternative) => Alternative) => void;
-  view: View;
 }) {
   const c = palette(mode);
   const shownA = useThrottled(a, 200);
   const b = compare?.outcome ?? null;
-  const source = useMemo(() => (b ? compareSource(mode, shownA, b, view, narrow) : null), [mode, shownA, b, view, narrow]);
-  const endA = a.endAge - a.age;
+  const source = useMemo(() => (b ? compareSource(mode, shownA, b, narrow) : null), [mode, shownA, b, narrow]);
   const rows: { label: string; a: string; b: string; tone?: string }[] = [
     { label: "Plan success", a: pct(a.success), b: b ? pct(b.success) : "…", tone: b ? TONE_TEXT[verdict(b.success).tone] : undefined },
-    { label: "At retirement", a: money(at(a, view, a.atRetire, a.retireAge - a.age)), b: b ? money(at(b, view, b.atRetire, b.retireAge - b.age)) : "…" },
-    { label: `Left at ${a.endAge}`, a: money(at(a, view, a.finalMid, endA)), b: b ? money(at(b, view, b.finalMid, b.endAge - b.age)) : "…" },
+    { label: "At retirement", a: money(a.atRetire), b: b ? money(b.atRetire) : "…" },
+    { label: `Left at ${a.endAge}`, a: money(a.finalMid), b: b ? money(b.finalMid) : "…" },
     { label: "Lowest income", a: money(a.lowIncome), b: b ? money(b.lowIncome) : "…" },
   ];
   return (
@@ -581,20 +534,19 @@ const ComparePanel = memo(function ComparePanel({
 
 /* ---------- Outcomes histogram ---------- */
 
-const OutcomesPanel = memo(function OutcomesPanel({ mode, narrow, main, view }: { mode: ChartMode; narrow: boolean; main: Results["main"]; view: View }) {
+const OutcomesPanel = memo(function OutcomesPanel({ mode, narrow, main }: { mode: ChartMode; narrow: boolean; main: Results["main"] }) {
   const shown = useThrottled(main, 200);
   const o = shown.active ?? shown.base;
-  const source = useMemo(() => histogramSource(mode, o, view, narrow), [mode, o, view, narrow]);
-  const end = o.endAge - o.age;
+  const source = useMemo(() => histogramSource(mode, o, narrow), [mode, o, narrow]);
   let ranOut = 0;
   while (ranOut < o.finals.length && o.finals[ranOut] < 1_000) ranOut += 1;
   return (
-    <Panel className="xl:col-span-5" title={`Where ${PATHS.toLocaleString("en-US")} markets end`} subtitle={`Portfolio left at ${o.endAge}, ${view === "real" ? "today's money" : "future dollars"}`}>
+    <Panel className="xl:col-span-5" title={`Where ${PATHS.toLocaleString("en-US")} markets end`} subtitle={`Portfolio left at ${o.endAge}, today's money`}>
       <Chart
         key={`${mode}-${narrow}`}
         type="column2d"
         source={source}
-        label={`Histogram of the portfolio left at age ${o.endAge}. ${pct(ranOut / PATHS)} of markets ran out. Median ${money(at(o, view, o.finalMid, end))}.`}
+        label={`Histogram of the portfolio left at age ${o.endAge}. ${pct(ranOut / PATHS)} of markets ran out. Median ${money(o.finalMid)}.`}
         className="min-h-[240px] w-full flex-1"
       />
     </Panel>

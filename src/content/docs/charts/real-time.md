@@ -1,5 +1,6 @@
 ---
 title: Real-time charts
+line: Show measurements as they arrive
 description: Show measurements as they arrive on a line, an area or columns, and choose how many of them stay on screen.
 ---
 
@@ -71,7 +72,7 @@ Use a real-time chart when new points arrive every few seconds and readers need 
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). Real-time charts are in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). Real-time charts are in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build a real-time chart
 

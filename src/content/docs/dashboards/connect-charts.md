@@ -1,5 +1,6 @@
 ---
 title: Connect the charts
+line: One click that filters every chart
 description: Filter several charts with one click, show the same moment in all of them, and drill down across a whole dashboard.
 ---
 
@@ -303,7 +304,7 @@ Call `remember` at the end of `choose`. Two rules for the address:
 
 ## Make connected charts accessible
 
-- **Keyboard.** Tab and the arrow keys move to a column, and Enter fires `dataPlotClick`. See [Keyboard](/docs/accessibility/keyboard).
+- **Keyboard.** Load the [accessibility extension](/docs/accessibility/overview#set-it-up), and set `accessibility: 1` in `chart` for each chart. Then Tab and the arrow keys move to a column, and Enter fires `dataPlotClick`. A chart that your code draws again loses the focus, and Tab brings the reader back to it. See [Keyboard](/docs/accessibility/keyboard).
 - **Screen readers.** They don't announce that another chart has changed. After each choice, write a short text such as "Showing Italy" into an element with `aria-live="polite"`.
 - **Phones.** The second chart can be below the visible part of the page. Show the current choice next to the first chart too.
 

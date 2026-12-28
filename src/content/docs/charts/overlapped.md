@@ -1,5 +1,6 @@
 ---
 title: Overlapped column and bar charts
+line: Set a result against its target
 description: Put one column in front of another to compare a result with its target, or this year with last year.
 ---
 
@@ -55,7 +56,7 @@ An overlapped chart adds nothing up. Both columns start at zero, while a stacked
 
 ## Build an overlapped chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). Each [overlapped type](#overlapped-chart-types) has a file of its own, such as `fusioncharts/overlappedcolumn2d`, which you load beside the main library.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). Each [overlapped type](#overlapped-chart-types) has a file of its own, such as `fusioncharts/overlappedcolumn2d`, which you load beside the main library.
 
 1. Set `type` to `overlappedcolumn2d`, or to `overlappedbar2d` for bars.
 2. Write the labels once, in `categories`.

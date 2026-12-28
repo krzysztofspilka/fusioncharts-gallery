@@ -1,5 +1,6 @@
 ---
 title: Logarithmic axis
+line: Tiny and huge values in one chart
 description: Show values from ones to billions in one chart, with an axis where every step multiplies by ten instead of adding.
 ---
 
@@ -15,7 +16,7 @@ FusionCharts has three chart types with a logarithmic axis. This page shows you 
   dataSource: {
     chart: {
       theme: "nova-light",
-      caption: "Digits of pi against the largest known prime",
+      caption: "Digits of pi against the largest known Mersenne prime",
       subCaption: "The record at the end of each year",
       base: 1000,
       numberScaleValue: "1000,1000,1000,1000",
@@ -41,7 +42,7 @@ FusionCharts has three chart types with a logarithmic axis. This page shows you 
         ],
       },
       {
-        seriesName: "Digits of the largest prime",
+        seriesName: "Digits of the largest known Mersenne prime",
         color: "#F0722A",
         data: [
           { value: 39 }, { value: 969 }, { value: 3376 }, { value: 13395 }, { value: 65050 },
@@ -53,7 +54,7 @@ FusionCharts has three chart types with a logarithmic axis. This page shows you 
 }
 ```
 
-Pi grew from two thousand known digits to 314 trillion. Switch to the normal axis, and all values but the last ones lie flat on the bottom.
+Pi grew from two thousand known digits to 314 trillion. A Mersenne prime is one less than a power of two. Switch to the normal axis, and all values but the last ones lie flat on the bottom.
 
 ## When to use a logarithmic axis
 
@@ -70,7 +71,7 @@ Many readers don't know this axis. For a general audience, prefer a normal one.
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The three charts are in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The three charts are in the module `fusioncharts/powercharts`, which you load after the main one.
 
 Take values of zero or below out of your data. A logarithmic axis has no place for them.
 

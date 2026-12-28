@@ -73,8 +73,7 @@ function partLines(part: Part, page: WebsitePage, site: MarkdownSite): string[] 
     case "papers":
       return section(part.heading, ...spaced(part.text, part.items.map(({ title, text, href }) => `- ${href ? link(title, href) : title}: ${text}`).join("\n"), more(part.link)));
     case "names":
-    case "brands":
-      return section(part.heading, ...spaced(part.kind === "names" ? part.text : undefined, part.names.map((name) => `- ${name}`).join("\n"), part.kind === "names" ? more(part.link) : undefined));
+      return section(part.heading, ...spaced(part.text, part.names.map((name) => `- ${name}`).join("\n"), more(part.link)));
     case "quote":
       return spaced([`> ${part.text}`, ">", `> ${part.name}, ${part.from}`].join("\n"), more(part.link));
     case "quotes":

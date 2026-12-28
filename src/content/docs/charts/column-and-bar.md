@@ -1,5 +1,6 @@
 ---
 title: Column and bar charts
+line: Compare one number across several things
 description: Compare one number across several things with columns, or with bars when the names are long. Includes a step-by-step first chart.
 ---
 
@@ -49,7 +50,7 @@ Columns and bars read the same `data` list, so only `type` changes between them.
 
 ## Build a column chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). Column and bar charts are in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). Column and bar charts are in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `column2d` for columns, or to `bar2d` for bars.
 2. Add a list called `data` to `dataSource`. Give each entry a `label` and a `value`.

@@ -1,5 +1,6 @@
 ---
 title: Multi-series charts
+line: Compare several sets of numbers
 description: Compare two or more sets of numbers over the same labels, as columns or as lines. Includes how to shape the data for several series.
 ---
 
@@ -69,7 +70,7 @@ Groups of columns are hard to read with four or more series. Lines can take a fe
 
 ## Build a multi-series chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). All multi-series types but `msstepline` are in the `fusioncharts/charts` file, which that page loads. `msstepline` is in `fusioncharts/powercharts`.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). All multi-series types but `msstepline` are in the `fusioncharts/charts` file, which that page loads. `msstepline` is in `fusioncharts/powercharts`.
 
 1. Set `type` to `mscolumn2d`, or to another [multi-series type](#multi-series-chart-types).
 2. Write the labels once, in `categories`. It holds one object with a list called `category`.

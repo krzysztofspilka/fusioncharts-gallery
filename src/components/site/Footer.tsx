@@ -9,7 +9,7 @@ const LINK = "text-sm text-muted transition hover:text-ink";
 export function Footer() {
   return (
     <footer className="border-t border-line bg-surface">
-      <div className="shell grid grid-cols-2 gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-3">
+      <div className="shell grid grid-cols-2 gap-x-8 gap-y-12 px-5 pb-20 pt-16 sm:px-6 md:grid-cols-3 lg:grid-cols-6 lg:px-3">
         {FOOTER_GROUPS.map((group) => (
           <div key={group.title}>
             <p className="text-sm font-semibold text-ink">{group.title}</p>
@@ -33,7 +33,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-line">
-        <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-5 text-note text-dim sm:px-6 lg:px-3">
+        <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 pb-10 pt-9 text-note text-dim sm:px-6 lg:px-3">
           <p>
             {/* The year the site was built, until `year.ts` puts in today's. */}
             © <span data-year="">{new Date().getFullYear()}</span> {COPYRIGHT_HOLDER}

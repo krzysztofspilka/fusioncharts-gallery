@@ -1,5 +1,6 @@
 ---
 title: Crosshair
+line: Read every series at one point
 description: Turn a chart's crosshair on or off, change its color, and compare all series in one tooltip.
 ---
 
@@ -20,7 +21,7 @@ You need a chart with axes on your page first. The [quick start](/docs/getting-s
     chart: {
       theme: "nova-light",
       caption: "Hours of daylight",
-      subCaption: "In the middle of each month",
+      subCaption: "On the 21st of each month in 2026",
       drawCrossLine: 1,
       yAxisMaxValue: 24,
       numDivLines: 3,
@@ -38,7 +39,7 @@ You need a chart with axes on your page first. The [quick start](/docs/getting-s
 }
 ```
 
-Move the mouse over the chart, and all three cities appear in the tooltip. In May, Tromsø has 24 hours of daylight and Singapore about 12.
+Move the mouse over the chart, and all three cities appear in the tooltip. On 21 May, Tromsø has 24 hours of daylight and Singapore about 12.
 
 The type of the chart decides what the crosshair looks like:
 

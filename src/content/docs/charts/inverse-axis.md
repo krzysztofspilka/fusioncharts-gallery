@@ -1,5 +1,6 @@
 ---
 title: Inverse axis
+line: For numbers where lower is better
 description: Turn the value axis upside down, for data where a lower number is better, such as times and ranks.
 ---
 
@@ -66,7 +67,7 @@ An inverse axis also suits depths, such as those under the sea.
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The three charts are in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The three charts are in the module `fusioncharts/powercharts`, which you load after the main one.
 
 ## Build a chart with an inverse axis
 
@@ -160,7 +161,7 @@ You see a line that rises while its numbers fall. If the line is flat at one edg
 
 Prefer lines. In an area chart, the color fills the space above the line, so a better result has less color. That suits a depth, but not a race.
 
-Other charts have no setting to turn their axis, except the [logarithmic ones](/docs/charts/logarithmic) with `invertYAxis`.
+Some other charts can turn their axis with a setting. Use `reverseYAxis: 1` on [scatter and bubble charts](/docs/charts/scatter-and-bubble), and `invertYAxis: 1` on [logarithmic charts](/docs/charts/logarithmic).
 
 ## The data
 

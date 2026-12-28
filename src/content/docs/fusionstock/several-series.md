@@ -1,5 +1,6 @@
 ---
 title: Several series
+line: Compare several series over time
 description: Compare several series on one FusionStock chart. Draw them on one axis, stack them, or give each number its own panel.
 ---
 

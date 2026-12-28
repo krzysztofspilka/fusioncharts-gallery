@@ -1,5 +1,6 @@
 ---
 title: Pie and doughnut charts
+line: Show the parts of one whole
 description: Show the parts of one whole as slices with percentages. Includes a label in the center, slices that slide out and labels that fit.
 ---
 
@@ -46,7 +47,7 @@ You pass names and amounts in `data`, and the chart works out the percentages. C
 
 ## Build a pie chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). Pie and doughnut charts are in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). Pie and doughnut charts are in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `pie2d`, or to `doughnut2d` for a chart with a hole.
 2. Add a list called `data` to `dataSource`. Give each entry a `label` and a `value`. Send amounts, not percentages.
@@ -154,12 +155,12 @@ link
 
 ## Show percentages or amounts
 
-By default, the labels of a pie show percentages and the tooltip shows amounts. Two settings change that:
+With a Nova theme, the labels of a pie show percentages and the tooltip shows amounts. Without a theme, it is the other way round. Two settings choose what each place shows, with any theme:
 
-| Setting | What it does |
-| --- | --- |
-| `showPercentValues: 0` | Shows the amounts in the labels |
-| `showPercentInToolTip: 1` | Shows the percentages in the tooltip |
+| Setting | With `1` | With `0` |
+| --- | --- | --- |
+| `showPercentValues` | The labels show percentages | The labels show amounts |
+| `showPercentInToolTip` | The tooltip shows percentages | The tooltip shows amounts |
 
 To show both in the tooltip, write a `plotToolText`. A pie has three placeholders of its own besides the [common ones](/docs/customization/tooltips):
 

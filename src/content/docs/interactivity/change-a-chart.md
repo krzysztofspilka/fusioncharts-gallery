@@ -1,5 +1,6 @@
 ---
 title: Change a chart in code
+line: Change a chart that is already on the page
 description: Change a chart that is already on the page, from its data to its size, without drawing a new one.
 ---
 

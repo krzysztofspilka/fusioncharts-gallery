@@ -1,5 +1,6 @@
 ---
 title: Drill-down
+line: From a total to its details with one click
 description: Let people click a column or a slice to open a page or a more detailed chart, and give them a button to come back.
 ---
 

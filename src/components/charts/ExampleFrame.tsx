@@ -64,7 +64,7 @@ export function ExampleFrame({
           {source && <p className={cn("px-4 pb-3 text-center text-note text-muted", !inset && "pt-3")}>{source}</p>}
         </div>
         {!preview && (
-          <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className={full ? "absolute inset-0 bg-surface2 text-ink" : COVER}>
+          <div {...framePanel(cardId, tab)} data-theme={site} style={{ colorScheme: site }} className={full ? "absolute inset-0 bg-code text-ink" : COVER}>
             {tab === "code" ? code(mode) : install(mode, way)}
           </div>
         )}

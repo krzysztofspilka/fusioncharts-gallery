@@ -1,5 +1,6 @@
 ---
 title: Key numbers and gauges
+line: The few numbers people open a dashboard for
 description: Show the few numbers people open a dashboard for, each with a trend or a target that says what it means.
 ---
 
@@ -9,7 +10,7 @@ A key number is a single value that readers check first, such as the sales of ye
 
 Use key numbers for two to five values. For more values, use a [grid](/docs/fusiongrid/overview) or a [chart](/docs/getting-started/choose-a-chart), because a long row of large numbers is hard to compare.
 
-Except for columns, all chart types on this page are in the part `fusioncharts/widgets`. In a project with npm, [load this part](/docs/getting-started/installation#2-load-the-parts-you-need) first. From the CDN, FusionCharts loads it by itself.
+Except for columns, all chart types on this page are in the part `fusioncharts/widgets`. In a project with npm, [load this part](/docs/getting-started/quick-start#set-up-fusioncharts-once) first. From the CDN, FusionCharts loads it by itself.
 
 ## Choose the form for each number
 

@@ -1,11 +1,12 @@
 ---
 title: License key
+line: Remove the trial mark from your charts
 description: Remove the trial mark from your charts with one call, and fix a mark that stays.
 ---
 
 A license key removes the trial mark, the words "FusionCharts Trial" in the lower left corner of each chart. Add your key once, in the file that loads FusionCharts, and the mark is gone from every chart on the page.
 
-You need this page when you have a plan. While you try FusionCharts you don't need a key: every chart and every feature works without one.
+You need this page when you have a plan. While you try FusionCharts you don't need a key: every chart and every feature works without one. Before you use FusionCharts in your product, you need a license.
 
 ## Before you start
 
@@ -16,7 +17,7 @@ You keep the packages and the files you have. Going from the trial to a plan cha
 
 ## Add your key
 
-1. **Find the file that loads FusionCharts.** It is the one with `addDep` or `fcRoot`. The [installation page](/docs/getting-started/installation) calls it `fusioncharts.js`.
+1. **Find the file that loads FusionCharts.** It is the one with `addDep` or `fcRoot`. The [installation page](/docs/getting-started/quick-start) calls it `fusioncharts.js`.
 2. **Add the call** `FusionCharts.options.license()` right after the imports, before anything draws a chart.
 3. **Put your key in**, in place of `YOUR_LICENSE_KEY`. Copy the whole key, without spaces around it.
 4. **Reload the page.** The mark in the corner should be gone. If you still see it, go to [when the mark is still there](#when-the-mark-is-still-there).
@@ -177,12 +178,11 @@ Go through these causes in order. The first two explain most cases.
 
 ### The mark appeared without a change in your code
 
-Old releases of FusionCharts had no key. If your page loads `latest` from the CDN, or your `package.json` accepts any newer version, an old project can move to a release that asks for one. Add your key to remove the mark. To choose the moment of the next update yourself, [stay on one version](/docs/getting-started/installation#stay-on-one-version).
+Old releases of FusionCharts had no key. If your page loads `latest` from the CDN, or your `package.json` accepts any newer version, an old project can move to a release that asks for one. Add your key to remove the mark. To choose the moment of the next update yourself, [stay on one version](/docs/getting-started/quick-start#stay-on-one-version).
 
 ## Related
 
 ```tiles
-- [Install FusionCharts](/docs/getting-started/installation) npm, the CDN or your own server.
-- [Quick start](/docs/getting-started/quick-start) Your first chart, start to finish.
+- [Installation and quick start](/docs/getting-started/quick-start) npm, the CDN or your own server, and a first chart.
 - [Troubleshooting](/docs/help/troubleshooting) Other things that can go wrong.
 ```

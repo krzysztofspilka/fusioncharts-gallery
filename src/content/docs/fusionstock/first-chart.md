@@ -1,5 +1,6 @@
 ---
 title: Your first time series
+line: From a list of dates to a chart in four steps
 description: Go from a list of dates and numbers to a time series chart in four steps, in any framework.
 ---
 
@@ -49,7 +50,7 @@ pnpm add fusioncharts
 yarn add fusioncharts
 ```
 
-If you use a framework, add its component too. [Installation](/docs/getting-started/installation) has the command for each one, and the script tags for a page without a build step.
+If you use a framework, add its component too. [Installation](/docs/getting-started/quick-start) has the command for each one, and the script tags for a page without a build step.
 
 FusionStock is a module inside the package, called `timeseries`. Your program imports it next to the core and adds it with `FusionCharts.addDep()`. The whole program in step 4 has these lines for your framework.
 

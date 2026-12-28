@@ -1,5 +1,6 @@
 ---
 title: Charts in other languages
+line: Charts in the language of your readers
 description: Write numbers and dates the way your readers do, translate the chart's own words, and draw Arabic or Hebrew text.
 ---
 

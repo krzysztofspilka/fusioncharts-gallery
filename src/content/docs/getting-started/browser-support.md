@@ -1,5 +1,6 @@
 ---
 title: Browser and framework support
+line: Where FusionCharts runs
 description: The browsers FusionCharts runs in, and the versions of each framework its components accept.
 ---
 
@@ -88,7 +89,7 @@ A content security policy tells the browser which scripts and styles a site may 
 ## Related
 
 ```tiles
-- [Install FusionCharts](/docs/getting-started/installation) npm, the CDN or your own server.
+- [Install FusionCharts](/docs/getting-started/quick-start) npm, the CDN or your own server.
 - [Content security policy](/docs/security/content-security-policy) The rules a strict site needs.
 - [Accessibility](/docs/accessibility/overview) Keyboards and screen readers.
 ```

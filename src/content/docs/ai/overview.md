@@ -1,5 +1,6 @@
 ---
 title: Ways to work with an assistant
+line: Build charts with the assistant you already use
 description: Create FusionCharts charts with an AI assistant. Give it the right docs page and your data, and choose a setup for your project.
 ---
 

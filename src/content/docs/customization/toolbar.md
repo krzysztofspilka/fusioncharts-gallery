@@ -1,5 +1,6 @@
 ---
 title: Toolbar
+line: The menu button of a chart
 description: Show a chart's menu button, move it to another corner, add Print, color it, or hide it and use your own button.
 ---
 

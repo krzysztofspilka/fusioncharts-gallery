@@ -1,11 +1,12 @@
 ---
 title: TypeScript
+line: Types for your charts and your data
 description: Get types for charts, data, events and components, and add the ones the FusionCharts package leaves out.
 ---
 
 This page shows how to use FusionCharts in a TypeScript project. First you add one short file, so that the project compiles. Then you add types of your own for the parts the `fusioncharts` package doesn't describe, so that the compiler finds a wrong name in your data.
 
-You need a project with FusionCharts [installed](/docs/getting-started/installation) and `esModuleInterop: true` in its `tsconfig.json`.
+You need a project with FusionCharts [installed](/docs/getting-started/quick-start) and `esModuleInterop: true` in its `tsconfig.json`.
 
 | Part of your code | What the types of the package know |
 | --- | --- |
@@ -324,7 +325,7 @@ declare module "vue-fusioncharts";
 ## Related
 
 ```tiles
-- [Installation](/docs/getting-started/installation) The imports, and what each one holds.
+- [Installation](/docs/getting-started/quick-start) The imports, and what each one holds.
 - [Events](/docs/interactivity/events) The fields behind each event.
 - [Data format](/docs/data/format) The shape of the data for each chart.
 - [Testing](/docs/advanced/testing) Find mistakes that types can't find.

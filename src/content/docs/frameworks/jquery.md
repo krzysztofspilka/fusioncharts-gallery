@@ -1,5 +1,6 @@
 ---
 title: jQuery
+line: FusionCharts on a site with jQuery
 description: Add FusionCharts to a site with jQuery. The plugin draws and changes charts with methods on your jQuery selections.
 ---
 
@@ -111,7 +112,7 @@ NovaLightTheme(FusionCharts);
 addFusionCharts(FusionCharts);
 ```
 
-The last line adds the methods to every jQuery selection. A gauge or a map needs its own part, added like `Charts`. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart).
+The last line adds the methods to every jQuery selection. A gauge or a map needs its own part, added like `Charts`. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart).
 
 ## Methods
 

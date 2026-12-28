@@ -1,5 +1,6 @@
 ---
 title: Axes
+line: Set where an axis starts and what it shows
 description: Set where a chart's axis starts and ends, name it, choose its numbers, move it, or add a second y-axis.
 ---
 

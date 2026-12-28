@@ -1,5 +1,6 @@
 ---
 title: Many charts on a page
+line: Keep a page with dozens of charts fast
 description: Keep a page with dozens of charts fast. Draw each chart as it comes into view, and remove it when it goes.
 ---
 
@@ -15,7 +16,7 @@ The button in this example draws 100 copies of the chart outside the screen. The
 {
   type: "column2d",
   dataSource: {
-    chart: { theme: "nova-light", caption: "Britain's electricity in 2025", numberSuffix: " TWh", paletteColors: "#8A6EFF,#1FBD87,#F0722A,#3E92F0", animation: 0 },
+    chart: { theme: "nova-light", caption: "UK electricity from four sources in 2025", numberSuffix: " TWh", paletteColors: "#8A6EFF,#1FBD87,#F0722A,#3E92F0", animation: 0 },
     data: [
       { label: "Wind and solar", value: 106.6 },
       { label: "Gas", value: 93.2 },

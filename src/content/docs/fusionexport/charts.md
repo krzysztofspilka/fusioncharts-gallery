@@ -1,5 +1,6 @@
 ---
 title: Export charts
+line: Save a chart as a picture or a PDF
 description: Send a chart, a FusionStock chart or an SVG file to FusionExport, and choose the copy of FusionCharts that draws it.
 ---
 

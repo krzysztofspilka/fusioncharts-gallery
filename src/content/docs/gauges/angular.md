@@ -1,5 +1,6 @@
 ---
 title: Angular gauge
+line: One value on a dial
 description: Show one value on a dial with a needle and colored ranges, and move the needle from your own code.
 ---
 
@@ -52,7 +53,7 @@ Use an angular gauge for one value on a scale that people know, when the range m
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The angular gauge is in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The angular gauge is in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build an angular gauge
 

@@ -1,5 +1,6 @@
 ---
 title: LED gauge
+line: A level as a row of lights
 description: Show a level as a row of lights, like the meter on a sound system, lying or upright, and change it from code.
 ---
 
@@ -59,7 +60,7 @@ Use an LED gauge for a level that changes often and that people read from a dist
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). LED gauges are in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). LED gauges are in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build an LED gauge
 

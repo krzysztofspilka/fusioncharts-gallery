@@ -1,5 +1,6 @@
 ---
 title: Java
+line: FusionCharts in a Java web app
 description: Add FusionCharts to a Java web app. Return records from a Spring Boot endpoint as JSON, and draw them in the browser.
 ---
 
@@ -145,7 +146,7 @@ PlanetController(JdbcClient database) {
 }
 
 @GetMapping("/api/planets")
-List<Slice> planets(@RequestParam double atLeast) {
+List<Slice> planets(@RequestParam(defaultValue = "0") double atLeast) {
     return database.sql("SELECT name, mass FROM planets WHERE mass >= :atLeast ORDER BY mass DESC")
             .param("atLeast", atLeast)
             .query((row, number) -> new Slice(row.getString("name"), row.getDouble("mass")))
@@ -153,7 +154,7 @@ List<Slice> planets(@RequestParam double atLeast) {
 }
 ```
 
-`:atLeast` keeps the value apart from the query, so nobody can add SQL of their own. The page asks for `/api/planets?atLeast=50` and gets only the heavy planets.
+`:atLeast` keeps the value apart from the query, so nobody can add SQL of their own. The page still asks for `/api/planets` and gets every planet. An address such as `/api/planets?atLeast=50` gets only the heavy ones.
 
 - Add up the numbers in SQL, with `SUM` and `GROUP BY`. A million orders become twelve rows, and the page stays fast. [Load data from a database](/docs/data/from-a-database) has such queries.
 - With Spring Data JPA, return a record from your query method, and not the entity itself. An entity often has fields that the page shouldn't see.
@@ -356,7 +357,7 @@ var chart = new FusionCharts("timeseries", "daylight", "100%", "440", "chart", "
 | The answer is a sign-in page | Spring Security sent the request away. Allow the address, or sign in first |
 | `MissingFormatArgumentException` on a JSP page | The class got the format `jsonurl`. Pass the JSON text with the format `json` |
 | "Unable to find the container DOM element" | The script is above the element. Move `render()` below it |
-| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/installation#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
+| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/quick-start#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
 
 ## Related
 

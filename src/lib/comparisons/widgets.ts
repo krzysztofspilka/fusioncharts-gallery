@@ -66,6 +66,17 @@ function codeOf(file: string): string {
   return text.trimEnd();
 }
 
+/** FusionCharts' own code as a reader needs it. The chart on the page follows the site's theme, so its file loads two themes. One is enough for an app. */
+const inOneTheme = (code: string): string =>
+  code
+    .split("\n")
+    .filter((line) => !/^(import NovaDark|NovaDark\()/.test(line))
+    .join("\n")
+    .replace("NovaDark, ", "")
+    .replace('dark ? "nova-dark" : "nova-light"', '"nova-light"')
+    .replace("(box, dark)", "(box)")
+    .replace("({ dark })", "()");
+
 function previewOf(slug: string, { preview }: Widget): Preview {
   if (preview === "picture") return { kind: "picture", light: withBase(`/comparisons/${slug}-light.webp`), dark: withBase(`/comparisons/${slug}-dark.webp`) };
   if (preview === "none") return { kind: "none" };
@@ -78,11 +89,11 @@ export function widgetOf(library: Library): readonly [Half, Half] {
   if (!widget) throw new Error(`No widget for "${library.slug}" in src/lib/comparisons/widgets.ts`);
   const own = widget.react ? ({ id: "fusioncharts-react", file: "fusioncharts-react.jsx" } as const) : ({ id: "fusioncharts", file: "fusioncharts.js" } as const);
   return [
-    { name: "FusionCharts", file: own.file, code: codeOf(own.file), preview: { kind: "live", id: own.id } },
+    { name: "FusionCharts", file: own.file, code: inOneTheme(codeOf(own.file)), preview: { kind: "live", id: own.id } },
     { name: library.name, file: widget.file, code: codeOf(widget.file), preview: previewOf(library.slug, widget) },
   ];
 }
 
-/** What both charts draw, and where the numbers come from, for the line under them. */
+/** What both charts draw, for the line under them, and where the numbers come from, for the page's Markdown. */
 export const WIDGET_DATA = "Electricity from solar panels in 2024, in terawatt-hours";
 export const WIDGET_SOURCE = "Source: Ember";

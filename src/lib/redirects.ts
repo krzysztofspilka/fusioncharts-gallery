@@ -58,6 +58,7 @@ const MOVED_PAGES: Redirect[] = [
   { from: "/ai/mcp", to: docHref("ai", "mcp-server") },
   { from: "/ai/skills", to: docHref("ai", "agent-skills") },
   { from: "/home", to: ROUTES.home },
+  { from: "/docs/getting-started/installation", to: docHref("getting-started", "quick-start") },
   { from: "/tools/lens", to: ROUTES.products },
   { from: "/lens", to: ROUTES.products },
 ];

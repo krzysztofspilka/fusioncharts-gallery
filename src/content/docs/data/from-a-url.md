@@ -1,5 +1,6 @@
 ---
 title: Load data from a URL
+line: Fetch your numbers from an API or a file
 description: Fetch your numbers from an API or a file, and tell readers when they are loading or when a request fails.
 ---
 
@@ -19,24 +20,22 @@ There are two ways:
 
 The button under this chart fetches [a small JSON file](/docs/data/uk-power.json) from this site and draws another year from it.
 
-```js example title="Where the UK's electricity came from" height=400
+```js example title="Four sources of UK electricity" height=400
 {
   type: "bar2d",
   dataSource: {
     chart: {
       theme: "nova-light",
-      caption: "Where the UK's electricity came from in 2010",
+      caption: "UK electricity from four sources in 2010",
       yAxisName: "Terawatt hours",
       yAxisMaxValue: 200,
-      paletteColors: "#8A6EFF,#1FBD87,#F0722A,#3E92F0,#F0507A,#12C0DE",
+      paletteColors: "#8A6EFF,#1FBD87,#F0722A,#3E92F0",
     },
     data: [
       { label: "Coal", value: 107.6 },
       { label: "Gas", value: 175.7 },
       { label: "Nuclear", value: 62.1 },
       { label: "Wind and solar", value: 10.3 },
-      { label: "Bioenergy and hydro", value: 15.9 },
-      { label: "Oil and other", value: 10.5 },
     ],
   },
   actions: {
@@ -44,7 +43,7 @@ The button under this chart fetches [a small JSON file](/docs/data/uk-power.json
       const response = await fetch("/docs/data/uk-power.json");
       const rows = await response.json();
       chart.setChartData({
-        chart: { ...chart.getJSONData().chart, caption: "Where the UK's electricity came from in 2025" },
+        chart: { ...chart.getJSONData().chart, caption: "UK electricity from four sources in 2025" },
         data: rows.filter(([year]) => year === "2025").map(([, label, value]) => ({ label, value })),
       }, "json");
     },

@@ -1,5 +1,6 @@
 ---
 title: Data format
+line: The shape FusionCharts wants your numbers in
 description: The shape FusionCharts wants your numbers in, for every kind of chart, with a live example of each and code to get there from your rows.
 ---
 

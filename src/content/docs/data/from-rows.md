@@ -1,5 +1,6 @@
 ---
 title: Turn rows into series
+line: Group and sum rows in plain JavaScript
 description: Group, sum, sort and fill the rows of a database or an API in plain JavaScript, and hand the result to a chart.
 ---
 
@@ -264,7 +265,7 @@ Two chart types work out shares without any code:
 
 | Chart | What to do |
 | --- | --- |
-| Pie and doughnut | Nothing. The labels show percent |
+| Pie and doughnut | Set `showPercentValues: 1`. The Nova themes show percent without it |
 | Stacked columns, bars and areas | Set `stack100Percent: 1`. Try it in the first example on this page |
 
 For a bar or a column chart, work out the shares yourself, and set the unit:

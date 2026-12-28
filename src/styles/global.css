@@ -42,6 +42,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface2: var(--surface-2);
+  --color-code: var(--code);
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
   --color-ink: var(--text);
@@ -66,7 +67,7 @@
 
 /*
  * The frame that the header, the page and the footer share: centered, with a fixed greatest width and clear room at the
- * window's edges. Beside a section's list it is as wide as the window, so the list stands at the left edge.
+ * window's edges. No page is wider than the menu over it.
  */
 @utility shell {
   width: 100%;
@@ -79,7 +80,7 @@
 }
 /* The room above and below a page. */
 @utility page-room {
-  padding-block: clamp(1.5rem, 2.4vw, 2.25rem) clamp(3.5rem, 6vw, 6rem);
+  padding-block: var(--page-top) clamp(4rem, 7vw, 7rem);
 }
 
 /* The dark tokens, also for a part of a light page set apart in the dark theme, such as a chart drawn in Nova Dark. */
@@ -88,6 +89,9 @@
   --bg: #0b0c10;
   --surface: #14161d;
   --surface-2: #1b1e27;
+  /* What code stands on: a neutral gray in the light theme. */
+  --code: #1b1e27;
+  --code-line: #262a35;
   --border: #262a35;
   --border-strong: #424958;
   --text: #e8ebf2;
@@ -118,8 +122,8 @@
   --chosen: #272c39;
   --outline: #8b93a8;
   --pop-pink: #e0479e;
-  --name-top: #322763;
-  --name-end: #1b153d;
+  --name-top: #231c47;
+  --name-end: #151129;
 
   /* Dashboard controls. The border keeps at least 3:1 against the page and panel colours (WCAG 1.4.11). */
   --control-bg: #1b1e27;
@@ -139,9 +143,11 @@
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-2: #f4f2fc;
+  --code: #f6f7f9;
+  --code-line: #e2e5ea;
   --border: #e3dff2;
-  --name-top: #d9c4ff;
-  --name-end: #f0e8ff;
+  --name-top: #ebe1ff;
+  --name-end: #f8f5ff;
   --border-strong: #cbc4e4;
   --text: #1e0f3c;
   --text-muted: #524d70;
@@ -238,10 +244,14 @@
     /* A link to a part of a page, such as a breadcrumb to a section, lands below the sticky top bar. */
     scroll-padding-top: calc(var(--below-bar) + 1rem);
     /* How much of the window's top the bar that stays takes up. */
-    --below-bar: calc(4rem + var(--tabs));
-    /* The bar's second row, which the demos have. */
+    --below-bar: calc(var(--bar) + var(--tabs));
+    --bar: 4.75rem;
+    /* The bar's second row, which the demos and the docs have. */
     --tabs: 0rem;
-    --gutter: clamp(1rem, 2.4vw, 3rem);
+    /* The room at both edges of the window. */
+    --gutter: clamp(1.25rem, 4.4vw, 5rem);
+    /* The air between the bar and a page, and over the list beside it. */
+    --page-top: clamp(1.75rem, 3.4vw, 3.25rem);
   }
   /* With a mouse everything is a little smaller: text, room and controls together. Fingers and small screens keep the full size. */
   @media (pointer: fine) {
@@ -249,21 +259,15 @@
       font-size: 93.75%;
     }
   }
-  /* The website's pages have no list beside them, so their edges have more room. */
   html[data-fixed] {
     --bg: #fcfbff;
-    --gutter: clamp(1.25rem, 4.4vw, 5rem);
-  }
-  html[data-list] {
-    --frame: none;
-    --gutter: 0.75rem;
   }
   html[data-tabs] {
-    --tabs: 3.25rem;
+    --tabs: 2.75rem;
   }
   @media (width >= 64rem) {
     html {
-      --below-bar: calc(4.5rem + var(--tabs));
+      --bar: 5.75rem;
     }
   }
   html[data-theme="light"] {
@@ -604,6 +608,17 @@
   }
   [data-theme="light"] .art-panel {
     filter: invert(1) hue-rotate(180deg) saturate(1.35) brightness(1.05);
+  }
+
+  /* The globe over the Map explorer, on a sky of its own in each theme. */
+  .globe-panel {
+    background: linear-gradient(#e3f1ff, #f3eeff);
+  }
+  [data-theme="dark"] .globe-panel {
+    background: linear-gradient(#1a1f33, #14161d);
+  }
+  [data-theme="dark"] .globe-panel img {
+    filter: invert(1) hue-rotate(180deg) brightness(1.25);
   }
 
   /* The name at the end of every page. */

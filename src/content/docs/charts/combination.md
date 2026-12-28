@@ -1,5 +1,6 @@
 ---
 title: Combination charts
+line: Columns and lines in one chart
 description: Draw columns and lines in one chart, on one y-axis or on two, for numbers that belong together but differ in kind.
 ---
 
@@ -61,7 +62,7 @@ Two settings on the second series put it on the right axis. `renderAs` draws it 
 
 ## Build a combination chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). All combination types are in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). All combination types are in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `mscombi2d` when all numbers have the same unit.
 2. Write the labels once, in `categories`.

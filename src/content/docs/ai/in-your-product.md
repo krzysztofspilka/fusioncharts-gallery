@@ -1,5 +1,6 @@
 ---
 title: Charts in your AI product
+line: Let a language model answer with a chart
 description: Let a language model answer with a chart. Ask it for JSON in a fixed shape, and check the reply on your server before you draw the chart.
 ---
 
@@ -12,7 +13,7 @@ You need these things:
 - A server that you control
 - A language model, from any company
 - The rows that answer the question, from your database
-- FusionCharts in your web page. See [Installation](/docs/getting-started/installation)
+- FusionCharts in your web page. See [Installation](/docs/getting-started/quick-start)
 
 If you want an assistant to write chart code for you, you don't need this guide. See [Ways to work with an assistant](/docs/ai/overview).
 
@@ -247,7 +248,7 @@ export async function ask(question, bubble) {
 }
 ```
 
-- `./fusioncharts.js` is the file where you [load the library](/docs/getting-started/installation#2-load-the-parts-you-need).
+- `./fusioncharts.js` is the file where you [load the library](/docs/getting-started/quick-start#set-up-fusioncharts-once).
 - `bubble` is the element of the message. It contains a `<p>` and an element with the class `chart`.
 - `showTable` is your function that writes the rows into a table.
 - `suggest` is your function that puts a question into the input box. A click on a bar then prepares the next question.

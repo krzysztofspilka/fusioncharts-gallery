@@ -1,5 +1,6 @@
 ---
 title: Color by value
+line: Color regions by their values
 description: Color the regions of a map by their values, in steps or along a gradient, and set up the legend.
 ---
 

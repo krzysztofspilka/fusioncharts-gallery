@@ -1,5 +1,6 @@
 ---
 title: Waterfall charts
+line: Explain how one number became another
 description: Explain how a first number became the last one, with a column for each gain and each loss in between.
 ---
 
@@ -50,7 +51,7 @@ You give the chart the start and the steps in `data`, and it works out the total
 
 ## Build a waterfall chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). The waterfall chart is in the `fusioncharts/powercharts` file, which you load beside the main library.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). The waterfall chart is in the `fusioncharts/powercharts` file, which you load beside the main library.
 
 1. Set `type` to `waterfall2d`. There are no other types.
 2. Add a list called `data` to `dataSource`. Make the first number the first entry, such as last year's result. Give it a neutral `color`, because it is neither a gain nor a loss.

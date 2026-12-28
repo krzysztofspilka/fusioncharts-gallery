@@ -32,7 +32,7 @@ export const framePanelId = (card: string, tab: FrameTab) => `${card}-panel-${ta
  * The Code and Install panels are as tall as what is in them, up to this, and scroll from there. The preview stays on
  * behind them, out of the flow, so a demo keeps its state and its charts are not drawn again.
  */
-export const COVER = "relative flex max-h-[min(44rem,85svh)] min-h-40 flex-col bg-surface2 text-ink";
+export const COVER = "relative flex max-h-[min(44rem,85svh)] min-h-40 flex-col bg-code text-ink";
 export const COVERED = "invisible absolute inset-x-0 top-0";
 
 /** What makes an element the panel of one of the card's tabs: its id, its role and the tab that names it. */

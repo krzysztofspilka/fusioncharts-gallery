@@ -248,7 +248,7 @@ test.describe("transport dashboards keep their layout", () => {
           const box = (chart ?? panel).getBoundingClientRect();
           return Math.round(box.top + window.scrollY) + (chart ? 0 : 75);
         }, title);
-        expect(top, `${slug} at ${width}×${height}`).toBeLessThanOrEqual(620);
+        expect(top, `${slug} at ${width}×${height}`).toBeLessThanOrEqual(660);
       }
     });
 

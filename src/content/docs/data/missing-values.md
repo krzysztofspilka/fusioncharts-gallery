@@ -1,5 +1,6 @@
 ---
 title: Missing values
+line: Show a gap, or join the line across it
 description: Show a gap where a value is missing or join the line across it, and keep zeros apart from unknown numbers.
 ---
 

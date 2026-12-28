@@ -1,5 +1,6 @@
 ---
 title: Your first chart in C#
+line: From a DataTable to a chart on a Razor page
 description: Turn a DataTable into a chart on a Razor page with FusionCharts.NET, and write only C#. Web Forms works too.
 ---
 
@@ -57,6 +58,20 @@ Install-Package FusionCharts.Visualization
 In Visual Studio, you can also right-click the project, choose **Manage NuGet Packages** and look for `FusionCharts.Visualization`.
 
 If your project can't reach NuGet, get the FusionCharts.NET download. Add a reference to both of its files, `FusionCharts.DataEngine.dll` and `FusionCharts.Visualization.dll`.
+
+The package asks for older releases of two libraries. Add the current ones to your project yourself:
+
+```bash tab=".NET CLI"
+dotnet add package Newtonsoft.Json
+dotnet add package System.Data.SqlClient
+```
+
+```powershell tab="Package Manager"
+Install-Package Newtonsoft.Json
+Install-Package System.Data.SqlClient
+```
+
+A project on .NET Framework needs only `Newtonsoft.Json`.
 
 ### 2. Load FusionCharts on the page
 

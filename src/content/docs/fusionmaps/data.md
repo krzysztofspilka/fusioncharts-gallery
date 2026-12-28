@@ -1,5 +1,6 @@
 ---
 title: Map data
+line: Give each region its value
 description: Give each region of a map its value, then decide what readers see in the labels and the tooltips.
 ---
 

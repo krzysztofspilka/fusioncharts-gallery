@@ -1,5 +1,6 @@
 ---
 title: Zoom scatter charts
+line: Look closer at a cloud of points
 description: Draw thousands of points and let readers drag a box around a cluster to look closer, then move around inside it.
 ---
 
@@ -99,7 +100,7 @@ Use a zoom scatter chart when each item has two numbers and there are too many i
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The zoom scatter chart is in the module `fusioncharts/zoomscatter`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The zoom scatter chart is in the module `fusioncharts/zoomscatter`, which you load after the main one.
 
 ## Build a zoom scatter chart
 
@@ -378,14 +379,10 @@ Use the edges to filter your own list, for example for a table next to the chart
 
 ```js
 events: {
-p.x >= view.startX && p.x <= view.endX && p.y >= view.startY && p.y <= view.endY,
-    );
-    showRows(inView); =>   zoomed(event, view) {
+  zoomed(event, view) {
     const inView = points
       .filter((p) => p.x >= view.startX && p.x <= view.endX)
       .filter((p) => p.y >= view.startY && p.y <= view.endY);
-    showRows(inView); => p.x >= view.startX && p.x <= view.endX && p.y >= view.startY && p.y <= view.endY,
-    );
     showRows(inView);
   },
 }

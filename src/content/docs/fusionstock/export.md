@@ -1,5 +1,6 @@
 ---
 title: Export
+line: Save a chart as a picture or a data file
 description: Let readers save a FusionStock chart as a picture or a data file, from its menu or from a button on your page.
 ---
 

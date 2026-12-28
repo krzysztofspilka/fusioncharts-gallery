@@ -1,5 +1,6 @@
 ---
 title: ASP.NET
+line: FusionCharts on ASP.NET pages
 description: Add FusionCharts to ASP.NET pages. Build a chart in C# with the chart class, or return rows as JSON from an endpoint.
 ---
 
@@ -339,7 +340,7 @@ End Sub
 | A script error with a hyphen in the chart's id | The class makes a variable name out of the id. Write `new_cars`, not `new-cars` |
 | The labels are empty | They arrived as numbers. Write them as text, as in `$"{row.Year}"` |
 | "onCarClick is not defined" | The function is below the chart, or in a module. Move it above, into a plain script tag |
-| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/installation#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
+| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/quick-start#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
 
 ## Related
 

@@ -1,11 +1,12 @@
 ---
 title: Tooltips
+line: Your own text when a reader points at a value
 description: Write your own text for a chart's tooltips, add HTML, share one tooltip between series, and style the box.
 ---
 
 Write your own tooltips for a chart, and style them to match your page. A tooltip is the small box that opens when the mouse is over a part of the chart, such as a column. One setting holds its text: `plotToolText`.
 
-Every chart has tooltips without any setting. They show the name and the value. Write your own when readers need more, such as a unit or an exact date. Don't put facts that everyone needs into a tooltip, because people without a mouse may never see it.
+Every chart has tooltips without any setting. Most show the name and the value. A [radial bar](/docs/gauges/radial-bar) shows only the name, and other gauges show only the value. Write your own when readers need more, such as a unit or an exact date. Don't put facts that everyone needs into a tooltip, because people without a mouse may never see it.
 
 You need a chart on your page first. The [quick start](/docs/getting-started/quick-start) makes one. The settings here go into `chart`, inside `dataSource`, unless the text names a series or an entry.
 

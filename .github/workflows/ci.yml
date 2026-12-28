@@ -51,16 +51,16 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  # The suite takes one machine well over an hour, so four share it.
+  # The suite takes one machine well over an hour, so six share it.
   e2e:
-    name: Browser tests ${{ matrix.part }} of 4
+    name: Browser tests ${{ matrix.part }} of 6
     needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,7 +89,7 @@ jobs:
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
       # SKIP_BUILD=1 tells playwright.config.ts to serve the downloaded dist/ instead of building again.
-      - run: pnpm test:e2e --project=chromium --project=mobile --shard=${{ matrix.part }}/4
+      - run: pnpm test:e2e --project=chromium --project=mobile --shard=${{ matrix.part }}/6
         env:
           CI: "true"
           SKIP_BUILD: "1"

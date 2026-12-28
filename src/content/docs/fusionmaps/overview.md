@@ -1,5 +1,6 @@
 ---
 title: Your first map
+line: From an empty page to a map of the world
 description: Draw a map of the world with a color for each continent, then change it to show another map with your own numbers.
 ---
 
@@ -7,7 +8,7 @@ FusionMaps draws maps whose regions are colored by your data. You give it the id
 
 A map is a FusionCharts chart, so settings such as `caption` and `theme` work as they do in every other chart.
 
-This page takes you from an empty page to the map below. You need a page with FusionCharts on it. If you don't have one yet, start with [Installation](/docs/getting-started/installation).
+This page takes you from an empty page to the map below. You need a page with FusionCharts on it. If you don't have one yet, start with [Installation](/docs/getting-started/quick-start).
 
 Point at a continent to read its name and value. Click a name in the legend to clear that color.
 

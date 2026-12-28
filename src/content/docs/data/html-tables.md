@@ -1,5 +1,6 @@
 ---
 title: HTML tables
+line: Draw a table that is already on your page
 description: Read the numbers from a table that is already on your page and draw them as a chart, with or without jQuery.
 ---
 

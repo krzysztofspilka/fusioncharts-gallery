@@ -1,5 +1,6 @@
 ---
 title: Candlestick chart
+line: Follow a price through every period
 description: Show where a price opened and closed in every period, and how far it moved in between. A volume chart fits below.
 ---
 
@@ -70,7 +71,7 @@ Use a candlestick chart for prices that move all day, such as stocks and currenc
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The candlestick chart is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The candlestick chart is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 Each period needs four prices and a number for its place. If your data has dates, [turn them into numbers](#from-dates-to-numbers) first.
 
@@ -152,7 +153,7 @@ You see one candle for each entry, green or red, with a price axis on the right.
         color: "#8A6EFF",
         thickness: 2,
         set: [
-          { x: 1, value: 161.31 }, { x: 2, value: 161.58 }, { x: 3, value: 162.09 }, { x: 4, value: 161.65 },
+          { x: 1, value: 161.31 }, { x: 2, value: 161.87 }, { x: 3, value: 162.48 }, { x: 4, value: 161.65 },
           { x: 5, value: 160.71 }, { x: 6, value: 159.91 }, { x: 7, value: 158.7 }, { x: 8, value: 158.91 },
         ],
       },
@@ -286,8 +287,8 @@ A moving average shows the direction of a price over the last few periods. `tren
 const average = (prices, count) =>
   prices.map((_, i) => {
     const last = prices.slice(Math.max(0, i - count + 1), i + 1);
-sum + p.close, 0) / last.length }; =>     const sum = last.reduce((total, p) => total + p.close, 0);
-    return { x: i + 1, value: sum / last.length }; => sum + p.close, 0) / last.length };
+    const sum = last.reduce((total, p) => total + p.close, 0);
+    return { x: i + 1, value: sum / last.length };
   });
 ```
 
@@ -336,7 +337,7 @@ sum + p.close, 0) / last.length }; =>     const sum = last.reduce((total, p) => 
         thickness: 2,
         dashed: 0,
         set: [
-          { x: 1, value: 161.31 }, { x: 2, value: 161.58 }, { x: 3, value: 162.09 }, { x: 4, value: 161.65 },
+          { x: 1, value: 161.31 }, { x: 2, value: 161.87 }, { x: 3, value: 162.48 }, { x: 4, value: 161.65 },
           { x: 5, value: 160.71 }, { x: 6, value: 159.91 }, { x: 7, value: 158.7 }, { x: 8, value: 158.91 },
           { x: 9, value: 158.55 }, { x: 10, value: 157.18 }, { x: 11, value: 156.67 }, { x: 12, value: 155.97 },
           { x: 13, value: 156.39 }, { x: 14, value: 157.55 }, { x: 15, value: 157.83 }, { x: 16, value: 157.75 },

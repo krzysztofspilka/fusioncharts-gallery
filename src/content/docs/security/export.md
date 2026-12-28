@@ -1,5 +1,6 @@
 ---
 title: Safe exports
+line: Control what leaves your page
 description: Keep exported charts on your own servers, stop spreadsheet cells from running as formulas, and decide who may export.
 ---
 
@@ -13,7 +14,7 @@ For the export menu itself, start with [Export in the browser](/docs/export/in-t
 
 ## Decide where the file is made
 
-Set `exportMode` to `client`. The browser then makes every file, and the chart isn't sent anywhere:
+Set `exportMode` to `client`, and leave `exportAction` at its default. The browser then makes every file, and the chart isn't sent anywhere:
 
 ```js
 chart: { theme: "nova-light", exportEnabled: 1, exportMode: "client" }
@@ -29,7 +30,7 @@ To check it, open the Network tab of your browser and save a file. No request sh
 | `client` | Always the browser |
 | `server` | The server in `exportHandler`, or FusionCharts' export server if you name none |
 
-`exportAction: "save"` works in another way. It sends the chart to a server in every mode. Always set `exportHandler` along with it, so that the chart goes to your own server. [Requests and your data](/docs/security/requests-and-data) lists every other request.
+An `exportAction` of `save` or `download-save` works in another way. It sends the chart to a server in every mode. Always set `exportHandler` along with it, so that the chart goes to your own server. [Requests and your data](/docs/security/requests-and-data) lists every other request.
 
 ## Make spreadsheet cells harmless
 
@@ -211,15 +212,15 @@ When people may see a chart but not get its numbers in a table, send them a pict
 
 | Group | What belongs to it |
 | --- | --- |
-| Protected | With `exportMode: "client"` the chart stays in the browser during an export. Names that went through `cell` don't start a formula |
-| Assumed | Your server checks who is asking before it sends data. The chart has no `exportAction: "save"` without an `exportHandler` of yours |
+| Protected | With `exportMode: "client"` and the default `exportAction`, the chart stays in the browser during an export. Names that went through `cell` don't start a formula |
+| Assumed | Your server checks who is asking before it sends data. A chart that sends its export to a server names an `exportHandler` of yours |
 | Not covered | What people do with a file they saved. A screenshot. Data that the browser already has |
 
 ## Common problems
 
 | What you see | What to do |
 | --- | --- |
-| The network tab shows `export.api3.fusioncharts.com` | Set `exportMode: "client"`, or name your own `exportHandler` |
+| The network tab shows `export.api3.fusioncharts.com` | Set `exportMode: "client"` and remove `exportAction`, or name your own `exportHandler` |
 | A picture is missing in the exported file | It comes from another site. Serve it from your own address |
 | "Wrong page" for every upload | The address in the check has to match the page exactly, with `https://` and without a path |
 | A cell shows an error such as `#NAME?` | A name starts with `=`. Send it through `cell` |

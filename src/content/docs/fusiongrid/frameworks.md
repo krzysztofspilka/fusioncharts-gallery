@@ -1,9 +1,10 @@
 ---
 title: FusionGrid in React, Angular and Vue
+line: A component for each framework
 description: Draw a FusionGrid with the component made for your framework, update it with new rows, and listen to its events.
 ---
 
-FusionGrid has a component for three frameworks. The component draws the grid when its element is on the page. It passes new rows on to the grid, and removes the grid with the element.
+FusionGrid has a component for three frameworks. The component draws the grid when its element is on the page, and passes new rows on to it. In React and Angular, the grid goes when the element goes. In Vue, your component [calls `dispose()` itself](#vue).
 
 | Framework | Package |
 | --- | --- |
@@ -102,14 +103,18 @@ For a function that needs no details, use a prop named `fgEvent-` and the event,
 
 ### Show new rows
 
-`ReactFusionGrid` compares its props with those of the last render. A new table in `data` replaces the rows. In `config`, a new value for one of these four parts changes the grid in place:
+`ReactFusionGrid` compares its props with those of the last render. A new table in `data` replaces the rows. In `config`, a new value for these parts changes the grid in place:
 
-- `columns`
-- `layout`
-- `rowOptions`
-- `pagination`
+| Part of `config` | What changes in place |
+| --- | --- |
+| `columns` | The columns |
+| `layout` | The layout of the grid |
+| `rowOptions` | `rowHeight` |
+| `pagination` | `showRecordCount`, and turning pages off |
 
-All other parts, such as `defaultColumnOptions`, only count when the grid is made. To change one of them, give the component a new `key`, and React draws a new grid.
+Everything else counts only when the grid is made, such as `defaultColumnOptions` or turning pages on. A new page size or row style in `config` has no effect either. To change one of these, give the component a new `key`, and React draws a new grid.
+
+Two of them also have a method on the grid from `onRender`: `setPageSize()` and `setRowOptions("style", …)`.
 
 When the rows come from your server, build the table with `useMemo`, so that it only changes with the rows:
 
@@ -191,7 +196,7 @@ The element is called `fusion-grid`, and takes its height from its `style`.
 | Name | What it is |
 | --- | --- |
 | `[dataTable]` | The table from `createDataTable`. A new one replaces the rows |
-| `[gridConfig]` | The grid's [options](/docs/fusiongrid/options). A new object changes the parts that differ |
+| `[gridConfig]` | The grid's [options](/docs/fusiongrid/options). A new object changes the [same parts as in React](#show-new-rows) |
 | `(initialized)` | Hands you the grid as `$event.grid`, for its events and methods |
 
 Some events have an output of their own, such as `(recordClicked)` and `(headerClicked)`. They pass the details in `$event.data`. Listen to all other events on the grid itself, as `onReady` does with `rowClicked`.
@@ -231,7 +236,7 @@ In your component, put the table in an object with a `data` key:
 
 ```vue title="PeaksGrid.vue"
 <script setup>
-import { shallowReactive } from "vue";
+import { onBeforeUnmount, shallowReactive } from "vue";
 import FusionGrid from "fusiongrid";
 
 const schema = [{ name: "Peak" }, { name: "Height (m)", type: "number" }];
@@ -256,6 +261,8 @@ const config = {
 let grid;
 const keepGrid = (made) => (grid = made);
 const onRowClicked = (event, row) => console.log(row.rowData);
+
+onBeforeUnmount(() => grid?.dispose());
 </script>
 
 <template>
@@ -272,10 +279,12 @@ const onRowClicked = (event, row) => console.log(row.rowData);
 
 To change the rows, set `dataSource.data` to a new table. `shallowReactive` lets Vue notice the new table without looking into its rows.
 
+Keep the `onBeforeUnmount` line. The component takes its element off the page, but it doesn't call `dispose()` on the grid. That line does.
+
 | Prop | What it takes |
 | --- | --- |
 | `dataSource` | An object that holds the table in `data` |
-| `config` | The grid's [options](/docs/fusiongrid/options) |
+| `config` | The grid's [options](/docs/fusiongrid/options). A new value changes the [same parts as in React](#show-new-rows) |
 | `width` and `height` | Numbers of pixels |
 | `getFGInstance` | A function that gets the grid, for its methods |
 
@@ -342,7 +351,7 @@ declare module "vue-fusiongrid";
 | "window is not defined" | The grid was loaded on the server. Load it in the browser alone, as shown for Next.js and Svelte |
 | `Please Configure the fusion Grid` in Angular | `setFGRoot` ran too late or not at all |
 | The grid jumps back to its first row while you type elsewhere | The table is built again on every render. Move it out of the component, or keep it with `useMemo` |
-| A changed option has no effect | Only the four parts listed under [Show new rows](#show-new-rows) can change in place |
+| A changed option has no effect | Only what [Show new rows](#show-new-rows) lists can change in place |
 
 ## Related
 

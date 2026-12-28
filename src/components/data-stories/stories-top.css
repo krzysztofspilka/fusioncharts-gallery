@@ -137,7 +137,7 @@
   .stories-top-panel {
     display: grid;
     grid-template-rows: 1fr auto 1.8fr;
-    min-height: clamp(30rem, 100svh - 15rem, 46rem);
+    min-height: clamp(30rem, 100svh - var(--below-bar) - 10.5rem, 46rem);
     padding: clamp(2rem, 3.2vw, 3.25rem);
   }
   .stories-top-words {

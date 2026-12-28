@@ -1,5 +1,6 @@
 ---
 title: Error bars
+line: Show how sure a value is
 description: Show how sure a value is, with error bars that are the same on both sides or different on each.
 ---
 
@@ -14,7 +15,7 @@ FusionCharts has three charts with error bars: `errorbar2d` for columns, `errorl
     chart: {
       theme: "nova-light",
       caption: "Wild tigers in India",
-      subCaption: "Best estimate, with the range where one was published",
+      subCaption: "Best estimate, with a range for three of the surveys",
       yAxisMinValue: 0,
       yAxisMaxValue: 4000,
       errorBarColor: "#8A90A6",
@@ -41,7 +42,7 @@ FusionCharts has three charts with error bars: `errorbar2d` for columns, `errorl
 }
 ```
 
-The number of tigers more than doubled in 16 years. The error bars of 2006 and 2022 don't overlap, so the rise is real. For 2010 and 2018 there is no confirmed range, so those columns have no bar.
+The number of tigers more than doubled in 16 years. The error bars of 2006 and 2022 don't overlap, so the rise is real. The entries for 2010 and 2018 have no error value, so those columns have no bar.
 
 ## When to use error bars
 
@@ -50,13 +51,12 @@ Use error bars when a value is an estimate, for example from a survey or a measu
 | Your data | Use instead |
 | --- | --- |
 | All the single measurements | A [box and whisker chart](/docs/charts/box-and-whisker) |
-| A forecast with a band around it | A [range area](/docs/charts/combination) |
 | A price with its high and low | A [candlestick chart](/docs/charts/candlestick) |
 | Exact counts, such as sales | [Columns](/docs/charts/column-and-bar) without error bars |
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The three charts are in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The three charts are in the module `fusioncharts/powercharts`, which you load after the main one.
 
 Find out what your error means. It can be one standard deviation or a range that is 95% sure, and the two differ by a lot. Write it into the subtitle of the chart.
 
@@ -288,7 +288,7 @@ A dot in an `errorscatter` chart has two numbers, and both can be uncertain. `ve
 }
 ```
 
-Each planet lies near the middle of its cross. The larger a planet is, the longer the bar of its weight.
+Each planet lies near the middle of its cross. The three heaviest planets have the longest bars for their weight.
 
 If both errors are the same number, set one `errorValue`. The first two settings below also work on a series or on a single dot:
 

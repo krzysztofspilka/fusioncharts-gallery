@@ -1,5 +1,6 @@
 ---
 title: Introduction
+line: Welcome to FusionCharts, the complete charting toolkit for developers
 description: What FusionCharts is and how a chart works, and which page to open first for the thing you want to build.
 ---
 
@@ -153,7 +154,9 @@ If your stack isn't in the table, use the [JavaScript guide](/docs/frameworks/ja
 
 ## The free trial
 
-You don't need a license key to start. Without a key every chart and every feature works, and each chart carries a small trial mark. When you have a plan, [one call with your key](/docs/getting-started/license) removes the mark. The rest of your code stays the same.
+You don't need a license key to start. Without a key every chart and every feature works, and each chart carries a small trial mark. The trial lasts 14 days.
+
+Before you use FusionCharts in your product, you need a license. [Pricing](/pricing) compares the plans. With a plan, [one call with your key](/docs/getting-started/license) removes the mark. The rest of your code stays the same.
 
 ## How to use these docs
 
@@ -168,7 +171,7 @@ You don't need a license key to start. Without a key every chart and every featu
 | You want to | Go to |
 | --- | --- |
 | See a chart in your project | [Quick start](/docs/getting-started/quick-start) |
-| Choose between npm and script tags | [Install FusionCharts](/docs/getting-started/installation) |
+| Use script tags in place of npm | [From the CDN](/docs/getting-started/quick-start#from-the-cdn) |
 | Understand the parts of a chart | [Key concepts](/docs/getting-started/key-concepts) |
 | Pick the right chart for your data | [Choose a chart](/docs/getting-started/choose-a-chart) |
 | Let an AI assistant write the code | [Build with AI](/docs/ai/overview) |

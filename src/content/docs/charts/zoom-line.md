@@ -1,5 +1,6 @@
 ---
 title: Zoom line charts
+line: Thousands of points in one line
 description: Draw thousands of points in a line that readers can zoom into, and compare one period with another.
 ---
 
@@ -57,7 +58,7 @@ Use a zoom line chart for hundreds or thousands of points in one order, such as 
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The zoom line chart is in the module `fusioncharts/zoomline`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The zoom line chart is in the module `fusioncharts/zoomline`, which you load after the main one.
 
 ## Build a zoom line chart
 

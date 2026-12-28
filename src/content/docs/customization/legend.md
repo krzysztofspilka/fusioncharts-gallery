@@ -1,5 +1,6 @@
 ---
 title: Legend
+line: Move or hide the names of the series
 description: Move, style or hide a chart's legend, leave a series out of it, and choose what a click on a name does.
 ---
 

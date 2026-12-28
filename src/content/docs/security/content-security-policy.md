@@ -1,5 +1,6 @@
 ---
 title: Content security policy
+line: The policy that charts need, line by line
 description: The policy that charts need, line by line. How to set the header on your server and test it, and a stricter policy.
 ---
 
@@ -334,5 +335,5 @@ The policy is a second protection. The first one is to [clean text and links fro
 - [Text and links from users](/docs/security/text-from-users) Clean what people type before a chart shows it.
 - [Requests and your data](/docs/security/requests-and-data) Every address a chart can call.
 - [Host the files yourself](/docs/security/host-the-files) No other address in your policy.
-- [Installation](/docs/getting-started/installation) The files behind each chart type.
+- [Installation](/docs/getting-started/quick-start) The files behind each chart type.
 ```

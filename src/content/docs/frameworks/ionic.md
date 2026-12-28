@@ -1,5 +1,6 @@
 ---
 title: Ionic
+line: FusionCharts in an Ionic app
 description: Add FusionCharts to an Ionic app with the component for your framework, and fit the charts to a phone.
 ---
 
@@ -69,7 +70,17 @@ npm install fusioncharts vue-fusioncharts
 
 ### 3. Draw the chart
 
-Follow the section for your framework:
+A new Ionic app is written in TypeScript, and FusionCharts has no types for its separate files. Add this file first, or the build of your app stops:
+
+```ts title="src/fusioncharts.d.ts"
+declare module "fusioncharts/*";
+declare module "react-fusioncharts";
+declare module "vue-fusioncharts";
+```
+
+The last two lines are for the React and Vue components. `angular-fusioncharts` has types of its own.
+
+Then follow the section for your framework:
 
 - [With React](#with-react)
 - [With Angular](#with-angular)
@@ -85,7 +96,7 @@ Run `ionic serve`, which opens the app in your browser. You should see a gauge w
 
 Connect the component to FusionCharts once, in a file of its own:
 
-```js title="FusionChart.js"
+```ts title="src/FusionChart.ts"
 import FusionCharts from "fusioncharts/core";
 import Widgets from "fusioncharts/widgets";
 import NovaLightTheme from "fusioncharts/themes/es/fusioncharts.theme.nova-light";
@@ -99,7 +110,7 @@ export default ReactFC;
 
 Then draw the chart in a card. A segment switches between land and ocean:
 
-```jsx title="Protected.jsx"
+```tsx title="src/Protected.tsx"
 import { IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonLabel, IonSegment, IonSegmentButton } from "@ionic/react";
 import { useState } from "react";
 import ReactFC from "./FusionChart";
@@ -107,7 +118,7 @@ import ReactFC from "./FusionChart";
 const SHARE = { Land: 18.7, Ocean: 10 };
 
 export default function Protected() {
-  const [area, setArea] = useState("Land");
+  const [area, setArea] = useState<keyof typeof SHARE>("Land");
 
   const dataSource = {
     chart: { theme: "nova-light", numberSuffix: "%", lowerLimit: 0, upperLimit: 40, showValue: 1 },
@@ -127,7 +138,7 @@ export default function Protected() {
       </IonCardHeader>
       <IonCardContent>
         <ReactFC type="angulargauge" width="100%" height="240" dataFormat="json" dataSource={dataSource} />
-        <IonSegment value={area} onIonChange={({ detail }) => setArea(detail.value)}>
+        <IonSegment value={area} onIonChange={({ detail }) => setArea(detail.value === "Ocean" ? "Ocean" : "Land")}>
           <IonSegmentButton value="Land"><IonLabel>Land</IonLabel></IonSegmentButton>
           <IonSegmentButton value="Ocean"><IonLabel>Ocean</IonLabel></IonSegmentButton>
         </IonSegment>
@@ -139,15 +150,13 @@ export default function Protected() {
 
 A tap on the segment changes `area`. That changes the value in `dials`, and the needle moves.
 
-In an app written in TypeScript, [declare the packages](/docs/frameworks/react#use-typescript) once.
-
 ## With Angular
 
 Import the module next to Ionic's own components. `fcRoot` is above the class, so it runs once, before the first chart:
 
 ```ts title="home.page.ts"
 import { Component } from "@angular/core";
-import { IonContent, IonHeader, IonTitle, IonToolbar } from "@ionic/angular/standalone";
+import { IonContent, IonHeader, IonTitle, IonToolbar } from "@ionic/angular";
 import { FusionChartsModule } from "angular-fusioncharts";
 import FusionCharts from "fusioncharts/core";
 import Widgets from "fusioncharts/widgets";
@@ -174,30 +183,27 @@ export class HomePage {
 }
 ```
 
+An app made with an older Ionic imports its own components from `@ionic/angular/standalone`.
+
 To move the needle, set `dataSource` to a new object, or build it in a `computed` from your signals. In an app with modules, add `FusionChartsModule` to the `imports` of your page's module.
 
 ## With Vue
 
-Register the plugin next to Ionic's:
+Register the plugin in `src/main.ts`, the file that starts the app. Add these imports, and add the last `use()` to the line that makes the app. Keep the other lines of the file:
 
-```js title="src/main.js"
-import { IonicVue } from "@ionic/vue";
+```ts title="src/main.ts"
 import FusionCharts from "fusioncharts/core";
 import Widgets from "fusioncharts/widgets";
 import NovaLightTheme from "fusioncharts/themes/es/fusioncharts.theme.nova-light";
-import { createApp } from "vue";
 import VueFusionCharts from "vue-fusioncharts";
-import App from "./App.vue";
-import router from "./router";
 
 const app = createApp(App).use(IonicVue).use(router).use(VueFusionCharts, FusionCharts, Widgets, NovaLightTheme);
-router.isReady().then(() => app.mount("#app"));
 ```
 
 Then use the tag on any page:
 
 ```vue title="src/views/HomePage.vue"
-<script setup>
+<script setup lang="ts">
 import { IonContent, IonPage } from "@ionic/vue";
 
 const dataSource = {
@@ -300,10 +306,11 @@ For Android, write `android` in place of `ios`. The chart is part of the build a
 
 | What you see | What to do |
 | --- | --- |
-| "Chart type not supported." | Pass the part with your chart to `fcRoot` or `use()`. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) |
+| "Chart type not supported." | Pass the part with your chart to `fcRoot` or `use()`. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) |
 | The chart has no height | Set `height` in pixels. A page that scrolls has no height of its own to give |
 | "Can't bind to 'dataSource'" in Angular | `FusionChartsModule` is missing from the page's `imports` |
-| "Failed to resolve component: fusioncharts" in Vue | The plugin isn't registered in `main.js` |
+| "Failed to resolve component: fusioncharts" in Vue | The plugin isn't registered in `main.ts` |
+| "Could not find a declaration file for module" | Add `src/fusioncharts.d.ts` from [step 3](#3-draw-the-chart) |
 | The chart works in the browser, but its data is missing on the phone | `localhost` means the phone itself there. Use the full address of your server |
 
 ## Related

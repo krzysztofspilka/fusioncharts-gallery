@@ -1,5 +1,6 @@
 ---
 title: PHP
+line: FusionCharts on a PHP page
 description: Add FusionCharts to a PHP page. Write your rows into the page as JSON, from an array or a database, and draw them in the browser.
 ---
 
@@ -349,7 +350,7 @@ FusionCharts loads the part for time series by itself. Filter and sort in your q
 | "Unexpected token '<'" in the console | PHP printed a warning in front of the JSON. Open the address of the endpoint in the browser to read it |
 | "Unable to find the container DOM element" in the console | The script ran too early. Keep `defer` on the script tags |
 | "FusionCharts is not defined" | The library didn't load, or your script is above it |
-| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/installation#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
+| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/quick-start#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
 | "No data to display" | The list is empty. Look at the JSON in the source of the page |
 
 ## Related

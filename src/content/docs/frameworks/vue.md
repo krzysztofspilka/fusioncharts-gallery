@@ -1,5 +1,6 @@
 ---
 title: Vue
+line: FusionCharts in a Vue app
 description: Add FusionCharts to a Vue app with the vue-fusioncharts component, and keep each chart in step with your refs.
 ---
 
@@ -313,7 +314,7 @@ import Widgets from "fusioncharts/widgets";
 createApp(App).use(VueFusionCharts, FusionCharts, Charts, TimeSeries, Widgets, NovaLightTheme).mount("#app");
 ```
 
-See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
+See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
 
 ## Draw a time series
 
@@ -366,7 +367,7 @@ A chart needs a browser, so load the component on the client only. [Nuxt](/docs/
 | What you see | What to do |
 | --- | --- |
 | "Failed to resolve component: fusioncharts" | The plugin isn't registered on this app. Check `main.js` |
-| "Chart type not supported." | Add the part with your chart to `use()`. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) |
+| "Chart type not supported." | Add the part with your chart to `use()`. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) |
 | "Cannot read properties of undefined (reading 'dataSource')" | The chart has no data source yet. Wait for it with `v-if` |
 | "self is not defined" | The component ran on the server. Load it in the browser only |
 | A chart without height | `height="100%"` needs a parent with a height. A number always works |

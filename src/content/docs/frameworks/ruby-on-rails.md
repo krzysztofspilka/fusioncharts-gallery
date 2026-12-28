@@ -1,5 +1,6 @@
 ---
 title: Ruby on Rails
+line: FusionCharts in a Rails app
 description: Add FusionCharts to a Rails app with one Stimulus controller that draws your Active Record rows and works with Turbo.
 ---
 
@@ -305,7 +306,7 @@ In the view, put the element first and the script after it:
 | The chart has no size | The element is in a box with no width. Give the box one, and the chart follows |
 | Nothing happens, and the console is silent | The names don't match. The file `chart_controller.js` belongs to `controller: "chart"` |
 | "expected value of type "array"" | A value in the view isn't of the type in `static values`. Pass the array itself, and not a text you made from it |
-| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/installation#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
+| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/quick-start#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
 
 ## Related
 

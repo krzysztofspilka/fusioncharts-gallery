@@ -1,5 +1,6 @@
 ---
 title: Live data
+line: Add rows while the chart is on screen
 description: Add new rows to a FusionStock chart with feedData while it is on screen, and choose how much time the chart keeps.
 ---
 

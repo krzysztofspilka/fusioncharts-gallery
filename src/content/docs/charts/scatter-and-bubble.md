@@ -1,5 +1,6 @@
 ---
 title: Scatter and bubble charts
+line: Show how two numbers relate
 description: Show how two numbers relate with a dot for each item, and add a third number as the size of a bubble.
 ---
 
@@ -71,7 +72,7 @@ Use a bubble chart when a third number matters and you have fewer than about twe
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). Both charts are in the module `fusioncharts/charts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). Both charts are in the module `fusioncharts/charts`, which you load after the main one.
 
 ## Build a scatter chart
 
@@ -422,7 +423,7 @@ showAlternateVGridColor
 | --- | --- |
 | `anchorRadius` | The size of every dot, in pixels |
 | `anchorAlpha` | The opacity of the dots, from 0 to 100 |
-| `anchorSides` | The shape: 3 is a triangle and 4 a square |
+| `anchorSides` | The shape: 3 is a triangle and 4 a diamond |
 
 Give each series its own shape for readers who can't tell the colors apart. Set `anchorSides` on each entry of `dataset`:
 

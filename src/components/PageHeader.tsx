@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 export const PAGE_CONTAINER = "w-full px-4 sm:px-6 lg:px-3";
 
 /** A page beside its section's list. */
-export const SIDEBAR_PAGE = "mx-auto w-full max-w-[82rem] px-4 sm:px-6 lg:px-8 xl:px-12";
+export const SIDEBAR_PAGE = "mx-auto w-full px-4 sm:px-6 lg:pl-8 lg:pr-3 xl:pl-12";
 
 export function PageHeader({
   title,

@@ -71,8 +71,11 @@ export function initHeader() {
 
   bar.querySelector("[data-bar-list]")?.addEventListener("click", () => window.dispatchEvent(new Event(OPEN_SIDEBAR)));
 
-  // Over a website page the bar is clear, and gets a ground of its own once the page moves under it.
-  if (bar.dataset.look !== "website") return;
+  // On a phone the open name of the second row may stand past the edge, so the row starts at it.
+  const open = bar.querySelector<HTMLElement>(".bar-tabs [aria-current]");
+  if (open) open.closest("ul")!.scrollLeft = open.offsetLeft - 16;
+
+  // The bar gets its line once the page moves under it, and over a website page its ground too.
   const mark = () => bar.toggleAttribute("data-moved", window.scrollY > 24);
   window.addEventListener("scroll", mark, { passive: true });
   mark();

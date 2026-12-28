@@ -1,5 +1,6 @@
 ---
 title: Questions and answers
+line: Short answers to common questions
 description: Short answers to common questions about FusionCharts, from the free trial to going live, each with a link to the details.
 ---
 
@@ -25,7 +26,9 @@ The usual cause is a key that is set after the first chart is drawn, or a key wi
 
 ### How long is the free trial, and what is in it?
 
-The trial lasts 14 days and covers one application. It has every chart and every map. The only difference from a plan is a small mark in the corner of each chart. [Start your trial](/free-trial).
+The trial lasts 14 days and covers one application. It has every chart and every map. Each chart carries a small trial mark, and our team helps you set up.
+
+Use the trial to build and test. Before you use FusionCharts in your product, you need a license. [Start your trial](/free-trial) or [compare the plans](/pricing).
 
 ### Do I have to change my code when I buy a plan?
 
@@ -41,14 +44,16 @@ No. Any number of people can look at your charts.
 
 ### Which plan covers a product I sell?
 
-Enterprise and Enterprise+ cover SaaS apps and software you ship to customers. Pro is for apps inside your own company. See [pricing](/pricing).
+Enterprise and Enterprise+ cover SaaS apps and apps you resell (OEM). Pro covers neither. It is for internal apps and on-premises apps. See [pricing](/pricing).
+
+If your customers install your product on their own servers, [ask our sales team](/contact) which plan you need.
 
 ### Can I stay on one version of FusionCharts?
 
-Yes. What you can use depends on how you pay:
+Yes, while your license lasts. How long that is depends on how you pay:
 
-- **Perpetual license:** you can use your version for good, and updates are included for 12 months.
-- **Annual plan:** you always have the latest version.
+- **Perpetual license:** you can use your version for good. Updates are included for 12 months.
+- **Annual plan:** you can use FusionCharts while you subscribe, and the latest version is included. When the subscription ends, you can't use any version in your product.
 
 [Licensing](/enterprise/licensing) explains both in plain words.
 
@@ -60,7 +65,7 @@ No. Every plan has all the charts and maps, and FusionExport too. FusionGrid has
 
 ### Can I use FusionCharts without a framework?
 
-Yes. FusionCharts is a JavaScript library, and two script tags are enough. See [quick start](/docs/getting-started/quick-start#without-a-build-step).
+Yes. FusionCharts is a JavaScript library, and two script tags are enough. See [quick start](/docs/getting-started/quick-start#from-the-cdn).
 
 ### Which frameworks have a FusionCharts component?
 
@@ -74,7 +79,7 @@ You need three:
 - The part with your chart. The common charts, such as columns and lines, are all in one part
 - A theme
 
-[Which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) lists the others.
+[Which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) lists the others.
 
 ### How much does FusionCharts add to my page?
 
@@ -82,11 +87,16 @@ That depends on what you import. You can load only the chart types you draw, and
 
 ### Does FusionCharts work offline?
 
-Yes. Put the files on [your own server](/docs/getting-started/installation#from-your-own-server), or install FusionCharts from npm. A chart needs no internet connection to draw, and the license key is checked without one.
+Yes. Put the files on [your own server](/docs/getting-started/quick-start#from-your-own-server), or install FusionCharts from npm. A chart needs no internet connection to draw, and the license key is checked without one.
 
 ### Does my data leave the browser?
 
-Not when a chart draws. Export runs in the browser too, with one exception: a picture inside the chart that the browser can't read. Set `exportMode: "client"` to rule that out. See [every request a chart can make](/docs/security/overview).
+Not when a chart draws. To keep every export in the browser too:
+
+- Set `exportMode: "client"`. By default, a chart with a picture that the browser can't read goes to FusionCharts' export server.
+- Leave `exportAction` out. With `exportAction: "save"`, each export goes to a server in every mode.
+
+See [every request a chart can make](/docs/security/requests-and-data).
 
 ### Which languages can my server use?
 

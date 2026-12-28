@@ -1,5 +1,6 @@
 ---
 title: FusionGrid license key
+line: Add your key once, before the first grid
 description: Add your FusionGrid license key once, before the first grid draws, to take the trial mark off every grid on the page.
 ---
 

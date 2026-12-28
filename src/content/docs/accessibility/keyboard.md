@@ -1,5 +1,6 @@
 ---
 title: Keyboard
+line: Move through a chart without a mouse
 description: Move through a chart without a mouse. Every key, the order of the stops, and how to show where the focus is.
 ---
 
@@ -79,7 +80,13 @@ A chart without a legend or a menu has fewer stops. A [detail chart](/docs/inter
 
 Readers expect Tab to follow the page from top to bottom. The extension numbers its stops from 1 to 5, and a browser visits numbered stops before all others. So Tab goes to the chart first, even when links stand above it. With two charts on a page, Tab jumps between them.
 
-The function `keepPageOrder` gives each stop its place in the order of the page. It also adds the stop at the first point of line and area charts, which Tab would otherwise go past:
+The function `keepPageOrder` does three jobs:
+
+- gives each stop its place in the order of the page
+- adds the stop at the first point of line and area charts, which Tab would otherwise go past
+- lets Tab leave the export button after the chart is drawn again, for example after a resize
+
+Add the function to every chart with an export menu, also on a page without links:
 
 ```js title="keep-page-order.js"
 export function keepPageOrder(box) {
@@ -91,6 +98,16 @@ export function keepPageOrder(box) {
       if (part.tabIndex > 0) part.setAttribute("tabindex", "0");
     }
   };
+
+  // Lets Tab move on from the export button.
+  box.addEventListener(
+    "keydown",
+    (event) => {
+      const onExportButton = event.target.matches('[class$="toolbar"] > [class$="button"]');
+      if (event.key === "Tab" && onExportButton) event.stopPropagation();
+    },
+    true,
+  );
 
   new MutationObserver(fix).observe(box, { subtree: true, attributes: true, attributeFilter: ["tabindex"] });
   fix();
@@ -143,7 +160,7 @@ Put `ref="box"` on the element around the chart.
 ```
 :::
 
-3. **Test it.** Click on the page above the chart, and press Tab until you are past the chart. Tab should go from the link above into the chart, and then to the link below.
+3. **Test it.** Click on the page above the chart, and press Tab until you are past the chart. Tab should go from the link above into the chart, and then to the link below. With an export menu, also change the width of the window. Then open the menu with Enter and close it with Esc. The next Tab should move on.
 
 The function keeps watching the chart, because a chart numbers its stops again each time it is drawn. All keys work as in the table above.
 
@@ -232,7 +249,8 @@ For the others, offer the same actions elsewhere on the page:
 | Tab doesn't stop at the chart | Set `accessibility: 1`, and load [the extension](/docs/accessibility/overview#set-it-up) |
 | Tab stops at a line chart, but not at its points | Add [`keepPageOrder`](#keep-the-order-of-your-page) |
 | Tab jumps up to the chart from the end of the page | The same function solves it |
-| Tab is stuck in the export menu | Press Esc first |
+| Tab stays in the open export menu | Press Esc first |
+| Tab stays on the export button | Add [`keepPageOrder`](#keep-the-order-of-your-page) |
 | The focus is there, but nobody sees it | A CSS reset took the ring away. Add [a style of your own](#show-where-the-focus-is) |
 | Safari on a Mac goes past the links around the chart | Press Option and Tab. Or turn on "Press Tab to highlight each item on a webpage" in the advanced settings of Safari |
 

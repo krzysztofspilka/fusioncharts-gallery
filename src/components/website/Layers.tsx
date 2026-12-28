@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { FusionChart } from "@/components/charts/FusionChart";
-import { Notes } from "@/components/website/Notes";
+import { Notes } from "@/components/charts/Notes";
 import { ensureBuilders } from "@/lib/builders";
 import { MATERIAL } from "@/lib/builders/recolor";
 import { getChart } from "@/lib/catalog";

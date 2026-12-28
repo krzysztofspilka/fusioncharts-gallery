@@ -1,5 +1,6 @@
 ---
 title: Export dashboards
+line: A whole dashboard in one file
 description: Put several charts on an HTML page and save it as one PDF or picture, with your logo, your fonts and your own text.
 ---
 

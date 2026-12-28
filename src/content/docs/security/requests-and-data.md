@@ -1,5 +1,6 @@
 ---
 title: Requests and your data
+line: What a chart sends, and how to stop it
 description: Every request a chart can make and what it sends. How to stop them, and the answers for a privacy review.
 ---
 
@@ -130,7 +131,7 @@ These requests go to the address in your settings. If that is your own server, y
 | [Live charts](/docs/interactivity/live-data) with `dataStreamURL` | The address you gave, again and again | Send new data with your own code |
 | Pictures, such as `logoURL` and `bgImage` | The address of the picture | Leave the picture out |
 | `exportHandler` | A `POST` with the chart | `exportMode: "client"` |
-| A chart type or a map you haven't loaded, on a page with script tags | A file from the folder `fusioncharts.js` came from | [Load its file yourself](/docs/getting-started/installation#which-part-has-my-chart) |
+| A chart type or a map you haven't loaded, on a page with script tags | A file from the folder `fusioncharts.js` came from | [Load its file yourself](/docs/getting-started/quick-start#which-part-has-my-chart) |
 
 ## What works without a request
 

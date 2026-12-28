@@ -43,7 +43,7 @@ const TAB = "pop-tab shrink-0 pointer-coarse:min-h-10";
       </div>
     )
   }
-  <div class="relative">
+  <div class="doc-code-panels relative">
     {
       groups.map(({ label, files }, i) => (
         <div class={byFramework ? "doc-only" : undefined} data-for={byFramework ? frameworkOf(label) : undefined} data-first={byFramework && i === 0 ? "" : undefined} data-panel={label} hidden={!byFramework && i > 0}>

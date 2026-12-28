@@ -1,5 +1,6 @@
 ---
 title: Stacked charts
+line: Show how parts add up to a total
 description: Show how parts add up to a total with stacked columns or bars, as amounts or as shares of 100%, and put stacks in groups.
 ---
 
@@ -52,7 +53,7 @@ In a stacked chart, only the bottom part starts from a common line. The parts ab
 
 ## Build a stacked chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). All stacked types are in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). All stacked types are in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `stackedcolumn2d`, or to another [stacked type](#stacked-chart-types).
 2. Write the labels once, in `categories`, with one label for each column.

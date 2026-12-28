@@ -30,7 +30,7 @@ html:has(.story) {
 
 .story {
   --story-night: #04030a;
-  --story-top: 4rem;
+  --story-top: var(--bar);
   /* The height the scene is laid out in: one small viewport, the screen with the browser's bars showing. */
   --story-frame: 100vh;
   --story-ink: #ece8f8;
@@ -212,7 +212,7 @@ body:has(.story[data-gl="software"]) .bar {
   font-family: var(--story-display);
   font-size: clamp(2.25rem, 4.4vw, 4.5rem);
   line-height: 0.98;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.03em;
   text-wrap: balance;
   text-shadow: var(--story-shadow);
@@ -227,7 +227,7 @@ body:has(.story[data-gl="software"]) .bar {
   font-family: var(--story-display);
   font-size: clamp(6.5rem, 20vw, 19rem);
   line-height: 0.82;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.055em;
   font-variant-numeric: tabular-nums;
   color: var(--story-ink);

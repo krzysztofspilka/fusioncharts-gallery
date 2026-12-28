@@ -273,7 +273,7 @@ export const TIME_FINANCE = {
       panels: [
         { name: "Distance", title: "Distance", suffix: " km" },
         { name: "Lit", title: "Disk lit", suffix: "%" },
-        { name: "Declination", title: "Declination", suffix: "°" },
+        { name: "Declination", title: "Position", suffix: "°" },
       ],
       distance: [
         406506, 406066, 404947, 403109, 400500, 397084, 392864, 387907, 382370, 376514, 370706, 365399,
@@ -332,7 +332,7 @@ export const TIME_FINANCE = {
     ],
   },
   "time-series-with-events": {
-    copy: { caption: "Voyager 1, one light-day from home", source: ["NASA JPL", "EarthSky"], yAxis: "Distance from Earth", suffix: " AU" },
+    copy: { caption: "Voyager 1, one light-day from home", source: ["NASA JPL", "EarthSky"], yAxis: "Distance", suffix: " AU" },
     data: {
       /** Every three months from 15 September 1977: the 15th of March, June, September and December. */
       start: "1977-09-15",

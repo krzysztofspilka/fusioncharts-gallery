@@ -29,8 +29,7 @@ export const OUTLINE: OutlineSection[] = [
     about: "Your first chart, and the ideas behind every chart.",
     pages: [
       page("introduction", "Introduction"),
-      page("installation", "Installation"),
-      page("quick-start", "Quick start"),
+      page("quick-start", "Installation and quick start"),
       page("key-concepts", "Key concepts"),
       page("choose-a-chart", "Choose a chart"),
       page("license", "License key"),
@@ -79,7 +78,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "data",
     label: "Data",
-    about: "Shape your data, load it and keep it fresh.",
+    about: "Shape your data and keep it fresh.",
     pages: [
       page("format", "Data format"),
       page("from-a-url", "Load from a URL"),
@@ -151,7 +150,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "customization",
     label: "Customization",
-    about: "Titles, axes, tooltips and everything else you can style.",
+    about: "Everything you can style on a chart.",
     pages: [
       page("titles", "Titles"),
       page("axes", "Axes"),
@@ -187,7 +186,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "interactivity",
     label: "Interactivity",
-    about: "React to clicks, drill down and change charts from code.",
+    about: "React to clicks, and change charts from code.",
     pages: [
       page("events", "Events"),
       page("methods", "Methods"),
@@ -210,7 +209,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "export",
     label: "Export",
-    about: "Images, PDF and spreadsheets from any chart.",
+    about: "Save any chart as a file.",
     pages: [
       page("in-the-browser", "Export in the browser"),
       page("options", "Export options"),
@@ -222,7 +221,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "accessibility",
     label: "Accessibility",
-    about: "Charts that work with a keyboard, a screen reader and every pair of eyes.",
+    about: "Charts that work for every reader.",
     pages: [
       page("overview", "Make a chart accessible"),
       page("keyboard", "Keyboard"),
@@ -237,7 +236,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "security",
     label: "Security",
-    about: "What a chart loads, what it sends and how to keep it safe.",
+    about: "What a chart loads, and how to keep it safe.",
     pages: [
       page("overview", "Security in short"),
       page("content-security-policy", "Content security policy"),
@@ -251,7 +250,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "advanced",
     label: "Performance and tools",
-    about: "Fast pages, small bundles, types and tests.",
+    about: "Fast pages, and code you can test.",
     pages: [
       page("performance", "Performance"),
       page("many-charts", "Many charts on a page"),
@@ -289,7 +288,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "fusionmaps",
     label: "FusionMaps",
-    about: "Maps of countries, states and cities, colored by data.",
+    about: "Maps colored by your data.",
     pages: [
       page("overview", "Your first map"),
       page("data", "Map data"),
@@ -357,7 +356,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "api",
     label: "API reference",
-    about: "Every setting, method and event.",
+    about: "Every setting and method.",
     pages: [
       made("settings", "Find a setting"),
       made("methods", "Methods"),
@@ -373,7 +372,7 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "help",
     label: "Help",
-    about: "Answers, words explained and people to ask.",
+    about: "Answers, and people to ask.",
     pages: [page("troubleshooting", "Troubleshooting"), page("faq", "Questions and answers"), page("glossary", "Glossary"), page("support", "Support")],
   },
   {

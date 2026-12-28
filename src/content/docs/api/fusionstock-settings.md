@@ -1,5 +1,6 @@
 ---
 title: FusionStock settings
+line: Every setting of a time series chart
 description: Every setting of a time series chart, with the values it takes and its default, sorted by the part of the chart it changes.
 ---
 
@@ -176,7 +177,7 @@ The shorter keys `label` and `tick-mark` exist too. With a Nova theme, use the l
 | `aggregation` | The same as for the axis | `"avg"` | How values are grouped |
 | `connectNullData` | `0` or `1` | `0` | Joins a line across missing values |
 | `style` | The keys of [plot looks](#plot-looks) | From the theme | Width, dashes and see-through parts |
-| `typeInNavigator` | `"line"`, `"area"` or `"column"` | From the type | For columns and candles, how they look in the navigator |
+| `typeInNavigator` | `"line"`, `"area"` or `"column"` | From the type | For columns and candles, how they look in the navigator. Candles take `"line"` or `"area"` |
 
 For candles and ranges, `value` is an object of columns, such as `{ open, high, low, close }`.
 

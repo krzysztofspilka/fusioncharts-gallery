@@ -1,6 +1,4 @@
-import { ALL_MAPS_ART } from "./art/tones";
 import { AirTrafficArt } from "./art/AirTrafficArt";
-import { BrowseArt } from "./art/BrowseArt";
 import { BubbleMapArt } from "./art/BubbleMapArt";
 import { DivergingChoroplethArt } from "./art/DivergingChoroplethArt";
 import { DrillDownMapArt } from "./art/DrillDownMapArt";
@@ -18,11 +16,9 @@ import { SpaceStationArt } from "./art/SpaceStationArt";
 import { TradeChokepointsArt } from "./art/TradeChokepointsArt";
 import { WildfireSmokeArt } from "./art/WildfireSmokeArt";
 
-/** Tile art for each map example, and for the Map explorer. Still until its tile is hovered. */
+/** Tile art for each map example. Still until its tile is hovered. */
 export function MapDemoArt({ slug, className }: { slug: string; className?: string }) {
   switch (slug) {
-    case ALL_MAPS_ART:
-      return <BrowseArt className={className} />;
     case "air-traffic":
       return <AirTrafficArt className={className} />;
     case "hurricane-tracker":

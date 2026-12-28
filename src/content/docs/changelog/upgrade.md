@@ -1,5 +1,6 @@
 ---
 title: Upgrade
+line: Move from version 3 to version 4
 description: Upgrade FusionCharts from version 3 to version 4, check that your charts still look right, and go back if you need to.
 ---
 
@@ -193,7 +194,7 @@ new FusionCharts({
 }).render();
 ```
 
-The chart now draws without Flash. If it says "Chart type not supported.", the type still ends in `.swf`, or [the part with that chart](/docs/getting-started/installation#which-part-has-my-chart) isn't loaded.
+The chart now draws without Flash. If it says "Chart type not supported.", the type still ends in `.swf`, or [the part with that chart](/docs/getting-started/quick-start#which-part-has-my-chart) isn't loaded.
 
 ### Set the format of your data
 
@@ -230,7 +231,7 @@ Remove settings that ask for the Flash or JavaScript renderer, because they have
 
 ```tiles
 - [Version 4](/docs/changelog/version-4) Everything new, release by release.
-- [Installation](/docs/getting-started/installation) Smaller imports than version 3 projects often use.
+- [Installation](/docs/getting-started/quick-start) Smaller imports than version 3 projects often use.
 - [Themes](/docs/themes/overview) See Nova before you switch.
 - [Troubleshooting](/docs/help/troubleshooting) When a chart is missing after the upgrade.
 ```

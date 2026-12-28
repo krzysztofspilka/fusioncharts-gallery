@@ -1,5 +1,6 @@
 ---
 title: Radar chart
+line: Compare things across many measures
 description: Compare the shape of two or three things across many measures, and choose a scale that shows where they differ.
 ---
 
@@ -65,7 +66,7 @@ Use a radar chart to compare the profile of two or three things over five to ten
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The radar chart is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The radar chart is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 If your measures have different units, [turn them into a score](#bring-different-units-together) first.
 

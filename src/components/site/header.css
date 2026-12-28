@@ -32,18 +32,20 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    border-bottom: 1px solid var(--bar-line);
+    border-bottom: 1px solid transparent;
     background: var(--bar-ground);
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  /* The line comes once the page moves under the bar. Under the second row it always stands. */
+  .bar:is([data-moved], :has([data-open], .bar-tabs)) {
+    border-color: var(--bar-line);
   }
   .bar[data-look="website"] {
     position: fixed;
     inset: 0 0 auto;
-    border-color: transparent;
     background: none;
-    transition: background-color 0.3s, border-color 0.3s;
   }
-  .bar[data-look="website"]:is([data-moved], :has([data-open])) {
-    border-color: var(--bar-line);
+  .bar[data-look="website"][data-moved] {
     background: rgb(255 255 255 / 0.94);
   }
   .bar[data-look="website"]:has([data-open]) {
@@ -57,11 +59,7 @@
     align-items: center;
     gap: 0.75rem;
     /* A pixel of the height is the line under the bar. */
-    height: calc(4rem - 1px);
-    padding: 0 1rem;
-  }
-  .bar[data-look="website"] .bar-row {
-    height: 4.75rem;
+    height: calc(var(--bar) - 1px);
     padding: 0 1.25rem;
   }
   .bar :is(a, button):focus-visible,
@@ -79,7 +77,7 @@
   .bar-logo img {
     width: auto;
     max-width: 100%;
-    height: 23.5px;
+    height: 22px;
     object-fit: contain;
     object-position: left;
     /* The logo file has the brand's indigo. Here it is as dark as the headings. */
@@ -140,11 +138,14 @@
   }
 
   /* The second row: the pages of the item above that is open. */
+  /* On a phone the names of the docs scroll sideways inside the row, so the page itself never does. */
   .bar-tabs ul {
     display: flex;
     gap: 1.5rem;
+    overflow-x: auto;
     height: var(--tabs);
-    padding: 0.5rem 1rem 0;
+    padding: 0 1rem;
+    scrollbar-width: none;
   }
   .bar-tabs a {
     display: flex;
@@ -292,7 +293,7 @@
   .bar-groups p {
     padding: 0.25rem 0.8rem 0.5rem;
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.011em;
   }
   .bar-groups a {
@@ -324,7 +325,7 @@
   .bar-side > p {
     margin-top: auto;
     font-size: 1.5rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.017em;
     line-height: 1.15;
     text-wrap: balance;
@@ -410,7 +411,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     margin-left: 0.4rem;
     padding: 0 1.05rem;
     border-radius: 6px;
@@ -431,7 +432,7 @@
     box-shadow: 0 0 0 var(--bar-ink);
   }
   .bar-button-quiet {
-    background: #fff;
+    background: var(--bar-ground);
     box-shadow: inset 0 0 0 1.5px var(--bar-ink);
     color: var(--bar-ink);
   }
@@ -441,27 +442,15 @@
   .bar-button-quiet:active {
     box-shadow: inset 0 0 0 1.5px var(--bar-ink), 0 0 0 var(--bar-brand);
   }
-  .bar[data-look="website"] .bar-button {
-    min-height: 2.75rem;
-  }
 
   @media (min-width: 40rem) {
-    .bar-row,
-    .bar[data-look="website"] .bar-row {
+    .bar-row {
       padding: 0 1.5rem;
     }
   }
   @media (min-width: 64rem) {
-    .bar-row,
-    .bar[data-look="website"] .bar-row {
-      height: calc(4.5rem - 1px);
+    .bar-row {
       padding: 0 0.75rem;
-    }
-    .bar[data-look="website"] .bar-row {
-      height: 5.75rem;
-    }
-    .bar[data-look="website"] .bar-logo img {
-      height: 32px;
     }
     /* The logo and the buttons take as much room as each other, so the menu stands in the middle. */
     .bar-logo,
@@ -491,6 +480,18 @@
     .bar-nav > ul > li {
       display: flex;
       align-items: center;
+    }
+  }
+  /* On a small desktop the names stand closer together, so they never meet the buttons. */
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .bar-item {
+      padding-inline: 0.45rem;
+      font-size: 0.9375rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .bar .bar-logo img {
+      height: 28px;
     }
   }
   .bar-menu {

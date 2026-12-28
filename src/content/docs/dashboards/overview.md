@@ -1,5 +1,6 @@
 ---
 title: Build a dashboard
+line: Your first dashboard, step by step
 description: Build your first dashboard step by step. A click on a year in one chart changes the key numbers and the second chart.
 ---
 
@@ -42,7 +43,7 @@ These are the two charts of the dashboard. Click a year in the first chart, and 
       const { dataset } = event.sender.getJSONData();
       detail.setJSONData({
         chart: { ...chart, caption: `Electricity in ${args.categoryLabel}` },
-        data: dataset.map((source) => ({ label: source.seriesName, color: source.color, value: source.data[args.dataIndex].value })),
+        data: dataset.map((source) => ({ label: source.seriesname, color: source.color, value: source.data[args.dataIndex].value })),
       });
     },
   },
@@ -74,6 +75,8 @@ These are the two charts of the dashboard. Click a year in the first chart, and 
 ```
 
 The first chart shows how the sources changed over time. The second chart shows how large each source was in one year. Each source has the same color in both charts, so readers can match them without a second legend.
+
+The click handler reads `source.seriesname`, all in lowercase. [`getJSONData`](/docs/data/update#change-one-value) returns the names of settings that way.
 
 ## What you need
 

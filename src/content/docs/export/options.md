@@ -1,5 +1,6 @@
 ---
 title: Export options
+line: Fit the export menu to your readers
 description: Fit the export menu to your readers, and run your own code before and after a file is saved.
 ---
 
@@ -144,8 +145,9 @@ All of these go into the `chart` part of your `dataSource`.
 | `exportHandler` | Names the address that receives charts | An address on your server | FusionCharts' export server |
 | `exportCallback` | Names a global function that gets the server's answer | The name as a text | None |
 
-- **`exportMode`:** `client` keeps everything in the browser, so use it for private numbers. `auto` does the same in almost every case. [Keep it in the browser](/docs/export/in-the-browser#keep-it-in-the-browser) explains the exception.
-- **`exportAction`:** `save` sends the file to your server, and `download-save` does both. [Export on your server](/docs/export/on-your-server) explains the settings for your server.
+- **`exportMode`:** `client` makes the file in the browser. `auto` does the same in almost every case. [Keep it in the browser](/docs/export/in-the-browser#keep-it-in-the-browser) explains the exception.
+- **`exportAction`:** `save` sends the chart to a server, and `download-save` also gives the reader the file. Both send it even with `exportMode: "client"`. Set your own `exportHandler`, or the chart goes to FusionCharts' export server. [Export on your server](/docs/export/on-your-server) explains the settings for your server.
+- **Private numbers:** set `exportMode` to `client`, and leave `exportAction` out.
 
 ## Common problems
 

@@ -11,7 +11,6 @@ import { clamp } from "@/lib/math";
 
 export type Rule = "fixed" | "percent" | "guardrails";
 export type ScenarioId = "base" | "decade" | "inflation" | "crash";
-export type View = "real" | "nominal";
 
 export interface Plan {
   age: number;
@@ -261,7 +260,6 @@ interface Core {
   retireAt: number;
   reached: number;
   cutPaths: number;
-  deflator: Float64Array;
 }
 
 function core(plan: Plan, draws: Draws, scenario: ScenarioId, level: Level): Core {
@@ -276,8 +274,6 @@ function core(plan: Plan, draws: Draws, scenario: ScenarioId, level: Level): Cor
   const wNow = plan.stocksNow / 100;
   const wLater = plan.stocksLater / 100;
   const v = 1 / (1 + DISCOUNT);
-  const deflator = new Float64Array(years + 1);
-  deflator[0] = 1;
 
   for (let t = 0; t < years; t += 1) {
     const age = plan.age + t;
@@ -305,7 +301,6 @@ function core(plan: Plan, draws: Draws, scenario: ScenarioId, level: Level): Cor
         s.inflationAdd[t] = HIGH_INFLATION;
       }
     }
-    deflator[t + 1] = deflator[t] * (1 + inflation + s.inflationAdd[t]);
   }
 
   const { stocks, bonds } = draws;
@@ -386,7 +381,7 @@ function core(plan: Plan, draws: Draws, scenario: ScenarioId, level: Level): Cor
     }
   }
 
-  return { years, retireAt, reached, cutPaths, deflator };
+  return { years, retireAt, reached, cutPaths };
 }
 
 function quantile(sorted: Float64Array, q: number): number {
@@ -424,7 +419,6 @@ export interface Outcome extends Summary {
   p75: Float64Array;
   p90: Float64Array;
   /** Price level at each age at the assumed inflation, 1 today. */
-  deflator: Float64Array;
   /** Pension and spending for each retirement year, today's money. Length endAge - retireAge. */
   pension: Float64Array;
   spendMid: Float64Array;
@@ -524,7 +518,6 @@ function outcomeOf(plan: Plan, draws: Draws, scenario: ScenarioId): Outcome {
     p50,
     p75,
     p90,
-    deflator: c.deflator,
     pension,
     spendMid,
     spendLow,
@@ -715,13 +708,13 @@ export interface Bin {
 }
 
 /** Bins final balances. The first bin holds the markets that ran out. */
-export function histogram(sorted: Float64Array, scale: number, count = 16): { empty: number; bins: Bin[] } {
+export function histogram(sorted: Float64Array, count = 16): { empty: number; bins: Bin[] } {
   let empty = 0;
   while (empty < sorted.length && sorted[empty] < 1_000) empty += 1;
-  const top = Math.max(quantile(sorted, 0.95) * scale, 10_000);
+  const top = Math.max(quantile(sorted, 0.95), 10_000);
   const step = niceStep(top / count);
   const bins: Bin[] = Array.from({ length: Math.max(1, Math.ceil(top / step)) }, (_, i) => ({ from: i * step, to: (i + 1) * step, count: 0 }));
   const last = bins.length - 1;
-  for (let i = empty; i < sorted.length; i += 1) bins[Math.min(last, Math.floor((sorted[i] * scale) / step))].count += 1;
+  for (let i = empty; i < sorted.length; i += 1) bins[Math.min(last, Math.floor(sorted[i] / step))].count += 1;
   return { empty, bins };
 }

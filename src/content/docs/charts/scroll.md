@@ -1,5 +1,6 @@
 ---
 title: Scroll charts
+line: Fit many columns into one chart
 description: Fit many columns into one chart by showing a few at a time, with a scroll bar for the rest.
 ---
 
@@ -49,7 +50,7 @@ The chart below holds all 23 men's World Cups. Drag the chart or the bar under i
 }
 ```
 
-`numVisiblePlot` sets how many columns are in view. The colors change each time the tournament grew. The largest step comes last, so it is out of view until readers scroll.
+`numVisiblePlot` sets how many columns are in view. Each color marks one range of match counts. The largest step comes last, so it is out of view until readers scroll.
 
 ## When to use a scroll chart
 
@@ -64,7 +65,7 @@ The chart below holds all 23 men's World Cups. Drag the chart or the bar under i
 
 ## Build a scroll chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). All scroll types are in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). All scroll types are in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `scrollcolumn2d`, or to another [scroll type](#scroll-chart-types).
 2. Write the labels in `categories`. A scroll chart needs them there, even with one series.

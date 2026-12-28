@@ -1,5 +1,6 @@
 ---
 title: Trend lines and zones
+line: Mark a target or a safe zone
 description: Mark a target with a line, shade a range such as a safe zone, or draw a sloped line from one value to another.
 ---
 
@@ -113,7 +114,7 @@ Give the entry an `endValue` and `isTrendZone: 1`, and the line becomes a band. 
       {
         line: [
           { startValue: 0, endValue: 35, isTrendZone: 1, color: "#1FBD87", alpha: 25, showOnTop: 0 },
-          { startValue: 35, displayValue: "National limit", color: "#1FBD87", valueOnRight: 1 },
+          { startValue: 35, displayValue: "Limit until 2026", color: "#1FBD87", valueOnRight: 1 },
         ],
       },
     ],
@@ -121,7 +122,7 @@ Give the entry an `endValue` and `isTrendZone: 1`, and the line becomes a band. 
 }
 ```
 
-The green zone covers every value within the limit. The data enters the zone in 2021 and stays there.
+The green zone covers every value up to 35, China's national limit until March 2026. The data enters the zone in 2021 and stays there. A new standard set the limit to 30 in March 2026.
 
 The example has two entries, because the text of a zone gets the zone's `alpha` and comes out pale. The first entry is the zone, without a text. The second is a line at the edge of the zone, and it holds the text.
 

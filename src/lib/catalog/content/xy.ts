@@ -93,7 +93,7 @@ export const xyContent: Record<string, ChartContent> = {
   },
   "error-line": {
     description:
-      "An error line chart shows how an estimate changes over time, together with the uncertainty of each value. The line connects the estimates, and the vertical bar at each point marks the range of possible values. A long bar indicates a less certain estimate.\n\nThis example shows the estimated number of wild tigers in India in five national surveys. The range for 2022 starts at 3,167, above the upper limit of 2,491 for 2014, so the increase exceeds the uncertainty. The surveys of 2010 and 2018 have no error bar because the sources disagree about the range.\n\nAn error line chart suits separate measurements at known dates. When the uncertainty is continuous, as in a forecast, an area range chart is easier to read.",
+      "An error line chart shows how an estimate changes over time, together with the uncertainty of each value. The line connects the estimates, and the vertical bar at each point marks the range of possible values. A long bar indicates a less certain estimate.\n\nThis example shows the estimated number of wild tigers in India in five national surveys. The range for 2022 starts at 3,167, above the upper limit of 2,491 for 2014, so the increase exceeds the uncertainty. The surveys of 2010 and 2018 have no error bar because the sources disagree about the range.\n\nAn error line chart suits separate measurements at known dates.",
     components: [
       "Points: the estimated number of tigers in each survey",
       "Line: the change from one survey to the next",

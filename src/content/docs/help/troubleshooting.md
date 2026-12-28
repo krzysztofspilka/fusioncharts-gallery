@@ -1,5 +1,6 @@
 ---
 title: Troubleshooting
+line: Find what you see, and fix the cause
 description: Find what you see on the page, from an empty box to wrong numbers, and fix the cause.
 ---
 
@@ -66,7 +67,7 @@ import Widgets from "fusioncharts/widgets";
 FusionCharts.addDep(Widgets);
 ```
 
-[Which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) lists every part.
+[Which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) lists every part.
 
 ## "Loading chart" that never ends
 
@@ -81,7 +82,7 @@ import Column2D from "fusioncharts/viz/column2d";
 FusionCharts.addDep(Column2D);
 ```
 
-[Installation](/docs/getting-started/installation#in-a-project-that-uses-require) also shows the older way, with `require`.
+[Installation](/docs/getting-started/quick-start#in-a-project-that-uses-require) also shows the older way, with `require`.
 
 ## "No data to display"
 
@@ -216,7 +217,7 @@ Look for the last line before the problem. [Events](/docs/interactivity/events) 
 ## Related
 
 ```tiles
-- [Installation](/docs/getting-started/installation) Packs, themes and where they go.
+- [Installation](/docs/getting-started/quick-start) Packs, themes and where they go.
 - [Data format](/docs/data/format) The shape each chart type reads.
 - [Questions and answers](/docs/help/faq) Shorter answers about everything else.
 - [Support](/docs/help/support) Ways to reach a person.

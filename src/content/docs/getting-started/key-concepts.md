@@ -1,5 +1,6 @@
 ---
 title: Key concepts
+line: The six ideas behind every chart
 description: The six ideas behind every FusionCharts chart, from the chart type to the chart object, and the names of the parts that settings use.
 ---
 
@@ -276,7 +277,7 @@ Keep the object that `new FusionCharts()` returns. Its methods change the chart 
 | Listen to clicks | `chart.addEventListener("dataPlotClick", (event, args) => { ... })` |
 | Remove the chart | `chart.dispose()` |
 
-If you no longer have the object, ask for the chart by its `id`. `FusionCharts("swimming")` returns the same object from anywhere on the page, and `FusionCharts.items` holds every chart. Use each `id` once. A second chart with the same `id` gets another name, and the console says so.
+If you no longer have the object, ask for the chart by its `id`. `FusionCharts("swimming")` returns the same object from anywhere on the page, and `FusionCharts.items` holds every chart. Use each `id` once. A second chart with the same `id` gets another name, and the console says so. If you import `fusioncharts/core`, ask with `FusionCharts.items["swimming"]` instead.
 
 The components for frameworks make and remove the chart for you. Each [framework guide](/docs/frameworks/react) shows how to reach the chart object when you need it.
 

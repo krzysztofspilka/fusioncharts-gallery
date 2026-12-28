@@ -1,5 +1,6 @@
 ---
 title: Glossary
+line: The words of these docs in plain English
 description: The words FusionCharts uses in its settings and in these docs, each in plain English with a link to more.
 ---
 
@@ -193,7 +194,7 @@ A value you give to `new FusionCharts()`, such as the chart type or the size. Th
 
 ### Pack
 
-A file with a group of chart types, such as `widgets` for gauges. Many pages call it a part. You load the packs your charts need. See [installation](/docs/getting-started/installation#which-part-has-my-chart).
+A file with a group of chart types, such as `widgets` for gauges. Many pages call it a part. You load the packs your charts need. See [installation](/docs/getting-started/quick-start#which-part-has-my-chart).
 
 ### Palette
 

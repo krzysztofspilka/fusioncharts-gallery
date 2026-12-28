@@ -1,5 +1,6 @@
 ---
 title: CSV and spreadsheets
+line: Draw a chart from a file
 description: Draw a chart from a CSV file, an Excel file or a Google Sheet, in the browser or while you build your site.
 ---
 
@@ -23,7 +24,7 @@ The button under this chart reads a short CSV text. The text has decimal commas,
   dataSource: {
     chart: {
       theme: "nova-light",
-      caption: "Where the UK's electricity came from in 2010",
+      caption: "UK electricity from four sources in 2010",
       yAxisName: "Terawatt hours",
       yAxisMaxValue: 200,
       paletteColors: "#8A6EFF,#1FBD87,#F0722A,#3E92F0",
@@ -42,7 +43,7 @@ The button under this chart reads a short CSV text. The text has decimal commas,
 
       const [names, ...rows] = text.split("\n").map((line) => line.split(";"));
       chart.setJSONData({
-        chart: { ...chart.getJSONData().chart, caption: "Where the UK's electricity came from in 2025" },
+        chart: { ...chart.getJSONData().chart, caption: "UK electricity from four sources in 2025" },
         data: rows.map(([label, number]) => ({ label, value: Number(number.replace(",", ".")) })),
       });
     },

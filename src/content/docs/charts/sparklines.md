@@ -1,5 +1,6 @@
 ---
 title: Sparklines
+line: Small trends that fit in a table cell
 description: Draw small trend lines, or marks for wins and losses, that fit in a table cell or beside a number on a dashboard.
 ---
 
@@ -50,7 +51,7 @@ The line shows that the number rises every year. `showCloseValue` prints the lat
 
 ## Build a sparkline
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). All three types are in the `fusioncharts/widgets` file, which you load beside the main library.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). All three types are in the `fusioncharts/widgets` file, which you load beside the main library.
 
 1. Set `type` to `sparkline`, or to another [sparkline type](#sparkline-types).
 2. Put the values into `dataset`, as one entry with a `data` list.

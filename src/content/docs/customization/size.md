@@ -1,5 +1,6 @@
 ---
 title: Size and responsive charts
+line: Charts that fit every screen
 description: Make a chart follow the width of your page, set its height with CSS, resize it from code, and rotate or scale it.
 ---
 

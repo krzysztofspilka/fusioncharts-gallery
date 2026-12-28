@@ -1,5 +1,6 @@
 ---
 title: Linear gauge
+line: A value on a straight scale
 description: Show a value on a straight scale with colored ranges and one or more pointers that you can move from code.
 ---
 
@@ -27,8 +28,8 @@ This page shows you how to build a linear gauge and move its pointer from your c
     },
     colorRange: {
       color: [
-        { minValue: 0, maxValue: 11500, code: "#F0507A", label: "Record of 2007" },
-        { minValue: 11500, maxValue: 13560, code: "#8A6EFF", label: "2022" },
+        { minValue: 0, maxValue: 11680, code: "#F0507A", label: "Record of 2007" },
+        { minValue: 11680, maxValue: 13560, code: "#8A6EFF", label: "2022" },
         { minValue: 13560, maxValue: 15000, code: "#B9B4CC", label: "Not yet" },
       ],
     },
@@ -53,7 +54,7 @@ Use a linear gauge for one value on a scale with named ranges. It needs about 20
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The linear gauge is in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The linear gauge is in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build a linear gauge
 
@@ -144,7 +145,7 @@ The scale has colored ranges, and each value is one entry in `pointers`.
 
 ```js
 chart: { lowerLimit: 0, upperLimit: 15000 },
-colorRange: { color: [{ minValue: 0, maxValue: 11500, code: "#F0507A", label: "Record of 2007" }] },
+colorRange: { color: [{ minValue: 0, maxValue: 11680, code: "#F0507A", label: "Record of 2007" }] },
 pointers: { pointer: [{ value: 13560 }] },
 ```
 

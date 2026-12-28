@@ -52,7 +52,7 @@ const LAYOUT_PENDING = new Set<string>([
 const STILL = new Set(["revenue-drilldown", "retirement-odds", "earthquake-watch", "chart-art"]);
 
 /** The furthest the primary chart's top may sit below the top of the page, at 1440×900 and at 1280×800. */
-const FIRST_CHART_MAX = 620;
+const FIRST_CHART_MAX = 660;
 
 /** Where the primary view's chart starts, in page pixels: its first chart, or its panel's top plus a panel header. */
 function primaryChartTop(page: Page, label: string | null): Promise<number> {

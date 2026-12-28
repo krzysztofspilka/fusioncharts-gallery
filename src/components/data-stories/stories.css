@@ -223,12 +223,12 @@
     gap: clamp(2.5rem, 5vw, 5rem);
   }
   .story-stage {
-    top: 5.5rem;
+    top: calc(var(--below-bar) + 1rem);
     align-self: start;
     padding-block: 0;
   }
   .story-card {
-    height: min(calc(100svh - 7.5rem), 46rem);
+    height: min(calc(100svh - var(--below-bar) - 3rem), 46rem);
     border-radius: 2rem;
     padding: 2rem 2rem 1.5rem;
   }
@@ -250,7 +250,7 @@
   }
   /* As tall as the card, so the whole chart is still there when the last words are read. */
   .story-step:last-child {
-    min-height: min(calc(100svh - 7.5rem), 46rem);
+    min-height: min(calc(100svh - var(--below-bar) - 3rem), 46rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {

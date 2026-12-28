@@ -1,5 +1,6 @@
 ---
 title: Export the data
+line: Save the numbers behind a chart
 description: Save the numbers behind a chart as a CSV or Excel file, or read them as text in your own code.
 ---
 

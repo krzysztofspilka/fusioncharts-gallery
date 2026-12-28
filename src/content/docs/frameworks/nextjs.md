@@ -1,5 +1,6 @@
 ---
 title: Next.js
+line: FusionCharts in a Next.js app
 description: Add FusionCharts to a Next.js app with two small files, and draw charts with data from the server in either router.
 ---
 
@@ -351,7 +352,7 @@ declare module "fusioncharts/*";
 | "`ssr: false` is not allowed with `next/dynamic` in Server Components" | Put `"use client"` at the top of `Chart.jsx` |
 | "Functions cannot be passed directly to Client Components" | A server component passes `events`. Move the chart into a client component |
 | "Only plain objects can be passed to Client Components" | A server component passes a data table. Pass the rows, and make the table in the browser |
-| "Chart type not supported." | Add [the part with your chart](/docs/getting-started/installation#which-part-has-my-chart) to `fcRoot` in `ChartInBrowser.jsx` |
+| "Chart type not supported." | Add [the part with your chart](/docs/getting-started/quick-start#which-part-has-my-chart) to `fcRoot` in `ChartInBrowser.jsx` |
 | The page jumps when the chart appears | Give `loading` the height of the chart |
 | The numbers never change on the finished site | Next.js made the page when you built it. Fetch the data on each visit, or [build the page again from time to time](https://nextjs.org/docs/app/guides/incremental-static-regeneration) |
 

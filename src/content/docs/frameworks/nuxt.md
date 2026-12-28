@@ -1,5 +1,6 @@
 ---
 title: Nuxt
+line: FusionCharts in a Nuxt app
 description: Add FusionCharts to a Nuxt app with one client-only component, and draw charts with data from your own server route.
 ---
 
@@ -300,7 +301,7 @@ Keep `VITE_` in the name of the variable, or the browser won't get it.
 | "window is not defined" or "document is not defined" | The file with FusionCharts runs on the server. Its name must end in `.client.vue` |
 | "Unable to find the container DOM element" | You export the result of `createComponent` itself. Put it inside a component, as in [step 3](#3-connect-the-component-to-fusioncharts) |
 | "Failed to resolve component: fusioncharts" | The plugin is missing, or a chart is outside `<ClientOnly>` |
-| "Chart type not supported." | Pass [the part with your chart](/docs/getting-started/installation#which-part-has-my-chart) to `createComponent` |
+| "Chart type not supported." | Pass [the part with your chart](/docs/getting-started/quick-start#which-part-has-my-chart) to `createComponent` |
 | The page jumps when the chart appears | Put the chart in an element with a `min-height` |
 
 ## Related

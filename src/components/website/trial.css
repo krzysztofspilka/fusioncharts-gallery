@@ -31,7 +31,7 @@
 .trial-side h2 {
   color: var(--web-ink);
   font-size: 1.875rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.017em;
   line-height: 1.15;
 }
@@ -183,26 +183,6 @@
 .trial-column img.dark {
   border-color: transparent;
   background: #14161d;
-}
-
-/* Two rows of chart pictures that drift past each other. */
-.web-pictures.web-brands {
-  gap: 1.25rem;
-  margin: 0 0 1rem;
-}
-.web-pictures.web-brands ul {
-  gap: 1.25rem;
-  padding-right: 1.25rem;
-}
-.web-pictures img {
-  display: block;
-  width: 17.5rem;
-  max-width: none;
-  height: auto;
-  padding: 0.75rem;
-  border: 1px solid var(--web-line);
-  border-radius: 1.25rem;
-  background: #fff;
 }
 
 @media (min-width: 64rem) {

@@ -1,5 +1,6 @@
 ---
 title: Get help
+line: Where to ask when you are stuck
 description: Where to ask when you are stuck with FusionCharts, and what to send so that support can start at once.
 ---
 

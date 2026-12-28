@@ -1,5 +1,6 @@
 ---
 title: Parts of a chart
+line: Style a chart from C#
 description: Change how a FusionCharts.NET chart looks from C#, from its title down to the color of a single value.
 ---
 
@@ -86,7 +87,7 @@ The names in C# are the names of these parts. Follow one to its section:
 - 505,57 [SubCaption](/docs/dotnet/parts#titles) A second line that says when or where.
 - 32,140 [YAxis](/docs/dotnet/parts#titles) What the numbers count.
 - 438,345 [XAxis](/docs/dotnet/parts#titles) What the labels are.
-- 134,317 [Labels](/docs/dotnet/parts#labels-that-dont-fit) One text for each row of the table.
+- 134,317 [Labels](/docs/dotnet/parts#labels-that-don-t-fit) One text for each row of the table.
 - 427,94 [Values](/docs/dotnet/parts#values-on-the-chart) The number of a point.
 - 566,83 [Series](/docs/dotnet/parts#style-one-series) One number column of the table.
 - 218,387 [Legend](/docs/dotnet/parts#legend) Which color is which series.

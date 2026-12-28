@@ -1,5 +1,6 @@
 ---
 title: Time series
+line: Draw a FusionStock chart from C#
 description: Draw a FusionStock chart from C#. Return the rows at an address of their own, and choose what readers see first.
 ---
 
@@ -326,7 +327,7 @@ The chart doesn't work out the forecast. It shows the rows you give it, and the 
 | The chart stays empty | Open the address from `SourcePathHandler` in the browser. You should see JSON with a schema and the rows |
 | The chart stays empty, and the JSON is right | Check that `Plot.Add` and `SeriesName` match the columns of the file, capitals included |
 | The dates are wrong | Say how they are written. See [dates](/docs/dotnet/data-sources#dates-and-countries) |
-| "Chart type not supported." | The browser can't reach the file for time series. It comes from the same folder as `fusioncharts.js`, so [keep the files together](/docs/getting-started/installation#from-your-own-server) |
+| "Chart type not supported." | The browser can't reach the file for time series. It comes from the same folder as `fusioncharts.js`, so [keep the files together](/docs/getting-started/quick-start#from-your-own-server) |
 
 ## Related
 

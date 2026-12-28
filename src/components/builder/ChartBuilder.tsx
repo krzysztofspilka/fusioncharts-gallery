@@ -120,7 +120,7 @@ export default function ChartBuilder() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[21rem_minmax(0,1fr)]">
-      <SidePanel label="Customize" side="bottom" open={panelOpen} onClose={() => setPanelOpen(false)} className="lg:max-h-[calc(100vh-6rem)]">
+      <SidePanel label="Customize" side="bottom" open={panelOpen} onClose={() => setPanelOpen(false)} className="lg:max-h-[calc(100vh-var(--below-bar)-1.5rem)]">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="border-b border-line p-4">
             <div className="flex items-center justify-between gap-2">

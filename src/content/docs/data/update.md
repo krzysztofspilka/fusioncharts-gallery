@@ -1,5 +1,6 @@
 ---
 title: Update the data
+line: New numbers without a new chart
 description: Give a chart new numbers while it is on the page, without drawing it from scratch.
 ---
 
@@ -184,13 +185,13 @@ chart.setChartData(before, "json");
 
 ## Add or remove a series
 
-With [several series](/docs/data/format#several-series), the values are in `dataset`. Add an entry for a new series, or filter one out:
+With [several series](/docs/data/format#several-series), the values are in `dataset`. Add an entry for a new series, or filter one out. `getJSONData` returns the names [in lowercase](#change-one-value), so write `seriesname` that way in a new series too. Then one filter finds every series:
 
 ```js
 const source = chart.getJSONData();
 
 // Add one
-source.dataset.push({ seriesName: "South", data: southRows.map(({ total }) => ({ value: total })) });
+source.dataset.push({ seriesname: "South", data: southRows.map(({ total }) => ({ value: total })) });
 chart.setChartData(source, "json");
 
 // Take one away
@@ -213,23 +214,28 @@ A page that stays open, such as a screen on a wall, can ask for new numbers ever
 
 ```js
 let timer;
+let closed = false;
 
 async function refresh() {
   try {
     const response = await fetch("/api/tigers");
-    if (response.ok) update(await response.json());
+    const rows = response.ok ? await response.json() : null;
+    if (rows && !closed) update(rows);
   } finally {
-    timer = setTimeout(refresh, 60_000);
+    if (!closed) timer = setTimeout(refresh, 60_000);
   }
 }
 
 refresh();
 
 function close() {
+  closed = true;
   clearTimeout(timer);
   chart.dispose();
 }
 ```
+
+The `closed` flag covers a request that is still on its way when the page calls `close`. Its answer is dropped, and no new request is planned.
 
 If a request fails, the chart keeps the last good numbers, and the next try comes a minute later.
 

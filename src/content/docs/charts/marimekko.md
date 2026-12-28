@@ -1,5 +1,6 @@
 ---
 title: Marimekko charts
+line: Show the size of each group and its parts
 description: Show the size of each group as the width of a column, and its split as the parts inside. Includes how to set the widths yourself.
 ---
 
@@ -46,7 +47,7 @@ Italy has the widest column, so it has the most sites. China comes second, and a
 
 ## Build a Marimekko chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). The Marimekko chart is in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). The Marimekko chart is in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `marimekko`. There are no other types.
 2. Write the names of your groups in `categories`, one for each column.
@@ -205,12 +206,14 @@ The Pacific is the widest and the deepest, so its block holds about half of all 
 
 A Marimekko chart can print four kinds of numbers. Turn on the ones your readers need, and leave the rest to the tooltip.
 
-| Setting | Prints | Default |
+| Setting | Prints | With a Nova theme |
 | --- | --- | --- |
 | `showXAxisPercentValues` | A running total of the widths, between the columns | On |
 | `showSum` | The total of each column, above it | Off |
 | `showValues` | The amount in each block | Off |
 | `showPercentValues` | The share of each block in its column, together with `showValues` | Off |
+
+Without a theme, `showSum` and `showValues` are on. Set them to `0` or `1` to get the same chart with any theme.
 
 The running total can confuse readers. The number after the second column is the width of the first two columns together, not of the second one alone. Set `showXAxisPercentValues` to `0` to remove it, and put the width in the tooltip.
 

@@ -645,43 +645,6 @@ function pyreneesFrame() {
   };
 }
 
-/* ---------- Country silhouettes for the Map explorer tile, each fitted to its own cell ---------- */
-
-function browseFrame() {
-  const cell = [22, 17];
-  const pick = {
-    us: ["United States of America", ([lon, lat]) => lon > -128 && lat < 50 && lat > 24],
-    br: ["Brazil"],
-    gb: ["United Kingdom"],
-    fr: ["France", ([lon, lat]) => lon > -10 && lon < 20 && lat > 40],
-    it: ["Italy"],
-    in: ["India"],
-    jp: ["Japan"],
-    au: ["Australia"],
-    za: ["South Africa"],
-    mx: ["Mexico"],
-    no: ["Norway", ([, lat]) => lat < 72],
-    cn: ["China"],
-    de: ["Germany"],
-    eg: ["Egypt"],
-    nz: ["New Zealand", ([lon]) => lon > 160],
-    es: ["Spain", ([, lat]) => lat > 35],
-    is: ["Iceland"],
-    tr: ["Turkey"],
-  };
-  return {
-    cell,
-    shapes: Object.fromEntries(
-      Object.entries(pick).map(([id, [name, test]]) => {
-        const f = test ? parts(named(world50, name), test) : named(world50, name);
-        const projection = geoAzimuthalEqualArea().rotate(geoCentroid(f).map((v) => -v));
-        projection.fitExtent([[0, 0], cell], f);
-        return [id, path(projection, f, { tol: 0.25, minArea: 0.3 })];
-      }),
-    ),
-  };
-}
-
 /* ---------- Write the module ---------- */
 
 const states = usStates();
@@ -692,7 +655,6 @@ const frames = {
   GULF: gulfFrame(states),
   WEST: westFrame(states),
   PYRENEES: pyreneesFrame(),
-  BROWSE: browseFrame(),
 };
 
 const DOCS = {
@@ -702,7 +664,6 @@ const DOCS = {
   GULF: "The Gulf of Mexico in Mercator, filling the tile, with a fictional storm's track and cone.",
   WEST: "California and Nevada in Mercator, in its own box, around a fictional wildfire.",
   PYRENEES: "The French and Spanish Pyrenees from 1:10m outlines, Mercator, with the stage route from Pau.",
-  BROWSE: "Country silhouettes for the Map explorer tile, each fitted to one cell.",
 };
 
 const body = Object.entries(frames)

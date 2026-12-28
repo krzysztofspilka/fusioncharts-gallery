@@ -325,7 +325,7 @@ export function StatusBar({
   status: Status;
   /** The headline, such as "Beds flowing normally". Screen readers hear it when it changes. */
   title: string;
-  /** One short line under the headline, about 60 characters at most. It is cut with an ellipsis, never wrapped. */
+  /** One short line under the headline, about 60 characters at most. Both wrap where the controls leave them little room. */
   detail?: ReactNode;
   /** A clock or simulated-time stamp, shown before the controls. */
   meta?: ReactNode;
@@ -341,7 +341,7 @@ export function StatusBar({
       <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">
         <StatusIcon status={status} className="size-5" />
         <p className="min-w-0">
-          <span className="block truncate text-base font-semibold text-ink" aria-live="polite">
+          <span className="block text-pretty text-base font-semibold leading-snug text-ink" aria-live="polite">
             <span className="sr-only">{STATUS_LABEL[status]}: </span>
             {title}
           </span>

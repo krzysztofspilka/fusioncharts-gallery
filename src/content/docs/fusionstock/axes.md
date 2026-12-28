@@ -1,5 +1,6 @@
 ---
 title: Axes
+line: Set the limits and dates of an axis
 description: Set the unit and the limits of a FusionStock axis, choose how dates are written, and skip weekends.
 ---
 

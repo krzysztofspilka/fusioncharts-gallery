@@ -1,5 +1,6 @@
 ---
 title: Special characters
+line: Any character or script, and no unwanted tags
 description: Use any character or script in the text of a chart, and keep unwanted tags out.
 ---
 
@@ -58,7 +59,7 @@ const decode = (text) => new DOMParser().parseFromString(text, "text/html").body
 decode("Caf&eacute; &amp; Bar"); // "Café & Bar"
 ```
 
-`decode` also takes out any tags, which is what you want for a name.
+Decoding doesn't clean a text, because it turns the codes for brackets back into brackets. For a name from a form or from another company, decode first and then pass the result to [`plain`](#text-from-other-people): `plain(decode(name))`.
 
 Quotes and backslashes matter only in your code, not in the chart. Inside a JavaScript or JSON text in double quotes, write `\"` for a quote and `\\` for a backslash. When you build JSON on a server, use the function your language has for it, for example `json_encode` in PHP or `json.dumps` in Python. JSON that you join by hand breaks at the first name with a quote in it.
 
@@ -130,7 +131,7 @@ Tooltips are different, because they are real HTML. A browser reads `a<b` in a t
 
 ## Text from other people
 
-Names from a form or from another company's data can hold tags, by accident or on purpose. Take the brackets out before the names reach the chart, along with the codes that stand for them:
+Names from a form or from another company's data can hold tags, by accident or on purpose. Take the brackets out before the names reach the chart, along with the codes that stand for them. Run every such text through `plain`, and do it after any decoding:
 
 ```js
 const plain = (text) => String(text ?? "").replace(/&(lt|gt|#\w+);?|[<>]/gi, " ").trim();
@@ -170,7 +171,7 @@ The chart turns the codes back into characters. A bare `<` inside a value stops 
 | What you see | What to do |
 | --- | --- |
 | `Ã©` in place of `é` | The text was read in another encoding than it was saved in. Go through [the four steps](#keep-the-encoding-right) |
-| `&eacute;` or `&amp;` in a title | The text was encoded for HTML. [Decode it](#what-to-write) first |
+| `&eacute;` or `&amp;` in a title | The text was encoded for HTML. [Decode it](#what-to-write) first. [Clean it](#text-from-other-people) too if it comes from other people |
 | `%20` between words | The text comes from an address. Pass it through `decodeURIComponent()` |
 | Empty boxes | The font has no such character. Pick another one with [`baseFont`](/docs/customization/fonts) |
 | A question mark in place of a letter | The letter was lost when the text was saved. Repair the source, because the chart can't bring the letter back |

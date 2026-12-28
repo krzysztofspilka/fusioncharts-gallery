@@ -1,6 +1,6 @@
 import { DASH_CHART_TEXT, toneHex, type Tone } from "@/components/dashboards/kit";
 import { chartSkin, type ChartMode } from "@/lib/skins";
-import { histogram, money, PATHS, points, type Outcome, type TornadoRow, type View } from "@/components/dashboards/RetirementOdds.sim";
+import { histogram, money, PATHS, points, type Outcome, type TornadoRow } from "@/components/dashboards/RetirementOdds.sim";
 
 const BRAND = "#6d4bff";
 
@@ -46,10 +46,6 @@ function axisTop(max: number, divisions: number): number {
   const magnitude = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((s) => s * magnitude >= raw) ?? 10;
   return step * magnitude * divisions;
-}
-
-function scaleAt(o: Outcome, view: View, t: number): number {
-  return view === "nominal" ? o.deflator[Math.min(t, o.deflator.length - 1)] : 1;
 }
 
 function vline(color: string, label: string, align: "left" | "right") {
@@ -104,20 +100,19 @@ const BASE_CHART = (mode: ChartMode) => ({
 });
 
 /** Percentile fan of the portfolio by age, with the median and worst 10% drawn as lines. */
-export function fanSource(mode: ChartMode, o: Outcome, ref: Outcome | null, view: View, narrow: boolean, firstYear: number) {
+export function fanSource(mode: ChartMode, o: Outcome, ref: Outcome | null, narrow: boolean, firstYear: number) {
   const c = palette(mode);
   const n = o.p50.length;
-  const k = (t: number) => scaleAt(o, view, t);
   let peak = 1_000;
   for (let t = 0; t < n; t += 1) {
-    peak = Math.max(peak, o.p90[t] * k(t));
-    if (ref) peak = Math.max(peak, ref.p50[t] * scaleAt(ref, view, t));
+    peak = Math.max(peak, o.p90[t]);
+    if (ref) peak = Math.max(peak, ref.p50[t]);
   }
   const top = axisTop(peak * 1.04, 4);
   const hasPension = o.pension.some((v) => v > 0);
   const marks: Mark[] = [{ age: o.retireAge, label: "Retire", color: c.muted }];
   if (hasPension && o.pensionAge !== o.retireAge && o.pensionAge < o.endAge) marks.push({ age: o.pensionAge, label: "Pension", color: c.teal });
-  const v = (arr: Float64Array, t: number) => Math.max(0, arr[t] * k(t));
+  const v = (arr: Float64Array, t: number) => Math.max(0, arr[t]);
   const head = (t: number) => `<b>Age ${o.age + t}</b>, ${firstYear + t}`;
   const band = (name: string, alpha: string, value: (t: number) => number, tip: (t: number) => string) => ({
     seriesName: name,
@@ -151,7 +146,7 @@ export function fanSource(mode: ChartMode, o: Outcome, ref: Outcome | null, view
     line("Worst 10%", c.warn, (t) => v(o.p10, t), true, "2", (t) => `Worst 10%: ${money(v(o.p10, t))}`),
   ];
   if (ref) {
-    const rv = (t: number) => Math.max(0, ref.p50[t] * scaleAt(ref, view, t));
+    const rv = (t: number) => Math.max(0, ref.p50[t]);
     dataset.push(line("Base median", c.muted, rv, true, "1.5", (t) => `Base plan median: ${money(rv(t))}`));
   }
 
@@ -281,16 +276,14 @@ export function tornadoSource(mode: ChartMode, rows: TornadoRow[], base: number,
 }
 
 /** Median yearly spending split into pension and portfolio, with the gap to the target and the worst 10%. */
-export function incomeSource(mode: ChartMode, o: Outcome, view: View, narrow: boolean) {
+export function incomeSource(mode: ChartMode, o: Outcome, narrow: boolean) {
   const c = palette(mode);
-  const retireAt = o.retireAge - o.age;
   const n = o.spendMid.length;
-  const k = (r: number) => scaleAt(o, view, retireAt + r);
   const rows = Array.from({ length: n }, (_, r) => {
-    const pension = o.pension[r] * k(r);
-    const mid = o.spendMid[r] * k(r);
-    const target = o.spending * k(r);
-    return { age: o.retireAge + r, pension, portfolio: Math.max(0, mid - pension), gap: Math.max(0, target - mid), target, low: o.spendLow[r] * k(r) };
+    const pension = o.pension[r];
+    const mid = o.spendMid[r];
+    const target = o.spending;
+    return { age: o.retireAge + r, pension, portfolio: Math.max(0, mid - pension), gap: Math.max(0, target - mid), target, low: o.spendLow[r] };
   });
   let peak = 1_000;
   for (const row of rows) peak = Math.max(peak, row.pension + row.portfolio + row.gap, row.target);
@@ -341,18 +334,18 @@ export function incomeSource(mode: ChartMode, o: Outcome, view: View, narrow: bo
 }
 
 /** Median and worst 10% portfolio paths for two plans on the same markets. */
-export function compareSource(mode: ChartMode, a: Outcome, b: Outcome, view: View, narrow: boolean) {
+export function compareSource(mode: ChartMode, a: Outcome, b: Outcome, narrow: boolean) {
   const c = palette(mode);
   const n = Math.min(a.p50.length, b.p50.length);
-  const at = (o: Outcome, arr: Float64Array, t: number) => Math.max(0, arr[t] * scaleAt(o, view, t));
+  const at = (arr: Float64Array, t: number) => Math.max(0, arr[t]);
   let peak = 1_000;
-  for (let t = 0; t < n; t += 1) peak = Math.max(peak, at(a, a.p50, t), at(b, b.p50, t));
+  for (let t = 0; t < n; t += 1) peak = Math.max(peak, at(a.p50, t), at(b.p50, t));
   const top = axisTop(peak * 1.06, 4);
   const markA: Mark = { age: a.retireAge, label: "A retires", color: c.line };
   const markB: Mark = { age: b.retireAge, label: "B retires", color: c.teal };
   const marks: Mark[] =
     a.retireAge === b.retireAge ? [{ age: a.retireAge, label: "Both retire", color: c.muted }] : a.retireAge < b.retireAge ? [markA, markB] : [markB, markA];
-  const series = (name: string, o: Outcome, arr: Float64Array, color: string, dashed: boolean, first = false) => ({
+  const series = (name: string, arr: Float64Array, color: string, dashed: boolean, first = false) => ({
     seriesName: name,
     color,
     lineThickness: dashed ? "1.5" : "2.5",
@@ -360,7 +353,7 @@ export function compareSource(mode: ChartMode, a: Outcome, b: Outcome, view: Vie
     dashLen: "5",
     dashGap: "4",
     alpha: dashed ? "80" : "100",
-    data: Array.from({ length: n }, (_, t) => ({ value: at(o, arr, t), toolText: `${first ? `<b>Age ${a.age + t}</b>{br}` : ""}${name}: ${money(at(o, arr, t))}` })),
+    data: Array.from({ length: n }, (_, t) => ({ value: at(arr, t), toolText: `${first ? `<b>Age ${a.age + t}</b>{br}` : ""}${name}: ${money(at(arr, t))}` })),
   });
   return {
     chart: {
@@ -382,19 +375,18 @@ export function compareSource(mode: ChartMode, a: Outcome, b: Outcome, view: Vie
     },
     categories: ageCategories(a.age, a.age + n - 1, narrow ? 10 : 5, marks),
     dataset: [
-      series("Plan A median", a, a.p50, c.line, false, true),
-      series("Plan A worst 10%", a, a.p10, c.line, true),
-      series("Plan B median", b, b.p50, c.teal, false),
-      series("Plan B worst 10%", b, b.p10, c.teal, true),
+      series("Plan A median", a.p50, c.line, false, true),
+      series("Plan A worst 10%", a.p10, c.line, true),
+      series("Plan B median", b.p50, c.teal, false),
+      series("Plan B worst 10%", b.p10, c.teal, true),
     ],
   };
 }
 
 /** Where every market ends: the portfolio left at the end age, with the markets that ran out first. */
-export function histogramSource(mode: ChartMode, o: Outcome, view: View, narrow: boolean) {
+export function histogramSource(mode: ChartMode, o: Outcome, narrow: boolean) {
   const c = palette(mode);
-  const scale = view === "nominal" ? o.deflator[o.deflator.length - 1] : 1;
-  const { empty, bins } = histogram(o.finals, scale);
+  const { empty, bins } = histogram(o.finals);
   const every = Math.max(1, Math.round(bins.length / (narrow ? 3 : 5)));
   const last = bins.length - 1;
   const share = (count: number) => ((count / PATHS) * 100).toFixed(1);

@@ -1,5 +1,6 @@
 ---
 title: Select scatter charts
+line: Let readers pick points with a box
 description: Let readers draw a box around points on a scatter chart, and read which ones they picked from your own code.
 ---
 
@@ -77,7 +78,7 @@ Use a select scatter chart when readers choose items by their place on the chart
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The select scatter chart is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The select scatter chart is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 Each item in your data needs its own id. Use the ids from your database, so that you can look up the items later.
 

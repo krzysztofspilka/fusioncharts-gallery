@@ -1,5 +1,6 @@
 ---
 title: Events
+line: Run your code when a reader uses a map
 description: Run your code when a reader clicks or points at a part of a map, and change the map in response.
 ---
 

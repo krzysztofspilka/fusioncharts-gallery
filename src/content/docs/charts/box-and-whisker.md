@@ -1,5 +1,6 @@
 ---
 title: Box and whisker chart
+line: Compare how values are spread
 description: Compare how the values of several groups are spread, and see at once which values lie far from the rest.
 ---
 
@@ -67,7 +68,7 @@ Use a box and whisker chart when you have many values for each group and want to
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). This chart is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). This chart is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 ## Build a box and whisker chart
 

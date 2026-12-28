@@ -1,4 +1,5 @@
-import { CATEGORY_HOME, categoryOf, chartHref, getChart, groupOf } from "@/lib/catalog";
+import { categoryOf, chartHref, getChart, groupOf } from "@/lib/catalog";
+import { demoHome } from "@/lib/sections";
 import { Link } from "@/components/Link";
 import { MarkdownLink, type Twin } from "@/components/MarkdownLink";
 
@@ -58,8 +59,8 @@ export function Breadcrumbs({ slug }: { slug: string }) {
   const meta = getChart(slug);
   const group = groupOf(slug);
   if (!meta) return null;
-  const home = CATEGORY_HOME[categoryOf(slug)];
+  const home = demoHome(categoryOf(slug));
   // A group, such as Interactive, opens its gallery at that group.
-  const trail = [{ label: home.label, href: home.href }, ...(group ? [{ label: group.label, href: `${home.href}#${group.id}` }] : [])];
+  const trail = [home, ...(group ? [{ label: group.label, href: `${home.href}#${group.id}` }] : [])];
   return <Crumbs trail={trail} current={meta.title} twin={{ path: chartHref(meta), what: "This example" }} />;
 }

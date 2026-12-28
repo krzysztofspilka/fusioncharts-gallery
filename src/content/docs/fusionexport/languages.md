@@ -1,5 +1,6 @@
 ---
 title: Node.js, Java, C#, Python and PHP
+line: Export charts from your own code
 description: Export charts from your own code. Install the FusionExport client for your language and send it a chart.
 ---
 
@@ -248,7 +249,7 @@ server.setHostAndPort("export.example.com", 8443, true);
 ```
 
 > [!WARNING]
-> Keep the server and your code on the same private network, also with HTTPS. The server draws for everyone who can reach it.
+> Keep the server and your code on the same private network, also with HTTPS. Don't count on HTTPS alone to protect the connection. The server draws for everyone who can reach it.
 
 Keep the address in a setting such as an environment variable. The same program can then run on your own computer and on the live system.
 

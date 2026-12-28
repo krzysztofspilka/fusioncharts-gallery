@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getMapDemo, MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
+import { demoHome } from "@/lib/sections";
 import { ShowcasePage } from "@/components/showcase/ShowcasePage";
 import { artTone } from "@/components/map-demos/art/tones";
 import { MapDemoArt } from "@/components/map-demos/MapDemoArt";
@@ -16,7 +17,7 @@ export function MapExamplePage({ slug, children }: { slug: string; children: Rea
     <ShowcasePage
       noun="example"
       // The Maps page lists the examples in a section of their own, under this heading.
-      trail={[{ label: "Maps", href: ROUTES.maps }, { label: "Advanced examples", href: `${ROUTES.maps}#mh-advanced` }]}
+      trail={[demoHome("maps"), { label: "Advanced examples", href: `${ROUTES.maps}#mh-advanced` }]}
       title={item.title}
       summary={item.summary}
       about={item.about}

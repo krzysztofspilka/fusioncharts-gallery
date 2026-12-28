@@ -104,6 +104,16 @@ export function spcRows(points: Point[], from: number, to: number): (string | nu
   return rows;
 }
 
+/** What happened to the chamber, in words, for the charts that tell it on their own. Each stands on a point with its number. */
+export const SPC_STORY = { 1: "Seven lots rise in a row", 2: "Over the limit, lot on hold", 3: "Back on target" } as const;
+
+/** The words on the bands. A chart of a whole shift has room for one on the short test, and on a phone for none. */
+const OUTAGE_LABEL: Record<"full" | "told" | "short", Record<Outage["kind"], string>> = {
+  full: { inhibit: "Tool inhibited", clean: "Chamber clean", qual: "Qualification lot" },
+  told: { inhibit: "Tool inhibited", clean: "Chamber clean", qual: "Test" },
+  short: { inhibit: "Stop", clean: "Clean", qual: " " },
+};
+
 export interface SpcInput {
   points: Point[];
   violations: Violation[];
@@ -111,6 +121,8 @@ export interface SpcInput {
   from: number;
   to: number;
   selected: number | null;
+  /** Marks the points of `SPC_STORY` in place of every broken rule. */
+  told: boolean;
 }
 
 export function spcSource(table: unknown, s: SpcInput, mode: ChartMode, narrow: boolean) {
@@ -125,7 +137,9 @@ export function spcSource(table: unknown, s: SpcInput, mode: ChartMode, narrow: 
   const axes = PARAMS.map((p, i) => {
     const vals = s.points.map((x) => x.v[i]);
     const lo = Math.min(lcl(p) - 0.9 * p.sigma, ...vals.map((v) => v - 0.3 * p.sigma));
-    const hi = Math.max(ucl(p) + 0.9 * p.sigma, ...vals.map((v) => v + 0.3 * p.sigma));
+    // A flag stands over its point, and the words of the story over the flags, so a high point needs room above it.
+    const room = s.told && i === 0 ? 2.4 : s.violations.some((v) => v.p === i) ? 1.2 : 0.3;
+    const hi = Math.max(ucl(p) + 0.9 * p.sigma, ...vals.map((v) => v + room * p.sigma));
     return {
       plot: [{ value: p.name, type: "line", style: { line: { "stroke-width": 1.8 } } }],
       title: narrow ? "" : `${p.short}, ${p.unit}`,
@@ -140,20 +154,29 @@ export function spcSource(table: unknown, s: SpcInput, mode: ChartMode, narrow: 
     };
   });
   const byKey = new Map(s.points.map((p) => [`${p.ch}|${p.k}`, p]));
-  const markers = s.violations.flatMap((v) => {
-    const p = byKey.get(`${v.ch}|${v.k}`);
-    if (!p) return [];
-    return [
-      {
-        value: PARAMS[v.p].name,
-        time: stamp(p.t),
-        timeFormat: "%Y-%m-%d %H:%M",
-        identifier: v.rule === "beyond" ? "!" : "W",
-        tooltext: `${RULE_TEXT[v.rule]}, lot ${p.lot}`,
-        style: { marker: { fill: v.rule === "beyond" ? bad : watch, stroke: C.surface[mode] }, text: { fill: mode === "dark" ? "#14161d" : "#ffffff", "font-weight": 700 } },
-      },
-    ];
+  const flag = (at: Point, param: number, identifier: string, tooltext: string, fill: string) => ({
+    value: PARAMS[param].name,
+    time: stamp(at.t),
+    timeFormat: "%Y-%m-%d %H:%M",
+    identifier,
+    tooltext: `${tooltext}, lot ${at.lot}`,
+    style: { marker: { fill, stroke: C.surface[mode] }, text: { fill: mode === "dark" ? "#14161d" : "#ffffff", "font-weight": 700 } },
   });
+  const broken = s.violations.flatMap((v) => {
+    const at = byKey.get(`${v.ch}|${v.k}`);
+    return at ? [{ ...v, at }] : [];
+  });
+  const markers = broken.map(({ at, p, rule }) => flag(at, p, rule === "beyond" ? "!" : "W", RULE_TEXT[rule], rule === "beyond" ? bad : watch));
+  if (s.told) {
+    const rising = broken.find((v) => v.rule === "trend");
+    const over = broken.find((v) => v.rule === "beyond");
+    const tested = s.outages.find((o) => o.kind === "qual");
+    const back = tested && s.points.find((p) => p.t >= tested.to);
+    markers.length = 0;
+    if (rising) markers.push(flag(rising.at, rising.p, "1", SPC_STORY[1], watch));
+    if (over) markers.push(flag(over.at, over.p, "2", SPC_STORY[2], bad));
+    if (back) markers.push(flag(back, 0, "3", SPC_STORY[3], statusHex("normal", mode)));
+  }
   const sel = s.selected !== null ? s.points.find((p) => p.k === s.selected) : undefined;
   const ink = C.ink[mode];
   const markerStyle = (color: string, box: number) => ({
@@ -170,7 +193,7 @@ export function spcSource(table: unknown, s: SpcInput, mode: ChartMode, narrow: 
   });
   const times: object[] = s.outages.flatMap((o) => {
     if (o.to <= s.from || o.from >= s.to) return [];
-    const label = o.kind === "inhibit" ? "Tool inhibited" : o.kind === "clean" ? "Chamber clean" : "Qualification lot";
+    const label = OUTAGE_LABEL[s.told ? (narrow ? "short" : "told") : "full"][o.kind];
     return [
       {
         start: stamp(Math.max(o.from, s.from)),

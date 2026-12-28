@@ -1,5 +1,6 @@
 ---
 title: Host the files yourself
+line: Serve FusionCharts from your own domain
 description: Serve FusionCharts from npm or from your own domain, check CDN files with a hash, and run charts without internet access.
 ---
 
@@ -22,7 +23,7 @@ Use the CDN to try things out, or [with a hash](#check-files-from-the-cdn) in ea
 | Works without internet | Yes | Yes | No |
 | How to check the files | The lockfile does it | They are your own | A hash in each script tag |
 
-The library is the same in all three, so you can change from one to another at any time. [Installation](/docs/getting-started/installation) has the first steps for each.
+The library is the same in all three, so you can change from one to another at any time. [Installation](/docs/getting-started/quick-start) has the first steps for each.
 
 ## With npm
 
@@ -208,7 +209,7 @@ npm audit --omit=dev --audit-level=high
 ## Related
 
 ```tiles
-- [Installation](/docs/getting-started/installation) Every way to add the library.
+- [Installation](/docs/getting-started/quick-start) Every way to add the library.
 - [Content security policy](/docs/security/content-security-policy) Allow your own address and no other.
 - [Upgrade](/docs/changelog/upgrade) Move to a newer version, step by step.
 - [Report a problem](/docs/security/report-a-problem) If you find something we should fix.

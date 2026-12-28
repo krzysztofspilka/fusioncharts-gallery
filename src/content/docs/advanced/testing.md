@@ -1,5 +1,6 @@
 ---
 title: Testing
+line: Test your charts in unit tests and in a browser
 description: Test the data of a chart in unit tests and its drawing in a real browser, wait for the right moment, and take steady screenshots.
 ---
 
@@ -58,11 +59,13 @@ Build the options of a chart in a function of its own. The function takes rows a
 ```js title="peaks-chart.js"
 export function peaksChart(rows) {
   return {
-    chart: { theme: "nova-light", caption: "Highest mountains", numberSuffix: " m" },
+    chart: { theme: "nova-light", caption: "Highest mountains", numberSuffix: " m", formatNumberScale: 0 },
     data: rows.map(({ name, height }) => ({ label: name, value: height })),
   };
 }
 ```
+
+`formatNumberScale: 0` makes the chart write the full number, as in "8,849 m". Without it the chart writes "8.85K m". The browser tests on this page look for the full number.
 
 ```js title="peaks-chart.test.js"
 import { expect, test } from "vitest";
@@ -216,7 +219,7 @@ await page.emulateMedia({ colorScheme: "dark" });
 
 ## Test the names for screen readers
 
-With the [accessibility extension](/docs/accessibility/overview), each point of a chart has a name that a screen reader says. A test can look for that name:
+With the [accessibility extension](/docs/accessibility/overview), each point of a chart has a name that a screen reader says. Load the extension on the page you test, and add `accessibility: 1` to `chart` in `peaksChart`. A test can then look for a name:
 
 ```ts
 await expect(chart.getByRole("img", { name: /Asia is 8,849 m/ })).toBeAttached();
@@ -256,6 +259,13 @@ export default defineConfig({
 A test can then draw a chart, wait for it and read it:
 
 ```js title="chart.test.js"
+import { expect, test } from "vitest";
+import FusionCharts from "fusioncharts";
+import Charts from "fusioncharts/fusioncharts.charts";
+import { peaksChart } from "./peaks-chart.js";
+
+Charts(FusionCharts);
+
 test("the chart is drawn", async () => {
   document.body.innerHTML = '<div id="chart"></div>';
   const chart = new FusionCharts({

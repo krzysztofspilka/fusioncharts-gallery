@@ -1,5 +1,6 @@
 ---
 title: Motion and zoom
+line: Charts for readers who want less motion or larger text
 description: Turn off movement for readers who ask for less of it, and keep charts readable on a page that somebody enlarged.
 ---
 

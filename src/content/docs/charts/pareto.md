@@ -1,5 +1,6 @@
 ---
 title: Pareto charts
+line: Find the few causes that matter most
 description: Sort the causes from large to small and add a line for the running total, to see which few matter most.
 ---
 
@@ -50,7 +51,7 @@ The data isn't in order, and the chart sorts it. Chloride and sodium already rea
 
 ## Build a Pareto chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). Both Pareto types are in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). Both Pareto types are in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `pareto2d`.
 2. Add a list called `data` to `dataSource`. Give each cause a `label` and a `value`, in any order.

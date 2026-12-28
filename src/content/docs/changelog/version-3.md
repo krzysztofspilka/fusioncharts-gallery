@@ -1,5 +1,6 @@
 ---
 title: Version 3
+line: Every release of FusionCharts 3
 description: The releases of FusionCharts 3, from 3.23 back to 3.0, with the features each one brought.
 ---
 
@@ -25,7 +26,7 @@ FusionCharts.version;
 
 ## 3.21, September 2023
 
-- Text in charts is cleaned of scripts.
+- A function against cross-site scripting was added. It doesn't replace [cleaning texts from users](/docs/security/text-from-users) in your own code.
 - `showLabelValue` hides labels level by level in a sunburst chart.
 - Pie and doughnut legends can show percentages.
 - New maps cover the provinces of Argentina, Peru and Costa Rica.
@@ -89,7 +90,7 @@ FusionCharts.version;
 - The crosshair, `drawCrossLine`, came to column, bar, area and line charts.
 - Charts are prepared in the background, so the page stays responsive.
 - Scroll charts draw only the part you see.
-- Links no longer run any code through `eval`.
+- Links stopped using `eval`. A `javascript:` link calls a function on your page, so [check every link](/docs/security/text-from-users#check-every-link) from a user.
 - The npm package has its own TypeScript types.
 
 ## 3.11, July to November 2016

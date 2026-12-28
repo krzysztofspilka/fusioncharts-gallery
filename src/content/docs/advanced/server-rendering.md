@@ -1,5 +1,6 @@
 ---
 title: Server rendering
+line: Charts in apps that render on a server
 description: Use charts in Next.js, Nuxt, SvelteKit, Angular and Astro, where a server makes the page first, and get pictures for email and PDF.
 ---
 
@@ -253,7 +254,7 @@ Run it with `node picture.mjs`, and `tigers.png` appears in the folder. `deviceS
 | Hydration mismatch | The server drew an element that the browser draws differently |
 | "Chart type not supported." | The library arrived, but the [module](/docs/advanced/modules) for this type is missing |
 
-For the first four, find the import of FusionCharts that is still at the top of a shared file. The usual places are a layout, or an `index.js` that exports everything. Themes, map shapes and `react-fusioncharts` can be imported on a server without an error, so they are not the cause.
+For the first four, find the import of FusionCharts that is still at the top of a shared file. The usual places are a layout, or an `index.js` that exports everything. Map shapes and `react-fusioncharts` can be imported on a server without an error. Some themes in `fusioncharts/themes/es/` can't, such as `fusion` and `candy`, and they give "document is not defined". Import your theme in the same file as `fusioncharts/core`, so that it runs only in the browser.
 
 ## Related
 

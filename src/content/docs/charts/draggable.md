@@ -1,5 +1,6 @@
 ---
 title: Draggable charts
+line: Let readers change the numbers by dragging
 description: Let readers change the numbers by dragging columns, points or nodes, then read the new values from your own code.
 ---
 
@@ -72,7 +73,7 @@ Use a draggable chart when people adjust numbers by comparing them with each oth
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The draggable charts are in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The draggable charts are in the module `fusioncharts/powercharts`, which you load after the main one.
 
 ## Build a draggable chart
 
@@ -204,7 +205,7 @@ chart.getData();
 
 ```js
 chart.getDataWithId();
-// [["", "budget"], ["Earth", ["earth", 2439]], ["Navigation", ["navigation", 1207]], …]
+// [["", "Budget"], ["Earth", ["earth", 2439]], ["Navigation", ["navigation", 1207]], …]
 ```
 
 To react to each change, listen to `dataPlotDragEnd`. The event passes:

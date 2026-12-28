@@ -1,5 +1,6 @@
 ---
 title: Animation
+line: Set how a chart moves, or keep it still
 description: Set how long a chart takes to draw, move columns to new data, and turn motion off for readers who don't want it.
 ---
 

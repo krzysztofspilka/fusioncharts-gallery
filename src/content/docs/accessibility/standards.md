@@ -1,5 +1,6 @@
 ---
 title: WCAG and your report
+line: The rules that apply to charts, and who takes care of each
 description: Which rules of WCAG and Section 508 apply to a chart, who takes care of each, and what to write in your report.
 ---
 
@@ -92,7 +93,7 @@ WCAG 2.2 has dozens of criteria. The three tables below have the ones that a cha
 | Criterion | Level | For a chart this means | Who does it |
 | --- | --- | --- | --- |
 | [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) | A | Keys do all that a mouse does | The extension, for [its types](/docs/accessibility/screen-readers#chart-types-with-sentences). You, for the others |
-| [2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html) | A | People can always leave again | The extension. Tell people that Esc closes the export menu |
+| [2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html) | A | People can always leave again | You, on a chart with an export menu, with the function [`keepPageOrder`](/docs/accessibility/keyboard#keep-the-order-of-your-page). Tell people that Esc closes the menu |
 | [2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) | A | A live chart can be paused | You, with a [button](/docs/accessibility/motion-and-zoom#give-live-charts-a-pause-button) |
 | [2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html) | A | Tab follows the page | You, with the function [`keepPageOrder`](/docs/accessibility/keyboard#keep-the-order-of-your-page) |
 | [2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) | AA | People see where they are | The browser. You, for an [outline that stands out](/docs/accessibility/keyboard#show-where-the-focus-is) |

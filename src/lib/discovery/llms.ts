@@ -98,7 +98,7 @@ export function llmsTxt(url: UrlOf): string {
     "## Docs",
     "",
     item(url, "Docs", DOCS_ROOT, DOCS_TAGLINE.replace(/\.$/, "")),
-    ...DOC_SECTIONS.flatMap(({ section, pages }) => pages.map((page) => item(url, getDocPage(page.path)?.title ?? page.label, page.path, `${describeDoc(page.path).replace(/\.$/, "")} (${section.label})`))),
+    ...DOC_SECTIONS.flatMap(({ section, pages }) => pages.map((page) => item(url, getDocPage(page.path)?.title ?? page.label, page.path, `${(getDocPage(page.path)?.description ?? describeDoc(page.path)).replace(/\.$/, "")} (${section.label})`))),
     "",
     "## Charts",
     "",

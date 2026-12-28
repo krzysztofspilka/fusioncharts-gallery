@@ -75,15 +75,17 @@ export const GAUGE_DIALS: Readonly<Record<string, Real<Dial>>> = {
       value: 13560,
       label: "Bar-tailed godwit 234684, October 2022",
       bands: [
-        { min: 0, max: 11500, label: "Up to the 2007 record (E7)", tone: 4 },
-        { min: 11500, max: 13560, label: "Beyond the 2007 record", tone: 0 },
+        { min: 0, max: 11680, label: "Up to the 2007 record (E7)", tone: 4 },
+        { min: 11680, max: 13560, label: "Beyond the 2007 record", tone: 0 },
         { min: 13560, max: 15000, label: "Longer than any tracked flight", tone: "rest" },
       ],
     },
-    note: "The five-month-old bird flew from Alaska to Tasmania in 11 days. The record before it was set in 2007 by a godwit called E7.",
+    note: "The five-month-old bird flew from Alaska to Tasmania in 11 days. A godwit called E7 set a record in 2007 with a flight of 11,680 km.",
     sources: [
       { name: "Guinness World Records: longest non-stop migration by a bird", url: "https://www.guinnessworldrecords.com/world-records/86385-longest-non-stop-migration-by-a-bird" },
       { name: "BirdLife Australia: Move over E7", url: "https://birdlife.org.au/media/move-over-e7/" },
+      { name: "Gill et al. 2009: flights of bar-tailed godwits (PubMed)", url: "https://pubmed.ncbi.nlm.nih.gov/18974033/" },
+      { name: "Pūkorokoro Miranda Shorebird Centre: E7", url: "https://shorebirds.org.nz/news-2/e7-a-godwit-on-a-mission" },
       {
         name: "Guinness World Records: the bird that flew from Alaska to Australia",
         url: "https://www.guinnessworldrecords.com/news/2023/1/the-record-breaking-bird-that-flew-from-alaska-to-australia-731576",

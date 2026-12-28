@@ -1,5 +1,6 @@
 ---
 title: Report a problem
+line: Tell us in private, and get the fix
 description: How to tell us in private about a security problem in FusionCharts, and how the fix reaches your site.
 ---
 

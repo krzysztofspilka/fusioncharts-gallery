@@ -174,14 +174,14 @@ export function Example({ page, id, source, meta }: { page: string; id: string; 
           )}
 
           {/console\./.test(source) && (
-            <div className="border-t border-line bg-surface2 px-4 py-3 font-mono text-note leading-6" role="log" aria-label="Output">
+            <div className="border-t border-line bg-code px-4 py-3 font-mono text-note leading-6" role="log" aria-label="Output">
               {output.length ? output.map((line, i) => <p key={i} className="break-words text-ink">{line}</p>) : <p className="text-muted">The output shows here. Use the {meta.grid ? "grid" : "chart"} to see it.</p>}
             </div>
           )}
         </div>
 
         {view === "code" && (
-          <div {...framePanel(card, "code")} className="absolute inset-0 flex flex-col bg-surface2">
+          <div {...framePanel(card, "code")} className="absolute inset-0 flex flex-col bg-code">
             <div className="pop-snug flex items-end justify-between gap-4 border-b border-line bg-surface px-4">
               <div role="tablist" aria-label="Code" onKeyDown={arrowKeys({ kind: "tabs", ids: tabs.map((tab) => tab.id), chosen, choose })} className="pop-snug pop-subtabs flex min-w-0 overflow-x-auto pb-px">
                 {tabs.map((tab) => (

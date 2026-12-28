@@ -1,5 +1,6 @@
 ---
 title: Sunburst and multi-level pie
+line: Show a hierarchy as rings
 description: Show a hierarchy as rings around a center, with every ring one level deeper. Two chart types draw it, each from its own data.
 ---
 
@@ -52,7 +53,7 @@ Each row of `data` names its `parent`, and that builds the rings. The inner ring
 
 ## Build a sunburst
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). Both types are in the `fusioncharts/powercharts` file, which you load beside the main library.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). Both types are in the `fusioncharts/powercharts` file, which you load beside the main library.
 
 1. Set `type` to `sunburst`.
 2. Add a row for the center to `data`. Give it an `id` and a `label`, and leave its `parent` empty.

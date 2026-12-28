@@ -1,5 +1,6 @@
 ---
 title: Styles
+line: Give a time series the look of your page
 description: Change the look of a FusionStock chart with a theme and your own colors, and style single parts such as the grid.
 ---
 

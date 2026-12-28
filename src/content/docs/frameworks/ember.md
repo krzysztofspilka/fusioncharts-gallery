@@ -1,5 +1,6 @@
 ---
 title: Ember
+line: FusionCharts in an Ember app
 description: Add FusionCharts to an Ember app with one short modifier that keeps each chart in step with your tracked fields.
 ---
 
@@ -247,7 +248,7 @@ TimeSeries(FusionCharts);
 Widgets(FusionCharts);
 ```
 
-See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
+See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
 
 ## Draw a time series
 
@@ -276,7 +277,7 @@ A chart needs a browser. If your app renders on a server, for example with FastB
 
 ## Use the older addon
 
-`ember-fusioncharts` is a component for classic Ember apps. If your app uses it already, it keeps working. In a new app, choose the modifier, which follows your tracked data by itself.
+`ember-fusioncharts` is a component for classic Ember apps, on Ember 3 and older. It reaches its element through `this.$()`, which Ember 4 removed. On a later release, and in a new app, use the modifier. The modifier follows your tracked data by itself.
 
 The addon reads FusionCharts from the page, so load the files in `ember-cli-build.js`:
 
@@ -292,7 +293,13 @@ Then use the component in a template, and pass each option by its name:
 {{fusioncharts-xt type=type width="100%" height=400 dataFormat="json" dataSource=dataSource events=events}}
 ```
 
-The addon follows new values of these options, and removes the chart with the component. It finds its element with jQuery, so your app needs that too.
+The addon follows new values of these options, and removes the chart with the component. It needs jQuery in your app, with Ember's jQuery integration turned on:
+
+```bash
+ember install @ember/jquery
+ember install @ember/optional-features
+ember feature:enable jquery-integration
+```
 
 ## Common problems
 
@@ -300,7 +307,7 @@ The addon follows new values of these options, and removes the chart with the co
 | --- | --- |
 | The chart is invisible | The element has no height |
 | A change doesn't reach the chart | The field isn't `@tracked`, or you changed something inside an array. Assign a new array |
-| "Chart type not supported." | The part with your chart isn't added in the modifier. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) |
+| "Chart type not supported." | The part with your chart isn't added in the modifier. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) |
 | A click handler uses old values | You made `events` again after the chart was drawn. Keep one object, and read tracked fields inside the function |
 | "document is not defined" | The app renders on a server. See [Render on a server](#render-on-a-server) |
 
@@ -309,6 +316,6 @@ The addon follows new values of these options, and removes the chart with the co
 ```tiles
 - [Update data](/docs/data/update) What happens when the data changes.
 - [Events](/docs/interactivity/events) Every event and what it tells you.
-- [Install FusionCharts](/docs/getting-started/installation) Which parts to load for which chart.
+- [Install FusionCharts](/docs/getting-started/quick-start) Which parts to load for which chart.
 - [Ember playground](/integrations/ember) A small app to open and change.
 ```

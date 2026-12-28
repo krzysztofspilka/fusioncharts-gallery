@@ -364,24 +364,55 @@
     line-height: 1.5;
   }
   .doc-code {
+    --border: var(--code-line);
     border-radius: 0.75rem;
-    background: var(--surface-2);
+    background: var(--code);
   }
   .doc-example {
     box-shadow: var(--shadow-card);
   }
+  /* Long code scrolls inside its field, which fits under the bar and is lower on a phone. */
+  .doc-pre,
+  .doc-code {
+    max-height: min(600px, 100svh - var(--below-bar) - 3rem);
+  }
+  @media (width < 48rem) {
+    .doc-pre,
+    .doc-code {
+      max-height: min(400px, 60svh);
+    }
+  }
+  .doc-code,
+  .doc-code-panels {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .doc-code-panels > [data-panel] {
+    min-height: 0;
+    overflow: auto;
+  }
+  .doc .doc-code [data-panel] > :is(p:first-child, pre) {
+    margin-top: 0;
+  }
+  .doc-code pre {
+    width: max-content;
+    min-width: 100%;
+  }
+  .doc-pre {
+    overflow: auto;
+  }
   .doc-pre,
   .doc-code pre {
-    overflow-x: auto;
     padding: 0.875rem 1rem;
     font-family: var(--font-mono);
     font-size: 0.875rem;
     line-height: 1.65;
   }
   .doc-pre {
-    border: 1px solid var(--border);
+    border: 1px solid var(--code-line);
     border-radius: 0.75rem;
-    background: var(--surface-2);
+    background: var(--code);
   }
 
   /* A chart with a number on each of its parts, and the parts' names under it. */
@@ -412,7 +443,7 @@
     background: #ffd84a;
     color: #1e0f3c;
     font-size: 0.8125rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
     transition: scale 0.15s, background 0.15s;
   }

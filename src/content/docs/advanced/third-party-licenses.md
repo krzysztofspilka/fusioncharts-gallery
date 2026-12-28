@@ -1,5 +1,6 @@
 ---
 title: Third-party licenses
+line: The open-source code inside FusionCharts
 description: The open-source code inside the FusionCharts and FusionGrid files, with the license and copyright holder of each part.
 ---
 
@@ -115,8 +116,8 @@ The MIT license asks you to include its copyright and permission notice in all c
 
 | You load FusionCharts | What to do |
 | --- | --- |
-| With script tags | Serve the files unchanged. The notices are inside them |
-| Through a bundler, such as Vite or webpack | Write the notices to a file of their own, because a bundler can drop them from the script |
+| With script tags | Serve the files unchanged, so that their notices stay. Then [add the missing license texts](#add-the-missing-license-texts) |
+| Through a bundler, such as Vite or webpack | Write the notices to a file of their own, because a bundler can drop them from the script. Then [add the missing license texts](#add-the-missing-license-texts) |
 
 For a bundler, save this program in your project. It copies each license notice from the installed file into `licenses.txt`:
 
@@ -142,7 +143,14 @@ console.log(`${notices.size} notices saved`);
 3. Open `licenses.txt` and search for "Dmitry Baranovskiy". If the name is there, the program found the notices.
 4. Publish the file with your site.
 
-Some parts, such as Ramda and core-js, have no notice inside `fusioncharts.js`. Their license text is in their repository, and the tables above link to each one.
+### Add the missing license texts
+
+Not every part in the tables above has a notice comment inside the FusionCharts files. Ramda and core-js are two examples. The program collects comments, so `licenses.txt` doesn't hold those texts either.
+
+1. Open `licenses.txt`, or the files you serve.
+2. Find the parts in the tables that have no license text there.
+3. Copy the license text of each one from its repository. The tables link to it.
+4. Publish these texts with your site.
 
 This page lists facts and isn't legal advice. If a notice raises a question, ask the person in your company who approves licenses.
 
@@ -160,7 +168,7 @@ pnpm licenses list --prod
 
 npm prints a software bill of materials in the CycloneDX format, which most license scanners read. pnpm prints a table of packages and licenses.
 
-These lists cover packages. They can't see code that was built into a file before it was published, such as html2canvas in `fusioncharts.js`. For that code, search the installed file for `@license` and `Copyright`.
+These lists cover packages. They can't see code that was built into a file before it was published, such as html2canvas in `fusioncharts.js`. For that code, use the tables above. A search of the installed file for `@license` or `Copyright` doesn't find every part.
 
 ## Related
 

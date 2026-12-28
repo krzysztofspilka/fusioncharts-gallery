@@ -1,5 +1,6 @@
 ---
 title: Create your own theme
+line: Your colors and fonts in every chart
 description: Write your colors, fonts and spacing once, on top of a finished theme, and use them in every chart.
 ---
 

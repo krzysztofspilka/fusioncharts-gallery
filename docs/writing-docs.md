@@ -48,6 +48,7 @@ A page helps one reader do one job. Decide who that reader is, and choose one ty
 ```md
 ---
 title: Tooltips
+line: The few words under the title, up to 70 characters, with no full stop
 description: One or two full sentences for search results, 30 to 160 characters, ending in a full stop.
 ---
 ```

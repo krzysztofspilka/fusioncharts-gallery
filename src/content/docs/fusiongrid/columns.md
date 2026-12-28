@@ -1,5 +1,6 @@
 ---
 title: Columns
+line: Choose what each column shows
 description: Choose which columns a FusionGrid shows, set their widths, format their values and draw bars inside the cells.
 ---
 

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CONTROL, StatusBadge, StatusIcon, statusText, TimeSeriesChart, type Status } from "@/components/dashboards/kit";
+import { Notes } from "@/components/charts/Notes";
 import { cn } from "@/lib/cn";
 import { makeDataTable, type FusionRenderProps } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
-import { BIN_COLORS, SPC_SCHEMA, spcRows, spcSource, type SpcInput } from "@/components/dashboards/SemiconductorFab.charts";
+import { BIN_COLORS, SPC_SCHEMA, SPC_STORY, spcRows, spcSource, type SpcInput } from "@/components/dashboards/SemiconductorFab.charts";
 import { BASE_MS, BINS, chamberName, clock, dayClock, minuteOfMs, PRODUCTS, SIG_LABEL, type LotView } from "@/components/dashboards/SemiconductorFab.sim";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -150,7 +151,7 @@ export function SpcChart({
   }, []);
 
   return (
-    <div ref={host}>
+    <div ref={host} className="relative">
       <TimeSeriesChart
         label={label}
         className="h-[460px] w-full sm:h-[520px] xl:h-[600px]"
@@ -160,6 +161,7 @@ export function SpcChart({
         events={events}
         interactive
       />
+      {input.told && <Notes stage={host} notes={SPC_STORY} />}
     </div>
   );
 }

@@ -98,7 +98,7 @@ const LINK = "font-medium text-ink underline decoration-line-strong underline-of
         top.map(({ value, label, note }, i) => (
           <div class="border-t-4 pt-4" style={`border-color:${DATA_PALETTE[i]}`}>
             <dt class="text-sm text-muted">{label}</dt>
-            <dd class="mt-1 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">{value}</dd>
+            <dd class="mt-1 text-4xl font-bold tracking-tight text-ink sm:text-5xl">{value}</dd>
             <dd class="mt-2 text-sm text-muted">{note}</dd>
           </div>
         ))
@@ -148,7 +148,7 @@ const LINK = "font-medium text-ink underline decoration-line-strong underline-of
           RELEASES.map(({ version, date, points }) => (
             <li class="grid gap-x-8 gap-y-2 border-t border-line py-4 sm:grid-cols-[12rem_1fr]">
               <div>
-                <h3 class="text-xl font-extrabold tabular-nums text-ink">{version}</h3>
+                <h3 class="text-xl font-bold tabular-nums text-ink">{version}</h3>
                 <p class="text-sm text-muted">{date}</p>
               </div>
               <ul class="list-disc gap-x-10 pl-5 text-[0.9375rem] leading-7 text-ink lg:columns-2">

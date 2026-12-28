@@ -1,5 +1,6 @@
 ---
 title: Live data
+line: Add new points as they arrive
 description: Add new points to a chart as they arrive, from your own code or from a server address the chart checks by itself.
 ---
 
@@ -100,8 +101,11 @@ export function close() {
 :::
 
 ::: react
+`FusionChart.js` is the [file that connects the library](/docs/frameworks/react). Real-time charts need the [widgets part](/docs/frameworks/react#draw-other-kinds-of-charts), so add it there.
+
 ```jsx title="Altitude.jsx"
 import { useEffect, useRef } from "react";
+import ReactFC from "./FusionChart";
 
 const dataSource = {
   chart: { theme: "nova-light", caption: "Altitude", numberSuffix: " km", numDisplaySets: 20, refreshInterval: 0 },

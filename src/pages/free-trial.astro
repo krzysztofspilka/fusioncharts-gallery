@@ -5,14 +5,13 @@ import Closing from "@/components/website/Closing.astro";
 import Frame from "@/components/website/Frame.astro";
 import Part from "@/components/website/Part.astro";
 import Pause from "@/components/website/Pause.astro";
-import Pictures from "@/components/website/Pictures.astro";
 import Stars from "@/components/website/Stars.astro";
 import { TrialStart } from "@/components/website/TrialStart";
 import { withBase } from "@/lib/base-path";
 import { getChart } from "@/lib/catalog";
 import { thumbnailPath } from "@/lib/routes";
 import { FACTS } from "@/lib/website/proof";
-import { TRIAL_FORM_ID, TRIAL_PAGE, TRIAL_PICTURES, TRIAL_WALL } from "@/lib/website/trial";
+import { TRIAL_FORM_ID, TRIAL_PAGE, TRIAL_WALL } from "@/lib/website/trial";
 
 const { title, description, hero, parts, closing } = TRIAL_PAGE;
 const ratings = FACTS.filter((fact) => fact.stars);
@@ -44,12 +43,7 @@ const columns = TRIAL_WALL.map((slugs, column) => slugs.map((slug, i) => ({ slug
         <Pause class="trial-pause" />
       </div>
     </div>
-    {parts.map((part) => (
-      <Fragment>
-        <Part part={part} />
-        {part.kind === "brands" && <Pictures rows={TRIAL_PICTURES} />}
-      </Fragment>
-    ))}
+    {parts.map((part) => <Part part={part} />)}
     <Closing {...closing} />
   </Frame>
 </SiteLayout>

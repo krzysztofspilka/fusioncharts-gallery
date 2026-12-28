@@ -1,5 +1,6 @@
 ---
 title: Packages and modules
+line: Find the module that draws your chart
 description: Find the package and the module that draws each chart type, for bundlers and for script tags, and the modules that add more.
 ---
 
@@ -81,7 +82,7 @@ Nearly every module exists twice: once for projects with a bundler, and once for
 | A theme | `fusioncharts/themes/es/…` | `fusioncharts/themes/…` |
 | How to add it | `FusionCharts.addDep(Widgets)` | `Widgets(FusionCharts)`, or nothing with script tags |
 
-Use the modules of one column only, because the two kinds don't work together. [Installation](/docs/getting-started/installation) shows a whole project for each.
+Use the modules of one column only, because the two kinds don't work together. [Installation](/docs/getting-started/quick-start) shows a whole project for each.
 
 ## Find the module for a chart
 
@@ -218,7 +219,7 @@ The core already holds what every chart uses:
 ## Related
 
 ```tiles
-- [Installation](/docs/getting-started/installation) Set up a project or a page.
+- [Installation](/docs/getting-started/quick-start) Set up a project or a page.
 - [Bundle size](/docs/advanced/bundle-size) What each module weighs.
 - [Choose a chart](/docs/getting-started/choose-a-chart) Find the type that fits your data.
 - [Chart settings](/docs/api/settings) Every setting of every type.

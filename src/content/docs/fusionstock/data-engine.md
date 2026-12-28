@@ -1,5 +1,6 @@
 ---
 title: Data engine
+line: Filter and group rows in the browser
 description: Filter and group rows in the browser with the data table that every FusionStock chart reads from.
 ---
 

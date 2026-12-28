@@ -151,10 +151,12 @@ for (const slug of COMPARISON_ORDER.filter((each) => each !== "fusioncharts")) {
     await expect(preview).toBeHidden();
     const codes = widget.getByRole("tabpanel", { name: "Code" }).locator("pre");
     await expect(codes).toHaveCount(2);
-    for (const code of await codes.all()) {
-      await expect(code).toBeVisible();
-      expect(CODES).toContain((await code.textContent())?.trimEnd());
-    }
+    // Our half shows one theme, as an app needs no more. The other shows the file it runs.
+    await expect(codes.first()).toBeVisible();
+    await expect(codes.first()).toContainText('"nova-light"');
+    await expect(codes.first()).not.toContainText(/dark/i);
+    await expect(codes.last()).toBeVisible();
+    expect(CODES).toContain((await codes.last().textContent())?.trimEnd());
     expect((await widget.boundingBox())?.height).toBe(height);
     await widget.getByRole("tab", { name: "Preview" }).click();
     await expect(halves.first()).toBeVisible();
@@ -317,11 +319,9 @@ test("Dynamic Comparison scrolls sideways once the libraries don't fit, keeping 
   await expect.poll(() => scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(200);
   const [fcAfter, addAfter] = [await fc.boundingBox(), await add.boundingBox()];
   expect(Math.abs((fcAfter?.x ?? 0) - (fcBefore?.x ?? 0))).toBeLessThanOrEqual(1);
-  // The add button is pinned from 640 px up; on a phone it would leave no room, so it sits at the table's end.
-  if ((page.viewportSize()?.width ?? 0) >= 640) {
-    expect(Math.abs((addAfter?.x ?? 0) - (addBefore?.x ?? 0))).toBeLessThanOrEqual(1);
-    await expect(add).toBeInViewport();
-  }
+  // The button stands above the table, at its right edge, so it never moves with the columns.
+  expect(addAfter).toEqual(addBefore);
+  expect(addBefore!.y + addBefore!.height).toBeLessThan((await scroller.boundingBox())!.y);
   // The page itself never scrolls sideways; only the table's frame does.
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);

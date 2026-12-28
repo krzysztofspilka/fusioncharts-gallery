@@ -83,11 +83,6 @@ const plain = part.kind === "path" || part.kind === "timeline";
     <section id={part.id} class="web-part" aria-labelledby={heading}>
       <div class="shell"><Answers {part} /></div>
     </section>
-  ) : part.kind === "brands" ? (
-    <section id={part.id} class={part.still ? "web-used web-used-still" : "web-night"} aria-labelledby={heading}>
-      <h2 id={heading}>{part.heading}</h2>
-      <Brands names={part.names} still={part.still} />
-    </section>
   ) : part.kind === "quote" ? (
     <section id={part.id} class="web-quote" data-ground={ground} data-tone={tone} aria-label={`${part.name}, ${part.from}`}>
       <figure>

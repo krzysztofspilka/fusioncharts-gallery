@@ -1,5 +1,6 @@
 ---
 title: Django
+line: FusionCharts in a Django template
 description: Add FusionCharts to a Django template. Pass rows from your models to the page with json_script, and draw them in the browser.
 ---
 
@@ -328,7 +329,7 @@ FusionCharts loads the part for time series by itself. Filter and sort in your q
 | "In order to allow non-dict objects to be serialized" | You sent a list. Add `safe=False`, or put the list into a dictionary |
 | Your content security policy blocks the chart | Allow `cdn.fusioncharts.com`, or serve the files yourself. See [content security policy](/docs/security/content-security-policy) |
 | "Unable to find the container DOM element" | The script ran too early. Keep `defer` on the script tags |
-| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/installation#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
+| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/quick-start#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
 
 ## Related
 

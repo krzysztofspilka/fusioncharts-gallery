@@ -91,7 +91,7 @@ export function CodeDrawer({ input, onClose }: { input: ExportInput; onClose: ()
         <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${fw}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
           {files.map((f) => (
             <figure key={f.name} className="overflow-hidden rounded-lg border border-line">
-              <figcaption className="flex items-center justify-between gap-2 border-b border-line bg-surface2 px-3 py-1.5">
+              <figcaption className="flex items-center justify-between gap-2 border-b border-line bg-code px-3 py-1.5">
                 <span className="select-none font-mono text-note text-muted">{f.name}</span>
                 <span className="flex gap-1">
                   <button

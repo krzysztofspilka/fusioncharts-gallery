@@ -1,5 +1,6 @@
 ---
 title: Choose a chart
+line: Find the chart that answers your question
 description: Start from the question your readers have, and find the chart that answers it, with a link to each one.
 ---
 

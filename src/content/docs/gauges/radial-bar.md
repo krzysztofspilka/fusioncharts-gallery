@@ -1,9 +1,10 @@
 ---
 title: Radial bar
+line: A few percentages as rings
 description: Show a few percentages as rings around one center, and draw them again when the values change.
 ---
 
-A radial bar shows a few percentages as rings around one center. Each ring has a pale track, and the colored part of the ring is the value. A full ring means 100%.
+A radial bar shows a few percentages as rings around one center. Each ring has a pale track, and the colored bar on the track is the value. A bar that reaches the end of its track means 100%. By default, the track covers three quarters of a circle.
 
 This page shows you how to build a radial bar and change its values from your code.
 
@@ -19,7 +20,7 @@ This page shows you how to build a radial bar and change its values from your co
       trackPadding: 0,
       showLabels: 0,
       showLegend: 1,
-      plotToolText: "$label: <b>$dataValue%</b> of 24 hours",
+      plotToolText: "$label: <b>$dataValue</b> of 24 hours",
       paletteColors: "#8A6EFF,#1FBD87,#F0722A,#3E92F0",
       chartBottomMargin: 30,
     },
@@ -32,7 +33,7 @@ This page shows you how to build a radial bar and change its values from your co
   },
 }
 ```
-Tromsø is a full ring, because the Sun stays up for 24 hours there. In Singapore, near the equator, the ring is half full.
+Tromsø's bar reaches the end of its track, because the Sun stays up for 24 hours there. In Singapore, near the equator, the bar stops about halfway.
 
 ## When to use a radial bar
 
@@ -49,7 +50,7 @@ An outer ring is longer than an inner one with the same value, so rings are hard
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The radial bar is in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The radial bar is in the module `fusioncharts/widgets`, which you load after the main one.
 
 Turn your numbers into percentages first. The chart doesn't do it for you.
 
@@ -70,7 +71,7 @@ Turn your numbers into percentages first. The chart doesn't do it for you.
       innerRadius: "30%",
       outerRadius: "92%",
       showLegend: 1,
-      plotToolText: "$label: <b>$dataValue%</b> of 24 hours",
+      plotToolText: "$label: <b>$dataValue</b> of 24 hours",
       paletteColors: "#8A6EFF,#1FBD87,#F0722A",
       theme: "nova-light",
     },
@@ -83,7 +84,7 @@ Turn your numbers into percentages first. The chart doesn't do it for you.
 }
 ```
 
-You see three rings that start at the top, with Singapore in the middle and Reykjavík outside. If every ring is full, your values are counts and not percentages. If the box says "Chart type not supported", load `fusioncharts/widgets`.
+You see three rings that start at the top, with Singapore in the middle and Reykjavík outside. If every bar reaches the end of its track, your values are counts and not percentages. If the box says "Chart type not supported", load `fusioncharts/widgets`.
 
 ## The parts of a radial bar
 
@@ -111,7 +112,7 @@ You see three rings that start at the top, with Singapore in the middle and Reyk
 }
 ---
 - 440,150 [Bar](#the-data-of-a-radial-bar) Its length is the value.
-- 300,250 [Track](#the-size-of-the-rings) The full ring behind the bar, which stands for 100%.
+- 300,250 [Track](#the-size-of-the-rings) The whole path behind the bar, which stands for 100%.
 - 380,200 [Hole](#the-size-of-the-rings) The space inside the rings.
 - 306,96 [Label](#name-the-rings) The name of the ring and its value.
 - 532,122 [Tick value](#the-size-of-the-rings) The scale around the outer ring.
@@ -138,11 +139,11 @@ data: [
 | `value` | What the chart draws |
 | --- | --- |
 | From 0 to 100 | A bar of that length |
-| Above 100 | A full ring, the same as 100 |
+| Above 100 | A bar to the end of the track, the same as 100 |
 | Below 0, or missing | An empty track |
 
 > [!WARNING]
-> A radial bar gives no message for a value above 100. If you pass counts, such as 1,200 and 4,000, both rings are full and the chart is wrong. Turn counts into a share of 100 first.
+> A radial bar gives no message for a value above 100. If you pass counts, such as 1,200 and 4,000, both bars reach the end and the chart is wrong. Turn counts into a share of 100 first.
 
 ## The size of the rings
 
@@ -172,7 +173,7 @@ The rings run clockwise. The example below uses `startAngle: 90`, so they start 
       showTickMarks: 0,
       showLabels: 0,
       showLegend: 1,
-      plotToolText: "$label: <b>$dataValue%</b>",
+      plotToolText: "$label: <b>$dataValue</b>",
       paletteColors: "#F0507A,#C99A1E,#12C0DE,#8A6EFF",
       chartBottomMargin: 30,
     },
@@ -224,13 +225,13 @@ Set `plotToolText` to write your own text. These placeholders are filled in:
 | Placeholder | Prints |
 | --- | --- |
 | `$label` | The name of the ring |
-| `$dataValue` | Its value, without a percent sign |
+| `$dataValue` | Its value, rounded to a whole number, with the percent sign |
 
 ## Common problems
 
 | What you see | What to do |
 | --- | --- |
-| Every ring is full | The values are above 100. Turn them into percentages |
+| Every bar reaches the end of its track | The values are above 100. Turn them into percentages |
 | Small, thin rings | Set `innerRadius` and `outerRadius` |
 | A tooltip without a number | Add `$dataValue` to `plotToolText` |
 | Inner rings too short to read | Use five rings or fewer, or a [bar chart](/docs/charts/column-and-bar) |

@@ -1,5 +1,6 @@
 ---
 title: Agent skills
+line: Teach your coding assistant to build charts
 description: Add the six FusionCharts skills to your coding assistant. Each skill teaches it one task, such as how to build a dashboard.
 ---
 

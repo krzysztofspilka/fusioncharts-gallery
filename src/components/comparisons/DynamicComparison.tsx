@@ -170,7 +170,6 @@ export function DynamicComparison() {
   const scroller = useRef<HTMLDivElement>(null);
   // The column added last, which the table scrolls into view once the picker closes.
   const added = useRef<string | null>(null);
-  const [more, setMore] = useState(false);
 
   const toggle = useCallback(
     (slug: string) => {
@@ -217,24 +216,10 @@ export function DynamicComparison() {
     );
   }, []);
 
-  // Whether columns sit past the right edge, under the pinned column, whose edge then casts a shadow.
-  const measure = useCallback(() => {
-    const el = scroller.current;
-    if (el) setMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
-  }, []);
-  useEffect(() => {
-    measure();
-    const el = scroller.current;
-    if (!el) return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [measure, picked.length]);
-
   const fc = FUSIONCHARTS;
   if (!fc) return null;
-  // The row names, FusionCharts, each library, and the column that adds one.
-  const span = picked.length + 3;
+  // The row names, FusionCharts and each library.
+  const span = picked.length + 2;
   const caption = picked.length === 0 ? "FusionCharts" : `FusionCharts and ${picked.length} ${picked.length === 1 ? "library" : "libraries"}`;
 
   // Cells that stay put, with solid fills: the header row on top, the row names on the left and FusionCharts beside them.
@@ -243,18 +228,20 @@ export function DynamicComparison() {
   const W_FC = "w-[11rem] min-w-[11rem] sm:w-[15rem] sm:min-w-[15rem]";
   const W_COL = "w-[15rem] min-w-[13rem]";
   const head = "sticky top-0 border-b border-line-strong px-4 py-3";
-  // The column that adds a library is pinned to the right edge on wider screens, in every row, so it stays empty and
-  // in reach however far the table scrolls; a shadow on its edge shows while columns pass beneath it.
-  const addCol = cn("w-[10rem] min-w-[10rem] border-l border-line sm:sticky sm:right-0", more && "sm:shadow-[-14px_0_16px_-14px_rgb(0_0_0/0.4)]");
 
   return (
     <div style={{ "--dynamic-fc": "color-mix(in oklab, var(--brand) 7%, var(--surface))", "--dynamic-band": "color-mix(in oklab, var(--brand) 16%, var(--surface))",
           "--dynamic-hover": "color-mix(in oklab, var(--text) 4%, var(--surface))",
           "--dynamic-fc-hover": "color-mix(in oklab, var(--brand) 12%, var(--surface))" } as CSSProperties}>
+      <div className="mb-4 flex justify-end">
+        <button ref={addButton} type="button" onClick={openPicker} aria-haspopup="dialog" className="pop-button pop-button-solid">
+          <PlusIcon size={16} strokeWidth={2.25} />
+          Add library
+        </button>
+      </div>
       <div className="relative">
         <div
           ref={scroller}
-          onScroll={measure}
           role="region"
           aria-label="Dynamic Comparison table"
           tabIndex={0}
@@ -272,10 +259,7 @@ export function DynamicComparison() {
                 <th scope="col" data-column={fc.slug} className={cn(head, W_FC, "left-0 z-30 border-r bg-[var(--dynamic-fc)] align-middle sm:left-[13rem]")}>
                   <div className="flex items-center gap-3">
                     <LogoChip library={fc} />
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-ink">{fc.name}</span>
-                      <span className="block text-note font-normal text-brand">The one to beat</span>
-                    </span>
+                    <span className="min-w-0 font-semibold text-ink">{fc.name}</span>
                   </div>
                 </th>
                 {picked.map((library) => (
@@ -307,28 +291,14 @@ export function DynamicComparison() {
                     </div>
                   </th>
                 ))}
-                <th scope="col" className={cn(head, addCol, "z-30 bg-surface align-middle")}>
-                  <span className="sr-only">Add a library</span>
-                  <button
-                    ref={addButton}
-                    type="button"
-                    onClick={openPicker}
-                    aria-haspopup="dialog"
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-brand2 px-3 text-sm font-semibold text-white transition hover:brightness-110 active:scale-[0.98]"
-                  >
-                    <PlusIcon size={16} strokeWidth={2.25} />
-                    Add library
-                  </button>
-                </th>
               </tr>
             </thead>
             {TABLE_GROUPS.map((group) => (
               <tbody key={group.key} data-row-group={group.key}>
                 <tr>
-                  <th scope="rowgroup" colSpan={span - 1} className="border-b border-line bg-[var(--dynamic-band)] p-0 text-left">
+                  <th scope="rowgroup" colSpan={span} className="border-b border-line bg-[var(--dynamic-band)] p-0 text-left">
                     <span className="sticky left-0 inline-block px-4 py-3.5 text-base font-bold text-brand">{group.label}</span>
                   </th>
-                  <td aria-hidden="true" className={cn(addCol, "z-10 border-b bg-[var(--dynamic-band)]")} />
                 </tr>
                 {group.rows.flatMap((row) => [
                   // On a phone the row's name gets a line of its own above its answers, as the names column would leave
@@ -351,7 +321,6 @@ export function DynamicComparison() {
                         {row.key === "website" ? <SiteLink library={library} /> : <FactView fact={library.facts[row.key]} />}
                       </td>
                     ))}
-                    <td aria-hidden="true" className={cn(addCol, "z-10 border-b bg-surface transition-colors group-hover/row:bg-[var(--dynamic-hover)]")} />
                   </tr>,
                 ])}
               </tbody>

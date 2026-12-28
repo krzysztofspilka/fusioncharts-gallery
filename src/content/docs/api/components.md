@@ -1,5 +1,6 @@
 ---
 title: Component props
+line: Every prop and event of our components
 description: Every prop, input and event of the React, Angular, Vue and Svelte components, with defaults and what happens on a change.
 ---
 
@@ -9,7 +10,7 @@ To set up an app for the first time, follow the [guide for your framework](/docs
 
 ## Set up the component
 
-This is the shortest code that draws a chart. `dataSource` holds the chart's settings and data. The code leaves out the imports of the library, which are in [Installation](/docs/getting-started/installation).
+This is the shortest code that draws a chart. `dataSource` holds the chart's settings and data. The code leaves out the imports of the library, which are in [Installation](/docs/getting-started/quick-start).
 
 ::: javascript
 ```js
@@ -178,7 +179,7 @@ A chart shows a message in place of the data when it can't draw. Set its text be
 | `dataLoadErrorMessage` | `Error in loading data.` | The server answers with an error, such as 404 or 500 |
 | `dataEmptyMessage` | `No data to display.` | There is nothing to draw, or no connection to the server |
 | `dataInvalidMessage` | `Invalid data.` | The chart can't read the data |
-| `typeNotSupportedMessage` | `Chart type not supported.` | The type is misspelled, or [the part with that chart](/docs/getting-started/installation#which-part-has-my-chart) isn't loaded |
+| `typeNotSupportedMessage` | `Chart type not supported.` | The type is misspelled, or [the part with that chart](/docs/getting-started/quick-start#which-part-has-my-chart) isn't loaded |
 | `renderErrorMessage` | `Unable to render chart.` | Drawing fails |
 
 No connection to the server is not a load error. The chart treats a missing answer as an empty list, so it shows `dataEmptyMessage`, and the `dataLoadError` event doesn't fire. Write `dataEmptyMessage` so that it fits both cases.

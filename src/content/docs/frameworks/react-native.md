@@ -1,5 +1,6 @@
 ---
 title: React Native
+line: FusionCharts in an iOS or Android app
 description: Add FusionCharts to an iOS or Android app built with React Native or Expo, and keep each chart in step with your state.
 ---
 
@@ -40,6 +41,9 @@ In this example, the buttons change the type of the chart you will draw:
 ## Before you start
 
 - You need a React Native app that you build yourself, because the component has native parts. Expo Go can't run it.
+- The app needs React Native 0.75 to 0.87, or Expo SDK 51 to 57. On a later release, npm stops with a conflict when you install the component.
+- For a new app, run `npx @react-native-community/cli init MyApp --version 0.87.1`. With Expo, run `npx create-expo-app@latest my-app --template blank@sdk-57`.
+- An Expo app on a later SDK can draw its charts in an [Expo DOM component](/integrations/expo) instead.
 - You don't need a license key. Without one, each chart carries a small trial mark until you [add a key](#set-your-license-key).
 
 ## Draw your first chart
@@ -140,7 +144,13 @@ You should see the text "Chart is loading...", and then one column for each row 
 
 ### With Expo
 
-Add these entries to your `app.json`:
+Install the package that sets up the Android build:
+
+```bash
+npx expo install expo-build-properties
+```
+
+Then add these entries to your `app.json`:
 
 ```json title="app.json"
 {
@@ -325,7 +335,7 @@ global.licenseConfig = {
 | What you see | What to do |
 | --- | --- |
 | Nothing at all | The chart has no height or no width. Set `height` to a number, and give the view around it a width |
-| npm stops with a conflict | One of the native packages is newer than the component supports. Check its range again |
+| npm stops with a conflict | Your React Native, or one of the native packages, is newer than the component supports. Compare the versions with the [ranges](#1-install-the-packages) |
 | A native module is missing at start | Build the app again after installing. A reload isn't enough |
 | "Chart type not supported." | The part with your chart isn't in `modules` |
 | The chart ignores its theme | The theme isn't in `modules`, or it is one of the Nova themes |

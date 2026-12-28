@@ -1,5 +1,6 @@
 ---
 title: Kagi chart
+line: Follow a price by its turns
 description: Follow a price by its turns instead of by the day, so small moves disappear and rises and falls stand out.
 ---
 
@@ -64,7 +65,7 @@ Use a kagi chart when readers ask where a price turned, not what the price was o
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The kagi chart is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The kagi chart is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 You need a list of periods and prices, sorted from the oldest to the newest.
 
@@ -145,10 +146,10 @@ You see one line that goes up and down in steps, partly thick and partly thin. I
   },
 }
 ---
-- 442,160 [Rally](#rises-and-falls) The price is above its last high.
-- 280,314 [Decline](#rises-and-falls) The price is below its last low.
+- 442,160 [Rally](#rally-and-decline) The price is above its last high.
+- 280,314 [Decline](#rally-and-decline) The price is below its last low.
 - 474,107 [Turn](#how-large-a-turn-is) The price moved back far enough, so the line steps to the right.
-- 650,224 [Change of color](#rises-and-falls) Here the price passed the last high or low.
+- 650,224 [Change of color](#rally-and-decline) Here the price passed the last high or low.
 - 100,63 [Price axis](/docs/customization/axes) The scale of the prices. It can start above zero.
 - 345,382 [Label](#the-data-of-a-kagi-chart) The last period of the step above it.
 ```
@@ -190,7 +191,7 @@ reversalPercentage
 
 A reversal that is too small shows every small move. One that is too large hides real changes. Start with `reversalPercentage: 10` and adjust it. If the turns don't fit the width, the chart scrolls.
 
-```js example title="Fewer turns, dashed falls" height=400 try="Share of the range = reversalPercentage: 5|20|30" try="Falls dashed = declineDashed: 0|1"
+```js example title="Fewer turns, a dashed decline" height=400 try="Share of the range = reversalPercentage: 5|20|30" try="Decline dashed = declineDashed: 0|1"
 {
   type: "kagi",
   dataSource: {
@@ -230,11 +231,13 @@ A reversal that is too small shows every small move. One that is too large hides
 }
 ```
 
-At 20 percent, a turn takes more than two yen, and the chart has three or four moves. At 5 percent, the small steps are visible.
+At 20 percent, a turn takes more than two yen, and the line goes up or down ten times. At 5 percent, the small steps are visible.
 
-## Rises and falls
+## Rally and decline
 
-The rising part of the line is called the rally and the falling part the decline. The look changes where the price passes its last high or its last low, so one vertical piece can have both colors.
+A kagi line has two looks, called rally and decline. The line turns into a rally where the price passes its last high. It turns into a decline where the price falls below its last low.
+
+The looks don't follow the direction of the line. A rise can be part of a decline, and one vertical piece can have both colors.
 
 ```settings kagi
 rallyColor

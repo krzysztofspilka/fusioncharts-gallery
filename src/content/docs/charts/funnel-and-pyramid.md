@@ -1,5 +1,6 @@
 ---
 title: Funnel and pyramid charts
+line: Show what remains after each stage
 description: Show how many remain after each stage with a funnel, or how a whole is built up in layers with a pyramid.
 ---
 
@@ -46,7 +47,7 @@ The funnel draws the steps between the stages, so three stages make two slices. 
 
 ## Build a funnel or a pyramid
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). Both types are in the `fusioncharts/widgets` file, which you load beside the main library.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). Both types are in the `fusioncharts/widgets` file, which you load beside the main library.
 
 1. Set `type` to `funnel` or `pyramid`.
 2. Add a list called `data` to `dataSource`. Give each stage or layer a `label` and a `value`.

@@ -16,7 +16,7 @@ interface Props {
 }
 const { page } = Astro.props;
 /** Parts that are white whatever stands around them: their tiles bring the color, or they have a band of their own. */
-const WHITE = new Set<Kind>(["map", "industries", "workbench", "assistant", "answers", "mosaic", "feature", "cards", "brands"]);
+const WHITE = new Set<Kind>(["map", "industries", "workbench", "assistant", "answers", "mosaic", "feature", "cards"]);
 /** The other parts take turns between white and a color. Each colored one, and each feature, is the next tone of the palette. */
 let turn = firstTone(page.path);
 let soft = false;

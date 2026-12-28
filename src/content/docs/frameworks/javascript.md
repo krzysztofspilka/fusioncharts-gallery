@@ -1,5 +1,6 @@
 ---
 title: JavaScript
+line: FusionCharts with no framework at all
 description: Add FusionCharts to a page with plain JavaScript, from npm or with script tags, then change the chart from your own code.
 ---
 
@@ -126,7 +127,7 @@ const chart = new FusionCharts({
 chart.render();
 ```
 
-- `addDep` adds a part to the core. Call it once for each part, and not once for each chart. In a larger app, put those lines in [one file](/docs/getting-started/installation) and import FusionCharts from there.
+- `addDep` adds a part to the core. Call it once for each part, and not once for each chart. In a larger app, put those lines in [one file](/docs/getting-started/quick-start) and import FusionCharts from there.
 - `renderAt` is the `id` of the element from step 3.
 - `theme` names the look. Import the theme too, because one app can hold several.
 
@@ -178,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 A script tag with `defer` or `type="module"` waits by itself. Don't use `FusionCharts.ready()` for this. It runs as soon as the library is ready, and the element may not be on the page yet.
 
-To host the files yourself, see [from your own server](/docs/getting-started/installation#from-your-own-server).
+To host the files yourself, see [from your own server](/docs/getting-started/quick-start#from-your-own-server).
 
 ## Options
 
@@ -453,7 +454,7 @@ A chart you removed can't be used again, so make a new one. If a timer or a requ
 | What you see | What to do |
 | --- | --- |
 | Nothing, and the console says "Unable to find the container DOM element" | The script ran before the element was there. Use `type="module"`, or put the script at the end of the page |
-| "Chart type not supported." | Add the part with your chart. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) |
+| "Chart type not supported." | Add the part with your chart. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) |
 | "No data to display." after a change of type | The new type reads another shape of data. Pass data in that shape with the type |
 | The chart disappears after a new type and a new size | The new size has to come last. Call `chartType` first, and `resizeTo` after it |
 | The chart has none of your theme's colors | Import the theme and hand it to `addDep`, or check its name in `chart.theme` |

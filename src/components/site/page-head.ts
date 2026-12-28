@@ -1,4 +1,4 @@
-import { CATEGORY_HOME, categoryOf, getChart, groupOf } from "@/lib/catalog";
+import { categoryOf, getChart, groupOf } from "@/lib/catalog";
 import { buildDemo, loadAllBuilders } from "@/lib/builders";
 import { FRAMEWORKS } from "@/lib/frameworks";
 import { dashboardCategoryHref, getDashboard } from "@/lib/dashboards";
@@ -7,6 +7,7 @@ import { structuredData, type DemoSchema, type PageSchema, type SchemaCrumb } fr
 import { getMapDemo, isMapChartDemo } from "@/lib/map-demos";
 import { markdownPathFor } from "@/lib/markdown/paths";
 import { isWithin, ROUTES } from "@/lib/routes";
+import { demoHome } from "@/lib/sections";
 import { FUSIONCHARTS, getLibrary } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
 import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
@@ -145,9 +146,9 @@ function chartCrumbs(slug: string): { label: string; href: string }[] {
   const meta = getChart(slug);
   const group = groupOf(slug);
   if (!meta) return [];
-  const home = CATEGORY_HOME[categoryOf(slug)];
+  const home = demoHome(categoryOf(slug));
   return [
-    { label: home.label, href: home.href },
+    home,
     ...(group ? [{ label: group.label, href: `${home.href}#${group.id}` }] : []),
   ];
 }
@@ -353,7 +354,7 @@ export async function pageHead({ path, title, description, site, base }: PageInp
     schema = { kind: "tool", ...common };
   } else if (path === ROUTES.allMaps) {
     // As src/pages/demos/maps/browse.astro shows it.
-    schema = { kind: "page", ...common, crumbs: crumbs([{ label: "Maps", href: ROUTES.maps }], "Map explorer") };
+    schema = { kind: "page", ...common, crumbs: crumbs([demoHome("maps")], "Map explorer") };
   } else if (path === ROUTES.showcase) {
     schema = { kind: "page", ...common, crumbs: [] };
   } else if (isWebsite(path)) {
@@ -367,7 +368,7 @@ export async function pageHead({ path, title, description, site, base }: PageInp
     const item = getMapDemo(exampleSlug);
     // As MapExamplePage in components/map-demos shows it: the Maps page, then its section of advanced examples.
     const trail = [
-      { label: "Maps", href: ROUTES.maps },
+      demoHome("maps"),
       { label: "Advanced examples", href: `${ROUTES.maps}#mh-advanced` },
     ];
     if (item && isMapChartDemo(exampleSlug)) {
@@ -380,7 +381,7 @@ export async function pageHead({ path, title, description, site, base }: PageInp
     const item = getDashboard(dashboardSlug);
     if (item) {
       const trail = [
-        { label: "Dashboards", href: ROUTES.dashboards },
+        demoHome("dashboards"),
         { label: item.category, href: dashboardCategoryHref(item.category) },
       ];
       schema = { kind: "page", ...common, crumbs: crumbs(trail, item.title) };

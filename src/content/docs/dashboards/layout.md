@@ -1,5 +1,6 @@
 ---
 title: Layout and size
+line: Arrange charts on every screen
 description: Place several charts in a CSS grid that fits every screen, give each chart the right size, and print the page.
 ---
 

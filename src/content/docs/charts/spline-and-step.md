@@ -1,5 +1,6 @@
 ---
 title: Spline and step line charts
+line: Join points with curves or steps
 description: Join your points with a smooth curve or with steps. Includes when each one is right, and when it misleads readers.
 ---
 
@@ -67,7 +68,7 @@ The curve between two points of a spline is a drawing, not data. With monthly va
 
 ## Build a spline or step line chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). The four spline types are in the `fusioncharts/charts` file, which that page loads. The step line is in `fusioncharts/powercharts`, so load that file too when you use `msstepline`.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). The four spline types are in the `fusioncharts/charts` file, which that page loads. The step line is in `fusioncharts/powercharts`, so load that file too when you use `msstepline`.
 
 1. Set `type` to `spline` for one curve, or to another [spline or step type](#spline-and-step-line-chart-types).
 2. Add the data. `spline` and `splinearea` take one list called `data`. The other types take `categories` and `dataset`.

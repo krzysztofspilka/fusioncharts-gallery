@@ -1,5 +1,6 @@
 ---
 title: Gantt chart
+line: Plan a project on a timeline
 description: Plan a project on a timeline, with links between the tasks and a table beside them. Long projects can scroll.
 ---
 
@@ -67,7 +68,7 @@ A plan with more than about twenty rows is hard to read. Show one phase at a tim
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The Gantt chart is in the module `fusioncharts/gantt`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The Gantt chart is in the module `fusioncharts/gantt`, which you load after the main one.
 
 ## Build a Gantt chart
 

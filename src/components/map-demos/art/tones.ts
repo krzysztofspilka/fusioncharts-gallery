@@ -1,8 +1,5 @@
 import type { CSSProperties } from "react";
 
-/** The Map explorer's tile, which is not an example and so has no slug in the catalog. */
-export const ALL_MAPS_ART = "all-maps";
-
 /** The land and coast colors of a picture, and so of its tile: from the palette of the charts, soft, and never the same twice in a row. */
 const TONES = {
   sky: ["#4a90e2", "#8fc1ff"],
@@ -16,7 +13,6 @@ const TONES = {
 } as const;
 
 const TONE_OF: Record<string, keyof typeof TONES> = {
-  [ALL_MAPS_ART]: "teal",
   "air-traffic": "sky",
   "hurricane-tracker": "teal",
   outbreak: "slate",

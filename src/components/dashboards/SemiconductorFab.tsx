@@ -16,6 +16,7 @@ import {
   StatusBar,
   StatusIcon,
   TimeControl,
+  useAlone,
   useNarrow,
   useTick,
   type Alert,
@@ -74,6 +75,7 @@ import {
   FAULT_BANDS,
   PRODUCT_COLORS,
   sankeySource,
+  SPC_STORY,
   toolHeatSource,
   trendSource,
   waferSource,
@@ -169,11 +171,22 @@ function cachedMap(lot: LotBasis, w: number): ReturnType<typeof waferMap> {
 /** The four header tiles, by their index in KPI_DEFS, most checked first. */
 const KPI_SHOWN = [2, 1, 6, 7];
 
+/** The charts that stand alone, as on Home, tell the chamber drift from start to end. They open this many minutes into it, show this many, and run on for an hour. */
+const TOLD_AT = 432;
+const TOLD_SPAN = 480;
+
+function initTold(): Live {
+  let sim = startScenario(createFab(SEED, LIVE_START));
+  while (sim.t < LIVE_START + TOLD_AT) sim = step(sim);
+  return { sim, frames: [] };
+}
+
 export default function SemiconductorFab() {
   const { mode } = useTheme();
   const narrow = useNarrow();
+  const alone = useAlone();
   const [range, setRange] = useState<TimeRange>("live");
-  const [live, setLive] = useState<Live>(initLive);
+  const [live, setLive] = useState<Live>(() => (alone ? initTold() : initLive()));
   const [replay, setReplay] = useState({ index: 0, playing: true });
   const [bay, setBay] = useState(() => bayOfTool(DRIFT_TOOL));
   const [primary, setPrimary] = useState(DRIFT_CH);
@@ -186,7 +199,8 @@ export default function SemiconductorFab() {
 
   const replaying = range === "replay";
   const scenario = live.sim.scenario !== null;
-  useTick(() => setLive((l) => advance(l, l.sim.scenario ? SCEN_STEPS : 1)), scenario ? SCEN_MS : LIVE_MS, !replaying);
+  const fast = scenario && !alone;
+  useTick(() => setLive((l) => advance(l, fast ? SCEN_STEPS : 1)), fast ? SCEN_MS : LIVE_MS, !replaying && !(alone && live.sim.t >= LIVE_START + TOLD_AT + 60));
   useTick(
     () => setReplay((r) => (r.index >= live.frames.length - 1 ? { ...r, playing: false } : { ...r, index: r.index + 1 })),
     REPLAY_MS,
@@ -196,7 +210,7 @@ export default function SemiconductorFab() {
   const sim = live.sim;
   const view = replaying ? (live.frames[Math.min(replay.index, live.frames.length - 1)] ?? sim) : sim;
   const version = `${mode}-${narrow}`;
-  const span = SPAN[range];
+  const span = alone ? TOLD_SPAN : SPAN[range];
 
   /* Derived numbers ------------------------------------------------------------------------ */
 
@@ -418,7 +432,7 @@ export default function SemiconductorFab() {
 
   const primaryFault = faultAt(view, primary, view.t);
   const partnerFault = faultAt(view, partner, view.t);
-  const spcInput: SpcInput = { points, violations, outages: chamberOutages, from: view.t - span, to: view.t, selected: selectedPoint };
+  const spcInput: SpcInput = { points, violations, outages: chamberOutages, from: view.t - span, to: view.t, selected: alone ? null : selectedPoint, told: alone };
   const spcKey = `${primary}|${range}|${points[0]?.k}|${points[points.length - 1]?.k}|${Math.floor(view.t / (span >= DAY ? 30 : 10))}|${violations.length}|${chamberOutages.map((o) => `${o.kind}${o.to}`).join(",")}|${selectedPoint}|${replaying ? view.t : ""}`;
   const commonFrom = brush ? brush.from : view.t - Number(commonWindow);
   const commonTo = brush ? brush.to : view.t;
@@ -469,6 +483,7 @@ export default function SemiconductorFab() {
         <Panel
           className="md:col-span-2 xl:col-span-8"
           title={`SPC charts, ${chamberName(primary)}`}
+          subtitle={alone ? "Three measurements of every lot from one chamber" : undefined}
         >
           <SpcChart
             input={spcInput}
@@ -476,14 +491,26 @@ export default function SemiconductorFab() {
             mode={mode}
             narrow={narrow}
             onPick={pickTime}
-            label={`Three stacked SPC charts, one per measurement, for each lot run on ${chamberName(primary)}. Control limits and rule violations are marked. Click a point to open that lot's wafer maps`}
+            label={
+              alone
+                ? `Three stacked SPC charts, one per measurement, for each lot run on ${chamberName(primary)}. Seven lots rise in a row, and the next one breaks the upper limit. The tool is stopped, cleaned and tested, and the measurements are back on target`
+                : `Three stacked SPC charts, one per measurement, for each lot run on ${chamberName(primary)}. Control limits and rule violations are marked. Click a point to open that lot's wafer maps`
+            }
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
               <Key color={mode === "dark" ? "#ff5d6c" : "#e5384c"} label="Control limits" shape="dash" />
-              <Key color={mode === "dark" ? "#f5a623" : "#e08e0b"} label="Rule break" shape="dot" />
+              {!alone && <Key color={mode === "dark" ? "#f5a623" : "#e08e0b"} label="Rule break" shape="dot" />}
             </ul>
-            <label className="flex items-center gap-2">
+            {/* A small screen has no room for the words on the chart, so the flags' numbers are told here. */}
+            {alone && (
+              <ol className="grid list-inside list-decimal gap-1 text-note text-ink sm:hidden">
+                {Object.values(SPC_STORY).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ol>
+            )}
+            <label className={cn("flex items-center gap-2", alone && "hidden")}>
               <span className="sr-only">Lot</span>
               <select
                 title="Pick a lot to open its wafer maps, or click a point on the chart"
@@ -506,7 +533,7 @@ export default function SemiconductorFab() {
               </select>
             </label>
           </div>
-          {violations.length > 0 && (
+          {violations.length > 0 && !alone && (
             <ul className="mt-2 flex flex-wrap gap-2" aria-label="Rule violations in this window">
               {violations.slice(-4).map((v) => {
                 const pt = pointAt(view, v.ch, v.k);

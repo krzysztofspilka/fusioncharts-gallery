@@ -1,5 +1,6 @@
 ---
 title: Your first grid
+line: A sortable table from your own rows
 description: Draw a table from your own rows with FusionGrid, and let readers sort it. Runs in any page, with or without a framework.
 ---
 

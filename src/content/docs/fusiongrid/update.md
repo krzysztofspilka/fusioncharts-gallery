@@ -1,5 +1,6 @@
 ---
 title: Update rows
+line: Change rows while the grid is on the page
 description: Change, add or remove rows while a FusionGrid is on the page, or swap the whole table for new data.
 ---
 

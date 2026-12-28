@@ -11,7 +11,7 @@ import { COMPARISON_DEMOS } from "@/lib/comparisons/demos";
 import { COMPARISONS_TITLE, comparisonDescription, comparisonTitle } from "@/lib/comparisons/pages";
 import { comparisonHref } from "@/lib/comparisons/paths";
 import type { Library } from "@/lib/comparisons/types";
-import { WIDGET_DATA, WIDGET_SOURCE, widgetOf } from "@/lib/comparisons/widgets";
+import { WIDGET_DATA, widgetOf } from "@/lib/comparisons/widgets";
 import { ROUTES } from "@/lib/routes";
 
 /** One comparison: FusionCharts beside one library, fact by fact, then where each fits best. The Markdown twin lists the sources. */
@@ -38,7 +38,7 @@ const path = comparisonHref(slug);
 
     <section class="mt-8" aria-label={`The same chart in FusionCharts and ${library.name}`}>
       <ChartsOnPage packs={["charts"]} />
-      <CompareWidget client:visible={{ rootMargin: "400px" }} halves={widgetOf(library)} data={WIDGET_DATA} source={WIDGET_SOURCE} />
+      <CompareWidget client:visible={{ rootMargin: "400px" }} halves={widgetOf(library)} data={WIDGET_DATA} />
     </section>
 
     <section class="mt-10" aria-labelledby="side-by-side">

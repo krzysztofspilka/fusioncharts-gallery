@@ -17,11 +17,11 @@ const VIEWS: readonly View[] = ["preview", "code"];
  * halves from the charts to their code. The two views share one place, so nothing moves when they change, and the
  * charts stay drawn behind the code.
  */
-export function CompareWidget({ halves, data, source }: { halves: readonly [Half, Half]; data: string; source: string }) {
+export function CompareWidget({ halves, data }: { halves: readonly [Half, Half]; data: string }) {
   const [view, setView] = useState<View>("preview");
   const id = useId();
   const panel = (own: View, content: (half: Half) => ReactNode) => (
-    <div {...framePanel(id, own)} className={cn("col-start-1 row-start-1 grid min-w-0 md:grid-cols-2", own === "code" && "bg-surface2", view !== own && "invisible")}>
+    <div {...framePanel(id, own)} className={cn("col-start-1 row-start-1 grid min-w-0 md:grid-cols-2", own === "code" && "bg-code", view !== own && "invisible")}>
       {halves.map((half) => (
         <figure key={half.name} data-half={half.name} className="flex h-[22.5rem] min-w-0 flex-col not-first:border-t not-first:border-line md:not-first:border-l md:not-first:border-t-0">
           <figcaption className="px-4 pb-1 pt-3 text-sm font-semibold text-ink">{half.name}</figcaption>
@@ -59,9 +59,7 @@ export function CompareWidget({ halves, data, source }: { halves: readonly [Half
           </pre>
         ))}
       </div>
-      <p className="border-t border-line px-4 py-3 text-note leading-5 text-dim">
-        {data}. {source}.
-      </p>
+      <p className="border-t border-line px-4 py-3 text-note leading-5 text-dim">{data}</p>
     </div>
   );
 }

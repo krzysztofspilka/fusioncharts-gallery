@@ -1,5 +1,6 @@
 ---
 title: Spacing
+line: Set the space around and inside a chart
 description: Set the space around a chart, between its parts and between its columns, and line up several charts on a page.
 ---
 

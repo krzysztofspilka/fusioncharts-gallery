@@ -1,5 +1,6 @@
 ---
 title: Use a theme
+line: One look for all your charts
 description: Load one of the ten themes that come with FusionCharts, switch between light and dark, and set one theme for all charts.
 ---
 
@@ -42,11 +43,17 @@ Press the names to compare four themes. The data stays the same, and these thing
 - The spacing and the grid lines
 - The legend and the tooltip
 
-A theme never changes your numbers or your words, so you can change the theme at any time.
+A theme keeps your data and your words, so you can change the theme at any time. It can change how a chart shows the numbers:
+
+| What can differ | What to set in `chart` |
+| --- | --- |
+| `umber` starts the value axis near your lowest value, not at zero | `setAdaptiveYMin: 0` starts it at zero |
+| A pie shows percentages in some themes and values in others | `showPercentValues: 1` for percentages, `0` for values |
+| Some themes write the values on the chart | `showValues: 1` or `0` |
 
 ## Load the file of a theme
 
-With a bundler, import the theme and add it after your charts. [Installation](/docs/getting-started/installation) has the code for each framework.
+With a bundler, import the theme and add it after your charts. [Installation](/docs/getting-started/quick-start) has the code for each framework.
 
 ```js
 import FusionCharts from "fusioncharts/core";

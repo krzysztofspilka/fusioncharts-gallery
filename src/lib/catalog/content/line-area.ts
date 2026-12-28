@@ -182,7 +182,7 @@ export const lineAreaContent: Record<string, ChartContent> = {
   },
   "log-axis-line": {
     description:
-      "A logarithmic line chart shows series on a scale where each main gridline represents ten times the value of the one below. Equal vertical distances represent equal percentage growth, so a straight line indicates a constant growth rate.\n\nThis example compares two records: the number of computed digits of π and the number of digits in the largest known prime. In 1950 the records are 2,037 and 39 digits. By 2025 they reach 314 trillion and 41 million digits.\n\nThe axis title must state that the scale is logarithmic. A line chart with a linear scale is a better choice when the absolute size of an increase matters.",
+      "A logarithmic line chart shows series on a scale where each main gridline represents ten times the value of the one below. Equal vertical distances represent equal percentage growth, so a straight line indicates a constant growth rate.\n\nThis example compares two records: the number of computed digits of π and the number of digits in the largest known Mersenne prime. In 1950 the records are 2,037 and 39 digits. By 2025 they reach 314 trillion and 41 million digits.\n\nThe axis title must state that the scale is logarithmic. A line chart with a linear scale is a better choice when the absolute size of an increase matters.",
     components: [
       "Lines: one for each record, with a slope that represents its growth rate",
       "Logarithmic axis: a scale on which each main gridline multiplies the value by ten",
@@ -236,7 +236,7 @@ export const lineAreaContent: Record<string, ChartContent> = {
   },
   "trend-zones": {
     description:
-      "Trend zones are shaded bands behind a line chart that divide the value axis into ranges with a defined meaning. The position of the line shows whether a value is within the accepted range.\n\nThis example shows the annual mean concentration of fine particles (PM2.5) in the air of Beijing. The lower zone meets the national standard of 35 µg/m³, and the upper zone exceeds the standard. The concentration falls from 89.5 µg/m³ in 2013 and meets the standard from 2021.\n\nTwo or three zones in pale colors keep the line visible. A line chart with one target line is a better choice when the data has a single limit and no ranges to name.",
+      "Trend zones are shaded bands behind a line chart that divide the value axis into ranges with a defined meaning. The position of the line shows whether a value is within the accepted range.\n\nThis example shows the annual mean concentration of fine particles (PM2.5) in the air of Beijing. The two zones are divided at 35 µg/m³, the national standard until March 2026, when the limit became 30 µg/m³. The concentration falls from 89.5 µg/m³ in 2013 and meets the standard of 35 from 2021.\n\nTwo or three zones in pale colors keep the line visible. A line chart with one target line is a better choice when the data has a single limit and no ranges to name.",
     components: [
       "Line: the concentration over the years, joined across years without a value",
       "Shaded zones: the ranges that meet or exceed the standard",

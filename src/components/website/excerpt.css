@@ -57,7 +57,7 @@
     --rest: 16.75rem;
   }
   .web-excerpt[data-dashboard="semiconductor-fab"] {
-    --rest: 9.5rem;
+    --rest: 14.5rem;
   }
   .web-excerpt[data-dashboard="gpu-cluster"] {
     --rest: 13rem;

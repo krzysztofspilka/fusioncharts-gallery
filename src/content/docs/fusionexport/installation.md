@@ -1,5 +1,6 @@
 ---
 title: Install the server
+line: Run FusionExport on your computer or a server
 description: Start the FusionExport server on your own computer, on a server or in Docker, and keep it running.
 ---
 
@@ -136,7 +137,9 @@ The service is a download of its own, and runs in the background without a termi
 
 ## Use HTTPS
 
-On one machine HTTP is enough, because nothing goes over the network. Between two machines, turn on HTTPS. Give the server a key and a certificate, both as a path:
+On one machine HTTP is enough, because nothing goes over the network. Between two machines, keep both in the same private network, and turn on HTTPS as a second layer. Don't count on HTTPS alone to protect your charts on the way.
+
+Give the server a key and a certificate, both as a path:
 
 ```bash
 ./fusionexport --ssh-key server.key --ssh-certificate server.crt

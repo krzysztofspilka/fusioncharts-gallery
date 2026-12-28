@@ -1,5 +1,6 @@
 ---
 title: Several charts at once
+line: All the charts of a page in one file
 description: Put all the charts of a page into one picture or PDF, one under another or in a layout of your own.
 ---
 

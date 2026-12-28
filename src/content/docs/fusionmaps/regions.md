@@ -1,5 +1,6 @@
 ---
 title: Regions and IDs
+line: Find the id of any region
 description: Find the id of any region on any map, and give regions ids and names of your own.
 ---
 
@@ -67,8 +68,9 @@ For `maps/world`, this code writes six lines, such as `AF Africa`. Each region h
 | `id` | The same id in lowercase, or your own one |
 | `label` | The full name |
 | `shortlabel` | The short name |
-| `value` | The value, if the region has one |
 | `formattedValue` | The value as text, if the region has one |
+
+The number itself stays in your data. Read it from `data` with `getJSONData()`, as in [New values](/docs/fusionmaps/data#new-values).
 
 ## What ids look like
 

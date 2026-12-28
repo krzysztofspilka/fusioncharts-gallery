@@ -1,36 +1,36 @@
 import { Link } from "@/components/Link";
 import { ArrowRightIcon } from "@/components/Icon";
+import { withBase } from "@/lib/base-path";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { ROUTES } from "@/lib/routes";
 import { ShowcaseTile } from "@/components/showcase/ShowcaseTile";
-import { ALL_MAPS_ART, artTone } from "@/components/map-demos/art/tones";
+import { artTone } from "@/components/map-demos/art/tones";
 import { MapDemoArt } from "@/components/map-demos/MapDemoArt";
 import { prefetchMapDemo } from "@/components/map-demos/registry";
 
 /**
  * The Map explorer on a line of its own, wider than the tiles, as the Dynamic Comparison opens the Comparisons overview:
- * its art, its name and a line about it, and a button. Its art is still until the tile is hovered, as on the tiles.
+ * a globe, its name and a line about it, and a button. The globe is Home's, and comes a little closer under the mouse.
  */
 function ExplorerTile() {
   return (
     <Link
       href={ROUTES.allMaps}
       data-explorer-tile=""
-      style={artTone(ALL_MAPS_ART)}
-      className="pop-tile dash-tile group relative flex flex-col items-stretch gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6"
+      className="pop-tile group relative flex flex-col items-stretch gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6"
     >
-      <span className="relative grid aspect-[16/9] w-full shrink-0 place-items-center overflow-hidden rounded-xl art-panel p-3 sm:w-72">
-        <span className="h-full w-full opacity-85 transition duration-1000 ease-out group-hover:scale-[1.04] group-hover:opacity-100">
-          <MapDemoArt slug={ALL_MAPS_ART} className="h-full w-full" />
+      <span className="globe-panel relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl sm:w-72">
+        <img src={withBase("/home/shapes/globe.webp")} alt="" width="675" height="675" className="absolute left-1/2 top-[-14%] w-[112%] max-w-none -translate-x-1/2 transition-[scale] duration-700 ease-out group-hover:scale-105" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-5 xl:flex-row xl:items-center xl:justify-between xl:gap-8">
+        <span className="min-w-0">
+          <span className="block pop-heading">Map explorer</span>
+          <span className="mt-1.5 block max-w-md text-base leading-7 text-muted">Click from the world down to any region, and take the code for the map.</span>
         </span>
-      </span>
-      <span className="relative min-w-0 flex-1">
-        <span className="block pop-heading">Map explorer</span>
-        <span className="mt-1 block max-w-xl text-sm leading-6 text-muted">Click from the world down to any region, and take the code for the map you find.</span>
-      </span>
-      <span className="relative pop-button self-start sm:self-center">
-        Open the explorer
-        <ArrowRightIcon size={15} className="transition group-hover:translate-x-0.5" />
+        <span className="pop-button shrink-0">
+          Open the explorer
+          <ArrowRightIcon size={15} className="transition group-hover:translate-x-0.5" />
+        </span>
       </span>
     </Link>
   );

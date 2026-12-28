@@ -94,9 +94,10 @@ test("map tile art stays still until its tile is hovered", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await visit(page, ROUTES.maps);
   const animating = (el: Element) => [...el.querySelectorAll("svg, svg *")].some((n) => n.getAnimations().length > 0);
-  // Every tile, the Map explorer's included, has art and is still while nobody points at it.
+  // Every tile has art and is still while nobody points at it. The Map explorer over them has a picture of a globe.
+  await expect(page.locator("[data-explorer-tile] img")).toBeVisible();
   const tiles = page.locator("main a.dash-tile");
-  await expect(tiles).toHaveCount(MAP_DEMOS.length + MAP_CHART_DEMOS.length + 1);
+  await expect(tiles).toHaveCount(MAP_DEMOS.length + MAP_CHART_DEMOS.length);
   expect(await tiles.evaluateAll((all) => all.every((el) => el.querySelector("svg")))).toBe(true);
   await expect.poll(() => page.locator("main a.dash-tile").evaluateAll((tiles) => tiles.filter((el) => [...el.querySelectorAll("svg, svg *")].some((n) => n.getAnimations().length > 0)).length)).toBe(0);
   const tile = page.locator(`main ${linkTo(mapDemoHref("air-traffic"))}`);

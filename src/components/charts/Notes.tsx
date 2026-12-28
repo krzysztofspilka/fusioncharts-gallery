@@ -1,12 +1,13 @@
 import { useEffect, useState, type RefObject } from "react";
+import "./notes.css";
 
-/** Where one note stands: the top of its candle, in pixels of the stage. */
+/** Where one note stands: the top of its point, in pixels of the stage. */
 interface Place {
   letter: string;
   x: number;
   y: number;
-  /** Near the stage's edge or the next note, so the words reach to the left. */
-  left: boolean;
+  /** The words reach away from the stage's edge, or from the note beside this one. */
+  side?: "left" | "right";
 }
 
 /** A stage narrower than this keeps the chart's own flags, as the words would cover each other. */
@@ -32,7 +33,8 @@ export function Notes({ stage, notes }: { stage: RefObject<HTMLDivElement | null
         return letter in notes && at.width ? [{ letter, x: Math.round(at.left + at.width / 2 - own.left), y: Math.round(at.bottom + 12 - own.top) }] : [];
       });
       found.sort((a, b) => a.x - b.x);
-      const next = found.map((place, i) => ({ ...place, left: (found[i + 1]?.x ?? own.width) - place.x < 80 }));
+      const near = (from: number, to: number) => to - from < 80;
+      const next = found.map((place, i) => ({ ...place, side: near(place.x, found[i + 1]?.x ?? own.width) ? ("left" as const) : near(found[i - 1]?.x ?? 0, place.x) ? ("right" as const) : undefined }));
       setPlaces((now) => (JSON.stringify(now) === JSON.stringify(next) ? now : next));
     };
     const ask = () => {
@@ -51,9 +53,9 @@ export function Notes({ stage, notes }: { stage: RefObject<HTMLDivElement | null
   }, [stage, notes]);
 
   return (
-    <div className="web-notes" aria-hidden="true" data-on={places.length ? "" : undefined}>
-      {places.map(({ letter, x, y, left }, i) => (
-        <span key={letter} data-left={left ? "" : undefined} style={{ left: x, top: y, animationDelay: `${i * 0.12}s` }}>
+    <div className="chart-notes" aria-hidden="true" data-on={places.length ? "" : undefined}>
+      {places.map(({ letter, x, y, side }, i) => (
+        <span key={letter} data-left={side === "left" ? "" : undefined} data-right={side === "right" ? "" : undefined} style={{ left: x, top: y, animationDelay: `${i * 0.12}s` }}>
           <b>{notes[letter]}</b>
         </span>
       ))}

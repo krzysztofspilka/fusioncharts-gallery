@@ -90,6 +90,10 @@ describe.each(docs)("$name", ({ page, doc }) => {
     expect(page.description.length, page.description).toBeGreaterThanOrEqual(30);
     expect(page.description.length, page.description).toBeLessThanOrEqual(160);
     expect(page.description).toMatch(/\.$/);
+    // The words under the title are short, and never a list.
+    expect(page.line.length, page.line).toBeGreaterThan(10);
+    expect(page.line.length, page.line).toBeLessThanOrEqual(70);
+    expect(page.line, page.path).not.toMatch(/\.$|, (?!and |or )[^,]* (and|or) /);
     expect(page.markdown).not.toMatch(/^# /m);
   });
 
@@ -138,4 +142,12 @@ describe.each(docs)("$name", ({ page, doc }) => {
 
 it("lists the docs among the site's pages", () => {
   for (const path of DOC_PATHS) expect(isSitePage(path), path).toBe(true);
+});
+
+it("keeps every option of an example in the Svelte program", () => {
+  const source = '{ id: "sales", type: "column2d", dataEmptyMessage: "No sales yet", dataSource: { chart: {}, data: [] } }';
+  const [{ code }] = exampleFiles({ title: "Sales", source, height: 300 }, "svelte");
+  expect(code).toContain('id={"sales"}');
+  expect(code).toContain('chart?.configure({ dataEmptyMessage: "No sales yet" });');
+  expect(code).toContain("bind:chart");
 });

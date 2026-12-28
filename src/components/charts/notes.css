@@ -1,0 +1,69 @@
+/* Words in place of a chart's flags: a colored label on a thin stem that stands on the point. The class names carry their own colors, as a chart has them on the website and on a dashboard. */
+@layer theme, base, components, utilities;
+@layer components {
+:has(> .chart-notes[data-on]) g[class*="markerGroup"] {
+  opacity: 0;
+}
+.chart-notes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.chart-notes span {
+  --note: #dac4ff;
+  position: absolute;
+  width: 1.5px;
+  height: 1.6rem;
+  margin-top: -1.6rem;
+  background: #1e0f3c;
+  animation: chart-note 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  transform-origin: bottom;
+}
+.chart-notes b {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 7px;
+  background: var(--note);
+  color: #1e0f3c;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.chart-notes [data-left] b {
+  translate: calc(-100% + 1rem) 0;
+}
+.chart-notes [data-right] b {
+  translate: -1rem 0;
+}
+.chart-notes :nth-child(2) {
+  --note: #a9d8ff;
+}
+.chart-notes :nth-child(3) {
+  --note: #a5efd1;
+}
+.chart-notes :nth-child(4) {
+  --note: #ffd691;
+}
+.chart-notes :nth-child(5) {
+  --note: #ffbfe0;
+}
+@keyframes chart-note {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+.web[data-motion="off"] .chart-notes span {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-notes span {
+    animation: none;
+  }
+}
+}

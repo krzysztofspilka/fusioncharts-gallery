@@ -1,9 +1,10 @@
 ---
 title: Data and dates
+line: Tell the chart how to read your rows
 description: Describe your columns and date formats in a schema, and handle time zones and missing values in a FusionStock chart.
 ---
 
-A FusionStock chart needs a schema with your rows. The schema is a list that names each column and gives its type. It also says how your dates are written. FusionStock doesn't guess a date format, as `5/3/2026` can mean March or May.
+A FusionStock chart needs a schema with your rows. The schema is a list that names each column and gives its type. It also says how your dates are written. Always give a date column its format. Without one, `5/3/2026` is read month first, as May 3, even when your rows mean March 5.
 
 Use this page when you connect your own data to a FusionStock chart. If you haven't drawn one yet, start with [Your first time series](/docs/fusionstock/first-chart).
 
@@ -127,7 +128,7 @@ A leading zero is optional when FusionStock reads a date: `%d` reads both `5` an
 
 - `%b` reads the short name in three letters. `Sep` works and `Sept` doesn't.
 - A JavaScript `Date` object isn't text. Pass `date.getTime()` with the format `%Q` instead.
-- Quarters such as `Q3 2026` can't be read. Write the first month of the quarter, `2026-07`.
+- `%q` reads a quarter together with its letter. `Q3 2026` takes the format `%q %Y`, with no `Q` of your own in it.
 
 The same codes write dates on the [time axis](/docs/fusionstock/axes#dates-on-the-time-axis) and in tooltips. The table lists every code, with the result for 5 March 2026 at 16:07:09.
 
@@ -135,7 +136,7 @@ The same codes write dates on the [time axis](/docs/fusionstock/axes#dates-on-th
 | --- | --- | --- |
 | `%Y` | Year | 2026 |
 | `%y` | Year in two digits | 26 |
-| `%q` | Quarter, for writing only | Q1 |
+| `%q` | Quarter, with its letter | Q1 |
 | `%m` | Month in two digits | 03 |
 | `%b` | Short name of the month | Mar |
 | `%B` | Name of the month | March |

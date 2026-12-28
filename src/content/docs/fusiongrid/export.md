@@ -1,5 +1,6 @@
 ---
 title: Export a grid
+line: Save a table for Excel or another program
 description: Save a FusionGrid table as a file for Excel or for other programs, with all of its rows or only the ones shown.
 ---
 
@@ -85,12 +86,14 @@ If readers can [select rows](/docs/fusiongrid/select-rows), make a second table 
 
 ```js
 const rows = grid.getSelection().selectedRows.map((row) => row.slice(0, -1));
-const table = new FusionGrid.DataStore().createDataTable(rows, schema);
+// Picked rows hold dates as numbers, so this table takes no `format`
+const columns = schema.map(({ format, ...column }) => column);
+const table = new FusionGrid.DataStore().createDataTable(rows, columns);
 
 new FusionGrid(document.createElement("div"), table, {}).export({ format: "xlsx" });
 ```
 
-`slice(0, -1)` removes the last value of each row, which is the number the grid gave it.
+`slice(0, -1)` removes the last value of each row, which is the number the grid gave it. A picked row holds a `datetime` value as milliseconds. The grid reads that number as a date when the column has no `format`.
 
 ## Headers in a CSV file
 

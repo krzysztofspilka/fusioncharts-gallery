@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { DASHBOARD_ORDER, dashboardCategoryHref, dashboardHref, getDashboard } from "@/lib/dashboards";
 import { DashboardArt } from "@/components/dashboards/DashboardArt";
 import { ShowcasePage } from "@/components/showcase/ShowcasePage";
-import { ROUTES } from "@/lib/routes";
+import { demoHome } from "@/lib/sections";
 
 /** The browser tab title and search description of a dashboard's page. */
 export function dashboardMetadata(slug: string): { title: string; description: string } | undefined {
@@ -21,7 +21,7 @@ export function DashboardPage({ slug, children }: { slug: string; children: Reac
     <ShowcasePage
       noun="dashboard"
       trail={[
-        { label: "Dashboards", href: ROUTES.dashboards },
+        demoHome("dashboards"),
         { label: item.category, href: dashboardCategoryHref(item.category) },
       ]}
       title={item.title}

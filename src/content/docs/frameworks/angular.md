@@ -1,5 +1,6 @@
 ---
 title: Angular
+line: FusionCharts in an Angular app
 description: Add FusionCharts to an Angular app with the angular-fusioncharts component, and keep each chart in step with your signals.
 ---
 
@@ -150,13 +151,15 @@ A component you declare in a module has `standalone: false` in its `@Component`,
 | --- | --- |
 | `type` | The kind of chart, such as `"bar2d"` |
 | `width`, `height` | A text, such as `"100%"` or `"400"` |
-| `dataFormat` | `"json"` for an object, `"jsonurl"` for an address |
 | `[dataSource]` | The settings and the data |
+| `dataFormat` | `"json"` for an object, `"jsonurl"` for an address |
 | `[events]` | Functions to run when something happens |
 | `[link]` | How a [drill-down](/docs/interactivity/drill-down) chart looks |
 | `[chartConfig]` | All of these in one object |
 
-The chart follows the first four rows of the table. It reads all other inputs once, when it is first drawn, so a later change to `events` or `link` has no effect. [Component props](/docs/api/components) has the full list.
+The chart follows the first three rows of the table. It reads all other inputs once, when it is first drawn, so a later change to `events` or `link` has no effect. [Component props](/docs/api/components) has the full list.
+
+The types of the component call `events` and `link` texts. A new Angular project checks its templates, so give each field the type `any`, as in `events: any = { ... }`. Without it, the build stops.
 
 `type` has to be there from the start. If it is empty when the component appears, no chart is made, now or later. Wrap the element in `@if` when the type arrives late.
 
@@ -326,7 +329,7 @@ import Widgets from "fusioncharts/widgets";
 FusionChartsModule.fcRoot(FusionCharts, Charts, TimeSeries, Widgets, NovaLightTheme);
 ```
 
-See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
+See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads.
 
 ## Draw a time series
 
@@ -382,7 +385,7 @@ The block also moves FusionCharts into a file of its own, which the browser load
 | --- | --- |
 | "Could not find a declaration file for module" | Add the `fusioncharts.d.ts` file from [step 3](#3-declare-the-types) |
 | "'fusioncharts' is not a known element" | Add `FusionChartsModule` to the component's `imports`, or to the module that declares it |
-| "Chart type not supported." | Add the part with your chart to `fcRoot`. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) |
+| "Chart type not supported." | Add the part with your chart to `fcRoot`. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) |
 | A type error on `height` | It takes a text. Write `height="400"`, or `[height]="'400'"` |
 | The chart disappears when its type and its size change at the same moment | Write `[type]` before `[width]` and `[height]` in the template. The component works through them in that order |
 | You pushed a row into a signal's list, and the chart didn't move | A signal reports only a new value. Write `rows.update((rows) => [...rows, row])` |

@@ -9,5 +9,5 @@ export const SETTINGS_ABOUT = "Search every setting, or open a chart type to see
 export function describeDoc(path: string): string {
   const slug = path.split("/").at(-1)!;
   if (path === docHref("api", "settings")) return SETTINGS_ABOUT;
-  return getDocPage(path)?.description ?? getApiPage(slug)?.description ?? settingsDescription(slug === "map-settings" ? "map" : slug);
+  return getDocPage(path)?.line ?? getApiPage(slug)?.description ?? settingsDescription(slug === "map-settings" ? "map" : slug);
 }

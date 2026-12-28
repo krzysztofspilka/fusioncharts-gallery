@@ -249,13 +249,13 @@ export const LINE_AREA = {
     ],
   },
   "log-axis-line": {
-    copy: { caption: "Record digits: π against the largest prime", source: ["MacTutor", "GIMPS"], xAxis: "Year (record at year end)", yAxis: "Digits (log scale)", scale: true },
+    copy: { caption: "Record digits: π against the largest Mersenne prime", source: ["MacTutor", "GIMPS"], xAxis: "Year (record at year end)", yAxis: "Digits (log scale)", scale: true },
     data: {
       kind: "categorical",
       categories: ["1950", "1960", "1970", "1980", "1990", "2000", "2010", "2020", "2025"],
       series: [
         { name: "Digits of π computed", values: [2037, 16167, 500000, 1001250, 1073740799, 206158430000, 5000000000000, 50000000000000, 314000000000000] },
-        { name: "Digits of the largest known prime", values: [39, 969, 3376, 13395, 65050, 2098960, 12978189, 24862048, 41024320] },
+        { name: "Digits of the largest known Mersenne prime", values: [39, 969, 3376, 13395, 65050, 2098960, 12978189, 24862048, 41024320] },
       ],
     },
     note: "Each value is the record on 31 December, and 2025 is the latest. Every prime here is a Mersenne prime, one less than a power of two.",
@@ -330,8 +330,10 @@ export const LINE_AREA = {
       series: [{ name: "Annual mean PM2.5", values: [89.5, null, null, null, 58, null, null, 38, 33, 30, 32, null, 27.0] }],
       target: { value: 35, label: "the standard" },
     },
-    note: "China's national standard is 35 µg/m³, the same as the WHO's first interim target. Years without a value weren't checked, so the line joins across them.",
+    note: "China's national standard for these years was 35 µg/m³, the same as the WHO's first interim target. Since March 2026 the limit is 30 µg/m³. Years without a value weren't checked, so the line joins across them.",
     sources: [
+      { name: "China Daily: the 2026 air quality standard", url: "https://www.chinadaily.com.cn/a/202602/26/WS699fb3d9a310d6866eb3a594.html" },
+      { name: "ScienceDirect: the 2026 revision of the standard", url: "https://www.sciencedirect.com/science/article/pii/S2666675826002109" },
       {
         name: "Beijing environment bureau: 2025 state of the environment",
         url: "https://sthjj.beijing.gov.cn/bjhrb/index/xxgk69/sthjlyzwg/1718880/1718881/1718882/743964860/2026061514221785161.pdf",

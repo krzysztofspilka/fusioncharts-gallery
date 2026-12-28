@@ -548,3 +548,35 @@ test("footer renders real links and copyright", async ({ page }) => {
   await expect(footer.locator('a[href="https://www.ideracorp.com/legal/fusioncharts"]')).toBeVisible();
   await expect(footer.getByText(/An Idera, Inc\. Company/)).toBeVisible();
 });
+
+test("no kind of page scrolls sideways on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of [ROUTES.home, ROUTES.pricing, ROUTES.trial, ROUTES.docs, "/docs/getting-started/quick-start", chartHref({ slug: "column-chart" }), ROUTES.dashboards, ROUTES.integrations, ROUTES.comparisons]) {
+    await visit(page, path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
+  }
+});
+
+test("the menu and the footer stand in the same place on every kind of page, and no page is wider than the menu", async ({ page }) => {
+  const kinds = [ROUTES.home, ROUTES.pricing, ROUTES.docs, ROUTES.charts, chartHref({ slug: "column-chart" }), ROUTES.maps, ROUTES.dashboards, ROUTES.integrations, ROUTES.dataSources, ROUTES.comparisons, ROUTES.dataStories, ROUTES.themeEditor, ROUTES.showcase];
+  const seen: Record<string, unknown> = {};
+  for (const path of kinds) {
+    await page.goto(withBase(path));
+    seen[path] = await page.evaluate(() => {
+      const box = (selector: string) => {
+        const { left, top, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+        return [left, top, width, height].map(Math.round);
+      };
+      const footer = document.querySelector("footer .shell")!.getBoundingClientRect();
+      return { logo: box(".bar-logo img"), row: box(".bar-row"), names: box(".bar-nav"), trial: box(".bar-end a:last-of-type"), footer: [footer.left, footer.width, footer.height].map(Math.round) };
+    });
+    const [left, right] = await page.evaluate(() => {
+      const frame = document.querySelector(".bar-row")!.getBoundingClientRect();
+      const list = document.querySelector("[data-sidebar-panel]")?.getBoundingClientRect();
+      const inside = !list || list.width === 0 || list.right <= 0 || list.left >= frame.left;
+      return [inside, document.documentElement.scrollWidth <= innerWidth];
+    });
+    expect([left, right], path).toEqual([true, true]);
+  }
+  for (const path of kinds) expect(seen[path], path).toEqual(seen[ROUTES.home]);
+});

@@ -1,5 +1,6 @@
 ---
 title: Annotations
+line: Draw your own text and shapes on a chart
 description: Draw your own text, shapes and pictures on a chart, attach them to a column, and change them from code.
 ---
 

@@ -190,19 +190,19 @@ body:has(.web) {
 }
 .web-title-hero {
   font-size: clamp(2.75rem, 4.6vw, 5rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.02;
 }
 .web-title {
   font-size: clamp(2.375rem, 4.1vw, 4.25rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.023em;
   line-height: 1.05;
 }
 .web-heading {
   font-size: clamp(2.125rem, 3.4vw, 3.5rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.021em;
   line-height: 1.1;
 }
@@ -259,7 +259,7 @@ body:has(.web) {
   align-content: center;
   width: 100%;
   min-height: 100svh;
-  padding-block: 8rem 4rem;
+  padding-block: calc(var(--bar) + clamp(2.5rem, 5vw, 5rem)) 4rem;
 }
 .web-hero-home .web-words {
   padding: 0;
@@ -362,7 +362,7 @@ body:has(.web) {
 .web-proof strong {
   color: var(--web-ink);
   font-size: clamp(2.5rem, 3.3vw, 3.25rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.017em;
   line-height: 1.1;
 }
@@ -441,10 +441,12 @@ body:has(.web) {
 .web-used {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  /* The opening is as tall as the window. What it has left goes under the marks, never between them and their line. */
+  align-content: start;
+  gap: 1.75rem;
   width: min(80%, 80rem);
   margin-inline: auto;
-  padding-block: 1.25rem 5rem;
+  padding-block: 4.75rem 5rem;
   color: #8f88a8;
 }
 .web-used p {
@@ -462,25 +464,8 @@ body:has(.web) {
   padding-right: 4.5rem;
 }
 
-/* ---- Who builds with it: marks that drift over a band as dark as night on one side and violet on the other ---- */
+/* ---- Company marks, in rows that drift ---- */
 
-.web-night {
-  position: relative;
-  padding: 4.5rem 0 5rem;
-  overflow: clip;
-  background: linear-gradient(100deg, #150d38 12%, #321a94 52%, #6a35e8 82%, #b04be0);
-  color: #fff;
-}
-.web-night h2 {
-  color: inherit;
-  padding-inline: 1.25rem;
-  font-size: clamp(1.75rem, 2.4vw, 2.375rem);
-  font-weight: 700;
-  letter-spacing: -0.019em;
-  line-height: 1.15;
-  text-align: center;
-  text-wrap: balance;
-}
 .web-brands {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -524,7 +509,7 @@ body:has(.web) {
 /* A part has a ground of its own, so the shape behind the page never shows through its words. */
 .web-part {
   position: relative;
-  padding: 4.5rem 0;
+  padding: clamp(4rem, 6.4vw, 6.5rem) 0;
   background: #fff;
 }
 .web-part[data-ground="soft"] {
@@ -904,7 +889,7 @@ body:has(.web) {
 }
 .web-timeline h3 {
   font-size: 2.25rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
 }
@@ -932,7 +917,7 @@ body:has(.web) {
 .web-numbers dd {
   color: #7127ea;
   font-size: clamp(3.5rem, 7.2vw, 7rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1;
 }
@@ -1466,7 +1451,7 @@ body:has(.web) {
   max-width: 21em;
   color: var(--web-ink);
   font-size: clamp(1.75rem, 3.3vw, 3.25rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.021em;
   line-height: 1.16;
   text-wrap: balance;
@@ -1536,13 +1521,6 @@ body:has(.web) {
   color: var(--web-ink);
 }
 /* Marks that stand in place, on white. */
-.web-used-still h2 {
-  color: #716b8b;
-  font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  text-align: center;
-}
 .web-used .web-brands-still {
   mask-image: none;
 }
@@ -1703,14 +1681,15 @@ body:has(.web) {
   max-width: 92rem;
   padding-inline: 0.75rem;
 }
-/* One rounded panel holds the choice. The colors on it have dark words, so they stay easy to read. */
+/* One rounded panel holds the choice. It is deep enough for a white heading, and light enough for the dark words of its switch. */
 .web-plans-panel {
   padding: 3rem 1rem 1rem;
   border-radius: 2rem;
-  background: #a08cff;
+  background: #8f77ff;
   color: var(--web-ink);
 }
-.web-plans-panel h1 {
+.web .web-plans-panel h1 {
+  color: #fff;
   font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.25rem);
   font-weight: 700;
   letter-spacing: -0.028em;
@@ -2073,9 +2052,6 @@ body:has(.web) {
   .web-proof li:nth-child(3) {
     border-left: 0;
   }
-  .web-night {
-    padding: 3.5rem 0 4rem;
-  }
   .web-brands {
     gap: 2rem;
     margin-top: 2.25rem;
@@ -2093,10 +2069,10 @@ body:has(.web) {
 }
 @media (min-width: 72rem) {
   .web-hero-home .shell {
-    grid-template: "words charts" auto "proof charts" auto / minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 3.5rem clamp(3rem, 6vw, 7rem);
+    grid-template: "words charts" auto "proof charts" auto / minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 3rem clamp(3rem, 6vw, 7rem);
     min-height: 0;
-    padding-block: 6rem 0.5rem;
+    padding-block: calc(var(--bar) + 3.25rem) 0.5rem;
   }
   .web-hero-home .web-words {
     grid-area: words;

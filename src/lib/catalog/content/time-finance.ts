@@ -101,7 +101,7 @@ export const timeFinanceContent: Record<string, ChartContent> = {
     components: [
       "Distance panel: a line for the distance from Earth in kilometers",
       "Illumination panel: an area for the lit share of the disk",
-      "Declination panel: columns for the position north or south",
+      "Position panel: columns for the declination, north or south",
       "Shared time axis: the same dates for all panels",
       "Time navigator: the control for the visible period of every panel",
     ],

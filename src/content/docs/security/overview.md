@@ -1,5 +1,6 @@
 ---
 title: Security in short
+line: The setup that protects a page with charts
 description: The setup that protects a page with charts, a test that shows whether it works, and the limits of what it covers.
 ---
 
@@ -14,7 +15,7 @@ You need a page that already draws a chart, and access to the headers that your 
 1. **Host the library files yourself.** An app that installs `fusioncharts` with npm does so already. See [Host the files yourself](/docs/security/host-the-files).
 2. **Send a content security policy.** The browser then refuses scripts that aren't yours. See [Content security policy](/docs/security/content-security-policy).
 3. **Clean every text and check every link** that a user typed. See [Text and links from users](/docs/security/text-from-users).
-4. **Set `exportMode` to `client`.** The browser then makes the exported files, and the chart isn't sent to a server. See [Safe exports](/docs/security/export).
+4. **Set `exportMode` to `client`,** and leave `exportAction` at its default. The browser then makes the exported files, and the chart isn't sent to a server. See [Safe exports](/docs/security/export).
 5. **Send only the data this visitor may see.** Visitors can read everything that reaches their browser, [drawn or not](/docs/security/export#everything-in-the-browser-can-be-read).
 6. **Install new releases.** They contain the fixes. See [Keep the library up to date](/docs/security/host-the-files#keep-it-up-to-date).
 
@@ -104,7 +105,7 @@ If a step fails, [read what the console says](/docs/security/content-security-po
 | You want to protect | The setup | It assumes that | It doesn't cover |
 | --- | --- | --- | --- |
 | The page, against code in the data | Removes HTML from texts, and blocks scripts written into the page | You clean every text and check every link from a user, for every chart | Scripts that are part of your own files |
-| The numbers, against other companies | Keeps drawing and exporting inside the browser | The files come from your address, and `exportAction` isn't `save` | Other scripts on your page |
+| The numbers, against other companies | Keeps drawing and exporting inside the browser | The files come from your address, and `exportAction` is left at its default | Other scripts on your page |
 | The numbers, against the visitor | Nothing | Your server sends only what this visitor may see | Data that is already in the browser |
 | The library files, against changes | Serves the version in your lockfile | Your build and your server are under your control | Problems that a later release fixes |
 
@@ -116,7 +117,7 @@ If a step fails, [read what the console says](/docs/security/content-security-po
 | Your server sends the data | The data arrives in the browser, like the rest of the page |
 | The chart draws | In labels and titles, simple tags such as `<b>` work. In tooltips, all HTML counts |
 | Someone clicks | A column with a `link` opens an address |
-| Someone saves the chart | With `exportMode: "client"`, the browser makes the file |
+| Someone saves the chart | With `exportMode: "client"` and the default `exportAction`, the browser makes the file |
 
 ## Common questions
 

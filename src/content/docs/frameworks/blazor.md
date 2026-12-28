@@ -1,5 +1,6 @@
 ---
 title: Blazor
+line: FusionCharts in a Blazor app
 description: Add FusionCharts to a Blazor app with a component of your own, feed it from C#, and send clicks back to your code.
 ---
 
@@ -220,9 +221,12 @@ this.chart.addEventListener("dataPlotClick", (event, args) => {
 Then register the event. Blazor loads a file with this name by itself, when `YourApp` is the name of your project:
 
 ```js title="wwwroot/YourApp.lib.module.js"
-export function afterWebStarted(blazor) {
+const register = (blazor) => {
   blazor.registerCustomEventType("chartpick", { createEventArgs: (event) => event.detail });
-}
+};
+
+export const afterWebStarted = register; // a Blazor Web App calls this one
+export const afterStarted = register; // a standalone WebAssembly app calls this one
 ```
 
 Last, describe the event in C#:
@@ -358,9 +362,28 @@ FusionCharts loads the part for time series by itself. [Your first time series](
 
 ## Use the BlazorFusionCharts package
 
-There is also a package on NuGet, `BlazorFusionCharts`. It gives you a service that you call after the page is drawn. You build the options of the whole chart in C#, with `renderAt` for the element, and pass them on as JSON:
+There is also a package on NuGet, `BlazorFusionCharts`, for apps that run on the server. It gives you a service that you call after the page is drawn.
+
+Add the package:
+
+```bash
+dotnet add package BlazorFusionCharts
+```
+
+Register its service in `Program.cs`, before `builder.Build()`:
+
+```csharp title="Program.cs"
+builder.Services.AddScoped<FusionCharts.FusionChartsInterop.FusionChartsService>();
+```
+
+The package needs its own script, `blazor-fusionCharts.js`. Copy it into `wwwroot` from the `staticwebassets` folder of the package, under `~/.nuget/packages/blazorfusioncharts`. Load it with a script tag after `fusioncharts.js`.
+
+You build the options of the whole chart in C#, with `renderAt` for the element, and pass them on as JSON. The page needs an interactive render mode:
 
 ```razor
+@rendermode InteractiveServer
+@using System.Text.Json
+@using FusionCharts.FusionChartsInterop
 @inject FusionChartsService Charts
 
 <div id="races"></div>
@@ -375,7 +398,6 @@ There is also a package on NuGet, `BlazorFusionCharts`. It gives you a service t
 
 - `CallFusionChartsFunction` calls any method by the chart's id.
 - `setDataStore` fills a time series.
-- The package needs its own script, `blazor-fusionCharts.js`, which you copy into `wwwroot`.
 
 The component in this guide needs less code for each chart, and follows your data by itself.
 
@@ -393,7 +415,7 @@ Set your key in a small script after the library. [License](/docs/getting-starte
 | The labels are empty | They arrived as numbers. Write them as text, as in `$"{race.Year}"` |
 | "FusionCharts is not defined" | The scripts are in the wrong order. FusionCharts comes first |
 | The chart doesn't follow a change | You changed an object in the background, and Blazor doesn't know. Call `StateHasChanged` |
-| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/installation#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
+| "Chart type not supported." | Check the spelling of the type. If you host the files yourself, [keep them next to each other](/docs/getting-started/quick-start#from-your-own-server), as the core loads its other parts from there. A map needs [files of its own](/docs/fusionmaps/overview) |
 
 ## Related
 

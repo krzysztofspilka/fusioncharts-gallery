@@ -1,5 +1,6 @@
 ---
 title: Line and area charts
+line: Show how a number changes over time
 description: Show how one number changes over time, as a line or as a filled area. Includes missing values, target lines and very long series.
 ---
 
@@ -55,7 +56,7 @@ Only `type` differs between the two charts, and the data stays the same. Readers
 
 ## Build a line chart
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). Line and area charts are in the `fusioncharts/charts` file, which that page loads.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). Line and area charts are in the `fusioncharts/charts` file, which that page loads.
 
 1. Set `type` to `line`, or to `area2d` for a filled area.
 2. Add a list called `data` to `dataSource`. Give each entry a `label` and a `value`, with the oldest entry first.

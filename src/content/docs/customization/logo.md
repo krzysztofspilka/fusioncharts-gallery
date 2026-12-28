@@ -1,5 +1,6 @@
 ---
 title: Logo
+line: Put your logo on a chart
 description: Put your logo on a chart, choose its corner and size, link it to your website, or use it as a watermark.
 ---
 

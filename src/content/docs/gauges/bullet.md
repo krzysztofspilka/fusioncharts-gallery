@@ -1,5 +1,6 @@
 ---
 title: Bullet graph
+line: One value against its target
 description: Compare one value with its target in a slim bar, lying or upright, on ranges that say how good the value is.
 ---
 
@@ -53,7 +54,7 @@ Use a bullet graph when a value has a target and space is limited. It needs abou
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). Bullet graphs are in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). Bullet graphs are in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build a bullet graph
 

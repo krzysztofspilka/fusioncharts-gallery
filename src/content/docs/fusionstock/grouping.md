@@ -1,5 +1,6 @@
 ---
 title: Grouping by time
+line: Choose how much time goes into one point
 description: Set how many days or months go into one point of a FusionStock chart, and whether the point shows their sum or their average.
 ---
 

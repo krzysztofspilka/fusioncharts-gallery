@@ -80,7 +80,7 @@ export function SidePanel({
           open
             ? "visible translate-x-0 translate-y-0 transition-[translate]"
             : cn("invisible transition-[translate,visibility]", side === "left" ? "-translate-x-full" : "translate-y-full"),
-          "lg:visible lg:sticky lg:inset-auto lg:top-20 lg:z-auto lg:translate-none lg:rounded-xl lg:border lg:shadow-none lg:transition-none",
+          "lg:visible lg:sticky lg:inset-auto lg:top-[calc(var(--below-bar)+0.5rem)] lg:z-auto lg:translate-none lg:rounded-xl lg:border lg:shadow-none lg:transition-none",
           side === "left" ? "lg:w-auto lg:max-w-none" : "lg:h-auto",
           className,
         )}

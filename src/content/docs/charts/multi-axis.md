@@ -1,5 +1,6 @@
 ---
 title: Multi-axis chart
+line: Lines with different units in one chart
 description: Draw lines with different units in one chart, each with its own axis that the reader can bring forward or switch off.
 ---
 
@@ -92,7 +93,7 @@ Use a multi-axis chart to compare the course of three or more measures that shar
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The multi-axis chart is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The multi-axis chart is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 ## Build a multi-axis chart
 

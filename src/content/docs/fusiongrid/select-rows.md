@@ -1,5 +1,6 @@
 ---
 title: Select rows
+line: Let readers pick rows, and read them in code
 description: Let readers pick one row or many in a FusionGrid, with or without checkboxes, and read the picked rows in your code.
 ---
 

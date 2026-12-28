@@ -1,5 +1,6 @@
 ---
 title: License key
+line: Remove the trial mark from exported files
 description: Remove the trial mark from exported files by starting the FusionExport server with your license keys.
 ---
 

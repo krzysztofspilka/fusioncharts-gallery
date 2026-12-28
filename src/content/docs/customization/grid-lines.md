@@ -1,5 +1,6 @@
 ---
 title: Grid lines
+line: Choose the lines behind the data
 description: Choose how many lines cross a chart, style or remove them, color the bands between them, and mark the zero line.
 ---
 

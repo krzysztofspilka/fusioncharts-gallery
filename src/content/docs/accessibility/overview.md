@@ -1,5 +1,6 @@
 ---
 title: Make a chart accessible
+line: Charts that work for everyone
 description: Make charts work with a keyboard and a screen reader, and keep them readable for people who don't see every color.
 ---
 

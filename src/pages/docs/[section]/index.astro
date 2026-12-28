@@ -34,7 +34,7 @@ const pictureOf = (address: string) => {
       <Crumbs trail={docTrail(path)} current={section.label} />
       <CopyPage path={path} />
     </div>
-    <div class="mt-7"><PageHeader title={section.label} subtitle={section.about} /></div>
+    <div class="mt-7"><PageHeader title={section.label} subtitle={section.about.replace(/\.$/, "")} /></div>
     {
       groups.map(({ label, pages }) => (
         <section aria-label={label} class="mt-10">

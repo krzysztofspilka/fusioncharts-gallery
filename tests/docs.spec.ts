@@ -219,3 +219,12 @@ test("every docs page has its Markdown copy beside it", async ({ page, request }
   expect(text).toContain('type: "column2d"');
   expect(text).toMatch(/^- `plotSpacePercent`/m);
 });
+
+test("long code scrolls inside its field, which is never taller than 600 pixels, and lower on a phone", async ({ page, viewport }) => {
+  await visit(page, "/docs/charts/select-scatter");
+  const field = page.locator(".doc-code").filter({ hasText: "main.js" }).first();
+  await field.scrollIntoViewIfNeeded();
+  expect((await field.boundingBox())!.height).toBeLessThanOrEqual((viewport?.width ?? 0) < 768 ? 400 : 600);
+  const code = field.locator("[data-panel]:visible");
+  expect(await code.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+});

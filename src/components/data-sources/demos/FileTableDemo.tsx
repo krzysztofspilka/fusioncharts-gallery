@@ -43,7 +43,7 @@ export function FileTableDemo({ source }: { source: keyof typeof SOURCES }) {
               { label: "Sample file", value: <FileLink path={file}>{`Open ${name}`}</FileLink> },
             ]}
           />
-          <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-surface2">
+          <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-code">
             <figcaption className="border-b border-line px-3 py-1.5 font-mono text-xs text-muted">{name}</figcaption>
             <pre tabIndex={0} aria-label={`The text of ${name}`} className="max-h-64 overflow-auto p-3 font-mono text-note leading-[1.55]">
               <CodeBlock code={text ?? ""} file={name} />

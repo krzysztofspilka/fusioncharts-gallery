@@ -1,5 +1,6 @@
 ---
 title: Chord diagram
+line: Show what moves between places, both ways
 description: Show how much moves both ways between a few places, drawn as ribbons across a circle.
 ---
 
@@ -44,7 +45,7 @@ This page shows you how to build a chord diagram and how to choose what the arcs
 }
 ```
 
-The arcs show what each country sends, and Sweden sends the most. A ribbon has the color of the country that sends more. The ribbon between Sweden and Finland is wide on the Swedish side and ends in a point on the other. Point at it to read both amounts.
+The arcs show what each country sends, and Sweden sends the most. A ribbon has the color of the country that sends more. The ribbon between Sweden and Finland is wide on the Swedish side and very narrow on the Finnish side. Point at it to read both amounts.
 
 ## When to use a chord diagram
 
@@ -59,7 +60,7 @@ Use a chord diagram for four to eight places that exchange something with each o
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The chord diagram is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The chord diagram is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 ## Build a chord diagram
 
@@ -207,6 +208,8 @@ The next chart shows the same trade as the first one, in half a circle. Its arcs
       { from: "Norway", to: "Sweden", value: 3.07 },
       { from: "Norway", to: "Denmark", value: 8.32 },
       { from: "Denmark", to: "Norway", value: 1.16 },
+      { from: "Norway", to: "Finland", value: 0.28 },
+      { from: "Finland", to: "Norway", value: 0.05 },
     ],
   },
 }

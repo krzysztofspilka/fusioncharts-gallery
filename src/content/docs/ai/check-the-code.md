@@ -1,5 +1,6 @@
 ---
 title: Check the code an assistant wrote
+line: Find and fix the typical mistakes
 description: Find the typical mistakes in FusionCharts code from an AI assistant, by what you see on the screen, and correct each one.
 ---
 
@@ -15,7 +16,7 @@ You need the running chart in a browser, and the data it must show. For problems
 2. **Read the text in the chart.** "No data to display." and "Chart type not supported." are in the table below.
 3. **Compare three values with your data.** Include the first and the largest value. You find numbers that were read wrong, and sample data that the assistant left in.
 4. **Check each setting.** Look at what it changes on the screen. If it changes nothing, look it up in [all settings](/docs/api/settings), or [use a script](#check-all-setting-names-with-a-script).
-5. **Check the imports.** Compare each package with [Install the package](/docs/getting-started/installation#1-install-the-package).
+5. **Check the imports.** Compare each package with [Install the package](/docs/getting-started/quick-start#2-install-fusioncharts).
 
 The chart is ready when it passes all five steps.
 
@@ -88,7 +89,7 @@ This script compares the settings of your chart with the list on this site. You 
 
 1. Save the code below as `check-settings.mjs`, and replace `<this site>` with the address of this site.
 2. Save the options of your chart as JSON in `chart.json`. The file contains `type` and `dataSource`.
-3. Run `node check-settings.mjs chart.json` in a terminal. The script prints the names that don't exist.
+3. Run `node check-settings.mjs chart.json` in a terminal. The script prints the names that aren't in the list for your chart type.
 
 ```js title="check-settings.mjs"
 import { readFile } from "node:fs/promises";
@@ -105,18 +106,20 @@ const text = await page.text();
 const known = new Set([...text.matchAll(/^- `(\w+)`/gm)].map(([, name]) => name.toLowerCase()));
 const unknown = Object.keys(dataSource.chart).filter((name) => !known.has(name.toLowerCase()));
 
-console.log(unknown.length ? `Not a setting of ${type}: ${unknown.join(", ")}` : "Every setting exists.");
+console.log(unknown.length ? `Not in the list for ${type}: ${unknown.join(", ")}` : "Every name is in the list.");
 ```
 
 For the chart with the three wrong names, the script prints:
 
 ```text
-Not a setting of column2d: title, barColor, showDataLabels
+Not in the list for column2d: title, barColor, showDataLabels
 ```
 
-When all names are right, it prints "Every setting exists."
+When the list has all your names, it prints "Every name is in the list."
 
-An assistant can run this script and correct its own code. The [MCP server](/docs/ai/mcp-server) has a tool for the same check, `check_chart`.
+The list doesn't have every setting. For example, `accessibility` and `plotHoverBrightness` work, and the script still prints them. So look each printed name up in these docs before you remove it.
+
+An assistant can run this script too. Tell it to check each printed name before it changes the code. The [MCP server](/docs/ai/mcp-server) has a tool for the same check, `check_chart`.
 
 ## Chart types that don't exist
 
@@ -154,7 +157,7 @@ FusionCharts.addDep(Charts);
 FusionCharts.addDep(Widgets);
 ```
 
-To find the module for your chart, see [Which part has my chart](/docs/getting-started/installation#which-part-has-my-chart).
+To find the module for your chart, see [Which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart).
 
 ## Outdated packages and mixed imports
 
@@ -165,12 +168,12 @@ Assistants sometimes mix old and current imports in one file. Check the code for
 | `angular2-fusioncharts` or `angular4-fusioncharts` | Old package names. Use `angular-fusioncharts` |
 | `fusioncharts/core` with `fusioncharts/fusioncharts.charts` | Mixed imports. Every chart shows "Chart type not supported." |
 | `fusioncharts` with `fusioncharts/charts` | Mixed imports. The chart stays at "Loading chart" |
-| An address with an old version number, such as `/3.12.0/` | An old release. Use [the address with `latest`](/docs/getting-started/installation#from-the-cdn), or the version you chose |
+| An address with an old version number, such as `/3.12.0/` | An old release. Use [the address with `latest`](/docs/getting-started/quick-start#from-the-cdn), or the version you chose |
 
-With `fusioncharts/core`, import the modules as `fusioncharts/charts` or `fusioncharts/widgets`. The form `fusioncharts/fusioncharts.charts` is for projects that [use require](/docs/getting-started/installation#in-a-project-that-uses-require).
+With `fusioncharts/core`, import the modules as `fusioncharts/charts` or `fusioncharts/widgets`. The form `fusioncharts/fusioncharts.charts` is for projects that [use require](/docs/getting-started/quick-start#in-a-project-that-uses-require).
 
 > [!WARNING]
-> Look up a package on npm before you install it. An assistant can invent a package name, and a stranger may have published a package under this name. The [installation page](/docs/getting-started/installation#1-install-the-package) lists the FusionCharts package for each framework.
+> Look up a package on npm before you install it. An assistant can invent a package name, and a stranger may have published a package under this name. The [installation page](/docs/getting-started/quick-start#2-install-fusioncharts) lists the FusionCharts package for each framework.
 
 ## Data in the wrong shape
 

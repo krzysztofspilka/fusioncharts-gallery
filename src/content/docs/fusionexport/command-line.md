@@ -1,5 +1,6 @@
 ---
 title: Command line
+line: Export charts from a terminal
 description: Export charts from a terminal with the fe command. Give it a chart as a JSON file, and it saves a picture or a PDF.
 ---
 

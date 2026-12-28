@@ -1,5 +1,6 @@
 ---
 title: FusionGrid release notes
+line: What changed in each version
 description: What changed in each version of FusionGrid, from the first release to the latest, with the date of each one.
 ---
 

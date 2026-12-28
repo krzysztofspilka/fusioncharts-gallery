@@ -1,5 +1,6 @@
 ---
 title: Options
+line: Every option in one place
 description: Every option of FusionGrid in one place, from columns and rows to pages, cards and what changes on a small screen.
 ---
 
@@ -219,12 +220,14 @@ The grid knows five screen sizes, and changes its layout with them:
 | `desktop` | 1200 to 1399 | Rows |
 | `large-desktop` | 1400 and more | Comfortable rows |
 
-A `layout` in your options applies to all five. For a single one, name it under `viewports` and give it options of its own. Here a phone gets a table of two columns instead of cards:
+A `layout` in your options applies to all five. For a single one, name it under `viewports` and give it options of its own, with the widths it covers. Here a phone gets a table of two columns instead of cards. Keep `minScreenWidth` and `maxScreenWidth` in it, or the options apply to every screen:
 
 ```js
 {
   viewports: {
     mobile: {
+      minScreenWidth: 0,
+      maxScreenWidth: 550,
       config: {
         columns: [{ field: "Year" }, { field: "Goals" }],
         layout: { type: "row" },

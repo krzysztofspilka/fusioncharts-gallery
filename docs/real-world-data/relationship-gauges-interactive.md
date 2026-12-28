@@ -944,6 +944,7 @@ Each group has its own module in `src/lib/real-data/`, named after it. The clock
   - https://www.guinnessworldrecords.com/news/2023/1/the-record-breaking-bird-that-flew-from-alaska-to-australia-731576 confirms 13,560 km and the 2007 flight of 11,500 km. Read 2026-12-23.
   - https://www.nationalgeographic.com/animals/article/alaska-bird-longest-mirgation confirms the 2007 Alaska to New Zealand non-stop flight of 11,500 km. Read 2026-12-23.
 - **Notes:** Guinness's 2023 article gives "932 miles" next to 11,500 km for 2007, which is a typo; the kilometre figure is the one used. The peer-reviewed figure for E7 is 11,680 km (Gill et al., 2009), but that page could not be opened, so the band uses 11,500 km. Flights between 2007 and 2022 (bird 4BBRW, 2020 and 2021) have conflicting distances in the sources, so they are not used as band edges.
+- **11,680 km confirmed, 28 December 2026:** The abstract of Gill et al. (2009) opens at https://pubmed.ncbi.nlm.nih.gov/18974033/ and gives 11,680 km as the longest flight tracked. The Pūkorokoro Miranda Shorebird Centre gives 11,680 km for E7: https://shorebirds.org.nz/news-2/e7-a-godwit-on-a-mission. The example in `gauges/linear.md` and the `linear-gauge` demo use 11,680, as the record of 2007. It isn't called the previous record, because bird 4BBRW flew further in 2020 and 2021.
 
 ### `thermometer`
 - **Identity:** chart type `thermometer`, builder `thermometer` in `gauges.ts`.

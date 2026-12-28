@@ -1,5 +1,6 @@
 ---
 title: Thermometer
+line: A temperature, even below zero
 description: Show a temperature or another level as the liquid in a thermometer, below zero too, and change it from code.
 ---
 
@@ -50,7 +51,7 @@ Use a thermometer for one current value that readers know as a temperature or as
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The thermometer is in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The thermometer is in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build a thermometer
 

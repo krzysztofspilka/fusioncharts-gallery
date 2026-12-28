@@ -1,5 +1,6 @@
 ---
 title: Svelte
+line: FusionCharts in a Svelte or SvelteKit app
 description: Add FusionCharts to a Svelte or SvelteKit app with the svelte-fusioncharts component, and keep each chart in step with your state.
 ---
 
@@ -7,7 +8,7 @@ description: Add FusionCharts to a Svelte or SvelteKit app with the svelte-fusio
 
 Props cover what a chart shows. For everything else, such as clicks, you bind the chart object to a variable and call its methods.
 
-The code uses runes. In an app on Svelte 4, write `$:` in place of `$derived`. If your page has no Svelte, call the library yourself, as in [JavaScript](/docs/frameworks/javascript).
+The code on this page uses runes, so it needs Svelte 5. The component itself also works with Svelte 4. If your page has no Svelte, call the library yourself, as in [JavaScript](/docs/frameworks/javascript).
 
 In this example, the buttons change the `type` prop:
 
@@ -246,7 +247,7 @@ Draw the chart in an `{#await}` block, once the rows are there:
 
 The placeholder has the height of the chart, so the page doesn't jump when the chart takes its place. When `year` changes, the block starts again.
 
-If your server returns a finished data source, set `dataFormat="jsonurl"` and pass its address. The component reads the address once. To load another address later, call `chart.setJSONUrl(address)`.
+If your server returns a finished data source, set `dataFormat="jsonurl"` and pass its address. Keep that prop the same. When it gets a new address, the chart shows "Invalid data." instead of loading it. To load another address, call `chart.setJSONUrl(address)`.
 
 ## Handle events
 
@@ -324,7 +325,7 @@ Each kind of chart reads its own shape of data. A gauge, for example, takes a ra
 />
 ```
 
-When `load` changes, the needle moves. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads. A map needs two more parts in `fcRoot`, which [your first map](/docs/fusionmaps/overview) names.
+When `load` changes, the needle moves. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart), and [data format](/docs/data/format) for the shape of data it reads. A map needs two more parts in `fcRoot`, which [your first map](/docs/fusionmaps/overview) names.
 
 ## Draw a time series
 
@@ -396,7 +397,7 @@ To keep the rest of the page in the HTML, load only the chart in the browser. `o
 
 | What you see | What to do |
 | --- | --- |
-| "Chart type not supported." | Add the part with your chart to `fcRoot`. See [which part has my chart](/docs/getting-started/installation#which-part-has-my-chart) |
+| "Chart type not supported." | Add the part with your chart to `fcRoot`. See [which part has my chart](/docs/getting-started/quick-start#which-part-has-my-chart) |
 | "window is not defined" or "document is not defined" | The page rendered on the server. See [Render on a server](#render-on-a-server) |
 | "Invalid FusionCharts constructor" in the console | `fcRoot` hasn't run. Import the component from the file in [step 4](#4-connect-the-component-to-fusioncharts), not from the package |
 | An `events` or `link` prop does nothing | The component has neither. Use the chart object |

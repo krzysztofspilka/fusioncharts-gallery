@@ -1,5 +1,6 @@
 ---
 title: Heat map
+line: Turn a table of numbers into color
 description: Show a table of numbers or categories as colored cells, with a color scale that fits your values.
 ---
 
@@ -73,7 +74,7 @@ Use a heat map when the pattern matters more than the exact numbers, and when bo
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The heat map is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The heat map is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 ## Build a heat map
 

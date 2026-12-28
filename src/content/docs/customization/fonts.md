@@ -1,5 +1,6 @@
 ---
 title: Fonts
+line: Use the font of your page
 description: Change the font of all the text in a chart, use the font of your page, load a web font, or style one part.
 ---
 
@@ -51,11 +52,9 @@ A size without a unit is in pixels. You can also write `"0.9rem"`. The text then
 
 `baseFontSize` changes only a few texts with the Nova themes. They give most parts a size of their own, and that size wins. Set the size of each part instead, or write the sizes once in [your own theme](/docs/themes/create-your-own).
 
-Three more settings reach only the text outside the plotting area, such as the title and the labels. They leave the values on the columns as they are:
+`outCnvBaseFont` sets the font of the text outside the plotting area, such as the title and the labels. The values on the columns keep their font.
 
-- `outCnvBaseFont` sets the font.
-- `outCnvBaseFontSize` sets the size.
-- `outCnvBaseFontColor` sets the color.
+Two related settings, `outCnvBaseFontSize` and `outCnvBaseFontColor`, have no effect with the Nova themes. Those themes give each part its own size and color, so change them [part by part](#style-one-part).
 
 ## Style one part
 

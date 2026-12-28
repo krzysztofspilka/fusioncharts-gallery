@@ -1,5 +1,6 @@
 ---
 title: Options
+line: Every option of the server and its clients
 description: Every option of the FusionExport server and its clients, with the value each one starts with and the HTTP address.
 ---
 
@@ -111,7 +112,7 @@ An export needs one of the first four:
 | `inputSVG` | The path of an SVG file |
 | `templateFilePath` | The path of the HTML page of a [dashboard](/docs/fusionexport/dashboards) |
 | `template` | The same page as text |
-| `resourceFilePath` | A JSON file that lists [more files the page needs](/docs/fusionexport/dashboards#files-the-page-needs) |
+| `resourceFilePath` | A JSON file that lists [more files the page needs](/docs/fusionexport/dashboards#files-the-page-needs). Not in Node.js |
 
 If you set both `template` and `templateFilePath`, `template` wins.
 

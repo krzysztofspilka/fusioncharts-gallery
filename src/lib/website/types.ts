@@ -119,8 +119,6 @@ export type Part =
   | { kind: "keyboard"; id: string; heading: string; text: string; data: string; link?: Action; tone?: Tone }
   /** Documents to open, and those to ask for. */
   | { kind: "papers"; id: string; heading: string; text?: string; items: readonly { title: string; text: string; href?: string }[]; link?: Action }
-  /** Company marks that drift past, or stand `still` on white. Each name has a file in components/website/logos. */
-  | { kind: "brands"; id: string; heading: string; names: readonly string[]; still?: true }
   | { kind: "names"; id: string; heading: string; text?: string; names: readonly string[]; link?: Action }
   | { kind: "questions"; id: string; items: readonly { q: string; a: string }[]; tone?: Tone };
 

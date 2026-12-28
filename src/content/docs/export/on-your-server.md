@@ -1,5 +1,6 @@
 ---
 title: Export on your server
+line: Keep exported charts on your own server
 description: Keep exported charts on your own server, with a small handler that receives the picture the browser made.
 ---
 
@@ -65,7 +66,7 @@ document.getElementById("keep").addEventListener("click", () => {
 });
 ```
 
-To do both with one click, set `exportAction` to `download-save`. The reader gets the file, and your server gets a copy.
+To do both with one click, set `exportAction` to `download-save`. The reader gets the file, and your server gets a copy. The page can't read your server's answer then. [`exportCallback`](#tell-readers-that-it-worked) reports success even when your handler refuses the file, so use `save` when your code must know the result.
 
 To send [several charts at once](/docs/export/many-charts), pass the two settings to `batchExport`. Your handler receives one picture with all of them.
 
@@ -151,7 +152,7 @@ parameters.exportparameters; // "customer=42"
 
 ## Send the data
 
-CSV and Excel files don't go through `exportHandler`. Send the numbers yourself:
+Your handler can't receive CSV or Excel files. On a chart that saves to your server, leave both out of `exportFormats`, and send the numbers yourself:
 
 ```js
 await fetch("/api/numbers", { method: "POST", body: chart.getDataAsCSV() });
@@ -169,7 +170,7 @@ await fetch("/api/drawings", {
 
 ## Tell readers that it worked
 
-After an export to your server, nothing happens on the screen, so tell the reader. `exportCallback` names a global function that gets the answer of your handler as an object.
+After an export to your server, nothing happens on the screen, so tell the reader. With `exportAction: "save"`, `exportCallback` names a global function that gets the answer of your handler as an object.
 
 ```js
 window.chartSaved = (answer) => {
@@ -188,7 +189,7 @@ chart: { exportCallback: "chartSaved" }
 
 ## Send nothing to FusionCharts
 
-Always set `exportHandler` to your own address. Without it, `save` and `server` exports go to FusionCharts' own export server. [Requests and data](/docs/security/requests-and-data) lists everything a chart can send.
+Always set `exportHandler` to your own address. Without it, an `exportAction` of `save` or `download-save` sends the chart to FusionCharts' own export server, and so does `exportMode: "server"`. [Requests and data](/docs/security/requests-and-data) lists everything a chart can send.
 
 ## Common problems
 

@@ -17,6 +17,6 @@ if (!page) throw new Error(`No docs page for "${section}/${slug}"`);
 const { blocks, headings } = renderDoc(page.markdown, { link: withBase });
 ---
 
-<DocsPage path={page.path} title={page.title} description={page.description} headings={headings}>
+<DocsPage path={page.path} title={page.title} description={page.description} line={page.line} headings={headings}>
   <Blocks blocks={blocks} page={`${section}/${slug}`} />
 </DocsPage>

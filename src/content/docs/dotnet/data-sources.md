@@ -1,5 +1,6 @@
 ---
 title: Data sources
+line: Feed a chart from SQL Server or a file
 description: Feed a FusionCharts.NET chart from your own data, such as SQL Server or a CSV file, and make sure it reads your dates right.
 ---
 

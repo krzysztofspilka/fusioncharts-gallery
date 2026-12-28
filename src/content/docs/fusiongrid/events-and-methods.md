@@ -1,5 +1,6 @@
 ---
 title: Events and methods
+line: React to readers, and control a grid from code
 description: Every event a FusionGrid sends and what it passes, and every method you can call on a grid that is on the page.
 ---
 
@@ -169,7 +170,7 @@ Each table lists what your function gets as its second argument. You can write t
 
 - `sortChanged` and `searchChanged` report what the reader did. `grid.sort()` and `grid.search()` don't send them.
 - `index` is the column's place in your schema.
-- After a search, `grid.getRowCount()` returns how many rows are left.
+- After a reader's search, `grid.getRowCount()` returns how many rows are left. After `grid.search()`, count them with `grid.export({ format: "json", mode: "view" }).data.length`, which works for both.
 - If your columns are in another order than in the schema, read the text with `grid.getSearchText("Site")`, and not from the event.
 
 ### Drawing and export
@@ -265,7 +266,7 @@ These methods need a grid with `pagination`. The grid ignores a page that doesn'
 | `jumpToFirstPage()`, `jumpToLastPage()` | Goes to the first or the last page |
 | `getCurrentPage()`, `getTotalPages()` | Returns the open page, or the number of pages |
 | `getPageSize()`, `setPageSize(50)` | Reads or sets the rows on a page. A new size goes back to page 1 |
-| `getRowCount()` | Returns the number of rows, after a search or a filter |
+| `getRowCount()` | Returns the number of rows. For rows left after a search, see [Sorting, searching and pages](#sorting-searching-and-pages) |
 
 ### Options
 

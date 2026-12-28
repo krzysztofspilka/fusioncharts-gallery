@@ -335,10 +335,10 @@ export function ChartFrame({ slug }: { slug: string }) {
           </div>
         </div>
         {source && tab === "preview" && <p className="px-4 pb-2.5 text-center text-note text-muted">{source}</p>}
-        <div {...framePanel(cardId, "code")} hidden={tab !== "code"} className={full ? "absolute inset-0 bg-surface2" : COVER}>
+        <div {...framePanel(cardId, "code")} hidden={tab !== "code"} className={full ? "absolute inset-0 bg-code" : COVER}>
           {tab === "code" && (ready ? <ChartCode slug={slug} mode={mode} seed={seed} /> : failed && <LoadFailed />)}
         </div>
-        <div {...framePanel(cardId, "install")} hidden={tab !== "install"} className={full ? "absolute inset-0 bg-surface2" : COVER}>
+        <div {...framePanel(cardId, "install")} hidden={tab !== "install"} className={full ? "absolute inset-0 bg-code" : COVER}>
           {tab === "install" && (ready ? <ChartInstall slug={slug} mode={mode} seed={seed} way={way} /> : failed && <LoadFailed />)}
         </div>
       </div>

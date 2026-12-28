@@ -1,5 +1,6 @@
 ---
 title: Bundle size
+line: Load only the chart types you use
 description: See what each part of FusionCharts weighs, load only the chart types you use, and keep the library out of the first page load.
 ---
 
@@ -153,7 +154,7 @@ With script tags you load `fusioncharts.js` and a theme. `fusioncharts.js` is la
 | `fusioncharts.accessibility.js` | 27 kB | 7 kB | 6 kB |
 | `themes/fusioncharts.theme.nova-light.js` | 45 kB | 12 kB | 11 kB |
 
-The FusionCharts CDN sends its files with Brotli. [Installation](/docs/getting-started/installation) has the addresses. Add `defer` to the script tags, and the page shows its text while they load.
+The FusionCharts CDN sends its files with Brotli. [Installation](/docs/getting-started/quick-start) has the addresses. Add `defer` to the script tags, and the page shows its text while they load.
 
 FusionGrid is a package of its own, `fusiongrid`. It weighs 232 kB with gzip and works without `fusioncharts`.
 
@@ -175,7 +176,7 @@ Don't mix the core and the full package. Modules for `fusioncharts/core` go into
 
 ```tiles
 - [Packages and modules](/docs/advanced/modules) Every module, and the chart types it draws.
-- [Installation](/docs/getting-started/installation) Add FusionCharts to a project or a page.
+- [Installation](/docs/getting-started/quick-start) Add FusionCharts to a project or a page.
 - [Performance](/docs/advanced/performance) Make the charts themselves faster.
 - [Server rendering](/docs/advanced/server-rendering) Load charts only in the browser.
 ```

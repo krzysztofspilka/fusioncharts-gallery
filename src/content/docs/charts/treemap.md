@@ -1,5 +1,6 @@
 ---
 title: Treemap
+line: Show parts of a whole as rectangles
 description: Show parts of a whole as nested rectangles, sized by one number and colored by another. Readers can click into a group.
 ---
 
@@ -76,7 +77,7 @@ Each box is as large as its `value`, and each group is as large as its members t
 
 ## Build a treemap
 
-Before you start, [install FusionCharts](/docs/getting-started/installation). The treemap is in the `fusioncharts/treemap` file, which you load beside the main library.
+Before you start, [install FusionCharts](/docs/getting-started/quick-start). The treemap is in the `fusioncharts/treemap` file, which you load beside the main library.
 
 1. Set `type` to `treemap`.
 2. Add one box for the whole, as the only entry in `data`. Give it a `label`.

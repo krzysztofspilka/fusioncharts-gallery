@@ -60,7 +60,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* As wide and tall as Inter, so nothing moves when that arrives. The last one is for headings. */
+/* As wide and tall as Inter, so nothing moves when that arrives. */
 @font-face {
   font-family: "Inter Fallback";
   src: local("Arial"), local("Helvetica"), local("Roboto");
@@ -77,14 +77,5 @@
   size-adjust: 103.0%;
   ascent-override: 94.0%;
   descent-override: 23.4%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Inter Fallback";
-  src: local("Arial Bold"), local("Helvetica Bold"), local("Roboto Bold");
-  font-weight: 800;
-  size-adjust: 98.9%;
-  ascent-override: 98.0%;
-  descent-override: 24.4%;
   line-gap-override: 0%;
 }

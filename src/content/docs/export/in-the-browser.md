@@ -1,5 +1,6 @@
 ---
 title: Export in the browser
+line: Save a chart as a file, with no server
 description: Let people save a chart as a file from its menu or from your own button, with no server.
 ---
 
@@ -138,11 +139,12 @@ function saveLarge(chart) {
     height: 1000,
     events: {
       renderComplete: (event) => event.sender.exportChart({ exportFormat: "png" }),
+      // The download starts after this event, so wait before you remove the copy.
       exported: (event) =>
         setTimeout(() => {
           event.sender.dispose();
           box.remove();
-        }),
+        }, 1000),
     },
   });
   copy.render(box);
@@ -211,9 +213,12 @@ Wait for the `renderComplete` event before you call `getSVGString`. An unfinishe
 
 ## Keep it in the browser
 
-Charts export in the browser, with one exception. If the browser can't read a picture inside the chart, such as a logo that is missing, the chart is sent to FusionCharts' export server and drawn there.
+With the default settings, charts export in the browser, with one exception. If the browser can't read a picture inside the chart, such as a logo that is missing, the chart is sent to FusionCharts' export server and drawn there.
 
-To rule that out, set `exportMode` to `client`. The browser then always makes the file, without the picture it couldn't read. Use `client` for charts with private numbers.
+For charts with private numbers, use these two settings:
+
+- **Set `exportMode` to `client`.** The browser then always makes the file, without the picture it couldn't read.
+- **Leave `exportAction` out,** or set it to `download`. With `save` or `download-save`, the chart is sent to your [`exportHandler`](/docs/export/on-your-server), or to FusionCharts' export server if you set none.
 
 ## Common problems
 

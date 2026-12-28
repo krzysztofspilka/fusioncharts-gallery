@@ -14,6 +14,10 @@ export const SECTION_HOME: Record<Section, { label: string; href: string }> = {
   docs: { label: "Docs", href: ROUTES.docs },
 };
 
+const DEMO_NAMES = { charts: "Chart demos", stock: "Stock demos", maps: "Map demos", dashboards: "Dashboard demos" };
+/** The first step of a demo's breadcrumbs: the gallery it belongs to. It says demos, as the docs have parts with the same names. */
+export const demoHome = (section: keyof typeof DEMO_NAMES): { label: string; href: string } => ({ label: DEMO_NAMES[section], href: SECTION_HOME[section].href });
+
 /** The sections that list demos, and what the search above each list looks for. The bar's second row leads from one to the next. */
 export const DEMOS: Partial<Record<Section, string>> = { charts: "charts", stock: "stock charts", maps: "maps", dashboards: "dashboards" };
 

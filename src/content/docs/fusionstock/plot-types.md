@@ -1,5 +1,6 @@
 ---
 title: Plot types
+line: Choose how your data is drawn
 description: Choose how a FusionStock chart draws your data, for example as lines or candles, and mix two types on one chart.
 ---
 
@@ -238,7 +239,7 @@ The navigator, the strip under the chart, draws all your data at a small size. C
 plot: { value: "Sunshine", type: "column", typeInNavigator: "area" }
 ```
 
-`typeInNavigator` takes `line`, `area` or `column`. It works for plots of the type `column`.
+`typeInNavigator` takes `line` or `area`. A plot of the type `column` also takes `column`, which is how it looks without the setting. The price types, `candlestick` and `ohlc`, take `line` or `area`.
 
 ## Thickness, points and fill
 

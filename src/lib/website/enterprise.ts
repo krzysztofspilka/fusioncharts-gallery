@@ -521,7 +521,7 @@ export const RELEASES_PAGE: WebsitePage = {
     shape: "stairs",
     actions: [
       { label: "Read the full change log", href: LINKS.changeLog },
-      docs("getting-started", "installation", "Install the latest version"),
+      docs("getting-started", "quick-start", "Install the latest version"),
     ],
   },
   parts: [

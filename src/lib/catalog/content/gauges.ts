@@ -21,11 +21,11 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "linear-gauge": {
     description:
-      "A horizontal linear gauge shows one value with a pointer on a straight scale. Colored bands along the track mark the ranges of the scale. The gauge is low in height, so several of them can be stacked, one for each measure.\n\nThis example shows the flight of a five-month-old bar-tailed godwit, which flew 13,560 km from Alaska to Tasmania in 2022 without a stop. The first band ends at 11,500 km, the previous record. The second band represents the distance that this flight added.\n\nA linear gauge is suitable for up to three or four bands. A bullet graph is more compact when the value has one defined target.",
+      "A horizontal linear gauge shows one value with a pointer on a straight scale. Colored bands along the track mark the ranges of the scale. The gauge is low in height, so several of them can be stacked, one for each measure.\n\nThis example shows the flight of a five-month-old bar-tailed godwit, which flew 13,560 km from Alaska to Tasmania in 2022 without a stop. The first band ends at 11,680 km, the record of 2007. The second band represents the distance beyond that record.\n\nA linear gauge is suitable for up to three or four bands. A bullet graph is more compact when the value has one defined target.",
     components: [
       "Pointer: the current value on the track",
       "Track: a horizontal bar that represents the full scale",
-      "Colored bands: the previous record, the distance added and the range not yet reached",
+      "Colored bands: the record of 2007, the distance beyond it and the range not yet reached",
       "Scale: distances in kilometers below the track",
       "Value label: the exact distance at the pointer",
     ],

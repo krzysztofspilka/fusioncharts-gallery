@@ -1,10 +1,9 @@
 import { ROUTES } from "@/lib/routes";
-import { LEADING_BRANDS } from "@/lib/website/proof";
 import type { WebsitePage } from "@/lib/website/types";
 
 /**
- * The free trial page: the sign-up on the first screen beside a wall of chart pictures, then who uses FusionCharts, what
- * the trial has and what people ask. Every button on it goes to the form.
+ * The free trial page: the sign-up on the first screen beside a wall of chart pictures, then what the trial has, what
+ * customers say and what people ask. Every button on it goes to the form.
  *
  * What it follows, from Unbounce's report on SaaS pages and Evil Martians' study of 100 developer tools: the product
  * itself at the top, 250 to 725 easy words, few fields, and proof near the button.
@@ -17,11 +16,10 @@ export const TRIAL_PAGE: WebsitePage = {
   description: "Try every FusionCharts chart and map free for 14 days. No credit card, and our team helps you with the first steps.",
   hero: {
     heading: "Start your 14-day trial",
-    line: "Get every chart and map, and help from our team.",
+    line: "Get every chart and map for your web app.",
     shape: "columns",
   },
   parts: [
-    { kind: "brands", id: "used-by", heading: "28,000 companies build with FusionCharts", names: LEADING_BRANDS, still: true },
     {
       kind: "signs",
       id: "inside",
@@ -58,12 +56,6 @@ export const TRIAL_PAGE: WebsitePage = {
   ],
   closing: { heading: { first: "See the shape", second: "of your data" }, line: "Free for 14 days. No credit card.", action: { label: "Try for free", href: `#${TRIAL_FORM_ID}` } },
 };
-
-/** Pictures that drift past under the customers, in two rows. Each is the real picture of a demo. */
-export const TRIAL_PICTURES: readonly (readonly string[])[] = [
-  ["advanced-sankey-diagram", "candlestick", "nightingale-rose", "heat-map", "stacked-column", "radar", "bubble-chart", "gantt"],
-  ["packed-bubble", "time-series", "angular-gauge", "stacked-area", "chord-diagram", "box-plot", "sunburst", "funnel"],
-];
 
 /** The wall beside the form, column by column. Each is the real picture of a demo. */
 export const TRIAL_WALL: readonly (readonly string[])[] = [

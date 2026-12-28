@@ -1,5 +1,6 @@
 ---
 title: Values
+line: Write the numbers on the chart
 description: Write the numbers on a chart's columns, lines or slices, choose their place, and replace one with your own text.
 ---
 
@@ -11,7 +12,7 @@ You need a chart on your page first. The [quick start](/docs/getting-started/qui
 
 ## Show the values
 
-`showValues: 1` writes each number on the chart. Most charts have it off. Pie and doughnut charts have it on.
+`showValues: 1` writes each number on the chart. With the Nova themes, most charts have it off, and pie and doughnut charts have it on. Other themes can differ, so set `showValues` when it matters.
 
 ```js example title="How long each season lasts" height=400 try="Values = showValues: 0|1" try="Inside = placeValuesInside: 0|1"
 {
@@ -146,7 +147,7 @@ The total counts only the series on the chart. When a reader hides a series with
 
 ## Values on a pie or doughnut chart
 
-A pie chart writes the name and the percentage beside each slice. To show the numbers from your data instead, set `showPercentValues` to `0`. The number and the name are one label, so the [label settings](/docs/customization/labels) set its font.
+With the Nova themes, a pie chart writes the name and the percentage beside each slice. To show the numbers from your data instead, set `showPercentValues` to `0`. The number and the name are one label, so the [label settings](/docs/customization/labels) set its font.
 
 `valuePosition: "inside"` moves the percentages into the slices. `showLabels: 0` removes the names beside the slices, so the pie gets larger. The legend still has the names.
 

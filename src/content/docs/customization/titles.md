@@ -1,5 +1,6 @@
 ---
 title: Titles
+line: Say what a chart shows
 description: Add a title and a subtitle to a chart, place and style them, break a long title, and change it from code.
 ---
 

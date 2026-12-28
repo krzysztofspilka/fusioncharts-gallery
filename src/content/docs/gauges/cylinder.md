@@ -1,5 +1,6 @@
 ---
 title: Cylinder
+line: Show how full something is
 description: Show how full something is as the liquid in a cylinder, with a scale beside it, and change the level from code.
 ---
 
@@ -50,7 +51,7 @@ Use a cylinder for one current level with a known top, such as the size of a tan
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The cylinder is in the module `fusioncharts/widgets`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The cylinder is in the module `fusioncharts/widgets`, which you load after the main one.
 
 ## Build a cylinder
 

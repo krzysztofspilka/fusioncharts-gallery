@@ -1,5 +1,6 @@
 ---
 title: Sankey diagram
+line: Show how an amount splits and joins
 description: Show how an amount splits and joins on its way through steps, with links as wide as the amount they carry.
 ---
 
@@ -54,7 +55,7 @@ Use a Sankey diagram when an amount passes through at least two steps and the qu
 
 ## Before you start
 
-Add FusionCharts to your project, as described in [installation](/docs/getting-started/installation). The Sankey diagram is in the module `fusioncharts/powercharts`, which you load after the main one.
+Add FusionCharts to your project, as described in [installation](/docs/getting-started/quick-start). The Sankey diagram is in the module `fusioncharts/powercharts`, which you load after the main one.
 
 ## Build a Sankey diagram
 
