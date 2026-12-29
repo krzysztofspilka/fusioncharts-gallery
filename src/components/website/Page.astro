@@ -32,6 +32,6 @@ const looks = page.parts.map((part) => {
   <Frame>
     <Hero hero={page.hero} />
     {page.parts.map((part, i) => <Part part={part} {...looks[i]} />)}
-    <Closing {...page.closing} />
+    {page.closing && <Closing {...page.closing} />}
   </Frame>
 </SiteLayout>

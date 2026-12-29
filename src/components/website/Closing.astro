@@ -4,7 +4,7 @@ import { withBase } from "@/lib/base-path";
 import type { WebsitePage } from "@/lib/website/types";
 
 /** The end of every website page: a violet band with the silk ribbon in it, one line and one way on. */
-type Props = WebsitePage["closing"];
+type Props = NonNullable<WebsitePage["closing"]>;
 const { heading, line, action } = Astro.props;
 ---
 

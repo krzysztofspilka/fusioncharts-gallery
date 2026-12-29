@@ -42,6 +42,6 @@ const columns = TRIAL_WALL.map((slugs, column) => slugs.map((slug, i) => ({ slug
       </div>
     </div>
     {parts.map((part) => <Part part={part} />)}
-    <Closing {...closing} />
+    {closing && <Closing {...closing} />}
   </Frame>
 </SiteLayout>
