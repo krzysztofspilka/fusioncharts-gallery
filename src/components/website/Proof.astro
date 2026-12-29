@@ -1,4 +1,5 @@
 ---
+import { GithubIcon } from "@/components/Icon";
 import Stars from "@/components/website/Stars.astro";
 import { FACTS } from "@/lib/website/proof";
 
@@ -7,13 +8,14 @@ import { FACTS } from "@/lib/website/proof";
 
 <ul class="web-proof" aria-label="FusionCharts in numbers">
   {
-    FACTS.map(({ value, stars, name, detail, href }) => {
+    FACTS.map(({ value, stars, mark, name, detail, href }) => {
       const outside = href.startsWith("http");
       return (
         <li>
           <a href={href} {...(outside ? { target: "_blank", rel: "noopener" } : {})}>
             <strong>{value}</strong>
             {stars && <Stars of={stars} />}
+            {mark && <GithubIcon size={18} />}
             <span class="web-proof-of"><span class="web-proof-name">{name}</span> <span>{detail}</span></span>
             {outside && <span class="sr-only">(opens in a new tab)</span>}
           </a>

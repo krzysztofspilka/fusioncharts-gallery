@@ -1,6 +1,5 @@
 import { chartHref } from "@/lib/catalog";
 import { DATA_STORIES, dataStoryHref } from "@/lib/data-stories";
-import { LOGOS } from "@/lib/menu";
 import { ROUTES } from "@/lib/routes";
 import { docs, LINKS, SALES, TRIAL } from "@/lib/website/links";
 import { LEADING_BRANDS } from "@/lib/website/proof";
@@ -15,10 +14,10 @@ export const HOME: WebsitePage = {
   description: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions.",
   hero: {
     heading: "The most complete data visualization for AI-driven web apps",
-    line: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions.",
+    line: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions. Available for React, Angular, modern technologies and AI agents.",
     shape: "ribbon",
     center: true,
-    actions: [TRIAL, { label: "View dashboards", href: ROUTES.dashboards }],
+    actions: [TRIAL, { label: "See demos", href: ROUTES.charts }],
     demos: [
       TRADING,
       {
@@ -30,7 +29,6 @@ export const HOME: WebsitePage = {
       { orbit: true, slug: "space-station", label: "Live map", title: "A space station's path around the world" },
       PLAN,
     ],
-    frameworks: ["React", "Angular", "Vue", "Svelte", "JavaScript"].map((label) => LOGOS.find((logo) => logo.label === label)!),
     brands: { line: "28,000 companies build with FusionCharts", names: LEADING_BRANDS },
   },
   parts: [

@@ -1,0 +1,15 @@
+---
+import { pageStatus, STATUS_TEXT } from "@/lib/page-status";
+import "./status-dot.css";
+
+interface Props {
+  path: string;
+}
+
+/** The dot in the corner of every page that says how far the page is. It opens under the pointer, with the focus and on a tap. */
+const status = pageStatus(Astro.props.path);
+---
+
+<button type="button" class="status-dot" data-status={status} data-nosnippet>
+  <span><span>{STATUS_TEXT[status]}</span></span>
+</button>

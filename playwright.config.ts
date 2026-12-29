@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { NOTICE } from "./src/components/site/notice";
 
 /**
  * The browser suite runs against the static build, served by `astro preview`. Set SITE_BASE, as for the build, to
@@ -22,6 +23,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: BASE_URL,
+    // The specs read the pages as a reader does who has closed the notice at the top. notice.spec.ts tests the notice.
+    storageState: { cookies: [], origins: [{ origin: new URL(BASE_URL).origin, localStorage: [{ name: "fc-notice", value: NOTICE.version }] }] },
     trace: "on-first-retry",
   },
   webServer: {

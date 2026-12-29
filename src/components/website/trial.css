@@ -10,7 +10,7 @@
   flex-direction: column;
   justify-content: center;
   /* The form is as wide as a letter, with the same room on both sides. */
-  padding: 7rem max(var(--gutter), (100% - 35rem) / 2) 3rem;
+  padding: calc(7rem + var(--notice)) max(var(--gutter), (100% - 35rem) / 2) 3rem;
 }
 .trial-start .web-title-hero {
   font-size: clamp(2.75rem, 4.6vw, 4.5rem);
@@ -191,7 +191,7 @@
     min-height: max(100dvh, 44rem);
   }
   .trial-start {
-    padding-block: 6.5rem 2.5rem;
+    padding-block: calc(6.5rem + var(--notice)) 2.5rem;
   }
   .trial-wall {
     min-height: 0;
@@ -214,7 +214,7 @@
 /* On a short laptop screen, everything still fits above the fold. */
 @media (min-width: 64rem) and (max-height: 52rem) {
   .trial-start {
-    padding-block: 6rem 2rem;
+    padding-block: calc(6rem + var(--notice)) 2rem;
   }
   .trial-start .web-title-hero {
     font-size: clamp(2.75rem, 4vw, 3.5rem);

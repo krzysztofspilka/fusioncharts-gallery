@@ -1,4 +1,5 @@
 ---
+import { NOTICE } from "@/components/site/notice";
 import "@/components/site/header.css";
 import { FrameworkLogo } from "@/components/docs/FrameworkLogo";
 import { ArrowRightIcon, ChevronDownIcon, CloseIcon, ExternalIcon, MenuIcon, PanelLeftIcon } from "@/components/Icon";
@@ -9,7 +10,7 @@ import ProductIcon from "@/components/site/ProductIcon.astro";
 import { ThemePicker } from "@/components/site/ThemePicker";
 import type { SiteThemeChoice } from "@/components/theme";
 import { withBase } from "@/lib/base-path";
-import { currentItem, currentLink, MENU, type MenuItem } from "@/lib/menu";
+import { currentItem, currentLink, MENU } from "@/lib/menu";
 import { ROUTES } from "@/lib/routes";
 import { secondRow } from "@/lib/second-row";
 import { LOGO_URL } from "@/lib/site";
@@ -32,11 +33,13 @@ const here = currentLink(path);
 const current = (href: string) => (href === here ? (href === path ? "page" : "true") : undefined);
 const mine = currentItem(path);
 const row = secondRow(path);
-/** What a panel lists on a phone under its cards, with the link of its block of color last. The block itself stays on the desktop. */
-const listsOf = (item: MenuItem) => ("href" in item ? [] : [...(item.groups ?? []), { title: item.side.title, links: [item.side.link] }]);
 ---
 
 <header class="bar" data-look={look} data-theme={look === "story" ? "dark" : undefined}>
+  <div class="bar-notice" data-nosnippet>
+    <p>{NOTICE.text}</p>
+    <button type="button" data-notice-close aria-label="Close this notice"><CloseIcon size={18} /></button>
+  </div>
   <div class="bar-row shell">
     <Link href={ROUTES.home} className="bar-logo" aria-label="FusionCharts home">
       <img src={withBase(LOGO_URL)} alt="" width="205" height="32" fetchpriority="high" />
@@ -140,12 +143,16 @@ const listsOf = (item: MenuItem) => ("href" in item ? [] : [...(item.groups ?? [
               ))}
             </ul>
           )}
-          {listsOf(entry).map((group) => (
+          {entry.groups?.map((group) => (
             <div>
               <p id={`phone-${entry.label}-${group.title}`}>{group.title}</p>
               <ul aria-labelledby={`phone-${entry.label}-${group.title}`}>{group.links.map(({ label, href }) => <li><MenuEntry label={label} href={href} current={current(href)} /></li>)}</ul>
             </div>
           ))}
+          {/* Of the block of color beside a panel, a phone keeps the link. */}
+          <div>
+            <ul><li><MenuEntry label={entry.side.link.label} href={entry.side.link.href} current={current(entry.side.link.href)} /></li></ul>
+          </div>
         </details>
       ),
     )}
@@ -155,8 +162,10 @@ const listsOf = (item: MenuItem) => ("href" in item ? [] : [...(item.groups ?? [
 
 <script>
   import { initHeader } from "@/components/site/header";
+  import { initNotice } from "@/components/site/notice";
   import { showYear } from "@/components/site/year";
 
+  initNotice();
   initHeader();
   // A module runs once the whole page is there, the footer included.
   showYear();

@@ -114,7 +114,7 @@ const LEARN: MenuGroup = {
     { label: "Forum", href: FORUM_URL },
   ],
 };
-export const LOGOS: readonly MenuLogo[] = [
+const LOGOS: readonly MenuLogo[] = [
   { label: "React", logo: "react" },
   { label: "Angular", logo: "angular" },
   { label: "Vue", logo: "vue" },

@@ -270,43 +270,15 @@ body:has(.web) {
   text-wrap: balance;
 }
 .web-hero-home .web-lead {
-  max-width: 34rem;
+  max-width: 37rem;
+  text-wrap: pretty;
   margin-top: 1.75rem;
 }
 
 .web-show {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-}
-/* The frameworks under the live charts: violet, and in its own color the one that is pointed at. */
-.web-for {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: end;
-  gap: 0.25rem 0.5rem;
-  color: #575073;
-  font-size: 1rem;
-  font-weight: 500;
-}
-.web-for ul {
-  display: flex;
-}
-.web-for a {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-}
-.web-for svg {
-  transition: fill 0.2s, translate 0.2s;
-}
-.web-for a:not(:hover, :focus-visible) svg {
-  fill: #8b5cf0;
-}
-.web-for a:is(:hover, :focus-visible) svg {
-  translate: 0 -2px;
 }
 
 .web-hero-actions {
@@ -1886,10 +1858,11 @@ body:has(.web) {
 
 /* ---- Pause, always in reach ---- */
 
+/* Over the dot with the page's status, which has the corner. */
 .web-pause {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
+  right: calc(1rem + 3px);
+  bottom: calc(1.75rem + 50px);
   z-index: 20;
   display: grid;
   place-items: center;
@@ -2072,8 +2045,10 @@ body:has(.web) {
   .web-hero-home .shell {
     grid-template: "words charts" auto "proof charts" auto / minmax(0, 1.08fr) minmax(0, 1fr);
     gap: 3rem clamp(3rem, 6vw, 7rem);
-    min-height: 0;
-    padding-block: calc(var(--bar) + 4rem) 0.5rem;
+    align-content: center;
+    /* The opening fills the first screen, so the customers under it start below the fold. A very tall window shows them. */
+    min-height: min(100svh, 70rem);
+    padding-block: calc(var(--bar) + 2.5rem) 2.5rem;
   }
   .web-hero-home .web-words {
     grid-area: words;

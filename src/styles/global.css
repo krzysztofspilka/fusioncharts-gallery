@@ -243,9 +243,12 @@
     color-scheme: dark;
     /* A link to a part of a page, such as a breadcrumb to a section, lands below the sticky top bar. */
     scroll-padding-top: calc(var(--below-bar) + 1rem);
-    /* How much of the window's top the bar that stays takes up. */
+    /* How much of the window's top the bar that stays takes up: the notice over it, its row and its second row. */
     --below-bar: calc(var(--bar) + var(--tabs));
-    --bar: 4.75rem;
+    --bar: calc(var(--notice) + var(--bar-row));
+    --bar-row: 4.75rem;
+    /* Two lines on a phone. */
+    --notice: 4.5rem;
     /* The bar's second row, which the demos and the docs have. */
     --tabs: 0rem;
     /* The room at both edges of the window. */
@@ -265,10 +268,18 @@
   html[data-tabs] {
     --tabs: 2.75rem;
   }
+  @media (width >= 40rem) {
+    html {
+      --notice: 3.5rem;
+    }
+  }
   @media (width >= 64rem) {
     html {
-      --bar: 5.75rem;
+      --bar-row: 5.75rem;
     }
+  }
+  html[data-notice-closed] {
+    --notice: 0rem;
   }
   html[data-theme="light"] {
     color-scheme: light;

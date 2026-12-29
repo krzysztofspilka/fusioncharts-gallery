@@ -86,7 +86,8 @@ export function Layer({ demo, on, moves, onDrawn }: { demo: LiveDemo; on: boolea
   const { slug, title, changes, notes, orbit, replay } = demo;
   const layer = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(1);
+  // Not known until the stage has been measured. A chart that starts at another size keeps parts of its drawing cut to it.
+  const [zoom, setZoom] = useState<number | null>(null);
   useEffect(() => {
     const size = new ResizeObserver(([{ contentRect }]) => setZoom(Math.min(1, contentRect.width / LEAST)));
     size.observe(stage.current!);
@@ -119,7 +120,7 @@ export function Layer({ demo, on, moves, onDrawn }: { demo: LiveDemo; on: boolea
           <Suspense fallback={null}>
             <SpaceStationMap mode="light" title={title} moves={moves} />
           </Suspense>
-        ) : (
+        ) : zoom === null ? null : (
           <div role="img" aria-label={notes ? `${title}: ${Object.values(notes).join(", ")}` : title} className="web-live-drawing" style={zoom < 1 ? { width: LEAST, height: `${100 / zoom}%`, transform: `scale(${zoom})` } : undefined}>
             <FusionChart slug={slug} mode="light" colors={MATERIAL} changes={changes} onChart={keep} bare phone={zoom < 1} zoomed={zoom < 1} />
           </div>

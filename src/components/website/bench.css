@@ -33,48 +33,48 @@
   background: #f3ebff;
   color: var(--web-brand-2);
 }
-/* Home's: four demos that take turns, on a sheet of glass over the ribbon. The line under a name fills until the next one's turn. */
+/*
+ * Home's: four demos that take turns, on a flat card with an ink outline and a hard block of violet behind it, as the
+ * buttons have under the pointer. The bar under a name fills until the next one's turn.
+ */
 .web-live {
+  --line: 2px solid var(--web-ink);
   position: relative;
   width: 100%;
-  background: rgb(255 255 255 / 0.86);
-  backdrop-filter: blur(18px);
+  overflow: clip;
+  border: var(--line);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--web-brand);
 }
 .web-live .web-bench-kinds {
-  gap: 0.25rem;
-  padding: 1rem 1.5rem 0;
+  gap: 0;
+  border-bottom: var(--line);
 }
 .web-live .web-bench-kinds button {
   position: relative;
   flex: 1 0 auto;
   justify-content: center;
-  padding-inline: 0.5rem;
+  min-height: 3.25rem;
+  padding-inline: 0.75rem;
   border-radius: 0;
-  color: #6b6585;
 }
-.web-live .web-bench-kinds button:hover {
-  background: none;
+.web-live .web-bench-kinds button + button {
+  border-left: var(--line);
+}
+.web-live .web-bench-kinds button:focus-visible {
+  outline-offset: -5px;
+}
+.web-live .web-bench-kinds [aria-pressed="true"],
+.web-live .web-bench-kinds [aria-pressed="true"]:hover {
+  background: var(--web-lilac);
   color: var(--web-ink);
+  font-weight: 700;
 }
-.web-live .web-bench-kinds [aria-pressed="true"] {
-  background: none;
-  color: var(--web-ink);
-}
-.web-live .web-bench-kinds button::before,
 .web-live[data-turns] .web-bench-kinds [aria-pressed="true"]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 2px;
-  background: #ece6f8;
-}
-.web-live .web-bench-kinds [aria-pressed="true"]::before {
-  background: #d9c6fa;
-}
-.web-live:not([data-turns]) .web-bench-kinds [aria-pressed="true"]::before {
-  background: var(--web-brand);
-}
-.web-live[data-turns] .web-bench-kinds [aria-pressed="true"]::after {
+  height: 4px;
   background: var(--web-brand);
   transform-origin: left;
   animation: web-turn 9s linear both;
@@ -135,10 +135,6 @@
   height: 100%;
   transform-origin: 0 0;
 }
-/* The card is glass, so its charts let the ribbon through as well. */
-.web-live-stage {
-  --behind-chart: transparent;
-}
 .web-live-foot {
   display: flex;
   justify-content: space-between;
@@ -198,13 +194,15 @@
   }
   .web-live .web-bench-kinds {
     margin-right: 0;
+    padding: 0;
+  }
+  .web-live .web-bench-kinds button {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
   }
   .web-live-stage {
     --stage: 22rem;
     padding: 0.75rem 0.75rem 0;
-  }
-  .web-live .web-bench-kinds {
-    padding-inline: 1rem;
   }
   .web-live-foot {
     padding-inline: 1.25rem;

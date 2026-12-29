@@ -138,8 +138,6 @@ export interface WebsitePage {
     center?: boolean;
     /** Live demos beside the words, one at a time. */
     demos?: readonly LiveDemo[];
-    /** The logos under the demos, each with its page. */
-    frameworks?: readonly { label: string; logo: string; href: string }[];
     /** One quiet line under all of it: who builds with FusionCharts. */
     brands?: { line: string; names: readonly string[] };
   };

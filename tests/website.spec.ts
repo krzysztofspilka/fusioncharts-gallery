@@ -353,3 +353,14 @@ test("a device too slow for the shapes gets the still pictures", async ({ page }
   await expect(page.locator(".web")).toHaveAttribute("data-still", "", { timeout: 60_000 });
   await expect(page.locator(".web-hero img.web-still")).toHaveCSS("opacity", "1");
 });
+
+test("the live charts of the opening stay inside the screen, with all of their outline", async ({ page }) => {
+  for (const width of [320, 390, 1117, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await visit(page, ROUTES.home);
+    const card = (await page.locator(".web-live").boundingBox())!;
+    // The block behind the card reaches 8px further.
+    expect(card.x, `at ${width}px`).toBeGreaterThanOrEqual(8);
+    expect(card.x + card.width + 8, `at ${width}px`).toBeLessThanOrEqual(width);
+  }
+});
