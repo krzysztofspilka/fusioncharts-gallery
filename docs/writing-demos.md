@@ -35,6 +35,8 @@ The text is in `src/lib/catalog/content/*.ts`, one entry per demo:
 
 A demo that shows a feature, such as rotated labels or a trend line, defines the feature in its first sentence and names the chart type it belongs to.
 
+A bar or column chart has at least five bars, as three or four look thin. A line with 16 points or fewer in view shows a dot on each value, which `src/lib/builders/dots.ts` adds by itself.
+
 ## Maps
 
 The text is in `src/lib/map-demos.ts`: `about` has two or three paragraphs in the same order, `elements` lists the layers and charts, and `bestFor` lists the industries. `fit` says in one or two sentences what FusionCharts provides for this kind of map.

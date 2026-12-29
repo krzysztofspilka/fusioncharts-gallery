@@ -225,7 +225,7 @@ const errorBar: Builder = (ctx) => {
   const { meta } = ctx;
   const set = need(XY_ESTIMATES, meta.slug);
   const { categories: cats, detail, estimates } = set.data;
-  const colours = [ctx.palette[3], ctx.palette[5], ctx.palette[2], ctx.palette[1]];
+  const colours = [ctx.palette[3], ctx.palette[5], ctx.palette[2], ctx.palette[1], ctx.palette[0]];
   const y = plain(set.copy.yAxis);
   return {
     config: {

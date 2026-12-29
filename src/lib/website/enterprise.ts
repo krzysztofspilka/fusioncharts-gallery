@@ -77,7 +77,7 @@ export const ENTERPRISE: WebsitePage = {
       id: "accessibility",
       heading: "Charts everyone can read",
       text: "Put the mouse away and try this one. Go in with Tab, then move with the arrow keys.",
-      data: "World records in the four jumps, for men and women, with patterns as well as colors",
+      data: "World records in five field events, for men and women, with patterns as well as colors",
       link: { label: "Read about accessibility", href: ROUTES.accessibility },
       tone: "sky",
     },
@@ -252,7 +252,7 @@ export const ACCESSIBILITY: WebsitePage = {
       id: "try",
       heading: "Put the mouse away",
       text: "Go into this chart with Tab, then move with the arrow keys. The line below shows the words for each stop.",
-      data: "World records in the four jumps, for men and women, with patterns as well as colors",
+      data: "World records in five field events, for men and women, with patterns as well as colors",
     },
     {
       kind: "points",

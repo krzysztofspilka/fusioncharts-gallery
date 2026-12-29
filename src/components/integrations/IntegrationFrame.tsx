@@ -8,6 +8,8 @@ import { installWith, runnersFor } from "@/lib/integrations/install";
 import { DOCS_URL } from "@/lib/site";
 
 interface Props {
+  /** The id of the card's place, in a guide that has other cards. */
+  anchor?: string;
   title: string;
   /** Who the demo's figures come from. */
   sources: readonly { name: string; url: string }[];
@@ -30,7 +32,7 @@ interface Props {
 const DOCS = { label: "FusionCharts", url: DOCS_URL };
 
 /** An integration page's card: its demo, its files with a tab for each, and what to install. */
-export function IntegrationFrame({ title, sources, goal, steps, install, files, shared, data, inset, links, children }: Props) {
+export function IntegrationFrame({ anchor, title, sources, goal, steps, install, files, shared, data, inset, links, children }: Props) {
   const code = useMemo(
     () => [...files.map((file) => ({ id: file.name, label: file.name.split("/").pop()!, files: [file] })), ...(shared.length > 0 ? [{ id: "shared", label: "Shared files", files: shared }] : [])],
     [files, shared],
@@ -46,7 +48,7 @@ export function IntegrationFrame({ title, sources, goal, steps, install, files, 
   }, [title, goal, steps, install, files, shared, data, links]);
 
   return (
-    <ExampleFrame title={title} source={sources.length > 0 && <Sources from={sources} />} inset={inset} code={() => <FilesPanel label="File" tabs={code} />} install={(_mode, way) => <FilesPanel label="Package manager" tabs={ways} way={way} />} links={links}>
+    <ExampleFrame anchor={anchor} title={title} source={sources.length > 0 && <Sources from={sources} />} inset={inset} code={() => <FilesPanel label="File" tabs={code} />} install={(_mode, way) => <FilesPanel label="Package manager" tabs={ways} way={way} />} links={links}>
       {children}
     </ExampleFrame>
   );

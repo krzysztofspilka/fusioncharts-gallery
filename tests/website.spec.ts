@@ -287,7 +287,7 @@ test("the chart on the Accessibility page works from the keyboard and says what 
   await expect(part.locator('[role="img"]').first()).toBeVisible({ timeout: 30_000 });
   const heard = part.locator(".web-heard p");
   await part.locator("svg[tabindex]").first().focus();
-  await expect(heard).toContainText("World records in the four jumps");
+  await expect(heard).toContainText("World records in five field events");
   const top = await page.evaluate(() => scrollY);
   await page.keyboard.press("Tab");
   await expect(heard).toContainText("Men for Event High jump is 2.45 m");

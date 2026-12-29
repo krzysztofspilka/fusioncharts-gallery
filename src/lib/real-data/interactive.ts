@@ -239,6 +239,7 @@ export const INTERACTIVE_SHAPES = {
         { label: "Total", hue: 1 },
       ],
       parents: [
+        { id: "c19", label: "19th century", span: "1801–1900", hue: 1, values: [87, 92, 63] },
         { id: "c20", label: "20th century", span: "1901–2000", hue: 3, values: [78, 79, 71] },
         { id: "c21", label: "21st century", span: "2001–2100", hue: 0, values: [77, 79, 68] },
         { id: "c22", label: "22nd century", span: "2101–2200", hue: 4, values: [79, 91, 65] },
@@ -248,10 +249,12 @@ export const INTERACTIVE_SHAPES = {
     note: "Annular and hybrid eclipses share a column, because canons sort a few borderline eclipses differently. The 22nd and 23rd centuries are predictions.",
     sources: [
       { name: "NASA: Five Millennium Catalog of Solar Eclipses", url: "https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html" },
+      { name: "NASA: solar eclipses of 1801 to 1900", url: "https://eclipse.gsfc.nasa.gov/SEcat5/SE1801-1900.html" },
       { name: "NASA: solar eclipses of 1901 to 2000", url: "https://eclipse.gsfc.nasa.gov/SEcat5/SE1901-2000.html" },
       { name: "NASA: solar eclipses of 2001 to 2100", url: "https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html" },
       { name: "NASA: solar eclipses of 2101 to 2200", url: "https://eclipse.gsfc.nasa.gov/SEcat5/SE2101-2200.html" },
       { name: "NASA: solar eclipses of 2201 to 2300", url: "https://eclipse.gsfc.nasa.gov/SEcat5/SE2201-2300.html" },
+      { name: "US Naval Observatory: solar eclipses by year", url: "https://aa.usno.navy.mil/api/eclipses/solar/year?year=1801" },
       { name: "Paris Observatory IMCCE: Opale eclipse service", url: "https://opale.imcce.fr/webservices/eclipse/" },
       { name: "HM Nautical Almanac Office: Eclipses Online, archived", url: "https://web.archive.org/cdx/search/cdx?url=astro.ukho.gov.uk/eclipse/*" },
     ],

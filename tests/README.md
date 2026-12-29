@@ -36,6 +36,8 @@ pnpm test:unit:watch   # while you work
 | `unit/data-sources.test.ts` | The live data sources in the docs. Each card stands in the guide and section it names, once. It has short words, its code in every framework and sample files of this site, and the rows a demo parses itself are read right. The Markdown twins carry the code and the samples. The sample feed gives the same answer from the Astro endpoint and from the edge function |
 | `unit/integrations.test.ts` | The integrations: each has short copy, one page of the docs and a place in its Markdown twin. The code the cards show exists, the example projects share the same chart files, no demo is older than its project, and the figures match the confirmed data, in the projects that keep them as CSV or JSON too |
 | `unit/catalog-data.test.ts` | The catalog covers every chart type, and every builder and snippet is whole. Real demos ignore the seed and cite two sources or more, and simulated ones say so |
+| `unit/chart-fullness.test.ts` | Every bar and column chart has at least five bars, and a line with few points shows a dot on each |
+| `unit/frame-address.test.ts` | The address that opens a card at one tab, and the one inside it |
 | `unit/demo-texts.test.ts` | The text under every demo against the rules of `docs/writing-demos.md`: its shape, its voice and the length of its lists |
 | `unit/chart-question.test.ts` | The heading over a demo's description asks what the chart is, with every word of its name |
 | `unit/families.test.ts` | Which chart types are built from which. Every variant sits in one family, and a parent goes by its full name |

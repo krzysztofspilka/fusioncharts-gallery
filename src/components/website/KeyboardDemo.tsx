@@ -25,7 +25,7 @@ export function KeyboardDemo() {
             yAxisName: copy.yAxis,
             numberSuffix: copy.suffix,
             // Room above the tallest column for its number. On a phone the numbers would run into each other.
-            yAxisMaxValue: 25,
+            yAxisMaxValue: 30,
             showValues: matchMedia("(min-width: 48rem)").matches ? 1 : 0,
             usePattern: 1,
             accessibility: 1,

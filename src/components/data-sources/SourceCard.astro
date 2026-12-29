@@ -15,8 +15,8 @@ const { name, demo, try: hint, steps } = sourceCard(slug);
 const { data } = dataSourceCode(slug, "light");
 ---
 
-<div class="doc-card" data-source-demo={slug}>
-  <DataSourceFrame client:visible={{ rootMargin: "400px" }} slug={slug} title={name} hint={hint} steps={steps} data={data && withBase(data)}>
+<div id={`demo-${slug}`} class="doc-card" data-source-demo={slug}>
+  <DataSourceFrame client:visible={{ rootMargin: "400px" }} slug={slug} anchor={`demo-${slug}`} title={name} hint={hint} steps={steps} data={data && withBase(data)}>
     <DataSourceDemo kind={demo} />
   </DataSourceFrame>
 </div>

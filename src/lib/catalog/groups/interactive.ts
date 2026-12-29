@@ -52,6 +52,7 @@ export const interactive: ChartGroup = {
       packs: ["charts"],
       variant: "drilldown",
       blurb: "Click a column to open the detail behind it",
+      minWidth: 460,
       tags: ["drill-down", "LinkedCharts", "interactive", "hierarchy", "exploration"],
       related: ["column-chart", "bar-chart", "multi-level-pie", "sunburst", "tree-map", "waterfall"],
     },

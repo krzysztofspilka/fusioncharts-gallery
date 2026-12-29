@@ -11,6 +11,8 @@ import type { ChartMode } from "@/lib/skins";
 
 interface Props {
   slug: string;
+  /** The id of the card's place on its page. */
+  anchor: string;
   title: string;
   /** What the reader does with the demo. */
   hint: string;
@@ -25,10 +27,11 @@ interface Props {
 const DATA_ENGINE = "https://www.fusioncharts.com/dev/fusioncharts-aspnet-visualization/data-engine/data-source-data-engine";
 
 /** A data source's card: the live demo, its code in every framework, and what to install. */
-export function DataSourceFrame({ slug, title, hint, steps = [], data, children }: Props) {
+export function DataSourceFrame({ slug, anchor, title, hint, steps = [], data, children }: Props) {
   const { source, server, alone } = dataSourceCode(slug, "light", useCsvSetup());
   return (
     <ExampleFrame
+      anchor={anchor}
       title={title}
       hint={hint}
       code={(mode) => (server ? <FilesPanel label="File" tabs={server.map((file) => ({ id: file.name, label: file.name, files: [file] }))} /> : <ChartCode slug={slug} mode={mode} />)}

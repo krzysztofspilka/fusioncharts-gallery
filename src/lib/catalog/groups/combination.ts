@@ -98,6 +98,8 @@ export const combination: ChartGroup = {
       type: "msstackedcolumn2dlinedy",
       packs: ["charts"],
       blurb: "Clusters of stacked columns plus a line on a second axis",
+      phoneAspect: "4/5",
+      minWidth: 520,
       tags: ["stacked", "grouped", "dual-axis", "columns + line", "composition"],
     },
     {
@@ -106,6 +108,8 @@ export const combination: ChartGroup = {
       type: "msstackedcolumn2dsplinedy",
       packs: ["msstackedcolumn2dsplinedy"],
       blurb: "Clusters of stacked columns plus a spline on a second axis",
+      phoneAspect: "4/5",
+      minWidth: 520,
       tags: ["stacked", "grouped", "spline", "dual-axis", "composition"],
     },
     {

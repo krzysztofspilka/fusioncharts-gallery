@@ -24,10 +24,11 @@ if (kind === "project" && !build) throw new Error(`No demo for "${slug}". Build 
 const opens = integrationHref(slug).startsWith(sectionHref("integrations"));
 ---
 
-<div class="doc-card" data-integration-demo={slug}>
+<div id={`demo-${slug}`} class="doc-card" data-integration-demo={slug}>
   {opens && <h2 class="sr-only">Demo</h2>}
   <IntegrationFrame
     client:visible={{ rootMargin: "400px" }}
+    anchor={opens ? undefined : `demo-${slug}`}
     title={`FusionCharts with ${name}`}
     sources={dataSources(integration)}
     goal={`${line}.`}

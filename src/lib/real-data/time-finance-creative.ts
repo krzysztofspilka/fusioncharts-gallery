@@ -20,12 +20,17 @@ export const TIME_FINANCE_CREATIVE = {
     data: {
       steps: [
         {
-          label: "Revenue",
+          label: "Main taxes",
           parts: [
             { name: "Income tax", value: 2845.53 },
             { name: "Payroll taxes", value: 1811.79 },
+          ],
+        },
+        {
+          label: "Other revenue",
+          parts: [
             { name: "Corporate tax", value: 381.41 },
-            { name: "Other revenue", value: 364.59 },
+            { name: "Other receipts", value: 364.59 },
           ],
         },
         {
@@ -37,13 +42,13 @@ export const TIME_FINANCE_CREATIVE = {
           ],
         },
         {
-          label: "Other costs",
+          label: "Defense, interest",
           parts: [
             { name: "Defense", value: -916.84 },
             { name: "Interest", value: -1142.28 },
-            { name: "Other programs", value: -1890.46 },
           ],
         },
+        { label: "Other costs", parts: [{ name: "Other programs", value: -1890.46 }] },
       ],
       total: { label: "Deficit", detail: "Revenue minus spending" },
     } satisfies FlowSteps,

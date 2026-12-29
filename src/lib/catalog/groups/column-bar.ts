@@ -42,8 +42,8 @@ export const columnBar: ChartGroup = {
       type: "stackedcolumn2d",
       packs: ["charts"],
       blurb: "Show part-to-whole and category totals together",
+      minWidth: 560,
       tags: ["stacked", "part-to-whole", "composition", "totals", "cumulative"],
-      minWidth: 440,
     },
     {
       slug: "stacked-bar",
@@ -59,6 +59,8 @@ export const columnBar: ChartGroup = {
       type: "msstackedcolumn2d",
       packs: ["charts"],
       blurb: "Grouped clusters where every bar is itself a stack",
+      phoneAspect: "4/5",
+      minWidth: 500,
       tags: ["grouped + stacked", "multi-series stacked", "composition", "part-to-whole", "dataset-of-datasets"],
     },
     {
@@ -76,6 +78,7 @@ export const columnBar: ChartGroup = {
       packs: ["overlappedcolumn2d"],
       phoneAspect: "4/5",
       blurb: "Series drawn on top of each other, such as target and actual",
+      minWidth: 440,
       tags: ["overlapped", "target vs actual", "comparison", "columns", "benchmark"],
     },
     {
@@ -218,6 +221,7 @@ export const columnBar: ChartGroup = {
       packs: ["charts"],
       variant: "stack100column",
       blurb: "Compare shares when totals differ",
+      phoneAspect: "4/5",
       tags: ["100% stacked", "share", "part-to-whole", "composition", "percentage"],
       related: ["stacked-column", "100-stacked-bar", "100-stacked-area", "marimekko", "stacked-grouped-column", "pie-chart"],
     },
@@ -238,6 +242,7 @@ export const columnBar: ChartGroup = {
       packs: ["charts"],
       variant: "patterned",
       blurb: "Tell series apart by pattern as well as color",
+      minWidth: 540,
       tags: ["pattern", "accessibility", "color-blind", "print", "texture"],
       related: ["multi-series-column", "overlapped-column", "column-chart", "stacked-column", "data-labels", "negative-columns"],
     },

@@ -30,17 +30,16 @@ export interface Axes {
   axes: readonly { title: string; suffix: string; series: Series }[];
 }
 
-const KAKAPO: readonly Source[] = [
-  { name: "NZ Department of Conservation: a new milestone, 2026", url: "https://www.doc.govt.nz/news/media-releases/2026-media-releases/kakapo-population-reaches-new-milestone/" },
-  { name: "Otago Daily Times (RNZ): population soars to 325, 2026", url: "https://www.odt.co.nz/news/national/delight-as-kakapo-population-soars-to-325-q5a6d7mj" },
-  {
-    name: "NZ Department of Conservation: a bumper season, 2022",
-    url: "https://www.doc.govt.nz/news/media-releases/2022-media-releases/bumper-breeding-season-boosts-kakapo-population/",
-  },
-  { name: "Otago Daily Times (Reuters): population boost, 2022", url: "https://odt.co.nz/news/national/big-population-boost-kakapo" },
-  { name: "RNZ: a new high of 213 birds, 2019", url: "https://www.rnz.co.nz/news/ourchangingworld/547124/kakapo-population-hits-new-high-of-213-birds" },
-  { name: "1News: record after a bumper season, 2019", url: "https://www.1news.co.nz/2019/09/17/kakapo-population-reaches-record-after-bumper-breeding-season-despite-infection" },
-  { name: "RNZ: the voice of the kākāpō, 2020", url: "https://www.rnz.co.nz/news/ourchangingworld/547190/voice-of-the-kakapo-8-success" },
+const LYNX: readonly Source[] = [
+  { name: "MITECO: the 2020 census", url: "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2021/05/la_poblacion_de_lincesibericosalcanzasumaximohistoricoconmasdeun.html" },
+  { name: "La Vanguardia: 414 births in 2020", url: "https://www.lavanguardia.com/natural/fauna-flora/20210528/7487067/poblacion-lince-multiplico-12-2002.html" },
+  { name: "LIFE Lynxconnect: the censuses since 2021", url: "https://lifelynxconnect.eu/censos/" },
+  { name: "Spanish Government press office: the 2021 census", url: "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transicion-ecologica/paginas/2022/170622-linceiberico.aspx" },
+  { name: "Fundación Biodiversidad: the 2022 census", url: "https://fundacion-biodiversidad.es/en/notas_de_prensa_mite/the-population-of-iberian-lynxes-reaches-its-all-time-high-1668-specimens/" },
+  { name: "El Libre: 563 births in 2022", url: "https://ellibre.es/la-poblacion-de-linces-ibericos-alcanza-su-maximo-historico-1-668-ejemplares/" },
+  { name: "MITECO: the 2023 census", url: "https://www.miteco.gob.es/es/prensa/ultimas-noticias/2024/mayo/la-poblacion-de-lince-iberico-supero-los-2-000-ejemplares-en-202.html" },
+  { name: "MITECO: the 2024 census", url: "https://www.miteco.gob.es/en/prensa/ultimas-noticias/2025/mayo/la-poblacion-de-linces-ibericos-crecio-un-19--en-2024-respecto-a.html" },
+  { name: "MITECO: 2025 census report", url: "https://www.miteco.gob.es/content/dam/miteco/es/prensa/junio-2026/Informe%20censo%20lince%202025_para%20web.pdf" },
 ];
 
 const NORWAY: readonly Source[] = [
@@ -156,16 +155,16 @@ const CHESS_NOTE = "Classical games only: four matches went on to rapid tiebreak
  */
 export const COMBINATION: Readonly<Record<string, Real<Combo>>> = {
   "combination-chart": {
-    copy: { caption: "The kākāpō comeback: 51 birds to 325", source: ["NZ Department of Conservation", "RNZ"], xAxis: "Breeding season", yAxis: "Kākāpō (birds)" },
+    copy: { caption: "The Iberian lynx more than doubled in five years", source: ["MITECO", "LIFE Lynxconnect"], xAxis: "Census year", yAxis: "Iberian lynx" },
     data: {
-      categories: ["1995 (start)", "2019", "2022", "2026"],
+      categories: ["2020", "2021", "2022", "2023", "2024", "2025"],
       series: [
-        { name: "Chicks added", plot: "column", values: [null, 71, 55, 90] },
-        { name: "Population after the season", plot: "line", values: [51, 213, 252, 325] },
+        { name: "Cubs born", plot: "column", values: [414, 500, 563, 722, 844, 952] },
+        { name: "All lynx", plot: "line", values: [1111, 1365, 1668, 2021, 2401, 2663] },
       ],
     },
-    note: "Chicks join the official count at 150 days old. Kākāpō don't breed every year, so the seasons are years apart.",
-    sources: KAKAPO,
+    note: "One census covers Spain and Portugal each year. All lynx includes the cubs born that year.",
+    sources: LYNX,
   },
   "dual-axis": {
     copy: { caption: "Norway: new cars going electric", source: ["OFV", "Statistics Norway"], xAxis: "Year", yAxis: "New battery-electric cars", suffix: "K", range: { min: 0, max: 200, steps: 4 } },
@@ -178,27 +177,17 @@ export const COMBINATION: Readonly<Record<string, Real<Combo>>> = {
     sources: NORWAY,
   },
   "combination-3d": {
-    copy: { caption: "Kākāpō: how each breeding season adds up", source: ["NZ Department of Conservation", "RNZ"], xAxis: "Breeding season", yAxis: "Kākāpō (birds)" },
+    copy: { caption: "Iberian lynx: how each year's cubs add up", source: ["MITECO", "LIFE Lynxconnect"], xAxis: "Census year", yAxis: "Iberian lynx" },
     data: {
-      categories: ["2019", "2022", "2026"],
+      categories: ["2020", "2021", "2022", "2023", "2024", "2025"],
       series: [
-        { name: "Chicks added", plot: "column", values: [71, 55, 90] },
-        { name: "Population after the season", plot: "line", values: [213, 252, 325] },
-        { name: "Birds from earlier seasons", plot: "area", values: [142, 197, 235] },
+        { name: "Cubs born", plot: "column", values: [414, 500, 563, 722, 844, 952] },
+        { name: "All lynx", plot: "line", values: [1111, 1365, 1668, 2021, 2401, 2663] },
+        { name: "Adults and young adults", plot: "area", values: [697, 865, 1105, 1299, 1557, 1711] },
       ],
     },
-    note: "Birds from earlier seasons is the population after the season less that season's chicks. Chicks join the count at 150 days old.",
-    sources: [
-      { name: "NZ Department of Conservation: a new milestone, 2026", url: "https://www.doc.govt.nz/news/media-releases/2026-media-releases/kakapo-population-reaches-new-milestone/" },
-      { name: "Otago Daily Times (RNZ): from 235 birds to 325, 2026", url: "https://www.odt.co.nz/news/national/delight-as-kakapo-population-soars-to-325-q5a6d7mj" },
-      {
-        name: "NZ Department of Conservation: from 197 to 252, 2022",
-        url: "https://www.doc.govt.nz/news/media-releases/2022-media-releases/bumper-breeding-season-boosts-kakapo-population/",
-      },
-      { name: "Otago Daily Times: population boost, 2022", url: "https://odt.co.nz/news/national/big-population-boost-kakapo" },
-      { name: "RNZ: a new high of 213 birds, 2019", url: "https://www.rnz.co.nz/news/ourchangingworld/547124/kakapo-population-hits-new-high-of-213-birds" },
-      { name: "1News: record after a bumper season, 2019", url: "https://www.1news.co.nz/2019/09/17/kakapo-population-reaches-record-after-bumper-breeding-season-despite-infection" },
-    ],
+    note: "One census covers Spain and Portugal each year. Adults and young adults are all lynx less the cubs born that year.",
+    sources: LYNX,
   },
   "dual-axis-3d": {
     copy: { caption: "Norway's new cars: electric against the rest", source: ["OFV", "Statistics Norway"], xAxis: "Year", yAxis: "New cars registered", suffix: "K", range: { min: 0, max: 200, steps: 4 } },
@@ -320,35 +309,35 @@ export const COMBINATION: Readonly<Record<string, Real<Combo>>> = {
 const NOBEL: Real<GroupedCombo> = {
   copy: { caption: "Women among Nobel science laureates", source: ["Nobel Prize Outreach", "Wikipedia"], xAxis: "Decade", yAxis: "Laureates", range: { min: 0, max: 40, steps: 4 } },
   data: {
-    categories: ["1990s", "2000s", "2010s", "2020–2026"],
+    categories: ["1980s", "1990s", "2000s", "2010s", "2020–2026"],
     groups: [
       {
         name: "Physics",
         stacks: [
-          { name: "Women", values: [0, 0, 1, 2] },
-          { name: "Men", values: [22, 28, 25, 16] },
+          { name: "Women", values: [0, 0, 0, 1, 2] },
+          { name: "Men", values: [22, 22, 28, 25, 16] },
         ],
       },
       {
         name: "Chemistry",
         stacks: [
-          { name: "Women", values: [0, 1, 1, 3] },
-          { name: "Men", values: [18, 24, 26, 15] },
+          { name: "Women", values: [0, 0, 1, 1, 3] },
+          { name: "Men", values: [21, 18, 24, 26, 15] },
         ],
       },
       {
         name: "Medicine",
         stacks: [
-          { name: "Women", values: [1, 4, 2, 2] },
-          { name: "Men", values: [19, 22, 22, 14] },
+          { name: "Women", values: [3, 1, 4, 2, 2] },
+          { name: "Men", values: [20, 19, 22, 22, 14] },
         ],
       },
     ],
-    rate: { name: "Women's share", axis: "Women's share of laureates", suffix: "%", range: { min: 0, max: 20 }, values: [1.7, 6.3, 5.2, 13.5] },
+    rate: { name: "Women's share", axis: "Women's share of laureates", suffix: "%", range: { min: 0, max: 20 }, values: [4.5, 1.7, 6.3, 5.2, 13.5] },
   },
   note: "2020–2026 covers seven years, not ten. A laureate who won twice in one field is counted twice.",
   sources: [
-    { name: "Nobel Prize Outreach: physics prizes since 1990", url: "https://api.nobelprize.org/2.1/nobelPrizes?limit=200&nobelPrizeYear=1990&yearTo=2026&nobelPrizeCategory=phy" },
+    { name: "Nobel Prize Outreach: physics prizes since 1980", url: "https://api.nobelprize.org/2.1/nobelPrizes?limit=200&nobelPrizeYear=1980&yearTo=2026&nobelPrizeCategory=phy" },
     { name: "Wikipedia: Nobel laureates in Physics", url: "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics" },
     { name: "Wikipedia: Nobel laureates in Chemistry", url: "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry" },
     { name: "Wikipedia: Nobel laureates in Physiology or Medicine", url: "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physiology_or_Medicine" },

@@ -254,7 +254,7 @@
     /* The room at both edges of the window. */
     --gutter: clamp(1.25rem, 4.4vw, 5rem);
     /* The air between the bar and a page, and over the list beside it. */
-    --page-top: clamp(1.75rem, 3.4vw, 3.25rem);
+    --page-top: 1.625rem;
   }
   /* With a mouse everything is a little smaller: text, room and controls together. Fingers and small screens keep the full size. */
   @media (pointer: fine) {

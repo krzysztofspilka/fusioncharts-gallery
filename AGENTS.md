@@ -59,7 +59,7 @@ CI (`.github/workflows/ci.yml`) first checks that `THIRD-PARTY-NOTICES.md` is up
 | A Charts or Stock demo | The entry in `src/lib/catalog/groups/<group>.ts`, its copy in `src/lib/catalog/content/<group>.ts` |
 | A demo's chart and data table | Its builder in `src/lib/builders/`. Real data is in `src/lib/real-data/`, and its research in `docs/real-world-data/` |
 | The text under a demo | `src/lib/catalog/content/` for charts and stock, `src/lib/map-demos.ts` for maps. [`docs/writing-demos.md`](docs/writing-demos.md) says how to write it |
-| The demo page and the chart card | `src/components/charts/`: `ChartDemoPage.astro`, `ChartFrame.tsx`, and `FrameParts.tsx` for the toolbar every chart and map card shares |
+| The demo page and the chart card | `src/components/charts/`: `ChartDemoPage.astro`, `ChartFrame.tsx`, and `FrameParts.tsx` for the toolbar every chart and map card shares. `src/lib/frame-address.ts` keeps the open tab and sub-tab in the address, as in `?view=code&tab=typescript` |
 | The Code, Install and AI prompt tabs | `src/lib/chart-export.ts`, with `react-snippet.ts`, `svelte-snippet.ts` and `ai-prompt.ts` beside it |
 | Gallery tiles | `src/lib/thumbs/`, served by `src/pages/thumbs/[mode]/[slug].svg.ts` |
 | Loading FusionCharts | `src/lib/fusion.ts`, the map CDN in `src/lib/cdn.ts`, and `src/components/FusionRender.tsx`. `src/components/charts/ChartsOnPage.astro` goes on every page that draws charts and starts the load early, and `src/lib/chart-preload.ts` adds its preload link at build time |

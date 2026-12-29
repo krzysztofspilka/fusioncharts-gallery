@@ -3,6 +3,7 @@ import { datasets } from "@/lib/data";
 import { gallerySkin, novaTokens, type ChartMode } from "@/lib/skins";
 import { cartesianBuilders, cartesianVariants } from "@/lib/builders/cartesian";
 import { combinationBuilders, combinationVariants } from "@/lib/builders/combination";
+import { withDots } from "@/lib/builders/dots";
 import { distributionBuilders, distributionVariants } from "@/lib/builders/distribution";
 import { gaugeBuilders, gaugeVariants, realtimeVariant } from "@/lib/builders/gauges";
 import { mapVariants } from "@/lib/builders/maps";
@@ -121,7 +122,8 @@ function buildFresh(slug: string, mode: ChartMode, seed: number): Demo | null {
   if (!meta || !builder) return null;
   const { palette, tone, ink } = novaTokens(mode);
   const skin = ONE_COLOUR.has(meta.type) ? { ...gallerySkin(mode), paletteColors: palette.join(",") } : gallerySkin(mode);
-  return builder({ meta, mode, skin, d: datasets(seed), palette, tone, ink });
+  const demo = builder({ meta, mode, skin, d: datasets(seed), palette, tone, ink });
+  return { ...demo, config: withDots(demo.config) };
 }
 
 export function buildChart(slug: string, mode: ChartMode, seed = 0): ChartConfig | null {

@@ -586,15 +586,16 @@ export const XY_ESTIMATES: Readonly<Record<string, Real<Estimates>>> = {
       range: { min: 0, max: 100, steps: 5 },
     },
     data: {
-      categories: ["Microwave background", "Red giants", "Cepheids", "Gravitational waves"],
+      categories: ["Microwave background", "Red giants", "Cepheids", "Lensed quasars", "Gravitational waves"],
       detail: {
         head: "Measurement",
-        values: ["Cosmic microwave background (Planck)", "Red giant stars (CCHP)", "Cepheid stars (SH0ES)", "Gravitational waves (GW170817)"],
+        values: ["Cosmic microwave background (Planck)", "Red giant stars (CCHP)", "Cepheid stars (SH0ES)", "Quasars seen through a gravitational lens (H0LiCOW)", "Gravitational waves (GW170817)"],
       },
       estimates: [
         { value: 67.4, plus: 0.5, minus: 0.5 },
         { value: 69.8, plus: 1.7, minus: 1.7 },
         { value: 73.04, plus: 1.04, minus: 1.04 },
+        { value: 73.3, plus: 1.7, minus: 1.8 },
         { value: 70, plus: 12, minus: 8 },
       ],
     },
@@ -603,6 +604,8 @@ export const XY_ESTIMATES: Readonly<Record<string, Real<Estimates>>> = {
       { name: "Planck Collaboration (2018), arXiv", url: "https://arxiv.org/abs/1807.06209" },
       { name: "Freedman (2021): red giants, arXiv", url: "https://arxiv.org/abs/2106.15656" },
       { name: "Riess et al. (2022): Cepheids, arXiv", url: "https://arxiv.org/abs/2112.04510" },
+      { name: "Wong et al. (2020): lensed quasars, arXiv", url: "https://arxiv.org/abs/1907.04869" },
+      { name: "NASA: lensed quasars measure the expansion", url: "https://science.nasa.gov/missions/hubble/cosmic-magnifying-glasses-yield-independent-measure-of-universes-expansion/" },
       { name: "Abbott et al. (2017): GW170817, arXiv", url: "https://arxiv.org/abs/1710.05835" },
       { name: "Particle Data Group (2024): cosmological parameters", url: "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-cosmological-parameters.pdf" },
     ],

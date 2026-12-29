@@ -8,6 +8,8 @@ Only open sources are used: data that is free to reuse, or plain facts. Never cr
 
 This folder holds the research, one Markdown file per group, and this file explains how the data reaches the charts. Read it before you move a group onto real data. Column & Bar is the worked example: read `src/lib/real-data/column-bar.ts` and the builders it feeds.
 
+On 29 December 2026 the bar and column charts with three or four bars got more. [`more-bars.md`](more-bars.md) has those numbers and their sources, and wins over the older tables.
+
 | Group | Research | Data module | State |
 | --- | --- | --- | --- |
 | Column & Bar | `column-bar.md` | `src/lib/real-data/column-bar.ts` | Done |

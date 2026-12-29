@@ -10,7 +10,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { useCodeFramework } from "@/lib/code-framework";
 import { FusionChart } from "@/components/charts/FusionChart";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { CodePanel, COVER, FooterButton, FooterLink, framePanel, framePanelId, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
+import { CardViewContext, CodePanel, COVER, FooterButton, FooterLink, framePanel, framePanelId, FrameToolbar, InstallPanel, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
 import { useScrollsSideways } from "@/lib/use-scrolls-sideways";
 import type { ChartMode } from "@/lib/skins";
 import { ExternalIcon } from "@/components/Icon";
@@ -115,7 +115,7 @@ export function ChartFrame({ slug }: { slug: string }) {
   // The chart, its code and its install steps follow the chart theme the user picked in the toolbar.
   const { choice, mode, site, choose } = useChartTheme();
   const meta = getChart(slug);
-  const { tab, setTab, way } = useFrameTabs();
+  const { tab, setTab, way, view } = useFrameTabs();
   const [full, setFull] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
   const dataId = useId();
@@ -229,6 +229,7 @@ export function ChartFrame({ slug }: { slug: string }) {
   const imageInside = scrolls && !meta.grid && !drawFailed;
 
   return (
+    <CardViewContext value={view}>
     <section
       ref={card}
       className={cn(
@@ -366,6 +367,7 @@ export function ChartFrame({ slug }: { slug: string }) {
         </div>
       )}
     </section>
+    </CardViewContext>
   );
 }
 

@@ -128,7 +128,7 @@ export const gaugesContent: Record<string, ChartContent> = {
   },
   "radial-bar": {
     description:
-      "A radial bar chart shows several percentages as rings around a common center. The angle that a ring covers represents its share of the full scale, and a complete ring represents 100%.\n\nThis example compares daylight on 21 June 2026 in four cities. In Singapore, the Sun is above the horizon for about half of the day. In Tromsø, the Sun does not set, so the ring is complete.\n\nThe length of a ring depends on its distance from the center, so only the angles are comparable. The complete ring of Tromsø, for example, is the innermost and the shortest. A bar chart is a better choice for an exact comparison.",
+      "A radial bar chart shows several percentages as rings around a common center. The angle that a ring covers represents its share of the full scale, and a complete ring represents 100%.\n\nThis example compares daylight on 21 June 2026 in five cities. In Singapore, the Sun is above the horizon for about half of the day. In Tromsø, the Sun does not set, so the ring is complete.\n\nThe length of a ring depends on its distance from the center, so only the angles are comparable. The complete ring of Tromsø, for example, is the innermost and the shortest. A bar chart is a better choice for an exact comparison.",
     components: [
       "Rings: one for each city, with an angle that represents the share of daylight",
       "Tracks: pale circles behind the rings that represent 24 hours",

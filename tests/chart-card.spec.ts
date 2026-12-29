@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { chartHref, groupOf } from "@/lib/catalog";
+import { sourceHref } from "@/lib/data-sources/cards";
 import { buildChart } from "@/lib/builders";
 import { mapDemoHref } from "@/lib/map-demos";
 import { ASSISTANTS } from "@/lib/ai-assistants";
@@ -277,6 +278,63 @@ test.describe("Build with AI", () => {
     await opened.close();
     await expect(page.getByText("This prompt is too long for a link, so it is copied. Paste it into Claude.")).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(whole);
+  });
+});
+
+test.describe("a link to the view on screen", () => {
+  /** Copies the card's link with its button, and gives what was copied. */
+  async function copied(page: Page, card: Locator) {
+    await card.getByRole("button", { name: "Copy link to this view" }).click();
+    await expect(card.getByRole("button", { name: "Link copied" })).toBeVisible();
+    return page.evaluate(() => navigator.clipboard.readText());
+  }
+
+  test.beforeEach(({ context }) => context.grantPermissions(["clipboard-read", "clipboard-write"]));
+
+  test("the address and the share button follow the tab and the one inside it, and open them again", async ({ page }) => {
+    await visit(page, demo("bar-chart"));
+    const card = page.locator("section.pop-card").first();
+    const tab = (name: string) => card.getByRole("tab", { name, exact: true });
+
+    await tab("Code").click();
+    await tab("TypeScript").click();
+    await expect(page).toHaveURL(/\?view=code&tab=typescript$/);
+    expect(await copied(page, card)).toBe(page.url());
+
+    await page.goto(page.url());
+    await expect(tab("Code")).toHaveAttribute("aria-selected", "true");
+    await expect(tab("TypeScript")).toHaveAttribute("aria-selected", "true");
+
+    await tab("Install").click();
+    await expect(page).toHaveURL(/\?view=install&tab=npm$/);
+    await tab("pnpm").click();
+    await expect(page).toHaveURL(/\?view=install&tab=pnpm$/);
+    await card.getByRole("button", { name: "Build with AI" }).click();
+    await expect(page).toHaveURL(/\?view=install&tab=prompt$/);
+
+    // The preview is what a page opens with, so its address says nothing.
+    await tab("Preview").click();
+    await expect(page).toHaveURL(new RegExp(`${withBase(demo("bar-chart"))}$`));
+  });
+
+  test("a map example opened at its code shows it once the map is drawn", async ({ page }) => {
+    await visit(page, `${mapDemoHref("outbreak")}?view=code&tab=angular`);
+    const card = page.locator("section.pop-card").first();
+    await expect(card.getByRole("tab", { name: "Angular", exact: true })).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
+    await expect(card.locator("pre").first()).toContainText("@angular/core");
+  });
+
+  test("a guide with several cards opens the one the link names", async ({ page }) => {
+    const [guide] = sourceHref("xml").split("#");
+    await visit(page, `${guide}?view=code&tab=javascript#demo-xml`);
+    const card = (slug: string) => page.locator(`[data-source-demo="${slug}"] section`);
+    await expect(card("xml").getByRole("tab", { name: "JavaScript", exact: true })).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
+    await expect(card("xml").getByRole("tab", { name: "Code", exact: true })).toBeInViewport();
+    // Its neighbor stays on the preview, and its own button copies a link to itself.
+    await card("json").scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-source-demo="json"] astro-island[ssr]')).toHaveCount(0, { timeout: 30_000 });
+    await expect(card("json").getByRole("tab", { name: "Preview", exact: true })).toHaveAttribute("aria-selected", "true");
+    expect(await copied(page, card("json"))).toMatch(new RegExp(`${withBase(guide)}#demo-json$`));
   });
 });
 

@@ -5,7 +5,7 @@ import { COMBINATION, COMBINATION_AXES, COMBINATION_GROUPED, type Combo, type Ra
 import { SCROLL_COMBI, SCROLL_STACKS } from "@/lib/real-data/scroll";
 import { XY_BINNED } from "@/lib/real-data/xy";
 
-const line = { lineThickness: "2.5", anchorRadius: "4", anchorBorderThickness: "2" };
+const line = { lineThickness: "2.5", anchorRadius: "5", anchorBorderThickness: "2" };
 const tip = { plotToolText: "<b>$seriesName</b><br/>$label: $dataValue" };
 const flat3d = { use3DLighting: "0", showCanvasBg: "0", canvasBgAlpha: "0", showCanvasBase: "0" };
 

@@ -41,7 +41,7 @@ for (const d of MAP_DEMOS) {
     // The example sits in a chart card: its tabs, the chart theme menu, share and fullscreen.
     await expect(page.getByRole("tablist", { name: "Map view" })).toBeVisible();
     await expect(page.getByLabel("Chart theme")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Copy link to this chart" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy link to this view" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Fullscreen" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "About this example" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "The charts behind it" })).toBeVisible();

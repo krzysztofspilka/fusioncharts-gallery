@@ -38,7 +38,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "multi-series-column": {
     description:
-      "A multi-series column chart, also called a grouped column chart, compares two or more data series across the same categories. Each category holds one column for every series, placed side by side. Readers compare the columns within a group first, and then the pattern across the groups.\n\nThis example compares the men's and women's world records in the four jumps. The difference grows with the distance, from 0.35 m in the high jump to 2.55 m in the triple jump.\n\nThe chart is clearest with two or three series. A multi-series line chart is easier to read for five or more.",
+      "A multi-series column chart, also called a grouped column chart, compares two or more data series across the same categories. Each category holds one column for every series, placed side by side. Readers compare the columns within a group first, and then the pattern across the groups.\n\nThis example compares the men's and women's world records in five field events. In the jumps the difference grows with the distance, from 0.35 m in the high jump to 2.55 m in the triple jump. In the shot put the records are close, because women use a lighter shot.\n\nThe chart is clearest with two or three series. A multi-series line chart is easier to read for five or more.",
     components: [
       "Column groups: one for each category, with a column for every series",
       "Series colors: one color for each series, repeated in every group",
@@ -93,7 +93,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "stacked-bar": {
     description:
-      "A stacked bar chart divides horizontal bars into segments to show how each total is composed. The full length of a bar represents the total, and each segment represents one part.\n\nThis example divides the distance of four triathlon formats into the three legs of the race. The bike leg accounts for close to four fifths of the distance in every format, while the swim is only a small fraction.\n\nThe layout suits long category names. A 100% stacked bar chart is a better choice when only the proportions matter and the totals would distract.",
+      "A stacked bar chart divides horizontal bars into segments to show how each total is composed. The full length of a bar represents the total, and each segment represents one part.\n\nThis example divides the distance of five triathlon formats into the three legs of the race. The bike leg accounts for close to four fifths of the distance in every format, while the swim is only a small fraction.\n\nThe layout suits long category names. A 100% stacked bar chart is a better choice when only the proportions matter and the totals would distract.",
     components: [
       "Bars: one for each race format, with a length that represents the full distance",
       "Segments: the legs of the race, placed end to end",
@@ -112,7 +112,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "stacked-grouped-column": {
     description:
-      "A stacked grouped column chart places two or more stacked columns side by side in each category. Each stack represents one group, and its segments represent the parts of the group total. Readers compare the totals first, and then the composition of each stack.\n\nThis example compares the Paralympic medals of four nations at Tokyo 2020 and Paris 2024. The British team won 124 medals at both Games, but eight more of them were gold in Paris.\n\nTwo stacks in each category with three segments each are a practical limit. Two separate stacked column charts are clearer for more detailed data.",
+      "A stacked grouped column chart places two or more stacked columns side by side in each category. Each stack represents one group, and its segments represent the parts of the group total. Readers compare the totals first, and then the composition of each stack.\n\nThis example compares the Paralympic medals of five nations at Tokyo 2020 and Paris 2024. The British team won 124 medals at both Games, but eight more of them were gold in Paris.\n\nTwo stacks in each category with three segments each are a practical limit. Two separate stacked column charts are clearer for more detailed data.",
     components: [
       "Stacks: one for each Games, side by side within a nation",
       "Segments: the medals of each type, stacked in the same order",
@@ -131,7 +131,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "multi-series-stacked-bar": {
     description:
-      "A stacked grouped bar chart combines several stacked horizontal bars in each category. Each bar represents one group, and its segments show how the group total is composed. The horizontal layout provides space for long category names.\n\nThis example shows the Grand Slam titles of three tennis players by tournament and decade. The longest bar represents the 14 titles of Rafael Nadal at Roland-Garros, eight of which date from the 2010s.\n\nThe level of detail suits a report rather than a slide. A multi-series bar chart of the totals is more suitable for a short presentation.",
+      "A stacked grouped bar chart combines several stacked horizontal bars in each category. Each bar represents one group, and its segments show how the group total is composed. The horizontal layout provides space for long category names.\n\nThis example shows the titles of three tennis players at the Grand Slams and the ATP Finals, by decade. The longest bar represents the 14 titles of Rafael Nadal at Roland-Garros, eight of which date from the 2010s.\n\nThe level of detail suits a report rather than a slide. A multi-series bar chart of the totals is more suitable for a short presentation.",
     components: [
       "Bars: one for each player within a tournament",
       "Segments: the titles won in each decade",
@@ -150,7 +150,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "overlapped-column": {
     description:
-      "An overlapped column chart draws two series in the same position, with a narrow column in front of a wide one. The wide column represents a reference such as a target, and the narrow column represents the result. A result that rises above the reference has exceeded the target.\n\nThis example compares the share of renewable energy in four EU countries with their targets for 2020. All four countries exceeded the target, Sweden by 11 percentage points and Austria by 2.5.\n\nThe chart is suitable only for values that belong together. A multi-series column chart is a better choice for two unrelated measures.",
+      "An overlapped column chart draws two series in the same position, with a narrow column in front of a wide one. The wide column represents a reference such as a target, and the narrow column represents the result. A result that rises above the reference has exceeded the target.\n\nThis example compares the share of renewable energy in five EU countries with their targets for 2020. All five countries exceeded the target. Sweden and Croatia did so by 11 percentage points, and Austria by 2.5.\n\nThe chart is suitable only for values that belong together. A multi-series column chart is a better choice for two unrelated measures.",
     components: [
       "Wide columns: the targets, in a pale color with a solid outline",
       "Narrow columns: the achieved values, in front of the targets",
@@ -260,7 +260,7 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "stacked-column-3d": {
     description:
-      "A stacked column 3D chart shows totals and their parts as solid columns divided into colored blocks. The full height of a column represents the total, and each block represents one part.\n\nThis example compares the permanent teeth of four species by type. A pig has 44 teeth and a cat has 30, and most of the difference is in the molars. All four species have four canines, although these blocks start at different heights.\n\nDepth makes the middle blocks harder to compare. A flat stacked column chart is a better choice when readers need the size of each part.",
+      "A stacked column 3D chart shows totals and their parts as solid columns divided into colored blocks. The full height of a column represents the total, and each block represents one part.\n\nThis example compares the permanent teeth of five species by type. A pig has 44 teeth and a rabbit has 28. The rabbit is the only one of the five without canines.\n\nDepth makes the middle blocks harder to compare. A flat stacked column chart is a better choice when readers need the size of each part.",
     components: [
       "Columns: one for each species, with a height that represents all teeth",
       "Blocks: the number of teeth of each type, stacked in a fixed order",
@@ -465,7 +465,7 @@ export const columnBarContent: Record<string, ChartContent> = {
       "Columns: one for each year, all with a height of 100%",
       "Segments: the share of each energy source in that year",
       "Percentage labels: the share, printed inside each segment of 5% or more",
-      "Category axis: the four years that the chart covers",
+      "Category axis: the years, three apart",
       "Percentage axis: a scale from 0% to 100%",
       "Legend: the sources of electricity and their colors",
     ],
@@ -498,14 +498,14 @@ export const columnBarContent: Record<string, ChartContent> = {
   },
   "patterned-columns": {
     description:
-      "Patterned columns identify the series of a column chart with a fill pattern as well as a color. Readers can distinguish the series in a black-and-white print. The patterns also support readers with color vision deficiency.\n\nThis example compares two space missions that measured the composition of the universe. The Planck results of 2013 show less dark energy and more dark matter than the WMAP results of 2012.\n\nTwo or three patterns are a practical limit. A chart with more series is easier to read when it is divided into several smaller charts.",
+      "Patterned columns identify the series of a column chart with a fill pattern as well as a color. Readers can distinguish the series in a black-and-white print. The patterns also support readers with color vision deficiency.\n\nThis example compares the length and the width of the court in six sports. A handball court is 40 m long, four times as long as a squash court. Most courts are about twice as long as they are wide.\n\nTwo or three patterns are a practical limit. A chart with more series is easier to read when it is divided into several smaller charts.",
     components: [
-      "Dotted columns: the results of the WMAP mission",
-      "Striped columns: the results of the Planck mission",
+      "Dotted columns: the length of each court",
+      "Striped columns: the width of each court",
       "Outlines: a solid border in the color of the series",
-      "Category axis: the components of the universe",
-      "Value axis: the share of mass and energy",
-      "Legend: the name and year of each mission",
+      "Category axis: the six sports, from the longest court to the shortest",
+      "Value axis: the size in meters",
+      "Legend: the pattern and the color of each measure",
     ],
     bestFor: [
       "Government: statistics that must meet accessibility requirements",

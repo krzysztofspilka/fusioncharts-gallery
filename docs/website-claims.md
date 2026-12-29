@@ -93,7 +93,7 @@ Each story is on fusioncharts.com, under /datastories, and its numbers come from
 | Accessible presets and the contrast check | The Theme Editor: `src/lib/builder/presets.ts` and `a11y.ts` | `enterprise.ts` |
 | VPAT reports | Idera's [Web Accessibility Statement](https://www.ideracorp.com/Legal/Web-Accessibility-Statement) says many of its products offer one | `enterprise.ts` |
 | Every release on the Enterprise timeline, with its date and first point | The change log on fusioncharts.com, kept in `src/lib/report.ts` | `enterprise.ts` |
-| World records in the four jumps, in the keyboard chart | World Athletics and Guinness World Records, the data of the pattern demo | `src/lib/real-data/column-bar.ts` |
+| World records in five field events, in the keyboard chart | World Athletics and Guinness World Records, the data of the pattern demo | `src/lib/real-data/column-bar.ts` |
 | Sales, support and general email addresses | fusioncharts.com, Contact | `links.ts` |
 | Support portal | fusioncharts.com, Contact and Support | `links.ts` |
 | Product Update Center: an account and downloads, with the email used to buy | The front page of puc.fusioncharts.com | `company.ts`, `enterprise.ts` |

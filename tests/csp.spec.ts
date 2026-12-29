@@ -185,8 +185,10 @@ for (const { name, path, charts, cdn, worker, frames } of PAGES) {
     // On the website and in the docs a chart loads when the reader gets near it.
     const late = page.locator(':is(.web, .doc) astro-island[client="visible"] > *').first();
     if (charts && (await late.count())) await late.scrollIntoViewIfNeeded();
+    // A guide has its example project near its end, and the browser loads a frame when the reader gets near it.
+    if (frames) await page.locator(frames[0]).scrollIntoViewIfNeeded();
     if (charts) await chartsDrawn(page);
-    else if (frames) await expect(frames.reduce<Page | FrameLocator>((outer, frame) => outer.frameLocator(frame), page).locator(".fusioncharts-container svg").first()).toBeVisible();
+    else if (frames) await expect(frames.reduce<Page | FrameLocator>((outer, frame) => outer.frameLocator(frame), page).locator(".fusioncharts-container svg").first()).toBeVisible({ timeout: 30_000 });
     else await page.waitForLoadState("networkidle");
 
     // The page really used what the policy has a rule for, so the rule was put to the test.

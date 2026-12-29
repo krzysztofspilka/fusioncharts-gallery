@@ -1,6 +1,6 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { COVER, COVERED, FooterLink, framePanel, FrameToolbar, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
+import { CardViewContext, COVER, COVERED, FooterLink, framePanel, FrameToolbar, useFrameTabs, useFullscreen, type InstallWay } from "@/components/charts/FrameParts";
 import { ExternalIcon } from "@/components/Icon";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
@@ -11,6 +11,7 @@ import type { ChartMode } from "@/lib/skins";
  * over as `children`. It draws in the theme the reader picked, through the `data-theme` of its box and `useChartTheme`.
  */
 export function ExampleFrame({
+  anchor,
   title,
   hint,
   source,
@@ -21,6 +22,8 @@ export function ExampleFrame({
   links,
   children,
 }: {
+  /** The id of the card's place, on a page that has other cards. A link to the card ends with it. */
+  anchor?: string;
   title: string;
   /** What to do with the demo, in a line above it. */
   hint?: string;
@@ -37,7 +40,7 @@ export function ExampleFrame({
   children: ReactNode;
 }) {
   const { choice, mode, site, choose } = useChartTheme();
-  const { tab, setTab, way } = useFrameTabs();
+  const { tab, setTab, way, view } = useFrameTabs(anchor);
   const [full, setFull] = useState(false);
   const exit = useCallback(() => setFull(false), []);
   const card = useRef<HTMLElement>(null);
@@ -46,6 +49,7 @@ export function ExampleFrame({
   const preview = tab === "preview";
 
   return (
+    <CardViewContext value={view}>
     <section ref={card} data-full={full || undefined} className={full ? "fixed inset-0 z-50 flex flex-col bg-surface" : "pop-card overflow-hidden"}>
       <FrameToolbar id={cardId} label="Demo view" tab={tab} onTab={setTab} way={way} title={title} full={full} onFull={() => setFull((f) => !f)} theme={{ choice, mode, choose }} />
       <div className={cn("relative", full ? "min-h-0 flex-1" : !preview && "overflow-hidden")}>
@@ -88,6 +92,7 @@ export function ExampleFrame({
         </div>
       )}
     </section>
+    </CardViewContext>
   );
 }
 

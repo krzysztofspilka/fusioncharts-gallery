@@ -19,12 +19,12 @@ export const RELATIONSHIP = {
     },
     data: {
       kind: "categorical",
-      categories: ["Italy", "China", "France", "Germany"],
+      categories: ["Italy", "China", "France", "Germany", "Spain"],
       series: [
         // Mixed sites at the bottom: a marimekko draws a zero above other segments with a height a hair below zero.
-        { name: "Mixed", values: [0, 4, 2, 0] },
-        { name: "Natural", values: [6, 15, 7, 3] },
-        { name: "Cultural", values: [56, 42, 47, 52] },
+        { name: "Mixed", values: [0, 4, 2, 0, 2] },
+        { name: "Natural", values: [6, 15, 7, 3, 4] },
+        { name: "Cultural", values: [56, 42, 47, 52, 44] },
       ],
     },
     note: "Sites shared across borders count once for each country, as UNESCO counts them. The counts include the sites added in July 2026.",
@@ -34,6 +34,11 @@ export const RELATIONSHIP = {
       { name: "UNESCO: China", url: "https://whc.unesco.org/en/statesparties/cn" },
       { name: "UNESCO: France", url: "https://whc.unesco.org/en/statesparties/fr" },
       { name: "UNESCO: Germany", url: "https://whc.unesco.org/en/statesparties/de" },
+      { name: "UNESCO: Spain", url: "https://whc.unesco.org/en/statesparties/es" },
+      {
+        name: "Spain's foreign ministry: World Heritage in Spain",
+        url: "https://www.exteriores.gob.es/RepresentacionesPermanentes/unesco/es/UNESCO%20en%20Espana/Paginas/Inscripciones%20UNESCO/Patrimonio-Mundial.aspx",
+      },
       { name: "Italian National Commission for UNESCO: World Heritage", url: "https://www.unesco.it/it/iniziative-dellunesco/patrimonio-mondiale/" },
       { name: "China News Service: China's 61 World Heritage sites", url: "https://www.chinanews.com.cn/cul/2026/07-25/10666398.shtml" },
       {

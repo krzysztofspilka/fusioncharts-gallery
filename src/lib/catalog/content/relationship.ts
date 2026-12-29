@@ -146,7 +146,7 @@ export const relationshipContent: Record<string, ChartContent> = {
   },
   "marimekko": {
     description:
-      "A Marimekko chart is a stacked column chart in which the width of each column represents the total of its category. The blocks within a column show how that total is divided. The size and the composition of each category are therefore visible together.\n\nThis example shows the four countries with the most World Heritage sites, divided by type of site. Italy has the widest column, with 62 sites. In China about a quarter of the sites are natural, a much larger share than in the other three countries.\n\nA Marimekko chart is suitable for a small number of wide columns. For ten or more narrow columns, a 100% stacked bar chart with totals in the labels is a better choice.",
+      "A Marimekko chart is a stacked column chart in which the width of each column represents the total of its category. The blocks within a column show how that total is divided. The size and the composition of each category are therefore visible together.\n\nThis example shows the five countries with the most World Heritage sites, divided by type of site. Italy has the widest column, with 62 sites. In China about a quarter of the sites are natural, a much larger share than in the other four countries.\n\nA Marimekko chart is suitable for a small number of wide columns. For ten or more narrow columns, a 100% stacked bar chart with totals in the labels is a better choice.",
     components: [
       "Columns: the countries, with a width that represents the total number of sites",
       "Blocks: the share of each type of site within a country",

@@ -8,7 +8,7 @@ import { OPEN_SIDEBAR } from "@/lib/site";
 import { ThemeScope } from "@/components/theme";
 import { SearchIcon } from "@/components/Icon";
 import { useChartTheme } from "@/components/charts/ChartTheme";
-import { COVER, COVERED, framePanel, FrameToolbar, useFrameTabs, useFullscreen } from "@/components/charts/FrameParts";
+import { CardViewContext, COVER, COVERED, framePanel, FrameToolbar, useFrameTabs, useFullscreen } from "@/components/charts/FrameParts";
 import { MapStage, type AreaClick } from "./MapExplorer.map";
 import { AboutMap, AreaList, MapKey, MapSource, RelatedMaps, Trail } from "./MapExplorer.parts";
 import { retirePin, WorldPin } from "./MapExplorer.pin";
@@ -30,7 +30,7 @@ export function MapExplorer() {
   const areas = useMemo(() => drillAreas(alias), [alias]);
   const byId = useMemo(() => new Map(areas.map((a) => [a.id.toLowerCase(), a])), [areas]);
 
-  const { tab, setTab, way } = useFrameTabs();
+  const { tab, setTab, way, view } = useFrameTabs();
   const [full, setFull] = useState(false);
   const exit = useCallback(() => setFull(false), []);
   // Ties the toolbar's tabs to their panels.
@@ -92,6 +92,7 @@ export function MapExplorer() {
 
   return (
     <div className="min-w-0 space-y-6">
+      <CardViewContext value={view}>
       <section
         ref={card}
         aria-label="Map explorer"
@@ -146,6 +147,7 @@ export function MapExplorer() {
           )}
         </div>
       </section>
+      </CardViewContext>
 
       <div className="grid gap-4 md:grid-cols-2">
         <RelatedMaps row={row} onOpen={open} />

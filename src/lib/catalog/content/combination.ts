@@ -3,12 +3,12 @@ import type { ChartContent } from "@/lib/catalog/types";
 export const combinationContent: Record<string, ChartContent> = {
   "combination-chart": {
     description:
-      "A combination chart draws two types of marks, such as columns and a line, on one shared axis. The columns usually show the amount for each period, and the line shows a related total or average.\n\nThis example shows the recovery of the kākāpō, a flightless parrot from New Zealand. The population rises from 51 birds in 1995 to 325 in 2026. The 2026 breeding season adds 90 chicks, more than the other seasons in the chart.\n\nBoth series need the same unit and a similar range of values. A dual-axis combination chart is a better choice for different units, such as dollars and percentages.",
+      "A combination chart draws two types of marks, such as columns and a line, on one shared axis. The columns usually show the amount for each period, and the line shows a related total or average.\n\nThis example shows the recovery of the Iberian lynx in Spain and Portugal. The census counts 1,111 lynx in 2020 and 2,663 in 2025. The number of cubs born each year also more than doubles, from 414 to 952.\n\nBoth series need the same unit and a similar range of values. A dual-axis combination chart is a better choice for different units, such as dollars and percentages.",
     components: [
-      "Columns: the number of chicks that each breeding season adds",
-      "Line: the total population after each season",
-      "Category axis: the breeding seasons with available figures",
-      "Value axis: one scale in birds, shared by the columns and the line",
+      "Columns: the cubs born in each year",
+      "Line: all lynx counted in the census",
+      "Category axis: the six census years",
+      "Value axis: one scale in animals, shared by the columns and the line",
       "Legend: the series that each mark represents",
     ],
     bestFor: [
@@ -40,13 +40,13 @@ export const combinationContent: Record<string, ChartContent> = {
   },
   "combination-3d": {
     description:
-      "A combination 3D chart draws several types of marks on one axis and adds depth to the plot. Each type of mark represents a different role in the data, such as a part or a total.\n\nThis example shows how each breeding season contributes to the population of the kākāpō, a parrot from New Zealand. In 2026 the 235 birds from earlier seasons and the 90 new chicks form a total of 325.\n\nThe depth reduces precision, because the front of a column does not align with the gridlines on the back wall. A flat combination chart is a better choice when readers need exact values.",
+      "A combination 3D chart draws several types of marks on one axis and adds depth to the plot. Each type of mark represents a different role in the data, such as a part or a total.\n\nThis example shows how each year's cubs contribute to the population of the Iberian lynx. In 2025 the 1,711 adults and young adults and the 952 cubs form a total of 2,663.\n\nThe depth reduces precision, because the front of a column does not align with the gridlines on the back wall. A flat combination chart is a better choice when readers need exact values.",
     components: [
-      "3D columns: the chicks added in each season",
-      "Area: the birds that remain from earlier seasons",
+      "3D columns: the cubs born in each year",
+      "Area: the adults and young adults",
       "Line: the sum of both groups",
-      "Category axis: three breeding seasons between 2019 and 2026",
-      "Value axis: the number of birds",
+      "Category axis: the census years from 2020 to 2025",
+      "Value axis: the number of animals",
       "Legend: the group behind each color",
     ],
     bestFor: [
@@ -229,7 +229,7 @@ export const combinationContent: Record<string, ChartContent> = {
   },
   "stacked-grouped-column-spline": {
     description:
-      "A stacked grouped column + spline chart combines groups of stacked columns with a smooth curve on a second axis. The curve suits a rate that changes gradually from one period to the next.\n\nThis example shows women among Nobel laureates in science since the 1990s. The share of women falls from 6.3% in the 2000s to 5.2% in the 2010s. For the years 2020 to 2026 the share rises to 13.5%.\n\nOnly four values define this curve, and the shape between them is interpolated. The version with straight line segments is a better choice for so few values.",
+      "A stacked grouped column + spline chart combines groups of stacked columns with a smooth curve on a second axis. The curve suits a rate that changes gradually from one period to the next.\n\nThis example shows women among Nobel laureates in science since the 1980s. The share of women falls from 6.3% in the 2000s to 5.2% in the 2010s. For the years 2020 to 2026 the share rises to 13.5%.\n\nOnly five values define this curve, and the shape between them is interpolated. The version with straight line segments is a better choice for so few values.",
     components: [
       "Groups: three stacked columns for each decade",
       "Segments: women in full color and men in a lighter shade",

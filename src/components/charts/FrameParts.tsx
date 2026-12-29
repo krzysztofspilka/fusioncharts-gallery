@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { withPage } from "@/lib/ai-assistants";
 import { arrowKeys } from "@/lib/arrow-keys";
 import { copyText } from "@/lib/clipboard";
@@ -7,7 +7,9 @@ import { useCodeFramework } from "@/lib/code-framework";
 import { inertOthers, keepTabInside, lockScroll } from "@/lib/modal";
 import { pageMarkdown } from "@/lib/page-markdown";
 import type { CodeFile, Framework, InstallStep, PkgManager } from "@/lib/chart-export";
+import { addressOfView, FRAME_TABS, keepView, openedView, type FrameTab } from "@/lib/frame-address";
 import { FRAMEWORKS } from "@/lib/frameworks";
+import { useHydrated } from "@/lib/use-hydrated";
 import type { ChartMode } from "@/lib/skins";
 import { Snippet } from "@/components/Snippet";
 import { AssistantTiles } from "@/components/charts/AssistantTiles";
@@ -20,9 +22,7 @@ import { CheckIcon, CloseIcon, CodeIcon, ExpandIcon, EyeIcon, LinkIcon, Sparkles
  * the Code and Install tabs, and the footer's buttons and links.
  */
 
-export type FrameTab = "preview" | "code" | "install";
-
-const FRAME_TABS: readonly FrameTab[] = ["preview", "code", "install"];
+export type { FrameTab } from "@/lib/frame-address";
 
 /** The ids that tie a card's tabs to their panels. `card` is the card's own id, from `useId`. */
 export const frameTabId = (card: string, tab: FrameTab) => `${card}-tab-${tab}`;
@@ -55,12 +55,59 @@ export interface InstallWay {
   onChoose: (id: string) => void;
 }
 
-/** The tab a card shows, and the one picked inside its Install tab. */
-export function useFrameTabs() {
-  const [tab, setTab] = useState<FrameTab>("preview");
-  const [chosen, onChoose] = useState<string>("npm");
-  const way = useMemo<InstallWay>(() => ({ chosen, onChoose }), [chosen]);
-  return { tab, setTab, way };
+/** What the parts of a card know of the view in the address. Each card gives them its own, from `useFrameTabs`. */
+interface CardView {
+  /** The tab inside the open one that the page was opened with. */
+  asked: string | null;
+  /** Called with the tab a panel shows, when it opens and when the reader picks another. */
+  onShow: (sub: string) => void;
+  /** The address of what the card shows now. */
+  link: () => string;
+}
+export const CardViewContext = createContext<CardView>({ asked: null, onShow: () => undefined, link: () => window.location.href });
+
+/**
+ * The tab a card shows, and the one picked inside its Install tab. Both start as the page's address says, and the address
+ * follows them. `anchor` is the card's id on a page that has others.
+ */
+export function useFrameTabs(anchor?: string) {
+  const hydrated = useHydrated();
+  const asked = useMemo(() => (hydrated ? openedView(anchor) : null), [hydrated, anchor]);
+  const [picked, setPicked] = useState<FrameTab | null>(null);
+  const [manager, setManager] = useState<string | null>(null);
+  const tab = picked ?? asked?.tab ?? "preview";
+  const chosen = manager ?? (asked?.tab === "install" ? asked.sub : null) ?? "npm";
+  /** The tab open inside the one shown, as the panel last said. */
+  const shown = useRef<string | null>(null);
+  const setTab = (next: FrameTab) => {
+    setPicked(next);
+    // The panel that opens says which of its tabs it shows.
+    if (next !== tab) shown.current = null;
+    keepView({ tab: next, sub: shown.current }, anchor);
+  };
+  const way = useMemo<InstallWay>(
+    () => ({
+      chosen,
+      onChoose: (id) => {
+        shown.current = id;
+        setManager(id);
+        keepView({ tab: "install", sub: id }, anchor);
+      },
+    }),
+    [chosen, anchor],
+  );
+  const view = useMemo<CardView>(
+    () => ({
+      asked: asked?.sub ?? null,
+      onShow: (sub) => {
+        shown.current = sub;
+        keepView({ tab, sub }, anchor);
+      },
+      link: () => addressOfView(window.location.href, { tab, sub: shown.current }, anchor),
+    }),
+    [asked, tab, anchor],
+  );
+  return { tab, setTab, way, view };
 }
 
 /**
@@ -129,8 +176,9 @@ export function FrameToolbar({
   liveSlot?: boolean;
 }) {
   const [linked, setLinked] = useState(false);
+  const { link } = useContext(CardViewContext);
   async function copyLink() {
-    if (await copyText(window.location.href)) {
+    if (await copyText(link())) {
       setLinked(true);
       setTimeout(() => setLinked(false), 1600);
     }
@@ -177,7 +225,7 @@ export function FrameToolbar({
             <SparklesIcon size={15} /> <span className="max-[374px]:hidden">Build with AI</span>
           </button>
           <ChartThemePicker choice={theme.choice} mode={theme.mode} onChange={theme.choose} />
-          <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this chart"}>
+          <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this view"}>
             {linked ? <CheckIcon size={16} className="text-accent" /> : <LinkIcon size={16} />}
           </IconButton>
           <IconButton onClick={onFull} label={full ? "Exit fullscreen" : "Fullscreen"} fullscreen>
@@ -233,7 +281,8 @@ export interface FileTab {
  * The AI prompt's tab has the id `prompt`, as Build with AI looks for it.
  */
 export function FilesPanel({ label, tabs, way }: { label: string; tabs: readonly FileTab[]; way?: InstallWay }) {
-  const [picked, setPicked] = useState(tabs[0].id);
+  const { asked } = useContext(CardViewContext);
+  const [picked, setPicked] = useState(asked);
   const shown = tabs.find((tab) => tab.id === (way?.chosen ?? picked)) ?? tabs[0];
   return (
     <Panel label={label} tabs={tabs} chosen={shown.id} onChoose={way?.onChoose ?? setPicked}>
@@ -283,9 +332,21 @@ function Panel<T extends string>({
 }) {
   const id = useId();
   const ids = tabs.map((t) => t.id);
+  const { onShow } = useContext(CardViewContext);
+  // The address names the tab a panel opens on. After that only this card's own clicks count, as cards share a framework.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    onShow(chosen);
+  }, [chosen, onShow]);
+  const choose = (next: T) => {
+    onChoose(next);
+    onShow(next);
+  };
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <div role="tablist" aria-label={label} onKeyDown={arrowKeys({ kind: "tabs", ids, chosen, choose: onChoose })} className="pop-snug pop-subtabs flex flex-wrap border-b border-line px-5">
+      <div role="tablist" aria-label={label} onKeyDown={arrowKeys({ kind: "tabs", ids, chosen, choose })} className="pop-snug pop-subtabs flex flex-wrap border-b border-line px-5">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -295,7 +356,7 @@ function Panel<T extends string>({
             aria-selected={chosen === t.id}
             aria-controls={`${id}-panel`}
             tabIndex={chosen === t.id ? 0 : -1}
-            onClick={() => onChoose(t.id)}
+            onClick={() => choose(t.id)}
             className="pop-subtab"
           >
             {t.label}

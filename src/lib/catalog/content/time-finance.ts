@@ -189,7 +189,7 @@ export const timeFinanceContent: Record<string, ChartContent> = {
     description:
       "A stacked waterfall chart divides each step of a waterfall chart into its components. The chart shows the path from one total to the next and the composition of every change.\n\nThis example shows the federal budget of the United States for fiscal 2026. Revenue reaches 5.4 trillion dollars, and more than half of it is income tax. Spending exceeds revenue, which leaves a deficit of nearly 2 trillion dollars.\n\nThree or four components per step are a practical limit. A standard waterfall chart is a better choice when only the totals matter.",
     components: [
-      "Steps: columns for revenue and for two groups of spending",
+      "Steps: two columns for revenue and three for spending",
       "Segments: the components of a step, such as income tax",
       "Final column: the deficit, in gray",
       "Zero line: the boundary between surplus and deficit",

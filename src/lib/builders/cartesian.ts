@@ -22,7 +22,7 @@ const SINGLE_3D = new Set(["column3d", "bar3d", "pareto3d", "mscolumn3d", "msbar
 
 const depth = (type: string) => (SINGLE_3D.has(type) ? flat3d : {});
 
-const lineStyle = { lineThickness: "2.5", anchorRadius: "4", anchorBorderThickness: "2" };
+const lineStyle = { lineThickness: "2.5", anchorRadius: "5", anchorBorderThickness: "2" };
 const areaStyle = { plotFillAlpha: "45", lineThickness: "2", drawAnchors: "0" };
 
 const channelBars: Builder = (ctx) => {

@@ -98,7 +98,7 @@ export const interactiveContent: Record<string, ChartContent> = {
   },
   "drill-down-column": {
     description:
-      "A drill-down column chart shows a summary first and opens the parts of a column when a user selects it. A button returns to the summary. The first view remains clear, and the details are available on request.\n\nThis example counts solar eclipses in four centuries. The 21st century has 224 eclipses. Its detail view shows that only 68 of them, less than a third, are total.\n\nA note should state that the columns open, because the interaction is not visible. A stacked column chart is a better choice when readers need both levels at the same time.",
+      "A drill-down column chart shows a summary first and opens the parts of a column when a user selects it. A button returns to the summary. The first view remains clear, and the details are available on request.\n\nThis example counts solar eclipses in five centuries. The 21st century has 224 eclipses. Its detail view shows that only 68 of them, less than a third, are total.\n\nA note should state that the columns open, because the interaction is not visible. A stacked column chart is a better choice when readers need both levels at the same time.",
     components: [
       "Summary columns: the number of eclipses in each century",
       "Detail columns: the eclipses of one century by type",

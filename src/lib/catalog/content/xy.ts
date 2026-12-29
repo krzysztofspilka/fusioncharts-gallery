@@ -76,11 +76,11 @@ export const xyContent: Record<string, ChartContent> = {
   },
   "error-bar": {
     description:
-      "An error bar chart compares estimated values and shows the uncertainty of each one. The height of a column represents the estimate, and the thin line through its top marks the range in which the true value probably lies. When two ranges overlap, the difference between the estimates may be due to chance.\n\nThis example compares four measurements of how fast the universe expands. The microwave background gives a value of 67.4, and the Cepheid stars give 73.04. The error bars of these two methods do not overlap, and the reason is not yet understood.\n\nEvery error bar chart should state what its bars represent. For estimates that lie far from zero, points show small differences more clearly than columns.",
+      "An error bar chart compares estimated values and shows the uncertainty of each one. The height of a column represents the estimate, and the thin line through its top marks the range in which the true value probably lies. When two ranges overlap, the difference between the estimates may be due to chance.\n\nThis example compares five measurements of how fast the universe expands. The microwave background gives a value of 67.4, and the Cepheid stars give 73.04. The error bars of these two methods do not overlap, and the reason is not yet understood.\n\nEvery error bar chart should state what its bars represent. For estimates that lie far from zero, points show small differences more clearly than columns.",
     components: [
       "Columns: the estimate from each method",
       "Error bars: one standard uncertainty on each side of the estimate",
-      "Category axis: the four methods, each with its value and uncertainty",
+      "Category axis: the five methods, each with its value and uncertainty",
       "Value axis: the Hubble constant in km/s per megaparsec",
     ],
     bestFor: [
