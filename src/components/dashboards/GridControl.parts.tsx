@@ -8,7 +8,7 @@ import { makeDataTable, type FusionChartInstance } from "@/lib/fusion";
 import type { ChartMode } from "@/lib/skins";
 import { CIRCUITS, circuitName, SGT_LIMIT, SGTS, SUB_BY_ID, type Sub } from "@/components/dashboards/GridControl.net";
 import { ampsOf, BAND_SHARE, clock, DAY, forecastAt, loadStatus, pctText, RATING_A, SUB_INDEX, type Frame, type MinuteRow } from "@/components/dashboards/GridControl.sim";
-import { ink, SERIES, surface, type FlowLine } from "@/components/dashboards/GridControl.charts";
+import { ink, LAYOUT, SERIES, surface, type FlowLine } from "@/components/dashboards/GridControl.charts";
 import { REAL_DATE, SOURCES } from "@/components/dashboards/GridControl.real";
 
 const LABEL = "text-note text-muted";
@@ -41,6 +41,39 @@ export function PowerFlow({ lines, mode }: { lines: readonly FlowLine[]; mode: C
         return Math.abs(mw) > 1 && <path key={i} d={`M${way.map(([x, y]) => `${x.toFixed(2)} ${(100 - y).toFixed(2)}`).join("L")}`} stroke={color ?? (mode === "dark" ? "#28d9c5" : "#17b8a6")} style={{ animationDuration: `${pace(mw)}s` }} />;
       })}
     </svg>
+  );
+}
+
+/** The signs of the schema on Home, on a grid of 24. */
+const SIGNS: Record<(typeof LAYOUT)["sources" | "uses"][number]["id"], string> = {
+  wind: "M12 11v10M9.5 21h5M12 9V2.500c1.8 1.5 2 4.5 0 6.500M12.7 10l5.7 3.200c-2.2.9-4.9-.4-5.7-3.200M11.3 10l-5.7 3.200c2.2.9 4.9-.4 5.7-3.2",
+  nuclear: "M12 12h.01M12 3.500c2.2 0 3.5 3.8 3.5 8.500s-1.3 8.5-3.5 8.5-3.5-3.8-3.5-8.500S9.8 3.5 12 3.500ZM4.6 7.750c1.1-1.9 5.1-1.1 9.1 1.200s6.8 5.3 5.7 7.3-5.1 1.1-9.1-1.2-6.8-5.3-5.7-7.300ZM19.4 7.750c-1.1-1.9-5.1-1.1-9.1 1.200s-6.8 5.3-5.7 7.3 5.1 1.1 9.1-1.2 6.8-5.3 5.7-7.300Z",
+  solar: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.500v2M12 19.500v2M2.5 12h2M19.5 12h2M5.3 5.300l1.4 1.400M17.3 17.300l1.4 1.400M18.7 5.300l-1.4 1.400M6.7 17.300l-1.4 1.4",
+  gas: "M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.2 1.5 1 2.3 1.8 2.500C10 9 10.5 5.5 12 3Z",
+  imports: "M3 14c2 0 2-2 4.5-2S10 14 12 14s2-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M12 9V2.500M9 6l3 3 3-3",
+  homes: "M4 11.5 12 4.500l8 7M6 10v9.500h12V10M10 19.500v-5h4v5",
+  industry: "M3.5 20V9.500l5.5 3.500V9.500l5.5 3.500V4h6v16ZM8 16.500h.01M12 16.500h.01M16 16.500h.01",
+  rail: "M8 3.500h8A2.5 2.5 0 0 1 18.5 6v9a2.5 2.5 0 0 1-2.5 2.500H8A2.5 2.5 0 0 1 5.5 15V6A2.5 2.5 0 0 1 8 3.500ZM5.5 11h13M9 14.200h.01M15 14.200h.01M8.5 17.5 6.5 21M15.5 17.500l2 3.5",
+  offices: "M5 20.500v-17h9v17M14 9h5v11.500M3.5 20.500h17M8 7h3M8 11h3M8 15h3",
+};
+
+/** A sign over each plant and each place that uses power. They lie over the chart, whose boxes keep the pointer. */
+export function GridSigns() {
+  const { sources, uses, transformers, x } = LAYOUT;
+  return (
+    <div className="grid-signs" aria-hidden="true">
+      {[...sources.map((node) => ({ ...node, x: x.sources })), ...uses.map((node) => ({ ...node, x: x.uses }))].map((node) => (
+        <svg key={node.id} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" style={{ left: `${node.x}%`, top: `${100 - node.y}%` }}>
+          <path d={SIGNS[node.id]} />
+        </svg>
+      ))}
+      {transformers.map((y) => (
+        <svg key={y} viewBox="0 0 42 28" className="grid-rings" fill="none" stroke="currentColor" strokeWidth="2" style={{ left: `${x.transformers}%`, top: `${100 - y}%` }}>
+          <circle cx="14.5" cy="14" r="12" />
+          <circle cx="27.5" cy="14" r="12" />
+        </svg>
+      ))}
+    </div>
   );
 }
 

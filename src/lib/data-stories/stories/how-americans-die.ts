@@ -80,7 +80,6 @@ const cause = (title: string, text: string, lines: StoryLine[], marks: StoryMark
 const fifths = (list: readonly number[]) => list.filter((_, i) => i % 5 === 0);
 
 export const STORY: StoryBody = {
-  headline: "Americans have never lived this long",
   lead: "A baby born in the United States in 2025 can expect to live 79.3 years. That is the longest on record, and 32 years more than in 1900. The way there was not a straight line. Here is what took years away, and what gave them back.",
   figures: [
     { value: "79.3 years", label: "Life expectancy in 2025, the highest ever recorded in the country" },
@@ -96,12 +95,12 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "column-chart",
       steps: [
-        life("In 1900, a life was 47 years", "Many people lived much longer. The average was this low because so many children died. A child between 1 and 4 was about 80 times as likely to die that year as a child of that age is now.", { from: 1900, to: 1900, color: "blue" }, 1900),
-        life("One year took almost twelve", "Then came the flu of 1918. Life expectancy fell from 50.9 years to 39.1 between one year and the next. No other year on record comes close. In 1919 it was back above 54.", { from: 1918, to: 1918, color: "red" }, 1918),
-        life("Then the long climb", "In 1900, a few infections caused a third of all deaths. Cleaner cities and new medicines beat them back, and fewer people died young. By 1950, life expectancy had passed 68 years.", { from: 1919, to: 1950, color: "green" }, 1950),
-        life("The climb stops", "In 2014 the line reached 78.9 years, and then it slipped. At the same time, more and more people died of drug overdoses. In 2017 there were about 70,000 such deaths.", { from: 2014, to: 2019, color: "orange" }, 2014),
-        life("COVID-19 takes 2.4 years", "In two years, life expectancy dropped to 76.4 years, the lowest since 1996. The virus was the main cause. Next to 1918 the dent looks small, but it undid a quarter of a century.", { from: 2020, to: 2021, color: "red" }, 2021),
-        life("And now a record", "By 2024 the loss was made up. In 2025 the line reached 79.3 years, higher than ever before. Fewer people died of COVID-19, and overdose deaths fell from 79,384 to 69,391 within a year.", { from: 2022, to: 2025, color: "green" }, 2025),
+        life("Life expectancy in 1900", "Many people lived much longer. The average was this low because so many children died. A child between 1 and 4 was about 80 times as likely to die that year as a child of that age is now.", { from: 1900, to: 1900, color: "blue" }, 1900),
+        life("The flu of 1918", "Then came the flu of 1918. Life expectancy fell from 50.9 years to 39.1 between one year and the next. No other year on record comes close. In 1919 it was back above 54.", { from: 1918, to: 1918, color: "red" }, 1918),
+        life("Fewer deaths from infections", "In 1900, a few infections caused a third of all deaths. Cleaner cities and new medicines beat them back, and fewer people died young. By 1950, life expectancy had passed 68 years.", { from: 1919, to: 1950, color: "green" }, 1950),
+        life("The drop after 2014", "In 2014 the line reached 78.9 years, and then it slipped. At the same time, more and more people died of drug overdoses. In 2017 there were about 70,000 such deaths.", { from: 2014, to: 2019, color: "orange" }, 2014),
+        life("The effect of COVID-19", "In two years, life expectancy dropped to 76.4 years, the lowest since 1996. The virus was the main cause. Next to 1918 the dent looks small, but it undid a quarter of a century.", { from: 2020, to: 2021, color: "red" }, 2021),
+        life("Life expectancy in 2025", "By 2024 the loss was made up. In 2025 the line reached 79.3 years, higher than ever before. Fewer people died of COVID-19, and overdose deaths fell from 79,384 to 69,391 within a year.", { from: 2022, to: 2025, color: "green" }, 2025),
       ],
       table: seriesTable("Life expectancy at birth in the United States, every fifth year", "Year", years(FIRST, LAST, 5), { Years: fifths(LIFE) }),
     },
@@ -113,10 +112,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "multi-series-line",
       steps: [
-        cause("The old killer fades", "In 1900, flu and pneumonia killed more Americans than anything else. The spike is 1918. Since then the line has sunk almost to the floor. The rate is 96% lower than it was in 1900.", [FLU], [{ at: "1918", text: "1918" }]),
-        cause("The heart takes its place", "Heart disease became the great danger, and its rate peaked in 1950. Since then it has dropped by three quarters. For 1980 to 2000, one large study credits better treatment and lower risks, such as less smoking, about equally.", [quiet(FLU), HEART], [{ at: "1950", text: "1950" }]),
-        cause("Cancer turns later", "The rate for cancer rose for most of the century. The turn came in 1990, and it has fallen by 38% since. Heart disease and cancer are still the two most common causes of death.", [quiet(FLU), quiet(HEART), CANCER], [{ at: "1990", text: "1990" }]),
-        cause("One line bends the wrong way", "Accidents had become rarer for decades. From 1992 to 2021 their rate almost doubled, for the most part through drug overdoses. It has fallen by a quarter since, and it is still higher than in 1992.", [quiet(FLU), quiet(HEART), quiet(CANCER), ACCIDENTS], [{ at: "1992", text: "1992" }]),
+        cause("Deaths from flu and pneumonia", "In 1900, flu and pneumonia killed more Americans than anything else. The spike is 1918. Since then the line has sunk almost to the floor. The rate is 96% lower than it was in 1900.", [FLU], [{ at: "1918", text: "1918" }]),
+        cause("Deaths from heart disease", "Heart disease became the great danger, and its rate peaked in 1950. Since then it has dropped by three quarters. For 1980 to 2000, one large study credits better treatment and lower risks, such as less smoking, about equally.", [quiet(FLU), HEART], [{ at: "1950", text: "1950" }]),
+        cause("Deaths from cancer", "The rate for cancer rose for most of the century. The turn came in 1990, and it has fallen by 38% since. Heart disease and cancer are still the two most common causes of death.", [quiet(FLU), quiet(HEART), CANCER], [{ at: "1990", text: "1990" }]),
+        cause("Deaths from accidents", "Accidents had become rarer for decades. From 1992 to 2021 their rate almost doubled, for the most part through drug overdoses. It has fallen by a quarter since, and it is still higher than in 1992.", [quiet(FLU), quiet(HEART), quiet(CANCER), ACCIDENTS], [{ at: "1992", text: "1992" }]),
       ],
       table: seriesTable("Deaths for every 100,000 people, adjusted for age, every fifth year", "Year", years(FIRST, LAST, 5), Object.fromEntries(Object.entries(CAUSES).map(([name, list]) => [name, fifths(list)]))),
     },

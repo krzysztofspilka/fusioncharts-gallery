@@ -1,7 +1,6 @@
 ---
 import { NOTICE } from "@/components/site/notice";
 import "@/components/site/header.css";
-import { FrameworkLogo } from "@/components/docs/FrameworkLogo";
 import { ArrowRightIcon, ChevronDownIcon, CloseIcon, ExternalIcon, MenuIcon, PanelLeftIcon } from "@/components/Icon";
 import { Link } from "@/components/Link";
 import MenuArt from "@/components/site/MenuArt.astro";
@@ -59,38 +58,21 @@ const row = secondRow(path);
                 <div class="bar-panel" id={`menu-${entry.label}`}>
                   <div class="bar-box" data-panel={entry.label}>
                     <div class="bar-main">
-                      {entry.cards && (
-                        <ul class="bar-cards">
-                          {entry.cards.map(({ label, line, href, icon }) => (
-                            <li>
-                              {href ? (
-                                <Link href={href} aria-current={current(href)}><ProductIcon icon={icon} /><span><strong>{label}</strong><span>{line}</span></span></Link>
-                              ) : (
-                                <div class="bar-soon"><ProductIcon icon={icon} /><span><strong>{label}</strong><span>{line}</span></span></div>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {entry.groups && (
-                        <div class="bar-groups">
-                          {entry.groups.map((group) => (
-                            <div>
-                              <p id={`menu-${entry.label}-${group.title}`}>{group.title}</p>
-                              <ul aria-labelledby={`menu-${entry.label}-${group.title}`}>{group.links.map((link) => <li><MenuEntry {...link} current={current(link.href)} /></li>)}</ul>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      <ul class="bar-cards">
+                        {entry.cards.map(({ label, line, href, icon }) => (
+                          <li>
+                            {href ? (
+                              <Link href={href} aria-current={current(href)}><ProductIcon icon={icon} /><span><strong>{label}</strong><span>{line}</span></span></Link>
+                            ) : (
+                              <div class="bar-soon"><ProductIcon icon={icon} /><span><strong>{label}</strong><span>{line}</span></span></div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                     <div class="bar-side">
-                      {entry.side.art && <MenuArt art={entry.side.art} />}
+                      <MenuArt art={entry.side.art} />
                       <p>{entry.side.title}</p>
-                      {entry.side.logos && (
-                        <ul class="bar-logos">
-                          {entry.side.logos.map(({ label, href, logo }) => <li><Link href={href} title={label} aria-label={label}><FrameworkLogo name={logo} size={26} /></Link></li>)}
-                        </ul>
-                      )}
                       <a href={entry.side.link.href.startsWith("/") ? withBase(entry.side.link.href) : entry.side.link.href} class="bar-side-go" {...(entry.side.link.href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{entry.side.link.label}{entry.side.link.href.startsWith("/") ? <ArrowRightIcon size={18} /> : <><ExternalIcon size={17} /><span class="sr-only"> (opens in a new tab)</span></>}</a>
                     </div>
                   </div>
@@ -104,7 +86,7 @@ const row = secondRow(path);
     <div class="bar-end">
       {look === "app" && <ThemePicker client:load start={start} />}
       <Link href={ROUTES.contact} className="bar-button bar-button-quiet max-[88rem]:hidden" aria-current={current(ROUTES.contact)}>Contact us</Link>
-      <Link href={ROUTES.trial} className="bar-button max-sm:hidden">Try for free</Link>
+      <Link href={ROUTES.download} className="bar-button max-sm:hidden">Try for free</Link>
       {list && (
         <button type="button" class="bar-icon lg:hidden" data-bar-list aria-label={`Open the ${list} list`} title={list}><PanelLeftIcon size={20} /></button>
       )}
@@ -130,25 +112,17 @@ const row = secondRow(path);
       ) : (
         <details name="bar-menu" open={entry === mine}>
           <summary>{entry.label}<ChevronDownIcon size={20} /></summary>
-          {entry.cards && (
-            <ul class="bar-menu-cards">
-              {entry.cards.map(({ label, line, href, icon }) => (
-                <li>
-                  {href ? (
-                    <Link href={href} aria-current={current(href)}><ProductIcon icon={icon} /><strong>{label}</strong></Link>
-                  ) : (
-                    <div class="bar-soon"><ProductIcon icon={icon} /><strong>{label}<span>{line}</span></strong></div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {entry.groups?.map((group) => (
-            <div>
-              <p id={`phone-${entry.label}-${group.title}`}>{group.title}</p>
-              <ul aria-labelledby={`phone-${entry.label}-${group.title}`}>{group.links.map(({ label, href }) => <li><MenuEntry label={label} href={href} current={current(href)} /></li>)}</ul>
-            </div>
-          ))}
+          <ul class="bar-menu-cards">
+            {entry.cards.map(({ label, line, href, icon }) => (
+              <li>
+                {href ? (
+                  <Link href={href} aria-current={current(href)}><ProductIcon icon={icon} /><strong>{label}</strong></Link>
+                ) : (
+                  <div class="bar-soon"><ProductIcon icon={icon} /><strong>{label}<span>{line}</span></strong></div>
+                )}
+              </li>
+            ))}
+          </ul>
           {/* Of the block of color beside a panel, a phone keeps the link. */}
           <div>
             <ul><li><MenuEntry label={entry.side.link.label} href={entry.side.link.href} current={current(entry.side.link.href)} /></li></ul>
@@ -157,7 +131,7 @@ const row = secondRow(path);
       ),
     )}
   </nav>
-  <Link href={ROUTES.trial} className="bar-button">Try for free</Link>
+  <Link href={ROUTES.download} className="bar-button">Try for free</Link>
 </dialog>
 
 <script>

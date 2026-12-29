@@ -17,6 +17,8 @@ export interface Action {
 export interface LiveDemo {
   slug: string;
   label: string;
+  /** The color of its tab while it is on. */
+  tone: Tone;
   /** The space station's map, which moves on its own, rather than a chart. */
   orbit?: true;
   title: string;
@@ -63,6 +65,8 @@ export interface Industry {
   see: string;
   /** How the title of the panel it shows starts: the dashboard's main chart. */
   panel: string;
+  /** What Home calls that panel, where the dashboard's own name for it is a term of the trade. */
+  title?: string;
 }
 
 /** A question to FusionDev AI, what it answers and the demo with the chart it draws. */
@@ -142,5 +146,6 @@ export interface WebsitePage {
     brands?: { line: string; names: readonly string[] };
   };
   parts: readonly Part[];
-  closing: { heading: Heading; line: string; action: Action };
+  /** The band at the end. A short page to use rather than read has none. */
+  closing?: { heading: Heading; line: string; action: Action };
 }

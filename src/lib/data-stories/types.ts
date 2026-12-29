@@ -17,7 +17,7 @@ interface StoryRows {
 
 /** One step of a scene: what to notice, and the chart as it looks while you read it. */
 export interface StoryStep {
-  /** The point of the step, as a short sentence. */
+  /** What the step shows, in plain words. */
   title: string;
   text: string;
   source: (view: StoryView) => Attrs;
@@ -46,10 +46,8 @@ interface StoryFigure {
   label: string;
 }
 
-/** A whole data story: it opens with its finding, walks through the evidence one step at a time, and says what it means. */
+/** A whole data story: it opens with its question, walks through the evidence one step at a time, and says what it means. */
 export interface StoryBody {
-  /** The finding, as the page's heading. */
-  headline: string;
   /** The question the story answers, in two or three sentences. */
   lead: string;
   figures: readonly StoryFigure[];
@@ -64,6 +62,7 @@ export interface StoryBody {
 /** A data story as its tile, its search result and its address need it. The body loads on its own. */
 export interface DataStory {
   slug: string;
+  /** What the story is about, in plain words that also work as a search result. */
   title: string;
   /** One line, for the tile and the search result. */
   line: string;

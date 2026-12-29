@@ -10,8 +10,12 @@
 .web-excerpt [data-live] > div {
   height: 100%;
 }
-.web-excerpt [data-live] > div > :not(.grid) {
+.web-excerpt [data-live] > div > :not(.grid, section),
+.web-excerpt [data-live] > div > .grid:not(:has(section)) {
   display: none;
+}
+.web-excerpt [data-live] > div > section {
+  flex: 1;
 }
 .web-excerpt [data-live] > div > .grid {
   flex: 1;
@@ -45,8 +49,9 @@
 .web-excerpt[data-dashboard="trading-desk"] {
   --rest: 9.5rem;
 }
-.web-excerpt[data-dashboard="semiconductor-fab"] {
-  --rest: 8.5rem;
+/* The factory's map has a height of its own, as its rows of stations need it. */
+.web-excerpt[data-dashboard="ev-factory"] [data-chart] {
+  height: 100%;
 }
 /* On a phone, titles and keys take more lines. */
 @media (max-width: 39.99rem) {
@@ -56,11 +61,11 @@
   .web-excerpt[data-dashboard="trading-desk"] {
     --rest: 16.75rem;
   }
-  .web-excerpt[data-dashboard="semiconductor-fab"] {
-    --rest: 14.5rem;
+  .web-excerpt[data-dashboard="engineering-productivity"] {
+    --rest: 11rem;
   }
-  .web-excerpt[data-dashboard="gpu-cluster"] {
-    --rest: 13rem;
+  .web-excerpt[data-dashboard="ev-factory"] [aria-label="Station states"] {
+    display: none;
   }
 }
 /* The dots of a network are placed over its chart, so their box is as tall as the chart. */

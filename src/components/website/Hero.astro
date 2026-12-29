@@ -20,13 +20,15 @@ const side = hero.center ? "under" : "left";
 const { demos = [] } = hero;
 /** A word with a hyphen stays on one line. */
 const words = hero.line.split(/(\S+-\S+)/);
+/** A small word goes to the next line with the word after it, so no line of the heading ends in "for". */
+const heading = hero.heading.replace(/\b(and|by|for|from|in|of|on|to|with) /g, "$1\u00a0");
 ---
 
 <section class:list={["web-hero", hero.center && "web-hero-home", hero.rows && "web-hero-rows"]} data-shape={hero.shape} data-side={side} aria-labelledby="title">
   <Still shape={hero.shape} side={side} />
   <div class="shell px-5 sm:px-6 lg:px-3">
     <div class="web-words">
-      <h1 id="title" class="web-title-hero">{hero.heading}</h1>
+      <h1 id="title" class="web-title-hero">{heading}</h1>
       <p class="web-lead">{words.map((word, i) => (i % 2 ? <span class="whitespace-nowrap">{word}</span> : word))}</p>
       {
         hero.rows && (

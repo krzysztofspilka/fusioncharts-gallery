@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme";
 import type { Pack } from "@/lib/catalog";
 import type { FusionChartInstance, FusionRenderProps } from "@/lib/fusion";
-import { alive, KpiGrid, KpiTile, LiveChart, Panel, PlayPause, ScenarioButton, Segmented, StatusBadge, StatusBar, useNarrow, useTick, useWidth, type Delta } from "@/components/dashboards/kit";
+import { alive, KpiGrid, KpiTile, LiveChart, Panel, PlayPause, ScenarioButton, Segmented, StatusBadge, StatusBar, useNarrow, useTick, useAlone,
+  useWidth, type Delta } from "@/components/dashboards/kit";
 import { builtBy, crewAt, hasOvertime, INCIDENT_MIN, isFast, LINKS, PLAN, plannedBy, runLine, SHIFT, SHOPS, STATIONS, BOLT_GUN, TAKT } from "@/components/dashboards/EvFactory.sim";
 import {
   aheadOfPlan,
@@ -122,7 +123,11 @@ export default function EvFactory() {
   /* Chart registry ------------------------------------------------------------------------- */
 
   const version = `${mode}-${narrow}`;
-  const width = Math.max(300, Math.floor(mapWidth / 10) * 10);
+  const alone = useAlone();
+  // On Home the map has a stage of its own, so it takes the layout in five rows. On a phone it is drawn at a size its
+  // words fit in, and scaled down.
+  const zoom = alone && mapWidth > 0 && mapWidth < 520 ? mapWidth / 390 : 1;
+  const width = zoom !== 1 ? 390 : Math.max(300, Math.min(alone ? 790 : Infinity, Math.floor(mapWidth / 10) * 10));
   const layout = useMemo(() => layoutFor(width), [width]);
   const charts = useRef<Record<string, FusionChartInstance | undefined>>({});
   const pushed = useRef<Record<string, string>>({});
@@ -329,9 +334,9 @@ export default function EvFactory() {
       </KpiGrid>
 
       <Panel title="Where the line loses cars" subtitle="Each block is a car or a battery pack" simulated>
-        <div ref={mapRef} className="min-w-0" style={{ minHeight: mapHeight(width) }}>
+        <div ref={mapRef} className="min-w-0" style={{ minHeight: mapHeight(width) * zoom }}>
           {mapWidth > 0 && (
-            <div style={{ height: mapHeight(width) }}>
+            <div style={{ height: mapHeight(width), ...(zoom === 1 ? {} : { width, transform: `scale(${zoom})`, transformOrigin: "0 0" }) }}>
               <LiveChart
                 packs={POWER}
                 type="dragnode"

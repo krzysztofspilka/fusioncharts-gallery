@@ -40,8 +40,6 @@ export const OLD_PAGES: Record<string, string> = {
   "/buy": ROUTES.pricing,
   "/buy/resellers": ROUTES.resellers,
   "/privacy-policy": "https://www.ideracorp.com/Legal/PrivacyPolicy",
-  // The old site sent every download to the trial form too.
-  "/download": ROUTES.trial,
 
   // Ready projects to open in an online editor, now in the Playgrounds block of the docs.
   "/javascript-chart-fiddles": ROUTES.docs,
@@ -207,7 +205,7 @@ export const OLD_FOLDERS: readonly (readonly [folder: string, to: string])[] = [
   ["/datastories", `${ROUTES.dataStories}/:splat`],
   ["/demos/datastories", `${ROUTES.dataStories}/:splat`],
   ["/buy/resellers", ROUTES.resellers],
-  ["/download", ROUTES.trial],
+  ["/download", ROUTES.download],
   ["/charts", ROUTES.charts],
   ["/fusiontime", `${ROUTES.charts}#time-finance`],
   ["/fusionmaps/features", ROUTES.fusionMaps],

@@ -1,15 +1,24 @@
 ---
+import { RoadmapIcon } from "@/components/Icon";
+import { withBase } from "@/lib/base-path";
 import { pageStatus, STATUS_TEXT } from "@/lib/page-status";
+import { ROUTES } from "@/lib/routes";
 import "./status-dot.css";
 
 interface Props {
   path: string;
 }
 
-/** The dot in the corner of every page that says how far the page is. It opens under the pointer, with the focus and on a tap. */
-const status = pageStatus(Astro.props.path);
+/**
+ * For the team, in the corner of every page: the way to the board, and the dot that says how far the page is. The dot
+ * opens under the pointer, with the focus and on a tap. The board itself has no dot.
+ */
+const { path } = Astro.props;
+const status = pageStatus(path);
+const board = path === ROUTES.roadmap;
 ---
 
-<button type="button" class="status-dot" data-status={status} data-nosnippet>
-  <span><span>{STATUS_TEXT[status]}</span></span>
-</button>
+<div class="team-corner" role="region" aria-label="For the team" data-nosnippet>
+  <a href={withBase(ROUTES.roadmap)} class="roadmap-link" aria-label="Roadmap" title="Roadmap" aria-current={board ? "page" : undefined}><RoadmapIcon size={13} strokeWidth={2.25} /></a>
+  {!board && <button type="button" class="status-dot" data-status={status}><span><span>{STATUS_TEXT[status]}</span></span></button>}
+</div>

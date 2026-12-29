@@ -144,12 +144,6 @@
   padding-inline: 1.25rem;
   mask-image: linear-gradient(to bottom, transparent, #000 7rem);
 }
-/* On a phone the button stays on the pictures, as in the corner of the window it would lie on the form. */
-@media (max-width: 63.99rem) {
-  .trial .trial-pause {
-    position: absolute;
-  }
-}
 .trial-column {
   display: grid;
   align-content: start;

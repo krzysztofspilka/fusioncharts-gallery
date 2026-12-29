@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page, type ViewportSize } from "@playwright/test";
 import { MAX_CATEGORIES, MAX_SERIES } from "@/lib/builder/share";
 import { ROUTES } from "@/lib/routes";
@@ -282,6 +283,18 @@ test("map explorer profiles the map on screen and any area clicked on it, with p
   await expect(page.getByRole("region", { name: "Tanzania", exact: true })).toContainText("Source: World Bank");
   await expect(page.getByText(/deeper map|most detailed/i)).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("a region that shares its name with a city shows its own facts, not the city's", async ({ page }) => {
+  const { maps, areas } = JSON.parse(readFileSync("src/lib/map-profiles.json", "utf8"));
+  // Krasnoyarsk Krai and the city in it, Canada's land and lakes without its seas.
+  expect(areas.russia["RU.KX"][4]).toBeGreaterThan(2_000_000);
+  expect(maps.canada[4]).toBeLessThan(10_100_000);
+  await visit(page, `${ROUTES.allMaps}?map=russia`);
+  await shows(page, "Russia");
+  const spot = await areaPoint(page, "Krasnoyarsk");
+  await page.mouse.click(spot.x, spot.y);
+  await expect(page.getByRole("region", { name: "Krasnoyarsk", exact: true })).toContainText("2,339,700 km²");
 });
 
 test("map explorer opens areas from the list beside the map, by keyboard", async ({ page }) => {

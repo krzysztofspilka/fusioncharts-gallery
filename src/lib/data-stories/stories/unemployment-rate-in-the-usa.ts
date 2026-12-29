@@ -67,7 +67,6 @@ const squares = ({ mode, narrow }: StoryView, picked: readonly (keyof typeof GRO
 };
 
 export const STORY: StoryBody = {
-  headline: "Jobs vanish in months. They come back over years.",
   lead: "Unemployment can double before most people notice. Getting back to where it was is another matter. Here is every month since 1948, and a look at who waits longest.",
   figures: [
     { value: "2 months", label: "That is how long it took the rate to go from 3.5% to 14.8% in 2020" },
@@ -83,11 +82,11 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "multi-series-line",
       steps: [
-        rate("Almost 79 years in one line", "This is the unemployment rate, month by month. In 1953 it was 2.5%, the lowest on record. In April 2020 it was 14.8%, the highest. Most of the time it is on its way from one to the other.", [ALL]),
-        rate("Up it goes, in a hurry", "Red marks the climbs that came with each recession. There have been twelve since 1948. From the month a recession begins, the rate usually needs little more than a year to reach its top.", [QUIET, up(SPANS)]),
-        rate("Down it comes, slowly", "Green is the way back to where the rate stood before. It typically takes more than six years. Half of the time, the next recession came first, and the rate never got there.", [QUIET, up(SPANS), down(SPANS)]),
-        rate("The long way back from 2009", "The recession that began at the end of 2007 doubled the rate, from 5% to 10%. That took 22 months. Getting back to 5% took almost six years more, until September 2015.", [QUIET, up([LONG]), down([LONG])]),
-        rate("The steepest climb of all", "In February 2020 the rate was 3.5%. Two months later it was 14.8%. This time the way back was quicker too, and still it took 27 months, until July 2022.", [QUIET, up([FAST]), down([FAST])]),
+        rate("The unemployment rate since 1948", "This is the unemployment rate, month by month. In 1953 it was 2.5%, the lowest on record. In April 2020 it was 14.8%, the highest. Most of the time it is on its way from one to the other.", [ALL]),
+        rate("How fast unemployment rises", "Red marks the climbs that came with each recession. There have been twelve since 1948. From the month a recession begins, the rate usually needs little more than a year to reach its top.", [QUIET, up(SPANS)]),
+        rate("How long unemployment takes to fall", "Green is the way back to where the rate stood before. It typically takes more than six years. Half of the time, the next recession came first, and the rate never got there.", [QUIET, up(SPANS), down(SPANS)]),
+        rate("The recovery after 2009", "The recession that began at the end of 2007 doubled the rate, from 5% to 10%. That took 22 months. Getting back to 5% took almost six years more, until September 2015.", [QUIET, up([LONG]), down([LONG])]),
+        rate("The pandemic of 2020", "In February 2020 the rate was 3.5%. Two months later it was 14.8%. This time the way back was quicker too, and still it took 27 months, until July 2022.", [QUIET, up([FAST]), down([FAST])]),
       ],
       table: table(
         "The unemployment rate before, at the top of and after each recession since 1948",
@@ -103,9 +102,9 @@ export const STORY: StoryBody = {
       packs: ["powercharts"],
       demo: "heat-map",
       steps: [
-        { title: "One number hides many", text: "Here each row is a group of people and each block is a year. The strong bands around 2010 and 2020 run through every row. A recession reaches everyone, but it doesn't reach everyone alike.", source: (view) => squares(view) },
-        { title: "A gap that never closes", text: "In 2010 the rate was 16% for Black Americans and 8.7% for white Americans. The monthly numbers go back to 1972, and in each of those months the rate for Black Americans was higher.", source: (view) => squares(view, ["Black", "White"]) },
-        { title: "What a degree does", text: "For people with a college degree, 2020 was the worst year on this chart, and their rate was 4.8%. People without a high school diploma didn't have a single year that good. Their best was 5.4%.", source: (view) => squares(view, ["No high school diploma", "College degree"]) },
+        { title: "Unemployment by group", text: "Here each row is a group of people and each block is a year. The strong bands around 2010 and 2020 run through every row. A recession reaches everyone, but it doesn't reach everyone alike.", source: (view) => squares(view) },
+        { title: "Black and white Americans", text: "In 2010 the rate was 16% for Black Americans and 8.7% for white Americans. The monthly numbers go back to 1972, and in each of those months the rate for Black Americans was higher.", source: (view) => squares(view, ["Black", "White"]) },
+        { title: "Unemployment by education", text: "For people with a college degree, 2020 was the worst year on this chart, and their rate was 4.8%. People without a high school diploma didn't have a single year that good. Their best was 5.4%.", source: (view) => squares(view, ["No high school diploma", "College degree"]) },
       ],
       table: table("The average unemployment rate of each year, by group", ["Year", ...GROUP_NAMES], GROUP_YEARS.map((year, i) => [year, ...GROUP_NAMES.map((name) => `${GROUPS[name][i]}%`)])),
     },

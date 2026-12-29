@@ -29,12 +29,15 @@ export const ROUTES = {
   contact: "/contact",
   /** Temporary: the numbers page for people joining the project. `lib/report` says how to remove it. */
   report: "/report",
+  /** Temporary: the team's board. `pages/roadmap.astro` says how to remove it. */
+  roadmap: "/roadmap",
   charts: "/demos/charts",
   stock: "/demos/stock",
   maps: "/demos/maps",
   allMaps: "/demos/maps/browse",
   mapExamples: "/demos/maps/examples",
   dashboards: "/demos/dashboards",
+  download: "/download",
   themeEditor: "/tools/theme-editor",
   solutions: "/solutions",
   comparisons: "/comparisons",

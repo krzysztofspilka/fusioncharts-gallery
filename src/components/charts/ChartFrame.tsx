@@ -346,14 +346,15 @@ export function ChartFrame({ slug }: { slug: string }) {
 
       {!full && (
         <div className="pop-snug border-t border-line px-3 py-2">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Where the buttons don't fit beside the summary, all of them go under it. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {table ? <DataToggle open={dataOpen} controls={dataId} onToggle={() => setDataOpen((o) => !o)} /> : <span />}
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div className="flex flex-wrap items-center gap-2">
             <FooterButton onClick={codePen}>
-              <ExternalIcon size={14} /> CodePen
+              CodePen <ExternalIcon size={14} />
             </FooterButton>
             <FooterButton onClick={stackBlitz}>
-              <ExternalIcon size={14} /> StackBlitz
+              StackBlitz <ExternalIcon size={14} />
             </FooterButton>
             <FooterLink href={withBase(settingsPageHref(meta.type))}>
               API reference <ExternalIcon size={14} />

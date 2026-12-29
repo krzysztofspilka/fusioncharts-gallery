@@ -236,7 +236,7 @@
     border-radius: 18px;
     background: var(--bar-ground);
   }
-  .bar-box:is([data-panel="Demos"], [data-panel="Developers"], [data-panel="Resources"]) {
+  .bar-box:is([data-panel="Demos"], [data-panel="Resources"]) {
     --side-ink: #1e0f3c;
   }
   .bar-box[data-panel="Demos"] {
@@ -244,9 +244,6 @@
   }
   .bar-box[data-panel="Resources"] {
     --side: #ff9fd0;
-  }
-  .bar-box[data-panel="Developers"] {
-    --side: #8fe9c6;
   }
   .bar-main {
     display: grid;
@@ -324,32 +321,6 @@
     opacity: 0.55;
   }
 
-  .bar-groups {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }
-  .bar-groups p {
-    padding: 0.25rem 0.8rem 0.5rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.011em;
-  }
-  .bar-groups a {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.7rem;
-    border-radius: 8px;
-    font-size: 1.0625rem;
-    font-weight: 500;
-    line-height: 1.4;
-  }
-  .bar-groups a:is(:hover, :focus-visible) {
-    translate: -2px -2px;
-    box-shadow: 4px 4px 0 var(--pop, #7127ea);
-  }
-
   /* The block of color at a panel's end. */
   .bar-side {
     display: flex;
@@ -388,34 +359,6 @@
   .bar-side-go:hover svg {
     translate: 5px 0;
   }
-  .bar-side .bar-logos {
-    margin-bottom: auto;
-  }
-  .bar-side:has(.bar-logos) > p {
-    margin-top: 0;
-  }
-  .bar-logos {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.55rem;
-  }
-  .bar-logos a {
-    display: grid;
-    place-items: center;
-    height: 3.4rem;
-    border: 2px solid transparent;
-    border-radius: 10px;
-    background: #fff;
-    color: #1e0f3c;
-    transition: translate 0.18s, border-color 0.18s, box-shadow 0.18s;
-  }
-  .bar-logos a:is(:hover, :focus-visible) {
-    translate: -2px -2px;
-    border-color: #1e0f3c;
-    outline: none;
-    box-shadow: 4px 4px 0 #1e0f3c;
-  }
-
   .bar-end {
     display: flex;
     flex: none;

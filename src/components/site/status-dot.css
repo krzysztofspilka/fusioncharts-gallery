@@ -1,38 +1,73 @@
-/* How far a page is: a dot of 50 pixels in the corner, which widens into a label. */
+/* For the team: the way to the board, and beside it how far the page is, a dot of 25 pixels that widens into a label. */
 @layer theme, base, components, utilities;
 @layer components {
-  .status-dot {
-    --dot: 50px;
+  /* The colors of the board's stages, which the dots share. */
+  :root {
+    --ideas: #a8a5b8;
+    --backlog: #d92d20;
+    --progress: #ffc53d;
+    --qa: #3ecf8e;
+    --done: #7127ea;
+  }
+  .team-corner {
+    --dot: 25px;
     position: fixed;
     right: 1rem;
     bottom: 1rem;
     z-index: 25;
+    display: flex;
+    gap: 0.5rem;
+    max-width: calc(100vw - 2rem);
+  }
+  .roadmap-link {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--dot);
+    height: var(--dot);
+    border: 1.5px solid #1d0e3a;
+    border-radius: 50%;
+    background: #fff;
+    color: #1d0e3a;
+    transition: background-color 0.18s, color 0.18s;
+  }
+  .roadmap-link:is(:hover, [aria-current]) {
+    background: #1d0e3a;
+    color: #fff;
+  }
+  .status-dot {
     display: grid;
     /* The words take no room until the dot opens. A column can grow smoothly to the width of its text, which a width can't. */
     grid-template-columns: 0fr;
     align-items: center;
     min-width: var(--dot);
-    max-width: calc(100vw - 2rem);
     height: var(--dot);
-    border: 2px solid #1d0e3a;
+    border: 1.5px solid #1d0e3a;
     border-radius: calc(var(--dot) / 2);
-    font-size: 1rem;
+    color: #1d0e3a;
+    font-size: 0.8125rem;
     font-weight: 600;
+    line-height: 1;
     white-space: nowrap;
     cursor: default;
     transition: grid-template-columns 0.35s cubic-bezier(0.3, 0.7, 0.2, 1), border-radius 0.35s;
   }
-  .status-dot[data-status="red"] {
-    background: #d92d20;
+  .status-dot[data-status="ideas"] {
+    background: var(--ideas);
+  }
+  .status-dot[data-status="backlog"] {
+    background: var(--backlog);
     color: #fff;
   }
-  .status-dot[data-status="yellow"] {
-    background: #ffc53d;
-    color: #1d0e3a;
+  .status-dot[data-status="progress"] {
+    background: var(--progress);
   }
-  .status-dot[data-status="green"] {
-    background: #3ecf8e;
-    color: #1d0e3a;
+  .status-dot[data-status="qa"] {
+    background: var(--qa);
+  }
+  .status-dot[data-status="done"] {
+    background: var(--done);
+    color: #fff;
   }
   .status-dot > span {
     min-width: 0;
@@ -40,23 +75,26 @@
   }
   .status-dot > span > span {
     display: block;
-    padding-inline: 1.1rem;
+    padding-inline: 0.6rem;
     opacity: 0;
     transition: opacity 0.2s;
   }
   .status-dot:is(:hover, :focus-visible, :focus) {
     grid-template-columns: 1fr;
-    border-radius: 12px;
+    border-radius: 7px;
   }
   .status-dot:is(:hover, :focus-visible, :focus) > span > span {
     opacity: 1;
     transition-delay: 0.12s;
   }
-  .status-dot:focus-visible {
+  :is(.status-dot, .roadmap-link):focus-visible {
     outline: 2px solid #1d0e3a;
     outline-offset: 3px;
   }
-  [data-theme="dark"] .status-dot:focus-visible {
+  [data-theme="dark"] .roadmap-link[aria-current] {
+    border-color: #fff;
+  }
+  [data-theme="dark"] :is(.status-dot, .roadmap-link):focus-visible {
     outline-color: #fff;
   }
 }
@@ -67,7 +105,7 @@
   }
 }
 @media print {
-  .status-dot {
+  .team-corner {
     display: none;
   }
 }

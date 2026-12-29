@@ -223,12 +223,12 @@ export function schematicSource(frame: Frame, mode: ChartMode, picked: Picked, n
     if (xb - xa < (narrow ? 9 : 7)) continue;
     nodes.push({
       id: `g${g.line}-${g.dir}-${g.from.toFixed(1)}`,
-      label: `Gap ${Math.round(g.minutes)} min`,
+      label: `${Math.round(g.minutes)} min`,
       x: ((xa + xb) / 2).toFixed(2),
       y: String(BAND_Y[g.line] + (g.dir === 0 ? ROW : -ROW)),
       shape: "rect",
       width: "62",
-      height: "15",
+      height: "16",
       radius: "40",
       color: mode === "dark" ? "#3a2a0d" : "#fff1d6",
       alpha: "100",

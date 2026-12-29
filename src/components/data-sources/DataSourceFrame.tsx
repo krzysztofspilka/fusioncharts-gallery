@@ -73,10 +73,10 @@ function OpenElsewhere({ slug, mode }: { slug: string; mode: ChartMode }) {
   return (
     <>
       <FooterButton onClick={() => openInCodePen(source)}>
-        <ExternalIcon size={14} /> CodePen
+        CodePen <ExternalIcon size={14} />
       </FooterButton>
       <FooterButton onClick={() => openInStackBlitz(source, framework)}>
-        <ExternalIcon size={14} /> StackBlitz
+        StackBlitz <ExternalIcon size={14} />
       </FooterButton>
     </>
   );

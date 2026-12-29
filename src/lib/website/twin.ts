@@ -97,7 +97,7 @@ function websiteTwin(page: WebsitePage, site: MarkdownSite): string {
   );
   return twin({ title: page.title, description: page.description, path: page.path, type: "landing" }, site, lead, [
     ...page.parts.map((part) => partLines(part, page, site)),
-    section(words(closing.heading), ...spaced(closing.line, `- ${linkTo(closing.action, page, site)}`)),
+    ...(closing ? [section(words(closing.heading), ...spaced(closing.line, `- ${linkTo(closing.action, page, site)}`))] : []),
   ]);
 }
 

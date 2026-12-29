@@ -74,7 +74,6 @@ const bars = (view: StoryView, color: (city: string) => Hue | undefined) =>
 const LIGHT = ["Stockholm", "Barcelona", "Copenhagen", "Madrid", "Paris", "London"];
 
 export const STORY: StoryBody = {
-  headline: "Most big cities grew and still cut emissions.",
   lead: "People often say you can have a strong economy or a healthy planet, but not both. Big cities are a good place to check. We took 92 of them, home to more than 400 million people, and compared 2001 with 2022.",
   figures: [
     { value: "65 of 92", label: "Big cities where the economy grew and emissions fell" },
@@ -90,10 +89,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "scatter-plot",
       steps: [
-        dots("Meet Stockholm", "Each dot is a city with its suburbs. Further right, the economy grew more. Below the line, emissions fell. Stockholm's economy grew by two thirds, and its emissions almost halved.", ([name]) => name === "Stockholm", ["Stockholm"]),
-        dots("It isn't alone", "In 65 of the 92 cities the economy grew while emissions fell. That is seven out of ten. London and New York are among them.", grewAndCut, ["New York", "London", "Stockholm", "Tokyo"], 2),
-        dots("Europe did both", "In 41 of these 43 European cities the economy grew, and every one of those 41 cut its emissions. Warsaw and Sofia more than doubled their economies on the way.", ([, region]) => region === "europe", ["Warsaw", "Sofia", "Stockholm"]),
-        dots("America is split", "All 37 American cities grew. Emissions fell in 17 of them and rose in 18, and two stayed level. Where they rose, the population mostly grew faster too. Per person, they fell almost everywhere.", ([, region]) => region === "us", ["Atlanta", "Phoenix", "New York"]),
+        dots("How to read the chart: Stockholm", "Each dot is a city with its suburbs. Further right, the economy grew more. Below the line, emissions fell. Stockholm's economy grew by two thirds, and its emissions almost halved.", ([name]) => name === "Stockholm", ["Stockholm"]),
+        dots("Cities that grew and cut emissions", "In 65 of the 92 cities the economy grew while emissions fell. That is seven out of ten. London and New York are among them.", grewAndCut, ["New York", "London", "Stockholm", "Tokyo"], 2),
+        dots("European cities", "In 41 of these 43 European cities the economy grew, and every one of those 41 cut its emissions. Warsaw and Sofia more than doubled their economies on the way.", ([, region]) => region === "europe", ["Warsaw", "Sofia", "Stockholm"]),
+        dots("American cities", "All 37 American cities grew. Emissions fell in 17 of them and rose in 18, and two stayed level. Where they rose, the population mostly grew faster too. Per person, they fell almost everywhere.", ([, region]) => region === "us", ["Atlanta", "Phoenix", "New York"]),
       ],
       table: table("Change from 2001 to 2022, or to 2021 in Japan", ["City", "Economy", "Emissions"], CITIES.map(([name, , economy, emissions]) => [name, change(economy), change(emissions)])),
     },
@@ -106,12 +105,12 @@ export const STORY: StoryBody = {
       demo: "bar-chart",
       steps: [
         {
-          title: "A fall isn't the whole story",
+          title: "Emissions per person: Chicago and Barcelona",
           text: "Chicago cut its emissions by a quarter, and Barcelona by only 4%. But Chicago started from a much higher level. For each person, it still emits almost five times as much.",
           source: (view) => bars(view, (city) => (city === "Chicago" ? "orange" : city === "Barcelona" ? "violet" : undefined)),
         },
         {
-          title: "The lightest cities",
+          title: "Cities with the lowest emissions per person",
           text: "Six of these cities stay under three tons per person, and all six are in Europe. In Houston, industry alone emits more than four tons per person. That is three times as much as everything in Stockholm.",
           source: (view) => bars(view, (city) => (LIGHT.includes(city) ? "violet" : city === "Houston" ? "orange" : undefined)),
         },

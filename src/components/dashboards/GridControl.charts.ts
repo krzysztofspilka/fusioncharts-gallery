@@ -297,19 +297,30 @@ export function networkSource(level: Level, fr: Frame, mode: ChartMode, narrow: 
   };
 }
 
-/** The simple network on Home: the places on the main route, drawn as round nodes, each in the color of what stands there. */
-export const BACKBONE = {
-  nodes: [
-    { id: "CM", x: 21, y: 84, is: "wind" },
-    { id: "KP", x: 66, y: 84, is: "wind" },
-    { id: "BW", x: 43, y: 60, is: "wind" },
-    { id: "DV", x: 9, y: 50, is: "gas" },
-    { id: "EG", x: 90, y: 58, is: "gas" },
-    { id: "HC", x: 35, y: 22, is: "gas" },
-    { id: "TE", x: 64, y: 17, is: "city" },
-    { id: "SM", x: 90, y: 22, is: "sun" },
+/**
+ * The grid on Home, as a single-line schema that reads from left to right: the plants that make the power, the two
+ * voltage levels of the grid with a transformer on each way between them, and the places that use it.
+ */
+export const LAYOUT = {
+  sources: [
+    { id: "wind", label: "Wind", y: 88, color: "#12b981", mix: 0 },
+    { id: "nuclear", label: "Nuclear", y: 69, color: "#7127ea", mix: 3 },
+    { id: "solar", label: "Solar", y: 50, color: "#ffb81f", mix: 1 },
+    { id: "gas", label: "Gas", y: 31, color: "#ff7a3d", mix: 2 },
+    { id: "imports", label: "Imports", y: 12, color: "#2f8cff", mix: 6 },
   ],
-  kinds: { wind: { label: "Wind", color: "#0d8f83" }, gas: { label: "Gas", color: "#c2500c" }, sun: { label: "Sun", color: "#a16a07" }, city: { label: "City", color: "#6d3fe0" } },
+  uses: [
+    { id: "homes", label: "Homes", y: 85 },
+    { id: "industry", label: "Factories", y: 62 },
+    { id: "rail", label: "Trains", y: 38 },
+    { id: "offices", label: "Offices", y: 14 },
+  ],
+  transformers: [78, 50, 22],
+  /** Where the columns stand: the sources, the 400 kV and the 132 kV busbar with the transformers between them, and the users. */
+  x: { sources: 9, high: 37, transformers: 50, low: 63, uses: 91 },
+  /** The power has one color once the sources have mixed. */
+  mixed: "#a06bff",
+  use: "#e0479e",
 } as const;
 
 /** A line on a diagram, in its axis units, and the power along it. A minus means from its end to its start. */
@@ -320,59 +331,67 @@ export interface FlowLine {
   color?: string;
 }
 
-/** The routes between the places of the simple network. A double circuit counts as one. */
-export function backboneLines(fr: Frame): (FlowLine & { from: string; to: string })[] {
-  const at = Object.fromEntries(BACKBONE.nodes.map((node) => [node.id, [node.x, node.y] as [number, number]]));
-  const routes = new Map<string, FlowLine & { from: string; to: string }>();
-  for (const ci of LEVEL_CIRCUITS["400"]) {
-    const { from, to } = CIRCUITS[ci];
-    if (!at[from] || !at[to] || OPEN[ci]) continue;
-    const route = routes.get(from + to) ?? { from, to, points: [at[from], at[to]], mw: 0 };
-    routes.set(from + to, { ...route, mw: route.mw + fr.flow[ci] });
-  }
-  // Its dots have the color of the place they leave.
-  const colorOf = (id: string) => BACKBONE.kinds[BACKBONE.nodes.find((node) => node.id === id)!.is].color;
-  return [...routes.values()].map((route) => ({ ...route, color: colorOf(route.mw < 0 ? route.to : route.from) }));
+/** The lines of the schema, each in the direction the power flows. */
+export function schemaLines(fr: Frame): (FlowLine & { id: string })[] {
+  const { sources, uses, transformers, x, mixed } = LAYOUT;
+  return [
+    ...sources.map(({ id, y, color, mix }) => ({ id, points: [[x.sources, y], [x.high, y]] as [number, number][], mw: Math.max(0, fr.mix[mix]), color })),
+    ...transformers.map((y, i) => ({ id: `t${i}`, points: [[x.high, y], [x.low, y]] as [number, number][], mw: fr.demand / transformers.length, color: mixed })),
+    ...uses.map(({ id, y }) => ({ id, points: [[x.low, y], [x.uses, y]] as [number, number][], mw: fr.demand / uses.length, color: mixed })),
+  ];
 }
 
 /** The lines of one voltage level, as they stand on the full diagram. */
 export const levelLines = (level: Level, fr: Frame, narrow: boolean): FlowLine[] => LEVEL_CIRCUITS[level].filter((ci) => !OPEN[ci]).map((ci) => ({ points: circuitPath(ci, narrow), mw: fr.flow[ci] }));
 
-/** The simple network as a drag-node chart. */
-export function backboneSource(fr: Frame, mode: ChartMode, narrow: boolean) {
+/** Power as people say it: 9.4 GW. */
+const inGw = (mw: number) => `${(Math.max(0, mw) / 1000).toFixed(1)} GW`;
+
+/** The schema as a drag-node chart. The signs of the plants and of the places that use the power are drawn over it. */
+export function schemaSource(fr: Frame, mode: ChartMode, narrow: boolean) {
+  const { sources, uses, transformers, x, use } = LAYOUT;
   const { chart } = networkSource("400", fr, mode, narrow, { sub: null, circuit: null }, false);
+  const wire = mode === "dark" ? "#454a60" : "#d3cdea";
+  const line = ink(mode);
+  const size = narrow ? 34 : 46;
+  /** An end of a busbar or of a line, which has no mark of its own. */
+  const end = (id: string, px: number, y: number) => ({ id, x: String(px), y: String(y), label: "", shape: "circle", radius: "1", alpha: "0", showToolTip: "0" });
+  const box = (id: string, px: number, y: number, color: string, toolText: string) => ({ id, x: String(px), y: String(y), label: "", shape: "rectangle", width: String(size), height: String(size), color, alpha: "100", toolText });
+  const words = (text: string, px: number, y: number, extra = {}) => ({ text, x: String(px), y: String(y), fontSize: narrow ? "11" : "13", color: line, allowDrag: "0", ...extra });
+  const link = (from: string, to: string, strength: number, color = wire) => ({ from, to, color, strength: String(strength), arrowAtStart: "0", arrowAtEnd: "0", label: "", showToolTip: "0" });
+  /** A transformer: what the pointer finds under its two rings, which are drawn over the chart. */
+  const transformer = (id: string, y: number) => ({ id, x: String(x.transformers), y: String(y), label: "", shape: "rectangle", width: narrow ? "30" : "42", height: narrow ? "20" : "28", color: surface(mode), alpha: "100", toolText: "<b>Transformer</b>{br}400 kV to 132 kV" });
+  const under = narrow ? 7 : 7.6;
   return {
     chart: { ...chart, showPlotBorder: "0" },
     dataset: [
       {
-        data: BACKBONE.nodes.map(({ id, x, y, is }) => ({
-          id,
-          x: String(x),
-          y: String(y),
-          label: "",
-          shape: "circle",
-          radius: narrow ? "16" : "25",
-          color: BACKBONE.kinds[is].color,
-          alpha: "100",
-          toolText: `<b>${SUB_BY_ID[id].name}</b>{br}${BACKBONE.kinds[is].label}`,
-        })),
+        data: [
+          ...[["high", x.high], ["low", x.low]].flatMap(([id, px]) => [end(`${id}-top`, px as number, 95), end(`${id}-end`, px as number, 4)]),
+          ...sources.flatMap(({ id, label, y, color, mix }) => [box(id, x.sources, y, color, `<b>${label}</b>{br}${inGw(fr.mix[mix])} into the grid`), end(`${id}-high`, x.high, y)]),
+          ...transformers.flatMap((y, i) => [end(`t${i}-high`, x.high, y), end(`t${i}-low`, x.low, y), transformer(`t${i}`, y)]),
+          ...uses.flatMap(({ id, label, y }) => [end(`${id}-low`, x.low, y), box(id, x.uses, y, use, `<b>${label}</b>{br}Takes power from the 132 kV grid`)]),
+        ],
       },
     ],
-    // The names of the top row stand over their places and the others under them, clear of the lines.
-    labels: { label: BACKBONE.nodes.map(({ id, x, y }) => ({ text: SUB_BY_ID[id].name, x: String(x), y: String(y + (narrow ? 6.5 : 10) * (y > 80 ? 1 : -1)), fontSize: "13", color: ink(mode), allowDrag: "0" })) },
+    labels: {
+      label: [
+        ...sources.map(({ label, y, mix }) => words(narrow ? label : `${label}, ${inGw(fr.mix[mix])}`, x.sources, y - under)),
+        ...uses.map(({ label, y }) => words(label, x.uses, y - under)),
+        words("400 kV", x.high, 98.5),
+        words("132 kV", x.low, 98.5),
+      ],
+    },
     connectors: [
       {
-        stdThickness: "3",
-        connector: backboneLines(fr).map(({ from, to, mw }) => ({
-          from,
-          to,
-          color: mode === "dark" ? "#454a60" : "#dcd8ea",
-          strength: String(Math.min(2, 0.6 + Math.abs(mw) / 2500)),
-          arrowAtStart: "0",
-          arrowAtEnd: "0",
-          label: "",
-          toolText: `<b>${SUB_BY_ID[mw < 0 ? to : from].name} to ${SUB_BY_ID[mw < 0 ? from : to].name}</b>{br}${fmt(Math.abs(mw))} MW`,
-        })),
+        stdThickness: "2",
+        connector: [
+          ...sources.map(({ id }) => link(id, `${id}-high`, 1)),
+          ...transformers.map((_, i) => link(`t${i}-high`, `t${i}-low`, 1)),
+          ...uses.map(({ id }) => link(`${id}-low`, id, 1)),
+          link("high-top", "high-end", 4, line),
+          link("low-top", "low-end", 4, line),
+        ],
       },
     ],
   };

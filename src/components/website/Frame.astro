@@ -1,24 +1,20 @@
 ---
 import "@/components/website/website.css";
-import Pause from "@/components/website/Pause.astro";
 import { withBase } from "@/lib/base-path";
 
 /**
- * What every website page shares: the white page, the canvas behind its opening and the pause button. `shapes` is false for a
- * page that has no picture but the closing's. `pause` is false for a page that
- * places the button itself, and for Home, whose motion the system's own setting stops.
+ * What every website page shares: the white page and the canvas behind its opening. `shapes` is false for a page that has
+ * no picture but the closing's. The system's own setting for less motion stops what moves.
  */
 interface Props {
   shapes?: boolean;
-  pause?: boolean;
 }
-const { shapes = true, pause = true } = Astro.props;
+const { shapes = true } = Astro.props;
 ---
 
 <div class="web" data-land={withBase("/home/land.png")}>
   {shapes && <canvas class="web-stage" data-strips aria-hidden="true"></canvas>}
   <slot />
-  {pause && <Pause />}
 </div>
 
 <script>

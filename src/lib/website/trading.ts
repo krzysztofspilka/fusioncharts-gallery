@@ -20,6 +20,7 @@ const candle = (color: string) => ({ fill: color, stroke: color });
 export const TRADING: LiveDemo = {
   slug: "technical-analysis-dashboard",
   label: "Trading",
+  tone: "violet",
   title: "US dollar in Japanese yen, week by week",
   replay: REPLAY,
   notes: { V: "Japan votes", J: "Japan buys yen", U: "Record day", R: "Rate rise" },

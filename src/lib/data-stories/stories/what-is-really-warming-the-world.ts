@@ -30,7 +30,6 @@ const bars = (view: StoryView, picked: readonly string[], color: Hue) =>
 const fifths = (list: readonly number[]) => list.filter((_, i) => i % 5 === 0);
 
 export const STORY: StoryBody = {
-  headline: "It isn't the sun. It's us.",
   lead: "The world is 1.4°C warmer than it was in the late 1800s. People blame the sun, or volcanoes, or a natural cycle. Scientists can test each suspect on its own. Here they are, one by one, against what the thermometers say.",
   figures: [
     { value: "1.39°C", label: "How much warmer 2025 was than the average of 1850 to 1900" },
@@ -46,16 +45,16 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "multi-series-line",
       steps: [
-        step("This is what happened", "One line, from thermometers on land and at sea. For almost a century it wanders around zero. Then it climbs, and since the 1970s it hasn't stopped.", [MEASURED]),
-        step("Suspect one: the sun", "The sun does get brighter and dimmer, in a rhythm of about eleven years. The effect is there, but it is tiny. Today it accounts for about a hundredth of a degree.", [MEASURED, SUN]),
-        step("Suspect two: volcanoes", "A big eruption throws dust high into the air, and the dust shades the planet. So volcanoes cool the world, for a year or two at a time. They can't explain a rise.", [MEASURED, quiet(SUN), VOLCANOES], [
+        step("Global temperature since 1850", "One line, from thermometers on land and at sea. For almost a century it wanders around zero. Then it climbs, and since the 1970s it hasn't stopped.", [MEASURED]),
+        step("The effect of the sun", "The sun does get brighter and dimmer, in a rhythm of about eleven years. The effect is there, but it is tiny. Today it accounts for about a hundredth of a degree.", [MEASURED, SUN]),
+        step("The effect of volcanoes", "A big eruption throws dust high into the air, and the dust shades the planet. So volcanoes cool the world, for a year or two at a time. They can't explain a rise.", [MEASURED, quiet(SUN), VOLCANOES], [
           { at: "1883", text: "Krakatoa" },
           { at: "1991", text: "Pinatubo", height: 0.9 },
         ]),
-        step("All of nature, added up", "Put the sun and the volcanoes together and the line stays flat. Left to nature, the world of 2025 would be about as warm as the one of 1850.", [MEASURED, NATURE]),
-        step("Suspect three: our own smoke", "Burning coal and oil leaves tiny particles in the air, called aerosols. They reflect sunlight, so they cool us down. They have been hiding part of the warming.", [MEASURED, quiet(NATURE), AEROSOLS]),
-        step("Suspect four: our gases", "Carbon dioxide and the other greenhouse gases hold heat in. Their line rises with every decade, and it rises further than the thermometers do. The aerosols make up the difference.", [MEASURED, quiet(NATURE), quiet(AEROSOLS), GASES]),
-        step("Now add everything together", "Gases, aerosols and nature in one line. It follows the measured one for 176 years. Take people out of the sum, and nothing is left to explain it.", [MEASURED, ALL]),
+        step("All natural causes combined", "Put the sun and the volcanoes together and the line stays flat. Left to nature, the world of 2025 would be about as warm as the one of 1850.", [MEASURED, NATURE]),
+        step("The effect of aerosols", "Burning coal and oil leaves tiny particles in the air, called aerosols. They reflect sunlight, so they cool us down. They have been hiding part of the warming.", [MEASURED, quiet(NATURE), AEROSOLS]),
+        step("The effect of greenhouse gases", "Carbon dioxide and the other greenhouse gases hold heat in. Their line rises with every decade, and it rises further than the thermometers do. The aerosols make up the difference.", [MEASURED, quiet(NATURE), quiet(AEROSOLS), GASES]),
+        step("All causes combined", "Gases, aerosols and nature in one line. It follows the measured one for 176 years. Take people out of the sum, and nothing is left to explain it.", [MEASURED, ALL]),
       ],
       table: seriesTable("Degrees Celsius above the average of 1850 to 1900, every fifth year", "Year", years(FIRST, LAST, 5), {
         Measured: fifths(WARMING.Measured),
@@ -74,12 +73,12 @@ export const STORY: StoryBody = {
       demo: "bar-chart",
       steps: [
         {
-          title: "One gas does most of it",
+          title: "Carbon dioxide and methane in 2025",
           text: "Carbon dioxide alone adds almost a full degree. Methane comes second. It does far more harm per ton, but it is gone from the air after about a decade.",
           source: (view) => bars(view, ["Carbon dioxide", "Methane"], "red"),
         },
         {
-          title: "And one thing hides it",
+          title: "The cooling effect of aerosols",
           text: "Aerosols take back about four tenths of a degree. As we clean the air, which saves lives, that shade goes away, and more of the warming shows.",
           source: (view) => bars(view, ["Aerosols"], "blue"),
         },

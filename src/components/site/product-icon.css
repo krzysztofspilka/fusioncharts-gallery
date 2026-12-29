@@ -32,6 +32,10 @@
     background: #ffd691;
   }
 
+  .product-icon[data-icon="scales"] {
+    background: #ffcdae;
+  }
+
   /* Pointing at a product sets its picture going: columns grow, the pin hops, candles trade and the lens looks around. */
   .bar-panel a:is(:hover, :focus-visible) > .product-icon svg > * {
     animation: 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
@@ -47,7 +51,7 @@
   .bar-panel a:is(:hover, :focus-visible) > [data-icon="candles"] svg > * {
     animation-name: product-trade;
   }
-  .bar-panel a:is(:hover, :focus-visible) > :is([data-icon="lens"], [data-icon="planet"], [data-icon="book"], [data-icon="sheet"]) svg > * {
+  .bar-panel a:is(:hover, :focus-visible) > :is([data-icon="lens"], [data-icon="planet"], [data-icon="book"], [data-icon="sheet"], [data-icon="palette"], [data-icon="scales"]) svg > * {
     animation-name: product-look;
   }
   .product-icon svg > :nth-child(2) {

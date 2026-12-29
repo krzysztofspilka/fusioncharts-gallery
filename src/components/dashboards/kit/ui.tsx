@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { ChartMode } from "@/lib/skins";
-import { useLeftOut } from "./excerpt";
+import { useLeftOut, useTitle } from "./excerpt";
 
 export type Tone = "ok" | "warn" | "bad" | "info";
 
@@ -68,13 +68,14 @@ export function Panel({
   bodyClassName?: string;
   children: ReactNode;
 }) {
+  const name = useTitle(title);
   if (useLeftOut(title)) return null;
   return (
-    <section className={cn("flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 sm:p-5 xl:p-6", className)} aria-label={title}>
+    <section className={cn("flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 sm:p-5 xl:p-6", className)} aria-label={name}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="text-base font-bold leading-6 text-ink">{title}</h3>
+            <h3 className="text-base font-bold leading-6 text-ink">{name}</h3>
             {simulated && <SimulatedTag />}
           </div>
           {subtitle && <p className="text-note leading-5 text-muted">{subtitle}</p>}

@@ -68,9 +68,6 @@
 .story-words .story-short {
   font-size: clamp(3rem, 1.2rem + 5.4vw, 6.375rem);
 }
-.story-short span {
-  display: block;
-}
 .story-lead {
   margin-top: 1.5rem;
   max-width: 44rem;

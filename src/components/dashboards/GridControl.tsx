@@ -79,9 +79,10 @@ import {
   mixSource,
   money,
   circuitPath,
-  backboneLines,
-  backboneSource,
-  BACKBONE,
+  ink,
+  LAYOUT,
+  schemaLines,
+  schemaSource,
   levelLines,
   networkSource,
   nodeAt,
@@ -91,7 +92,7 @@ import {
   SERIES,
   type Point,
 } from "@/components/dashboards/GridControl.charts";
-import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, PowerFlow, Reading, ReplayBar, Sources, SubstationCard } from "@/components/dashboards/GridControl.parts";
+import { BulletRow, buildDemandRows, HotSpotBar, DemandChart, Key, Keys, GridSigns, PowerFlow, Reading, ReplayBar, Sources, SubstationCard } from "@/components/dashboards/GridControl.parts";
 
 const SEED = 7;
 const POWER: Pack[] = ["powercharts"];
@@ -309,7 +310,7 @@ export default function GridControl() {
       push("mix", `${range}${since(frames, idx, "mix").rev.mix}`, set(mixSource(win, mode, narrow, mixLabel(range), trips)));
     }
 
-    push("net", `${level}|${view.rev.node}|${pickedSub}|${pickedCircuit}|${blink}|${replay ? idx : ""}`, set(alone ? backboneSource(view, mode, narrow) : networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, blink)));
+    push("net", `${level}|${view.rev.node}|${pickedSub}|${pickedCircuit}|${blink}|${replay ? idx : ""}`, set(alone ? schemaSource(view, mode, narrow) : networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, blink)));
     const lf = since(frames, idx, "links");
     push("links", `${lf.t}`, set(linksSource(lf, mode, narrow)));
     // The heat map shows hourly cells, so every 5 grid minutes is plenty.
@@ -548,21 +549,26 @@ export default function GridControl() {
             interactive
             label={
               alone
-                ? "Diagram of eight places on a power network. Dots run along the lines between them, in the direction the power flows"
+                ? "Diagram of a power grid. Power flows from five kinds of plants on the left, through two voltage levels, to the places on the right that use it"
                 : `Single-line diagram of the ${level} kV network. Substations are boxes. Circuits are links colored by loading, with arrows in the direction of power flow. Open breakers are dashed. Click a substation or a circuit for its details`
             }
             className="h-[440px] w-full sm:h-[520px] xl:h-auto xl:min-h-[560px] xl:flex-1"
             version={version}
-            build={() => (alone ? backboneSource(view, mode, narrow) : networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, false))}
+            build={() => (alone ? schemaSource(view, mode, narrow) : networkSource(level, view, mode, narrow, { sub: pickedSub, circuit: pickedCircuit }, false))}
             onChart={drop("net")}
             onReady={keep("net")}
             events={alone ? undefined : netEvents}
           />
-          <PowerFlow lines={alone ? backboneLines(view) : levelLines(level, view, narrow)} mode={mode} />
+          <PowerFlow lines={alone ? schemaLines(view) : levelLines(level, view, narrow)} mode={mode} />
+          {alone && <GridSigns />}
           </div>
           <Keys label="Diagram key" className="mt-2">
             {alone ? (
-              Object.values(BACKBONE.kinds).map(({ label, color }) => <Key key={label} color={color} label={label} />)
+              <>
+                <Key color={LAYOUT.sources[0].color} label="Makes power" />
+                <Key color={ink(mode)} label="Busbar" line />
+                <Key color={LAYOUT.use} label="Uses power" />
+              </>
             ) : (
               <>
                 {LOAD_BANDS.map((b, i) => (i < 3 ? null : <Key key={b.label} color={loadBandColor(mode, i)} label={b.label} line />))}

@@ -5,6 +5,7 @@ import { HOME, PRODUCTS } from "@/lib/website/home";
 import { STORY_WEBSITE } from "@/lib/website/stories";
 import { FUSIONCHARTS, FUSIONEXPORT, FUSIONGRID, FUSIONMAPS, FUSIONSTOCK } from "@/lib/website/products";
 import { PARTNERS } from "@/lib/website/partners";
+import { DOWNLOAD } from "@/lib/website/download";
 import { TRIAL_PAGE } from "@/lib/website/trial";
 import type { WebsitePage } from "@/lib/website/types";
 
@@ -30,5 +31,6 @@ export const WEBSITE: readonly WebsitePage[] = [
   PARTNERS,
   COMPANY,
   CONTACT,
+  DOWNLOAD,
   TRIAL_PAGE,
 ];

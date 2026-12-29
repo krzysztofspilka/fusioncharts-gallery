@@ -37,6 +37,7 @@ export const WEBSITE_PAGES: readonly WebsiteEntry[] = [
   { path: ROUTES.resellers, name: "Resellers", line: "Companies that sell FusionCharts, by country", title: "Resellers: buy charts in your own country" },
   { path: ROUTES.company, name: "Company", line: "The story of FusionCharts since 2002", title: "Our story: making charts since 2002" },
   { path: ROUTES.contact, name: "Contact", line: "How to reach sales, support and partners", title: "Contact sales, or get help from support" },
+  { path: ROUTES.download, name: "Download", line: "Install FusionCharts from npm or the CDN, with prompts for AI assistants", title: "Download from npm or the CDN, with AI prompts" },
   { path: ROUTES.trial, name: "Free trial", line: "Every chart and map for 14 days, with no credit card", title: "Free trial: every chart and map for 14 days" },
   { path: ROUTES.pricing, name: "Pricing", line: "Every plan, its price and what it includes", title: "Pricing: plans for teams of every size" },
 ];

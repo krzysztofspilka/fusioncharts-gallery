@@ -4,7 +4,6 @@ import Closing from "@/components/website/Closing.astro";
 import Frame from "@/components/website/Frame.astro";
 import Hero from "@/components/website/Hero.astro";
 import Part from "@/components/website/Part.astro";
-import { ROUTES } from "@/lib/routes";
 import { firstTone, patternAt, toneAt } from "@/lib/website/tones";
 import type { Part as WebsitePart, WebsitePage } from "@/lib/website/types";
 
@@ -30,7 +29,7 @@ const looks = page.parts.map((part) => {
 ---
 
 <SiteLayout title={page.title} description={page.description}>
-  <Frame pause={page.path !== ROUTES.home}>
+  <Frame>
     <Hero hero={page.hero} />
     {page.parts.map((part, i) => <Part part={part} {...looks[i]} />)}
     <Closing {...page.closing} />

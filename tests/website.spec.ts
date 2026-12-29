@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { COLUMN_BAR } from "@/lib/real-data/column-bar";
 import { ROUTES } from "@/lib/routes";
 import { HOME } from "@/lib/website/home";
 import { INDUSTRIES } from "@/lib/website/industries";
@@ -28,7 +29,7 @@ for (const { path, name } of WEBSITE_PAGES) {
     await visit(page, path);
     await expect(page.locator("h1")).toHaveCount(1);
     // Pricing and the free trial have no glass shape: their plans and their wall of charts are the picture.
-    if (path !== ROUTES.pricing && path !== ROUTES.trial) await expect(page.locator(".web[data-still], canvas[data-strips][data-drawn]").first()).toBeAttached();
+    if (!new Set<string>([ROUTES.pricing, ROUTES.trial, ROUTES.download]).has(path)) await expect(page.locator(".web[data-still], canvas[data-strips][data-drawn]").first()).toBeAttached();
     await page.setViewportSize({ width: 320, height: 640 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
@@ -37,12 +38,12 @@ for (const { path, name } of WEBSITE_PAGES) {
 
 test("the header names the open section for screen readers, in the same color as the rest", async ({ page }) => {
   test.skip(isPhone(page), "desktop menu");
-  await visit(page, ROUTES.security);
+  await visit(page, ROUTES.docsApi);
   const menu = page.getByRole("navigation", { name: "Primary" });
-  const enterprise = menu.getByRole("link", { name: "Enterprise", exact: true });
-  await expect(enterprise).toHaveAttribute("aria-current", "true");
-  const colorOf = (item: typeof enterprise) => item.evaluate((el) => getComputedStyle(el).color);
-  expect(await colorOf(enterprise)).toBe(await colorOf(menu.getByRole("link", { name: "Pricing", exact: true })));
+  const docs = menu.getByRole("link", { name: "Documentation", exact: true });
+  await expect(docs).toHaveAttribute("aria-current", "true");
+  const colorOf = (item: typeof docs) => item.evaluate((el) => getComputedStyle(el).color);
+  expect(await colorOf(docs)).toBe(await colorOf(menu.getByRole("link", { name: "Pricing", exact: true })));
   await visit(page, ROUTES.stock);
   const demos = menu.getByRole("button", { name: "Demos", exact: true });
   await page.mouse.move(0, 400);
@@ -187,6 +188,46 @@ test("a question to FusionDev AI is typed, answered with a chart, and handed ove
   await expect(part.getByRole("link", { name: /Open FusionDev AI/ })).toHaveAttribute("href", LINKS.fusionDev);
 });
 
+test("each tab of the live charts takes a color of its own while it is on, and the project plan scrolls through its weeks", async ({ page }) => {
+  await visit(page, ROUTES.home);
+  const tabs = page.getByRole("group", { name: "Chart to show" }).getByRole("button");
+  const clear = "rgba(0, 0, 0, 0)";
+  const colors = new Set<string>();
+  // The project plan comes last, and stays.
+  for (const tab of await tabs.all()) {
+    await press(tab);
+    await page.mouse.move(2, 2);
+    await expect.poll(async () => (await tabs.evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundColor))).filter((color) => color === clear).length).toBe(3);
+    colors.add(await tab.evaluate((el) => getComputedStyle(el).backgroundColor));
+  }
+  expect(colors.size).toBe(4);
+  const plan = page.locator(".web-live-layer[data-on]");
+  for (const words of ["Second fuel test", "Around the Moon", "Repair and flight", "Jan 17", "Feb 19"]) await expect(plan.locator("svg text", { hasText: words }).first()).toBeVisible({ timeout: 30_000 });
+  // A step stands further in than the phase over it.
+  const indent = async (words: string) => (await plan.locator("svg text", { hasText: words }).first().evaluate((el) => el.textContent!.search(/\S/)));
+  expect(await indent("Helium repair")).toBeGreaterThan(await indent("Repair and flight"));
+  // Dragging the bar under the weeks brings the last one into view.
+  if (isPhone(page)) return;
+  const last = plan.locator("svg text").filter({ hasText: /^\s*13\s*$/ });
+  const before = (await last.boundingBox())!.x;
+  const thumb = (await plan.locator('svg rect[fill="#b08cff"]').last().boundingBox())!;
+  await page.mouse.move(thumb.x + 30, thumb.y + thumb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x + 230, thumb.y + thumb.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => (await last.boundingBox())!.x).toBeLessThan(before - 60);
+});
+
+test("the ratings under the live charts are centered where the page has one column", async ({ page }) => {
+  for (const width of [390, 1030]) {
+    await page.setViewportSize({ width, height: 900 });
+    await visit(page, ROUTES.home);
+    const facts = await page.locator(".web-hero-home .web-proof li").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map(({ left, right, top }) => ({ left, right, top })));
+    expect(new Set(facts.map(({ top }) => Math.round(top))).size, "one row").toBe(1);
+    expect(Math.abs(facts[0].left - (width - facts[2].right))).toBeLessThanOrEqual(2);
+  }
+});
+
 test("the enterprise answers each lead to a page of their own", async ({ page }) => {
   await visit(page, ROUTES.home);
   const tiles = page.locator("#enterprise li h3 a");
@@ -298,7 +339,8 @@ test("the chart on the Accessibility page works from the keyboard and says what 
   await page.keyboard.press("Tab");
   await expect(heard).toContainText("Men");
   await page.keyboard.press("Space");
-  await expect(part.locator('[role="img"]:visible')).toHaveCount(4);
+  // One series is hidden, so a column for each event is left.
+  await expect(part.locator('[role="img"]:visible')).toHaveCount(COLUMN_BAR["multi-series-column"].data.categories.length);
   expect(await page.evaluate(() => scrollY)).toBe(top);
   // Tab leaves the chart for the next link on the page.
   await page.keyboard.press("Tab");
@@ -328,16 +370,6 @@ test("the billing switch changes the prices and where the buttons lead", async (
   await page.getByText("Perpetual", { exact: true }).first().click();
   await expect(pro.locator(".web-plan-price:visible")).toContainText("$4,799");
   expect(await pro.getByRole("link").getAttribute("href")).not.toBe(annual);
-});
-
-test("the pause button stops the motion, and starts it again", async ({ page }) => {
-  await visit(page, ROUTES.products);
-  const pause = page.getByRole("button", { name: "Pause motion" });
-  await pause.click();
-  await expect(pause).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(async () => (await picture(page)) === (await picture(page))).toBe(true);
-  await pause.click();
-  await expect(page.locator(".web")).toHaveAttribute("data-motion", "on");
 });
 
 test.describe("reduced motion", () => {

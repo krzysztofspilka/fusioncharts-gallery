@@ -117,7 +117,7 @@ describe("site pages", () => {
     for (const example of MAP_EXAMPLES) expect(isSitePage(mapDemoHref(example.slug))).toBe(true);
     for (const dashboard of DASHBOARDS) expect(isSitePage(dashboardHref(dashboard.slug))).toBe(true);
     // The Report is for the team and stays out of search.
-    for (const route of Object.values(ROUTES)) if (route !== ROUTES.mapExamples) expect(isSitePage(route), route).toBe(route !== ROUTES.report);
+    for (const route of Object.values(ROUTES)) if (route !== ROUTES.mapExamples) expect(isSitePage(route), route).toBe(route !== ROUTES.report && route !== ROUTES.roadmap);
   });
 
   it("leaves out redirect pages, the 404 page and tile pictures", () => {

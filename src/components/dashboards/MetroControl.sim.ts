@@ -400,6 +400,29 @@ function inSection(line: (typeof LINES)[number], p: number, a: number): boolean 
   return !w.dwell && sectionAfter(line, w.stop) === a;
 }
 
+/** Seconds late for one train on each line and for the trains that follow it, as a delay passes back along the line. */
+const DELAYS: readonly (readonly number[])[] = [[350, 260, 170], [330, 210, 140], [200, 135], [320, 180]];
+/** Steps after which the trains that stand still go on, and others stop. */
+const STOPPED_FOR = 45;
+
+/** Home's metro on a bad morning: some trains late from the start. */
+export function startLate(s: Metro): Metro {
+  const p = s.p.slice();
+  LINES.forEach((line, i) => DELAYS[i % DELAYS.length].forEach((late, k) => (p[line.trainFrom + ((3 + 2 * i + k) % line.trains)] -= late)));
+  return stopSome({ ...s, p });
+}
+
+/** Two trains stopped between stations. Others take their place after a while, so the lines never fill up behind them. */
+export function stopSome(s: Metro): Metro {
+  const turn = Math.floor(s.tick / STOPPED_FOR);
+  const stall = new Uint8Array(TRAIN_COUNT);
+  for (const k of [0, 1]) {
+    const line = LINES[(turn + 2 * k) % LINES.length];
+    stall[line.trainFrom + ((turn * 5 + 3 * k + 1) % line.trains)] = 1;
+  }
+  return { ...s, stall };
+}
+
 function delayOf(s: Metro, id: number): number {
   return Math.max(0, s.t - s.t0[id] - s.p[id]);
 }

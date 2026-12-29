@@ -62,6 +62,7 @@ import {
   type KpiPoint,
   type Scope,
 } from "@/components/dashboards/EngineeringProductivity.metrics";
+import { timesheetSource, WORK } from "@/components/dashboards/EngineeringProductivity.timesheet";
 import {
   bubbleGroups,
   bubbleSource,
@@ -82,6 +83,7 @@ import { BandKey, CompareTable, DrillPath, Key, Note, Ramp, Reading, ReplayBar, 
 
 const POWER: Pack[] = ["powercharts"];
 const CHARTS: Pack[] = ["charts"];
+const GANTT: Pack[] = ["gantt"];
 
 const REPLAY_DAYS = 56;
 
@@ -564,6 +566,23 @@ export default function EngineeringProductivity() {
             <Ramp bands={RHYTHM_WORK} mode={mode} from="Working hours" to="busy" />
             <Ramp bands={RHYTHM_AFTER} mode={mode} from="After hours" to="busy" />
           </div>
+        </Panel>
+
+        <Panel className="md:col-span-2 xl:col-span-12" title="Team timesheet" subtitle="Payments team, one day. What is still planned is paler" simulated>
+          <LiveChart
+            packs={GANTT}
+            type="gantt"
+            label="Timesheet of seven people on the Payments team from 8 AM to 6 PM. Colored bars show what each of them works on, hour by hour"
+            className="h-[440px] w-full"
+            version={`timesheet-${mode}-${narrow}`}
+            interactive
+            build={() => timesheetSource(mode, narrow)}
+          />
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-note text-muted" aria-label="Chart key">
+            {Object.values(WORK).map(({ label, color }) => (
+              <Key key={label} color={color} label={label} />
+            ))}
+          </ul>
         </Panel>
       </div>
 

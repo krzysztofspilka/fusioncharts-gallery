@@ -23,7 +23,7 @@ describe("Markdown twin addresses", () => {
   });
 
   it("cover every section page, each once", () => {
-    const sections = Object.entries(ROUTES).filter(([key]) => key !== "mapExamples" && key !== "report").map(([, path]) => path);
+    const sections = Object.entries(ROUTES).filter(([key]) => key !== "mapExamples" && key !== "report" && key !== "roadmap").map(([, path]) => path);
     for (const path of sections) expect(MARKDOWN_PAGES).toContain(path);
     expect(new Set(MARKDOWN_PAGES).size).toBe(MARKDOWN_PAGES.length);
   });

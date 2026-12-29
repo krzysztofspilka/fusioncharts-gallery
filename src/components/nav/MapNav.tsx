@@ -182,7 +182,8 @@ export function MapNav({ path, outline }: { path: string; outline: MapOutline })
                           const kids = versions.length + regions.length;
                           return (
                             <div key={m[0]}>
-                              <div className="flex items-center">
+                              {/* The arrow stands inside the row, over the end of its link, so the two look and light up as one. */}
+                              <div className={cn("relative", kids > 0 && "pop-row-fold")}>
                                 {row(m)}
                                 {kids > 0 && (
                                   <button
@@ -190,7 +191,7 @@ export function MapNav({ path, outline }: { path: string; outline: MapOutline })
                                     aria-expanded={open.has(m[0])}
                                     aria-label={`${open.has(m[0]) ? "Hide" : "Show"} maps inside ${m[1]}`}
                                     onClick={() => toggle(m[0])}
-                                    className="ml-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-dim transition hover:bg-surface2 hover:text-ink"
+                                    className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-lg text-dim transition hover:text-ink"
                                   >
                                     <ChevronDownIcon size={14} className={cn("transition", open.has(m[0]) && "rotate-180")} />
                                   </button>

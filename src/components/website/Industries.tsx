@@ -95,7 +95,7 @@ function Slide({ item, on, runs, onDrawn }: { item: Industry; on: boolean; runs:
   });
   return (
     <div className="web-live-layer web-excerpt" ref={layer} data-dashboard={item.dashboard} data-on={on ? "" : undefined} inert={!on} aria-hidden={on ? undefined : true}>
-      <Excerpt panel={item.panel}>
+      <Excerpt panel={item.panel} title={item.title}>
         <DashboardView slug={item.dashboard} on={runs || !drawn} />
       </Excerpt>
     </div>

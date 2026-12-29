@@ -48,7 +48,6 @@ const america = (title: string, text: string, picked: Readonly<Record<string, Hu
 });
 
 export const STORY: StoryBody = {
-  headline: "A gallon of gas: six minutes of work, or four hours",
   lead: "Gas prices get compared all the time, and pay gets left out. So here is the same gallon counted in working time. First around the world, then through 62 years in America.",
   figures: [
     { value: "6 minutes", label: "The work that buys a gallon in the United States" },
@@ -64,10 +63,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "bar-chart",
       steps: [
-        countries("Six minutes in the US", "In 2025 a gallon of regular cost $3.10 in the United States. Workers there earned a little over $31 an hour on average. That makes six minutes of work, the shortest bar on this chart.", ["United States"]),
-        countries("Twice the price, still quick", "Drivers in the United Kingdom paid more than twice as much, $6.73. Yet pay there is high too. At the average wage, the gallon was earned in 14 minutes.", ["United States", "United Kingdom"]),
-        countries("The cheapest gallon takes longer", "Egypt had the lowest price here by far, $1.32. The average employee earned about 74 cents an hour. So the cheapest gallon on the chart took almost two hours.", ["United States", "Egypt"]),
-        countries("Four hours for one gallon", "In India the price was $4.43 and an average hour of work paid about a dollar. One gallon took more than four hours. Ten gallons took more than a 40-hour week.", ["United States", "India"]),
+        countries("United States: 6 minutes of work", "In 2025 a gallon of regular cost $3.10 in the United States. Workers there earned a little over $31 an hour on average. That makes six minutes of work, the shortest bar on this chart.", ["United States"]),
+        countries("United Kingdom: 14 minutes of work", "Drivers in the United Kingdom paid more than twice as much, $6.73. Yet pay there is high too. At the average wage, the gallon was earned in 14 minutes.", ["United States", "United Kingdom"]),
+        countries("Egypt: almost 2 hours of work", "Egypt had the lowest price here by far, $1.32. The average employee earned about 74 cents an hour. So the cheapest gallon on the chart took almost two hours.", ["United States", "Egypt"]),
+        countries("India: more than 4 hours of work", "In India the price was $4.43 and an average hour of work paid about a dollar. One gallon took more than four hours. Ten gallons took more than a 40-hour week.", ["United States", "India"]),
       ],
       table: table("The price of a gallon, pay and working time, 2025", ["Country", "Price of a gallon", "Average hourly pay", "Working time"], COUNTRIES.map(({ country, price, pay, minutes }) => [country === "Indonesia" ? "Indonesia (2024)" : country, dollars(price), dollars(pay), time(minutes)])),
     },
@@ -79,10 +78,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "column-chart",
       steps: [
-        america("Thirty cents wasn't cheap", "Now one country through time. In 1964 a gallon cost 30 cents, which sounds like a gift. But an average hour of work paid $2.53. The gallon took seven minutes.", { "1964": "blue" }),
-        america("Twice it took eleven minutes", "In 1981 a gallon cost $1.38 and in 2012 it cost $3.62. Counted in work, that is the same price. No other full year since 1964 has taken more.", { "1981": "red", "2012": "red" }),
-        america("The cheapest year was 1998", "In 1998 a gallon cost $1.03 and took less than five minutes of work. In 2020, when much of the country stayed at home, it came close to that again.", { "1998": "green", "2020": "green" }),
-        america("Back where it started", "The price jumped this spring, after war in the Middle East all but closed a main route for oil. The average for 2026 is about $3.83. In working time it is seven minutes, as in 1964.", { "1964": "blue", "2026": "blue" }),
+        america("The price in 1964", "Now one country through time. In 1964 a gallon cost 30 cents, which sounds like a gift. But an average hour of work paid $2.53. The gallon took seven minutes.", { "1964": "blue" }),
+        america("The most expensive years: 1981 and 2012", "In 1981 a gallon cost $1.38 and in 2012 it cost $3.62. Counted in work, that is the same price. No other full year since 1964 has taken more.", { "1981": "red", "2012": "red" }),
+        america("The least expensive year: 1998", "In 1998 a gallon cost $1.03 and took less than five minutes of work. In 2020, when much of the country stayed at home, it came close to that again.", { "1998": "green", "2020": "green" }),
+        america("The price in 2026", "The price jumped this spring, after war in the Middle East all but closed a main route for oil. The average for 2026 is about $3.83. In working time it is seven minutes, as in 1964.", { "1964": "blue", "2026": "blue" }),
       ],
       table: table("Regular gas in the United States, average of each year", ["Year", "Price of a gallon", "Hourly pay", "Minutes of work"], YEARS.map((year, i) => [year, dollars(PRICE[i]), dollars(PAY[i]), MINUTES[i].toFixed(1)])),
     },

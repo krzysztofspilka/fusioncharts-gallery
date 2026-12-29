@@ -22,6 +22,7 @@ export const INDUSTRIES: readonly Industry[] = [
     dashboard: "hospital-capacity",
     see: "See hospital capacity",
     panel: "Bed census by unit",
+    title: "Beds ready for new patients",
   },
   {
     name: "Transport",
@@ -33,15 +34,16 @@ export const INDUSTRIES: readonly Industry[] = [
   {
     name: "Manufacturing",
     icon: "manufacturing",
-    dashboard: "semiconductor-fab",
-    see: "See semiconductor fab",
-    panel: "SPC charts",
+    dashboard: "ev-factory",
+    see: "See electric car factory",
+    panel: "Where the line loses cars",
+    title: "Electric cars on their way through the factory",
   },
   {
     name: "Software",
     icon: "software",
-    dashboard: "gpu-cluster",
-    see: "See GPU cluster",
-    panel: "Data hall floor",
+    dashboard: "engineering-productivity",
+    see: "See engineering dashboard",
+    panel: "Team timesheet",
   },
 ];

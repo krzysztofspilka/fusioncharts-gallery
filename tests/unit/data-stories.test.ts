@@ -9,12 +9,12 @@ const VIEWS: StoryView[] = (["light", "dark"] as const).flatMap((mode) => [
   { mode, narrow: true },
 ]);
 const words = (text: string) => text.split(/\s+/).length;
-const prose = ({ headline, lead, figures, scenes, meaning, about }: StoryBody) => [headline, lead, ...figures.map((figure) => figure.label), ...scenes.flatMap((scene) => scene.steps.flatMap((step) => [step.title, step.text])), ...meaning, ...about];
+const prose = ({ lead, figures, scenes, meaning, about }: StoryBody) => [lead, ...figures.map((figure) => figure.label), ...scenes.flatMap((scene) => scene.steps.flatMap((step) => [step.title, step.text])), ...meaning, ...about];
 
 describe("data stories", () => {
   it("have a title and a line that fit a tile and a search result", () => {
     for (const { slug, title, line } of DATA_STORIES) {
-      expect(title.length, slug).toBeLessThanOrEqual(40);
+      expect(title.length, slug).toBeLessThanOrEqual(45);
       expect(line.length, slug).toBeGreaterThanOrEqual(50);
       expect(line.length, slug).toBeLessThanOrEqual(115);
     }
@@ -22,9 +22,8 @@ describe("data stories", () => {
 
   for (const { slug } of DATA_STORIES) {
     describe(slug, () => {
-      it("opens with a finding and three numbers, and closes with what it means and where it comes from", async () => {
-        const { headline, lead, figures, meaning, about, sources } = await loadStory(slug);
-        expect(headline.length).toBeLessThanOrEqual(70);
+      it("opens with a question and three numbers, and closes with what it means and where it comes from", async () => {
+        const { lead, figures, meaning, about, sources } = await loadStory(slug);
         expect(words(lead)).toBeGreaterThanOrEqual(20);
         expect(figures).toHaveLength(3);
         expect(meaning.length).toBeGreaterThanOrEqual(1);

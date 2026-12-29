@@ -53,7 +53,6 @@ const pile = (title: string, text: string, period: Period, color: (step: number)
 });
 
 export const STORY: StoryBody = {
-  headline: "The 12 hottest summers are the last 12.",
   lead: "Everyone remembers a hot summer from their childhood. So is it really getting hotter, or do we just forget? NASA has measured every northern summer since 1880. We lined them all up, and then looked at 75 countries one by one.",
   figures: [
     { value: "+1.5°C", label: "The northern summer of 2026 against the average of 1951 to 1980. It is the hottest on record" },
@@ -69,10 +68,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "highlighted-column",
       steps: [
-        summers("First, what is normal?", "Each column is one summer, from June to August, across the northern half of the world. NASA compares them with the average of these 30. Some came out a little cooler, some a little warmer.", (year) => (year >= 1951 && year <= 1980 ? "blue" : undefined)),
-        summers("The last cool summer", "In 1991 a volcano called Pinatubo erupted, and its haze dimmed the sun. The next summer ended up just below average. No summer has since, so nobody under 34 has ever known one.", (year) => (year === 1992 ? "blue" : undefined), { 1992: "1992" }),
-        summers("Then they climb", "Every summer after that one is warmer than average. At first it is by a few tenths of a degree. In the 2010s it is by almost a full one.", (year) => (year > 1992 ? "orange" : undefined)),
-        summers("The top 12", "Rank all 147 summers by heat, and the 12 hottest are simply the 12 latest. The summer of 2026 leads them. NOAA, which keeps a record of its own, finds the same 12.", (year) => (year >= 2015 ? "red" : undefined), { 2026: "2026" }),
+        summers("The average summer of 1951 to 1980", "Each column is one summer, from June to August, across the northern half of the world. NASA compares them with the average of these 30. Some came out a little cooler, some a little warmer.", (year) => (year >= 1951 && year <= 1980 ? "blue" : undefined)),
+        summers("1992, the last cool summer", "In 1991 a volcano called Pinatubo erupted, and its haze dimmed the sun. The next summer ended up just below average. No summer has since, so nobody under 34 has ever known one.", (year) => (year === 1992 ? "blue" : undefined), { 1992: "1992" }),
+        summers("Summers since 1993", "Every summer after that one is warmer than average. At first it is by a few tenths of a degree. In the 2010s it is by almost a full one.", (year) => (year > 1992 ? "orange" : undefined)),
+        summers("The 12 hottest summers", "Rank all 147 summers by heat, and the 12 hottest are simply the 12 latest. The summer of 2026 leads them. NOAA, which keeps a record of its own, finds the same 12.", (year) => (year >= 2015 ? "red" : undefined), { 2026: "2026" }),
       ],
       table: seriesTable("Northern summers against the average of 1951 to 1980", "Summer", YEARS, { Difference: HEMISPHERE }, degrees),
     },
@@ -84,10 +83,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "combination-chart",
       steps: [
-        pile("Now country by country", "A world average hides a lot. So here are the summers of 75 northern countries, each next to its own average. From 1951 to 1980, 85 in 100 stayed within a degree of it.", OLD, () => "blue"),
-        pile("The pile starts to move", "By the turn of the century, most of the pile had slid to the warm side. Only one summer in ten was still cooler than the old average.", "1994 to 2004", () => "amber"),
-        pile("And it keeps moving", "Since 2016, summers cooler than the old average have almost disappeared. The most common kind is now one to two degrees warmer.", "2016 to 2026", () => "orange"),
-        pile("Rare heat became ordinary", "Look only at summers two degrees or more above the old average. They used to be fewer than one in a hundred. Now they are 45 in a hundred.", "2016 to 2026", (step) => (step >= 5 ? "red" : "quiet")),
+        pile("Summers by country, 1951 to 1980", "A world average hides a lot. So here are the summers of 75 northern countries, each next to its own average. From 1951 to 1980, 85 in 100 stayed within a degree of it.", OLD, () => "blue"),
+        pile("Summers by country, 1994 to 2004", "By the turn of the century, most of the pile had slid to the warm side. Only one summer in ten was still cooler than the old average.", "1994 to 2004", () => "amber"),
+        pile("Summers by country, 2016 to 2026", "Since 2016, summers cooler than the old average have almost disappeared. The most common kind is now one to two degrees warmer.", "2016 to 2026", () => "orange"),
+        pile("Summers two degrees above average", "Look only at summers two degrees or more above the old average. They used to be fewer than one in a hundred. Now they are 45 in a hundred.", "2016 to 2026", (step) => (step >= 5 ? "red" : "quiet")),
       ],
       table: seriesTable("Percent of summers in 75 northern countries, by degrees from the average of 1951 to 1980", "Degrees", STEPS, COUNTRIES, (n) => `${n}%`),
     },

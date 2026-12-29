@@ -1,30 +1,19 @@
-import { isWithin, ROUTES } from "@/lib/routes";
+import { pageStages, type Stage } from "@/lib/roadmap";
+import { isWithin } from "@/lib/routes";
 
 /** How far a page is, for the team: a colored dot in the corner that tells the rest when it is pointed at. */
-export type PageStatus = "red" | "yellow" | "green";
-
-export const STATUS_TEXT: Record<PageStatus, string> = {
-  red: "Not started yet",
-  yellow: "This page is in progress",
-  green: "Early version, ready for QA",
+export const STATUS_TEXT: Record<Stage, string> = {
+  ideas: "An idea for later",
+  backlog: "Not started yet",
+  progress: "This page is in progress",
+  qa: "Early version, ready for QA",
+  done: "This page is done",
 };
 
-/** Sections and single pages by status. The longest address wins, and a page that no line covers is red. */
-const STATUS: Readonly<Record<string, PageStatus>> = {
-  // Home alone, not the pages under it.
-  [ROUTES.home]: "yellow",
-  // Every demo: charts, stock, maps and dashboards.
-  "/demos": "green",
-  [ROUTES.themeEditor]: "green",
-  [ROUTES.trial]: "green",
-  // The API reference is in the docs.
-  [ROUTES.docs]: "yellow",
-  [ROUTES.dataStories]: "yellow",
-};
+const PAGES = pageStages();
 
-export function pageStatus(path: string): PageStatus {
-  const [place] = Object.keys(STATUS)
-    .filter((root) => isWithin(path, root))
-    .sort((a, b) => b.length - a.length);
-  return place ? STATUS[place] : "red";
+/** The stage of a page on the board. The longest address wins, and a page that no card covers is in the backlog. */
+export function pageStatus(path: string, pages = PAGES): Stage {
+  const [place] = [...pages.keys()].filter((root) => isWithin(path, root)).sort((a, b) => b.length - a.length);
+  return place ? pages.get(place)! : "backlog";
 }

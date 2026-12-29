@@ -133,7 +133,6 @@ const map = (title: string, text: string, options: MapOptions): StoryStep => ({ 
 const NARROW = STATES.filter(([, , lowest, highest]) => ratio(lowest, highest) < 14).map(([id]) => id);
 
 export const STORY: StoryBody = {
-  headline: "For every dollar at the bottom, 17 at the top",
   lead: "Line up all the households in the United States by income, and cut the line into five equal groups. The highest group now earns 17 times as much as the lowest one. How did the gap get that wide? And how wide is it where you live?",
   figures: [
     { value: "17 to 1", label: "Income of the highest fifth of households against the lowest fifth, 2025" },
@@ -149,10 +148,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "multi-series-column",
       steps: [
-        fifths("Start at the bottom", "The lowest fifth of households earned $19,100 on average in 2025, before taxes. These homes are small. The average one has 1.5 people, against 3.2 at the top.", { picked: [0], show: "now" }),
-        fifths("Now look at the other end", "The highest fifth earned $331,800, which is 17 times as much. What a household at the bottom earns in a year, one at the top earns in three weeks.", { picked: [0, 4], show: "now" }),
-        fifths("Go back to 1967", "Here are the same groups almost sixty years earlier, in the prices of 2025. The top earned $140,300 and the bottom $12,600. The gap was there, but it was narrower, at 11 to 1.", { picked: [0, 4], then: true, show: "then" }),
-        fifths("The top rose fastest", "Income grew in all five groups. At the bottom it grew by half. At the top it more than doubled. These aren't the same families, because people move up and down the line through their lives.", { picked: [0, 1, 2, 3, 4], then: true, show: "growth" }),
+        fifths("The lowest fifth of households", "The lowest fifth of households earned $19,100 on average in 2025, before taxes. These homes are small. The average one has 1.5 people, against 3.2 at the top.", { picked: [0], show: "now" }),
+        fifths("The highest fifth of households", "The highest fifth earned $331,800, which is 17 times as much. What a household at the bottom earns in a year, one at the top earns in three weeks.", { picked: [0, 4], show: "now" }),
+        fifths("The gap in 1967", "Here are the same groups almost sixty years earlier, in the prices of 2025. The top earned $140,300 and the bottom $12,600. The gap was there, but it was narrower, at 11 to 1.", { picked: [0, 4], then: true, show: "then" }),
+        fifths("Income growth since 1967", "Income grew in all five groups. At the bottom it grew by half. At the top it more than doubled. These aren't the same families, because people move up and down the line through their lives.", { picked: [0, 1, 2, 3, 4], then: true, show: "growth" }),
       ],
       table: table(
         "Average household income before taxes, in 2025 dollars",
@@ -169,10 +168,10 @@ export const STORY: StoryBody = {
       map: "usa",
       demo: "diverging-choropleth",
       steps: [
-        map("Every state has its own gap", "Now do the same sum state by state. In the violet states, the top and the bottom are far apart. In the teal ones they are closer together. Point at your state to see its numbers.", {}),
-        map("Widest in New York", "In New York, the highest fifth earns 24 times as much as the lowest. No other state comes close, and Louisiana is next with 20. Only Washington, DC, goes higher, and it is a city.", { picked: ["NY", "LA"], notes: (narrow) => [{ text: "New York: 24", at: [592, 80], side: "top" }, { text: "Louisiana: 20", at: [narrow ? 440 : 418, 342], side: "bottom" }] }),
-        map("Narrowest in Utah", "In Utah it is 13. These are all the states below 14, and most of them lie next to each other, from the Rocky Mountains to the Great Lakes.", { picked: NARROW, color: "teal", inside: true, notes: () => [{ text: "Utah", at: [170, 185], side: "center" }] }),
-        map("Same gap, different lives", "Massachusetts and Louisiana have the same gap, about 20 to 1. But the lowest fifth earns $19,593 in Massachusetts and $11,820 in Louisiana. A ratio shows the distance, and not how low the bottom is.", { picked: ["MA", "LA"], color: "orange", notes: (narrow) => [{ text: narrow ? "$19,593" : "Lowest fifth:{br}$19,593", at: [narrow ? 680 : 688, 160], side: "bottom" }, { text: narrow ? "$11,820" : "Lowest fifth:{br}$11,820", at: [418, 342], side: "bottom" }] }),
+        map("The gap in each state", "Now do the same sum state by state. In the violet states, the top and the bottom are far apart. In the teal ones they are closer together. Point at your state to see its numbers.", {}),
+        map("States with the widest gap", "In New York, the highest fifth earns 24 times as much as the lowest. No other state comes close, and Louisiana is next with 20. Only Washington, DC, goes higher, and it is a city.", { picked: ["NY", "LA"], notes: (narrow) => [{ text: "New York: 24", at: [592, 80], side: "top" }, { text: "Louisiana: 20", at: [narrow ? 440 : 418, 342], side: "bottom" }] }),
+        map("States with the narrowest gap", "In Utah it is 13. These are all the states below 14, and most of them lie next to each other, from the Rocky Mountains to the Great Lakes.", { picked: NARROW, color: "teal", inside: true, notes: () => [{ text: "Utah", at: [170, 185], side: "center" }] }),
+        map("Massachusetts and Louisiana compared", "Massachusetts and Louisiana have the same gap, about 20 to 1. But the lowest fifth earns $19,593 in Massachusetts and $11,820 in Louisiana. A ratio shows the distance, and not how low the bottom is.", { picked: ["MA", "LA"], color: "orange", notes: (narrow) => [{ text: narrow ? "$19,593" : "Lowest fifth:{br}$19,593", at: [narrow ? 680 : 688, 160], side: "bottom" }, { text: narrow ? "$11,820" : "Lowest fifth:{br}$11,820", at: [418, 342], side: "bottom" }] }),
       ],
       table: table(
         "Average household income of the lowest and the highest fifth in each state, 2025",

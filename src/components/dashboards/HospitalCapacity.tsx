@@ -82,6 +82,8 @@ import {
   HEAT_STOPS,
   heatRows,
   heatSource,
+  READY_STOPS,
+  readySource,
   mapSource,
   orGanttSource,
   sankeySource,
@@ -355,7 +357,7 @@ export default function HospitalCapacity() {
       pushed.current[name] = key;
       busy.current[name] = now;
     };
-    put("heat", heatKey, (ch) => ch.setJSONData(heatSource(view, range, viewMode, mode, narrow, viewMode === "campus" ? unit : site)));
+    put("heat", heatKey, (ch) => ch.setJSONData(alone ? readySource(view, mode, narrow) : heatSource(view, range, viewMode, mode, narrow, viewMode === "campus" ? unit : site)));
     put("map", mapKey, (ch) => ch.setJSONData(mapSource(view, viewMode, mode, narrow)));
     put("funnel", `${version}|${funnelValues.join(",")}`, (ch) => ch.setJSONData(funnelSource(funnelValues, mode)));
     put("sankey", `${fiveKey(view)}|${path}`, (ch) => ch.setJSONData(sankeySource(flows, mode, narrow, path)));
@@ -486,15 +488,15 @@ export default function HospitalCapacity() {
               packs={POWER}
               type="heatmap"
               interactive
-              label={`Heat map of the share of staffed beds full for each ${viewMode === "campus" ? "unit" : "hospital"} by hour. Click a row to open it`}
+              label={alone ? "Heat map of the beds that are ready in eight units, hour by hour" : `Heat map of the share of staffed beds full for each ${viewMode === "campus" ? "unit" : "hospital"} by hour. Click a row to open it`}
               className="h-[620px] w-full sm:h-[660px]"
-              build={() => heatSource(latest.current, range, viewMode, mode, narrow, viewMode === "campus" ? unit : site)}
+              build={() => (alone ? readySource(latest.current, mode, narrow) : heatSource(latest.current, range, viewMode, mode, narrow, viewMode === "campus" ? unit : site))}
               onChart={() => drop("heat")}
               onReady={(chart) => keep("heat", chart, heatKey)}
               events={alone ? undefined : heatEvents}
             />
           </div>
-          <HeatLegend stops={HEAT_STOPS[mode]} />
+          {alone ? <HeatLegend stops={READY_STOPS} label="Color key, beds ready" /> : <HeatLegend stops={HEAT_STOPS[mode]} />}
         </Panel>
 
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 xl:col-span-4 xl:flex xl:flex-col">

@@ -3,32 +3,19 @@ import MiniChart from "@/components/data-stories/MiniChart.astro";
 import { storyCard } from "@/lib/data-stories/cards";
 import type { StoryBody } from "@/lib/data-stories/types";
 
-/** The opening of a data story, in the story's color: its finding, the question behind it and its numbers. The first number has the small chart and stands at a tilt. */
-interface Props extends Pick<StoryBody, "headline" | "lead" | "figures"> {
+/** The opening of a data story, in the story's color: its title, the question behind it and its numbers. A title of a few words is larger. The first number has the small chart and stands at a tilt. */
+interface Props extends Pick<StoryBody, "lead" | "figures"> {
   slug: string;
+  title: string;
 }
-const { slug, headline, lead, figures } = Astro.props;
+const { slug, title, lead, figures } = Astro.props;
 const { hue, chart } = storyCard(slug);
 const [first, ...others] = figures;
-// A finding of a few words has room to be larger still, with each of its sentences on a line.
-const sentences = headline.length < 32 ? headline.split(/(?<=\.) /) : undefined;
 ---
 
 <header class="story-open" data-tone={hue}>
   <div class="story-words">
-    {
-      sentences ? (
-        <h1 class="story-short">
-          {sentences.map((sentence) => (
-            <>
-              <span>{sentence}</span>{" "}
-            </>
-          ))}
-        </h1>
-      ) : (
-        <h1>{headline}</h1>
-      )
-    }
+    <h1 class:list={[title.length < 32 && "story-short"]}>{title}</h1>
     <p class="story-lead">{lead}</p>
   </div>
   {

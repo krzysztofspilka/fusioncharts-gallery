@@ -4,9 +4,8 @@ import { startStrips, type Strips, type View } from "@/components/website/strips
 import type { Shape } from "@/components/website/strips.shaders";
 
 /**
- * Runs a website page: the shape in its opening, and the pause button. The shape stays in the opening and scrolls away
- * with it. A link with `data-show` turns it into a shape of its own while it is pointed at. The pause button and the
- * system's reduced motion stop everything that moves by itself.
+ * Runs a website page: the shape in its opening, which scrolls away with it. A link with `data-show` turns it into a
+ * shape of its own while it is pointed at. The system's setting for reduced motion stops everything that moves by itself.
  */
 
 const ease = (n: number) => n * n * (3 - 2 * n);
@@ -14,11 +13,9 @@ const blend = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function startWebsite(page: HTMLElement, landUrl: string): void {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const pause = document.querySelector<HTMLButtonElement>("[data-web-pause]");
   const canvas = page.querySelector<HTMLCanvasElement>("canvas[data-strips]");
   const ribbon = page.querySelector<HTMLCanvasElement>("canvas[data-ribbon]");
-  let paused = false;
-  const moving = () => !paused && !reduced.matches;
+  const moving = () => !reduced.matches;
 
   const strips = canvas && runShapes(page, canvas, landUrl, moving);
   // Without a graphics chip the opening keeps its still picture.
@@ -32,11 +29,6 @@ export function startWebsite(page: HTMLElement, landUrl: string): void {
   };
   settle();
   reduced.addEventListener("change", settle);
-  pause?.addEventListener("click", () => {
-    paused = !paused;
-    pause.setAttribute("aria-pressed", String(paused));
-    settle();
-  });
 }
 
 function runShapes(page: HTMLElement, canvas: HTMLCanvasElement, landUrl: string, moving: () => boolean): Strips | null {

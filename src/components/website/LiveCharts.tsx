@@ -35,8 +35,8 @@ export function LiveCharts({ demos }: { demos: readonly LiveDemo[] }) {
   return (
     <section className="web-bench web-live" aria-label="Live charts" data-turns={turns ? (seen ? "on" : "waiting") : undefined}>
       <div className="web-bench-kinds" role="group" aria-label="Chart to show">
-        {demos.map(({ slug: name, label }, i) => (
-          <button key={name} type="button" aria-pressed={i === at} onClick={() => pick(i)} onPointerEnter={() => begin(i)} onAnimationEnd={next}>
+        {demos.map(({ slug: name, label, tone }, i) => (
+          <button key={name} type="button" data-tone={tone} aria-pressed={i === at} onClick={() => pick(i)} onPointerEnter={() => begin(i)} onAnimationEnd={next}>
             {label}
           </button>
         ))}

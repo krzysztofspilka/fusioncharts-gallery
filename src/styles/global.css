@@ -535,7 +535,7 @@
       padding: 0;
     }
     .pop-snug > .pop-subtab {
-      min-height: 2.5rem;
+      min-height: 3.125rem;
       font-size: 0.9375rem;
     }
   }
@@ -583,7 +583,15 @@
   .pop-row:hover {
     background-color: var(--surface-2);
   }
-  .pop-row[aria-current] {
+  /* A row whose link shares it with an arrow. Pointing at either lights up the whole of it. */
+  .pop-row-fold > .pop-row {
+    padding-right: 2.5rem;
+  }
+  .pop-row-fold:hover > .pop-row {
+    background-color: var(--surface-2);
+  }
+  .pop-row[aria-current],
+  .pop-row-fold:hover > .pop-row[aria-current] {
     background-color: var(--chosen);
     color: var(--brand-ink);
   }

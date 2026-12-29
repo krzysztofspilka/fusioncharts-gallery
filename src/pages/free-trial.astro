@@ -4,7 +4,6 @@ import "@/components/website/trial.css";
 import Closing from "@/components/website/Closing.astro";
 import Frame from "@/components/website/Frame.astro";
 import Part from "@/components/website/Part.astro";
-import Pause from "@/components/website/Pause.astro";
 import Stars from "@/components/website/Stars.astro";
 import { TrialStart } from "@/components/website/TrialStart";
 import { withBase } from "@/lib/base-path";
@@ -20,7 +19,7 @@ const columns = TRIAL_WALL.map((slugs, column) => slugs.map((slug, i) => ({ slug
 ---
 
 <SiteLayout title={title} description={description}>
-  <Frame shapes={false} pause={false}>
+  <Frame shapes={false}>
     <div class="trial" id={TRIAL_FORM_ID}>
       <section class="trial-start" aria-labelledby="title">
         <h1 id="title" class="web-title-hero">{hero.heading}</h1>
@@ -40,7 +39,6 @@ const columns = TRIAL_WALL.map((slugs, column) => slugs.map((slug, i) => ({ slug
             </div>
           ))}
         </div>
-        <Pause class="trial-pause" />
       </div>
     </div>
     {parts.map((part) => <Part part={part} />)}

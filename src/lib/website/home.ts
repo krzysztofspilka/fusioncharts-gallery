@@ -11,10 +11,10 @@ import type { WebsitePage } from "@/lib/website/types";
 export const HOME: WebsitePage = {
   path: ROUTES.home,
   title: "Home",
-  description: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions. See over 100 chart types and 2,000 maps.",
+  description: "A JavaScript library for visualizing data. It makes complex numbers clear, so your business can make better decisions. See over 100 charts and 2,000 maps.",
   hero: {
     heading: "The most complete data visualization for AI-driven web apps",
-    line: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions. Available for React, Angular, modern technologies and AI agents.",
+    line: "A JavaScript library for visualizing data. It makes complex numbers clear, so your business can make better decisions. Available for React, Angular, modern technologies and AI agents.",
     shape: "ribbon",
     center: true,
     actions: [TRIAL, { label: "See demos", href: ROUTES.charts }],
@@ -23,10 +23,11 @@ export const HOME: WebsitePage = {
       {
         slug: "advanced-sankey-diagram",
         label: "Energy flow",
+        tone: "peach",
         title: "Sweden's energy in 2024, from source to use",
         changes: { chart: { chartBottomMargin: "32" } },
       },
-      { orbit: true, slug: "space-station", label: "Live map", title: "A space station's path around the world" },
+      { orbit: true, slug: "space-station", label: "Live map", tone: "sky", title: "A space station's path around the world" },
       PLAN,
     ],
     brands: { line: "28,000 companies build with FusionCharts", names: LEADING_BRANDS },

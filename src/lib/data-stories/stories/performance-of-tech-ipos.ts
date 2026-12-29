@@ -108,7 +108,6 @@ const money = (title: string, text: string, color: (year: number) => Hue, parts:
 const isBoom = (year: number) => BOOM.includes(year);
 
 export const STORY: StoryBody = {
-  headline: "Two companies just outraised the dot-com boom",
   lead: "In 1999 and 2000, 631 tech companies sold shares to the public for the first time in the US. It became the picture of a boom. In 2026 two companies raised more than all of them did. The years in between show how much going public has changed.",
   figures: [
     { value: "631", label: "Tech companies went public in the two years of the dot-com boom" },
@@ -124,10 +123,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "bubble-chart",
       steps: [
-        bubbles("They used to come young", "Each bubble is a year. Through the 1980s and most of the 1990s, about a hundred tech companies went public each year. The typical one was between five and nine years old.", (year) => (year < 1999 ? "blue" : undefined), [{ text: "173 in 1983", x: 1985, y: 3.6, color: "blue" }, { text: "276 in 1996", x: 1993, y: 11, color: "blue" }]),
-        bubbles("Then everyone came at once", "In 1999 it was 370, more than one a day. Half of them were four years old or younger. Only 14 in 100 were making a profit.", (year) => (isBoom(year) ? "orange" : undefined), [{ text: "370 in 1999", x: 1988, y: 3.4, color: "orange" }, { text: "261 in 2000", x: 2010, y: 4.6, color: "orange" }]),
-        bubbles("After the crash, a trickle", "In 2001 only 24 companies went public, and 20 the year after. The bubbles have stayed small ever since, with an average of 37 a year. The big exception is 2021.", (year) => (year > 2000 ? "teal" : undefined), [{ text: "24 in 2001", x: 2002.5, y: 10.1, color: "teal" }, { text: "126 in 2021", x: 2015.5, y: 14.2, color: "teal" }]),
-        bubbles("And they come later", "Since 2008 the typical company has been at least nine years old in every year but one, 2023. Many now grow up on money from private investors and go public when they are already large.", (year) => (year > 2007 ? "violet" : undefined), [{ text: "2023", x: 2023, y: 5.1, color: "violet" }]),
+        bubbles("Tech IPOs in the 1980s and 1990s", "Each bubble is a year. Through the 1980s and most of the 1990s, about a hundred tech companies went public each year. The typical one was between five and nine years old.", (year) => (year < 1999 ? "blue" : undefined), [{ text: "173 in 1983", x: 1985, y: 3.6, color: "blue" }, { text: "276 in 1996", x: 1993, y: 11, color: "blue" }]),
+        bubbles("The dot-com boom of 1999", "In 1999 it was 370, more than one a day. Half of them were four years old or younger. Only 14 in 100 were making a profit.", (year) => (isBoom(year) ? "orange" : undefined), [{ text: "370 in 1999", x: 1988, y: 3.4, color: "orange" }, { text: "261 in 2000", x: 2010, y: 4.6, color: "orange" }]),
+        bubbles("Tech IPOs since 2001", "In 2001 only 24 companies went public, and 20 the year after. The bubbles have stayed small ever since, with an average of 37 a year. The big exception is 2021.", (year) => (year > 2000 ? "teal" : undefined), [{ text: "24 in 2001", x: 2002.5, y: 10.1, color: "teal" }, { text: "126 in 2021", x: 2015.5, y: 14.2, color: "teal" }]),
+        bubbles("The age of companies at their IPO", "Since 2008 the typical company has been at least nine years old in every year but one, 2023. Many now grow up on money from private investors and go public when they are already large.", (year) => (year > 2007 ? "violet" : undefined), [{ text: "2023", x: 2023, y: 5.1, color: "violet" }]),
       ],
       table: table("Tech companies that went public in the US", ["Year", "Companies", "Typical age in years"], YEARS.map((year, i) => [year, String(DEBUTS[i]), String(AGE[i])])),
     },
@@ -139,9 +138,9 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "stacked-column",
       steps: [
-        money("What the boom raised", "Now the same years in money, with inflation taken out. The 631 companies of 1999 and 2000 raised $149 billion in today's dollars. For two decades no year came close to either of them.", (year) => (isBoom(year) ? "orange" : "quiet"), { SpaceX: "quiet", Anthropic: "quiet" }, [{ text: "1999 and 2000", at: 86, year: 1998, color: "orange" }]),
-        money("One year goes past them all", "In 2026, up to December 21, tech companies raised $206 billion. That is more than both boom years together. It is also as much as the ten years before it.", (year) => (isBoom(year) ? "orange" : year === LAST ? "violet" : "quiet"), { SpaceX: "violet", Anthropic: "violet" }, [{ text: "1999 and 2000", at: 86, year: 1998, color: "orange" }, { text: "2026", at: 208, year: LAST, color: "violet" }]),
-        money("Two names make the difference", "SpaceX raised $75 billion in June, 24 years after it was founded. Anthropic raised $81 billion in November, after only five. All the other tech companies of the year raised $49 billion.", (year) => (isBoom(year) ? "orange" : year === LAST ? "teal" : "quiet"), { SpaceX: "blue", Anthropic: "pink" }, [{ text: "1999 and 2000", at: 86, year: 1998, color: "orange" }, { text: "Anthropic", at: 158, color: "pink" }, { text: "SpaceX", at: 80, color: "blue" }, { text: "The rest", at: 18, color: "teal" }]),
+        money("Money raised in 1999 and 2000", "Now the same years in money, with inflation taken out. The 631 companies of 1999 and 2000 raised $149 billion in today's dollars. For two decades no year came close to either of them.", (year) => (isBoom(year) ? "orange" : "quiet"), { SpaceX: "quiet", Anthropic: "quiet" }, [{ text: "1999 and 2000", at: 86, year: 1998, color: "orange" }]),
+        money("Money raised in 2026", "In 2026, up to December 21, tech companies raised $206 billion. That is more than both boom years together. It is also as much as the ten years before it.", (year) => (isBoom(year) ? "orange" : year === LAST ? "violet" : "quiet"), { SpaceX: "violet", Anthropic: "violet" }, [{ text: "1999 and 2000", at: 86, year: 1998, color: "orange" }, { text: "2026", at: 208, year: LAST, color: "violet" }]),
+        money("SpaceX and Anthropic", "SpaceX raised $75 billion in June, 24 years after it was founded. Anthropic raised $81 billion in November, after only five. All the other tech companies of the year raised $49 billion.", (year) => (isBoom(year) ? "orange" : year === LAST ? "teal" : "quiet"), { SpaceX: "blue", Anthropic: "pink" }, [{ text: "1999 and 2000", at: 86, year: 1998, color: "orange" }, { text: "Anthropic", at: 158, color: "pink" }, { text: "SpaceX", at: 80, color: "blue" }, { text: "The rest", at: 18, color: "teal" }]),
       ],
       table: table("Money raised by tech companies going public in the US, in billions of 2026 dollars", ["Year", "Money raised"], YEARS.map((year, i) => [year, `$${RAISED[i].toFixed(1)}`])),
     },

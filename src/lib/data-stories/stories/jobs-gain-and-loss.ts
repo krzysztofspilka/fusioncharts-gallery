@@ -30,7 +30,6 @@ const change = (title: string, text: string, period: "twoYears" | "oneYear", col
 });
 
 export const STORY: StoryBody = {
-  headline: "Take out care work, and America's job growth is gone",
   lead: "Every month a single number tells us how many jobs the United States gained or lost. It doesn't say where they are. Look inside it, and one kind of work has carried nearly all of the growth of the last two years.",
   figures: [
     { value: "1.18 million", label: "Jobs that care added in the two years to November 2026" },
@@ -46,11 +45,11 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "multi-series-line",
       steps: [
-        sectors("1990 belongs to the factories", "Almost 18 million Americans work in factories. Care has half as many jobs. The word covers hospitals and nursing homes, and also help at home and child care.", ["Care", "Factories"]),
-        sectors("The lines cross in 2004", "Factories lose three million jobs between the middle of 2000 and the start of 2004. Care adds almost one and a half million at the same time. From then on, more people work in care.", ["Care", "Factories"], [{ at: "Feb 2004", text: "Care moves ahead", height: 0.06 }]),
-        sectors("A recession leaves no mark", "From January 2008 to February 2010 the rest of the economy loses more than nine million jobs. Look for the dent in the care line. There isn't one, because care adds 738,000.", ["Care"], [{ at: "Feb 2008", text: "The recession", height: 0.06 }]),
-        sectors("Only the pandemic does", "In two months of 2020, hotels and restaurants lose almost half of their jobs. Care loses one in nine. Care is back at its old level in October 2022, hotels and restaurants only in September 2025.", ["Care", "Hotels and restaurants"], [{ at: "Feb 2020", text: "The pandemic", height: 0.06 }]),
-        sectors("Now it is the other way around", "In November 2026 care has 24 million jobs and factories have fewer than 13 million. It has also passed the stores, and the hotels and restaurants. No other line here has climbed so steadily.", SECTORS),
+        sectors("Factory and care jobs in 1990", "Almost 18 million Americans work in factories. Care has half as many jobs. The word covers hospitals and nursing homes, and also help at home and child care.", ["Care", "Factories"]),
+        sectors("Care passes factories in 2004", "Factories lose three million jobs between the middle of 2000 and the start of 2004. Care adds almost one and a half million at the same time. From then on, more people work in care.", ["Care", "Factories"], [{ at: "Feb 2004", text: "Care moves ahead", height: 0.06 }]),
+        sectors("Care jobs in the 2008 recession", "From January 2008 to February 2010 the rest of the economy loses more than nine million jobs. Look for the dent in the care line. There isn't one, because care adds 738,000.", ["Care"], [{ at: "Feb 2008", text: "The recession", height: 0.06 }]),
+        sectors("Care jobs in the pandemic", "In two months of 2020, hotels and restaurants lose almost half of their jobs. Care loses one in nine. Care is back at its old level in October 2022, hotels and restaurants only in September 2025.", ["Care", "Hotels and restaurants"], [{ at: "Feb 2020", text: "The pandemic", height: 0.06 }]),
+        sectors("Jobs by sector in November 2026", "In November 2026 care has 24 million jobs and factories have fewer than 13 million. It has also passed the stores, and the hotels and restaurants. No other line here has climbed so steadily.", SECTORS),
       ],
       table: seriesTable("Jobs in millions, in November of each year", "Year", JOBS.Care.flatMap((_, i) => (i % 4 === 3 ? [String(JOBS_FROM + (i - 3) / 4)] : [])), Object.fromEntries(SECTORS.map((name) => [name, JOBS[name].filter((_, i) => i % 4 === 3)])), (n) => n.toFixed(2)),
     },
@@ -62,9 +61,9 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "bar-chart",
       steps: [
-        change("Two years, one long bar", "Between November 2024 and November 2026 the country gains 1.13 million jobs. Care alone gains 1.18 million. So everything else together ends up a little lower than it began.", "twoYears", (sector) => (sector === "Care" ? "violet" : "quiet")),
-        change("The rest cancels out", "Green shows the other sectors that grew and red the ones that shrank. The federal government lost the most, 339,000 jobs. Add up all eleven and the result is 55,000 below zero.", "twoYears", (sector, value) => (sector === "Care" ? "quiet" : value > 0 ? "green" : "red")),
-        change("The last year looks broader", "Now only the twelve months to November 2026. Care still leads, with 470,000 new jobs. But the other sectors together add 289,000, and business services do best among them.", "oneYear", (sector, value) => (sector === "Care" ? "violet" : value > 0 ? "green" : "red")),
+        change("Job growth from 2024 to 2026", "Between November 2024 and November 2026 the country gains 1.13 million jobs. Care alone gains 1.18 million. So everything else together ends up a little lower than it began.", "twoYears", (sector) => (sector === "Care" ? "violet" : "quiet")),
+        change("Sectors that grew and shrank", "Green shows the other sectors that grew and red the ones that shrank. The federal government lost the most, 339,000 jobs. Add up all eleven and the result is 55,000 below zero.", "twoYears", (sector, value) => (sector === "Care" ? "quiet" : value > 0 ? "green" : "red")),
+        change("Job growth in the last 12 months", "Now only the twelve months to November 2026. Care still leads, with 470,000 new jobs. But the other sectors together add 289,000, and business services do best among them.", "oneYear", (sector, value) => (sector === "Care" ? "violet" : value > 0 ? "green" : "red")),
       ],
       table: table("Change in the number of jobs up to November 2026", ["Sector", "In two years", "In one year"], CHANGE.map((row) => [row.sector, signed(row.twoYears), signed(row.oneYear)])),
     },

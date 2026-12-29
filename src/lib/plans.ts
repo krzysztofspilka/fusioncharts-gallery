@@ -42,7 +42,7 @@ export const PLANS: readonly Plan[] = [
     price: "$0",
     per: "for 14 days",
     action: "Try for free",
-    href: ROUTES.trial,
+    href: ROUTES.download,
     points: ["Every chart and every map", "One application", "Help with onboarding"],
     applications: "1",
     support: "Onboarding help",

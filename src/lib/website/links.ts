@@ -7,7 +7,7 @@ import type { Action } from "@/lib/website/types";
 const IDERA = "https://www.ideracorp.com";
 const FILES = `${IDERA}/~/media/IderaInc/Files`;
 
-export const TRIAL: Action = { label: "Try for free", href: ROUTES.trial };
+export const TRIAL: Action = { label: "Try for free", href: ROUTES.download };
 export const SALES: Action = { label: "Contact sales", href: ROUTES.contact };
 export const DEMOS: Action = { label: "Explore the demos", href: ROUTES.charts };
 

@@ -35,7 +35,8 @@
 }
 /*
  * Home's: four demos that take turns, on a flat card with an ink outline and a hard block of violet behind it, as the
- * buttons have under the pointer. The bar under a name fills until the next one's turn.
+ * buttons have under the pointer. The tab of the one that is on takes a color of its own, and the bar
+ * under its name fills until the next one's turn.
  */
 .web-live {
   --line: 2px solid var(--web-ink);
@@ -58,6 +59,9 @@
   padding-inline: 0.75rem;
   border-radius: 0;
 }
+.web-live .web-bench-kinds button:hover {
+  background: var(--tint);
+}
 .web-live .web-bench-kinds button + button {
   border-left: var(--line);
 }
@@ -66,7 +70,7 @@
 }
 .web-live .web-bench-kinds [aria-pressed="true"],
 .web-live .web-bench-kinds [aria-pressed="true"]:hover {
-  background: var(--web-lilac);
+  background: var(--mate);
   color: var(--web-ink);
   font-weight: 700;
 }
@@ -75,7 +79,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 4px;
-  background: var(--web-brand);
+  background: var(--pop);
   transform-origin: left;
   animation: web-turn 9s linear both;
   animation-play-state: var(--clock, running);
@@ -206,6 +210,11 @@
   }
   .web-live-foot {
     padding-inline: 1.25rem;
+  }
+}
+@media (min-width: 40rem) and (max-width: 71.99rem) {
+  .web-live-stage {
+    --stage: 27rem;
   }
 }
 /* Beside the words, the card's height follows the window's, so that the whole opening shows at once. */

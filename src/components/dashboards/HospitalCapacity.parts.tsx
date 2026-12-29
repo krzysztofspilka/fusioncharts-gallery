@@ -521,9 +521,9 @@ export function SeasonBar({
   );
 }
 
-export function HeatLegend({ stops }: { stops: { code: string; label: string }[] }) {
+export function HeatLegend({ stops, label = "Color key, share of staffed beds full" }: { stops: { code: string; label: string }[]; label?: string }) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label="Color key, share of staffed beds full">
+    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-note text-muted" aria-label={label}>
       {stops.map((s) => (
         <Key key={s.label} color={s.code} label={s.label} />
       ))}

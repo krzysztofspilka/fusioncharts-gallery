@@ -13,7 +13,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import type { ChartMode } from "@/lib/skins";
 import { Snippet } from "@/components/Snippet";
 import { AssistantTiles } from "@/components/charts/AssistantTiles";
-import { ChartThemePicker, type ChartTheme } from "@/components/charts/ChartTheme";
+import { ChartThemePicker, FOLD, type ChartTheme } from "@/components/charts/ChartTheme";
 import { CheckIcon, CloseIcon, CodeIcon, ExpandIcon, EyeIcon, LinkIcon, SparklesIcon, TerminalIcon } from "@/components/Icon";
 
 /**
@@ -209,8 +209,8 @@ export function FrameToolbar({
          */}
         {liveSlot && <div data-live-controls className="order-last flex basis-full flex-wrap items-center gap-2 empty:hidden @[52rem]:order-none @[52rem]:min-w-0 @[52rem]:flex-1 @[52rem]:basis-0" />}
 
-        {/* Where the card has no room for one row, these take a second one and Build with AI fills it. */}
-        <div className="ml-auto flex min-w-0 items-center gap-2 @max-[47rem]:gap-1.5 @max-[38rem]:w-full">
+        {/* Where the card has no room for their names, Build with AI and the theme menu fold into their pictures. */}
+        <div className="ml-auto flex min-w-0 items-center gap-2 @max-[47rem]:gap-1.5">
           {full && <span className="hidden truncate pr-1 text-sm font-medium text-muted sm:block">{title}</span>}
           <button
             type="button"
@@ -220,9 +220,9 @@ export function FrameToolbar({
             }}
             aria-label="Build with AI"
             title="Build with AI: open the prompt for this example"
-            className="pop-button pop-button-brand shrink-0 @max-[47rem]:px-2.5 @max-[38rem]:flex-1 @max-[38rem]:px-2"
+            className={`pop-button pop-button-brand shrink-0 @max-[47rem]:px-2.5 ${FOLD.button}`}
           >
-            <SparklesIcon size={15} /> <span className="max-[374px]:hidden">Build with AI</span>
+            <SparklesIcon size={15} /> <span className={FOLD.name}>Build with AI</span>
           </button>
           <ChartThemePicker choice={theme.choice} mode={theme.mode} onChange={theme.choose} />
           <IconButton onClick={copyLink} label={linked ? "Link copied" : "Copy link to this view"}>

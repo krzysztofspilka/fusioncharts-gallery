@@ -678,9 +678,10 @@ export const DASHBOARDS: Dashboard[] = [
       { name: "AI against outcomes", chart: "bubble-chart", text: "One bubble for each team, placed by how much AI it uses and how long its pull requests take. The trend line tells you whether the two have anything to do with each other." },
       { name: "Review safety net", chart: "multi-series-line", text: "The share of changes merged without a review, for people and for agents. The limit for agents is 5%." },
       { name: "Commit rhythm", chart: "heat-map", text: "When people commit, by weekday and hour. After-hours work has its own color, because a tired team is a risk too." },
+      { name: "Team timesheet", chart: "gantt", text: "One team's day, hour by hour. Each bar is a piece of work in the color of its kind, and what is still planned is paler." },
       { name: "Alerts", text: "Open problems first, then the teams that have recovered. Click one to open that team." },
     ],
-    packs: ["timeseries", "powercharts", "charts"],
+    packs: ["timeseries", "powercharts", "charts", "gantt"],
   },
   {
     slug: "ski-resort",

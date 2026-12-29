@@ -712,3 +712,28 @@ export function seasonSource(week: number, mode: ChartMode, narrow: boolean) {
     ],
   };
 }
+
+/** Home's version: how many beds are free in a few units, hour by hour. The greener, the more. */
+export const READY_STOPS: { min: number; max: number; code: string; label: string }[] = [
+  { min: 0, max: 0.5, code: "#efe9fb", label: "None" },
+  { min: 0.5, max: 2.5, code: "#cfe9ff", label: "1 or 2" },
+  { min: 2.5, max: 5.5, code: "#8fdcc4", label: "3 to 5" },
+  { min: 5.5, max: 99, code: "#2fbf95", label: "6 or more" },
+];
+/** Units with a name anyone knows, by their short code. */
+const READY_UNITS: Readonly<Record<string, string>> = { W3: "Maternity", W4: "Newborn care", W5: "Children", M7: "Heart care", L2: "Surgery", S3: "Intensive care", S7: "Burn care", B5: "Stem cell care" };
+
+export function readySource(s: Hospital, mode: ChartMode, narrow: boolean) {
+  const { chart } = heatSource(s, "24h", "campus", mode, narrow, null);
+  const picked = UNITS.flatMap((unit, i) => (READY_UNITS[unit.short] ? [{ unit, i, name: READY_UNITS[unit.short] }] : []));
+  // Every second hour, and the present one at the end.
+  const all = heatColumns(s, "24h", "campus", narrow);
+  const cols = all.filter((_, i) => (all.length - 1 - i) % (narrow ? 1 : 2) === 0);
+  return {
+    chart: { ...chart, plotToolText: "<b>$rowLabel</b>{br}$columnLabel: $dataValue beds ready", plotBorderThickness: "3", showValues: narrow ? "0" : "1", valueFontSize: "13", valueFontColor: C.ink[mode], yAxisValueFontSize: "13", labelFontSize: "12" },
+    rows: { row: picked.map(({ unit, name }) => ({ id: unit.short, label: name })) },
+    columns: { column: cols.map((c) => ({ id: c.id, label: c.label === "Now" ? "Now" : `${c.label}:00` })) },
+    dataset: [{ data: cols.flatMap((c) => picked.map(({ unit, i }) => ({ rowid: unit.short, columnid: c.id, value: String(Math.max(0, Math.round(unit.beds * (1 - Math.min(100, c.values[i] ?? 0) / 100)))) }))) }],
+    colorRange: { gradient: "0", color: READY_STOPS.map((x) => ({ code: x.code, minValue: String(x.min), maxValue: String(x.max), label: x.label })) },
+  };
+}

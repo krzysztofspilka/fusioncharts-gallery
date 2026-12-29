@@ -281,6 +281,29 @@ test.describe("Build with AI", () => {
   });
 });
 
+test("a narrow toolbar folds Build with AI and the theme menu into their pictures, on one line", async ({ page, isMobile }) => {
+  test.skip(isMobile, "sets its own widths");
+  await visit(page, demo("bar-chart"));
+  const card = page.locator("section.pop-card").first();
+  const button = card.getByRole("button", { name: "Build with AI" });
+  const theme = card.getByRole("combobox", { name: "Chart theme" });
+  const width = async (part: Locator) => (await part.boundingBox())!.width;
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await expect(button).toHaveText("Build with AI");
+  expect(await width(theme)).toBeGreaterThan(100);
+  await page.setViewportSize({ width: 620, height: 800 });
+  await expect(button.getByText("Build with AI")).toBeHidden();
+  for (const part of [button, theme]) expect(Math.round(await width(part))).toBe(34);
+  const tab = (await card.getByRole("tab", { name: "Preview" }).boundingBox())!;
+  expect(Math.abs((await button.boundingBox())!.y - tab.y)).toBeLessThan(4);
+  // The names of the footer's buttons come before their pictures.
+  for (const name of ["CodePen", "StackBlitz", "API reference"]) {
+    const words = card.locator(".pop-button", { hasText: name });
+    expect(await words.evaluate((el) => el.lastElementChild?.tagName.toLowerCase()), name).toBe("svg");
+    expect(await words.evaluate((el) => (el.firstChild as Text).data?.trim()), name).toBe(name);
+  }
+});
+
 test.describe("a link to the view on screen", () => {
   /** Copies the card's link with its button, and gives what was copied. */
   async function copied(page: Page, card: Locator) {

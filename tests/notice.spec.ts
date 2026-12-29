@@ -61,24 +61,105 @@ test("the notice closes from the keyboard, and the focus goes on to the bar", as
 
 test("the dot in the corner opens into the page's status and closes again", async ({ page }) => {
   const dot = page.locator(".status-dot");
-  for (const [path, status, text] of [[ROUTES.charts, "green", "Early version, ready for QA"], [ROUTES.home, "yellow", "This page is in progress"], [ROUTES.pricing, "red", "Not started yet"]]) {
+  for (const path of [ROUTES.charts, ROUTES.home, ROUTES.pricing]) {
     await visit(page, path);
-    await expect(dot).toHaveAttribute("data-status", status);
+    // Which stage it is changes with the board, so any of the five will do.
+    await expect(dot).toHaveAttribute("data-status", /^(ideas|backlog|progress|qa|done)$/);
+    const text = (await dot.textContent())!.trim();
+    expect(text.length).toBeGreaterThan(5);
     const shut = (await dot.boundingBox())!;
-    expect([shut.width, shut.height], path).toEqual([50, 50]);
+    expect([shut.width, shut.height], path).toEqual([25, 25]);
     await dot.hover();
     await expect(dot.getByText(text)).toHaveCSS("opacity", "1");
-    await expect.poll(async () => (await dot.boundingBox())!.width).toBeGreaterThan(120);
+    await expect.poll(async () => (await dot.boundingBox())!.width).toBeGreaterThan(80);
     const open = (await dot.boundingBox())!;
-    expect(open.height, path).toBe(50);
+    expect(open.height, path).toBe(25);
     expect(open.x, path).toBeGreaterThanOrEqual(0);
     await page.mouse.move(5, 300);
-    await expect.poll(async () => (await dot.boundingBox())!.width).toBe(50);
+    await expect.poll(async () => (await dot.boundingBox())!.width).toBe(25);
   }
 });
 
-test("the dot leaves the pause button of the website's pages free", async ({ page }) => {
-  await visit(page, ROUTES.pricing);
-  const [dot, pause] = [await box(page, ".status-dot"), await page.locator(".web-pause").boundingBox()];
-  if (pause) expect(pause.y + pause.height).toBeLessThanOrEqual(dot.y);
+test("a round button beside the dot opens the board, whose tasks filter by category and search", async ({ page }) => {
+  const errors = collectErrors(page);
+  await visit(page, ROUTES.charts);
+  const [link, dot] = [await box(page, ".roadmap-link"), await box(page, ".status-dot")];
+  expect([link.width, link.height, link.y]).toEqual([25, 25, dot.y]);
+  expect(link.x + link.width).toBeLessThan(dot.x);
+  await page.getByRole("link", { name: "Roadmap" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator(".status-dot")).toHaveCount(0);
+
+  // The board is edited by hand, so the test reads what it holds.
+  const tasks = page.locator(".board section > ul > li").filter({ visible: true });
+  const held = await page.locator(".board section > ul > li > b").allTextContents();
+  await expect(tasks).toHaveCount(held.length);
+  await expect(page.locator(".board h2")).toHaveCount(5);
+
+  for (const name of new Set(held)) {
+    await page.getByRole("button", { name, exact: true }).click();
+    const count = held.filter((other) => other === name).length;
+    await expect(tasks).toHaveCount(count);
+    await expect(page.locator("[data-board-total]")).toHaveText(count === 1 ? "1 task" : `${count} tasks`);
+  }
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  const title = (await tasks.last().locator("h3").innerText()).trim();
+  await page.getByRole("searchbox", { name: "Search tasks" }).fill(title.toUpperCase());
+  await expect(tasks.filter({ hasText: title })).not.toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Search tasks" }).fill("no task says this");
+  await expect(tasks).toHaveCount(0);
+  await expect(page.locator("[data-board-total]")).toHaveText("0 tasks");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test("a tile of the board opens its details, which have an address of their own", async ({ page }) => {
+  const errors = collectErrors(page);
+  await visit(page, ROUTES.roadmap);
+  const sheet = page.locator(".board-sheet");
+  const column = page.locator(".board-column:has(li)").first();
+  const tile = column.locator("section > ul > li").first();
+  const title = (await tile.locator("h3").innerText()).trim();
+  const stage = (await column.locator("h2").innerText()).trim();
+  // The whole tile takes the click, down to its corner.
+  const { width, height } = (await tile.boundingBox())!;
+  await tile.click({ position: { x: width - 8, y: height - 8 } });
+  await expect(sheet.getByRole("heading", { name: title })).toBeVisible();
+  await expect(sheet.getByText(stage, { exact: true })).toBeVisible();
+  await expect(sheet.getByText((await tile.locator("> b").textContent())!.trim(), { exact: true })).toHaveCount(1);
+  const address = page.url();
+  expect(address).toMatch(/#[a-z0-9-]+$/);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(page).not.toHaveURL(/#/);
+  await expect(tile.getByRole("button")).toBeFocused();
+
+  // A tile that stands for a page leads there from its details.
+  const leads = page.locator(".board li[data-page]").first();
+  const target = (await leads.getAttribute("data-page"))!;
+  await leads.getByRole("button").press("Enter");
+  await expect(sheet.getByRole("link", { name: "Open the page" })).toHaveAttribute("href", target);
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toBeHidden();
+
+  // The address opens the same task, here on a page that loads anew.
+  await page.goto("about:blank");
+  await page.goto(address);
+  await expect(sheet.getByRole("heading", { name: title })).toBeVisible();
+  await page.mouse.click(4, 300);
+  await expect(sheet).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("the board counts the days to the project's date", async ({ page }) => {
+  await visit(page, ROUTES.roadmap);
+  const date = page.locator(".board-project time");
+  const words = page.locator(".board-project time + small");
+  const target = Date.parse(`${await date.getAttribute("datetime")}T12:00:00`);
+  for (const [before, text] of [[29, "29 days to go"], [1, "1 day to go"], [0, "Today"], [-3, ""]] as const) {
+    await page.clock.setFixedTime(target - before * 24 * 60 * 60 * 1000);
+    await page.reload();
+    await expect(words).toHaveText(text);
+  }
 });

@@ -19,12 +19,12 @@ export async function dataStoryTwin(slug: string, site: MarkdownSite): Promise<s
   const story = getDataStory(slug);
   if (!story) throw new Error(`No data story for "${slug}"`);
   const path = dataStoryHref(slug);
-  const { headline, lead, figures, scenes, meaning, about, sources } = await loadStory(slug);
+  const { lead, figures, scenes, meaning, about, sources } = await loadStory(slug);
   const paragraphs = (list: readonly string[]) => list.flatMap((paragraph, i) => (i ? ["", paragraph] : [paragraph]));
   return twin(
     { title: story.title, description: story.description, path, type: "landing" },
     site,
-    [`**${headline}**`, "", lead, "", ...figures.map(({ value, label }) => `- ${value}: ${label}`), `- Live page: ${link(story.title, site.url(path))}`],
+    [lead, "", ...figures.map(({ value, label }) => `- ${value}: ${label}`), `- Live page: ${link(story.title, site.url(path))}`],
     [
       ...scenes.flatMap(({ steps, table: numbers }) => [
         ...steps.map((step) => section(step.title, step.text)),

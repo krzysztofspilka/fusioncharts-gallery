@@ -1,9 +1,9 @@
 import { isWithin, ROUTES } from "@/lib/routes";
-import { BLOG_URL, FORUM_URL } from "@/lib/site";
+import { BLOG_URL } from "@/lib/site";
 
 /*
  * The site's menu. The bar at the top, the phone's menu and the footer are all drawn from it, so a page added here has
- * its place in all three. The bar stays short: six names, four of which open a panel. Each panel has a main part and a block
+ * its place in all three. The bar stays short: six names, three of which open a panel. Each panel has cards and a block
  * of color of its own. Products shows only the main four, and the footer lists them all.
  */
 export interface MenuLink {
@@ -15,7 +15,7 @@ export interface MenuGroup {
   links: readonly MenuLink[];
 }
 /** The pictures of `ProductIcon.astro`. */
-export type ProductPicture = "columns" | "candles" | "globe" | "lens" | "panels" | "building" | "book" | "planet" | "sheet";
+export type ProductPicture = "columns" | "candles" | "globe" | "lens" | "panels" | "building" | "book" | "planet" | "sheet" | "palette" | "scales";
 /** A page with its picture and a few words in the panel. One without an address has no page yet, so it is gray and can't be opened. */
 interface MenuCard {
   label: string;
@@ -23,22 +23,16 @@ interface MenuCard {
   href?: string;
   icon: ProductPicture;
 }
-/** A framework, whose logo has the name of its page in the docs. */
-interface MenuLogo extends MenuLink {
-  logo: string;
-}
-/** The block of color at the end of a panel: one thing worth a visit, with a drawing or logos. */
+/** The block of color at the end of a panel: one thing worth a visit, with a drawing. */
 interface MenuSide {
   title: string;
   /** Where the block leads, in a few words. */
   link: MenuLink;
-  art?: "suite" | "story" | "papers";
-  logos?: readonly MenuLogo[];
+  art: "suite" | "story" | "papers";
 }
 interface MenuPanel {
   label: string;
-  cards?: readonly MenuCard[];
-  groups?: readonly MenuGroup[];
+  cards: readonly MenuCard[];
   side: MenuSide;
 }
 export type MenuItem = MenuLink | MenuPanel;
@@ -62,6 +56,8 @@ const RESOURCE_CARDS: readonly MenuCard[] = [
   { label: "Showcase", line: "The human story in charts", href: ROUTES.showcase, icon: "planet" },
   { label: "Guides", line: "Which chart, and how", href: ROUTES.resources, icon: "book" },
   { label: "White papers", line: "Longer reads for your team", href: `${ROUTES.resources}#papers`, icon: "sheet" },
+  { label: "Comparisons", line: "Side by side with others", href: ROUTES.comparisons, icon: "scales" },
+  { label: "Theme Editor", line: "Charts in your brand's colors", href: ROUTES.themeEditor, icon: "palette" },
 ];
 
 const LIBRARIES: MenuGroup = {
@@ -92,39 +88,22 @@ const RESOURCES: MenuGroup = {
     { label: "Showcase", href: ROUTES.showcase },
     { label: "Guides", href: ROUTES.resources },
     { label: "White papers", href: `${ROUTES.resources}#papers` },
-    { label: "Blog", href: BLOG_URL },
-  ],
-};
-const BUILD: MenuGroup = {
-  title: "Build",
-  links: [
-    { label: "Documentation", href: ROUTES.docs },
-    { label: "API reference", href: ROUTES.docsApi },
-    { label: "Theme Editor", href: ROUTES.themeEditor },
-  ],
-};
-const LEARN: MenuGroup = {
-  title: "Learn",
-  links: [
-    { label: "Releases", href: ROUTES.releases },
     { label: "Comparisons", href: ROUTES.comparisons },
+    { label: "Theme Editor", href: ROUTES.themeEditor },
     { label: "Blog", href: BLOG_URL },
-    { label: "Forum", href: FORUM_URL },
   ],
 };
-const LOGOS: readonly MenuLogo[] = [
-  { label: "React", logo: "react" },
-  { label: "Angular", logo: "angular" },
-  { label: "Vue", logo: "vue" },
-  { label: "Svelte", logo: "svelte" },
-  { label: "Next.js", logo: "nextjs" },
-  { label: "JavaScript", logo: "javascript" },
-  { label: "Blazor", logo: "blazor" },
-  { label: "Java", logo: "java" },
-  { label: "PHP", logo: "php" },
-].map((item) => ({ ...item, href: `${ROUTES.docs}/frameworks/${item.logo}` }));
-const REVIEW: MenuGroup = {
-  title: "For your review",
+const DOCUMENTATION: MenuGroup = {
+  title: "Documentation",
+  links: [
+    { label: "Overview", href: ROUTES.docs },
+    { label: "Frameworks", href: `${ROUTES.docs}/frameworks` },
+    { label: "API reference", href: ROUTES.docsApi },
+    { label: "Releases", href: ROUTES.releases },
+  ],
+};
+const ENTERPRISE: MenuGroup = {
+  title: "Enterprise",
   links: [
     { label: "Overview", href: ROUTES.enterprise },
     { label: "Security", href: ROUTES.security },
@@ -149,20 +128,19 @@ const COMPANY: MenuGroup = {
 export const MENU: readonly MenuItem[] = [
   { label: "Products", cards: PRODUCTS, side: { title: "Every product, in every plan", art: "suite", link: { label: "See all products", href: ROUTES.products } } },
   { label: "Demos", cards: DEMO_CARDS, side: { title: "Data stories with live charts", art: "story", link: { label: "See all stories", href: ROUTES.dataStories } } },
-  { label: "Developers", groups: [BUILD, LEARN], side: { title: "Works with your stack", logos: LOGOS, link: { label: "All frameworks", href: `${ROUTES.docs}/frameworks` } } },
   { label: "Resources", cards: RESOURCE_CARDS, side: { title: "Tips and news about charts", art: "papers", link: { label: "Read our blog", href: BLOG_URL } } },
-  { label: "Enterprise", href: ROUTES.enterprise },
+  { label: "Documentation", href: ROUTES.docs },
   { label: "Pricing", href: ROUTES.pricing },
+  { label: "Blog", href: BLOG_URL },
 ];
 
-/** The footer's columns: the menu's groups again, side by side. */
-export const FOOTER_GROUPS: readonly MenuGroup[] = [LIBRARIES, GALLERIES, { title: "Developers", links: [...BUILD.links, ...LEARN.links.filter(({ href }) => href !== BLOG_URL)] }, RESOURCES, { ...REVIEW, title: "Enterprise" }, COMPANY];
+/** The footer's columns: the menu's pages again, side by side, and those that are only here, such as Enterprise. */
+export const FOOTER_GROUPS: readonly MenuGroup[] = [LIBRARIES, GALLERIES, DOCUMENTATION, RESOURCES, ENTERPRISE, COMPANY];
 
 /** Every link an item of the menu leads to, its block's last. */
 export function linksOf(item: MenuItem): readonly MenuLink[] {
   if ("href" in item) return [item];
-  const { cards = [], groups = [], side } = item;
-  return [...cards.flatMap(({ label, href }) => (href ? [{ label, href }] : [])), ...groups.flatMap((group) => group.links), ...(side.logos ?? []), side.link];
+  return [...item.cards.flatMap(({ label, href }) => (href ? [{ label, href }] : [])), item.side.link];
 }
 
 /** The menu's link for the page at `path`: its own, or its section's. The longest address wins, so /enterprise/security is not /enterprise. */

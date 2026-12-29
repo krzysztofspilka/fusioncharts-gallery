@@ -630,7 +630,7 @@ function calendar(ctx: BuildContext, from: string, to: string, unit: Unit) {
  * label, so non-breaking ones keep the text off both edges. Each `level` down a plan indents it further. A label too
  * long for its column loses the spaces, so a column with a set width needs room for its longest one.
  */
-const inset = (label: string, level = 0) => `${"\u00a0".repeat(2 + 4 * level)}${label}\u00a0\u00a0`;
+export const inset = (label: string, level = 0) => `${"\u00a0".repeat(2 + 4 * level)}${label}\u00a0\u00a0`;
 
 /** How deep a numbered row sits in its plan: 0 for a phase, such as 1, and 1 for its parts, such as 1.2. */
 const levelOf = (row: { wbs: string }) => row.wbs.split(".").length - 1;

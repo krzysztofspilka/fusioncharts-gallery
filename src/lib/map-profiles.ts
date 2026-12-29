@@ -6,14 +6,14 @@ import { BY_ALIAS, pathOf } from "@/lib/map-tree";
  * loads only when the explorer needs it:
  * - the world and countries from the World Bank's API v2 (CC BY 4.0): population SP.POP.TOTL and surface area
  *   AG.SRF.TOTL.K2, the latest year reported, with the capital;
- * - continents, the parts of countries and places the World Bank doesn't list from Wikidata (CC0), matched by name
- *   inside their country, leaving out names with more than one likely place.
+ * - continents, the parts of countries and places the World Bank doesn't list from Wikidata (CC0), found by their HASC
+ *   or ISO code. Their numbers show only when the area fits the size of the shape on the map.
  * The date each source was read is in the file's `sources`.
  */
-type Row = [kind: string | null, capital: string | null, population: number | null, year: string | null, area: number | null, source: "wb" | "wd", context: string | null];
+type Row = [kind: string | null, capital: string | null, population: number | null, year: string | null, area: number | null, source: "wb" | "wd" | "both", context: string | null];
 
 interface Data {
-  sources: Record<"wb" | "wd", { name: string; licence: string; url: string; read: string }>;
+  sources: Record<"wb" | "wd" | "both", { name: string; licence: string; url: string; read: string }>;
   maps: Record<string, Row>;
   areas: Record<string, Record<string, Row>>;
 }

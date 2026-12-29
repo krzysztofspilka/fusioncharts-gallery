@@ -1866,36 +1866,6 @@ body:has(.web) {
   font-size: 2.25rem;
 }
 
-/* ---- Pause, always in reach ---- */
-
-/* Over the dot with the page's status, which has the corner. */
-.web-pause {
-  position: fixed;
-  right: calc(1rem + 3px);
-  bottom: calc(1.75rem + 50px);
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.9);
-  box-shadow: inset 0 0 0 1px var(--web-line);
-  color: var(--web-ink);
-  transition: background-color 0.18s, translate 0.18s, box-shadow 0.18s;
-}
-.web-pause[aria-pressed="true"] {
-  background: var(--web-lilac);
-}
-.web-pause:hover {
-  translate: -1px -1px;
-  box-shadow: inset 0 0 0 1.5px var(--web-ink), 3px 3px 0 var(--web-brand);
-}
-.web-pause:active {
-  translate: 0 0;
-  box-shadow: inset 0 0 0 1.5px var(--web-ink);
-}
-
 /* ---- The closing: a violet band with the silk ribbon running through it ---- */
 
 .web-closing {
@@ -2087,6 +2057,32 @@ body:has(.web) {
 @media (max-width: 71.99rem) {
   .web-hero-home .shell {
     gap: 3rem;
+  }
+  .web-hero-home .web-proof {
+    justify-content: center;
+  }
+}
+/* On a phone the three share one row, each in a column of its own: the number, its stars and whose they are. */
+@media (max-width: 40rem) {
+  .web-hero-home .web-proof {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .web-hero-home .web-proof li + li::before {
+    left: 0;
+  }
+  .web-hero-home .web-proof a {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.3rem;
+    text-align: center;
+  }
+  .web-hero-home .web-proof :is(.web-stars, svg) {
+    min-height: 1.125rem;
+  }
+  .web-hero-home .web-proof-of {
+    display: grid;
   }
 }
 }

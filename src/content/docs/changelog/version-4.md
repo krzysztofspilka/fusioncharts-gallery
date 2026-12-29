@@ -11,7 +11,7 @@ The newest release is 4.3.0. To see which one you have, run this in the browser'
 FusionCharts.getVersion("fcs"); // "4.3.0"
 ```
 
-Coming from version 3? [Upgrade](/docs/changelog/upgrade) lists what to check first.
+Coming from version 3? [Upgrade](/docs/changelog/upgrade) lists what to check first. For a short overview, see [Releases](/enterprise/releases).
 
 ## 4.3.0, December 2026
 

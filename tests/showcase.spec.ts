@@ -232,34 +232,6 @@ test("reduced motion shows still frames, and the scene still follows the scroll"
   expect(errors).toEqual([]);
 });
 
-test("the pause control is hidden until a keyboard reaches it, and stops all motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await visit(page, DEBUG);
-  const pause = page.getByRole("button", { name: "Pause motion" });
-  await expect(pause).toHaveAttribute("aria-pressed", "false");
-  expect((await pause.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
-
-  // It is among the page's first two stops.
-  let reached = false;
-  for (let i = 0; i < 2 && !reached; i++) {
-    await page.keyboard.press("Tab");
-    reached = await pause.evaluate((el) => el === document.activeElement);
-  }
-  expect(reached).toBe(true);
-  expect((await pause.boundingBox())?.width ?? 0).toBeGreaterThan(40);
-
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".story")).toHaveAttribute("data-motion", "off");
-  await expect(pause).toHaveAttribute("aria-pressed", "true");
-  // The frame that pausing draws has been drawn; then the wait is what the test measures: over a second with no new one.
-  await expect.poll(() => stillFor(page, 300)).toBe(true);
-  const paused = await frames(page);
-  await page.waitForTimeout(1200);
-  expect(await frames(page)).toBe(paused);
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".story")).toHaveAttribute("data-motion", "on");
-});
-
 /** Whether the page shows the story's wide layout, where every line sits in the flow of the page. */
 const isWide = (page: Page) => page.evaluate(() => matchMedia("(min-width: 1024px)").matches);
 

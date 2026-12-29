@@ -12,6 +12,32 @@
   overflow: visible;
   pointer-events: none;
 }
+/* The signs over a schema's boxes. They share its box, so an axis unit is a hundredth of theirs too. */
+.grid-signs {
+  position: absolute;
+  inset: 6px 6px 30px;
+  pointer-events: none;
+}
+.grid-signs svg {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  translate: -50% -50%;
+  color: #fff;
+}
+.grid-signs .grid-rings {
+  width: 2.625rem;
+  color: var(--text);
+}
+@media (max-width: 39.99rem) {
+  .grid-signs svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .grid-signs .grid-rings {
+    width: 1.875rem;
+  }
+}
 .power-flow path {
   fill: none;
   stroke-width: 10px;

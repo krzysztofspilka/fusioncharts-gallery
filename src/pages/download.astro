@@ -1,0 +1,33 @@
+---
+import { MarkdownLink } from "@/components/MarkdownLink";
+import Frame from "@/components/website/Frame.astro";
+import Part from "@/components/website/Part.astro";
+import SiteLayout from "@/layouts/SiteLayout.astro";
+import { DOWNLOAD } from "@/lib/website/download";
+
+const { path, title, description, hero, parts } = DOWNLOAD;
+---
+
+<SiteLayout title={title} description={description}>
+  <Frame shapes={false}>
+    <section class="web-download shell px-5 sm:px-6 lg:px-3" aria-labelledby="title">
+      <h1 id="title" class="web-heading">{hero.heading}</h1>
+      <p class="web-lead">{hero.line}</p>
+      <MarkdownLink path={path} what="This page" />
+    </section>
+    {parts.map((part) => <Part part={part} />)}
+  </Frame>
+</SiteLayout>
+
+<style is:global>
+  .web-download {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding-top: 9rem;
+    text-align: center;
+  }
+  .web:has(.web-download) .web-part {
+    padding-block: 3rem 1rem;
+  }
+</style>

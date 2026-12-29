@@ -65,7 +65,6 @@ const regions = (title: string, text: string, lines: StoryLine[]): StoryStep => 
 });
 
 export const STORY: StoryBody = {
-  headline: "Two billion got safe water. Two billion still wait.",
   lead: "Safe water at home is easy to forget about once you have it. Since 2000, more people have got it than live in China and Europe together. And yet the number who go without has hardly moved. Here is how both can be true.",
   figures: [
     { value: "2.2 billion", label: "More people have safe water at home than in 2000" },
@@ -82,22 +81,22 @@ export const STORY: StoryBody = {
       demo: "stacked-column-line",
       steps: [
         {
-          title: "Start in the year 2000",
+          title: "Access to safe water in 2000",
           text: "The world had 6.2 billion people. For 3.8 billion of them there was safe water at home, clean and there when they needed it. The other 2.4 billion had to do without.",
           source: (view) => bandsSource(view, [{ ...safe((year) => year === "2000", "Safe in 2000: 3.8"), bright: true }, { ...lacking((year) => year === "2000", "Without in 2000: 2.4"), bright: true }]),
         },
         {
-          title: "Safe water keeps spreading",
+          title: "People who gained safe water since 2000",
           text: "The blue part grows in every single year. By 2024 it had reached 6 billion people. That is a quarter of a million more on an average day, for 24 years.",
           source: (view) => bandsSource(view, [safe(always), lacking(never)]),
         },
         {
-          title: "But the rest barely shrinks",
+          title: "People still without safe water",
           text: "The world also gained 2 billion people in those years, and every one of them needs water too. So the number who go without fell only from 2.4 to 2.1 billion.",
           source: (view) => bandsSource(view, [safe(never), lacking(always)]),
         },
         {
-          title: "What going without means",
+          title: "Water sources of people without safe water",
           text: "Most of them have a protected source close by. But it falls short in some way: it may be outside the home, or not always clean. And 106 million people drink straight from a river or a pond.",
           source: (view) =>
             bandsSource(view, [
@@ -125,9 +124,9 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "multi-series-line",
       steps: [
-        regions("Asia turned it around", "In 2000, Central and Southern Asia had 800 million people without safe water. Now it is under 500 million, although the region has grown. In India alone, 700 million more people have it.", [ASIA]),
-        regions("Africa went the other way", "South of the Sahara the line climbs. In 2000 it stood at 540 million people, and in 2024 at almost 850 million. The two lines crossed in 2013.", [ASIA, AFRICA]),
-        regions("Yet Africa isn't standing still", "More than three times as many people there have safe water as in 2000. But the population almost doubled in the same years, and the new supply couldn't keep up.", [{ ...ASIA, quiet: true }, AFRICA, AFRICA_WITH]),
+        regions("Central and Southern Asia since 2000", "In 2000, Central and Southern Asia had 800 million people without safe water. Now it is under 500 million, although the region has grown. In India alone, 700 million more people have it.", [ASIA]),
+        regions("Sub-Saharan Africa since 2000", "South of the Sahara the line climbs. In 2000 it stood at 540 million people, and in 2024 at almost 850 million. The two lines crossed in 2013.", [ASIA, AFRICA]),
+        regions("Safe water and population growth in Africa", "More than three times as many people there have safe water as in 2000. But the population almost doubled in the same years, and the new supply couldn't keep up.", [{ ...ASIA, quiet: true }, AFRICA, AFRICA_WITH]),
       ],
       table: seriesTable("Millions of people with and without safe drinking water", "Year", YEARS, REGIONS, num),
     },

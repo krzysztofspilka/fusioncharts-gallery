@@ -1,9 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
 import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import quoteFont from "@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url";
-import { useHydrated } from "@/lib/use-hydrated";
 import { loadFusion, loadTheme } from "@/lib/fusion";
 import type { Pack } from "@/lib/catalog";
 import { BUILT_WITH, GLOBE_HINT, GLOBE_LABEL, MADE_TEXT, MADE_TITLE, SOURCES_TITLE, type Credit, type Quote, type Screen } from "@/components/story/copy";
@@ -271,29 +269,6 @@ function Sources({ model }: { model: StoryModel }) {
   );
 }
 
-/** A control to stop all motion, hidden until a keyboard user reaches it, like a skip link. It is the page's first stop. */
-function PauseControl({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
-  // Rendered only after hydration, so the host can be made here. The effect puts it right after the skip link, so
-  // keyboard users meet "Skip to content" first and the pause control second.
-  const [host] = useState(() => {
-    const el = document.createElement("div");
-    el.className = "story-pause-host";
-    return el;
-  });
-  useEffect(() => {
-    const skip = document.querySelector('body > a[href="#main"]');
-    if (skip) skip.after(host);
-    else document.body.prepend(host);
-    return () => host.remove();
-  }, [host]);
-  return createPortal(
-    <button type="button" className="story-pause" aria-pressed={paused} onClick={onToggle}>
-      Pause motion
-    </button>,
-    host,
-  );
-}
-
 /** The story: a WebGL stage, a quotation to open, two chapters with live charts, and the Pale Blue Dot to end. All the text is in the page's HTML. */
 export function Story({ model }: { model: StoryModel }) {
   const root = useRef<HTMLDivElement>(null);
@@ -301,10 +276,7 @@ export function Story({ model }: { model: StoryModel }) {
   const frame = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLDivElement>(null);
   const director = useRef<Director | null>(null);
-  const reduced = useReducedMotion();
-  const hydrated = useHydrated();
-  const [paused, setPaused] = useState(false);
-  const still = reduced || paused;
+  const still = useReducedMotion();
   const [place, setPlace] = useState<Place>({ chapter: "opening", steps: {}, pinned: {} });
 
   useEffect(() => {
@@ -441,7 +413,6 @@ export function Story({ model }: { model: StoryModel }) {
         <Sources model={model} />
       </section>
 
-      {hydrated && <PauseControl paused={paused} onToggle={() => setPaused((p) => !p)} />}
     </div>
   );
 }

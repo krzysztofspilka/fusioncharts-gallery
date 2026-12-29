@@ -50,7 +50,9 @@ import {
   SMOKE_WATCH,
   standDown,
   startScenario,
+  startLate,
   step,
+  stopSome,
   STEP_IDS,
   stopScenario,
   TEMP_ALARM,
@@ -175,6 +177,8 @@ function stateHeadline(m: Metro, frame: Frame): { title: string; detail: string 
   return { title: "Good service on all four lines", detail: "Real ridership, post-pandemic record day" };
 }
 
+const stepLate = (m: Metro): Metro => stopSome(step(m));
+
 export default function MetroControl() {
   const { mode } = useTheme();
   const narrow = useNarrow();
@@ -187,7 +191,8 @@ export default function MetroControl() {
   const [graphHover, setGraphHover] = useState(false);
   const [graphDir, setGraphDir] = useState<0 | 1>(0);
   const replay = range === "replay";
-  const [m, setM] = useSimulation(() => createMetro(SEED), step, TICK_MS, !replay);
+  // On Home the metro has a bad morning, so its marks for late and stopped trains have something to show.
+  const [m, setM] = useSimulation(() => (alone ? startLate(createMetro(SEED)) : createMetro(SEED)), alone ? stepLate : step, TICK_MS, !replay);
   const charts = useRef<Record<string, FusionChartInstance | undefined>>({});
   // Charts off screen skip their updates and catch up when they scroll back in.
   const shown = useRef<{ io: IntersectionObserver | null; els: Map<string, Element>; on: Set<string> }>({ io: null, els: new Map(), on: new Set() });

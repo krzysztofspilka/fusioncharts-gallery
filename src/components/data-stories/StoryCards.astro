@@ -3,10 +3,9 @@ import MiniChart from "@/components/data-stories/MiniChart.astro";
 import { withBase } from "@/lib/base-path";
 import { DATA_STORIES, dataStoryHref } from "@/lib/data-stories";
 import { storyCard } from "@/lib/data-stories/cards";
-import { loadStory } from "@/lib/data-stories/load";
 import "@/components/data-stories/story-cards.css";
 
-/** Every data story as a card on one blue panel: its finding, the numbers it is known by and a small chart. */
+/** Every data story as a card on one blue panel: its title, the numbers it is known by and a small chart. */
 
 /** How wide a character of a number is, in ems. The widths are a little generous, so a number never fills its tile. */
 const charWidth = (char: string): number => (/[.,: ]/.test(char) ? 0.27 : /[mwMW%+−]/.test(char) ? 0.88 : 0.62);
@@ -18,29 +17,26 @@ const figure = ({ value, label }: { value: string; label: string }, stacked = fa
   return { amount, unit, label, fit: `--amount: ${width(amount).toFixed(2)}; --unit: ${width(unit).toFixed(2)}` };
 };
 
-const cards = await Promise.all(
-  DATA_STORIES.map(async ({ slug, title }) => {
-    const { topic, look, number, extra, chart, hue } = storyCard(slug);
-    const { headline } = await loadStory(slug);
-    return { slug, title, headline, topic, look, chart, hue, numbers: [{ part: "number", ...figure(number, look === "block") }, { part: "extra", ...figure(extra) }] };
-  }),
-);
+const cards = DATA_STORIES.map(({ slug, title }) => {
+  const { topic, look, number, extra, chart, hue } = storyCard(slug);
+  return { slug, title, topic, look, chart, hue, numbers: [{ part: "number", ...figure(number, look === "block") }, { part: "extra", ...figure(extra) }] };
+});
 ---
 
 <section class="story-panel" aria-labelledby="story-cards">
   <div class="story-panel-top">
-    <h2 id="story-cards">Which one surprises you?</h2>
+    <h2 id="story-cards">All data stories</h2>
     <p>Every story links to its sources, so you can check the numbers.</p>
   </div>
   <ul class="story-cards">
     {
-      cards.map(({ slug, title, headline, topic, look, chart, hue, numbers }, i) => (
+      cards.map(({ slug, title, topic, look, chart, hue, numbers }, i) => (
         <li class="story-tile" data-look={i ? look : "wide"} style={`--hue: var(--hue-${hue})`}>
           <div class="story-words">
             <p>{topic}</p>
             <h3>
-              <a href={withBase(dataStoryHref(slug))} aria-label={`${title}: ${headline}`} class="after:absolute after:inset-0">
-                {headline.split(/(?<=\.) /).map((sentence, at) => <>{at > 0 && " "}<span>{sentence}</span></>)}
+              <a href={withBase(dataStoryHref(slug))} class="after:absolute after:inset-0">
+                {title}
               </a>
             </h3>
           </div>

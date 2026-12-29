@@ -118,7 +118,6 @@ const pace = (title: string, text: string, lines: StoryLine[], tags: Tag[], mark
 const fives = (list: readonly (number | null)[]) => list.filter((_, i) => i % 5 === 0 && i < 205);
 
 export const STORY: StoryBody = {
-  headline: "Nine in ten came from Europe. Now nine in ten don't.",
   lead: "For two centuries, people have moved to the United States to stay, and the government has counted them since 1820. Where did they come from? And is today's wave really the biggest one? Watch the colors change first, then the pace.",
   figures: [
     { value: "9 in 10", label: "Newcomers who came from Europe between 1840 and 1909" },
@@ -134,11 +133,11 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "stacked-column",
       steps: [
-        origin("First came northwest Europe", "In the 1840s, more than nine in ten newcomers were from this corner of the world. Nearly half of all of them came from Ireland, in the years of its great famine. Another quarter came from Germany.", "NorthwestEurope"),
-        origin("Then the south and the east", "Two generations later, the ships came from other ports. In the 1900s, seven in ten newcomers were from the south and east of Europe. Nearly one in four of all arrivals was Italian.", "SouthEastEurope"),
-        origin("A law with a gap in it", "In the 1920s, Congress set quotas that favored the northwest of Europe and shut out Asia. Neighbors in the Americas had no quota. Their share grew from a sixth in the 1910s to half in the 1960s.", "Americas"),
-        origin("The door opens to Asia", "A law of 1965 ended the quotas by origin. In the 1950s, about one newcomer in twenty came from Asia. In the 1970s it was one in three, and it still is. India and China now send the most.", "Asia"),
-        origin("Now look at Europe again", "Both parts of Europe together filled the chart for seventy years. Since 2020 they make up 7%. Mexico alone has sent twice as many people as all of Europe.", "NorthwestEurope", "SouthEastEurope"),
+        origin("1840s: northwestern Europe", "In the 1840s, more than nine in ten newcomers were from this corner of the world. Nearly half of all of them came from Ireland, in the years of its great famine. Another quarter came from Germany.", "NorthwestEurope"),
+        origin("1900s: southern and eastern Europe", "Two generations later, the ships came from other ports. In the 1900s, seven in ten newcomers were from the south and east of Europe. Nearly one in four of all arrivals was Italian.", "SouthEastEurope"),
+        origin("1920s: the quota laws", "In the 1920s, Congress set quotas that favored the northwest of Europe and shut out Asia. Neighbors in the Americas had no quota. Their share grew from a sixth in the 1910s to half in the 1960s.", "Americas"),
+        origin("After 1965: more immigrants from Asia", "A law of 1965 ended the quotas by origin. In the 1950s, about one newcomer in twenty came from Asia. In the 1970s it was one in three, and it still is. India and China now send the most.", "Asia"),
+        origin("Immigration from Europe since 2020", "Both parts of Europe together filled the chart for seventy years. Since 2020 they make up 7%. Mexico alone has sent twice as many people as all of Europe.", "NorthwestEurope", "SouthEastEurope"),
       ],
       table: seriesTable("Share of the newcomers of each decade, by where they came from", "Decade", DECADES, Object.fromEntries(BANDS.map(({ key, name }) => [name, ORIGINS[key]])), (n) => `${n}%`),
     },
@@ -150,10 +149,10 @@ export const STORY: StoryBody = {
       packs: ["charts"],
       demo: "multi-series-line",
       steps: [
-        pace("Is today's wave the biggest?", "In plain numbers, 2024 beats 1907: 1.36 million people against 1.29 million. But the country was four times smaller then. Count newcomers for every 1,000 people, and 1907 wins by almost four to one.", [line("ink")], [{ year: 1854, text: "1854: 16", on: 0 }, { year: 1907, text: "1907: 15", on: 0 }, { year: 2024, text: "2024: 4", on: 0 }]),
-        pace("Then the line drops", "The First World War stopped most of the ships, and the quotas of the 1920s kept the numbers low. In 1933, in the middle of the Depression, only 23,070 people came. That is one for every 5,400 people in the country.", [line("ink", true), { name: "1914 to 1945", values: stretch(1914, 1945), color: "orange", unnamed: true }], [], [{ at: "1914", text: "1914" }, { at: "1933", text: "1933: 0.2", height: 0.12 }]),
-        pace("A slow climb and one odd peak", "Since 1965 the line has climbed to about 4. The peak of 1991 was no rush to the border. Six in ten of those people already lived in the country, and a law of 1986 let them stay for good.", [line("ink", true), { name: "Since 1965", values: stretch(1965, 2024), color: "green", unnamed: true }], [{ year: 1991, text: "1991: 7", on: 1 }]),
-        pace("What this line can't see", "It leaves out people on short visas and people without papers. Congress's budget office estimates everyone who came minus everyone who left. That was more than 10 per 1,000 in 2023, and about 1 in 2025.", [line("ink", true), { name: "Everyone", values: [...Array<null>(YEARS.length - NET_2023.length).fill(null), ...NET_2023], color: "red" }], [{ year: 2023, text: "2023: 10", on: 1 }]),
+        pace("Arrivals compared with the population", "In plain numbers, 2024 beats 1907: 1.36 million people against 1.29 million. But the country was four times smaller then. Count newcomers for every 1,000 people, and 1907 wins by almost four to one.", [line("ink")], [{ year: 1854, text: "1854: 16", on: 0 }, { year: 1907, text: "1907: 15", on: 0 }, { year: 2024, text: "2024: 4", on: 0 }]),
+        pace("The drop after 1914", "The First World War stopped most of the ships, and the quotas of the 1920s kept the numbers low. In 1933, in the middle of the Depression, only 23,070 people came. That is one for every 5,400 people in the country.", [line("ink", true), { name: "1914 to 1945", values: stretch(1914, 1945), color: "orange", unnamed: true }], [], [{ at: "1914", text: "1914" }, { at: "1933", text: "1933: 0.2", height: 0.12 }]),
+        pace("The rise since 1965 and the peak of 1991", "Since 1965 the line has climbed to about 4. The peak of 1991 was no rush to the border. Six in ten of those people already lived in the country, and a law of 1986 let them stay for good.", [line("ink", true), { name: "Since 1965", values: stretch(1965, 2024), color: "green", unnamed: true }], [{ year: 1991, text: "1991: 7", on: 1 }]),
+        pace("Who these numbers leave out", "It leaves out people on short visas and people without papers. Congress's budget office estimates everyone who came minus everyone who left. That was more than 10 per 1,000 in 2023, and about 1 in 2025.", [line("ink", true), { name: "Everyone", values: [...Array<null>(YEARS.length - NET_2023.length).fill(null), ...NET_2023], color: "red" }], [{ year: 2023, text: "2023: 10", on: 1 }]),
       ],
       table: seriesTable("New permanent residents for every 1,000 people in the country, every fifth year", "Year", years(FIRST, 2020, 5), { "Per 1,000 people": fives(PACE) }),
     },

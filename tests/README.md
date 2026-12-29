@@ -41,7 +41,7 @@ pnpm test:unit:watch   # while you work
 | `unit/demo-texts.test.ts` | The text under every demo against the rules of `docs/writing-demos.md`: its shape, its voice and the length of its lists |
 | `unit/chart-question.test.ts` | The heading over a demo's description asks what the chart is, with every word of its name |
 | `unit/families.test.ts` | Which chart types are built from which. Every variant sits in one family, and a parent goes by its full name |
-| `unit/data-stories.test.ts` | Each data story opens with a finding and three numbers, moves its chart with every step and closes with its source |
+| `unit/data-stories.test.ts` | Each data story opens with a question and three numbers, moves its chart with every step and closes with its source |
 | `unit/story-cards.test.ts` | The cards of the data stories show numbers that their story gives too |
 | `unit/docs.test.ts`, `unit/docs-literal.test.ts` | The docs as a whole: every page has one place, every chart type a guide and every old address an answer. Then the reader of a live example's settings |
 | `unit/crypto-trading.test.ts` | The practice account of Crypto Trading adds up through the whole day, from the market and the costs |
@@ -96,11 +96,12 @@ There are two projects. `chromium` is desktop Chrome at 1280 by 720, and `mobile
 | `comparisons.spec.ts` | The Comparisons section, from its overview to one comparison with its sources. The Dynamic Comparison adds and removes libraries, and keeps them in the address | desktop and mobile |
 | `data-sources.spec.ts` | Every live data source in its guide: the card, its code, and its demo answering real typing, picks, a pasted range and a file | desktop and mobile |
 | `integrations.spec.ts` | The integrations in the docs: every tile, then each card. Every demo draws, answers a real click with a new drawing and takes the card's theme | desktop and mobile |
+| `notice.spec.ts` | What only the team sees, until the launch: the black line at the top, the dot in the corner, and the board at `/roadmap` | desktop and mobile |
 | `accessibility.spec.ts` | axe checks in both site themes on one page per template, the phone panels when open, and the command menu as a combobox | desktop and mobile |
 | `discovery.spec.ts` | llms.txt and every link in it, robots.txt agrees with the pages' robots tag, the sitemap is valid XML and every page in it answers. One page of each kind has its canonical, its Markdown twin and JSON-LD that matches its breadcrumbs. Runs with JavaScript off | desktop |
 | `markdown.spec.ts` | One Markdown twin of each kind is served as Markdown and matches its page's description. Its links lead to real pages, and demo pages link to their twin. Runs in Node | desktop |
 | `seo.spec.ts` | What search engines and link previews read, with JavaScript off, from each page's head to its headings. Every page in the sitemap names itself as canonical | desktop |
-| `showcase.spec.ts` | The home page's scroll story. Every chapter's chart draws, and the scene follows the scroll. Reduced motion and the pause control stop it. On a narrow screen each line comes in with the scroll and stays at the foot of the screen, and a phone's address bar never moves the scene | desktop and mobile |
+| `showcase.spec.ts` | The home page's scroll story. Every chapter's chart draws, and the scene follows the scroll. Reduced motion stops it. On a narrow screen each line comes in with the scroll and stays at the foot of the screen, and a phone's address bar never moves the scene | desktop and mobile |
 | `csp.spec.ts` | The build under its own security headers, from `dist/_headers`. One page of each kind works with nothing blocked. A script injected into a page is refused, and so is a fetch from another site. It needs the build, so it skips on the dev server | desktop |
 | `snippets.spec.ts` | Every demo's standalone HTML snippet, run against the FusionCharts CDN | desktop, opt-in |
 
