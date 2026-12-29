@@ -1,6 +1,7 @@
 ---
 title: Node.js, Java, C#, Python and PHP
 line: Export charts from your own code
+search: Export charts from Node.js, Java or Python
 description: Export charts from your own code. Install the FusionExport client for your language and send it a chart.
 ---
 

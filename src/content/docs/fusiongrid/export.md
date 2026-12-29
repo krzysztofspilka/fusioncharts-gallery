@@ -1,6 +1,7 @@
 ---
 title: Export a grid
 line: Save a table for Excel or another program
+search: Export a data grid to Excel or to CSV
 description: Save a FusionGrid table as a file for Excel or for other programs, with all of its rows or only the ones shown.
 ---
 

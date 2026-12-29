@@ -1,6 +1,7 @@
 ---
 title: Build a dashboard
 line: Your first dashboard, step by step
+search: Build your first dashboard, step by step
 description: Build your first dashboard step by step. A click on a year in one chart changes the key numbers and the second chart.
 ---
 

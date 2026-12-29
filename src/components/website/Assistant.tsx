@@ -131,7 +131,7 @@ function Code({ slug, framework }: { slug: string; framework: Framework }) {
   };
   return (
     <div className="web-chat-code" data-theme="dark">
-      <pre tabIndex={0} aria-label={file?.name ?? "Code"}>{file && <CodeBlock code={file.code} file={file.name} />}</pre>
+      <pre tabIndex={0} role="group" aria-label={file?.name ?? "Code"}>{file && <CodeBlock code={file.code} file={file.name} />}</pre>
       <button type="button" onClick={copy}>
         {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
         {copied ? "Copied" : "Copy"}

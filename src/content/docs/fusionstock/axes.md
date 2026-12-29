@@ -1,7 +1,8 @@
 ---
 title: Axes
 line: Set the limits and dates of an axis
-description: Set the unit and the limits of a FusionStock axis, choose how dates are written, and skip weekends.
+search: Time axis: set dates and skip weekends
+description: Set the unit and the limits of an axis in FusionStock, choose how its dates are written, and skip weekends on the time axis.
 ---
 
 `xAxis` sets the time axis along the bottom of a FusionStock chart, and `yAxis` sets one or more value axes. Both work without settings. The time axis changes from years to days to fit the zoom, and the value axis shows round numbers around your data.

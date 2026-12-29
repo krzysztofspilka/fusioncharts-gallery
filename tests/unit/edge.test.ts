@@ -231,7 +231,7 @@ describe("Markdown twins: where the edge function runs", () => {
     "/llms-full.txt",
     "/robots.txt",
     "/sitemap.xml",
-    "/data-sources/feed.txt",
+    "/docs/data/feed.txt",
     "/demos/charts.html",
     "/404.html",
   ];

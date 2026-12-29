@@ -1,6 +1,7 @@
 ---
 title: How FusionStock works
 line: Charts with a real time axis
+search: How FusionStock draws time series data
 description: FusionStock draws data with dates along a real time axis. Learn when to use it, and which settings a chart needs.
 ---
 

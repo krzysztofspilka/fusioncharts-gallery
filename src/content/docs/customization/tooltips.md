@@ -1,6 +1,7 @@
 ---
 title: Tooltips
 line: Your own text when a reader points at a value
+search: Custom chart tooltips with your own HTML
 description: Write your own text for a chart's tooltips, add HTML, share one tooltip between series, and style the box.
 ---
 

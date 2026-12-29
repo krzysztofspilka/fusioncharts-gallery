@@ -1,6 +1,7 @@
 ---
 title: Funnel and pyramid charts
 line: Show what remains after each stage
+search: Funnel and pyramid charts in JavaScript
 description: Show how many remain after each stage with a funnel, or how a whole is built up in layers with a pyramid.
 ---
 

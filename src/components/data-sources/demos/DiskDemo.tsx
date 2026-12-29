@@ -57,59 +57,61 @@ export function DiskDemo() {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <div
-            onDragOver={(event) => {
-              event.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={onDrop}
-            data-drop-area=""
-            className={cn("flex flex-col gap-2 rounded-lg border border-dashed border-control-line p-4 transition", over && "border-brand2 bg-control-selected")}
-          >
-            <label htmlFor={inputId} className="text-sm font-medium text-ink">
-              A CSV or JSON file
-            </label>
-            <input
-              id={inputId}
-              type="file"
-              accept=".csv,.json,text/csv,application/json"
-              aria-describedby={statusId}
-              onChange={(event) => void take(event.target.files?.[0])}
-              className="block w-full max-w-full cursor-pointer text-sm text-muted file:mr-3 file:h-9 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-control-line file:bg-control file:px-3 file:text-sm file:font-medium file:text-ink hover:file:border-muted hover:file:bg-control-hover pointer-coarse:file:h-11"
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <div
+              onDragOver={(event) => {
+                event.preventDefault();
+                setOver(true);
+              }}
+              onDragLeave={() => setOver(false)}
+              onDrop={onDrop}
+              data-drop-area=""
+              className={cn("flex flex-col gap-2 rounded-lg border border-dashed border-control-line p-4 transition", over && "border-brand2 bg-control-selected")}
+            >
+              <label htmlFor={inputId} className="text-sm font-medium text-ink">
+                A CSV or JSON file
+              </label>
+              <input
+                id={inputId}
+                type="file"
+                accept=".csv,.json,text/csv,application/json"
+                aria-describedby={statusId}
+                onChange={(event) => void take(event.target.files?.[0])}
+                className="block w-full max-w-full cursor-pointer text-sm text-muted file:mr-3 file:h-9 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-control-line file:bg-control file:px-3 file:text-sm file:font-medium file:text-ink hover:file:border-muted hover:file:bg-control-hover pointer-coarse:file:h-11"
+              />
+              <p className="text-sm text-muted">Or drop a file on this box.</p>
+            </div>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+              Samples to download
+              {[SALES_FILES.csv, SALES_FILES.json].map((path) => (
+                <a key={path} href={withBase(path)} download={fileName(path)} className={SAMPLE_LINK}>
+                  {fileName(path)}
+                </a>
+              ))}
+            </p>
+            <Problem id={statusId}>{problem}</Problem>
+            <Facts
+              items={[
+                { label: "File", value: read ? `${read.name}, ${size(read.bytes)}` : "None yet" },
+                { label: "Rows", value: read?.table ? read.table.rows.length.toLocaleString("en-US") : "None yet" },
+              ]}
             />
-            <p className="text-sm text-muted">Or drop a file on this box.</p>
+            {read?.table && picked.values.length > 0 && <ColumnSelect label="Column to draw" table={read.table} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
           </div>
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-            Samples to download
-            {[SALES_FILES.csv, SALES_FILES.json].map((path) => (
-              <a key={path} href={withBase(path)} download={fileName(path)} className={SAMPLE_LINK}>
-                {fileName(path)}
-              </a>
-            ))}
-          </p>
-          <Problem id={statusId}>{problem}</Problem>
-          <Facts
-            items={[
-              { label: "File", value: read ? `${read.name}, ${size(read.bytes)}` : "None yet" },
-              { label: "Rows", value: read?.table ? read.table.rows.length.toLocaleString("en-US") : "None yet" },
-            ]}
-          />
-          {read?.table && picked.values.length > 0 && <ColumnSelect label="Column to draw" table={read.table} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
-        </div>
-        <div className="min-w-0 p-3">
-          <PointsChart
-            name={read ? `Chart drawn from the file ${read.name}` : "Chart drawn from the file you pick"}
-            caption={read ? read.name : ""}
-            labels={picked.labelName}
-            values={picked.valueName}
-            points={picked.points}
-            empty="Pick a file, or drop one on the box."
-          />
-          <div className="px-1 pt-2">
-            <SampleNote of="in the two files to download">A file you pick stays in your browser.</SampleNote>
+          <div className="min-w-0 p-3">
+            <PointsChart
+              name={read ? `Chart drawn from the file ${read.name}` : "Chart drawn from the file you pick"}
+              caption={read ? read.name : ""}
+              labels={picked.labelName}
+              values={picked.valueName}
+              points={picked.points}
+              empty="Pick a file, or drop one on the box."
+            />
+            <div className="px-1 pt-2">
+              <SampleNote of="in the two files to download">A file you pick stays in your browser.</SampleNote>
+            </div>
           </div>
         </div>
       </div>

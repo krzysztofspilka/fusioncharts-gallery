@@ -1,6 +1,7 @@
 ---
 title: Options
 line: Every option in one place
+search: Every FusionGrid option in one place
 description: Every option of FusionGrid in one place, from columns and rows to pages, cards and what changes on a small screen.
 ---
 

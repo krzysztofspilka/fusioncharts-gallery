@@ -1,6 +1,7 @@
 ---
 title: jQuery
 line: FusionCharts on a site with jQuery
+search: jQuery charts with one plugin and a method
 description: Add FusionCharts to a site with jQuery. The plugin draws and changes charts with methods on your jQuery selections.
 ---
 
@@ -241,6 +242,13 @@ $("#dashboard").disposeFusionCharts().empty();
 
 jQuery's `empty()` and `remove()` take only the drawing away. The chart stays in memory until you dispose it.
 
+## A finished app to start from
+
+Pick two countries on this page to compare their years. The official plugin adds the chart in one line. Take every file from the Code tab.
+
+```integration jquery
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -258,5 +266,4 @@ jQuery's `empty()` and `remove()` take only the drawing away. The chart stays in
 - [HTML tables](/docs/data/html-tables) Turn a table on your page into a chart.
 - [JavaScript](/docs/frameworks/javascript) The same without jQuery.
 - [Update data](/docs/data/update) Which method fits which change.
-- [jQuery playground](/integrations/jquery) A small app to open and change.
 ```

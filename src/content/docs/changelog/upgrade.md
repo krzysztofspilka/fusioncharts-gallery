@@ -1,6 +1,7 @@
 ---
 title: Upgrade
 line: Move from version 3 to version 4
+search: Upgrade from version 3 to version 4
 description: Upgrade FusionCharts from version 3 to version 4, check that your charts still look right, and go back if you need to.
 ---
 

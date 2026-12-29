@@ -1,6 +1,7 @@
 ---
 title: Time series
 line: Draw a FusionStock chart from C#
+search: Time series charts in C# and ASP.NET
 description: Draw a FusionStock chart from C#. Return the rows at an address of their own, and choose what readers see first.
 ---
 

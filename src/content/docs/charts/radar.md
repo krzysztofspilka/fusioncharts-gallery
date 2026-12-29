@@ -1,6 +1,7 @@
 ---
 title: Radar chart
 line: Compare things across many measures
+search: Radar charts that compare many measures
 description: Compare the shape of two or three things across many measures, and choose a scale that shows where they differ.
 ---
 

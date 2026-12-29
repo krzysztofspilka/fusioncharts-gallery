@@ -20,23 +20,10 @@ export function comparisonsDescription(): string {
   ]);
 }
 
-/** A comparison page's description, 120 to 160 characters where it fits: the page's intro, then what the page holds. */
+/** A comparison page's description: the last sentence of its intro, which says what each library is best known for. */
 export function comparisonDescription(library: Library): string {
-  return fitDescription(leadSentences(library.intro, 160), ["Every fact is checked against a published source.", "See the two side by side, row by row."]);
-}
-
-/**
- * The opening sentences of a text, as many as fit in `max` characters, and at least the first. A sentence ends at a
- * full stop followed by a space and a capital, so a name such as "Chart.js" stays whole.
- */
-function leadSentences(text: string, max: number): string {
-  const [first, ...rest] = text.trim().split(/(?<=[.!?])\s+(?=[A-Z])/);
-  let kept = first;
-  for (const s of rest) {
-    if (`${kept} ${s}`.length > max) break;
-    kept = `${kept} ${s}`;
-  }
-  return kept;
+  const sentences = library.intro.trim().split(/(?<=[.!?])\s+(?=[A-Za-z])/);
+  return fitDescription(sentences.at(-1)!, ["Every fact has a source."]);
 }
 
 /** Every page a library's facts cite, each once, in the order of the rows. */

@@ -13,7 +13,7 @@ export const TRIAL_FORM_ID = "start";
 export const TRIAL_PAGE: WebsitePage = {
   path: ROUTES.trial,
   title: "Free trial",
-  description: "Try every FusionCharts chart and map free for 14 days. No credit card, and our team helps you with the first steps.",
+  description: "Try every FusionCharts chart and map free for 14 days. You need no credit card, and our team helps you with the first steps.",
   hero: {
     heading: "Start your 14-day trial",
     line: "Get every chart and map for your web app.",

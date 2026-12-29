@@ -1,6 +1,7 @@
 ---
 title: Ruby on Rails
 line: FusionCharts in a Rails app
+search: Rails charts from Active Record rows
 description: Add FusionCharts to a Rails app with one Stimulus controller that draws your Active Record rows and works with Turbo.
 ---
 
@@ -296,6 +297,13 @@ In the view, put the element first and the script after it:
 - `addEvent` names a JavaScript function on your page.
 - For a time series, pass `timeSeries:` with a `Fusioncharts::TimeSeries` in place of `dataSource`.
 
+## A finished app to start from
+
+One Rails partial in this app draws a small chart for every country. Its pages were saved from the project's own server. Take every file from the Code tab.
+
+```integration rails
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -314,5 +322,4 @@ In the view, put the element first and the script after it:
 - [Load data from a database](/docs/data/from-a-database) The query, the endpoint and the usual mistakes.
 - [Update data](/docs/data/update) What happens when the data changes.
 - [JavaScript](/docs/frameworks/javascript) Update the chart, and react to clicks.
-- [Rails playground](/integrations/rails) A small app to open and change.
 ```

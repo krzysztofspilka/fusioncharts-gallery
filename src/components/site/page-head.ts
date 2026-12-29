@@ -2,6 +2,7 @@ import { categoryOf, getChart, groupOf } from "@/lib/catalog";
 import { buildDemo, loadAllBuilders } from "@/lib/builders";
 import { FRAMEWORKS } from "@/lib/frameworks";
 import { dashboardCategoryHref, getDashboard } from "@/lib/dashboards";
+import { demoDescription } from "@/lib/discovery/descriptions";
 import { absoluteUrl, isSitePage } from "@/lib/discovery/pages";
 import { structuredData, type DemoSchema, type PageSchema, type SchemaCrumb } from "@/lib/discovery/structured-data";
 import { getMapDemo, isMapChartDemo } from "@/lib/map-demos";
@@ -11,14 +12,11 @@ import { demoHome } from "@/lib/sections";
 import { FUSIONCHARTS, getLibrary } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
 import { DYNAMIC_PATH } from "@/lib/comparisons/paths";
-import { DATA_SOURCES_TITLE } from "@/lib/data-sources";
-import { dataSourcePageSeo, getDataSourcePage } from "@/lib/data-sources/pages";
 import { DATA_STORIES_TITLE, getDataStory } from "@/lib/data-stories";
-import { getIntegration, integrationDescription, INTEGRATIONS_TITLE } from "@/lib/integrations";
-import { integrationAbout } from "@/lib/integrations/about";
 import { LOGO_URL, pageTitle, SITE_DESCRIPTION, SITE_NAME, SOCIAL_LINKS } from "@/lib/site";
 import { SOLUTIONS } from "@/lib/solutions";
 import { docTrail } from "@/lib/docs/nav";
+import { getDocPage } from "@/lib/docs/pages";
 import { DOCS_ROOT, OUTLINE, sectionHref } from "@/lib/docs/outline";
 import { isWebsite, WEBSITE_PAGES } from "@/lib/website/pages";
 import { demoShareImage, SHARE_IMAGES, type ShareImage } from "@/lib/discovery/share-images";
@@ -52,83 +50,31 @@ interface PageInput {
   base: string;
 }
 
-/** The Code tab's frameworks, as a word: "six". */
-const FRAMEWORK_COUNT = numberWord(FRAMEWORKS.filter((f) => f.id !== "prompt").length);
-const CODE_LINE = `Copy its code in ${FRAMEWORK_COUNT} frameworks, or as a prompt for an AI assistant.`;
-
-/**
- * Titles and descriptions for the pages that have one each. The galleries' own lines are short taglines, so search
- * results get a fuller title here, and a second sentence after the page's own line.
- */
-const FIXED: Record<string, { title: string; extras: string[] }> = {
-  [ROUTES.showcase]: {
-    title: fitTitle("Showcase: the human story in live charts", []),
-    extras: ["Every chart in it is a live FusionCharts demo, with code for your own app.", "Every chart in it is a live FusionCharts demo."],
-  },
-  ...Object.fromEntries(WEBSITE_PAGES.map((page) => [page.path, { title: fitTitle(page.title, []), extras: [...page.extras] }])),
-  [ROUTES.charts]: {
-    title: fitTitle("Interactive JavaScript chart demos with code", []),
-    extras: ["Every chart type, drawn live with real data where it exists.", `Open any demo for its data table and its code in ${FRAMEWORK_COUNT} frameworks.`],
-  },
-  [ROUTES.stock]: {
-    title: fitTitle("Stock and trading chart demos in JavaScript", []),
-    extras: ["Each one draws live in your browser, with its data and code.", "Each demo comes with its data and code."],
-  },
-  [ROUTES.maps]: {
-    title: fitTitle("JavaScript map demos: 2,000+ interactive maps", []),
-    extras: ["Browse every map from the world down to regions, each with the code to draw it.", "Every example runs live in your browser."],
-  },
-  [ROUTES.allMaps]: {
-    title: fitTitle("Map explorer: browse 2,000+ JavaScript maps", []),
-    extras: ["Each map shows its name in FusionCharts and the code to draw it.", "Search any country or region by name."],
-  },
-  [ROUTES.dashboards]: {
-    title: fitTitle("Live JavaScript dashboard demos with charts", []),
-    extras: ["Pick a field, such as finance or transport, and open a full screen of charts.", "Each one shows the charts it is made of."],
-  },
-  [ROUTES.themeEditor]: {
-    title: fitTitle("Theme Editor: style and export a chart theme", []),
-    extras: ["It runs in your browser, with nothing to install.", "The theme works with every FusionCharts chart."],
-  },
-  [ROUTES.solutions]: {
-    title: fitTitle(`Solutions: dashboards for ${numberWord(SOLUTIONS.length)} industries`, []),
-    extras: ["Each industry links to the dashboards that show its work best.", "Every dashboard runs live in your browser."],
-  },
-  [ROUTES.dataStories]: { title: fitTitle("Data stories: real numbers in live charts", []), extras: ["Open any one to see its numbers."] },
-  [ROUTES.comparisons]: { title: fitTitle("Comparisons with popular chart libraries", []), extras: [] },
-  [ROUTES.dataSources]: {
-    title: fitTitle("Data sources: get your data into a chart", []),
-    extras: ["Each one opens a live page to try, with its code in every framework.", "Find a source by name in the list."],
-  },
-  [ROUTES.integrations]: {
-    title: fitTitle("Integrations: charts in the tools you use", []),
-    extras: ["Each integration has a live demo, with its code.", "Pick your tool in the list."],
-  },
-  [DOCS_ROOT]: { title: fitTitle("Documentation: guides, live examples and API", []), extras: ["Every example is live, and its code follows your framework."] },
-  [DYNAMIC_PATH]: {
-    title: fitTitle("Dynamic Comparison", [": chart libraries head to head", ": compare chart libraries", ""]),
-    extras: ["The table grows to the right as you add libraries.", "Share a comparison by its address."],
-  },
+/** The titles of the overviews, the tools and the website's pages, without the brand. */
+const TITLES: Record<string, string> = {
+  ...Object.fromEntries(WEBSITE_PAGES.map(({ path, title }) => [path, title])),
+  [ROUTES.showcase]: "Showcase: the human story in live charts",
+  [ROUTES.charts]: "Interactive JavaScript chart demos with code",
+  [ROUTES.stock]: "Stock and trading chart demos in JavaScript",
+  [ROUTES.maps]: "JavaScript map demos: 2,000+ interactive maps",
+  [ROUTES.allMaps]: "Map explorer: browse 2,000+ JavaScript maps",
+  [ROUTES.dashboards]: "Live JavaScript dashboard demos with charts",
+  [ROUTES.themeEditor]: "Theme Editor: style and export a chart theme",
+  [ROUTES.solutions]: `Solutions: dashboards for ${numberWord(SOLUTIONS.length)} industries`,
+  [DOCS_ROOT]: "Documentation: guides, live examples and API",
+  [DYNAMIC_PATH]: "Dynamic Comparison: compare chart libraries",
+  [ROUTES.dataStories]: "Data stories: real numbers in live charts",
+  [ROUTES.comparisons]: "Comparisons with popular chart libraries",
 };
 
-const COLLECTIONS = new Set<string>([DOCS_ROOT, ROUTES.home, ROUTES.products, ROUTES.enterprise, ROUTES.resources, ROUTES.customers, ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.dataStories, ROUTES.comparisons, ROUTES.dataSources, ROUTES.integrations]);
+const COLLECTIONS = new Set<string>([DOCS_ROOT, ROUTES.home, ROUTES.products, ROUTES.enterprise, ROUTES.resources, ROUTES.customers, ROUTES.charts, ROUTES.stock, ROUTES.maps, ROUTES.dashboards, ROUTES.solutions, ROUTES.dataStories, ROUTES.comparisons]);
 const TOOLS = new Set<string>([ROUTES.themeEditor, DYNAMIC_PATH]);
 
 /** The section of the docs a page is in, or whose landing page it is. */
 const docsSectionOf = (path: string) => OUTLINE.find(({ slug }) => isWithin(path, sectionHref(slug)));
 
-/**
- * What a docs page's title says after its name in search results. Many names are one word, such as Tooltips, and three
- * products have a page called License key, so the words around it carry the subject. The longest that fits wins.
- */
-function docsQualifiers({ slug, label }: (typeof OUTLINE)[number], title: string): string[] {
-  const product = /^(?:FusionStock|FusionMaps|FusionGrid|FusionExport|FusionCharts\.NET)$/.test(label) && !title.includes(label) ? ` in ${label}` : "";
-  if (product) return [" guide with live examples", " guide with examples", " guide with code", " guide", ""].map((words) => product + words.replace(/^ guide/, ": guide"));
-  if (slug === "api") return [": JavaScript charts API reference", ": JavaScript charts API", ": JavaScript API", ": API reference", " reference", ""];
-  if (slug === "changelog") return [": release notes and changes", ": release notes", ""];
-  const kind = { charts: "JavaScript chart", gauges: "JavaScript gauge" }[slug] ?? "JavaScript charts";
-  return [`: ${kind} guide with live examples`, `: ${kind} guide with examples`, `: ${kind} guide with code`, `: ${kind} guide`, `: ${kind}`, ": chart guide", " guide", ""];
-}
+/** What the title of a page drawn from the reference says after its name. The longest that fits wins. */
+const REFERENCE = [": JavaScript charts API reference", ": JavaScript charts API", ": JavaScript API", ": API reference", " reference", ""];
 
 /** The Code tab's languages and the frameworks it has snippets for, read from its own list so the two never drift. */
 const LANGUAGE_IDS = new Set(["typescript", "javascript", "html"]);
@@ -207,11 +153,7 @@ async function itemSeo(path: string, title: string | undefined, description: str
     const real = (buildDemo(chartSlug, "light")?.sources?.length ?? 0) > 0;
     return {
       title: fitTitle(name, qualifiers),
-      description: fitDescription(description, [
-        real ? "A live FusionCharts demo drawn from real, sourced data." : "A live, interactive FusionCharts demo.",
-        CODE_LINE,
-        "Its numbers sit in a table under the chart.",
-      ]),
+      description: demoDescription(chartSlug, real),
       image: demoShareImage(chartSlug, meta.title),
     };
   }
@@ -248,23 +190,19 @@ async function itemSeo(path: string, title: string | undefined, description: str
     const library = getLibrary(comparisonSlug);
     if (!library || comparisonSlug === FUSIONCHARTS?.slug) return null;
     return {
-      title: fitTitle(`Comparison with ${library.name}`, [": features and price", ": features", ""]),
+      title: fitTitle(`${library.name} vs FusionCharts`, [", fact by fact", ", compared", ""]),
       description: fitDescription(description, []),
       image: SHARE_IMAGES.home,
     };
   }
-  const dataSourceSlug = slugAfter(path, ROUTES.dataSources);
-  if (dataSourceSlug) {
-    const page = getDataSourcePage(dataSourceSlug);
-    return page ? { ...dataSourcePageSeo(page), image: SHARE_IMAGES.home } : null;
-  }
   const section = docsSectionOf(path);
   if (section && title) {
-    const reference = section.slug === "api";
+    const search = path === sectionHref(section.slug) ? section.search : getDocPage(path)?.search;
+    if (search) return { title: fitTitle(search, []), description, image: SHARE_IMAGES.home };
     return {
       // Two chart types have names too long for a search result, so theirs leaves out what other names need.
-      title: fitTitle(title.length > 55 ? title.replace(", two axes chart", "") : title, docsQualifiers(section, title)),
-      description: fitDescription(description, reference ? ["Search the list, and copy what you need.", "From the FusionCharts API reference."] : ["With live examples you can edit, and code for your framework.", "With live examples you can edit.", "From the FusionCharts docs."]),
+      title: fitTitle(title.length > 55 ? title.replace(", two axes chart", "") : title, REFERENCE),
+      description: fitDescription(description, ["Search the list, and copy what you need.", "From the FusionCharts API reference."]),
       image: SHARE_IMAGES.home,
     };
   }
@@ -272,15 +210,7 @@ async function itemSeo(path: string, title: string | undefined, description: str
   if (story) {
     return {
       title: fitTitle(story.title, [": a data story in live charts", ": a data story", ", in charts", ""]),
-      description: fitDescription(`${story.line}.`, ["Told with live FusionCharts charts, with the numbers in a table under each one.", "See the live charts and the numbers behind them.", "See it in live charts."]),
-      image: SHARE_IMAGES.home,
-    };
-  }
-  const integration = getIntegration(slugAfter(path, ROUTES.integrations) ?? undefined);
-  if (integration) {
-    return {
-      title: fitTitle(`Charts with ${integration.name}`, [": live demo and code", ": code", ""]),
-      description: fitDescription(integrationDescription(integration), [integrationAbout(integration.slug).what.split(/(?<=\.)\s/)[0], "Copy it into your own app, or hand it to an AI assistant."]),
+      description,
       image: SHARE_IMAGES.home,
     };
   }
@@ -306,13 +236,13 @@ function sectionImage(path: string): ShareImage {
  */
 export async function pageHead({ path, title, description, site, base }: PageInput): Promise<PageHead> {
   const url = (p: string) => absoluteUrl(p, site, base);
-  const fixed = FIXED[path];
+  const fixed = TITLES[path];
   const item = fixed ? null : await itemSeo(path, title, description);
   const picture = item?.image ?? sectionImage(path);
   const image = { ...picture, url: url(picture.path) };
   const seo = {
-    title: fixed?.title ?? item?.title ?? pageTitle(title),
-    description: item?.description ?? fitDescription(description, fixed?.extras ?? []),
+    title: fixed ? fitTitle(fixed, []) : (item?.title ?? pageTitle(title)),
+    description: item?.description ?? description,
     image,
   };
   if (!isSitePage(path)) return { ...seo, canonical: null, markdown: null, ogType: "website", jsonLd: null };
@@ -332,10 +262,8 @@ export async function pageHead({ path, title, description, site, base }: PageInp
   const exampleSlug = slugAfter(path, ROUTES.mapExamples);
   const dashboardSlug = slugAfter(path, ROUTES.dashboards);
   const comparisonSlug = slugAfter(path, ROUTES.comparisons);
-  const dataSourceSlug = slugAfter(path, ROUTES.dataSources);
   const docsSection = docsSectionOf(path);
   const story = getDataStory(slugAfter(path, ROUTES.dataStories) ?? undefined);
-  const integration = getIntegration(slugAfter(path, ROUTES.integrations) ?? undefined);
 
   if (path === ROUTES.home) {
     schema = {
@@ -389,16 +317,10 @@ export async function pageHead({ path, title, description, site, base }: PageInp
   } else if (comparisonSlug) {
     const library = getLibrary(comparisonSlug);
     if (library) schema = { kind: "page", ...common, crumbs: crumbs([{ label: "Comparisons", href: ROUTES.comparisons }], comparisonTitle(library)) };
-  } else if (dataSourceSlug) {
-    // As src/pages/data-sources/[slug].astro shows it: the overview, then the data source.
-    const page = getDataSourcePage(dataSourceSlug);
-    if (page) schema = { kind: "page", ...common, crumbs: crumbs([{ label: DATA_SOURCES_TITLE, href: ROUTES.dataSources }], page.item.name) };
   } else if (docsSection) {
     schema = { kind: "page", ...common, crumbs: crumbs(docTrail(path), title ?? docsSection.label) };
   } else if (story) {
     schema = { kind: "page", ...common, crumbs: crumbs([{ label: DATA_STORIES_TITLE, href: ROUTES.dataStories }], story.title) };
-  } else if (integration) {
-    schema = { kind: "page", ...common, crumbs: crumbs([{ label: INTEGRATIONS_TITLE, href: ROUTES.integrations }], integration.name) };
   }
 
   // A single demo, map example or dashboard is an article. The map explorer, the galleries and the website's pages are not.

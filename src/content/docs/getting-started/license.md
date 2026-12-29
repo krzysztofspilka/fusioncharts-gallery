@@ -1,7 +1,8 @@
 ---
 title: License key
 line: Remove the trial mark from your charts
-description: Remove the trial mark from your charts with one call, and fix a mark that stays.
+search: Add a license key, remove the trial mark
+description: Remove the trial mark from your charts with one call to FusionCharts, and find out why a mark stays after you added the key.
 ---
 
 A license key removes the trial mark, the words "FusionCharts Trial" in the lower left corner of each chart. Add your key once, in the file that loads FusionCharts, and the mark is gone from every chart on the page.

@@ -1,6 +1,7 @@
 ---
 title: Files, sizes and quality
 line: Choose the format and size of your files
+search: File formats, sizes and quality of exports
 description: Choose the format and the size of the files that FusionExport makes, print on paper, and name the files.
 ---
 

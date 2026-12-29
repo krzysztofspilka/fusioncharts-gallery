@@ -1,6 +1,7 @@
 ---
 title: Testing
 line: Test your charts in unit tests and in a browser
+search: Test charts in Vitest and in a real browser
 description: Test the data of a chart in unit tests and its drawing in a real browser, wait for the right moment, and take steady screenshots.
 ---
 

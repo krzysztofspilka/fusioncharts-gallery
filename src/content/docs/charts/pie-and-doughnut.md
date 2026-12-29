@@ -1,6 +1,7 @@
 ---
 title: Pie and doughnut charts
 line: Show the parts of one whole
+search: Pie and doughnut charts in JavaScript
 description: Show the parts of one whole as slices with percentages. Includes a label in the center, slices that slide out and labels that fit.
 ---
 

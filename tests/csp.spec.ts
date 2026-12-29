@@ -9,7 +9,7 @@ import { mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
 import { integrationHref } from "@/lib/integrations";
 import { PLAYGROUNDS } from "@/lib/integrations/playgrounds";
-import { dataSourceHref } from "@/lib/data-sources/pages";
+import { sourceHref } from "@/lib/data-sources/cards";
 import { ROUTES } from "@/lib/routes";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { chartsDrawn, collectErrors, visit, withBase } from "./helpers";
@@ -160,14 +160,13 @@ const PAGES: Checked[] = [
   { name: "the Theme Editor", path: ROUTES.themeEditor, charts: true },
   { name: "Comparisons", path: ROUTES.comparisons },
   { name: "Dynamic Comparison", path: DYNAMIC_PATH },
-  { name: "Data sources", path: ROUTES.dataSources },
-  { name: "Integrations", path: ROUTES.integrations },
+  { name: "Integrations", path: "/docs/integrations" },
   // The savings form checks its fields with Zod, which must not build code from text.
-  { name: "the savings form", path: `${ROUTES.integrations}/react-hook-form`, charts: true },
+  { name: "the savings form", path: integrationHref("react-hook-form"), charts: true },
   // Each framework starts its pages in its own way, and Storybook shows its charts one frame further in.
   ...["ai-sdk", "angular", "nextjs", "nuxt", "sveltekit"].map((slug) => ({ name: `the ${slug} project`, path: integrationHref(slug), frames: ["iframe[data-live-project]"] })),
   { name: "the storybook project", path: integrationHref("storybook"), frames: ["iframe[data-live-project]", "#storybook-preview-iframe"] },
-  { name: "a data source page", path: dataSourceHref("jsonp"), charts: true },
+  { name: "a guide with live data sources", path: sourceHref("jsonp").split("#")[0], charts: true },
   // Its examples hold functions, which the build compiles because the policy lets no page build code from text.
   { name: "a docs page", path: "/docs/getting-started/quick-start", charts: true },
   { name: "a docs page with a grid", path: "/docs/fusiongrid/overview" },

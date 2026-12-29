@@ -1,6 +1,7 @@
 ---
 title: Vue
 line: FusionCharts in a Vue app
+search: Vue charts with a ready-made component
 description: Add FusionCharts to a Vue app with the vue-fusioncharts component, and keep each chart in step with your refs.
 ---
 
@@ -362,6 +363,13 @@ declare module "fusioncharts/*";
 
 A chart needs a browser, so load the component on the client only. [Nuxt](/docs/frameworks/nuxt) has the setup for that, and [server rendering](/docs/advanced/server-rendering) covers other tools.
 
+## A finished app to start from
+
+Tick a country in this app, and its line joins the chart. Take every file from the Code tab.
+
+```integration vue
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -379,5 +387,4 @@ A chart needs a browser, so load the component on the client only. [Nuxt](/docs/
 - [Update data](/docs/data/update) What happens when the data changes.
 - [Nuxt](/docs/frameworks/nuxt) Charts in an app that renders on the server.
 - [Events](/docs/interactivity/events) Every event and what it tells you.
-- [Vue playground](/integrations/vue) A small app to open and change.
 ```

@@ -1,6 +1,7 @@
 ---
 title: Values
 line: Write the numbers on the chart
+search: Show data values on a chart, and place them
 description: Write the numbers on a chart's columns, lines or slices, choose their place, and replace one with your own text.
 ---
 

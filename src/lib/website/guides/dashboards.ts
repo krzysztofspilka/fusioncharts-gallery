@@ -14,7 +14,7 @@ const guide = (slug: string, label: string): Action => ({ label, href: guideHref
 const GUIDES: readonly Guide[] = [
   {
     slug: "conceptualizing-an-effective-business-dashboard",
-    description: "How to plan a business dashboard in three layers, from the overview down to a single order.",
+    description: "How to plan a business dashboard in three layers, from the overview down to a single order, before you draw the first chart.",
     hero: {
       heading: "Plan the dashboard before you draw it",
       line: "People don't want all the data. They want the right piece at the right moment.",
@@ -89,7 +89,7 @@ const GUIDES: readonly Guide[] = [
   },
   {
     slug: "google-analytics-dashboard",
-    description: "How to build a responsive dashboard with CSS grid and FusionCharts, and show new dates without a reload.",
+    description: "How to build a responsive dashboard with CSS grid and FusionCharts, and show new dates without a reload. With the code to copy.",
     hero: {
       heading: "One dashboard for every screen",
       line: "Let the page place the charts. Each chart fills the space it gets.",
@@ -206,7 +206,7 @@ draw("pages", "bar2d", "Most visited pages", [
   },
   {
     slug: "collaboration-dashboard",
-    description: "How to let people comment on a point in a chart, and which FusionCharts features make it work.",
+    description: "How to let people comment on a point in a chart, right on the dashboard, and which FusionCharts features make it work.",
     hero: {
       heading: "Talk about the data where it is",
       line: "Questions about a chart end up in email. Put them on the chart.",
@@ -257,7 +257,7 @@ draw("pages", "bar2d", "Most visited pages", [
   },
   {
     slug: "how-cleartrip-tracks-payment-failure-in-milliseconds",
-    description: "How the travel site Cleartrip used four dashboards to watch its bookings and catch failed payments.",
+    description: "How the travel site Cleartrip used four live dashboards to watch its bookings and catch failed payments as they happened.",
     hero: {
       heading: "How Cleartrip caught failed payments in milliseconds",
       line: "The travel site used four dashboards, and FusionCharts drew them.",
@@ -310,7 +310,7 @@ draw("pages", "bar2d", "Most visited pages", [
   },
   {
     slug: "server-density-dashboard",
-    description: "What the makers of Server Density learned when they added dashboards to a tool that watches servers.",
+    description: "What the makers of Server Density learned when they added dashboards to a tool that watches servers, told as lessons you can use.",
     hero: {
       heading: "What Server Density learned from its dashboards",
       line: "The company made a tool that watches websites and servers. We asked how its dashboards came about.",

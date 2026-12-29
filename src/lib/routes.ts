@@ -38,8 +38,6 @@ export const ROUTES = {
   themeEditor: "/tools/theme-editor",
   solutions: "/solutions",
   comparisons: "/comparisons",
-  dataSources: "/data-sources",
-  integrations: "/integrations",
   docs: "/docs",
   docsApi: "/docs/api",
   /** Guides to charts and dashboards, and the white papers. */

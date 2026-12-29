@@ -1,6 +1,7 @@
 ---
 title: Fonts
 line: Use the font of your page
+search: Change the font and text size of a chart
 description: Change the font of all the text in a chart, use the font of your page, load a web font, or style one part.
 ---
 

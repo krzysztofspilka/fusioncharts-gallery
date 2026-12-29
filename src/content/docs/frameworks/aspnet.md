@@ -1,6 +1,7 @@
 ---
 title: ASP.NET
 line: FusionCharts on ASP.NET pages
+search: ASP.NET charts in C#, with working code
 description: Add FusionCharts to ASP.NET pages. Build a chart in C# with the chart class, or return rows as JSON from an endpoint.
 ---
 
@@ -330,6 +331,13 @@ Protected Sub Page_Load(sender As Object, e As EventArgs) Handles Me.Load
 End Sub
 ```
 
+## A finished app to start from
+
+C# groups the rows in this app, and the official package draws them as a Marimekko chart. Its pages were saved from the project's own server. Take every file from the Code tab.
+
+```integration aspnet
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -348,5 +356,4 @@ End Sub
 - [FusionCharts.NET](/docs/dotnet/overview) Charts from tables, files and databases in C#.
 - [Blazor](/docs/frameworks/blazor) A component for Blazor apps.
 - [Load data from a URL](/docs/data/from-a-url) Loading and error messages in the browser.
-- [ASP.NET playground](/integrations/aspnet) A small app to open and change.
 ```

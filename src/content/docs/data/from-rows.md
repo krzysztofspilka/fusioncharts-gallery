@@ -1,6 +1,7 @@
 ---
 title: Turn rows into series
 line: Group and sum rows in plain JavaScript
+search: Turn database rows into chart series
 description: Group, sum, sort and fill the rows of a database or an API in plain JavaScript, and hand the result to a chart.
 ---
 

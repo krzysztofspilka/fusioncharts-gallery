@@ -1,6 +1,7 @@
 ---
 title: Third-party licenses
 line: The open-source code inside FusionCharts
+search: Open-source licenses inside the library
 description: The open-source code inside the FusionCharts and FusionGrid files, with the license and copyright holder of each part.
 ---
 

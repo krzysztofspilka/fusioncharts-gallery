@@ -1,16 +1,14 @@
 import { CATEGORY_HOME, type Category } from "@/lib/catalog";
 import { isWithin, ROUTES } from "@/lib/routes";
 
-/** The site sections with a sidebar: the two chart categories, Maps, Dashboards, Comparisons, Data sources, Integrations and Docs. */
-export type Section = Category | "maps" | "dashboards" | "comparisons" | "data-sources" | "integrations" | "docs";
+/** The site sections with a sidebar: the two chart categories, Maps, Dashboards, Comparisons and Docs. */
+export type Section = Category | "maps" | "dashboards" | "comparisons" | "docs";
 
 export const SECTION_HOME: Record<Section, { label: string; href: string }> = {
   ...CATEGORY_HOME,
   maps: { label: "Maps", href: ROUTES.maps },
   dashboards: { label: "Dashboards", href: ROUTES.dashboards },
   comparisons: { label: "Comparisons", href: ROUTES.comparisons },
-  "data-sources": { label: "Data sources", href: ROUTES.dataSources },
-  integrations: { label: "Integrations", href: ROUTES.integrations },
   docs: { label: "Docs", href: ROUTES.docs },
 };
 

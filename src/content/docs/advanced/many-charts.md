@@ -1,6 +1,7 @@
 ---
 title: Many charts on a page
 line: Keep a page with dozens of charts fast
+search: Many charts on one page, without the wait
 description: Keep a page with dozens of charts fast. Draw each chart as it comes into view, and remove it when it goes.
 ---
 

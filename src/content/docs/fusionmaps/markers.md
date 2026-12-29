@@ -1,6 +1,7 @@
 ---
 title: Markers and connectors
 line: Put cities on a map, and connect them
+search: Map markers and lines between cities
 description: Put points for places such as cities or shops on a map, size them by a value, and connect them with lines.
 ---
 

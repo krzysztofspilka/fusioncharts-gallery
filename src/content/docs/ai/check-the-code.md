@@ -1,6 +1,7 @@
 ---
 title: Check the code an assistant wrote
 line: Find and fix the typical mistakes
+search: Fix the chart code an AI assistant wrote
 description: Find the typical mistakes in FusionCharts code from an AI assistant, by what you see on the screen, and correct each one.
 ---
 

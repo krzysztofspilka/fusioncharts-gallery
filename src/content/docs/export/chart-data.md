@@ -1,7 +1,8 @@
 ---
 title: Export the data
 line: Save the numbers behind a chart
-description: Save the numbers behind a chart as a CSV or Excel file, or read them as text in your own code.
+search: Export the data of a chart to CSV or Excel
+description: Save the numbers behind a chart as a CSV or Excel file, or read them as text in your own code to use somewhere else.
 ---
 
 A chart can save its numbers as well as its picture. This page shows what a data file holds and how to change it. It also shows how to read the same numbers in your own code. Use it when readers want to calculate with the numbers or check one.

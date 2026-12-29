@@ -54,7 +54,7 @@ export function CompareWidget({ halves, data }: { halves: readonly [Half, Half];
           </div>
         ))}
         {panel("code", (half) => (
-          <pre tabIndex={0} aria-label={`${half.name} code`} className="min-h-0 flex-1 overflow-auto px-4 pb-4 pt-2 text-note leading-[1.55]">
+          <pre tabIndex={0} role="group" aria-label={`${half.name} code`} className="min-h-0 flex-1 overflow-auto px-4 pb-4 pt-2 text-note leading-[1.55]">
             <CodeBlock code={half.code} />
           </pre>
         ))}

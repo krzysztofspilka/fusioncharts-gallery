@@ -1,7 +1,8 @@
 ---
 title: Color by value
 line: Color regions by their values
-description: Color the regions of a map by their values, in steps or along a gradient, and set up the legend.
+search: Choropleth maps: color regions by value
+description: Color the regions of a map by their values to make a choropleth, in steps or along a gradient, and set up the legend.
 ---
 
 `colorRange` sets which values get which color on a map. It goes in `dataSource`, next to `data`, and works in one of two ways:

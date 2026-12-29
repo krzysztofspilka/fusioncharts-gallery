@@ -13,13 +13,13 @@ export interface GuideEntry extends WebsiteEntry {
 }
 
 const guides =
-  (group: GuideGroup, ...always: string[]) =>
-  (slug: string, name: string, line: string, title: string, ...extras: string[]): GuideEntry => ({ group, path: `${ROUTES.resources}/${group}/${slug}`, name, line, title, extras: [...extras, ...always] });
+  (group: GuideGroup) =>
+  (slug: string, name: string, line: string, title: string): GuideEntry => ({ group, path: `${ROUTES.resources}/${group}/${slug}`, name, line, title });
 
-const chart = guides("chart-primers", "Try the live demo.", "It opens with a live chart of real data.");
-const practice = guides("charting-best-practices", "Short and free to read.", "Try it free for 14 days.");
-const dashboard = guides("dashboard-primers", "Read the guide.", "See live dashboards with their code.");
-const paper = guides("whitepapers", "Read what it covers, then ask for your copy.");
+const chart = guides("chart-primers");
+const practice = guides("charting-best-practices");
+const dashboard = guides("dashboard-primers");
+const paper = guides("whitepapers");
 
 export const GUIDE_PAGES: readonly GuideEntry[] = [
   chart("area-chart", "Area chart guide", "Show the amount as well as the trend", "Area chart: when to use one, and how"),
@@ -47,7 +47,7 @@ export const GUIDE_PAGES: readonly GuideEntry[] = [
   practice("advanced-chart-usability-tips", "Three finer touches", "Finish a chart that is already clear", "Chart tips: rounding, forecasts and dates"),
   practice("drill-down-interface", "Design a drill-down", "Let people go deeper without getting lost", "How to design a drill-down chart people use"),
   practice("how-to-report-poor-performance", "How charts hide bad news", "Seven tricks to spot, and to avoid", "Misleading charts: seven tricks to spot"),
-  practice("choosing-a-charting-library", "Choose a charting library", "Five questions to ask first", "How to choose a JavaScript chart library", "Compare the libraries side by side."),
+  practice("choosing-a-charting-library", "Choose a charting library", "Five questions to ask first", "How to choose a JavaScript chart library"),
 
   dashboard("conceptualizing-an-effective-business-dashboard", "Plan a business dashboard", "Three layers, from the overview to the detail", "How to plan a business dashboard in layers"),
   dashboard("ten-commandments-of-designing-information-dashboard", "Ten dashboard rules", "A short list to check before you ship", "Dashboard design: ten rules to follow"),

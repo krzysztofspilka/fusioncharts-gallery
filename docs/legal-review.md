@@ -39,7 +39,7 @@ The Comparisons pages set FusionCharts beside 22 other chart libraries. Their fa
   - ngx-charts shows Swimlane's.
   - AntV G2 shows AntV's.
 - **The playgrounds' logos.** The docs home page shows the logos of six playground services on the buttons that open them. They come from each service's own site or GitHub organization and are saved in `public/brand/playgrounds/`. The same question goes to counsel.
-- **The integrations' logos.** Each tile of the Integrations page shows the tool's logo. Most drawings are from Simple Icons, which are CC0, and a few come from the tool's own repository. `src/lib/integrations/logos.ts` names each source. The marks stay their owners' trademarks, so the same question goes to counsel.
+- **The integrations' logos.** Each tile of the integrations in the docs shows the tool's logo. Most drawings are from Simple Icons, which are CC0, and a few come from the tool's own repository. `src/lib/integrations/logos.ts` names each source. The marks stay their owners' trademarks, so the same question goes to counsel.
 - **The charts and their code.** Each page draws the same chart in both libraries and shows the code of both. The code was written for this site from each library's documentation.
   - Most libraries are open source, so their charts run on the page.
   - amCharts runs under its free license, which asks for its logo on the chart and its license file with the code. Both are in place.

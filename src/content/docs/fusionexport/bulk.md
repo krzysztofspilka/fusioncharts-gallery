@@ -1,6 +1,7 @@
 ---
 title: Export in bulk
 line: Many charts with one call
+search: Export hundreds of charts with one call
 description: Export many charts with one call. Pass a list, name each file after its chart, and use more workers for large jobs.
 ---
 

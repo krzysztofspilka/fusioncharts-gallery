@@ -4,7 +4,7 @@
 # - the /fusioncharts/ folder of cdn.fusioncharts.com, where map pages load map scripts. They load as scripts, never
 #   with fetch, so connect-src names no outside host;
 # - codepen.io and stackblitz.com, which the Open in CodePen and StackBlitz buttons post a form to, and codesandbox.io,
-#   jsfiddle.net and plnkr.co, which the playgrounds on the Integrations page post one to as well.
+#   jsfiddle.net and plnkr.co, which the playgrounds in the docs post one to as well.
 # Inline styles stay allowed, because FusionCharts draws with them. Inline scripts are allowed here too, but only until
 # the build replaces 'unsafe-inline' in script-src with a hash of each inline script the pages hold: Astro's islands,
 # the theme script in <head> and the redirect pages' script (src/lib/edge/netlify-build.ts). A new inline script needs
@@ -31,7 +31,7 @@
 /og/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
-# The example projects that run on the Integrations pages, and the FusionCharts files they share.
+# The example projects that run in the docs, and the FusionCharts files they share.
 /integrations/live/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 

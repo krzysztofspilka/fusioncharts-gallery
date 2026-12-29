@@ -8,7 +8,7 @@ showSample({
     { "label": "Support", "value": "34" },
     { "label": "Billing", "value": "19" },
     { "label": "Sales", "value": "12" },
-    { "label": "Onboarding", "value": "27" },
+    { "label": "Training", "value": "27" },
     { "label": "Security", "value": "8" },
     { "label": "Mobile", "value": "22" }
   ]

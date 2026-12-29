@@ -30,7 +30,7 @@ Pages are grouped by purpose. The docs sit under `/docs`, demos under `/demos` a
 | --- | --- | --- |
 | Showcase | `/showcase` | A scroll story of humanity told in live charts, from the young Earth to the Pale Blue Dot. On a phone each line of words comes in with the scroll, at the foot of the screen. Its design contract is [`docs/showcase/STORY.md`](docs/showcase/STORY.md) |
 | Website | `/`, `/products`, `/enterprise`, `/customers`, `/pricing` and the pages under them | What FusionCharts is, for the people who choose it. Always light, with one moving glass shape at a time. [`docs/website-claims.md`](docs/website-claims.md) lists the source of every claim |
-| Docs | `/docs` and `/docs/<section>/<page>` | Guides with live examples a reader can edit, for FusionCharts and every other product, and the full API reference. A second row under the menu leads from one product to the next. [`docs/writing-docs.md`](docs/writing-docs.md) is how to write a page |
+| Docs | `/docs` and `/docs/<section>/<page>` | Guides with live examples a reader can edit, for FusionCharts and every other product, and the full API reference. The guides on data hold 21 live data sources, and FusionCharts runs live with 49 other tools. A second row under the menu leads from one product to the next. [`docs/writing-docs.md`](docs/writing-docs.md) is how to write a page |
 | Resources | `/resources` | Chart guides and white papers |
 | Data stories | `/data-stories` and `/data-stories/<slug>` | Eleven stories told with live charts that change as you read. Each names its source |
 | Charts | `/demos/charts` and `/demos/charts/<slug>` | 215 demos covering every chart type in the `fusioncharts` package. The last section, Custom, holds 34 charts that FusionCharts has no type for. Each is drawn with annotations or built from another type, and labelled as a custom example |
@@ -42,8 +42,6 @@ Pages are grouped by purpose. The docs sit under `/docs`, demos under `/demos` a
 | Theme Editor | `/tools/theme-editor` | Build a chart theme and export it as code. Its accessible palettes are checked for contrast, and a share link keeps the state |
 | Solutions | `/solutions` | Twelve industries and how they use charts, with links to fitting dashboards |
 | Comparisons | `/comparisons` and `/comparisons/<library>` | FusionCharts beside other popular charting libraries, fact by fact. Every fact cites the pages that confirm it. The Dynamic Comparison, at `/comparisons/dynamic`, sets the libraries a reader picks side by side |
-| Data sources | `/data-sources` and `/data-sources/<slug>` | Create charts from data, whatever the source. Each of the 21 data sources has a live page, where a reader tries it on sample data and takes its code |
-| Integrations | `/integrations` and `/integrations/<tool>` | FusionCharts with the tools teams already use, from frameworks to databases. Every one runs live on its page. Those with a server answer from a saved run of it |
 
 Every old address of the Next.js site still works. `src/lib/redirects.ts` lists them. On Netlify each one answers with a real 301, from the `_redirects` file the build writes. Netlify passes the query on, and the browser keeps the `#fragment`, so map names and Theme Editor share links survive. For other hosts, `src/pages/[...legacy].astro` also writes a small page at each old address that sends the reader on the same way. SPEC.md has the full table of old and new addresses.
 
@@ -54,7 +52,7 @@ Whether search engines and AI crawlers may read the site is decided at build tim
 | Address | What it is |
 | --- | --- |
 | `/llms.txt` | The llmstxt.org guide for language models: every page, linked by its Markdown twin, with a note each |
-| `/llms-full.txt` | The key pages' Markdown in one file, without code and long tables |
+| `/llms-full.txt` | The key pages' Markdown in one file, without code, long tables or the API reference |
 | `/sitemap.xml` | Every HTML page. It carries no dates, since a build date would say every page had changed |
 | `/robots.txt` | Open or closed, by `SITE_INDEXING` |
 | `<page>.md` | The Markdown twin of a page, such as `/docs/getting-started/quick-start.md`. The home page's is `/index.md` |
@@ -101,21 +99,20 @@ Once they pass, the second job runs `pnpm test:e2e` on desktop Chrome and a Pixe
 ```text
 astro.config.ts           static output, React and Tailwind; SITE_URL and SITE_BASE place the build
 public/                   files served as they are, such as _headers and the share image
-  data/sources/           the sample files the data source pages read
+  data/sources/           the sample files the live data sources read
 netlify/edge-functions/   three functions that run only on Netlify: the Markdown twins' content type, the free
-                          trial's sign-ups and the sample feed one data source page polls
+                          trial's sign-ups and the sample feed one live data source polls
 src/
   pages/                  one file per address; the folder path is the URL
     index.astro           /  (the home page)
     showcase.astro        the scroll story
     products/ …           the website's pages, one thin file each
-    docs/                 the docs: one route for the guides, one for each section and one for the API
+    docs/                 the docs: one route for the guides, one for each section and one for the API, and
+                          data/feed.txt, the sample feed
     demos/                one folder per demo section
     tools/                theme-editor.astro
     solutions/            the Solutions gallery
     comparisons/          the overview, the Dynamic Comparison and one page per library
-    data-sources/         the overview, one page per data source, and feed.txt, the sample feed
-    integrations/         the overview and one page per integration
     404.astro             the "off the chart" page
     [...legacy].astro     one redirect page per address this site used to have
     thumbs/               gallery tile pictures, one SVG per demo and theme, drawn at build time
@@ -137,8 +134,8 @@ src/
     builder/              the Theme Editor
     solutions/            the Solutions tiles
     comparisons/          the parts of the Comparisons pages, such as the side-by-side table
-    data-sources/         the Data sources tiles, their pages' card, and the demos in demos/
-    integrations/         the Integrations demos, the parts of their pages, and the files only readers use
+    data-sources/         the card of a live data source, and the demos in demos/
+    integrations/         the card of an integration, the demos in demos/, and the files only readers use
     website/              the website's pages: their parts and their glass shapes
     ui/                   the shadcn/ui components the integrations use, in the site's own colors
     *.tsx                 small parts shared by several sections, such as Link and Icon
@@ -161,9 +158,9 @@ src/
     map-tree.ts           the 2,154 maps as a tree, and map search
     website/              the words of the website's pages
     comparisons/          the Comparisons section: one file per library in libraries/, with its facts and sources
-    data-sources/         the Data sources catalog: groups.ts has the tiles, and pages.ts the pages' words.
-                          Their code is in sources.ts and their data in samples.ts
-    integrations/         the Integrations catalog, and the code its pages show
+    data-sources/         the live data sources of the docs: cards.ts says where each stands. Their code is in
+                          sources.ts and their data in samples.ts
+    integrations/         the catalog of integrations, and the code their cards show
   styles/global.css       Tailwind, the theme colours and global CSS
 scripts/                  data generators, tools for writing docs in docs/, and third-party-notices.mjs, which writes THIRD-PARTY-NOTICES.md
 starters/                 the example projects behind most integrations, each with its own dependencies
@@ -266,19 +263,18 @@ Map examples follow the dashboard pattern and use the same kit. Each opens with 
 
 ## Adding a data source
 
-The Data sources catalog is `src/lib/data-sources/`. The overview, the sidebar, the command menu and the Markdown twins all read from it. The 21 tiles are in `groups.ts`, and each opens a page at `/data-sources/<slug>`.
+A live data source is a card in the guide that covers it: a demo on sample data, its code in every framework, and what to install. The 21 cards are in `src/lib/data-sources/cards.ts`, with the guide and the section each stands in. A guide shows one with a block of its own, which the page on [writing docs](docs/writing-docs.md) describes. `/docs/data/sources` lists every way to get data into a chart.
 
-- **The route is a claim.** `built-in` and `add-on` say FusionCharts does the work, so their link must be a FusionCharts page that proves it. `browser` is the reader's own code, and only for a source that needs no secret on the page.
-- **Copy.** At most 80 characters, no full stop, no version numbers and never three items in one sentence. `tests/unit/data-sources.test.ts` holds these rules.
-- **The page.** Its words are in `pages.ts` and its code in `sources.ts`. Its demo is mounted in `src/components/data-sources/DataSourceDemo.astro`. Its samples are files under `public/data/sources/`: the pages fetch nothing from another site.
+- **The guide explains, the card shows.** The words on how a source works are the guide's. The card says only what to try.
+- **The code and the samples.** The code is in `sources.ts`. The demo is mounted in `src/components/data-sources/DataSourceDemo.astro`. Its samples are files under `public/data/sources/`: a demo fetches nothing from another site.
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md#adding-a-data-source) has the steps.
 
 ## Adding an integration
 
-An integration shows FusionCharts with one tool. The catalog is `src/lib/integrations/`. The page, its sidebar list and its Markdown twin all read from it. A page has the same card as a chart's, with Preview, Code and Install tabs. The text below it, under About this integration, is in `about.ts`, and the logo of its tile in `logos.ts`.
+An integration shows FusionCharts with one tool. The catalog is `src/lib/integrations/`, and each tool has a card with Preview, Code and Install tabs. A web framework's card is in its guide under `/docs/frameworks`, and any other tool has a page of its own under `/docs/integrations`. The text of a page is its Markdown file in `src/content/docs/`, and the logo of its tile is in `logos.ts`.
 
-- **A live integration** runs on its page. Put its files in `src/components/integrations/demos/<slug>/`, mount it in `src/components/integrations/IntegrationDemo.astro` and give it an action in `tests/integrations.spec.ts`. If it draws more than the common charts, name its FusionCharts packs in the catalog, so the page loads them early.
+- **A live integration** runs in the page itself. Put its files in `src/components/integrations/demos/<slug>/`, mount it in `src/components/integrations/IntegrationDemo.astro` and give it an action in `tests/integrations.spec.ts`. If it draws more than the common charts, name its FusionCharts packs in the catalog, so the page loads them early.
 - **An example project** is for a tool that needs an app of its own. Put it in `starters/<slug>/`, say in `scripts/lib/integration-demos.mjs` how it is built, and run `pnpm gen:integration-demos <slug>`. pnpm, ESLint and Knip leave the starters alone.
 - **How a project runs on its page.** The script builds it into `public/integrations/live/<slug>/`, and the page shows that in a frame. All the demos share one copy of FusionCharts. For a project with a server, the script runs that server and saves its answers. A project in another language needs that language's tools, which the top of `scripts/integration-demos.mjs` names. Run `pnpm gen:integration-demos` after you change a project, since a unit test fails while its demo is older than its files.
 - **The code on a page is the code that runs.** A page reads its files when the site is built, so there is no second copy to keep up to date. `tests/unit/integrations.test.ts` checks that the example projects still share the same chart files.
@@ -325,7 +321,7 @@ A few things to know about hosting:
 - **Public site.** The site has no password of its own. To keep a test copy private, turn on Netlify's password protection in the site's settings. Search engines come in only when the indexing rule in the runbook holds.
 - **Markdown twins.** `netlify/edge-functions/markdown.ts` serves each `.md` twin as `text/markdown; charset=utf-8`, with a canonical link to its page. `_headers` can't do this, since a `/*.md` rule may match every path there. The same function answers a request whose `Accept` header asks for `text/markdown` by name with the page's twin, and passes every other request through. Its logic and tests are in `src/lib/edge/markdown.ts` and `tests/unit/edge.test.ts`.
 - **The free trial's sign-ups.** `netlify/edge-functions/trial.ts` takes the form of `/free-trial`, checks it and passes it on to the address in `TRIAL_FORM_URL`. It keeps nothing. Without that address, the page asks each visitor to confirm their details on the sign-up form of fusioncharts.com.
-- **The sample feed.** Another edge function, `netlify/edge-functions/sample-feed.ts`, answers `/data-sources/feed.txt` for the data source page "Polling an address". Each answer is a sample reading worked out from the clock, and the function takes no input. The static build holds one frozen reading at that address, so on another host the page's chart draws a flat line.
+- **The sample feed.** Another edge function, `netlify/edge-functions/sample-feed.ts`, answers `/docs/data/feed.txt` for the live data source "Polling an address". Each answer is a sample reading worked out from the clock, and the function takes no input. The static build holds one frozen reading at that address, so on another host the page's chart draws a flat line.
 
 ## FusionCharts notes
 

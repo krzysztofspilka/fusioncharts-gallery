@@ -1,6 +1,7 @@
 ---
 title: Angular
 line: FusionCharts in an Angular app
+search: Angular charts that follow your signals
 description: Add FusionCharts to an Angular app with the angular-fusioncharts component, and keep each chart in step with your signals.
 ---
 
@@ -379,6 +380,13 @@ A chart needs a browser. If your app renders on the server, put the component wi
 
 The block also moves FusionCharts into a file of its own, which the browser loads after the page. For that, use the component only inside `@defer` blocks, and don't import `charts.ts` in `main.ts`.
 
+## A finished app to start from
+
+One Angular signal holds the year in this app. The chart and the text beside it both follow that signal. Take every file from the Code tab.
+
+```integration angular
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -399,5 +407,4 @@ The block also moves FusionCharts into a file of its own, which the browser load
 - [Update data](/docs/data/update) What happens when the data changes.
 - [Drill down](/docs/interactivity/drill-down) Open a second chart from a click.
 - [AngularJS](/docs/frameworks/angularjs) For apps on the first Angular.
-- [Angular playground](/integrations/angular) A small app to open and change.
 ```

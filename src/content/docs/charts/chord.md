@@ -1,7 +1,8 @@
 ---
 title: Chord diagram
 line: Show what moves between places, both ways
-description: Show how much moves both ways between a few places, drawn as ribbons across a circle.
+search: Chord diagrams for flows in both ways
+description: Show how much moves both ways between a few places, such as people or trade, drawn as ribbons across a circle.
 ---
 
 A chord diagram shows how much several places exchange with each other in both directions, such as trade between countries.

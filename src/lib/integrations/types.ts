@@ -1,10 +1,9 @@
 import type { Pack } from "@/lib/catalog/types";
-import type { Tint } from "@/lib/tint";
 
-/** The Integrations catalog: FusionCharts used together with tools that teams already have. */
+/** The running demos of FusionCharts with other tools. Each sits on the tool's page in the docs, where ` ```integration <slug> ` places it. */
 
 export interface Integration {
-  /** The page's address under /integrations, and the name of its demo or project folder. */
+  /** The name of its demo or project folder, and of its page in the docs unless a page on the framework has it. */
   slug: string;
   /** The tool, as its owner writes it. */
   name: string;
@@ -26,14 +25,4 @@ export interface Integration {
   steps: string[];
   /** The files a reader needs, in reading order, inside the integration's own folder. */
   files: string[];
-}
-
-export interface IntegrationGroup {
-  /** The group's anchor on the page. */
-  id: string;
-  /** Heading, sentence case, no full stop. */
-  title: string;
-  /** The color of its tiles. */
-  tint: Tint;
-  items: Integration[];
 }

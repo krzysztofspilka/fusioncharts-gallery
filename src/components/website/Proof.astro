@@ -1,14 +1,18 @@
 ---
 import { GithubIcon } from "@/components/Icon";
 import Stars from "@/components/website/Stars.astro";
-import { FACTS } from "@/lib/website/proof";
+import { FACTS, type Fact } from "@/lib/website/proof";
 
-/** What others think of FusionCharts, in one row of large numbers under the opening of Home. */
+/** What others think of FusionCharts, in one row of large numbers: under the opening of Home, and over the quotes on Pricing. */
+interface Props {
+  facts?: readonly Fact[];
+}
+const { facts = FACTS } = Astro.props;
 ---
 
 <ul class="web-proof" aria-label="FusionCharts in numbers">
   {
-    FACTS.map(({ value, stars, mark, name, detail, href }) => {
+    facts.map(({ value, stars, mark, name, detail, href }) => {
       const outside = href.startsWith("http");
       return (
         <li>

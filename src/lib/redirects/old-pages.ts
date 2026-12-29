@@ -1,4 +1,4 @@
-import { docHref } from "@/lib/docs/outline";
+import { docHref, sectionHref } from "@/lib/docs/outline";
 import { ROUTES } from "@/lib/routes";
 
 /**
@@ -43,8 +43,8 @@ export const OLD_PAGES: Record<string, string> = {
   // The old site sent every download to the trial form too.
   "/download": ROUTES.trial,
 
-  // Ready projects to open in an online editor, now in the Playgrounds block of Integrations.
-  "/javascript-chart-fiddles": ROUTES.integrations,
+  // Ready projects to open in an online editor, now in the Playgrounds block of the docs.
+  "/javascript-chart-fiddles": ROUTES.docs,
 
   // Data stories, whose addresses lose nothing but the old section name. The rule for the rest is in OLD_FOLDERS.
   "/datastories": ROUTES.dataStories,
@@ -134,8 +134,8 @@ export const OLD_RESOURCES: Record<string, string> = {
   "/whitepapers/create-dashboards-that-yield-insights": `${GUIDES}/dashboard-primers/conceptualizing-an-effective-business-dashboard`,
   "/whitepapers/charts-to-communicate-the-financial-data-story": ROUTES.stock,
   "/whitepapers/JavaScript-charting-library-price-comparison": ROUTES.comparisons,
-  "/developers/js-frontend-frameworks-comparison": ROUTES.integrations,
-  "/developers/charting-react-vs-vue-npm-battle-tutorial": `${ROUTES.integrations}/react`,
+  "/developers/js-frontend-frameworks-comparison": sectionHref("frameworks"),
+  "/developers/charting-react-vs-vue-npm-battle-tutorial": docHref("frameworks", "react"),
 };
 
 /** Map examples: a demo's slug where one shows the same thing, or the map browser with the example's own map open. */

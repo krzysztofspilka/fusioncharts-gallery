@@ -162,13 +162,14 @@ describe("comparison pages", () => {
     expect(COMPARISON_PAGES).not.toContain(comparisonHref("fusioncharts"));
   });
 
-  it("describe themselves for search results in whole sentences of the page's intro, each its own", () => {
+  it("describe themselves for search results with what each library is best known for, each in its own words", () => {
     const seen = new Set<string>();
     for (const library of RIVALS) {
       const description = comparisonDescription(library);
       expect(description.length, description).toBeGreaterThanOrEqual(100);
       expect(description.length, description).toBeLessThanOrEqual(160);
-      expect(description.startsWith(library.intro.split(" ").slice(0, 5).join(" ")), description).toBe(true);
+      expect(library.intro.endsWith(description.replace(/ Every fact has a source\.$/, "")), description).toBe(true);
+      expect(description).toContain("FusionCharts");
       expect(seen.has(description), description).toBe(false);
       seen.add(description);
     }

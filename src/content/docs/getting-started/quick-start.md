@@ -1,6 +1,7 @@
 ---
 title: Installation and quick start
 line: Install FusionCharts and draw your first chart
+search: Install it and draw your first chart
 description: Install FusionCharts with npm or with script tags, and draw your first chart in plain JavaScript or in your framework.
 ---
 

@@ -25,64 +25,66 @@ export function HtmlTableDemo() {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-4 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <div className="overflow-x-auto">
-            {/* The cells' first text never changes in React's eyes, so the reader's typing is left alone. */}
-            <table ref={table} onInput={read} className="w-full border-separate border-spacing-x-2 border-spacing-y-1.5 text-left text-sm">
-              <caption className="pb-2 text-left text-sm font-medium text-ink">A table in the page</caption>
-              <thead>
-                <tr>
-                  {HEAD.map((name) => (
-                    <th key={name} scope="col" className="text-xs font-medium text-muted">
-                      {name}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {BODY.map((row) => (
-                  <tr key={row[0]}>
-                    {row.map((cell, column) => (
-                      <td key={HEAD[column]}>
-                        <span
-                          role="textbox"
-                          tabIndex={0}
-                          aria-label={column === 0 ? `${HEAD[0]} of the row ${row[0]}` : `${HEAD[column]} for ${row[0]}`}
-                          contentEditable="plaintext-only"
-                          suppressContentEditableWarning
-                          spellCheck={false}
-                          // A cell holds one line: Enter leaves it rather than starting a second.
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              e.currentTarget.blur();
-                            }
-                          }}
-                          className={column === 0 ? CELL : `${CELL} font-mono text-note tabular-nums`}
-                        >
-                          {cell}
-                        </span>
-                      </td>
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-4 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <div className="overflow-x-auto">
+              {/* The cells' first text never changes in React's eyes, so the reader's typing is left alone. */}
+              <table ref={table} onInput={read} className="w-full border-separate border-spacing-x-2 border-spacing-y-1.5 text-left text-sm">
+                <caption className="pb-2 text-left text-sm font-medium text-ink">A table in the page</caption>
+                <thead>
+                  <tr>
+                    {HEAD.map((name) => (
+                      <th key={name} scope="col" className="text-xs font-medium text-muted">
+                        {name}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {BODY.map((row) => (
+                    <tr key={row[0]}>
+                      {row.map((cell, column) => (
+                        <td key={HEAD[column]}>
+                          <span
+                            role="textbox"
+                            tabIndex={0}
+                            aria-label={column === 0 ? `${HEAD[0]} of the row ${row[0]}` : `${HEAD[column]} for ${row[0]}`}
+                            contentEditable="plaintext-only"
+                            suppressContentEditableWarning
+                            spellCheck={false}
+                            // A cell holds one line: Enter leaves it rather than starting a second.
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            className={column === 0 ? CELL : `${CELL} font-mono text-note tabular-nums`}
+                          >
+                            {cell}
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {drawn && <ColumnSelect label="Column to draw" table={drawn} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
           </div>
-          {drawn && <ColumnSelect label="Column to draw" table={drawn} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
-        </div>
-        <div className="min-w-0 p-3">
-          <PointsChart
-            name="Chart drawn from the rows of the table"
-            caption={TABLE_CAPTION}
-            labels={picked.labelName}
-            values={picked.valueName}
-            points={picked.points}
-            empty="The table needs a column of numbers."
-          />
-          <div className="px-1 pt-2">
-            <SampleNote />
+          <div className="min-w-0 p-3">
+            <PointsChart
+              name="Chart drawn from the rows of the table"
+              caption={TABLE_CAPTION}
+              labels={picked.labelName}
+              values={picked.valueName}
+              points={picked.points}
+              empty="The table needs a column of numbers."
+            />
+            <div className="px-1 pt-2">
+              <SampleNote />
+            </div>
           </div>
         </div>
       </div>

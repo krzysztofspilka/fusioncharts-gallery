@@ -1,6 +1,7 @@
 ---
 title: Events, export and errors
 line: React to a click, and handle errors
+search: Chart clicks, export and errors in .NET
 description: Run your JavaScript when a reader clicks a FusionCharts.NET chart. Let readers save the chart, and decide what they see when it fails.
 ---
 

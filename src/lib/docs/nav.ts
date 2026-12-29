@@ -1,6 +1,5 @@
 import { DOCS_ROOT, docHref, OUTLINE, sectionHref, settingsHref, type OutlineSection } from "@/lib/docs/outline";
 import { TYPE_GROUPS } from "@/lib/docs/type-names";
-import { ROUTES } from "@/lib/routes";
 
 /**
  * How the docs are arranged: a product, its parts, and the groups of pages in each part. The row under the bar has the
@@ -105,6 +104,16 @@ export const DOC_PRODUCTS: DocProduct[] = [
         ],
       },
       {
+        label: "Integrations",
+        groups: [
+          group("Web frameworks and tools", "integrations/astro integrations/sveltekit integrations/solidjs integrations/vite integrations/react-router integrations/tanstack-start integrations/expo"),
+          group("Servers and databases", "integrations/nestjs integrations/hono integrations/trpc integrations/prisma integrations/drizzle integrations/typeorm integrations/sqlalchemy integrations/duckdb"),
+          group("Data, state and forms", "integrations/axios integrations/tanstack integrations/zustand integrations/redux-toolkit integrations/react-hook-form integrations/nuqs"),
+          group("Design and layout", "integrations/tailwind integrations/shadcn-ui integrations/mui integrations/motion integrations/next-themes integrations/dnd-kit integrations/resizable-panels"),
+          group("AI, tests and languages", "integrations/ai-sdk integrations/storybook integrations/playwright integrations/i18next"),
+        ],
+      },
+      {
         label: "Before you ship",
         groups: [
           all("accessibility"),
@@ -133,7 +142,7 @@ export const DOC_PRODUCTS: DocProduct[] = [
   { slug: "dashboards", label: "Dashboards", parts: [{ label: "Guides", groups: [{ label: "Guides", pages: [...all("dashboards").pages, pageOf("advanced/many-charts")] }] }] },
 ];
 
-/** The guides of the .NET library. They have no place in the row: the ASP.NET page of the integrations leads to them. */
+/** The guides of the .NET library. They have no place in the row: the ASP.NET page leads to them. */
 export const DOTNET_DOCS: DocProduct = product("dotnet", "FusionCharts.NET", { api: "dotnet/classes", changes: "dotnet/release-notes" });
 
 /** Where a product's docs start. */
@@ -158,13 +167,11 @@ export function docPlace(path: string): DocPlace {
   return { product: first?.product ?? DOC_PRODUCTS[0] };
 }
 
-/** The links above a page's title: the docs, or the integration that leads to it, the section, and for one chart type's settings the list of them all. */
+/** The links above a page's title: the docs, the page that leads to the .NET guides, the section, and for one chart type's settings the list of them all. */
 export function docTrail(path: string): { label: string; href: string }[] {
   const [slug] = path.slice(DOCS_ROOT.length + 1).split("/");
-  const trail =
-    slug === DOTNET_DOCS.slug
-      ? [{ label: "Integrations", href: ROUTES.integrations }, { label: "ASP.NET", href: `${ROUTES.integrations}/aspnet` }]
-      : [{ label: "Docs", href: DOCS_ROOT }];
+  const trail = [{ label: "Docs", href: DOCS_ROOT }];
+  if (slug === DOTNET_DOCS.slug) trail.push({ label: "ASP.NET", href: docHref("frameworks", "aspnet") });
   if (path !== DOCS_ROOT && path !== sectionHref(slug)) trail.push({ label: sectionOf(slug).label, href: sectionHref(slug) });
   if (path.startsWith(`${docHref("api", "settings")}/`)) trail.push({ label: "Chart settings", href: docHref("api", "settings") });
   return trail;

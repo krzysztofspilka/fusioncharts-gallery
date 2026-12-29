@@ -1,6 +1,7 @@
 ---
 title: Predictions
 line: Set forecasts apart from measured values
+search: Show a forecast as a dashed line in a chart
 description: Draw the forecast part of a FusionStock chart in dashes, so that readers can tell expected values from measured ones.
 ---
 

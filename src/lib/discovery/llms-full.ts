@@ -66,6 +66,28 @@ export function demote(lines: string[]): string[] {
   });
 }
 
+/** Leaves out fenced blocks, each with the line above it that leads to it, such as "`App.tsx`:". */
+export function dropCode(lines: string[]): string[] {
+  const out: string[] = [];
+  let fence: string | null = null;
+  for (const line of lines) {
+    const mark = line.match(FENCE)?.[1];
+    if (fence) {
+      if (mark && mark[0] === fence[0] && mark.length >= fence.length && line.trim() === mark) fence = null;
+      continue;
+    }
+    if (!mark) {
+      if (line !== "" || out.at(-1) !== "") out.push(line);
+      continue;
+    }
+    fence = mark;
+    while (out.at(-1) === "") out.pop();
+    if (/^[^|#>-].{0,80}:$/.test(out.at(-1) ?? "")) out.pop();
+    if (out.at(-1) !== "") out.push("");
+  }
+  return out;
+}
+
 /** Cuts each GitHub table to its first rows, and says how many more the twin has. */
 export function capTables(lines: string[], rows: number, twinUrl: string): string[] {
   const out: string[] = [];
@@ -99,7 +121,7 @@ export function foldSources(block: string[]): string[] {
   return [block[0], ...notes, "", `Sources: ${names.join("; ")}.`];
 }
 
-/** One twin as the full file holds it: no front matter, the dropped sections out, tables capped, headings one level down. */
+/** One twin as the full file holds it: no front matter or code, the dropped sections out, tables capped, headings one level down. */
 export function condenseTwin(page: FullPage): string {
   const sections = splitSections(stripFrontMatter(page.markdown).trim());
   const kept = sections
@@ -113,7 +135,7 @@ export function condenseTwin(page: FullPage): string {
   // The page's own title, then where its twin is, then the rest of its lead.
   const [title, ...afterTitle] = lead;
   const body = [title, "", `Full Markdown of this page: ${page.twinUrl}`, ...afterTitle, ...rest.flat()];
-  return demote(capTables(body, TABLE_ROWS, page.twinUrl)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return demote(capTables(dropCode(body), TABLE_ROWS, page.twinUrl)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /** The whole file: the site's summary as in llms.txt, then each page in turn. */
@@ -128,7 +150,7 @@ export function llmsFullTxt(pages: readonly FullPage[], llmsUrl: string): string
     "",
     ...notes.map((note) => `- ${note}`),
     "",
-    `This file holds the key pages of the site in Markdown, one after another. Code, configurations and long data tables are left out: each page links to its own Markdown copy, which has them in full. The index of every page is ${llmsUrl}.`,
+    `This file holds the key pages of the site in Markdown, one after another. Code, configurations and long data tables are left out: each page links to its own Markdown copy, which has them in full. The API reference has pages of its own. The index of every page is ${llmsUrl}.`,
   ].join("\n");
   return [intro, ...pages.map(condenseTwin)].join("\n\n").concat("\n");
 }

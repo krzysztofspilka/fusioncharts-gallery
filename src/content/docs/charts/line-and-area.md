@@ -1,6 +1,7 @@
 ---
 title: Line and area charts
 line: Show how a number changes over time
+search: Line and area charts in JavaScript
 description: Show how one number changes over time, as a line or as a filled area. Includes missing values, target lines and very long series.
 ---
 

@@ -1,5 +1,7 @@
 ---
 import { withBase } from "@/lib/base-path";
+import SourceCard from "@/components/data-sources/SourceCard.astro";
+import ToolCard from "@/components/integrations/ToolCard.astro";
 import CodeTabs from "@/components/docs/CodeTabs.astro";
 import { Example } from "@/components/docs/Example";
 import { Parts } from "@/components/docs/Parts";
@@ -34,6 +36,8 @@ function settingsOf({ type, object, names }: Extract<DocBlock, { kind: "settings
     if (block.kind === "settings") return <SettingsList settings={settingsOf(block)} type={block.type} />;
     if (block.kind === "example") return <Example client:visible={{ rootMargin: "400px" }} page={page} id={block.id} source={block.source} meta={block.meta} />;
     if (block.kind === "parts") return <Parts client:visible={{ rootMargin: "400px" }} title={block.title} source={block.source} height={block.height} parts={block.parts} />;
+    if (block.kind === "source") return <SourceCard slug={block.slug} />;
+    if (block.kind === "integration") return <ToolCard slug={block.slug} />;
     if (block.kind === "ways") {
       const covered = DOC_FRAMEWORKS.filter(({ id }) => block.ways.some((way) => way.frameworks.includes(id)));
       return (

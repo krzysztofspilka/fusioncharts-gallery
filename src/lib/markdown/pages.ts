@@ -3,7 +3,7 @@ import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES } from "@/lib/map-demos";
 import { MAPS } from "@/lib/map-tree";
 import { ROUTES } from "@/lib/routes";
-import { SITE_DESCRIPTION } from "@/lib/site";
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { SOLUTIONS, solutionDashboards } from "@/lib/solutions";
 import { ACCESSIBLE_PRESETS, PRESETS } from "@/lib/builder/presets";
@@ -17,11 +17,11 @@ import { count, inline, itemLine, link, section, table, twin, twinLink, type Mar
 const livePage = (title: string, path: string, site: MarkdownSite) => `- Live page: ${link(title, site.url(path))}`;
 
 const GALLERY: Record<Category, { title: string; subtitle: string; description: string; path: string }> = {
-  charts: { title: "Charts", subtitle: "High-performance, beautiful charts for your app.", description: SITE_DESCRIPTION, path: ROUTES.charts },
+  charts: { title: "Charts", subtitle: "High-performance, beautiful charts for your app.", description: DESCRIPTIONS[ROUTES.charts], path: ROUTES.charts },
   stock: {
     title: "Stock",
     subtitle: "Price charts and the indicators traders read.",
-    description: "Stock and trading charts with the indicators traders read, built with FusionCharts.",
+    description: DESCRIPTIONS[ROUTES.stock],
     path: ROUTES.stock,
   },
 };
@@ -83,7 +83,7 @@ export function homeGuide(site: MarkdownSite): string {
 export function themeEditorTwin(site: MarkdownSite): string {
   const path = ROUTES.themeEditor;
   return twin(
-    { title: "Theme Editor", description: "Style a FusionCharts chart and edit its data. Then export a ready-to-use theme.", path, type: "tool" },
+    { title: "Theme Editor", description: DESCRIPTIONS[path], path, type: "tool" },
     site,
     ["Customize the charts to match your design system.", "", livePage("Theme Editor", path, site)],
     [
@@ -107,7 +107,7 @@ export function themeEditorTwin(site: MarkdownSite): string {
 export function solutionsTwin(site: MarkdownSite): string {
   const path = ROUTES.solutions;
   return twin(
-    { title: "Solutions", description: "How teams in twelve industries use FusionCharts, with live dashboards to try.", path, type: "landing" },
+    { title: "Solutions", description: DESCRIPTIONS[path], path, type: "landing" },
     site,
     ["How teams in each industry put FusionCharts to work.", "", livePage("Solutions", path, site)],
     SOLUTIONS.map((s) => {

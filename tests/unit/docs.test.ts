@@ -87,7 +87,11 @@ describe.each(docs)("$name", ({ page, doc }) => {
 
   it("has a title and a description for search results", () => {
     expect(page.title.length).toBeGreaterThan(2);
-    expect(page.description.length, page.description).toBeGreaterThanOrEqual(30);
+    // The reference pages take their title from their name.
+    if (page.section.slug !== "api") expect(page.search.length, `${page.path}: ${page.search}`).toBeGreaterThanOrEqual(34);
+    expect(page.search.length, `${page.path}: ${page.search}`).toBeLessThanOrEqual(45);
+    expect(page.search, page.path).not.toMatch(/\.$/);
+    expect(page.description.length, page.description).toBeGreaterThanOrEqual(100);
     expect(page.description.length, page.description).toBeLessThanOrEqual(160);
     expect(page.description).toMatch(/\.$/);
     // The words under the title are short, and never a list.

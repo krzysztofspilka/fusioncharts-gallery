@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
+import Brands from "@/components/website/Brands.astro";
 import Closing from "@/components/website/Closing.astro";
 import Frame from "@/components/website/Frame.astro";
 import Part from "@/components/website/Part.astro";
@@ -10,6 +11,11 @@ import { PRICING } from "@/lib/website/pricing";
 <SiteLayout title={PRICING.title} description={PRICING.description}>
   <Frame shapes={false}>
     <Plans />
+    <section class="web-used web-used-plans" aria-label="Customers">
+      <p>{PRICING.brands.line}</p>
+      <Brands names={PRICING.brands.names} size={2.9} still />
+    </section>
+    {PRICING.trust.map((part) => <Part {part} />)}
     <Part part={PRICING.questions} />
     <Closing {...PRICING.closing} />
   </Frame>

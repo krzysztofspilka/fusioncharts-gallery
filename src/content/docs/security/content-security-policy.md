@@ -1,6 +1,7 @@
 ---
 title: Content security policy
 line: The policy that charts need, line by line
+search: The Content Security Policy charts need
 description: The policy that charts need, line by line. How to set the header on your server and test it, and a stricter policy.
 ---
 

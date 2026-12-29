@@ -1,7 +1,8 @@
 ---
 title: Zoom line charts
 line: Thousands of points in one line
-description: Draw thousands of points in a line that readers can zoom into, and compare one period with another.
+search: Zoom line charts for thousands of points
+description: Draw thousands of points in a line that readers can zoom into with the mouse, and compare one period with another.
 ---
 
 A zoom line chart shows a line with hundreds or thousands of points. It starts with a view of all the data. Readers drag across a part of the line to see that part in detail, and go back with a button. This works without any code of yours, because the chart holds all the data in the browser.

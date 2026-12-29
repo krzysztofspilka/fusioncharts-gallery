@@ -1,6 +1,7 @@
 ---
 title: Export on your server
 line: Keep exported charts on your own server
+search: Save exported charts on your own server
 description: Keep exported charts on your own server, with a small handler that receives the picture the browser made.
 ---
 

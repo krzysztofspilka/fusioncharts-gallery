@@ -1,7 +1,8 @@
 ---
 title: Version 3
 line: Every release of FusionCharts 3
-description: The releases of FusionCharts 3, from 3.23 back to 3.0, with the features each one brought.
+search: Version 3 release notes, from 3.0 to 3.23
+description: The releases of FusionCharts 3, from 3.23 back to 3.0, with their dates and the features that each one brought.
 ---
 
 Find out what each release of version 3 added, so you know what an older copy can do. Version 3 ran from November 2006 to March 2024. The current releases are on the [version 4 page](/docs/changelog/version-4).

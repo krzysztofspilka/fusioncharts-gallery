@@ -13,36 +13,32 @@ export interface WebsiteEntry {
   line: string;
   /** The title in search results, without the brand. The brand and this fit in 60 characters together. */
   title: string;
-  /** Sentences that may follow the page's description in search results, to fill the space there. */
-  extras: readonly string[];
 }
 
-const TRY = "Try it free for 14 days.";
-
 export const WEBSITE_PAGES: readonly WebsiteEntry[] = [
-  { path: ROUTES.home, name: "Home", line: "What FusionCharts offers, one idea at a time", title: "JavaScript charts and maps for your app", extras: ["See over 100 chart types and 2,000 maps.", TRY] },
-  { path: ROUTES.products, name: "Products", line: "The products in the FusionCharts suite, and what each one draws", title: "Products: one suite for charts and maps", extras: ["One license covers them all.", TRY] },
-  { path: ROUTES.fusionCharts, name: "FusionCharts", line: "Over 100 chart types that share one way of working", title: "Interactive JavaScript charts: over 100 types", extras: ["Draw your first one in minutes.", TRY] },
-  { path: ROUTES.fusionStock, name: "FusionStock", line: "Stock charts with the indicators traders look for", title: "FusionStock: JavaScript stock charts", extras: ["See 53 live examples.", TRY] },
-  { path: ROUTES.fusionMaps, name: "FusionMaps", line: "Over 2,000 maps that take their color from your data", title: "FusionMaps: over 2,000 JavaScript maps", extras: ["Try a live one here, or browse them all.", TRY] },
-  { path: ROUTES.fusionGrid, name: "FusionGrid", line: "A data grid that reads the same data as your charts", title: "FusionGrid: a data grid for JavaScript", extras: ["Try it live here.", TRY] },
-  { path: ROUTES.fusionExport, name: "FusionExport", line: "Whole dashboards as PDFs or images, made on your own servers", title: "FusionExport: dashboards as PDF or image", extras: ["It works with any JavaScript chart library.", TRY] },
-  { path: ROUTES.enterprise, name: "Enterprise", line: "What each team in a company needs to approve FusionCharts", title: "Enterprise: answers for every approver", extras: ["Read the security papers and contract terms online.", "Pick your team to start."] },
-  { path: ROUTES.security, name: "Security", line: "Where your data goes, and how the code is protected", title: "Security: your data stays in your app", extras: ["Read the security papers without filling in a form.", "FusionCharts draws in the browser."] },
-  { path: ROUTES.accessibility, name: "Accessibility", line: "How charts work with a keyboard and a screen reader", title: "Accessible charts that every reader can use", extras: ["See which keys and screen readers work.", "Built to follow Section 508 and WCAG 2.0."] },
-  { path: ROUTES.support, name: "Support", line: "The support levels, and what maintenance covers", title: "Support and maintenance for your charts", extras: ["Compare Standard and Platinum side by side.", "Updates come with every plan you buy."] },
-  { path: ROUTES.licensing, name: "Licensing", line: "The license agreement in plain words", title: "Licensing: the agreement in plain words", extras: ["Compare annual and perpetual licenses.", "The full agreements are one click away."] },
-  { path: ROUTES.releases, name: "Releases", line: "What changed in recent releases", title: "Releases: what changed and how to upgrade", extras: ["Each release has its date and its main changes.", "Every demo here runs the latest one."] },
-  { path: ROUTES.customers, name: "Customers", line: "Who uses FusionCharts, and what they built", title: "Customers: who uses it and what they built", extras: ["Read their stories.", "FusionCharts has 28,000 customers in 118 countries."] },
+  { path: ROUTES.home, name: "Home", line: "What FusionCharts offers, one idea at a time", title: "JavaScript charts and maps for your app" },
+  { path: ROUTES.products, name: "Products", line: "The products in the FusionCharts suite, and what each one draws", title: "Products: one suite for charts and maps" },
+  { path: ROUTES.fusionCharts, name: "FusionCharts", line: "Over 100 chart types that share one way of working", title: "Interactive JavaScript charts: over 100 types" },
+  { path: ROUTES.fusionStock, name: "FusionStock", line: "Stock charts with the indicators traders look for", title: "FusionStock: JavaScript stock charts" },
+  { path: ROUTES.fusionMaps, name: "FusionMaps", line: "Over 2,000 maps that take their color from your data", title: "FusionMaps: over 2,000 JavaScript maps" },
+  { path: ROUTES.fusionGrid, name: "FusionGrid", line: "A data grid that reads the same data as your charts", title: "FusionGrid: a data grid for JavaScript" },
+  { path: ROUTES.fusionExport, name: "FusionExport", line: "Whole dashboards as PDFs or images, made on your own servers", title: "FusionExport: dashboards as PDF or image" },
+  { path: ROUTES.enterprise, name: "Enterprise", line: "What each team in a company needs to approve FusionCharts", title: "Enterprise: answers for every approver" },
+  { path: ROUTES.security, name: "Security", line: "Where your data goes, and how the code is protected", title: "Security: your data stays in your app" },
+  { path: ROUTES.accessibility, name: "Accessibility", line: "How charts work with a keyboard and a screen reader", title: "Accessible charts that every reader can use" },
+  { path: ROUTES.support, name: "Support", line: "The support levels, and what maintenance covers", title: "Support and maintenance for your charts" },
+  { path: ROUTES.licensing, name: "Licensing", line: "The license agreement in plain words", title: "Licensing: the agreement in plain words" },
+  { path: ROUTES.releases, name: "Releases", line: "What changed in recent releases", title: "Releases: what changed and how to upgrade" },
+  { path: ROUTES.customers, name: "Customers", line: "Who uses FusionCharts, and what they built", title: "Customers: who uses it and what they built" },
   ...STORY_PAGES,
-  { path: ROUTES.resources, name: "Resources", line: "Guides to charts and dashboards, and the white papers", title: "Resources: guides to charts and dashboards", extras: ["Each chart guide opens with a live demo.", "Read them all free."] },
+  { path: ROUTES.resources, name: "Resources", line: "Guides to charts and dashboards, and the white papers", title: "Resources: guides to charts and dashboards" },
   ...GUIDE_PAGES,
-  { path: ROUTES.partners, name: "Partners", line: "What you get when you resell FusionCharts", title: "Partner program: resell our chart library", extras: ["More than 100 partners sell it today.", "Write to us to start."] },
-  { path: ROUTES.resellers, name: "Resellers", line: "Companies that sell FusionCharts, by country", title: "Resellers: buy charts in your own country", extras: ["Search the list by country or city.", "Some resellers sell worldwide."] },
-  { path: ROUTES.company, name: "Company", line: "The story of FusionCharts since 2002", title: "Our story: making charts since 2002", extras: ["It started with six charts in 2002.", "Join the team, or become a partner."] },
-  { path: ROUTES.contact, name: "Contact", line: "How to reach sales, support and partners", title: "Contact sales, or get help from support", extras: ["Ask for a quote, or for help with a chart you are building."] },
-  { path: ROUTES.trial, name: "Free trial", line: "Every chart and map for 14 days, with no credit card", title: "Free trial: every chart and map for 14 days", extras: ["No credit card.", "Our team helps you set up."] },
-  { path: ROUTES.pricing, name: "Pricing", line: "Every plan, its price and what it includes", title: "Pricing: plans for teams of every size", extras: ["Compare the plans side by side.", TRY] },
+  { path: ROUTES.partners, name: "Partners", line: "What you get when you resell FusionCharts", title: "Partner program: resell our chart library" },
+  { path: ROUTES.resellers, name: "Resellers", line: "Companies that sell FusionCharts, by country", title: "Resellers: buy charts in your own country" },
+  { path: ROUTES.company, name: "Company", line: "The story of FusionCharts since 2002", title: "Our story: making charts since 2002" },
+  { path: ROUTES.contact, name: "Contact", line: "How to reach sales, support and partners", title: "Contact sales, or get help from support" },
+  { path: ROUTES.trial, name: "Free trial", line: "Every chart and map for 14 days, with no credit card", title: "Free trial: every chart and map for 14 days" },
+  { path: ROUTES.pricing, name: "Pricing", line: "Every plan, its price and what it includes", title: "Pricing: plans for teams of every size" },
 ];
 
 const PATHS = new Set(WEBSITE_PAGES.map((page) => page.path));

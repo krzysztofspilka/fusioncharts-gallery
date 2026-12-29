@@ -33,8 +33,8 @@ pnpm test:unit:watch   # while you work
 | `unit/drawing-caption.test.ts` | Custom drawings keep clear of their caption at every card size |
 | `unit/story-numbers.test.ts` | The home page story's scales and figures |
 | `unit/comparisons.test.ts` | The Comparisons section: each library's facts and sources, and its pages in the sitemap and the Markdown twins |
-| `unit/data-sources.test.ts` | The Data sources catalog, its pages and their Markdown twins. Every tile has short copy and a documentation link. A tile that says FusionCharts does the work proves it with FusionCharts' own page. Each page has its words, its code in every framework and sample files of this site, and the rows a page parses itself are read right. The sample feed gives the same answer from the Astro endpoint and from the second edge function |
-| `unit/integrations.test.ts` | The Integrations catalog: short copy, a page and a Markdown twin for each. The code its pages show exists, the example projects share the same chart files, no demo is older than its project, and the figures match the confirmed data, in the projects that keep them as CSV or JSON too |
+| `unit/data-sources.test.ts` | The live data sources in the docs. Each card stands in the guide and section it names, once. It has short words, its code in every framework and sample files of this site, and the rows a demo parses itself are read right. The Markdown twins carry the code and the samples. The sample feed gives the same answer from the Astro endpoint and from the edge function |
+| `unit/integrations.test.ts` | The integrations: each has short copy, one page of the docs and a place in its Markdown twin. The code the cards show exists, the example projects share the same chart files, no demo is older than its project, and the figures match the confirmed data, in the projects that keep them as CSV or JSON too |
 | `unit/catalog-data.test.ts` | The catalog covers every chart type, and every builder and snippet is whole. Real demos ignore the seed and cite two sources or more, and simulated ones say so |
 | `unit/demo-texts.test.ts` | The text under every demo against the rules of `docs/writing-demos.md`: its shape, its voice and the length of its lists |
 | `unit/chart-question.test.ts` | The heading over a demo's description asks what the chart is, with every word of its name |
@@ -92,8 +92,8 @@ There are two projects. `chromium` is desktop Chrome at 1280 by 720, and `mobile
 | `map-demos.spec.ts` | The Maps overview and every map example, each with its map first | desktop and mobile |
 | `solutions.spec.ts` | The Solutions page and its dashboard links | desktop and mobile |
 | `comparisons.spec.ts` | The Comparisons section, from its overview to one comparison with its sources. The Dynamic Comparison adds and removes libraries, and keeps them in the address | desktop and mobile |
-| `data-sources.spec.ts` | The Data sources overview: every tile and its link, one color per category, and the sidebar. Then each page: its card, its text, and its demo answering real typing, picks, a pasted range and a file | desktop and mobile |
-| `integrations.spec.ts` | The Integrations section: every tile, then each page. Every demo draws, answers a real click with a new drawing and takes the card's theme | desktop and mobile |
+| `data-sources.spec.ts` | Every live data source in its guide: the card, its code, and its demo answering real typing, picks, a pasted range and a file | desktop and mobile |
+| `integrations.spec.ts` | The integrations in the docs: every tile, then each card. Every demo draws, answers a real click with a new drawing and takes the card's theme | desktop and mobile |
 | `accessibility.spec.ts` | axe checks in both site themes on one page per template, the phone panels when open, and the command menu as a combobox | desktop and mobile |
 | `discovery.spec.ts` | llms.txt and every link in it, robots.txt agrees with the pages' robots tag, the sitemap is valid XML and every page in it answers. One page of each kind has its canonical, its Markdown twin and JSON-LD that matches its breadcrumbs. Runs with JavaScript off | desktop |
 | `markdown.spec.ts` | One Markdown twin of each kind is served as Markdown and matches its page's description. Its links lead to real pages, and demo pages link to their twin. Runs in Node | desktop |

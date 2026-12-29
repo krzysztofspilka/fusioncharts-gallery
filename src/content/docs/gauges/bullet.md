@@ -1,6 +1,7 @@
 ---
 title: Bullet graph
 line: One value against its target
+search: Bullet graphs: a value against its target
 description: Compare one value with its target in a slim bar, lying or upright, on ranges that say how good the value is.
 ---
 

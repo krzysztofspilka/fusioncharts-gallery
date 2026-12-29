@@ -1,6 +1,7 @@
 ---
 title: Ionic
 line: FusionCharts in an Ionic app
+search: Ionic charts that fit a phone screen
 description: Add FusionCharts to an Ionic app with the component for your framework, and fit the charts to a phone.
 ---
 
@@ -302,6 +303,13 @@ ionic capacitor run ios
 
 For Android, write `android` in place of `ios`. The chart is part of the build and needs no setup.
 
+## A finished app to start from
+
+A native slider moves the needle of a gauge in this app. Take every file from the Code tab.
+
+```integration ionic
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -319,5 +327,4 @@ For Android, write `android` in place of `ios`. The chart is part of the build a
 - [React](/docs/frameworks/react) Props, events and the chart object.
 - [Angular](/docs/frameworks/angular) Inputs, outputs and signals.
 - [React Native](/docs/frameworks/react-native) For apps without a web view of their own.
-- [Ionic playground](/integrations/ionic) A small app to open and change.
 ```

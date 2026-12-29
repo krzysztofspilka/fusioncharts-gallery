@@ -1,6 +1,7 @@
 ---
 title: Events and methods
 line: React to readers, and control a chart from code
+search: Time series events and methods, in code
 description: Run your code when a reader zooms or clicks a FusionStock chart, and change the chart from your page.
 ---
 

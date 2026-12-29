@@ -22,13 +22,15 @@ const section = OUTLINE.find(({ slug }) => slug === Astro.params.section)!;
 const path = sectionHref(section.slug);
 const groups = landingGroups(section.slug);
 const tint = sectionTint(section.slug);
+/** Sections about other people's tools, whose tiles have logos. */
+const TOOLS = ["frameworks", "integrations"].includes(section.slug);
 const pictureOf = (address: string) => {
   const types = typesOf(address);
   return types.map((type) => CHARTS.find((chart) => chart.type.toLowerCase() === type)?.slug).find(Boolean);
 };
 ---
 
-<SiteLayout title={section.label} description={section.about}>
+<SiteLayout title={section.label} description={section.description}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <Crumbs trail={docTrail(path)} current={section.label} />
@@ -41,12 +43,13 @@ const pictureOf = (address: string) => {
           {groups.length > 1 && <h2 class="pop-heading mb-4">{label}</h2>}
           <ul class="docs-tiles" style={`--columns: ${tileColumns(pages.length)}`}>
             {pages.map((page) => (
-              <DocTile href={page.path} name={page.label} line={describeDoc(page.path)} tint={tint} picture={pictureOf(page.path)} logo={section.slug === "frameworks" ? page.path.split("/").at(-1) : undefined} />
+              <DocTile href={page.path} name={page.label} line={describeDoc(page.path)} tint={tint} picture={pictureOf(page.path)} logo={TOOLS ? page.path.split("/").at(-1) : undefined} />
             ))}
           </ul>
         </section>
       ))
     }
+    {TOOLS && <p class="mt-12 text-sm text-dim">Product names are trademarks of their owners.</p>}
   </div>
 </SiteLayout>
 

@@ -1,10 +1,11 @@
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
-import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
+import { SOURCE_SLUGS, sourceHref } from "@/lib/data-sources/cards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
 import { FUSIONCHARTS_REDIRECTS } from "@/lib/redirects/fusioncharts";
-import { docHref } from "@/lib/docs/outline";
+import { docHref, sectionHref } from "@/lib/docs/outline";
+import { INTEGRATIONS, integrationHref } from "@/lib/integrations";
 import { ROUTES } from "@/lib/routes";
 
 /**
@@ -63,10 +64,11 @@ const MOVED_PAGES: Redirect[] = [
   { from: "/lens", to: ROUTES.products },
 ];
 
-/** Data sources was called Connectors for a day. */
-const dataSourceRedirects: Redirect[] = [
-  { from: "/connectors", to: ROUTES.dataSources },
-  ...DATA_SOURCE_PAGES.map((page) => ({ from: `/connectors/${page.slug}`, to: dataSourceHref(page.slug) })),
+/** Data sources and Integrations were sections of their own before the docs had them. Data sources was called Connectors for a day. */
+const movedToDocs: Redirect[] = [
+  ...["/data-sources", "/connectors"].flatMap((root) => [{ from: root, to: docHref("data", "sources") }, ...SOURCE_SLUGS.map((slug) => ({ from: `${root}/${slug}`, to: sourceHref(slug) }))]),
+  { from: "/integrations", to: sectionHref("integrations") },
+  ...INTEGRATIONS.map(({ slug }) => ({ from: `/integrations/${slug}`, to: integrationHref(slug) })),
 ];
 
 /** Before Dashboards had its name, the section lived at these addresses. */
@@ -98,7 +100,7 @@ export const OWN_REDIRECTS: Redirect[] = [
   ...MAP_EXAMPLES.map((d) => ({ from: `/maps/examples/${d.slug}`, to: mapDemoHref(d.slug) })),
   { from: "/maps/examples/honeycomb-tile-map", to: chartHref({ slug: "honeycomb-tile-map" }) },
   ...dashboardRedirects,
-  ...dataSourceRedirects,
+  ...movedToDocs,
   ...MOVED_PAGES,
 ];
 

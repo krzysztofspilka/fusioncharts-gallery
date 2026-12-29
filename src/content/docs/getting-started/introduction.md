@@ -1,6 +1,7 @@
 ---
 title: Introduction
 line: Welcome to FusionCharts, the complete charting toolkit for developers
+search: What the chart library is and what it does
 description: What FusionCharts is and how a chart works, and which page to open first for the thing you want to build.
 ---
 

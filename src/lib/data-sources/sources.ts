@@ -39,7 +39,7 @@ import { FEED_PATH, FEED_SERIES } from "@/lib/edge/sample-feed";
 import { NOVA_THEME, novaTokens, type ChartMode } from "@/lib/skins";
 
 /**
- * The code of each data source page, as the Code and Install tabs show it. A page that runs in the browser gives
+ * The code of each live data source, as the Code and Install tabs show it. One that runs in the browser gives
  * the same kind of source a chart page does, so it gets its code in every framework, the install steps and, where the
  * code stands alone, CodePen and StackBlitz. The two .NET pages show the C# that runs on a server instead.
  */
@@ -430,7 +430,7 @@ return () => box.removeEventListener("paste", paste);`,
 /** A page's code. `csv` is what the reader has set on the CSV page, whose code follows it. */
 export function dataSourceCode(slug: string, mode: ChartMode, csv: CsvSetup = CSV_START): DataSourceCode {
   const code = CODE[slug];
-  if (!code) throw new Error(`The data source page "${slug}" has no code in lib/data-sources/sources.ts`);
+  if (!code) throw new Error(`The live data source "${slug}" has no code in lib/data-sources/sources.ts`);
   return code(mode, csv);
 }
 

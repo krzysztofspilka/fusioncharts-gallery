@@ -1,7 +1,8 @@
 ---
 title: Browser and framework support
 line: Where FusionCharts runs
-description: The browsers FusionCharts runs in, and the versions of each framework its components accept.
+search: Supported browsers and framework versions
+description: The browsers FusionCharts runs in, and the versions of React, Angular and other frameworks that its components accept.
 ---
 
 Use this page to check that FusionCharts works with your readers' browsers and with your framework. FusionCharts runs in the current version of every common browser, on computers and on phones. It draws charts as SVG, a format for drawings that these browsers understand, so your readers install nothing.

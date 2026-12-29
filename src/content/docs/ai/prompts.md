@@ -1,6 +1,7 @@
 ---
 title: Write a prompt
 line: Prompts that give you the chart you need
+search: AI prompts that give you a working chart
 description: Write prompts that give you the chart you need. Copy a prompt for five common tasks, and learn how to correct a wrong answer.
 ---
 

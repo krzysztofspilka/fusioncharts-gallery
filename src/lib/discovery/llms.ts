@@ -3,8 +3,6 @@ import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
 import { RIVALS } from "@/lib/comparisons";
 import { comparisonTitle } from "@/lib/comparisons/pages";
 import { COMPARISON_ORDER, comparisonHref, DYNAMIC_PATH } from "@/lib/comparisons/paths";
-import { DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
-import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
 import { describeDoc } from "@/lib/docs/describe";
 import { DOCS_TAGLINE } from "@/lib/docs/home";
 import { DOCS_ROOT } from "@/lib/docs/outline";
@@ -12,7 +10,6 @@ import { DOC_SECTIONS, getDocPage } from "@/lib/docs/pages";
 import { LATEST_CDN } from "@/lib/ai-prompt";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { MAPS } from "@/lib/map-tree";
-import { INTEGRATIONS, integrationHref, integrationTitle } from "@/lib/integrations";
 import { markdownPathFor } from "@/lib/markdown/paths";
 import { ROUTES } from "@/lib/routes";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
@@ -132,10 +129,6 @@ export function llmsTxt(url: UrlOf): string {
     item(url, "Comparisons", ROUTES.comparisons, `FusionCharts beside ${fmt(COMPARISON_ORDER.length - 1)} popular chart libraries, fact by fact, with sources`),
     item(url, "Dynamic Comparison", DYNAMIC_PATH, "Every library's short answers in one place, row by row"),
     ...RIVALS.map((library) => item(url, comparisonTitle(library), comparisonHref(library.slug), `${library.tagline}, beside FusionCharts fact by fact`)),
-    item(url, DATA_SOURCES_TITLE, ROUTES.dataSources, `${DATA_SOURCES_TAGLINE}, each with a live demo`),
-    ...DATA_SOURCE_PAGES.map((page) => item(url, `Data source: ${page.item.name}`, dataSourceHref(page.slug), `${page.item.how}, with a live demo and its code in every framework`)),
-    item(url, "Integrations", ROUTES.integrations, "FusionCharts with popular frameworks and tools, each with a live demo and its code"),
-    ...INTEGRATIONS.map((integration) => item(url, `Integration: ${integrationTitle(integration)}`, integrationHref(integration.slug), integration.line)),
     ...WEBSITE_PAGES.map((page) => item(url, page.name, page.path, page.line)),
     item(url, "Showcase", ROUTES.showcase, "A scroll story in real data, from humanity's beginning to AI, drawn in FusionCharts charts"),
     "",

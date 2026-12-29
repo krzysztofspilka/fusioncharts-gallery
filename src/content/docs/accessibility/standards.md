@@ -1,6 +1,7 @@
 ---
 title: WCAG and your report
 line: The rules that apply to charts, and who takes care of each
+search: WCAG and Section 508 rules for charts
 description: Which rules of WCAG and Section 508 apply to a chart, who takes care of each, and what to write in your report.
 ---
 

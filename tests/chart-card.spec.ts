@@ -252,7 +252,7 @@ test.describe("Build with AI", () => {
     await expect(prompt).toHaveAttribute("aria-selected", "true");
   });
 
-  for (const path of [demo("drag-column"), ROUTES.allMaps, `${ROUTES.dataSources}/csv`]) {
+  for (const path of [demo("drag-column"), ROUTES.allMaps, "/docs/integrations/zustand"]) {
     test(`${path} offers the prompt to each assistant, in a new tab`, async ({ page }) => {
       await visit(page, path);
       await page.getByRole("button", { name: "Build with AI" }).click();

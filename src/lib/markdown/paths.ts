@@ -1,10 +1,8 @@
 import { CHARTS, chartHref } from "@/lib/catalog";
 import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
-import { DATA_SOURCE_PAGE_PATHS } from "@/lib/data-sources/pages";
 import { DOC_PATHS } from "@/lib/docs/paths";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
-import { INTEGRATION_PATHS } from "@/lib/integrations";
 import { DATA_STORY_PATHS } from "@/lib/data-stories";
 import { ROUTES } from "@/lib/routes";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
@@ -27,10 +25,6 @@ export const MARKDOWN_PAGES: readonly string[] = [
   ROUTES.solutions,
   ROUTES.dataStories,
   ...DATA_STORY_PATHS,
-  ROUTES.dataSources,
-  ...DATA_SOURCE_PAGE_PATHS,
-  ROUTES.integrations,
-  ...INTEGRATION_PATHS,
   ...CHARTS.map((chart) => chartHref(chart)),
   ...MAP_EXAMPLES.map((example) => mapDemoHref(example.slug)),
   ...DASHBOARDS.map((dashboard) => dashboardHref(dashboard.slug)),

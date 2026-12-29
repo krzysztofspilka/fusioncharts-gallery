@@ -1,6 +1,7 @@
 ---
 title: Multi-series charts
 line: Compare several sets of numbers
+search: Multi-series charts for several data sets
 description: Compare two or more sets of numbers over the same labels, as columns or as lines. Includes how to shape the data for several series.
 ---
 

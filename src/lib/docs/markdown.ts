@@ -1,4 +1,7 @@
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { PLAYGROUNDS, PLAYGROUNDS_TAGLINE, PLAYGROUNDS_TITLE } from "@/lib/integrations/playgrounds";
+import { sourceMarkdown } from "@/lib/data-sources/markdown";
+import { integrationMarkdown } from "@/lib/integrations/markdown";
 import { API_PAGES, getApiPage, signature, type ApiField } from "@/lib/docs/api";
 import { landingGroups } from "@/lib/docs/nav";
 import { DOCS_ROOT, docHref, OUTLINE, sectionHref, settingsHref } from "@/lib/docs/outline";
@@ -7,7 +10,7 @@ import { placeOf, settingGroups, SETTING_TYPES, findSetting, type Setting } from
 import { settingsPageOf } from "@/lib/docs/setting-types";
 import { describeDoc } from "@/lib/docs/describe";
 import { DOC_FRAMEWORKS } from "@/lib/docs/frameworks";
-import { DOCS_DESCRIPTION, DOCS_TITLE } from "@/lib/docs/home";
+import { DOCS_TITLE } from "@/lib/docs/home";
 import { chartParts, infoOf, partsOf, programTabs, type Part } from "@/lib/docs/render";
 import { settingsDescription, settingsTitle, TYPE_GROUPS } from "@/lib/docs/type-names";
 import { fence, heading, inline, link, section, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
@@ -34,6 +37,8 @@ function plainFence(info: string, code: string, site: MarkdownSite): string {
     return [...lines.map((setting) => settingLine(setting, site)), "", link("All settings", site.url(`${settingsHref(settingsPageOf(type))}.md`))].join("\n");
   }
   if (lang === "tiles") return absolute(code.replace(/^(\s*- \[[^\]]+\]\([^)]+\))\s+/gm, "$1: "), site);
+  if (lang === "source") return sourceMarkdown([...flags][0], site);
+  if (lang === "integration") return integrationMarkdown([...flags][0], site);
   if (flags.has("program")) return programTabs({ title: "", source: code, height: 400 }).map((tab) => `${tab.label}, \`${tab.title}\`:\n\n${fence(tab.lang, tab.code)}`).join("\n\n");
   if (flags.has("parts")) return chartParts(code).parts.map(({ name, href, text }, i) => absolute(`${i + 1}. ${href ? `[${name}](${href})` : `**${name}**`} ${text}`, site)).join("\n");
   const block = fence(lang || "text", code);
@@ -78,7 +83,7 @@ function settingsTwin(type: string, site: MarkdownSite): string {
 }
 
 function homeTwin(site: MarkdownSite): string {
-  return twin({ title: DOCS_TITLE, description: DOCS_DESCRIPTION, path: DOCS_ROOT, type: "docs" }, site, [DOCS_DESCRIPTION, "", back(DOCS_ROOT, site)], [
+  return twin({ title: DOCS_TITLE, description: DESCRIPTIONS[DOCS_ROOT], path: DOCS_ROOT, type: "docs" }, site, [DESCRIPTIONS[DOCS_ROOT], "", back(DOCS_ROOT, site)], [
     section(PLAYGROUNDS_TITLE, `${PLAYGROUNDS_TAGLINE}. Every one opens the same example, and the buttons are on the live page.`, "", ...PLAYGROUNDS.map(({ name }) => `- ${name}`)),
     ...DOC_SECTIONS.map(({ section: { label, about }, pages }) => section(label, about, "", ...pages.map((page) => pageLine(page, site)))),
   ]);
@@ -91,10 +96,10 @@ function settingsIndexTwin(site: MarkdownSite): string {
 
 const pageLine = ({ label, path }: { label: string; path: string }, site: MarkdownSite) => `- ${twinLink(label, path, site)}: ${inline(describeDoc(path))}`;
 
-function landingTwin({ slug, label, about }: (typeof OUTLINE)[number], site: MarkdownSite): string {
+function landingTwin({ slug, label, about, description }: (typeof OUTLINE)[number], site: MarkdownSite): string {
   const path = sectionHref(slug);
   const groups = landingGroups(slug);
-  return twin({ title: label, description: about, path, type: "docs" }, site, [about, "", back(path, site)], groups.map((group) => section(group.label, ...group.pages.map((page) => pageLine(page, site)))));
+  return twin({ title: label, description, path, type: "docs" }, site, [about, "", back(path, site)], groups.map((group) => section(group.label, ...group.pages.map((page) => pageLine(page, site)))));
 }
 
 /** The twin of any docs page, by its address without the base path, or null for one that isn't written. */

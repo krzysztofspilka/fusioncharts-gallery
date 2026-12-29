@@ -1,6 +1,7 @@
 ---
 title: TypeScript
 line: Types for your charts and your data
+search: TypeScript types for charts and their data
 description: Get types for charts, data, events and components, and add the ones the FusionCharts package leaves out.
 ---
 

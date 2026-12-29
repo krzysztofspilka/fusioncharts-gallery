@@ -76,7 +76,7 @@ It counts what each file in `src/lib/comparisons/libraries/` names in `packages`
 
 ### Data sources
 
-The Data sources catalog in `src/lib/data-sources/` is written by hand: no script fills it. Every tile links to official documentation, and a tile that says Built in or Add-on links to the FusionCharts page that proves it. Check the links at least twice a year.
+The list of every data source, `src/content/docs/data/sources.md`, is written by hand: no script fills it. It links to the guide for each source, or to the official page of a service. Check those links at least twice a year.
 
 The dashboards' files are in `src/components/dashboards/`. Each script's header says more: what it checks, its tolerances and its sources' terms. `docs/real-world-data/dashboards.md` says what each dashboard shows.
 

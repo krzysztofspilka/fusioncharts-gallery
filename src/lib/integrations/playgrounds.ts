@@ -3,7 +3,7 @@ import { join } from "node:path";
 import lz from "lz-string";
 
 /**
- * The playgrounds on top of the Integrations page. Every one opens the same small FusionCharts example, which a reader
+ * The playgrounds on the home page of the docs. Every one opens the same small FusionCharts example, which a reader
  * can change at once. Its three files are in `starters/playgrounds/`, and the page sends them along in a plain form, as
  * each service's own documentation describes. So nothing is stored in anyone's account, and the page needs no script.
  */

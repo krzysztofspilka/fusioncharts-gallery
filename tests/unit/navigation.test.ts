@@ -15,8 +15,7 @@ describe("site sections", () => {
     expect(sectionOf("/demos/dashboards")).toBe("dashboards");
     expect(sectionOf("/demos/dashboards/trading-desk")).toBe("dashboards");
     expect(sectionOf("/comparisons")).toBe("comparisons");
-    expect(sectionOf("/data-sources")).toBe("data-sources");
-    expect(sectionOf("/integrations/zustand")).toBe("integrations");
+    expect(sectionOf("/docs/integrations/zustand")).toBe("docs");
     expect(sectionOf("/docs/charts/radar")).toBe("docs");
   });
 
@@ -25,7 +24,7 @@ describe("site sections", () => {
   });
 
   it("links each section's home to its overview", () => {
-    expect(Object.values(SECTION_HOME).map((h) => h.href)).toEqual(["/demos/charts", "/demos/stock", "/demos/maps", "/demos/dashboards", "/comparisons", "/data-sources", "/integrations", "/docs"]);
+    expect(Object.values(SECTION_HOME).map((h) => h.href)).toEqual(["/demos/charts", "/demos/stock", "/demos/maps", "/demos/dashboards", "/comparisons", "/docs"]);
   });
 });
 

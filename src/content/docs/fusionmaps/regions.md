@@ -1,7 +1,8 @@
 ---
 title: Regions and IDs
 line: Find the id of any region
-description: Find the id of any region on any map, and give regions ids and names of your own.
+search: Find the ID of any country or state on a map
+description: Look up the ID of any country, state or county on any FusionMaps map, and give regions IDs and names of your own.
 ---
 
 Every region on a map has an id and a name. Your data uses the id to say which region a value belongs to. Each map has its own set, so the ids of one map don't fit another.

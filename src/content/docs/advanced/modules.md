@@ -1,6 +1,7 @@
 ---
 title: Packages and modules
 line: Find the module that draws your chart
+search: Packages and modules for each chart type
 description: Find the package and the module that draws each chart type, for bundlers and for script tags, and the modules that add more.
 ---
 

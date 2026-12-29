@@ -1,6 +1,7 @@
 ---
 title: Test your charts
 line: Check that everyone can use your charts
+search: Test the accessibility of your charts
 description: Check by hand whether readers can use a chart, add an automatic test, and learn what each of the two finds.
 ---
 

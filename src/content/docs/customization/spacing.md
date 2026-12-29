@@ -1,6 +1,7 @@
 ---
 title: Spacing
 line: Set the space around and inside a chart
+search: Chart margins, padding and column gaps
 description: Set the space around a chart, between its parts and between its columns, and line up several charts on a page.
 ---
 

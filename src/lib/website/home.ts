@@ -11,7 +11,7 @@ import type { WebsitePage } from "@/lib/website/types";
 export const HOME: WebsitePage = {
   path: ROUTES.home,
   title: "Home",
-  description: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions.",
+  description: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions. See over 100 chart types and 2,000 maps.",
   hero: {
     heading: "The most complete data visualization for AI-driven web apps",
     line: "A JavaScript library for dashboards that make complex data clear, so your business can make better decisions. Available for React, Angular, modern technologies and AI agents.",
@@ -112,7 +112,7 @@ export const HOME: WebsitePage = {
 export const PRODUCTS: WebsitePage = {
   path: ROUTES.products,
   title: "Products",
-  description: "Six products in one suite: charts, maps, time series, gauges, statistical charts and whole-dashboard export.",
+  description: "Meet the six products in the FusionCharts suite, from JavaScript charts to PDFs of a whole dashboard. One license covers them all.",
   hero: {
     heading: "One suite for every chart you need",
     line: "Six products come in every plan, and they all work the same way.",
@@ -173,8 +173,8 @@ export const PRODUCTS: WebsitePage = {
       id: "beside",
       heading: "Works with what you have",
       items: [
-        { title: "Your framework", text: "There are wrappers for popular frameworks such as React and Angular. Plain JavaScript works too.", link: { label: "Browse integrations", href: ROUTES.integrations } },
-        { title: "Your data", text: "Load it from a file, an address or a live feed.", link: { label: "Browse data sources", href: ROUTES.dataSources } },
+        { title: "Your framework", text: "There are wrappers for popular frameworks such as React and Angular. Plain JavaScript works too.", link: { label: "See all frameworks", href: `${ROUTES.docs}/frameworks` } },
+        { title: "Your data", text: "Load it from a file, an address or a live feed.", link: { label: "Find your data source", href: `${ROUTES.docs}/data/sources` } },
         { title: "Your brand", text: "Set your colors once in the Theme Editor, and export them as a theme.", link: { label: "Open the Theme Editor", href: ROUTES.themeEditor } },
         { title: "Your tables", text: "FusionGrid puts a data table beside your charts, fed by the same data. It has a license of its own.", link: { label: "Meet FusionGrid", href: ROUTES.fusionGrid } },
       ],

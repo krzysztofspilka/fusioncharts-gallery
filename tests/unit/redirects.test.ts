@@ -5,7 +5,8 @@ import { FUSIONCHARTS_REDIRECTS } from "@/lib/redirects/fusioncharts";
 import { GET, netlifyRedirects } from "@/lib/edge/netlify-redirects";
 import { CHARTS, chartHref, groupsIn } from "@/lib/catalog";
 import { dashboardCategoryHref, DASHBOARDS, dashboardHref } from "@/lib/dashboards";
-import { DATA_SOURCE_PAGES, dataSourceHref } from "@/lib/data-sources/pages";
+import { SOURCE_SLUGS, sourceHref } from "@/lib/data-sources/cards";
+import { INTEGRATIONS, integrationHref } from "@/lib/integrations";
 import { isSitePage, SITE_PAGES } from "@/lib/discovery/pages";
 import mapCatalog from "@/lib/map-catalog.json";
 import { mapHref } from "@/lib/map-selection";
@@ -22,7 +23,7 @@ const pathOf = (address: string) => address.split(/[?#]/)[0];
 const isFolder = ({ from }: Redirect) => from.endsWith("/*");
 const targetsOf = (r: Redirect) => [r.to, r.withQuery?.to].filter((to): to is string => to !== undefined);
 
-/** Every address that opens one of our galleries at a group, a category or a map. */
+/** Every address that opens a page at a place of its own: a gallery at a group, a category or a map, or a guide at a live card. */
 const OPENED = new Set([
   ...groupsIn("charts").map((group) => `${ROUTES.charts}#${group.id}`),
   ...groupsIn("stock").map((group) => `${ROUTES.stock}#${group.id}`),
@@ -30,6 +31,8 @@ const OPENED = new Set([
   ...mapCatalog.map(([alias]) => mapHref(alias)),
   // The rule for the old map sheets passes the name of the map on.
   mapHref(":splat"),
+  // `data-sources.test.ts` checks that each section is there.
+  ...SOURCE_SLUGS.map(sourceHref),
 ]);
 
 /** True for a page the site has. The rule for a folder names its section. */
@@ -71,7 +74,7 @@ describe("redirects from old addresses", () => {
     expect([...new Set(outside)].sort()).toEqual(["https://www.ideracorp.com/Legal/PrivacyPolicy"]);
   });
 
-  it("opens a gallery only on a group, a category or a map it has", () => {
+  it("opens a page only at a group, a category, a map or a card it has", () => {
     const opened = REDIRECTS.map((r) => r.to).filter((to) => to.startsWith("/") && /[?#]/.test(to));
     expect(opened.length).toBeGreaterThan(20);
     for (const to of opened) expect(OPENED.has(to), to).toBe(true);
@@ -103,10 +106,16 @@ describe("redirects from old addresses", () => {
     expect(to.get("/lens")).toBe(ROUTES.products);
   });
 
-  it("sends Connectors, the first name of Data sources, to the same page under the new one", () => {
+  it("sends the former Data sources and Integrations sections to the docs", () => {
     const to = new Map(REDIRECTS.map((r) => [r.from, r.to]));
-    expect(to.get("/connectors")).toBe(ROUTES.dataSources);
-    for (const page of DATA_SOURCE_PAGES) expect(to.get(`/connectors/${page.slug}`)).toBe(dataSourceHref(page.slug));
+    for (const root of ["/data-sources", "/connectors"]) {
+      expect(to.get(root)).toBe("/docs/data/sources");
+      for (const slug of SOURCE_SLUGS) expect(to.get(`${root}/${slug}`)).toBe(sourceHref(slug));
+    }
+    expect(to.get("/integrations")).toBe("/docs/integrations");
+    for (const { slug } of INTEGRATIONS) expect(to.get(`/integrations/${slug}`)).toBe(integrationHref(slug));
+    expect(to.get("/integrations/rails")).toBe("/docs/frameworks/ruby-on-rails");
+    expect(to.get("/integrations/prisma")).toBe("/docs/integrations/prisma");
   });
 });
 

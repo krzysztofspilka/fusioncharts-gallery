@@ -1,4 +1,3 @@
-import { aboutTitle, type About, type AboutKind } from "@/lib/about";
 import { markdownPathFor } from "@/lib/markdown/paths";
 
 /**
@@ -84,11 +83,6 @@ export function heading(level: 2 | 3, text: string): string {
 
 export function section(title: string, ...lines: string[]): string[] {
   return [heading(2, title), "", ...lines];
-}
-
-/** The text under a data source's or an integration's demo, as `ExampleText.astro` lays it out. */
-export function aboutSection(kind: AboutKind, about: About): string[] {
-  return [...section(aboutTitle(kind), about.what, "", about.gain, ""), ...section("Where it works best", ...points(about.bestFor))];
 }
 
 /** Points written as "Name: what it is", with the name in bold. */

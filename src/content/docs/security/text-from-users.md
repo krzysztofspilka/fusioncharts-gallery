@@ -1,6 +1,7 @@
 ---
 title: Text and links from users
 line: Show text from other people safely
+search: Prevent XSS in chart text and links
 description: How charts treat text and links that come from other people, and how to clean them before a chart shows them.
 ---
 

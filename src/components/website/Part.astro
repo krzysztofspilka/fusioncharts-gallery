@@ -12,6 +12,7 @@ import { Industries } from "@/components/website/Industries";
 import Mosaic from "@/components/website/Mosaic.astro";
 import Pattern from "@/components/website/Pattern.astro";
 import Points from "@/components/website/Points.astro";
+import Proof from "@/components/website/Proof.astro";
 import Signs from "@/components/website/Signs.astro";
 import { Workbench } from "@/components/website/Workbench";
 import { FusionChart } from "@/components/charts/FusionChart";
@@ -21,6 +22,7 @@ import MiniChart from "@/components/data-stories/MiniChart.astro";
 import { storyCard } from "@/lib/data-stories/cards";
 import { ROUTES } from "@/lib/routes";
 import { toneAt, type Pattern as Kind, type Tone } from "@/lib/website/tones";
+import { RATINGS } from "@/lib/website/proof";
 import type { Part } from "@/lib/website/types";
 
 /** One part of a website page. A soft ground takes the color of its tone, and a pattern stands on it. */
@@ -155,13 +157,14 @@ const plain = part.kind === "path" || part.kind === "timeline";
         {part.kind === "numbers" && <div class="web-number-brands"><Brands names={part.brands} size={2.4} single /></div>}
         {part.kind === "points" && <Points items={part.items} />}
         {part.kind === "signs" && <Signs items={part.items} />}
+        {part.kind === "quotes" && part.rated && <Proof facts={RATINGS} />}
         {part.kind === "quotes" && (
-          <ul class="web-quotes">
-            {part.items.map(({ text, name, from }, i) => (
+          <ul class="web-quotes" data-count={part.items.length}>
+            {part.items.map(({ text, name, from, link }, i) => (
               <li data-tone={toneAt(i)}>
                 <figure>
                   <blockquote>{text}</blockquote>
-                  <figcaption><strong>{name}</strong><span>{from}</span></figcaption>
+                  <figcaption><strong>{name}</strong><span>{from}</span>{link && <Button action={link} look="words" />}</figcaption>
                 </figure>
               </li>
             ))}

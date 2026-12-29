@@ -15,7 +15,7 @@ const map = (slug: string, label = "Try it"): Action => ({ label, href: mapDemoH
 export const FUSIONCHARTS: WebsitePage = {
   path: ROUTES.fusionCharts,
   title: "FusionCharts",
-  description: "Over 100 chart types for web and mobile apps, from a simple column to a Sankey, all set up the same way.",
+  description: "Over 100 chart types for web and mobile apps, from a simple column to a Sankey, all set up the same way. Draw your first one in minutes.",
   hero: {
     heading: "Every chart your app needs",
     line: "Pick from over 100 types. They all read the same JSON, and they all look like one family.",
@@ -89,7 +89,7 @@ new FusionCharts({
       heading: "Fits the stack you have",
       text: "Each of these has a guide and a live demo.",
       names: ["React", "Angular", "Vue", "Svelte", "jQuery", "Ember", "React Native", "Blazor", "PHP", "Java", "ASP.NET", "Django", "Ruby on Rails"],
-      link: { label: "Browse all integrations", href: ROUTES.integrations },
+      link: { label: "See all frameworks", href: `${ROUTES.docs}/frameworks` },
     },
     {
       kind: "quote",
@@ -109,7 +109,7 @@ new FusionCharts({
 export const FUSIONSTOCK: WebsitePage = {
   path: ROUTES.fusionStock,
   title: "FusionStock",
-  description: "FusionStock draws prices the way traders read them, and any other time series, and stays quick with millions of points.",
+  description: "FusionStock draws prices the way traders read them, and any other time series, and stays quick with millions of points. See 53 live examples.",
   hero: {
     heading: "Stock charts traders already know",
     line: "Draw prices the way trading apps do, with the indicators people look for first.",
@@ -184,7 +184,7 @@ export const FUSIONSTOCK: WebsitePage = {
 export const FUSIONMAPS: WebsitePage = {
   path: ROUTES.fusionMaps,
   title: "FusionMaps",
-  description: "Over 2,000 maps that take their color from your data, from the whole world to a single county.",
+  description: "Over 2,000 maps that take their color from your data, from the whole world to a single county. Try a live one here, or browse them all.",
   hero: {
     heading: "Put your data on the map",
     line: "Over 2,000 maps are ready to draw, from the whole world to a single county.",
@@ -233,7 +233,7 @@ export const FUSIONMAPS: WebsitePage = {
 export const FUSIONGRID: WebsitePage = {
   path: ROUTES.fusionGrid,
   title: "FusionGrid",
-  description: "FusionGrid is a JavaScript data grid that reads the same data as your charts, with sorting and search built in.",
+  description: "FusionGrid is a JavaScript data grid that reads the same data as your charts, with sorting and search built in. Try it live here.",
   hero: {
     heading: "The table that goes with your charts",
     line: "FusionGrid is a data grid that reads the same data table as your charts.",
@@ -315,7 +315,7 @@ grid.render();`,
 export const FUSIONEXPORT: WebsitePage = {
   path: ROUTES.fusionExport,
   title: "FusionExport",
-  description: "FusionExport turns a whole live dashboard into a PDF or an image, on your own servers and on your schedule.",
+  description: "FusionExport turns a whole live dashboard into a PDF or an image, on your own servers and on your schedule. It works with any JavaScript chart library.",
   hero: {
     heading: "Your whole dashboard, in one file",
     line: "FusionExport turns a live dashboard into a PDF or an image, just as people see it.",

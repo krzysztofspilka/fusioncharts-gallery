@@ -1,6 +1,7 @@
 ---
 title: Events
 line: Run your code when a reader uses a chart
+search: Chart events: run code on a click or hover
 description: Run your own code when someone clicks a column or uses the legend, and know what each event tells you.
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Blazor
 line: FusionCharts in a Blazor app
+search: Blazor charts with a component in C#
 description: Add FusionCharts to a Blazor app with a component of your own, feed it from C#, and send clicks back to your code.
 ---
 
@@ -405,6 +406,13 @@ The component in this guide needs less code for each chart, and follows your dat
 
 Set your key in a small script after the library. [License](/docs/getting-started/license) shows the call.
 
+## A finished app to start from
+
+This app draws its chart from one C# component, and a click changes the scale to steps of ten. Its pages were saved from the project's own server. Take every file from the Code tab.
+
+```integration blazor
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -423,5 +431,4 @@ Set your key in a small script after the library. [License](/docs/getting-starte
 - [ASP.NET](/docs/frameworks/aspnet) Razor Pages, MVC and Web Forms.
 - [FusionCharts.NET](/docs/dotnet/overview) Charts from lists and tables in C#.
 - [Update data](/docs/data/update) What happens when the data changes.
-- [Blazor playground](/integrations/blazor) A small app to open and change.
 ```

@@ -1,6 +1,7 @@
 ---
 title: Spline and step line charts
 line: Join points with curves or steps
+search: Spline and step line charts in JavaScript
 description: Join your points with a smooth curve or with steps. Includes when each one is right, and when it misleads readers.
 ---
 

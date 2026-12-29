@@ -1,6 +1,7 @@
 ---
 title: LED gauge
 line: A level as a row of lights
+search: LED gauges: a level as a row of lights
 description: Show a level as a row of lights, like the meter on a sound system, lying or upright, and change it from code.
 ---
 

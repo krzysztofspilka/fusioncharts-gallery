@@ -1,6 +1,7 @@
 ---
 title: Time navigator
 line: Choose the dates a chart opens with
+search: Set the dates a time series opens with
 description: Choose the dates a FusionStock chart opens with, move the view from your page, and show or hide the navigator.
 ---
 

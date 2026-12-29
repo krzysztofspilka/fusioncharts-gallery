@@ -1,6 +1,7 @@
 ---
 title: Requests and your data
 line: What a chart sends, and how to stop it
+search: Does a chart send data? Every request listed
 description: Every request a chart can make and what it sends. How to stop them, and the answers for a privacy review.
 ---
 

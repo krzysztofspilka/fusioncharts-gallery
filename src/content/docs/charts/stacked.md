@@ -1,6 +1,7 @@
 ---
 title: Stacked charts
 line: Show how parts add up to a total
+search: Stacked column and bar charts, with groups
 description: Show how parts add up to a total with stacked columns or bars, as amounts or as shares of 100%, and put stacks in groups.
 ---
 

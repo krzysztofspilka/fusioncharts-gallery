@@ -1,6 +1,7 @@
 ---
 title: Load data from a URL
 line: Fetch your numbers from an API or a file
+search: Load chart data from an API or a file
 description: Fetch your numbers from an API or a file, and tell readers when they are loading or when a request fails.
 ---
 
@@ -263,6 +264,30 @@ The `AbortController` cancels the old request when a new one starts. Someone who
 
 [Update the data](/docs/data/update) has more on changing a chart that is on the page. For numbers that change every few seconds, see [live data](/docs/interactivity/live-data).
 
+### Let readers pick the fields
+
+An API uses names of its own, such as `region` and `revenue`. You map one field to `label` and another to `value`, so you can let readers choose which. Edit the records in this example, or pick another field for the chart.
+
+```source json-in-another-structure
+```
+
+### Ask an OData service
+
+OData is a standard for asking a service for data through its address. You name the fields and the filter in the address, and the service sends back only those rows, as JSON. Pick a query to see its rows as a chart.
+
+```source odata
+```
+
+### Read an older JSONP service
+
+Some old services answer with a script instead of JSON, because browsers once blocked data from another domain. The script calls a function on your page and hands it the object. Load one of the sample files to see it work.
+
+```source jsonp
+```
+
+> [!WARNING]
+> A JSONP answer is code that runs on your page. Use it only with a service you trust, and use `fetch` everywhere else.
+
 ## Let the chart fetch a finished file
 
 If the server returns a whole `dataSource`, settings included, the chart can load it by itself. Such a file looks like this:
@@ -308,7 +333,15 @@ What the chart says after a failed request depends on the reason:
 
 [Messages](/docs/customization/messages) shows how to style these texts.
 
-If your server writes XML, set `dataFormat` to `"xmlurl"`.
+Pick a file in this example, and the chart fetches it by itself:
+
+```source json-by-url
+```
+
+If your server writes XML, set `dataFormat` to `"xmlurl"`. The files behind this chart hold XML:
+
+```source xml-by-url
+```
 
 ### Load the file again
 

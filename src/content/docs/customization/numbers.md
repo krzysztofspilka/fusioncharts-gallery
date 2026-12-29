@@ -1,6 +1,7 @@
 ---
 title: Number formats
 line: Write numbers the way readers expect
+search: Format chart numbers: units and decimals
 description: Add units, set decimals, shorten large numbers to K and M, and write numbers the way your readers' country does.
 ---
 

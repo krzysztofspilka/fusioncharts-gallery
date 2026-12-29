@@ -21,7 +21,7 @@ const priceRow = (name: string) => {
 export const ENTERPRISE: WebsitePage = {
   path: ROUTES.enterprise,
   title: "Enterprise",
-  description: "How FusionCharts meets the needs of a large company, from security and license terms to accessibility, support and upgrades.",
+  description: "How FusionCharts meets the needs of a large company, from a security review to yearly upgrades. Pick your team, and start with its questions.",
   hero: {
     heading: "Charts your whole company can approve",
     line: "Get the answers your reviewers need, from people who help you through the process.",
@@ -141,7 +141,7 @@ export const ENTERPRISE: WebsitePage = {
 export const SECURITY: WebsitePage = {
   path: ROUTES.security,
   title: "Security",
-  description: "How FusionCharts handles your data, how it is built and tested, and the security papers you can read or request.",
+  description: "See how FusionCharts handles your data, and which security papers you can read today. Charts draw in the browser, so drawing one sends us nothing.",
   hero: {
     heading: "Your data stays in your app",
     line: "FusionCharts draws in the browser, from data your app already has. Drawing a chart sends us nothing.",
@@ -239,7 +239,7 @@ const a11y = (place: string, label: string) => docs("accessibility", place, labe
 export const ACCESSIBILITY: WebsitePage = {
   path: ROUTES.accessibility,
   title: "Accessibility",
-  description: "Keyboard control, screen reader text and accessible colors for FusionCharts, and which charts and readers they cover.",
+  description: "Which FusionCharts charts work with a keyboard, and which screen readers read them aloud. Built to follow Section 508 and WCAG 2.0.",
   hero: {
     heading: "Charts everyone can read",
     line: "Add one extension, and a chart works from the keyboard and describes itself to screen readers.",
@@ -367,7 +367,7 @@ export const ACCESSIBILITY: WebsitePage = {
 export const SUPPORT: WebsitePage = {
   path: ROUTES.support,
   title: "Support and maintenance",
-  description: "What support and maintenance come with a FusionCharts plan, what Platinum Support adds, and where to get help.",
+  description: "What support comes with each FusionCharts plan, and what Platinum Support adds. Compare Standard and Platinum side by side.",
   hero: {
     heading: "Help from people who know charts",
     line: "Support and updates come with every plan you buy.",
@@ -440,7 +440,7 @@ export const SUPPORT: WebsitePage = {
 export const LICENSING: WebsitePage = {
   path: ROUTES.licensing,
   title: "Licensing",
-  description: "The FusionCharts license agreement in plain words: what you can do, what we promise and how renewal works.",
+  description: "The FusionCharts license agreement in plain words, from what you can build to how renewal works. The full agreements are one click away.",
   hero: {
     heading: "The agreement, in plain words",
     line: "A short guide for busy people. The signed agreement is the one that counts.",
@@ -514,7 +514,7 @@ export const LICENSING: WebsitePage = {
 export const RELEASES_PAGE: WebsitePage = {
   path: ROUTES.releases,
   title: "Releases",
-  description: "What changed in each recent FusionCharts release, and how to move to the latest one.",
+  description: "What changed in each recent FusionCharts release, and how to move to the latest one. Each release has its date and its main changes.",
   hero: {
     heading: "Every release, step by step",
     line: "What changed, and what it means for your charts.",

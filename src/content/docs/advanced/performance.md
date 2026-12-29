@@ -1,6 +1,7 @@
 ---
 title: Performance
 line: Find out why a chart is slow, and fix it
+search: Chart performance: make a slow chart fast
 description: Find out why a chart is slow, pick a chart type that takes your number of points, and update a chart without replacing it.
 ---
 

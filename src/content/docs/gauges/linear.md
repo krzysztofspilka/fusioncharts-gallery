@@ -1,6 +1,7 @@
 ---
 title: Linear gauge
 line: A value on a straight scale
+search: Linear gauge with ranges and pointers
 description: Show a value on a straight scale with colored ranges and one or more pointers that you can move from code.
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Markers and zones
 line: Mark events and limits
+search: Mark events and limits on a time series
 description: Mark events and periods on a FusionStock chart, and draw lines and bands at fixed values such as a limit or a goal.
 ---
 

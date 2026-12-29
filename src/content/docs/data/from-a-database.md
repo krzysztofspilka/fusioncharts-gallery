@@ -1,6 +1,7 @@
 ---
 title: Load data from a database
 line: From a SQL query to a chart
+search: Make a chart from a SQL database query
 description: Turn a SQL query into a chart, with a small endpoint that returns rows as JSON and a page that draws them.
 ---
 

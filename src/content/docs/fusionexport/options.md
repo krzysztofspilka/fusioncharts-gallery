@@ -1,6 +1,7 @@
 ---
 title: Options
 line: Every option of the server and its clients
+search: Every FusionExport option in one place
 description: Every option of the FusionExport server and its clients, with the value each one starts with and the HTTP address.
 ---
 

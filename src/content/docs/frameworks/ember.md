@@ -1,6 +1,7 @@
 ---
 title: Ember
 line: FusionCharts in an Ember app
+search: Ember charts that follow tracked fields
 description: Add FusionCharts to an Ember app with one short modifier that keeps each chart in step with your tracked fields.
 ---
 
@@ -301,6 +302,13 @@ ember install @ember/optional-features
 ember feature:enable jquery-integration
 ```
 
+## A finished app to start from
+
+Pick a year in this app to see which country grew the most. Take every file from the Code tab.
+
+```integration ember
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -317,5 +325,4 @@ ember feature:enable jquery-integration
 - [Update data](/docs/data/update) What happens when the data changes.
 - [Events](/docs/interactivity/events) Every event and what it tells you.
 - [Install FusionCharts](/docs/getting-started/quick-start) Which parts to load for which chart.
-- [Ember playground](/integrations/ember) A small app to open and change.
 ```

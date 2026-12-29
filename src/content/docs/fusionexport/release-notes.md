@@ -1,6 +1,7 @@
 ---
 title: Release notes
 line: What changed in each version
+search: FusionExport release notes, by version
 description: What changed in each version of FusionExport, for the server, the command line and the clients for your language.
 ---
 

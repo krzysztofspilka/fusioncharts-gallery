@@ -3,16 +3,12 @@ import { join } from "node:path";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import { describe, expect, it } from "vitest";
-import { searchPages } from "@/components/site/command-search";
-import { aboutTitle } from "@/lib/about";
 import { snippetFiles, sourceInstallSteps } from "@/lib/chart-export";
-import { DATA_SOURCES_DESCRIPTION, DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE, searchText } from "@/lib/data-sources";
 import { CSV_DEFAULTS, decodeCsv, detectDelimiter, detectEncoding, encodeCsv, parseCsv, withDecimalComma } from "@/lib/data-sources/csv";
 import type { CsvSetup } from "@/lib/data-sources/csv-setup";
-import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
 import { demoLook, jsonWithLook, timeLook, xmlWithLook } from "@/lib/data-sources/look";
-import { DATA_SOURCE_TWINS, dataSourcePageTwin, dataSourcesTwin } from "@/lib/data-sources/markdown";
-import { DATA_SOURCE_PAGE_PATHS, DATA_SOURCE_PAGES, PAGE_SLUGS, dataSourceHref, dataSourcePageDescription, dataSourcePageSeo, getDataSourcePage } from "@/lib/data-sources/pages";
+import { sourceMarkdown } from "@/lib/data-sources/markdown";
+import { SOURCE_SLUGS, sourceCard, sourceHref } from "@/lib/data-sources/cards";
 import {
   CSV_SAMPLE,
   CSV_SAMPLES,
@@ -48,152 +44,50 @@ import {
 } from "@/lib/data-sources/samples";
 import { dataSourceCode } from "@/lib/data-sources/sources";
 import { labelColumns, numberColumns, parseDelimited, pointsOf, pointsSource, recordsToTable, toNumber, toTabbed, toTable } from "@/lib/data-sources/tables";
-import { ROUTE_INFO, type Route } from "@/lib/data-sources/types";
-import { SITE_PAGES, isSitePage } from "@/lib/discovery/pages";
-import { llmsTxt } from "@/lib/discovery/llms";
-import { docsPage } from "@/lib/redirects/docs-page";
 import { FEED_CONTENT_TYPE, FEED_PATH, FEED_SERIES, feedReading, feedResponse, feedValues } from "@/lib/edge/sample-feed";
-import { markdownFor } from "@/lib/markdown";
-import { MARKDOWN_PAGES, markdownPathFor } from "@/lib/markdown/paths";
-import { ROUTES } from "@/lib/routes";
-import { GET as feedEndpoint } from "@/pages/data-sources/feed.txt";
+import { DOC_PAGES, getDocPage } from "@/lib/docs/pages";
+import { renderDoc } from "@/lib/docs/render";
+import { docTwin } from "@/lib/docs/markdown";
+import { GET as feedEndpoint } from "@/pages/docs/data/feed.txt";
 import sampleFeed, { config as feedConfig } from "../../netlify/edge-functions/sample-feed";
-
-/** Every data source with its group, in the overview's order. */
-const ENTRIES = DATA_SOURCE_GROUPS.flatMap((group) => group.items.map((item) => ({ item, group })));
 
 const publicDir = join(process.cwd(), "public");
 const sampleText = (path: string) => readFileSync(join(publicDir, path), "utf8");
 
-/** FusionCharts' own pages: the only proof a tile may give for something FusionCharts does itself. */
-const isOwnPage = (url: string): boolean => {
-  const { hostname, pathname } = new URL(url);
-  return hostname === "fusioncharts.com" || hostname.endsWith(".fusioncharts.com") || (hostname === "github.com" && pathname.startsWith("/fusioncharts/"));
-};
-
 /**
- * Never three or more items in one sentence: a sentence has one comma at most. These are whole sentences, where a
- * comma may be followed by a pair, as in "it reads both, passed in or fetched", so the tiles' stricter rule stays theirs.
+ * Never three or more items in one sentence: a sentence has one comma at most.
  */
 function expectNoLists(text: string, where: string) {
   for (const sentence of text.split(/(?<=[.?!])\s+/)) expect(sentence.split(/,(?!\d)/).length, `${where}: ${sentence}`).toBeLessThanOrEqual(2);
   expect(text, where).not.toContain("·");
 }
 
-describe("data sources catalog", () => {
-  it("keeps the copy short and plain", () => {
-    // The page's one line, which its description, its twin and llms.txt repeat.
-    expect(DATA_SOURCES_TAGLINE).toBe("Create charts from data, whatever the source");
-    expect(DATA_SOURCES_DESCRIPTION).toBe(`${DATA_SOURCES_TAGLINE}.`);
-    for (const group of DATA_SOURCE_GROUPS) expect(group.title).not.toMatch(/[.·]$|·/);
-    for (const { item, group } of ENTRIES) {
-      const where = `${group.title}: ${item.name}`;
-      expect(item.how.length, where).toBeGreaterThan(0);
-      expect(item.how.length, where).toBeLessThanOrEqual(80);
-      expect(item.how, where).not.toMatch(/\.$/);
-      expect(item.how, where).not.toContain("·");
-      // Never three or more items in one sentence: no second comma, and no "a, b and c". A comma that joins two
-      // clauses, as in "it reads the file, and nothing leaves the page", is fine.
-      expect(item.how.split(",").length, where).toBeLessThanOrEqual(2);
-      expect(item.how, where).not.toMatch(/,(?! (and|or) ).* (and|or) /);
-      // Copy names no release number, so it never goes stale.
-      expect(item.how, where).not.toMatch(/\bv?\d+\.\d+/);
-      expect(item.name.trim(), where).toBe(item.name);
-      expect(item.via.length, where).toBeGreaterThan(0);
-      expect(item.via, where).not.toContain("·");
+describe("the live data source cards", () => {
+  it("sit once each in the guide and the section that cover them", () => {
+    expect(SOURCE_SLUGS).toHaveLength(21);
+    expect(new Set(SOURCE_SLUGS.map((slug) => sourceCard(slug).demo)).size).toBe(SOURCE_SLUGS.length);
+    const placed = DOC_PAGES.flatMap((page) => [...page.markdown.matchAll(/^```source (\S+)$/gm)].map(([, slug]) => [slug, page.path]));
+    expect(placed.map(([slug]) => slug).sort()).toEqual([...SOURCE_SLUGS].sort());
+    for (const [slug, path] of placed) {
+      const [guide, section] = sourceHref(slug).split("#");
+      expect(guide, slug).toBe(path);
+      const { headings } = renderDoc(getDocPage(path)!.markdown);
+      expect(headings.map(({ id }) => id), slug).toContain(section);
+      // The card stands under the heading its address names, before the next one.
+      const text = getDocPage(path)!.markdown;
+      const heading = headings.find(({ id }) => id === section)!;
+      const from = text.search(new RegExp(`^#{${heading.depth}} ${heading.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"));
+      const next = text.slice(from + 3).search(new RegExp(`^#{2,${heading.depth}} `, "m"));
+      const at = text.indexOf("```source " + slug + "\n") - from;
+      expect(at, slug).toBeGreaterThan(0);
+      if (next >= 0) expect(at, slug).toBeLessThan(next + 3);
     }
+    expect(() => sourceCard("no-such-source")).toThrow();
   });
 
-  it("links every tile to https documentation", () => {
-    for (const { item } of ENTRIES) expect(new URL(item.docs).protocol, item.name).toBe("https:");
-  });
-
-  it("says built in or add-on only with FusionCharts' own page as proof", () => {
-    for (const { item } of ENTRIES) {
-      if (item.route === "built-in" || item.route === "add-on") expect(isOwnPage(item.docs), item.name).toBe(true);
-    }
-  });
-
-  it("names each data source once, and never takes the sample feed's address", () => {
-    const names = ENTRIES.map((e) => e.item.name.toLowerCase());
-    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
-    expect(DATA_SOURCE_PAGE_PATHS).not.toContain(FEED_PATH);
-  });
-
-  it("gives each group a color no other has", () => {
-    expect(new Set(DATA_SOURCE_GROUPS.map((group) => group.tint)).size).toBe(DATA_SOURCE_GROUPS.length);
-  });
-
-  it("uses every route", () => {
-    for (const route of Object.keys(ROUTE_INFO) as Route[]) {
-      expect(ENTRIES.some((e) => e.item.route === route), route).toBe(true);
-      expect(ROUTE_INFO[route].label, route).not.toMatch(/\.$/);
-    }
-  });
-
-  it("gives the search box each data source's name, route and group in lower case", () => {
-    for (const { item, group } of ENTRIES) {
-      const text = searchText(item, group.title);
-      expect(text).toBe(text.toLowerCase());
-      for (const part of [item.name, group.title, ROUTE_INFO[item.route].label]) expect(text).toContain(part.toLowerCase());
-    }
-  });
-});
-
-describe("data source pages", () => {
-  /** The data sources, by name, in the overview's order. */
-  const WITH_PAGES = [
-    "JSON",
-    "XML",
-    "JSON by URL",
-    "XML by URL",
-    "Map data",
-    "Time-series table",
-    "Polling an address",
-    "Push from code",
-    "Live time-series rows",
-    "CSV",
-    "JSON in another structure",
-    "JSONP",
-    "HTML table",
-    "GeoJSON",
-    "TopoJSON",
-    "OData",
-    "CSV file on the server",
-    "JSON file on the server",
-    "Google Sheets, published",
-    "A file from disk",
-    "A paste from a spreadsheet",
-  ];
-
-  it("gives a page to every built-in way to read data, and to the sources a page most often reads itself", () => {
-    expect(DATA_SOURCE_PAGES.map((page) => page.item.name)).toEqual(WITH_PAGES);
-    expect(ENTRIES.map((e) => e.item.page)).toEqual(DATA_SOURCE_PAGES.map((page) => page.slug));
-    // Every tile of the two built-in groups has a page, and each of those pages is backed by FusionCharts' own docs.
-    const builtIn = ENTRIES.filter((e) => ["Built-in handling", "Live data"].includes(e.group.title));
-    expect(builtIn).toHaveLength(9);
-    for (const { item } of builtIn) expect(item.route, item.name).toBe("built-in");
-    // No page claims more than its tile does: the route stays the tile's own.
-    for (const page of DATA_SOURCE_PAGES) {
-      if (page.item.route === "built-in" || page.item.route === "add-on") expect(isOwnPage(page.item.docs), page.slug).toBe(true);
-      else expect(page.item.route, page.slug).toBe("browser");
-    }
-    expect(DATA_SOURCE_PAGES.filter((page) => page.item.route === "add-on").map((page) => page.demo)).toEqual(["server-csv", "server-json"]);
-  });
-
-  it("has content for each page's slug, and no content without a page", () => {
-    const slugs = DATA_SOURCE_PAGES.map((page) => page.slug);
-    expect(new Set(slugs).size).toBe(slugs.length);
-    expect([...PAGE_SLUGS].sort()).toEqual([...slugs].sort());
-    for (const slug of slugs) {
-      expect(slug).toMatch(/^[a-z][a-z0-9-]*[a-z0-9]$/);
-      expect(getDataSourcePage(slug)?.slug).toBe(slug);
-      expect(dataSourceHref(slug)).toBe(`${ROUTES.dataSources}/${slug}`);
-    }
-    expect(getDataSourcePage("no-such-page")).toBeUndefined();
-    expect(getDataSourcePage(undefined)).toBeUndefined();
-    // Each page runs its own demo.
-    expect(new Set(DATA_SOURCE_PAGES.map((page) => page.demo)).size).toBe(DATA_SOURCE_PAGES.length);
+  it("are all in the list of every data source", () => {
+    const list = getDocPage("/docs/data/sources")!.markdown;
+    for (const slug of SOURCE_SLUGS) expect(list, slug).toContain(`(${sourceHref(slug).split("#")[0]}`);
   });
 
   /** What a page's Code tab shows for plain JavaScript, or the files that run on a server. */
@@ -202,36 +96,20 @@ describe("data source pages", () => {
     return (source ? snippetFiles(source, "javascript") : server!).map((file) => file.code).join("\n");
   };
 
-  it("keeps each page's words short and plain", () => {
-    for (const page of DATA_SOURCE_PAGES) {
-      expectNoLists(page.try, page.slug);
-      expect(page.try, page.slug).toMatch(/^[A-Z].*\.$/);
-      expect(page.steps.length, page.slug).toBeGreaterThanOrEqual(2);
-      expect(page.steps.length, page.slug).toBeLessThanOrEqual(4);
-      const texts = [page.about.what, page.about.gain];
-      expect(page.about.what, page.slug).toMatch(/\ballows?\b/);
-      expect(page.about.gain, page.slug).toMatch(/\b(users|teams|developers|readers) can .* because /i);
-      for (const line of [...page.steps, ...texts]) {
-        expectNoLists(line, page.slug);
-        expect(line, page.slug).toMatch(/\.$/);
-        // Backticks come in pairs, as they mark code.
+  it("keep their words short and plain", () => {
+    for (const slug of SOURCE_SLUGS) {
+      const card = sourceCard(slug);
+      expectNoLists(card.try, slug);
+      expect(card.try, slug).toMatch(/^[A-Z].*\.$/);
+      for (const line of card.steps ?? []) {
+        expect(line, slug).toMatch(/\.$/);
         expect(line.split("`").length % 2, line).toBe(1);
-        expect(line, page.slug).not.toMatch(/\bv?\d+\.\d+/);
       }
-      for (const text of texts) {
-        expect(text.length, text).toBeLessThanOrEqual(260);
-        // At most three sentences each, so the text under a demo stays a short read.
-        expect(text.split(/(?<=[.?!])\s+/).length, text).toBeLessThanOrEqual(3);
-      }
-      expect(dataSourcePageDescription(page)).toBe(`${page.item.how}. ${page.try}`);
     }
-    // Every page says something of its own.
-    const texts = DATA_SOURCE_PAGES.flatMap(({ about: { what, gain } }) => [what, gain]);
-    expect(new Set(texts).size).toBe(texts.length);
   });
 
-  it("gives each page its code in every framework, without comments, and what to install", () => {
-    for (const { slug } of DATA_SOURCE_PAGES) {
+  it("have their code in every framework, without comments, and what to install", () => {
+    for (const slug of SOURCE_SLUGS) {
       for (const mode of ["light", "dark"] as const) {
         const { source, server, also, data } = dataSourceCode(slug, mode);
         // One or the other: a chart in the browser, or files that run on a server.
@@ -252,15 +130,15 @@ describe("data source pages", () => {
     }
   });
 
-  it("offers CodePen and StackBlitz only where the code needs nothing of this site", () => {
-    for (const { slug } of DATA_SOURCE_PAGES) {
+  it("offer CodePen and StackBlitz only where the code needs nothing of this site", () => {
+    for (const slug of SOURCE_SLUGS) {
       const { alone } = dataSourceCode(slug, "light");
-      if (alone) expect(code(slug), slug).not.toMatch(/\/data\/sources|\/data-sources\/|services\.example\.com|PUBLISHED_ID/);
+      if (alone) expect(code(slug), slug).not.toMatch(/\/data\/sources|\/docs\/data\/|services\.example\.com|PUBLISHED_ID/);
     }
-    expect(DATA_SOURCE_PAGES.filter(({ slug }) => dataSourceCode(slug, "light").alone)).toHaveLength(11);
+    expect(SOURCE_SLUGS.filter((slug) => dataSourceCode(slug, "light").alone)).toHaveLength(11);
   });
 
-  it("names in its code what each tile says the data source is used with", () => {
+  it("name in their code what the guide says the data source is used with", () => {
     expect(code("json")).toContain('dataFormat: "json"');
     expect(code("xml")).toContain('dataFormat: "xml"');
     expect(code("json-by-url")).toContain('dataFormat: "jsonurl"');
@@ -290,74 +168,23 @@ describe("data source pages", () => {
     expect(code("odata")).toContain(ODATA_QUERIES[1].address);
   });
 
-  it("hands a map its fetched values only once the map has drawn, as a map drops data that comes sooner", () => {
+  it("hand a map its fetched values only once the map has drawn, as a map drops data that comes sooner", () => {
     expect(code("geojson")).toMatch(/chart\.addEventListener\("rendered", \(\) => \{\s+fetch\(/);
   });
 
-  it("says plainly where a page does a named library's work itself, and where the drawing happens", () => {
-    // These tiles name a CSV library the site does not ship, so their pages say they parse with their own lines.
-    for (const slug of ["csv", "google-sheets-published", "file-from-disk"]) {
-      const page = getDataSourcePage(slug)!;
-      expect(page.steps.join(" "), slug).toContain("This page parses the sample with a few lines of its own.");
-      expect(page.steps.join(" "), slug).toContain("Papa Parse");
-    }
-    // The two .NET pages show C#, and say that their own chart is drawn in the browser.
+  it("say plainly where the drawing happens, and which sample is a saved file", () => {
+    // The two .NET cards show C#, and say that their own chart is drawn in the browser.
     for (const slug of ["csv-file-on-the-server", "json-file-on-the-server"]) {
-      const page = getDataSourcePage(slug)!;
       expect(dataSourceCode(slug, "light").server!.map((file) => file.name)).toEqual(["Default.aspx.cs", "Default.aspx"]);
       expect(code(slug)).toMatch(/new (Csv|Json)FileSource\(/);
       expect(code(slug)).toContain("model.DataSources.Add(source);");
-      expect(page.steps.join(" "), slug).toContain("The chart on this page is drawn in the browser");
+      expect(sourceCard(slug).steps!.join(" "), slug).toContain("The chart in this card is drawn in the browser");
     }
-    // The pages whose service is somewhere else say their sample is a saved file.
-    expect(getDataSourcePage("odata")!.steps.join(" ")).toContain("saved files in OData's JSON format");
-    expect(getDataSourcePage("google-sheets-published")!.try).toContain("saved copy of what a published sheet returns");
-  });
-
-  it("sizes each page's title and description for search results", () => {
-    const titles = new Set<string>();
-    for (const page of DATA_SOURCE_PAGES) {
-      const { title, description } = dataSourcePageSeo(page);
-      expect(title.length, title).toBeGreaterThanOrEqual(50);
-      expect(title.length, title).toBeLessThanOrEqual(60);
-      expect(title.startsWith(`FusionCharts | ${page.item.name}:`), title).toBe(true);
-      expect(description.length, description).toBeGreaterThanOrEqual(120);
-      expect(description.length, description).toBeLessThanOrEqual(160);
-      titles.add(title);
-    }
-    expect(titles.size).toBe(DATA_SOURCE_PAGES.length);
-  });
-
-  it("joins the sitemap, the Markdown twins, llms.txt and the command menu", async () => {
-    expect(DATA_SOURCE_PAGE_PATHS).toEqual(DATA_SOURCE_PAGES.map((page) => dataSourceHref(page.slug)));
-    const site = { url: (path: string) => `https://example.test${path}`, updated: "2026-01-01" };
-    const llms = llmsTxt(site.url);
-    for (const path of DATA_SOURCE_PAGE_PATHS) {
-      expect(isSitePage(path), path).toBe(true);
-      expect(MARKDOWN_PAGES, path).toContain(path);
-      expect(markdownPathFor(path)).toBe(`${path}.md`);
-      expect(await markdownFor(path, site), path).toBe(DATA_SOURCE_TWINS[path](site));
-      expect(llms).toContain(`](https://example.test${path}.md): `);
-    }
-    expect(llms).toContain(`[${DATA_SOURCES_TITLE}](https://example.test${ROUTES.dataSources}.md): ${DATA_SOURCES_TAGLINE}`);
-    // The overview comes first, then the pages in order.
-    const inOrder = [ROUTES.dataSources, ...DATA_SOURCE_PAGE_PATHS];
-    const at = SITE_PAGES.indexOf(ROUTES.dataSources);
-    expect(SITE_PAGES.slice(at, at + inOrder.length)).toEqual(inOrder);
-    expect(Object.keys(DATA_SOURCE_TWINS)).toEqual(inOrder);
-
-    // The command menu finds every page by its name, and by what its tile says it is used with.
-    for (const page of DATA_SOURCE_PAGES) {
-      const hit = searchPages(page.item.name).find((result) => result.id === `data-source-${page.slug}`);
-      expect(hit, page.slug).toEqual({ id: `data-source-${page.slug}`, label: page.item.name, hint: "Data source", href: dataSourceHref(page.slug) });
-    }
-    expect(searchPages("feeddata").map((result) => result.href)).toContain(dataSourceHref("push"));
-    expect(searchPages("data source").filter((result) => result.id.startsWith("data-source-"))).toHaveLength(DATA_SOURCE_PAGES.length);
-    expect(searchPages("zzzz-no-such-page")).toEqual([]);
+    expect(sourceCard("google-sheets-published").try).toContain("saved copy of what a published sheet returns");
   });
 });
 
-describe("data source pages: sample data", () => {
+describe("data source cards: sample data", () => {
   it("starts the JSON and XML pages from data a chart can read", () => {
     const json = JSON.parse(JSON_SAMPLE) as { chart: { caption: string }; data: { label: string; value: string }[] };
     expect(json.chart.caption).toMatch(/^Sample /);
@@ -565,7 +392,7 @@ describe("data source pages: sample data", () => {
   });
 });
 
-describe("data source pages: rows and columns the pages read themselves", () => {
+describe("data source cards: rows and columns the pages read themselves", () => {
   it("parses delimited text: quoted cells, doubled quotes, both line endings, and no empty rows", () => {
     expect(parseDelimited("a,b\n1,2\n")).toEqual([
       ["a", "b"],
@@ -692,7 +519,7 @@ describe("the CSV page's options", () => {
   });
 });
 
-describe("data source pages: the look added to the reader's data", () => {
+describe("data source cards: the look added to the reader's data", () => {
   it("names a theme and the whole palette, keeps room for the trial notice, and leaves the caption and export alone", () => {
     for (const mode of ["light", "dark"] as const) {
       const look = demoLook(mode);
@@ -772,12 +599,11 @@ describe("the sample feed a real-time chart polls", () => {
   });
 
   it("is served by the Astro endpoint and, live, by the edge function at the same address", async () => {
-    expect(FEED_PATH).toBe(`${ROUTES.dataSources}/feed.txt`);
+    expect(FEED_PATH).toBe("/docs/data/feed.txt");
     expect(feedConfig.path).toBe(FEED_PATH);
     expect(feedConfig.onError).toBe("bypass");
-    // The feed's address is not a page: it has no twin and stays out of the sitemap.
-    expect(isSitePage(FEED_PATH)).toBe(false);
-    expect(getDataSourcePage("feed.txt")).toBeUndefined();
+    // The feed's address is not a page of the guides beside it.
+    expect(getDocPage(FEED_PATH)).toBeUndefined();
 
     const live = sampleFeed(new Request(`https://example.test${FEED_PATH}?num=0.5`));
     expect(live?.headers.get("cache-control")).toBe("no-store");
@@ -792,54 +618,26 @@ describe("the sample feed a real-time chart polls", () => {
   });
 });
 
-describe("data sources Markdown twin", () => {
+describe("the cards in the docs' Markdown twins", () => {
   const site = { url: (path: string) => `https://example.test${path}`, updated: "2026-01-01" };
-  const twin = dataSourcesTwin(site);
-  const headings = (text: string) => text.split("\n").filter((line) => line.startsWith("## ")).map((line) => line.slice(3));
-  const rows = (text: string) => text.split("\n").filter((line) => /\[Docs\]\(https:\/\/[^)]+\) \|$/.test(line));
 
-  it("opens with the overview's own line, then has a table per group with a link to each live page's twin", () => {
-    expect(twin).toContain(`\n# ${DATA_SOURCES_TITLE}\n\n${DATA_SOURCES_TAGLINE}.\n`);
-    expect(twin).toContain(`\ndescription: "${DATA_SOURCES_DESCRIPTION}"\n`);
-    expect(headings(twin)).toEqual(DATA_SOURCE_GROUPS.map((group) => group.title));
-    expect(rows(twin)).toHaveLength(DATA_SOURCE_PAGES.length);
-    for (const page of DATA_SOURCE_PAGES) {
-      expect(twin).toContain(`| [${page.item.name.replace(/[[\]|*_`<>]/g, "\\$&")}](https://example.test${dataSourceHref(page.slug)}.md) | `);
-    }
-  });
-
-  it("writes a twin for each live page: its text, its code, what to try, and the other pages", () => {
-    for (const page of DATA_SOURCE_PAGES) {
-      const text = dataSourcePageTwin(page.slug, site);
-      const path = dataSourceHref(page.slug);
-      expect(text.startsWith("---\n")).toBe(true);
-      expect(text).toContain(`\nurl: "https://example.test${path}"\n`);
-      expect(text).toContain(`\n# ${page.item.name}\n\n${page.item.how}.\n`);
-      expect(text).toContain(`- Live page: [${page.item.name}](https://example.test${path})`);
-      const docs = docsPage(page.item.docs);
-      expect(text).toContain(`- [Read docs](${docs.startsWith("/") ? `https://example.test${docs}.md` : docs})`);
-      expect(text).not.toContain("- Route:");
-      expect(headings(text)).toEqual([aboutTitle("data source"), "Where it works best", "Code", "Try it", "Sample data", "More data sources"]);
-      const { what, gain } = page.about;
-      expect(text).toContain(`\n## ${aboutTitle("data source")}\n\n${what}\n\n${gain}\n`);
-      const { source, server, also } = dataSourceCode(page.slug, "light");
+  it("write out their code and the sample they start from", () => {
+    for (const slug of SOURCE_SLUGS) {
+      const text = sourceMarkdown(slug, site);
+      const { source, server, also } = dataSourceCode(slug, "light");
       for (const file of [...(source ? snippetFiles(source, "javascript") : server!), ...(also ? [also] : [])]) {
-        expect(text).toContain(`\n${file.name}:\n\n\`\`\``);
-        expect(text).toContain(`\n${file.code}\n\`\`\`\n`);
+        expect(text, slug).toContain(`${file.name}:\n\n\`\`\``);
+        expect(text, slug).toContain(`\n${file.code}\n\`\`\``);
       }
-      expect(text).toContain(`\n## Try it\n\n${page.try} `);
-      for (const other of DATA_SOURCE_PAGES) {
-        const link = `](https://example.test${dataSourceHref(other.slug)}.md)`;
-        if (other.slug === page.slug) expect(text).not.toContain(link);
-        else expect(text).toContain(link);
-      }
-      expect(text.split("\n").filter((line) => line.startsWith("# "))).toHaveLength(1);
+      const twin = docTwin(sourceHref(slug).split("#")[0], site)!;
+      expect(twin, slug).toContain(text);
+      expect(twin, slug).not.toContain("```source");
     }
-    expect(() => dataSourcePageTwin("no-such-page", site)).toThrow();
+    expect(() => sourceMarkdown("no-such-source", site)).toThrow();
   });
 
-  it("gives each twin the sample its page starts from, as text or as links to this site's files", () => {
-    const sample = (slug: string) => dataSourcePageTwin(slug, site).split("\n## Sample data\n")[1].split("\n## ")[0];
+  it("give the sample as text or as links to this site's files", () => {
+    const sample = (slug: string) => sourceMarkdown(slug, site).split("\nSample data:\n")[1];
     expect(sample("json")).toContain(JSON_SAMPLE);
     expect(sample("xml")).toContain(XML_SAMPLE);
     expect(sample("csv")).toContain(CSV_SAMPLE);
@@ -864,8 +662,6 @@ describe("data sources Markdown twin", () => {
     }
     for (const slug of ["html-table", "paste-from-a-spreadsheet"]) expect(sample(slug)).toContain(`| ${TABLE_SAMPLE[1].join(" | ")} |`);
     // Every link to a sample is to a file of this site.
-    for (const page of DATA_SOURCE_PAGES) {
-      for (const [, url] of sample(page.slug).matchAll(/\]\((https?:[^)]+)\)/g)) expect(url.startsWith("https://example.test/"), `${page.slug}: ${url}`).toBe(true);
-    }
+    for (const slug of SOURCE_SLUGS) for (const [, url] of sample(slug).matchAll(/\]\((https?:[^)]+)\)/g)) expect(url.startsWith("https://example.test/"), `${slug}: ${url}`).toBe(true);
   });
 });

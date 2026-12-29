@@ -1,6 +1,7 @@
 ---
 title: Sunburst and multi-level pie
 line: Show a hierarchy as rings
+search: Sunburst and multi-level pie charts
 description: Show a hierarchy as rings around a center, with every ring one level deeper. Two chart types draw it, each from its own data.
 ---
 

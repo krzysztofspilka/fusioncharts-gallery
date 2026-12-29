@@ -1,10 +1,7 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
-import { aboutTitle } from "@/lib/about";
 import { snippetFiles } from "@/lib/chart-export";
-import { DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
-import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
-import { DATA_SOURCE_PAGES, dataSourceHref, type DemoKind } from "@/lib/data-sources/pages";
+import { SOURCE_SLUGS, sourceCard, sourceHref, type DemoKind } from "@/lib/data-sources/cards";
 import {
   GEOJSON_FILE,
   JSONP_FILES,
@@ -22,124 +19,17 @@ import {
   liveRows,
 } from "@/lib/data-sources/samples";
 import { dataSourceCode } from "@/lib/data-sources/sources";
-import type { DataSource } from "@/lib/data-sources/types";
 import { FEED_PATH } from "@/lib/edge/sample-feed";
-import { docsPage } from "@/lib/redirects/docs-page";
-import { ROUTES } from "@/lib/routes";
-import { chartsDrawn, collectErrors, hydrated, openFromMenu, visit, withBase } from "./helpers";
+import { chartsDrawn, collectErrors, openCard, withBase } from "./helpers";
 
 /**
- * The Data sources section: the menu item, the overview, the sidebar and the command menu that find a data source, and
- * each page with its card, its demo and its text. The numbers come from the catalog itself, so the spec follows
- * whatever it holds.
+ * The live cards on ways to get data in, each in the guide of the docs that covers it: its demo, its code and what to
+ * install. The numbers come from the catalog itself, so the spec follows whatever it holds.
  */
 
-const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
-
-/** The section's list in the sidebar, opening the drawer first on a phone. */
-async function sidebarList(page: Page) {
-  if (!isDesktop(page)) await page.getByRole("button", { name: /^Open the .* list$/ }).click();
-  const list = page.getByRole("navigation", { name: "Data source list" }).filter({ visible: true });
-  await expect(list).toBeVisible();
-  return list;
-}
-
-test("the menu item opens the page", async ({ page }) => {
-  await visit(page, ROUTES.charts);
-  await openFromMenu(page, "Data sources");
-  await expect(page).toHaveURL(withBase(ROUTES.dataSources));
-  await hydrated(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(DATA_SOURCES_TITLE);
-});
-
-/** The background colors of each group's tiles, as drawn: one list for each `h2` of the page. */
-const categoryColors = (page: Page) =>
-  page.locator("main section:has([data-source-tile])").evaluateAll((all) =>
-    all.map((section) => [...new Set([...section.querySelectorAll("[data-source-tile]")].map((tile) => getComputedStyle(tile).borderTopColor))]),
-  );
-
-/** Every link inside the tiles, as written. */
-const tileLinks = (page: Page) =>
-  page.locator("main [data-source-tile] a").evaluateAll((all) => all.map((a) => ({ href: a.getAttribute("href") ?? "", target: a.getAttribute("target"), rel: a.getAttribute("rel") ?? "" })));
-
-/** A tile holds its data source's name and one line on it, with no icon. What a screen reader hears besides is hidden. */
-async function holdsOnly(tile: Locator, item: DataSource) {
-  const shown = await tile.evaluate((el) => {
-    const copy = el.cloneNode(true) as HTMLElement;
-    for (const hidden of copy.querySelectorAll(".sr-only")) hidden.remove();
-    return [...copy.children].map((child) => child.textContent?.trim());
-  });
-  expect(shown).toEqual([item.name, item.how]);
-  await expect(tile.locator("svg")).toHaveCount(0);
-}
+const openSource = (page: Page, slug: string) => openCard(page, sourceHref(slug), `[data-source-demo="${slug}"]`);
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-
-test("the overview shows every data source, in groups", async ({ page }) => {
-  const errors = collectErrors(page);
-  await visit(page, ROUTES.dataSources);
-
-  await expect(page.locator("main header p")).toHaveText(DATA_SOURCES_TAGLINE);
-  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(DATA_SOURCE_GROUPS.map((group) => group.title));
-  await expect(page.locator("main [data-source-tile]")).toHaveCount(DATA_SOURCE_PAGES.length);
-  for (const group of DATA_SOURCE_GROUPS) {
-    const tiles = page.locator("main section", { has: page.getByRole("heading", { level: 2, name: group.title, exact: true }) }).locator("[data-source-tile]");
-    await expect(tiles).toHaveCount(group.items.length);
-    for (const [i, item] of group.items.entries()) await holdsOnly(tiles.nth(i), item);
-  }
-  // Every tile opens a page of this site, in the same tab.
-  expect(await tileLinks(page)).toEqual(DATA_SOURCE_PAGES.map((entry) => ({ href: withBase(dataSourceHref(entry.slug)), target: null, rel: "" })));
-  await expect(page.locator("main")).toContainText("Product names are trademarks of their owners.");
-
-  expect(await overflow(page)).toBeLessThanOrEqual(0);
-  expect(errors).toEqual([]);
-});
-
-test("the tiles of a category share one soft color, and no two categories have the same", async ({ page }) => {
-  await visit(page, ROUTES.dataSources);
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate((value) => localStorage.setItem("fc-theme", value), theme);
-    await visit(page, ROUTES.dataSources);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    const colors = await categoryColors(page);
-    expect(colors.map((shades) => shades.length), theme).toEqual(DATA_SOURCE_GROUPS.map(() => 1));
-    expect(new Set(colors.flat()).size, theme).toBe(DATA_SOURCE_GROUPS.length);
-  }
-});
-
-test("a tile with a live page opens it in the same tab", async ({ page, context }) => {
-  await visit(page, ROUTES.dataSources);
-  const target = DATA_SOURCE_PAGES[DATA_SOURCE_PAGES.length - 1];
-  await page.locator("main [data-source-tile]").last().click();
-  await expect(page).toHaveURL(withBase(dataSourceHref(target.slug)));
-  await hydrated(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(target.item.name);
-  expect(context.pages()).toHaveLength(1);
-});
-
-test("the sidebar lists the live pages, opens them, and marks the page the reader is on", async ({ page }) => {
-  const [first, second] = DATA_SOURCE_PAGES;
-  await visit(page, ROUTES.dataSources);
-  let list = await sidebarList(page);
-  await expect(list.locator('a[aria-current="page"]')).toHaveText("Overview");
-  await expect(list.locator("li[data-q] a")).toHaveText(DATA_SOURCE_PAGES.map((entry) => entry.item.name));
-
-  await page.getByRole("searchbox", { name: "Find a data source" }).filter({ visible: true }).fill(first.item.name.toLowerCase());
-  await list.locator(`li[data-q] a[href="${withBase(dataSourceHref(first.slug))}"]`).click();
-  await expect(page).toHaveURL(withBase(dataSourceHref(first.slug)));
-  await hydrated(page);
-  list = await sidebarList(page);
-  await expect(list.locator('a[aria-current="page"]')).toHaveText(first.item.name);
-  await expect(list.locator(`li[data-q] a[href="${withBase(dataSourceHref(second.slug))}"]`)).not.toHaveAttribute("aria-current", "page");
-});
-
-test("a sidebar search with no match says so", async ({ page }) => {
-  await visit(page, ROUTES.dataSources);
-  const list = await sidebarList(page);
-  await page.getByRole("searchbox", { name: "Find a data source" }).filter({ visible: true }).fill("zzzz-no-such-source");
-  await expect(list.locator("li[data-q]:not([hidden])")).toHaveCount(0);
-  await expect(list.getByText("No data sources match")).toBeVisible();
-});
 
 /* Live pages --------------------------------------------------------------------------------------------- */
 
@@ -336,7 +226,8 @@ const DEMOS: Record<DemoKind, (page: Page) => Promise<void>> = {
     await page.getByRole("radio", { name: hourly.label }).click();
     const lastHour = hourly.rows[hourly.rows.length - 1];
     await expect.poll(lastRow).toBe(`${lastHour[1]},${lastHour[2]}`);
-    await expect(page.locator("main .fc-canvas svg text", { hasText: hourly.caption })).toBeVisible();
+    // A chart in a narrow card may break its caption in two lines, whose text then has no space between them.
+    await expect(page.locator("main .fc-canvas svg text", { hasText: new RegExp(hourly.caption.replaceAll(" ", " ?")) })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: new RegExp(`^${hourly.schema[1].name}`) })).toBeVisible();
     // The first table keeps the reader's number.
     await page.getByRole("radio", { name: daily.label }).click();
@@ -456,7 +347,7 @@ const DEMOS: Record<DemoKind, (page: Page) => Promise<void>> = {
     await expect.poll(() => firstValue(page)).toBe(firstRow[2]);
     // The label column is read from the table as well.
     await page.getByRole("textbox", { name: `${head[0]} of the row ${firstRow[0]}` }).fill("Help desk");
-    await expect(page.locator("main .fc-canvas svg text", { hasText: /^Help desk$/ })).toBeVisible();
+    await expect(page.locator("main .fc-canvas svg text", { hasText: /^Help ?desk$/ })).toBeVisible();
   },
 
   async geojson(page) {
@@ -580,42 +471,20 @@ const DEMOS: Record<DemoKind, (page: Page) => Promise<void>> = {
 /** The demos that draw nothing until the reader hands them data. */
 const STARTS_EMPTY: readonly DemoKind[] = ["disk", "paste"];
 
-for (const entry of DATA_SOURCE_PAGES) {
-  const { item } = entry;
-  const path = dataSourceHref(entry.slug);
+for (const slug of SOURCE_SLUGS) {
+  const entry = sourceCard(slug);
 
-  test(`${item.name}: its page, its links and its live demo`, async ({ page }) => {
+  test(`${entry.name}: its live demo in the guide`, async ({ page }) => {
     const errors = collectErrors(page);
-    await visit(page, path);
-
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.name);
-    await expect(page.locator("main header p")).toHaveText(item.how);
-    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
-    await expect(crumbs.getByRole("link", { name: DATA_SOURCES_TITLE })).toHaveAttribute("href", withBase(ROUTES.dataSources));
-    await expect(crumbs.locator('[aria-current="page"]')).toHaveText(item.name);
-    await expect(page.locator("main").getByRole("link", { name: "View as Markdown", exact: true })).toHaveAttribute("href", withBase(`${path}.md`));
-    // The documentation link reads "Read docs", and says where it goes to a screen reader.
-    const docs = page.locator("main").getByRole("link", { name: `Read docs for ${item.name}`, exact: true });
-    await expect(docs).toHaveText(/^\s*Read docs/);
-    // A guide in this site's docs, or the maker's own page for a format FusionCharts didn't make.
-    const guide = docsPage(item.docs);
-    await expect(docs).toHaveAttribute("href", guide.startsWith("/") ? withBase(guide) : guide);
-
-    // The sidebar marks the page, whether its panel is open or folded away on a phone.
-    await expect(page.locator('aside[data-sidebar="data-sources"] nav a[aria-current="page"]')).toHaveText(item.name);
+    await openSource(page, slug);
 
     // The card opens on the demo, with a line on what to try. Its code waits behind the other tabs.
     const tabs = page.locator("main").getByRole("tablist", { name: "Demo view" });
     await expect(tabs.getByRole("tab")).toHaveText(["Preview", "Code", "Install"]);
     await expect(tabs.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("main [data-chart-area] > p")).toHaveText(entry.try);
-    const { alone } = dataSourceCode(entry.slug, "light");
+    const { alone } = dataSourceCode(slug, "light");
     for (const name of ["CodePen", "StackBlitz"]) await expect(page.locator("main").getByRole("button", { name })).toHaveCount(alone ? 1 : 0);
-
-    // Below it: what the source is and what it gives.
-    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText([aboutTitle("data source"), "Where it works best"]);
-    const plain = (text: string) => text.replace(/`/g, "");
-    for (const text of [entry.about.what, entry.about.gain]) await expect(page.locator("main").getByText(plain(text), { exact: true })).toBeVisible();
 
     // The demo: it says once that its data is sample data, its chart draws, and it answers the reader.
     const demo = page.locator("main [data-source-demo]");
@@ -638,7 +507,7 @@ test.describe("the card", () => {
 
   test("shows the page's code in every framework and what to install, and keeps the demo as the reader left it", async ({ page }) => {
     const errors = collectErrors(page);
-    await visit(page, dataSourceHref("json"));
+    await openSource(page, "json");
     await chartsDrawn(page);
     const box = page.getByLabel("JSON passed to the chart");
     await box.fill((await box.inputValue()).replace('"value": "42"', '"value": "99"'));
@@ -665,7 +534,7 @@ test.describe("the card", () => {
   });
 
   test("moves between its tabs with the arrow keys", async ({ page }) => {
-    await visit(page, dataSourceHref("csv"));
+    await openSource(page, "csv");
     await tab(page, "Preview").focus();
     await page.keyboard.press("ArrowRight");
     await expect(tab(page, "Code")).toBeFocused();
@@ -675,7 +544,7 @@ test.describe("the card", () => {
   });
 
   test("draws the demo and writes its code in the theme the reader picks", async ({ page }) => {
-    await visit(page, dataSourceHref("json"));
+    await openSource(page, "json");
     await chartsDrawn(page);
     const theme = () =>
       page.evaluate(() => {
@@ -693,7 +562,7 @@ test.describe("the card", () => {
   });
 
   test("grows the chart in fullscreen, and Escape brings the page back", async ({ page }) => {
-    await visit(page, dataSourceHref("json"));
+    await openSource(page, "json");
     await chartsDrawn(page);
     const height = async () => (await page.locator("main [data-source-demo] .fc-canvas").first().boundingBox())!.height;
     const before = await height();
@@ -706,7 +575,7 @@ test.describe("the card", () => {
   });
 
   test("shows C# files and NuGet's commands where a server draws the chart", async ({ page }) => {
-    await visit(page, dataSourceHref("csv-file-on-the-server"));
+    await openSource(page, "csv-file-on-the-server");
     await tab(page, "Code").click();
     await expect(card(page).getByRole("tab", { name: "Default.aspx.cs" })).toBeVisible();
     await expect(card(page).locator("pre").filter({ visible: true })).toContainText("new CsvFileSource(");
@@ -715,16 +584,16 @@ test.describe("the card", () => {
   });
 });
 
-test("the sample feed answers in the real-time chart's format, and each live page has a Markdown twin", async ({ request }) => {
+test("the sample feed answers in the real-time chart's format, and each guide's Markdown twin has the code of its cards", async ({ request }) => {
   const feed = await request.get(withBase(`${FEED_PATH}?num=0.5`));
   expect(feed.status()).toBe(200);
   expect(await feed.text()).toMatch(/^&label=\d\d:\d\d:\d\d&value=-?[\d.]+\|-?[\d.]+$/);
 
-  for (const entry of DATA_SOURCE_PAGES) {
-    const twin = await request.get(withBase(`${dataSourceHref(entry.slug)}.md`));
-    expect(twin.status(), entry.slug).toBe(200);
-    const text = await twin.text();
-    expect(text, entry.slug).toContain(`\n# ${entry.item.name}\n`);
-    expect(text, entry.slug).toContain(`\n## ${aboutTitle("data source")}\n`);
+  for (const slug of SOURCE_SLUGS) {
+    const twin = await request.get(withBase(`${sourceHref(slug).split("#")[0]}.md`));
+    expect(twin.status(), slug).toBe(200);
+    const { source, server } = dataSourceCode(slug, "light");
+    const [file] = source ? snippetFiles(source, "javascript") : server!;
+    expect(await twin.text(), slug).toContain(file.code);
   }
 });

@@ -3,11 +3,9 @@ import { CHARTS, chartHref } from "@/lib/catalog";
 import { COMPARISON_TWINS } from "@/lib/comparisons/markdown";
 import { docTwin } from "@/lib/docs/markdown";
 import { isDocPath } from "@/lib/docs/paths";
-import { DATA_SOURCE_TWINS } from "@/lib/data-sources/markdown";
 import { DATA_STORY_TWINS } from "@/lib/data-stories/markdown";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
-import { INTEGRATION_TWINS } from "@/lib/integrations/markdown";
 import { ROUTES } from "@/lib/routes";
 import { chartTwin } from "@/lib/markdown/charts";
 import { dashboardsTwin, dashboardTwin } from "@/lib/markdown/dashboards";
@@ -31,8 +29,6 @@ const SINGLE: Record<string, (site: MarkdownSite) => string | Promise<string>> =
   [ROUTES.themeEditor]: themeEditorTwin,
   [ROUTES.solutions]: solutionsTwin,
   ...DATA_STORY_TWINS,
-  ...DATA_SOURCE_TWINS,
-  ...INTEGRATION_TWINS,
   ...COMPARISON_TWINS,
 };
 

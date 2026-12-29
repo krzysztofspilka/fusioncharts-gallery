@@ -1,3 +1,4 @@
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { FUSIONCHARTS, KINDS, LIBRARIES, RIVALS, getLibrary, rivalsOf } from "@/lib/comparisons";
 import { COMPARISON_DEMOS } from "@/lib/comparisons/demos";
 import {
@@ -52,7 +53,7 @@ export function comparisonsTwin(site: MarkdownSite): string {
  */
 export function dynamicTwin(site: MarkdownSite): string {
   return twin(
-    { title: DYNAMIC_TITLE, description: `${DYNAMIC_PITCH} Every answer links to the page that confirms it.`, path: DYNAMIC_PATH, type: "landing" },
+    { title: DYNAMIC_TITLE, description: DESCRIPTIONS[DYNAMIC_PATH], path: DYNAMIC_PATH, type: "landing" },
     site,
     [
       `${DYNAMIC_TAGLINE}.`,

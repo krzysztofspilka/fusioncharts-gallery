@@ -8,7 +8,7 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | --- | --- | --- | --- |
 | 1 | Everything a crawler needs is built, and the site has no password of its own, so crawlers and answer engines can read it | Done | None. To keep a test copy private, turn on Netlify's password protection |
 | 2 | Every page has a Markdown twin at its own address plus `.md`, 379 in all. Each page links to its twin from its `<head>` | Done | None |
-| 3 | `llms.txt` lists every twin, section by section, and the home page links to it. `llms-full.txt` holds the key pages in one file, about 1.2 MB | Done | None |
+| 3 | `llms.txt` lists every twin, section by section, and the home page links to it. `llms-full.txt` holds the key pages in one file, about 3.4 MB | Done | None |
 | 4 | Netlify's production builds ask for indexing with `SITE_INDEXING=on`. It takes effect once `SITE_URL` is an https address on the site's own domain, never a Netlify address. Then `robots.txt` lets every crawler in, and names 23 AI crawlers so each finds its own rule. Every other build stays closed, deploy previews included | Done in code | Set `SITE_URL` once the domain is chosen. Until then the live site stays closed, and the build log warns |
 | 5 | Chart pages hold their data table in the HTML, so the numbers reach readers without JavaScript. Interactive pages, such as dashboards, draw most of what they show in the browser. Their twins carry it instead | Done | None |
 | 6 | Every chart demo and map example has an AI prompt tab beside its code in six frameworks. The Theme Editor exports its theme the same way | Done | None |
@@ -31,7 +31,7 @@ How ready the FusionCharts site and this repository are for AI, checked on 23 De
 | Item | Status | Why it matters | Where it lives |
 | --- | --- | --- | --- |
 | `llms.txt` | Done | A guide to the site for language models, in the [llmstxt.org](https://llmstxt.org) format. One line per page, each linking to its Markdown twin | `src/pages/llms.txt.ts`, `src/lib/discovery/llms.ts` |
-| `llms-full.txt` | Done | The key pages in one file, for an assistant that loads a whole site at once. At about 1.2 MB it is too large for some tools, which can follow `llms.txt` instead | `src/pages/llms-full.txt.ts`, `src/lib/discovery/llms.ts` |
+| `llms-full.txt` | Done | The key pages in one file, for an assistant that loads a whole site at once. At about 3.4 MB, without code or the API reference, it is too large for some tools, which can follow `llms.txt` instead | `src/pages/llms-full.txt.ts`, `src/lib/discovery/llms.ts` |
 | Markdown twins | Done, 379 pages | A chart demo's twin is about 11 kB. Its HTML page is about 170 kB, most of it the sidebar's list of every demo. The twin holds everything the page explains, plus the code and the AI prompt | `src/lib/markdown/`, the `*.md.ts` endpoints in `src/pages/` |
 | `rel="alternate"` links | Done | An agent on any page finds its twin without guessing. The home page also links to `llms.txt` | `src/components/site/page-head.ts`, `src/layouts/SiteLayout.astro` |
 | Robots policy for AI crawlers | Done, switched by `SITE_INDEXING` and `SITE_URL` | Open only on a production build at the public address, and closed everywhere else, so a stray copy never competes with fusioncharts.com | `src/lib/discovery/robots.ts`, `src/lib/discovery/indexing.ts`, `netlify.toml` |

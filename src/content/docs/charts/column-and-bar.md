@@ -1,6 +1,7 @@
 ---
 title: Column and bar charts
 line: Compare one number across several things
+search: Column and bar charts in JavaScript
 description: Compare one number across several things with columns, or with bars when the names are long. Includes a step-by-step first chart.
 ---
 

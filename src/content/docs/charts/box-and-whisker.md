@@ -1,6 +1,7 @@
 ---
 title: Box and whisker chart
 line: Compare how values are spread
+search: Box and whisker plots in JavaScript
 description: Compare how the values of several groups are spread, and see at once which values lie far from the rest.
 ---
 

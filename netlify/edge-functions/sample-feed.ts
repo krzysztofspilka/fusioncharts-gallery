@@ -1,5 +1,5 @@
 /**
- * The sample feed of the data source page "Polling an address", live on Netlify. The static build holds one answer at
+ * The sample feed of the guide "Live data", live on Netlify. The static build holds one answer at
  * this address; this function answers each request with the reading for the current time instead, never cached. The
  * logic lives in src/lib/edge/sample-feed.ts, with its tests.
  *
@@ -15,6 +15,6 @@ export default function sampleFeed(request: Request): Response | undefined {
 
 export const config = {
   // The same address as FEED_PATH, written out so Netlify can read it without running the import.
-  path: "/data-sources/feed.txt",
+  path: "/docs/data/feed.txt",
   onError: "bypass",
 };

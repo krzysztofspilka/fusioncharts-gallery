@@ -1,7 +1,8 @@
 ---
 title: Update rows
 line: Change rows while the grid is on the page
-description: Change, add or remove rows while a FusionGrid is on the page, or swap the whole table for new data.
+search: Add, change or remove data grid rows
+description: Add or change rows while a FusionGrid is on the page, or swap the whole table for new data in one call.
 ---
 
 You can change the rows of a FusionGrid while it is on the page, without drawing a new grid. The rows are in the table you made with `createDataTable`, and that table belongs to a store. You change the rows in the store, and the grid shows the change. Two grids that share a table both follow.

@@ -1,6 +1,7 @@
 ---
 title: How FusionExport works
 line: Charts as files, with no browser open
+search: How FusionExport turns charts into files
 description: FusionExport draws your charts and dashboards on a server and saves them as files, with no browser open.
 ---
 

@@ -1,7 +1,8 @@
 ---
 title: Scroll charts
 line: Fit many columns into one chart
-description: Fit many columns into one chart by showing a few at a time, with a scroll bar for the rest.
+search: Scroll charts for a long list of columns
+description: Fit many columns into one chart by showing a few at a time, with a scroll bar for the rest. Works for lines and areas too.
 ---
 
 A scroll chart shows a few columns at a time, and readers scroll to the others. The columns stay wide and the labels stay readable, however many there are. The axis and the legend don't move.

@@ -1,6 +1,7 @@
 ---
 title: Live data
 line: Add new points as they arrive
+search: Live charts: add new points as they arrive
 description: Add new points to a chart as they arrive, from your own code or from a server address the chart checks by itself.
 ---
 
@@ -159,6 +160,11 @@ socket.close();
 
 You should see a new point for each message. If you don't, see [common problems](#common-problems).
 
+Send a few points to this chart yourself. Set a value and press the button:
+
+```source push
+```
+
 ## Pick a real-time type
 
 These types take `feedData`. Update any other chart with [`setChartData`](/docs/data/update).
@@ -236,6 +242,11 @@ app.listen(3000);
 - **More than one point.** If points come in faster than the chart asks, send several in one answer, such as `label=10:45,10:46&value=70,75`.
 - **The last point.** Add `&stopUpdate=1` to end the updates, for example when a match is over.
 - **Another domain.** The address has to allow your page, as with any [data from a URL](/docs/data/from-a-url).
+
+This chart asks an address of this site for a reading, with no other code on the page:
+
+```source polling
+```
 
 Two events report how the requests go:
 

@@ -1,6 +1,7 @@
 ---
 title: Treemap
 line: Show parts of a whole as rectangles
+search: Treemap charts with groups you can open
 description: Show parts of a whole as nested rectangles, sized by one number and colored by another. Readers can click into a group.
 ---
 

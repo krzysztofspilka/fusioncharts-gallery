@@ -49,11 +49,14 @@ A page helps one reader do one job. Decide who that reader is, and choose one ty
 ---
 title: Tooltips
 line: The few words under the title, up to 70 characters, with no full stop
-description: One or two full sentences for search results, 30 to 160 characters, ending in a full stop.
+search: What someone would type to find this page, 35 to 45 characters, with no full stop
+description: One or two full sentences for search results, 100 to 160 characters, ending in a full stop.
 ---
 ```
 
 The title becomes the page's `h1`, so the text starts at `##`.
+
+Search results show `search` after "FusionCharts | ". Write it for a person who has never seen these docs: name the kind of chart or the framework, and say what the page helps with. "Rotate, wrap or hide chart axis labels" is found, and "Labels" is not. A section's landing page has its own `search` and `description` in `outline.ts`.
 
 ## Live examples
 
@@ -102,6 +105,8 @@ For FusionStock, save rows as JSON in `public/docs/data/<name>.json`, under 150 
 | ` ```text ` | Text that isn't code, such as an error message. It is shown without colors |
 | ` ```settings column2d ` | A table of settings, one name per line. Add the part they belong to for others: ` ```settings column2d data ` |
 | ` ```tiles ` | Links as tiles: `- [Title](/docs/…) One short line.` |
+| ` ```source csv ` | A live data source: its demo on sample data, its code and what to install. The slugs are in `src/lib/data-sources/cards.ts`, and each has one place in the docs |
+| ` ```integration nuqs ` | The running demo of FusionCharts with another tool. The slugs are in `src/lib/integrations/`, and each has one page |
 | `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` | A callout. One a page is plenty |
 | `::: react vue` … `:::` | Text about those frameworks. Several in a row become tabs, so write at least two. Use it when the code differs in more than the example card shows |
 
@@ -127,6 +132,16 @@ Install commands name packages without a version. Where code sets a license key,
 ````
 
 The picture is always drawn 760 pixels wide, and `height` pixels high, or 440. The two numbers say where the middle of the dot goes, from the top left corner. Put a dot beside its part, not over a word. Use six to twelve parts, in the order a reader looks at them. The text of a part can hold inline code, such as `` `showValues` ``.
+
+## A page about another tool
+
+Each page in `src/content/docs/integrations/` shows FusionCharts with one tool. It opens with the running demo, then says in order:
+
+1. what the tool is, and what a reader gains from the two together;
+2. how the two work together, in short points that name the files or calls that matter;
+3. where the pair works best, as four or five points of `**Industry:** a use`.
+
+A web framework has a guide in `frameworks/` instead, with its demo near the end, under "A finished app to start from".
 
 ## Check a claim
 

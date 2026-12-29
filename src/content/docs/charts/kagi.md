@@ -1,6 +1,7 @@
 ---
 title: Kagi chart
 line: Follow a price by its turns
+search: Kagi charts: follow a price by its turns
 description: Follow a price by its turns instead of by the day, so small moves disappear and rises and falls stand out.
 ---
 

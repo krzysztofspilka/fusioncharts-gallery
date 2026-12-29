@@ -1,6 +1,7 @@
 ---
 title: Multi-axis chart
 line: Lines with different units in one chart
+search: Multi-axis charts for different units
 description: Draw lines with different units in one chart, each with its own axis that the reader can bring forward or switch off.
 ---
 

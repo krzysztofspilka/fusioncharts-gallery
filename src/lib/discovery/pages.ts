@@ -1,11 +1,9 @@
 import { chartHref, groupsIn } from "@/lib/catalog";
 import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
 import { DOC_PATHS } from "@/lib/docs/paths";
-import { DATA_SOURCE_PAGE_PATHS } from "@/lib/data-sources/pages";
 import { DATA_STORY_PATHS } from "@/lib/data-stories";
 import { DASHBOARD_ORDER, dashboardHref } from "@/lib/dashboards";
 import { MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
-import { INTEGRATION_PATHS } from "@/lib/integrations";
 import { ROUTES } from "@/lib/routes";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
 
@@ -31,10 +29,6 @@ export const SITE_PAGES: readonly string[] = [
   ROUTES.solutions,
   ROUTES.dataStories,
   ...DATA_STORY_PATHS,
-  ROUTES.dataSources,
-  ...DATA_SOURCE_PAGE_PATHS,
-  ROUTES.integrations,
-  ...INTEGRATION_PATHS,
   ...DOC_PATHS,
 ];
 

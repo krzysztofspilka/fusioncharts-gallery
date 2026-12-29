@@ -4,6 +4,7 @@ import { HOME } from "@/lib/website/home";
 import { INDUSTRIES } from "@/lib/website/industries";
 import { LINKS } from "@/lib/website/links";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
+import { LEADING_BRANDS, RATINGS } from "@/lib/website/proof";
 import { ABILITIES } from "@/lib/website/workbench";
 import { collectErrors, linkTo, visit } from "./helpers";
 
@@ -202,6 +203,26 @@ test("the data stories stand side by side on a desktop, and below each other on 
   await expect(cards.first().getByRole("heading")).toHaveCSS("font-weight", "700");
   const tops = await cards.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(isPhone(page) ? 3 : 1);
+});
+
+test("the Pricing page shows who trusts the product: companies, ratings and customers with their stories", async ({ page }) => {
+  await visit(page, ROUTES.pricing);
+  await expect(page.getByRole("region", { name: "Customers", exact: true }).getByRole("img")).toHaveCount(LEADING_BRANDS.length);
+  const says = page.locator("#customers");
+  for (const { value, name, detail, href } of RATINGS) {
+    const rating = says.getByRole("link", { name: new RegExp(`^${value}.*${name} ${detail}`) });
+    await expect(rating).toHaveAttribute("href", href);
+    await expect(rating).toHaveAttribute("rel", /noopener/);
+  }
+  const quotes = says.locator(".web-quotes li");
+  await expect(quotes).toHaveCount(3);
+  // Three in a row where there is room, and none of them wider than the page.
+  const tops = await quotes.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(isPhone(page) ? 3 : 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const words = await quotes.first().locator("blockquote").innerText();
+  await quotes.first().getByRole("link", { name: "Read the story" }).click();
+  await expect(page.locator("main")).toContainText(words);
 });
 
 test("the footer names the current year, however old the build is", async ({ page }) => {

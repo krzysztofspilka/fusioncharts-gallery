@@ -1,6 +1,7 @@
 ---
 title: Razor and MVC
 line: Charts in MVC controllers and Razor pages
+search: Charts in ASP.NET MVC and Razor Pages
 description: Show FusionCharts.NET charts from an MVC controller or a Razor page, and put several charts on one page.
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Your first map
 line: From an empty page to a map of the world
+search: Draw your first interactive JavaScript map
 description: Draw a map of the world with a color for each continent, then change it to show another map with your own numbers.
 ---
 

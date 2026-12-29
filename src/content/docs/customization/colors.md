@@ -1,6 +1,7 @@
 ---
 title: Colors
 line: Give your charts the colors of your brand
+search: Set chart colors and your own palette
 description: Set a chart's palette, color one column or color by value, and keep a chart clear for color-blind readers.
 ---
 

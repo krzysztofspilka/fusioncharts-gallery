@@ -1,7 +1,8 @@
 ---
 title: Update the data
 line: New numbers without a new chart
-description: Give a chart new numbers while it is on the page, without drawing it from scratch.
+search: Update chart data without a new chart
+description: Give a chart new numbers while it is on the page, without drawing it from scratch. Change one value, or hand over a whole new set.
 ---
 
 This page shows how to give new numbers to a chart that is on the page, for example when a reader picks another year. You don't need a new chart for that. In plain JavaScript, you pass a whole new `dataSource` to the method `setChartData`, and the chart redraws in place. In a framework, you change your state, and the component updates the chart.

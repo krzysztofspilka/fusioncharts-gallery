@@ -106,8 +106,6 @@ export function CommandMenu({ themed }: { themed: boolean }) {
       { kind: "action", id: "gallery", label: "Go to gallery", hint: "Page", run: () => goTo(ROUTES.charts) },
       { kind: "action", id: "dashboards", label: "Open Dashboards", hint: "Page", run: () => goTo(ROUTES.dashboards) },
       { kind: "action", id: "comparisons", label: "Open Comparisons", hint: "Page", run: () => goTo(ROUTES.comparisons) },
-      { kind: "action", id: "data-sources", label: "Open Data sources", hint: "Page", run: () => goTo(ROUTES.dataSources) },
-      { kind: "action", id: "integrations", label: "Open Integrations", hint: "Page", run: () => goTo(ROUTES.integrations) },
       { kind: "action", id: "maps", label: "Open Maps", hint: "Page", run: () => goTo(ROUTES.maps) },
       { kind: "action", id: "stock", label: "Open Stock", hint: "Page", run: () => goTo(ROUTES.stock) },
       { kind: "action", id: "builder", label: "Open Editor", hint: "Page", run: () => goTo(ROUTES.themeEditor) },

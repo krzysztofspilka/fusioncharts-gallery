@@ -17,7 +17,7 @@ import { buildChart, loadAllBuilders } from "@/lib/builders";
 import { codeFiles, installSteps, snippetBody, snippetFiles, type CodeFile, type SnippetSource } from "@/lib/chart-export";
 import { CHART_TYPES, SAMPLE_DATA, exportFiles } from "@/lib/builder/theme";
 import { DEFAULT_PRESET } from "@/lib/builder/presets";
-import { DATA_SOURCE_PAGES } from "@/lib/data-sources/pages";
+import { SOURCE_SLUGS } from "@/lib/data-sources/cards";
 import { dataSourceCode } from "@/lib/data-sources/sources";
 import { REACT_FC_GUARD } from "@/lib/react-snippet";
 import { SVELTE_FC_IMPORT } from "@/lib/svelte-snippet";
@@ -43,7 +43,7 @@ function cases(framework: ReactFramework): Case[] {
     id: `builder-${t.id}`,
     files: exportFiles(framework, { theme: DEFAULT_PRESET.theme, mode: "dark", type: t.id, data: SAMPLE_DATA, title: "Quarterly revenue", name: "my-brand" }),
   }));
-  const dataSources = DATA_SOURCE_PAGES.flatMap(({ slug }) => {
+  const dataSources = SOURCE_SLUGS.flatMap((slug) => {
     const { source } = dataSourceCode(slug, "light");
     return source ? [{ id: `data-source-${slug}`, files: snippetFiles(source, framework) }] : [];
   });

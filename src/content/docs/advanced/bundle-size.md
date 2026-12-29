@@ -1,6 +1,7 @@
 ---
 title: Bundle size
 line: Load only the chart types you use
+search: Reduce the bundle size of your charts
 description: See what each part of FusionCharts weighs, load only the chart types you use, and keep the library out of the first page load.
 ---
 

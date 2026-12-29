@@ -1,6 +1,7 @@
 ---
 title: React
 line: FusionCharts in a React app
+search: React charts with a ready-made component
 description: Add FusionCharts to a React app with the react-fusioncharts component, and keep each chart in step with your props and state.
 ---
 
@@ -407,6 +408,13 @@ Your options are then of type `any`. [TypeScript](/docs/advanced/typescript) sho
 
 A chart needs a browser, so load the component on the client only. [Next.js](/docs/frameworks/nextjs) has the two files for that, and [server rendering](/docs/advanced/server-rendering) covers other tools.
 
+## A finished app to start from
+
+The four buttons of this app change one prop, the type of the chart. Take every file from the Code tab.
+
+```integration react
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -425,5 +433,4 @@ A chart needs a browser, so load the component on the client only. [Next.js](/do
 - [Update data](/docs/data/update) What happens when the data changes.
 - [Next.js](/docs/frameworks/nextjs) Charts in an app that renders on the server.
 - [TypeScript](/docs/advanced/typescript) Types for options and events.
-- [React playground](/integrations/react) A small app to open and change.
 ```

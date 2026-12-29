@@ -5,6 +5,7 @@ import { OLD_DOCS_REDIRECTS } from "@/lib/redirects/old-docs";
 import { OLD_TIME_EXAMPLES } from "@/lib/redirects/old-time";
 import { chartHref } from "@/lib/catalog";
 import { dashboardHref } from "@/lib/dashboards";
+import { integrationHref } from "@/lib/integrations";
 import { mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
 import { ROUTES } from "@/lib/routes";
@@ -27,7 +28,7 @@ const rules = (list: Record<string, string>, to: (value: string) => string, from
 
 export const FUSIONCHARTS_REDIRECTS: Redirect[] = [
   ...rules(OLD_PAGES, (to) => to),
-  ...rules(OLD_FRAMEWORKS, (slug) => `${ROUTES.integrations}/${slug}`),
+  ...rules(OLD_FRAMEWORKS, integrationHref),
   ...rules(OLD_COMPARISONS, (slug) => `${ROUTES.comparisons}/${slug}`),
   ...rules(OLD_GUIDES, (to) => to),
   ...[ROUTES.resources, ""].flatMap((root) => rules(OLD_RESOURCES, (to) => to, (path) => `${root}${path}`)),

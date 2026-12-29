@@ -62,50 +62,52 @@ export function InlineDemo({ format }: { format: "json" | "xml" }) {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor={fieldId} className="text-sm font-medium text-ink">
-              {field}
-            </label>
-            <button type="button" className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")} disabled={text === sample} onClick={() => setText(sample)}>
-              Reset
-            </button>
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor={fieldId} className="text-sm font-medium text-ink">
+                {field}
+              </label>
+              <button type="button" className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")} disabled={text === sample} onClick={() => setText(sample)}>
+                Reset
+              </button>
+            </div>
+            <textarea
+              id={fieldId}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              aria-describedby={statusId}
+              aria-invalid={problem ? true : undefined}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              rows={sample.split("\n").length + 1}
+              className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]", problem && "border-bad hover:border-bad")}
+            />
+            <p id={statusId} role="status" className={cn("min-h-10 text-sm leading-5", problem ? "text-bad" : "text-muted")}>
+              {problem ?? `Valid ${name}. The chart shows it.`}
+            </p>
           </div>
-          <textarea
-            id={fieldId}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            aria-describedby={statusId}
-            aria-invalid={problem ? true : undefined}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            rows={sample.split("\n").length + 1}
-            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]", problem && "border-bad hover:border-bad")}
-          />
-          <p id={statusId} role="status" className={cn("min-h-10 text-sm leading-5", problem ? "text-bad" : "text-muted")}>
-            {problem ?? `Valid ${name}. The chart shows it.`}
-          </p>
-        </div>
-        <div className="min-w-0 p-3">
-          <div className={CHART_BOX}>
-            {source === null ? (
-              <ChartWaiting />
-            ) : (
-              <FusionRender
-                packs={PACKS}
-                type={type}
-                width="100%"
-                height="100%"
-                dataFormat={format}
-                dataSource={source}
-                label={{ name: `Chart drawn from the ${name} in the text box` }}
-              />
-            )}
-          </div>
-          <div className="px-1 pt-2">
-            <SampleNote />
+          <div className="min-w-0 p-3">
+            <div className={CHART_BOX}>
+              {source === null ? (
+                <ChartWaiting />
+              ) : (
+                <FusionRender
+                  packs={PACKS}
+                  type={type}
+                  width="100%"
+                  height="100%"
+                  dataFormat={format}
+                  dataSource={source}
+                  label={{ name: `Chart drawn from the ${name} in the text box` }}
+                />
+              )}
+            </div>
+            <div className="px-1 pt-2">
+              <SampleNote />
+            </div>
           </div>
         </div>
       </div>

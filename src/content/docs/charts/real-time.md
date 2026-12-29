@@ -1,6 +1,7 @@
 ---
 title: Real-time charts
 line: Show measurements as they arrive
+search: Real-time charts for data that keeps coming
 description: Show measurements as they arrive on a line, an area or columns, and choose how many of them stay on screen.
 ---
 

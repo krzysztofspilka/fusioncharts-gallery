@@ -1,5 +1,5 @@
 /**
- * The sample feed a real-time chart polls on the data source page "Polling an address", at /data-sources/feed.txt. Plain
+ * The sample feed a real-time chart polls on the guide "Live data", at /docs/data/feed.txt. Plain
  * TypeScript with no imports, so the Astro endpoint, the Netlify edge function and Vitest share it.
  *
  * The readings are sample data: two smooth waves worked out from the clock, so every server gives the same answer at
@@ -8,7 +8,7 @@
  */
 
 /** The address of the feed, without the site's base path. */
-export const FEED_PATH = "/data-sources/feed.txt";
+export const FEED_PATH = "/docs/data/feed.txt";
 
 export const FEED_CONTENT_TYPE = "text/plain; charset=utf-8";
 

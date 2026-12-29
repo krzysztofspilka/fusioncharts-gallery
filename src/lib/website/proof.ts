@@ -18,6 +18,9 @@ export const FACTS: readonly Fact[] = [
   { value: "800K+", mark: "github", name: "Developers", detail: "since 2002", href: ROUTES.customers },
 ];
 
+/** What people gave FusionCharts on the sites that collect reviews. */
+export const RATINGS = FACTS.filter((fact) => fact.stars !== undefined);
+
 /** A fact in one line, for the places that have no room for its picture. */
 export const factLine = ({ value, stars, name, detail }: Fact): string => (stars ? `${value} out of 5 on ${name}, from ${detail}` : `${value} ${name === "Developers" ? "developers" : name} ${detail}`);
 

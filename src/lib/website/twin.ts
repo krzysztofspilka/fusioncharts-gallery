@@ -8,7 +8,7 @@ import { CART_URL } from "@/lib/site";
 import { WEBSITE } from "@/lib/website";
 import { PRICING } from "@/lib/website/pricing";
 import { RESELLER_REGIONS, RESELLERS } from "@/lib/website/resellers";
-import { FACTS, factLine } from "@/lib/website/proof";
+import { FACTS, factLine, RATINGS } from "@/lib/website/proof";
 import type { Action, Heading, Part, WebsitePage } from "@/lib/website/types";
 import { ABILITIES } from "@/lib/website/workbench";
 
@@ -29,7 +29,7 @@ function linkTo({ label, href }: Action, page: { path: string }, site: MarkdownS
 
 const questionLines = (items: readonly { q: string; a: string }[]) => items.flatMap(({ q, a }) => [`### ${q}`, "", a, ""]).slice(0, -1);
 
-function partLines(part: Part, page: WebsitePage, site: MarkdownSite): string[] {
+function partLines(part: Part, page: Pick<WebsitePage, "path">, site: MarkdownSite): string[] {
   const more = (action?: Action) => action && linkTo(action, page, site);
   const links = (actions: readonly Action[]) => actions.map((action) => `- ${linkTo(action, page, site)}`).join("\n");
   switch (part.kind) {
@@ -77,7 +77,7 @@ function partLines(part: Part, page: WebsitePage, site: MarkdownSite): string[] 
     case "quote":
       return spaced([`> ${part.text}`, ">", `> ${part.name}, ${part.from}`].join("\n"), more(part.link));
     case "quotes":
-      return section(part.heading, ...spaced(...part.items.map(({ text, name, from }) => [`> ${text}`, ">", `> ${name}, ${from}`].join("\n"))));
+      return section(part.heading, ...spaced(part.rated ? RATINGS.map((fact) => `- ${link(factLine(fact), fact.href)}`).join("\n") : undefined, ...part.items.map(({ text, name, from, link: action }) => [`> ${text}`, ">", `> ${name}, ${from}${action ? `. ${more(action)}` : ""}`].join("\n"))));
     case "signs":
       return section(part.heading, ...spaced(part.items.map(({ title, text }) => `- **${title}**: ${text}`).join("\n")));
     case "questions":
@@ -133,6 +133,8 @@ function pricingTwin(site: MarkdownSite): string {
         `${PLATINUM.name}, ${PLATINUM.price} a year: ${PLATINUM.line}`,
       ),
       section("In every plan", ...SUITE.map(({ name, line }) => `- ${name}: ${line}`)),
+      section("Customers", `${sentence(PRICING.brands.line)} On our customer list: ${PRICING.brands.names.join(", ")}.`),
+      ...PRICING.trust.map((part) => partLines(part, PRICING, site)),
       section("Questions", ...questionLines(PRICING.questions.items)),
     ],
   );

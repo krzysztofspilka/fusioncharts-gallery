@@ -1,6 +1,7 @@
 ---
 title: FusionStock release notes
 line: What changed in each version
+search: FusionStock release notes, by version
 description: What changed in each version of FusionStock, newest first, with the date and the FusionCharts version it came with.
 ---
 

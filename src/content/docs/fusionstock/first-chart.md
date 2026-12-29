@@ -1,7 +1,8 @@
 ---
 title: Your first time series
 line: From a list of dates to a chart in four steps
-description: Go from a list of dates and numbers to a time series chart in four steps, in any framework.
+search: Your first time series chart, in four steps
+description: Go from a list of dates and numbers to an interactive time series chart in four steps, in any framework.
 ---
 
 This tutorial takes you from a list of dates and numbers to a time series chart. It is for developers who draw their first FusionStock chart.

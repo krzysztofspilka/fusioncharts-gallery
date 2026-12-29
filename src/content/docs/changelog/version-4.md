@@ -1,6 +1,7 @@
 ---
 title: Version 4
 line: Every release of FusionCharts 4, newest first
+search: Version 4 release notes, newest first
 description: Every release of FusionCharts 4, newest first, with what was added, what changed and what was fixed.
 ---
 

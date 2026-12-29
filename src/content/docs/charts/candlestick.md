@@ -1,6 +1,7 @@
 ---
 title: Candlestick chart
 line: Follow a price through every period
+search: Candlestick charts with volume, in code
 description: Show where a price opened and closed in every period, and how far it moved in between. A volume chart fits below.
 ---
 

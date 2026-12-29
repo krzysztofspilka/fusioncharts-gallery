@@ -1,6 +1,7 @@
 ---
 title: Missing values
 line: Show a gap, or join the line across it
+search: Show missing values as gaps in a chart
 description: Show a gap where a value is missing or join the line across it, and keep zeros apart from unknown numbers.
 ---
 

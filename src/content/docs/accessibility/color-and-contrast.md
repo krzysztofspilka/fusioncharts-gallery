@@ -1,6 +1,7 @@
 ---
 title: Color and contrast
 line: Pick colors that everyone can tell apart
+search: Chart colors for color-blind readers
 description: Pick colors people can tell apart, check the contrast of text and shapes, and add patterns or names as a second sign.
 ---
 

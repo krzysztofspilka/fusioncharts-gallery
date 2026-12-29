@@ -16,11 +16,11 @@ import { TableDemo } from "@/components/data-sources/demos/TableDemo";
 import { RecordsDemo } from "@/components/data-sources/demos/RecordsDemo";
 import { TopoJsonDemo } from "@/components/data-sources/demos/TopoJsonDemo";
 import { UrlDemo } from "@/components/data-sources/demos/UrlDemo";
-import type { DemoKind } from "@/lib/data-sources/pages";
+import type { DemoKind } from "@/lib/data-sources/cards";
 
 /**
- * The live demo of a data source page, by its kind. Each is its own island, so a page loads only the code of its own
- * demo. The charts draw in the browser; the build writes the controls and an empty chart box.
+ * The live demo of a data source card, by its kind. Each is its own island, so a page loads only the code of its own
+ * demos. The charts draw in the browser; the build writes the controls and an empty chart box.
  */
 interface Props {
   kind: DemoKind;

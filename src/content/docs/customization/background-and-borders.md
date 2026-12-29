@@ -1,7 +1,8 @@
 ---
 title: Background and borders
 line: Change what stands behind the data
-description: Remove the frame around a chart, make it see-through, or put a color or a picture behind the data.
+search: Chart backgrounds, borders and pictures
+description: Remove the frame around a chart, make its background see-through, or put a color or a picture behind the data.
 ---
 
 Remove the frame and the background of a chart, or give them your own look. By default, a chart has a background and a thin frame around it.

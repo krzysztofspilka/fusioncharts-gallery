@@ -1,6 +1,7 @@
 ---
 title: CSV and spreadsheets
 line: Draw a chart from a file
+search: Make a chart from CSV, Excel or Sheets
 description: Draw a chart from a CSV file, an Excel file or a Google Sheet, in the browser or while you build your site.
 ---
 
@@ -179,7 +180,33 @@ document.getElementById("file").addEventListener("change", async (event) => {
 
 `chart` is a chart you have drawn. The code takes the first column as labels and the second as values.
 
-Text from a file you didn't write goes into the labels of your chart, so read [text from users](/docs/security/text-from-users) before you publish such a page. The site has a [live demo with files from your computer](/data-sources/file-from-disk).
+Text from a file you didn't write goes into the labels of your chart, so read [text from users](/docs/security/text-from-users) before you publish such a page.
+
+Try it with a CSV or JSON file of your own. The file stays on your computer.
+
+```source file-from-disk
+```
+
+## Let the reader paste cells
+
+People often have the numbers in a spreadsheet that is already open. When they copy cells, the clipboard holds them as text with tabs in between, so the parser from this page can read them. Listen for the `paste` event:
+
+```js
+document.getElementById("paste").addEventListener("paste", (event) => {
+  const text = event.clipboardData.getData("text/plain");
+  const rows = parseCsv(text, "\t");
+  const [label, value] = Object.keys(rows[0]);
+  chart.setChartData({
+    chart: { theme: "nova-light" },
+    data: rows.map((row) => ({ label: row[label], value: toNumber(row[value]) })),
+  }, "json");
+});
+```
+
+Copy a few cells from a spreadsheet, headings included, and paste them into the box:
+
+```source paste-from-a-spreadsheet
+```
 
 ## Handle separators, quotes and empty cells
 
@@ -197,6 +224,11 @@ Programs write CSV in different ways. The functions `parseCsv` and `toNumber` fr
 | An empty cell, or `n/a` | `Gas,` | `toNumber` returns `null`, and the chart leaves a [gap](/docs/data/missing-values) |
 
 Always convert the numbers yourself. FusionCharts reads the text `"8,849"` as 8, because it stops at the comma.
+
+Edit the CSV in this example or open another file. Then change the separator, the encoding or the decimal comma, and the Code tab writes the matching code.
+
+```source csv
+```
 
 ### Fix wrong letters
 
@@ -280,7 +312,12 @@ const rows = parseCsv(await response.text());
 
 The chart shows the numbers of the sheet each time the page loads. After a change in the sheet, [Google needs a few minutes](https://support.google.com/docs/answer/183965) to update the published copy. Published cells look as they do in the sheet, so `12,400` arrives in quotes and needs `toNumber`.
 
-An administrator can turn publishing off for a company account. Then read the sheet on your own server. There is a [live demo of a published sheet](/data-sources/google-sheets-published).
+An administrator can turn publishing off for a company account. Then read the sheet on your own server.
+
+This chart reads a saved copy of what a published sheet returns. Pick the column to draw:
+
+```source google-sheets-published
+```
 
 ## Use a parser for files you don't know
 
@@ -311,5 +348,5 @@ const { data: rows, errors } = Papa.parse(text, { header: true, skipEmptyLines: 
 - [Turn rows into series](/docs/data/from-rows) Group, sort and total the rows you read.
 - [Load data from a URL](/docs/data/from-a-url) Show a message while the file loads.
 - [Missing values](/docs/data/missing-values) What a chart does with an empty cell.
-- [Live CSV demo](/data-sources/csv) Try separators and encodings on sample files.
+- [Every data source](/docs/data/sources) Find the guide for your format.
 ```

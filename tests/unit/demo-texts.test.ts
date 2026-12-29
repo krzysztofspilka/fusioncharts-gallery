@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GROUPS } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
-import { DATA_SOURCE_PAGES } from "@/lib/data-sources/pages";
-import { INTEGRATIONS } from "@/lib/integrations";
-import { integrationAbout } from "@/lib/integrations/about";
 import { MAP_EXAMPLES } from "@/lib/map-demos";
 
 /** The rules of docs/writing-demos.md that a machine can check. Each test lists every problem it finds. */
@@ -66,19 +63,6 @@ describe("texts under the demos", () => {
       ...elements.flatMap(({ name, text }) => prose(text, `${slug}, ${name}`)),
       ...points(bestFor, [4, 6], slug),
     ]);
-    expect(problems).toEqual([]);
-  });
-
-  it("integrations", () => {
-    const problems = INTEGRATIONS.flatMap(({ slug }) => {
-      const { what, gain, bestFor } = integrationAbout(slug);
-      return [...prose(what, slug), ...prose(gain, slug), ...points(bestFor, [4, 5], slug)];
-    });
-    expect(problems).toEqual([]);
-  });
-
-  it("data sources", () => {
-    const problems = DATA_SOURCE_PAGES.flatMap(({ slug, about }) => [...prose(about.what, slug), ...prose(about.gain, slug), ...points(about.bestFor, [4, 5], slug)]);
     expect(problems).toEqual([]);
   });
 });

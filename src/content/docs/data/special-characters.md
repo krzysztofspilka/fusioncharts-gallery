@@ -1,7 +1,8 @@
 ---
 title: Special characters
 line: Any character or script, and no unwanted tags
-description: Use any character or script in the text of a chart, and keep unwanted tags out.
+search: Special characters and accents in charts
+description: Use accents, symbols or any script in the text of a FusionCharts chart, and keep unwanted HTML tags out of it.
 ---
 
 The text of a chart can hold accents, symbols and whole words in other scripts, such as Arabic. Write the character itself, not a code for it. FusionCharts reads plain Unicode, which covers nearly every script in the world.

@@ -1,6 +1,7 @@
 ---
 title: Data and dates
 line: Tell the chart how to read your rows
+search: Dates and time zones in a time series chart
 description: Describe your columns and date formats in a schema, and handle time zones and missing values in a FusionStock chart.
 ---
 
@@ -72,6 +73,11 @@ const data = [
 ```
 
 If your rows come in another order, sort the table before you draw it.
+
+Edit the last rows of this table, or pick another one, and the chart draws the new rows:
+
+```source time-series-table
+```
 
 ```js
 const { sort } = FusionCharts.DataStore.Operators;

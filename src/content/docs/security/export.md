@@ -1,6 +1,7 @@
 ---
 title: Safe exports
 line: Control what leaves your page
+search: Safe chart exports on your own servers
 description: Keep exported charts on your own servers, stop spreadsheet cells from running as formulas, and decide who may export.
 ---
 

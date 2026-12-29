@@ -1,6 +1,7 @@
 ---
 title: Charts in your AI product
 line: Let a language model answer with a chart
+search: Let a language model answer with a chart
 description: Let a language model answer with a chart. Ask it for JSON in a fixed shape, and check the reply on your server before you draw the chart.
 ---
 

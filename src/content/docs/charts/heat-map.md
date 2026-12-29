@@ -1,7 +1,8 @@
 ---
 title: Heat map
 line: Turn a table of numbers into color
-description: Show a table of numbers or categories as colored cells, with a color scale that fits your values.
+search: Heat map charts: a table of numbers in color
+description: Show a table of numbers or categories as colored cells in JavaScript, with a color scale that fits your values.
 ---
 
 A heat map is a table in which every cell has a color. The color comes from the value of the cell, so readers find the high and the low values without reading each number.

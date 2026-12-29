@@ -35,7 +35,7 @@ export const ABILITIES: readonly Ability[] = [
     text: "Use the component made for your tools. The settings of the chart stay the same.",
     about: "Framework",
     choices: ["React", "Angular", "Vue", "Svelte", "JavaScript"],
-    link: { label: "Browse integrations", href: ROUTES.integrations },
+    link: { label: "See all frameworks", href: `${ROUTES.docs}/frameworks` },
   },
   {
     key: "accessibility",

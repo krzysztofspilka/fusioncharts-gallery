@@ -1,6 +1,7 @@
 ---
 title: Classes and properties
 line: Look up any class and its properties
+search: FusionCharts.NET classes and properties
 description: Look up any class of FusionCharts.NET, with its properties and methods, and the values that each of them takes.
 ---
 

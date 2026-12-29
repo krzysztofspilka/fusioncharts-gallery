@@ -1,7 +1,8 @@
 ---
 title: Bulb
 line: A state as one colored light
-description: Show a state as one colored light, with a name for each range, and change it from your own code.
+search: Bulb gauges: a state as one colored light
+description: Show a state as one colored light, such as green for running, with a name for each range, and change it from your own code.
 ---
 
 A bulb is one light that takes the color of the range its value is in. It answers a single question, such as whether a machine is running well.

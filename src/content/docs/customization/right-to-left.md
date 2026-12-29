@@ -1,6 +1,7 @@
 ---
 title: Right-to-left text
 line: Charts that read from right to left
+search: Right-to-left charts in Arabic and Hebrew
 description: Draw a chart in Arabic, Hebrew or Persian, with units and dates in the right order and a layout that reads from right to left.
 ---
 

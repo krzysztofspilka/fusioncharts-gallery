@@ -41,20 +41,7 @@ The text is in `src/lib/map-demos.ts`: `about` has two or three paragraphs in th
 
 ## Integrations and data sources
 
-The text is in `src/lib/integrations/about.ts` and `src/lib/data-sources/pages.ts`:
-
-```ts
-nuqs: {
-  what: "nuqs is a state library for React that stores values in the address of a page. It allows a component to use each value as ordinary React state, with a type and a default.",
-  gain: "Thanks to the integration with FusionCharts, users can share a chart as a link because the whole view is part of the address. Everyone who opens the link sees the same chart.",
-  bestFor: [
-    "Finance: a filtered report that a colleague opens from a message",
-    "Customer support: a link to the exact view a customer sees",
-    "Sales: a saved view for each region",
-    "Journalism: a chart that opens on the figures an article quotes",
-  ],
-},
-```
+Their text is part of the docs, so it follows [`writing-docs.md`](writing-docs.md).
 
 ## Voice
 

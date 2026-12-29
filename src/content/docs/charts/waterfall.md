@@ -1,6 +1,7 @@
 ---
 title: Waterfall charts
 line: Explain how one number became another
+search: Waterfall charts for gains and losses
 description: Explain how a first number became the last one, with a column for each gain and each loss in between.
 ---
 

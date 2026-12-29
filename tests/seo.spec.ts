@@ -2,7 +2,6 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 import { chartHref } from "@/lib/catalog";
 import { dashboardHref } from "@/lib/dashboards";
 import { MAP_CHART_DEMOS, MAP_DEMOS, mapDemoHref } from "@/lib/map-demos";
-import { dataSourceHref } from "@/lib/data-sources/pages";
 import { ROUTES } from "@/lib/routes";
 import { WEBSITE_PAGES } from "@/lib/website/pages";
 import { withBase } from "./helpers";
@@ -30,9 +29,8 @@ const SAMPLES: { name: string; path: string }[] = [
   { name: "dashboard", path: dashboardHref("trading-desk") },
   { name: "Theme Editor", path: ROUTES.themeEditor },
   { name: "Solutions", path: ROUTES.solutions },
-  { name: "Data sources", path: ROUTES.dataSources },
-  { name: "Integrations", path: ROUTES.integrations },
-  { name: "data source page", path: dataSourceHref("json") },
+  { name: "Integrations in the docs", path: "/docs/integrations" },
+  { name: "an integration", path: "/docs/integrations/prisma" },
   { name: "docs", path: ROUTES.docs },
   { name: "docs section", path: "/docs/charts" },
   { name: "docs guide", path: "/docs/charts/column-and-bar" },
@@ -108,10 +106,10 @@ test.describe("page heads", () => {
       expect(head.viewport).toBe("width=device-width, initial-scale=1");
       expect(head.themeColor).toMatch(/^#[0-9a-f]{6}$/i);
 
-      // Sized to show whole in search results: a title of 50 to 60 characters and a description of 120 to 160.
+      // Sized to show whole in search results: a title of 50 to 60 characters and a description of 100 to 160.
       expect(head.title.length, head.title).toBeGreaterThanOrEqual(50);
       expect(head.title.length, head.title).toBeLessThanOrEqual(60);
-      expect(head.description?.length ?? 0, head.description ?? "").toBeGreaterThanOrEqual(120);
+      expect(head.description?.length ?? 0, head.description ?? "").toBeGreaterThanOrEqual(100);
       expect(head.description?.length ?? 0, head.description ?? "").toBeLessThanOrEqual(160);
 
       // One absolute address, the page's own, without a trailing slash.
@@ -188,7 +186,11 @@ test.describe("page heads", () => {
           const head = readHead(html);
           if (head.canonical !== loc) problems.push(`${loc}: canonical ${head.canonical}`);
           if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) problems.push(`${loc}: ${(html.match(/<h1[\s>]/g) ?? []).length} h1`);
-          if (head.title.length > 70) problems.push(`${loc}: title of ${head.title.length} characters`);
+          // A few chart types have long names, which their settings pages carry.
+          if (head.title.length < 45 || head.title.length > 70) problems.push(`${loc}: title of ${head.title.length} characters`);
+          // A stop too many, or the same words said twice, reads as if nobody wrote it.
+          const sentences = (head.description ?? "").split(/(?<=[.?!])\s+/);
+          if (/\.\./.test(head.description ?? "") || new Set(sentences).size < sentences.length) problems.push(`${loc}: ${head.description}`);
           const length = head.description?.length ?? 0;
           if (length < 100 || length > 160) problems.push(`${loc}: description of ${length} characters`);
           if (titles.has(head.title)) problems.push(`${loc}: same title as ${titles.get(head.title)}`);

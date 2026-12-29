@@ -46,28 +46,30 @@ export function MapDemo() {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-        <fieldset className="min-w-0 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <legend className="float-left mb-3 w-full text-sm font-medium text-ink">Value of each region, by id</legend>
-          <div className="clear-both grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-1">
-            {MAP_REGIONS.map((region) => (
-              <RangeField
-                key={region.id}
-                label={region.name}
-                hint={region.id}
-                value={values[region.id]}
-                min={MAP_RANGE.min}
-                max={MAP_RANGE.max}
-                step={MAP_RANGE.step}
-                onChange={(value) => setValue(region.id, value)}
-              />
-            ))}
-          </div>
-        </fieldset>
-        <div className="min-w-0 p-3">
-          <LiveChart packs={PACKS} map={WORLD} type={`maps/${WORLD}`} label="World map colored by the value of each region" className={CHART_BOX} build={() => mapSource(values, mode)} onReady={pusher.attach} version={mode} />
-          <div className="px-1 pt-2">
-            <SampleNote />
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
+          <fieldset className="min-w-0 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <legend className="float-left mb-3 w-full text-sm font-medium text-ink">Value of each region, by id</legend>
+            <div className="clear-both grid gap-x-6 gap-y-2 @md:grid-cols-2 @3xl:grid-cols-1">
+              {MAP_REGIONS.map((region) => (
+                <RangeField
+                  key={region.id}
+                  label={region.name}
+                  hint={region.id}
+                  value={values[region.id]}
+                  min={MAP_RANGE.min}
+                  max={MAP_RANGE.max}
+                  step={MAP_RANGE.step}
+                  onChange={(value) => setValue(region.id, value)}
+                />
+              ))}
+            </div>
+          </fieldset>
+          <div className="min-w-0 p-3">
+            <LiveChart packs={PACKS} map={WORLD} type={`maps/${WORLD}`} label="World map colored by the value of each region" className={CHART_BOX} build={() => mapSource(values, mode)} onReady={pusher.attach} version={mode} />
+            <div className="px-1 pt-2">
+              <SampleNote />
+            </div>
           </div>
         </div>
       </div>

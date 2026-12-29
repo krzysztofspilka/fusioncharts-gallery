@@ -97,8 +97,8 @@ Two more documents go with the data:
 | A dashboard | `src/components/dashboards/`, with the catalog in `src/lib/dashboards.ts` |
 | A map example | `src/components/map-demos/`, with the catalog in `src/lib/map-demos.ts` |
 | A comparison | The facts in `src/lib/comparisons/`. Its pages and parts sit in the `comparisons/` folders of `src/pages/` and `src/components/` |
-| An integration | The catalog in `src/lib/integrations/`, with live demos in `src/components/integrations/demos/` and example projects in `starters/`. See [Adding an integration](README.md#adding-an-integration) |
-| A data source | Its tile in `src/lib/data-sources/groups.ts`, its words in `pages.ts` and its code in `sources.ts` beside it. Its demo is in `src/components/data-sources/demos/`, and its sample files in `public/data/sources/` |
+| An integration | Its page in `src/content/docs/integrations/`, or in `frameworks/` for a web framework. The catalog in `src/lib/integrations/`, with live demos in `src/components/integrations/demos/` and example projects in `starters/`. See [Adding an integration](README.md#adding-an-integration) |
+| A live data source | Its entry in `src/lib/data-sources/cards.ts` and its code in `sources.ts` beside it. Its demo is in `src/components/data-sources/demos/`, and its sample files in `public/data/sources/` |
 | The Theme Editor | `src/components/builder/` and `src/lib/builder/` |
 | Colours and global CSS | `src/styles/global.css` |
 | Security and cache headers | `public/_headers` |
@@ -150,24 +150,22 @@ Be fair: say plainly where another library is the better fit. Recheck the facts 
 
 ## Adding a data source
 
-The Data sources section has 21 data sources. Each has a tile on the overview and a page at `/data-sources/<slug>`, where a reader tries it on sample data. The page has the same card as a chart's: Preview, Code and Install tabs, with the chart theme menu. Short text on the source and FusionCharts stands below it. Such a page is for something FusionCharts does itself, or for a source a page reads in the browser. The tests refuse a page on any other route.
+The docs hold 21 live data sources. Each is a card in the guide that covers it, where a reader tries it on sample data. The card is the same as a chart's: Preview, Code and Install tabs, with the chart theme menu. Such a card is for something FusionCharts does itself, or for a source a page reads in the browser. A source that needs a secret belongs on a server, so its guide says so and has no card.
 
-1. Add the tile to a group in `src/lib/data-sources/groups.ts`, with the page's slug in its `page` field. Its line on how it meets a chart has at most 80 characters, with no full stop and no version number. The README's [Adding a data source](README.md#adding-a-data-source) section says what each route means.
-2. In `src/lib/data-sources/pages.ts`, add a kind to `DemoKind`, and an entry under the same slug in `CONTENT`. Every page runs a demo of its own kind. The entry holds:
+1. Write the section of the guide first, in `src/content/docs/`. It says what the source is, how to read it and what goes wrong. [`docs/writing-docs.md`](docs/writing-docs.md) has the rules.
+2. In `src/lib/data-sources/cards.ts`, add a kind to `DemoKind` and an entry to `SOURCE_CARDS`. Every card runs a demo of its own kind. The entry holds:
+   - `guide`, the page and the section the card stands in;
    - `demo`, the new kind;
    - `try`, a sentence or two on what the reader does, which the card shows above the demo;
-   - `about`, what the source and FusionCharts each bring, in three sentences each at most;
-   - `steps`, two to four short lines on how it works.
-3. In `src/lib/data-sources/sources.ts`, add the slug's code to `dataSourceCode`: the chart as `chart-export.ts` takes it, which writes it for every framework. Set `alone` when the code runs without this site's files, so the card offers CodePen and StackBlitz. Then run the page's code in a browser. A map takes new data only after its `rendered` event.
-4. Write the demo as an island in `src/components/data-sources/demos/`, and mount it for its kind in `DataSourceDemo.astro`. Show `SampleNote` from `demos/parts.tsx` once, so the page says its numbers are sample data.
-5. Keep the sample on this site. The content security policy lets a page fetch only from the site itself, so a page that stands for an outside service reads a saved file. Name each file in `src/lib/data-sources/samples.ts`, and save it under `public/data/sources/`.
-6. Add the kind's `case` to `sampleLines` in `src/lib/data-sources/markdown.ts`. It prints the page's sample in its Markdown twin.
-7. Add the tests' side:
-   - in `tests/unit/data-sources.test.ts`, the tile's name in `WITH_PAGES`, and any new sample file in the list of files it expects;
-   - in `tests/data-sources.spec.ts`, the demo's check under its kind in `DEMOS`.
-8. Run the checks. The sidebar and the command menu pick the page up by themselves, and so do the sitemap and `llms.txt`.
+   - `steps`, only when the assistants need a note the guide does not give.
+3. In the guide, put the card where it belongs with a `source` block. Add the source to the tables of `src/content/docs/data/sources.md`.
+4. In `src/lib/data-sources/sources.ts`, add the slug's code to `dataSourceCode`: the chart as `chart-export.ts` takes it, which writes it for every framework. Set `alone` when the code runs without this site's files, so the card offers CodePen and StackBlitz. Then run the code in a browser. A map takes new data only after its `rendered` event.
+5. Write the demo as an island in `src/components/data-sources/demos/`, and mount it for its kind in `DataSourceDemo.astro`. Show `SampleNote` from `demos/parts.tsx` once, so the card says its numbers are sample data. Set columns beside each other with container queries, since a card in the docs is narrow.
+6. Keep the sample on this site. The content security policy lets a page fetch only from the site itself, so a demo that stands for an outside service reads a saved file. Name each file in `src/lib/data-sources/samples.ts`, and save it under `public/data/sources/`. Add the kind's `case` to `sampleLines` in `src/lib/data-sources/markdown.ts`, which prints the sample in the guide's Markdown twin.
+7. Add the tests' side: any new sample file to the list in `tests/unit/data-sources.test.ts`, and the demo's check under its kind in `DEMOS` in `tests/data-sources.spec.ts`.
+8. Run the checks. The unit test fails while a card is missing from its guide.
 
-Neither the page nor a sample under `public/data/` needs a change to the Netlify edge functions. A file anywhere else in `public/` may: `netlify/edge-functions/markdown.ts` lists what it skips, and `tests/unit/edge.test.ts` fails until a new kind of file is there.
+Neither the guide nor a sample under `public/data/` needs a change to the Netlify edge functions. A file anywhere else in `public/` may: `netlify/edge-functions/markdown.ts` lists what it skips, and `tests/unit/edge.test.ts` fails until a new kind of file is there.
 
 ## Dependencies and licences
 

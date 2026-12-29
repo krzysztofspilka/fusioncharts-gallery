@@ -17,7 +17,7 @@ const tiles = (group: GuideGroup, id: string, heading: string): Part => ({
 export const RESOURCES: WebsitePage = {
   path: ROUTES.resources,
   title: "Resources",
-  description: "Guides to every kind of chart and to clear dashboards, and the FusionCharts white papers.",
+  description: "Free guides to every kind of chart and to clear dashboards, and the FusionCharts white papers. Each chart guide opens with a live demo.",
   hero: {
     heading: "Guides to better charts",
     line: "Learn which chart to use, and how to make it clear.",

@@ -1,6 +1,7 @@
 ---
 title: Cylinder
 line: Show how full something is
+search: Cylinder gauges that show how full it is
 description: Show how full something is as the liquid in a cylinder, with a scale beside it, and change the level from code.
 ---
 

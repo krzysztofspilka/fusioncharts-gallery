@@ -1,6 +1,7 @@
 ---
 title: AngularJS
 line: FusionCharts in an app on the first Angular
+search: AngularJS charts with a single directive
 description: Add FusionCharts to an app on AngularJS, the first Angular, with one directive that follows your controller.
 ---
 

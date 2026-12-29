@@ -109,8 +109,8 @@ export type Part =
   /** Code to copy, one tab for each tool. */
   | { kind: "code"; id: string; heading: string; text?: string; samples: readonly { label: string; lead: string; code: string; lang: string }[]; link?: Action }
   | { kind: "quote"; id: string; text: string; name: string; from: string; link?: Action }
-  /** What two customers say, side by side. */
-  | { kind: "quotes"; id: string; heading: string; items: readonly { text: string; name: string; from: string }[] }
+  /** What customers say, side by side. `rated` puts the ratings of `proof.ts` over them. */
+  | { kind: "quotes"; id: string; heading: string; rated?: true; items: readonly { text: string; name: string; from: string; link?: Action }[] }
   /** A live chart from the catalog. */
   | { kind: "live"; id: string; heading: string; text: string; slug: string; link: Action }
   /** The live FusionGrid. `data` says what it shows, for its Markdown twin. */

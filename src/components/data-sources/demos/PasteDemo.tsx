@@ -57,72 +57,74 @@ export function PasteDemo() {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label htmlFor={fieldId} className="text-sm font-medium text-ink">
-              Paste cells here
-            </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")}
-                onClick={() => {
-                  setText(SAMPLE);
-                  setOrigin("sample");
-                }}
-              >
-                Use sample
-              </button>
-              <button
-                type="button"
-                className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")}
-                disabled={text === ""}
-                onClick={() => {
-                  setText("");
-                  setOrigin("none");
-                }}
-              >
-                Clear
-              </button>
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label htmlFor={fieldId} className="text-sm font-medium text-ink">
+                Paste cells here
+              </label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")}
+                  onClick={() => {
+                    setText(SAMPLE);
+                    setOrigin("sample");
+                  }}
+                >
+                  Use sample
+                </button>
+                <button
+                  type="button"
+                  className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")}
+                  disabled={text === ""}
+                  onClick={() => {
+                    setText("");
+                    setOrigin("none");
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
             </div>
+            <textarea
+              id={fieldId}
+              value={text}
+              onPaste={onPaste}
+              onChange={(e) => {
+                setText(e.target.value);
+                setOrigin(e.target.value === "" ? "none" : "typed");
+              }}
+              aria-describedby={statusId}
+              placeholder="Copy cells in Excel or Google Sheets, click here, then paste."
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              rows={8}
+              className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]")}
+            />
+            <Problem id={statusId}>{problem}</Problem>
+            <Facts
+              items={[
+                { label: "Read from", value: ORIGIN[origin] },
+                { label: "Rows", value: table ? table.rows.length.toLocaleString("en-US") : "None yet" },
+              ]}
+            />
+            {table && picked.values.length > 0 && <ColumnSelect label="Column to draw" table={table} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
           </div>
-          <textarea
-            id={fieldId}
-            value={text}
-            onPaste={onPaste}
-            onChange={(e) => {
-              setText(e.target.value);
-              setOrigin(e.target.value === "" ? "none" : "typed");
-            }}
-            aria-describedby={statusId}
-            placeholder="Copy cells in Excel or Google Sheets, click here, then paste."
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            rows={8}
-            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]")}
-          />
-          <Problem id={statusId}>{problem}</Problem>
-          <Facts
-            items={[
-              { label: "Read from", value: ORIGIN[origin] },
-              { label: "Rows", value: table ? table.rows.length.toLocaleString("en-US") : "None yet" },
-            ]}
-          />
-          {table && picked.values.length > 0 && <ColumnSelect label="Column to draw" table={table} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
-        </div>
-        <div className="min-w-0 p-3">
-          <PointsChart
-            name="Chart drawn from the pasted cells"
-            caption={origin === "sample" ? TABLE_CAPTION : "Pasted cells"}
-            labels={picked.labelName}
-            values={picked.valueName}
-            points={picked.points}
-            empty="Paste cells into the box, or use the sample."
-          />
-          <div className="px-1 pt-2">
-            <SampleNote of="behind the Use sample button">Cells you paste stay in your browser.</SampleNote>
+          <div className="min-w-0 p-3">
+            <PointsChart
+              name="Chart drawn from the pasted cells"
+              caption={origin === "sample" ? TABLE_CAPTION : "Pasted cells"}
+              labels={picked.labelName}
+              values={picked.valueName}
+              points={picked.points}
+              empty="Paste cells into the box, or use the sample."
+            />
+            <div className="px-1 pt-2">
+              <SampleNote of="behind the Use sample button">Cells you paste stay in your browser.</SampleNote>
+            </div>
           </div>
         </div>
       </div>

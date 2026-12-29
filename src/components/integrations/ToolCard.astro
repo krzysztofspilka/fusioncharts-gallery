@@ -1,0 +1,53 @@
+---
+import ChartsOnPage from "@/components/charts/ChartsOnPage.astro";
+import IntegrationDemo from "@/components/integrations/IntegrationDemo.astro";
+import { IntegrationFrame } from "@/components/integrations/IntegrationFrame";
+import LiveProject from "@/components/integrations/LiveProject.astro";
+import { withBase } from "@/lib/base-path";
+import { sectionHref } from "@/lib/docs/outline";
+import { getIntegration, integrationData, integrationHref } from "@/lib/integrations";
+import { dataSources, integrationCode, loadedData, sharedCode } from "@/lib/integrations/code";
+import { liveBuild } from "@/lib/integrations/live";
+
+/** FusionCharts and one tool, running, with every file it takes and what to install. */
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const integration = getIntegration(slug);
+if (!integration) throw new Error(`No integration for "${slug}"`);
+const { name, line, steps, install, kind, packs = ["charts"] } = integration;
+const build = liveBuild(slug);
+if (kind === "project" && !build) throw new Error(`No demo for "${slug}". Build it with: pnpm gen:integration-demos ${slug}`);
+/** A page of its own opens with the demo, whose parts may have headings. They need one above them. */
+const opens = integrationHref(slug).startsWith(sectionHref("integrations"));
+---
+
+<div class="doc-card" data-integration-demo={slug}>
+  {opens && <h2 class="sr-only">Demo</h2>}
+  <IntegrationFrame
+    client:visible={{ rootMargin: "400px" }}
+    title={`FusionCharts with ${name}`}
+    sources={dataSources(integration)}
+    goal={`${line}.`}
+    steps={steps}
+    install={install}
+    files={integrationCode(integration)}
+    shared={sharedCode(integration)}
+    data={loadedData(integration)}
+    inset={kind === "live"}
+    links={{ data: integration.data && withBase(integrationData(integration.data)), docs: integration.docs, docsOf: name }}
+  >
+    {
+      build ? (
+        <LiveProject slug={slug} name={name} build={build} />
+      ) : (
+        <>
+          <ChartsOnPage packs={packs} />
+          <IntegrationDemo slug={slug} />
+        </>
+      )
+    }
+  </IntegrationFrame>
+</div>

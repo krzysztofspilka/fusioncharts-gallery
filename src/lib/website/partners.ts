@@ -8,7 +8,7 @@ const WRITE = { label: "Write to our partner team", href: LINKS.partnerMail };
 export const PARTNERS: WebsitePage = {
   path: ROUTES.partners,
   title: "Partners",
-  description: "What you get when you resell FusionCharts, from discounts to a partner manager of your own.",
+  description: "What you get when you resell FusionCharts, from discounts to a partner manager of your own. More than 100 partners sell it today.",
   hero: {
     heading: "Grow with FusionCharts",
     line: "More than 100 partners sell our products around the world. Join them.",

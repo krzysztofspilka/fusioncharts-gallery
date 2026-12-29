@@ -1,6 +1,7 @@
 ---
 title: Data engine
 line: Filter and group rows in C#
+search: Filter and group the data of a chart in C#
 description: Turn the rows of a DataModel into the rows you want to draw, with a few lines of C#, before FusionCharts.NET draws them.
 ---
 

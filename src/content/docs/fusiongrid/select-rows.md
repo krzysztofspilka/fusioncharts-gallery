@@ -1,6 +1,7 @@
 ---
 title: Select rows
 line: Let readers pick rows, and read them in code
+search: Select rows in a data grid, with checkboxes
 description: Let readers pick one row or many in a FusionGrid, with or without checkboxes, and read the picked rows in your code.
 ---
 

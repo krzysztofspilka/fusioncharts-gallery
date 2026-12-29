@@ -1,6 +1,7 @@
 ---
 title: Scatter and bubble charts
 line: Show how two numbers relate
+search: Scatter and bubble charts in JavaScript
 description: Show how two numbers relate with a dot for each item, and add a third number as the size of a bubble.
 ---
 

@@ -16,6 +16,9 @@ export interface OutlineSection {
   label: string;
   /** One line for the section's landing page and its tile. */
   about: string;
+  /** The landing page's title in search results, without the brand, and its description there. */
+  search: string;
+  description: string;
   pages: OutlinePage[];
 }
 
@@ -27,6 +30,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "getting-started",
     label: "Getting started",
     about: "Your first chart, and the ideas behind every chart.",
+    search: "Get started with JavaScript charts today",
+    description: "Install FusionCharts and draw your first JavaScript chart in minutes. Then learn the ideas behind every chart, and which one fits your data.",
     pages: [
       page("introduction", "Introduction"),
       page("quick-start", "Installation and quick start"),
@@ -40,6 +45,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "ai",
     label: "Build with AI",
     about: "Get chart code that works from the assistant you already use.",
+    search: "Build charts with your AI assistant",
+    description: "Get chart code that works from the AI assistant you already use. Learn what to ask for, and how to check the answer before you ship it.",
     pages: [
       page("overview", "Work with an assistant"),
       page("prompts", "Write a prompt"),
@@ -53,6 +60,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "frameworks",
     label: "Frameworks",
     about: "Setup and patterns for the stack you already use.",
+    search: "JavaScript charts for your framework",
+    description: "Add FusionCharts to the framework you already use, from React and Angular to a page with no framework at all. Every guide has code to copy.",
     pages: [
       page("javascript", "JavaScript"),
       page("react", "React"),
@@ -78,8 +87,11 @@ export const OUTLINE: OutlineSection[] = [
   {
     slug: "data",
     label: "Data",
-    about: "Shape your data and keep it fresh.",
+    about: "Get your data into a chart, whatever the source.",
+    search: "Get your data into a JavaScript chart",
+    description: "Get your data into a chart, whatever the source. Guides from a CSV file to a database, with live examples you can try on sample data.",
     pages: [
+      page("sources", "Every data source"),
       page("format", "Data format"),
       page("from-a-url", "Load from a URL"),
       page("from-a-database", "Load from a database"),
@@ -92,9 +104,52 @@ export const OUTLINE: OutlineSection[] = [
     ],
   },
   {
+    slug: "integrations",
+    label: "Integrations",
+    about: "FusionCharts with the tools you already use.",
+    search: "Use charts with the tools you already have",
+    description: "See FusionCharts work with the tools you already use, from databases to design systems. Every page has a running demo and its code.",
+    pages: [
+      page("astro", "Astro"),
+      page("sveltekit", "SvelteKit"),
+      page("solidjs", "SolidJS"),
+      page("vite", "Vite"),
+      page("react-router", "React Router"),
+      page("tanstack-start", "TanStack Start"),
+      page("expo", "Expo"),
+      page("nestjs", "NestJS"),
+      page("hono", "Hono"),
+      page("trpc", "tRPC"),
+      page("prisma", "Prisma"),
+      page("drizzle", "Drizzle"),
+      page("typeorm", "TypeORM"),
+      page("sqlalchemy", "SQLAlchemy and FastAPI"),
+      page("duckdb", "DuckDB"),
+      page("axios", "Axios"),
+      page("tanstack", "TanStack"),
+      page("zustand", "Zustand"),
+      page("redux-toolkit", "Redux Toolkit"),
+      page("react-hook-form", "React Hook Form and Zod"),
+      page("nuqs", "nuqs"),
+      page("tailwind", "Tailwind CSS"),
+      page("shadcn-ui", "shadcn/ui"),
+      page("mui", "MUI"),
+      page("motion", "Motion"),
+      page("next-themes", "next-themes"),
+      page("dnd-kit", "dnd-kit"),
+      page("resizable-panels", "react-resizable-panels"),
+      page("ai-sdk", "Vercel AI SDK"),
+      page("storybook", "Storybook"),
+      page("playwright", "Playwright"),
+      page("i18next", "i18next"),
+    ],
+  },
+  {
     slug: "charts",
     label: "Chart types",
     about: "Every chart type, with an example you can edit.",
+    search: "JavaScript chart types with live examples",
+    description: "A guide to every chart type in FusionCharts, from columns to Sankey diagrams. Each one opens with a live example you can edit.",
     pages: [
       page("column-and-bar", "Column and bar"),
       page("line-and-area", "Line and area"),
@@ -136,6 +191,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "gauges",
     label: "Gauges",
     about: "One number against its target or range.",
+    search: "JavaScript gauges with live examples",
+    description: "Show one number against its target or range. Guides to every FusionCharts gauge, from dials to thermometers, with live examples.",
     pages: [
       page("angular", "Angular gauge"),
       page("linear", "Linear gauge"),
@@ -151,6 +208,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "customization",
     label: "Customization",
     about: "Everything you can style on a chart.",
+    search: "Customize every part of a JavaScript chart",
+    description: "Change anything you see on a chart, from its title to its tooltips. Every guide has a live example, so you can try a setting first.",
     pages: [
       page("titles", "Titles"),
       page("axes", "Axes"),
@@ -181,12 +240,16 @@ export const OUTLINE: OutlineSection[] = [
     slug: "themes",
     label: "Themes",
     about: "One look for every chart, in light and dark.",
+    search: "Chart themes for light and dark pages",
+    description: "Give every chart one look, in light and dark. Start from one of ten themes, then add the colors and fonts of your brand.",
     pages: [page("overview", "Use a theme"), page("create-your-own", "Create your own theme")],
   },
   {
     slug: "interactivity",
     label: "Interactivity",
     about: "React to clicks, and change charts from code.",
+    search: "Interactive charts that react to a click",
+    description: "Run your own code when readers click a chart, and change a chart after it is drawn. Every guide has a live example.",
     pages: [
       page("events", "Events"),
       page("methods", "Methods"),
@@ -199,6 +262,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "dashboards",
     label: "Dashboards",
     about: "Several charts on one page that work as one.",
+    search: "Build a dashboard with JavaScript charts",
+    description: "Put several charts on one page and make them work as one. Build a dashboard step by step, then filter it with a click.",
     pages: [
       page("overview", "Your first dashboard"),
       page("layout", "Layout and size"),
@@ -210,6 +275,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "export",
     label: "Export",
     about: "Save any chart as a file.",
+    search: "Export charts as pictures, PDF or data",
+    description: "Let people save a chart as a picture or a PDF, or take its numbers to Excel. Works in the browser, or on your own server.",
     pages: [
       page("in-the-browser", "Export in the browser"),
       page("options", "Export options"),
@@ -222,6 +289,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "accessibility",
     label: "Accessibility",
     about: "Charts that work for every reader.",
+    search: "Accessible charts that work for everyone",
+    description: "Make charts that work with a keyboard and a screen reader, and stay clear for color-blind readers. Includes how to test them.",
     pages: [
       page("overview", "Make a chart accessible"),
       page("keyboard", "Keyboard"),
@@ -237,6 +306,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "security",
     label: "Security",
     about: "What a chart loads, and how to keep it safe.",
+    search: "Security for pages that show charts",
+    description: "What a chart loads and sends, and how to keep it safe. Includes the Content Security Policy to copy and how to host the files.",
     pages: [
       page("overview", "Security in short"),
       page("content-security-policy", "Content security policy"),
@@ -251,6 +322,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "advanced",
     label: "Performance and tools",
     about: "Fast pages, and code you can test.",
+    search: "Fast charts, small bundles and tests",
+    description: "Keep a page with charts fast, and load only the parts you use. For teams that take FusionCharts to production.",
     pages: [
       page("performance", "Performance"),
       page("many-charts", "Many charts on a page"),
@@ -266,6 +339,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "fusionstock",
     label: "FusionStock",
     about: "Time series and stock charts with millions of points.",
+    search: "FusionStock guides for time series charts",
+    description: "Guides to time series and stock charts in FusionStock, from your first list of dates to forecasts and live prices.",
     pages: [
       page("overview", "How FusionStock works"),
       page("first-chart", "Your first time series"),
@@ -289,6 +364,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "fusionmaps",
     label: "FusionMaps",
     about: "Maps colored by your data.",
+    search: "FusionMaps guides for interactive maps",
+    description: "Guides to interactive maps in FusionMaps. Color the regions of a map by value, and open more detail when someone clicks.",
     pages: [
       page("overview", "Your first map"),
       page("data", "Map data"),
@@ -303,6 +380,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "fusiongrid",
     label: "FusionGrid",
     about: "A data grid for the tables beside your charts.",
+    search: "FusionGrid guides for JavaScript data tables",
+    description: "Guides to FusionGrid, the data grid that goes with your charts. Let people sort and search the rows, then save them for Excel.",
     pages: [
       page("overview", "Your first grid"),
       page("frameworks", "React, Angular and Vue"),
@@ -321,6 +400,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "fusionexport",
     label: "FusionExport",
     about: "Reports and dashboards exported from your server.",
+    search: "FusionExport guides: dashboards to files",
+    description: "Guides to FusionExport, which turns charts and whole dashboards into PDFs and pictures on a server, from code or a terminal.",
     pages: [
       page("overview", "How FusionExport works"),
       page("installation", "Install the server"),
@@ -340,6 +421,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "dotnet",
     label: "FusionCharts.NET",
     about: "Charts built in C#, with a data engine of their own.",
+    search: "FusionCharts.NET guides for C# developers",
+    description: "Guides to FusionCharts.NET. Draw charts on your ASP.NET pages with C# alone, from data in SQL Server or in a file.",
     pages: [
       page("overview", "Your first chart in C#"),
       page("razor", "Razor and MVC"),
@@ -357,6 +440,8 @@ export const OUTLINE: OutlineSection[] = [
     slug: "api",
     label: "API reference",
     about: "Every setting and method.",
+    search: "Chart settings, methods and events: the API",
+    description: "Look up any setting or event of FusionCharts in one searchable reference, with the values it accepts and its default.",
     pages: [
       made("settings", "Find a setting"),
       made("methods", "Methods"),
@@ -373,12 +458,16 @@ export const OUTLINE: OutlineSection[] = [
     slug: "help",
     label: "Help",
     about: "Answers, and people to ask.",
+    search: "Help with your charts, from fixes to people",
+    description: "Find out why a chart does not show and how to fix it, or reach a person who can help you with FusionCharts.",
     pages: [page("troubleshooting", "Troubleshooting"), page("faq", "Questions and answers"), page("glossary", "Glossary"), page("support", "Support")],
   },
   {
     slug: "changelog",
     label: "Changelog",
     about: "What changed, and how to upgrade.",
+    search: "What changed in each release, and why",
+    description: "What changed in each FusionCharts release, newest first, and how to upgrade from version 3 to version 4.",
     pages: [page("upgrade", "Upgrade guide"), page("version-4", "Version 4"), page("version-3", "Version 3"), page("fusionmaps", "Map updates")],
   },
 ];

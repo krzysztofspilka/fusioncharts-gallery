@@ -40,40 +40,42 @@ export function RecordsDemo() {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor={fieldId} className="text-sm font-medium text-ink">
-              JSON in its own structure
-            </label>
-            <button type="button" className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")} disabled={text === RECORDS_SAMPLE} onClick={() => setText(RECORDS_SAMPLE)}>
-              Reset
-            </button>
-          </div>
-          <textarea
-            id={fieldId}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            aria-describedby={statusId}
-            aria-invalid={reading.problem ? true : undefined}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            rows={RECORDS_SAMPLE.split("\n").length + 1}
-            className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
-          />
-          <Problem id={statusId}>{reading.problem}</Problem>
-          {drawn && (
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
-              <ColumnSelect label="Label field" table={drawn} columns={picked.labels} value={picked.label} onChange={picked.setLabel} />
-              <ColumnSelect label="Value field" table={drawn} columns={picked.values} value={picked.value} onChange={picked.setValue} />
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor={fieldId} className="text-sm font-medium text-ink">
+                JSON in its own structure
+              </label>
+              <button type="button" className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")} disabled={text === RECORDS_SAMPLE} onClick={() => setText(RECORDS_SAMPLE)}>
+                Reset
+              </button>
             </div>
-          )}
-        </div>
-        <div className="min-w-0 p-3">
-          <PointsChart name="Chart drawn from the JSON in the text box" caption={SALES_CAPTION} labels={picked.labelName} values={picked.valueName} points={picked.points} />
-          <div className="px-1 pt-2">
-            <SampleNote />
+            <textarea
+              id={fieldId}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              aria-describedby={statusId}
+              aria-invalid={reading.problem ? true : undefined}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              rows={RECORDS_SAMPLE.split("\n").length + 1}
+              className={cn(FIELD, "w-full flex-1 resize-y p-3 font-mono text-note leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
+            />
+            <Problem id={statusId}>{reading.problem}</Problem>
+            {drawn && (
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                <ColumnSelect label="Label field" table={drawn} columns={picked.labels} value={picked.label} onChange={picked.setLabel} />
+                <ColumnSelect label="Value field" table={drawn} columns={picked.values} value={picked.value} onChange={picked.setValue} />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 p-3">
+            <PointsChart name="Chart drawn from the JSON in the text box" caption={SALES_CAPTION} labels={picked.labelName} values={picked.valueName} points={picked.points} />
+            <div className="px-1 pt-2">
+              <SampleNote />
+            </div>
           </div>
         </div>
       </div>

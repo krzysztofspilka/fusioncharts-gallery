@@ -1,7 +1,8 @@
 ---
 title: Export in the browser
 line: Save a chart as a file, with no server
-description: Let people save a chart as a file from its menu or from your own button, with no server.
+search: Export a chart to PNG or PDF in the browser
+description: Let people save a chart as a picture or a PDF, from its own menu or from a button you add, with no server involved.
 ---
 
 Every FusionCharts chart can save itself as a file. One setting, `exportEnabled`, adds a menu to the corner of the chart, and the reader picks a format there. The browser makes the file, so you don't need a server.

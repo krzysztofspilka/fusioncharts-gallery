@@ -1,6 +1,7 @@
 ---
 title: Trend lines and zones
 line: Mark a target or a safe zone
+search: Add trend lines and target zones to a chart
 description: Mark a target with a line, shade a range such as a safe zone, or draw a sloped line from one value to another.
 ---
 

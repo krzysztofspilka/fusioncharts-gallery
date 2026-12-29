@@ -172,59 +172,61 @@ export function CsvDemo() {
           </Labelled>
         </div>
       </div>
-      <div className="grid lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label htmlFor={fieldId} className="text-sm font-medium text-ink">
-              CSV the page parses
-            </label>
-            <div className="flex gap-2">
-              <span className="relative">
-                <input
-                  id={fileId}
-                  type="file"
-                  accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
-                  onChange={(e) => {
-                    void open(e.target.files?.[0]);
-                    // Cleared, so picking the same file again opens it again.
-                    e.target.value = "";
-                  }}
-                  className="peer sr-only"
-                />
-                <label htmlFor={fileId} className={cn(CONTROL, "h-8 cursor-pointer px-2.5 text-xs peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand2 pointer-coarse:h-10")}>
-                  Open a file
-                </label>
-              </span>
-              <button type="button" className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")} disabled={!edited && options === source.options} onClick={() => load(source)}>
-                Reset
-              </button>
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label htmlFor={fieldId} className="text-sm font-medium text-ink">
+                CSV the page parses
+              </label>
+              <div className="flex gap-2">
+                <span className="relative">
+                  <input
+                    id={fileId}
+                    type="file"
+                    accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                    onChange={(e) => {
+                      void open(e.target.files?.[0]);
+                      // Cleared, so picking the same file again opens it again.
+                      e.target.value = "";
+                    }}
+                    className="peer sr-only"
+                  />
+                  <label htmlFor={fileId} className={cn(CONTROL, "h-8 cursor-pointer px-2.5 text-xs peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand2 pointer-coarse:h-10")}>
+                    Open a file
+                  </label>
+                </span>
+                <button type="button" className={cn(CONTROL, "h-8 px-2.5 text-xs pointer-coarse:h-10")} disabled={!edited && options === source.options} onClick={() => load(source)}>
+                  Reset
+                </button>
+              </div>
             </div>
+            <textarea
+              id={fieldId}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              aria-describedby={statusId}
+              aria-invalid={reading.problem ? true : undefined}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              rows={8}
+              className={cn(FIELD, "w-full flex-1 resize-y whitespace-pre p-3 font-mono text-note leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
+            />
+            <Problem id={statusId}>{refused ?? reading.problem ?? garbled}</Problem>
+            {drawn.table && (
+              <div className="flex flex-wrap gap-x-6 gap-y-3">
+                <ColumnSelect label="Column to draw" table={drawn.table} columns={picked.values} value={value} onChange={picked.setValue} />
+              </div>
+            )}
           </div>
-          <textarea
-            id={fieldId}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            aria-describedby={statusId}
-            aria-invalid={reading.problem ? true : undefined}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            rows={8}
-            className={cn(FIELD, "w-full flex-1 resize-y whitespace-pre p-3 font-mono text-note leading-[1.55]", reading.problem && "border-bad hover:border-bad")}
-          />
-          <Problem id={statusId}>{refused ?? reading.problem ?? garbled}</Problem>
-          {drawn.table && (
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
-              <ColumnSelect label="Column to draw" table={drawn.table} columns={picked.values} value={value} onChange={picked.setValue} />
+          <div className="min-w-0 p-3">
+            <PointsChart name="Chart drawn from the CSV in the text box" caption={drawn.caption} labels={labelName} values={valueName} points={points} />
+            <div className="px-1 pt-2">
+              <SampleNote of={opened ? "in the first three files" : undefined}>
+                {cut ? `The chart draws the first ${MAX_POINTS} of ${picked.points.length.toLocaleString("en-US")} rows. ` : ""}A file you open stays in your browser.
+              </SampleNote>
             </div>
-          )}
-        </div>
-        <div className="min-w-0 p-3">
-          <PointsChart name="Chart drawn from the CSV in the text box" caption={drawn.caption} labels={labelName} values={valueName} points={points} />
-          <div className="px-1 pt-2">
-            <SampleNote of={opened ? "in the first three files" : undefined}>
-              {cut ? `The chart draws the first ${MAX_POINTS} of ${picked.points.length.toLocaleString("en-US")} rows. ` : ""}A file you open stays in your browser.
-            </SampleNote>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 /**
- * Rows and columns for the data source pages whose data is not in the chart's own structure: CSV text, a pasted
+ * Rows and columns for the live data sources whose data is not in the chart's own structure: CSV text, a pasted
  * range, a list of plain objects, the properties of map features. Each page turns its source into a `Table`, and the
  * reader picks the columns the chart draws. Pure functions, with no parser library behind them: the pages say so, and
  * name the library a real project would use.

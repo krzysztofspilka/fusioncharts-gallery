@@ -1,6 +1,7 @@
 ---
 title: Draggable charts
 line: Let readers change the numbers by dragging
+search: Draggable charts your readers can edit
 description: Let readers change the numbers by dragging columns, points or nodes, then read the new values from your own code.
 ---
 

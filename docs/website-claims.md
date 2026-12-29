@@ -10,7 +10,7 @@ The website's pages are the ones in `src/lib/website/pages.ts`. The demos keep t
 | --- | --- | --- |
 | 800,000 developers, since 2002 | fusioncharts.com, home page and About | `proof.ts` |
 | 28,000 customers in 118 countries | fusioncharts.com, home page and Customers | `company.ts`, `pages.ts` |
-| 4.4 out of 5 on G2 | [FusionCharts on G2](https://www.g2.com/products/fusioncharts/reviews), an average of 35 reviews | `proof.ts` |
+| 4.4 out of 5 on G2 | [FusionCharts on G2](https://www.g2.com/products/fusioncharts/reviews), an average of 35 reviews, seen again in December 2026 | `proof.ts` |
 | 4.3 out of 5 on Capterra | [FusionCharts on Capterra](https://www.capterra.com/p/76391/FusionCharts/), an average of 25 reviews | `proof.ts` |
 | Over 100 chart types and 2,000 maps | fusioncharts.com, and the map list this site ships | `home.ts`, `company.ts` |
 | Over 100 partners | fusioncharts.com, Partners | `company.ts`, `partners.ts` |
@@ -25,6 +25,8 @@ The website's pages are the ones in `src/lib/website/pages.ts`. The demos keep t
 | Company names and logos | The customer list published on fusioncharts.com. The marks are from Simple Icons. Ask each company before a paid campaign uses its logo | `proof.ts`, `company.ts` |
 | Quotes from Dell, Paessler and Spider Strategies | The customer stories on fusioncharts.com, word for word | `home.ts`, `company.ts` |
 | What each customer built | Its own story on fusioncharts.com | `stories.ts` |
+| Quotes from ClickTale, Practo and ITS Tertiary Software on Pricing | The same quotes as in their stories, word for word. The last is the second sentence of what Vaughn Dumas said | `pricing.ts` |
+| Public license agreements, two filled in security questionnaires, support in every plan and accessible charts, on Pricing | The Licensing, Security, Support and Accessibility pages of this site. Their sources are under "Security, license and support" | `pricing.ts` |
 | Quotes in the customer stories | The same story on fusioncharts.com, word for word. A quote that starts in the middle of a sentence has its first letter made a capital | `stories.ts` |
 | Numbers in the customer stories, such as how many people used the product | The same story. The stories carry no date, so each number is told as it was "when this story was written" | `stories.ts` |
 | Kurt Gingher, CTO of BankersLab, said the quote about new ways to consider visualization | The text of the story. The box beside it shows the same words with Michelle Katics, so ask BankersLab before using the quote elsewhere | `stories.ts` |

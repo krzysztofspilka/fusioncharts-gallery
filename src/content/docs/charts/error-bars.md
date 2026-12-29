@@ -1,7 +1,8 @@
 ---
 title: Error bars
 line: Show how sure a value is
-description: Show how sure a value is, with error bars that are the same on both sides or different on each.
+search: Error bars on column, line and other charts
+description: Show how sure a value is, with error bars that are the same on both sides or different on each. Works on several chart types.
 ---
 
 An error bar shows how uncertain a value is. It is a thin line through the value, from the lowest to the highest number that is still likely. If the error bars of two values overlap widely, the difference between the values may not be real.

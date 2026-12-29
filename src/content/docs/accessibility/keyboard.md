@@ -1,6 +1,7 @@
 ---
 title: Keyboard
 line: Move through a chart without a mouse
+search: Use a chart with the keyboard alone
 description: Move through a chart without a mouse. Every key, the order of the stops, and how to show where the focus is.
 ---
 

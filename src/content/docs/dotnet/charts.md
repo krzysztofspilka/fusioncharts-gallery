@@ -1,6 +1,7 @@
 ---
 title: Charts
 line: The class for each type of chart
+search: The C# class for every type of chart
 description: Find the FusionCharts.NET class for each type of chart, and see the code for types with settings of their own.
 ---
 

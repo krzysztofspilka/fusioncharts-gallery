@@ -1,7 +1,8 @@
 ---
 title: Crosshair
 line: Read every series at one point
-description: Turn a chart's crosshair on or off, change its color, and compare all series in one tooltip.
+search: Add a crosshair that reads every series
+description: Turn on the line that follows the pointer across a chart, change its color, and compare all series in one tooltip.
 ---
 
 Show readers which place on the axis they point at, and list every series there in one tooltip. This mark is the crosshair. The settings call it a cross line, so the one that turns it on is `drawCrossLine`.

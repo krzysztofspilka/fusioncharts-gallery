@@ -1,6 +1,7 @@
 ---
 title: MCP server
 line: Give your assistant the docs and a chart checker
+search: MCP server for charts in coding assistants
 description: Connect your coding assistant to the FusionCharts MCP server. The assistant can then search the docs and check its own charts.
 ---
 

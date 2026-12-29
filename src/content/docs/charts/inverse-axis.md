@@ -1,7 +1,8 @@
 ---
 title: Inverse axis
 line: For numbers where lower is better
-description: Turn the value axis upside down, for data where a lower number is better, such as times and ranks.
+search: Charts with an inverted axis for ranks
+description: Turn the value axis of a chart upside down, for data where a lower number is better, such as race times and ranks.
 ---
 
 An inverse axis has the lowest value at the top. Use it for data where a lower number is better, such as race times and ranks. A line that goes up then means that things get better.

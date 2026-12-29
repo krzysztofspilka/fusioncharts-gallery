@@ -1,6 +1,7 @@
 ---
 title: Columns, lines and markers
 line: Style the marks that carry the data
+search: Style the columns, lines and markers
 description: Set the width of columns, make lines thick or dashed, show markers on points, and style areas and slices.
 ---
 

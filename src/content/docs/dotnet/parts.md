@@ -1,6 +1,7 @@
 ---
 title: Parts of a chart
 line: Style a chart from C#
+search: Style a chart from C#, part by part
 description: Change how a FusionCharts.NET chart looks from C#, from its title down to the color of a single value.
 ---
 

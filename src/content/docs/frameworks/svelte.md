@@ -1,6 +1,7 @@
 ---
 title: Svelte
 line: FusionCharts in a Svelte or SvelteKit app
+search: Svelte and SvelteKit charts, step by step
 description: Add FusionCharts to a Svelte or SvelteKit app with the svelte-fusioncharts component, and keep each chart in step with your state.
 ---
 
@@ -391,7 +392,14 @@ To keep the rest of the page in the HTML, load only the chart in the browser. `o
 {/if}
 ```
 
-`PowerChart.svelte` is your own component with the chart in it. Don't import it anywhere in the usual way. The [SvelteKit playground](/integrations/sveltekit) shows another way, which draws the chart from an attachment without the component.
+`PowerChart.svelte` is your own component with the chart in it. Don't import it anywhere in the usual way. The [SvelteKit example](/docs/integrations/sveltekit) shows another way, which draws the chart from an attachment without the component.
+
+## A finished app to start from
+
+Two buttons in this app switch the chart between totals and shares. Take every file from the Code tab.
+
+```integration svelte
+```
 
 ## Common problems
 
@@ -411,5 +419,4 @@ To keep the rest of the page in the HTML, load only the chart in the browser. `o
 - [Update data](/docs/data/update) What happens when the data changes.
 - [Events](/docs/interactivity/events) Every event and what it tells you.
 - [Drill down](/docs/interactivity/drill-down) Open a second chart from a click.
-- [Svelte playground](/integrations/svelte) A small app to open and change.
 ```

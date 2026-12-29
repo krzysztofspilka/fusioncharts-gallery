@@ -1,6 +1,7 @@
 ---
 title: Key concepts
 line: The six ideas behind every chart
+search: Six ideas behind every JavaScript chart
 description: The six ideas behind every FusionCharts chart, from the chart type to the chart object, and the names of the parts that settings use.
 ---
 

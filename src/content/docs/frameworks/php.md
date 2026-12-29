@@ -1,6 +1,7 @@
 ---
 title: PHP
 line: FusionCharts on a PHP page
+search: PHP charts from an array or a database
 description: Add FusionCharts to a PHP page. Write your rows into the page as JSON, from an array or a database, and draw them in the browser.
 ---
 
@@ -340,6 +341,13 @@ $chart->render();
 
 FusionCharts loads the part for time series by itself. Filter and sort in your query, and not with the methods of `FusionTable`. Those run in the browser, after all the rows have arrived.
 
+## A finished app to start from
+
+This page ranks eight countries year by year, and PHP works out every rank before the page is sent. Its pages were saved from the project's own server. Take every file from the Code tab.
+
+```integration php
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -359,5 +367,4 @@ FusionCharts loads the part for time series by itself. Filter and sort in your q
 - [Load data from a database](/docs/data/from-a-database) The query, the endpoint and the usual mistakes.
 - [Load data from a URL](/docs/data/from-a-url) Loading and error messages in the browser.
 - [JavaScript](/docs/frameworks/javascript) Update the chart, and react to clicks.
-- [PHP playground](/integrations/php) A small app to open and change.
 ```

@@ -1,6 +1,7 @@
 ---
 title: Combination charts
 line: Columns and lines in one chart
+search: Combination charts with one or two y-axes
 description: Draw columns and lines in one chart, on one y-axis or on two, for numbers that belong together but differ in kind.
 ---
 

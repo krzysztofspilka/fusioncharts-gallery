@@ -43,7 +43,7 @@ const GUIDES: readonly Guide[] = [
   paper({
     slug: "principles-of-data-visualization",
     name: "Principles of Data Visualization",
-    description: "A white paper on why charts work: what the eye notices first, and how people see patterns.",
+    description: "A white paper on why charts work: what the eye notices first, and how people see patterns. See what it covers, then ask for your copy.",
     heading: "Why we understand charts so quickly",
     line: "A white paper on what the eye and the mind do with a picture of data.",
     shape: "sound",
@@ -69,7 +69,7 @@ const GUIDES: readonly Guide[] = [
   paper({
     slug: "real-time-data-visualization-guide",
     name: "The Ultimate Guide to Real-time Data Visualization",
-    description: "A white paper on real-time analytics, from who uses it to what a live chart needs.",
+    description: "A white paper on real-time analytics, from who uses it to what a live chart needs. See what it covers, then ask for your copy.",
     heading: "Data that is only seconds old",
     line: "A white paper on real-time analytics, from the first reading to the moving chart.",
     shape: "rope",
@@ -94,7 +94,7 @@ const GUIDES: readonly Guide[] = [
   paper({
     slug: "effective-decision-making-through-data-visualization",
     name: "Towards Effective Decision-Making Through Data Visualization",
-    description: "A white paper on how six large companies used data visualization to answer questions they face every day.",
+    description: "A white paper on how six large companies used data visualization to answer questions they face every day. Ask us for your copy.",
     heading: "How six companies decide with data",
     line: "A white paper with six examples, from a supermarket to a social network.",
     shape: "globe",
@@ -120,7 +120,7 @@ const GUIDES: readonly Guide[] = [
   paper({
     slug: "dashboards-as-competitive-advantage-for-isvs",
     name: "Dashboards: Helping ISVs Create a Competitive Advantage",
-    description: "A white paper for software companies on what they gain when their product has dashboards of its own.",
+    description: "A white paper for software companies on what they gain when their product has dashboards of its own. Ask us for your copy.",
     heading: "What a dashboard does for your product",
     line: "A white paper for companies that make software for other companies.",
     shape: "columns",
@@ -145,7 +145,7 @@ const GUIDES: readonly Guide[] = [
   paper({
     slug: "design-as-differentiator-for-software-products",
     name: "Designed to Succeed",
-    description: "A white paper on how good design helped six software products win people over, with one idea from each.",
+    description: "A white paper on how good design helped six software products win people over, with one idea from each. Ask us for your copy.",
     heading: "When design is why people choose you",
     line: "A white paper on six products that won people over with design.",
     shape: "bloom",
@@ -171,7 +171,7 @@ const GUIDES: readonly Guide[] = [
   paper({
     slug: "emerging-dashboard-design-trends",
     name: "10 Emerging Trends in Dashboard Design",
-    description: "A white paper on ten ways dashboards have changed, with products that show each of them at work.",
+    description: "A white paper on ten ways dashboards have changed, with products that show each of them at work. Ask us for your copy.",
     heading: "How dashboards have changed",
     line: "A white paper on ten trends in dashboard design, with a product for each.",
     shape: "stairs",

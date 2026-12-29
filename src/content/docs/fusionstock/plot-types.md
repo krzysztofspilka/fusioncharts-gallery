@@ -1,6 +1,7 @@
 ---
 title: Plot types
 line: Choose how your data is drawn
+search: Lines, candles and other time series plots
 description: Choose how a FusionStock chart draws your data, for example as lines or candles, and mix two types on one chart.
 ---
 

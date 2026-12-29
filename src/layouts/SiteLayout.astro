@@ -26,8 +26,6 @@ import Sidebar from "@/components/nav/Sidebar.astro";
 import DemoNav from "@/components/nav/DemoNav.astro";
 import DocsNav from "@/components/nav/DocsNav.astro";
 import { ComparisonNav } from "@/components/nav/ComparisonNav";
-import { DataSourceNav } from "@/components/nav/DataSourceNav";
-import { IntegrationNav } from "@/components/nav/IntegrationNav";
 import { frameworkInitScript } from "@/lib/docs/frameworks";
 
 interface Props {
@@ -110,8 +108,6 @@ const twitterSite = `@${new URL(SOCIAL_LINKS.find((link) => link.icon === "x")!.
         {/* Each list is static HTML in one frame. */}
         {section && DEMOS[section] && <Sidebar section={section}><DemoNav section={section} path={path} /></Sidebar>}
         {section === "comparisons" && <Sidebar section="comparisons"><ComparisonNav path={path} /></Sidebar>}
-        {section === "data-sources" && <Sidebar section="data-sources"><DataSourceNav path={path} /></Sidebar>}
-        {section === "integrations" && <Sidebar section="integrations"><IntegrationNav path={path} /></Sidebar>}
         {docs && <Sidebar section="docs" title={{ label: docs.label, href: productHome(docs) }}><DocsNav path={path} product={docs} /></Sidebar>}
         <main id="main" tabindex="-1" class="min-w-0 flex-1 focus:shadow-none focus:outline-none">
           <slot />

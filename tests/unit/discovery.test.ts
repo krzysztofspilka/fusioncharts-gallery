@@ -4,7 +4,7 @@ import { COMPARISON_PAGES } from "@/lib/comparisons/paths";
 import { DASHBOARDS, dashboardHref } from "@/lib/dashboards";
 import { indexingEnabled, indexingStatus, isPublicOrigin } from "@/lib/discovery/indexing";
 import { LLMS_FULL_PATH, llmsTxt } from "@/lib/discovery/llms";
-import { capTables, condenseTwin, demote, foldSources, llmsFullTxt, splitSections, stripFrontMatter, TABLE_ROWS } from "@/lib/discovery/llms-full";
+import { capTables, condenseTwin, demote, dropCode, foldSources, llmsFullTxt, splitSections, stripFrontMatter, TABLE_ROWS } from "@/lib/discovery/llms-full";
 import { absoluteUrl, isSitePage, SITE_PAGES } from "@/lib/discovery/pages";
 import { AI_CRAWLERS, robotsTxt } from "@/lib/discovery/robots";
 import { sitemapXml } from "@/lib/discovery/sitemap";
@@ -367,6 +367,7 @@ describe("llms-full.txt", () => {
 
   it("cuts long tables and points to the twin", () => {
     const rows = Array.from({ length: 5 }, (_, i) => `| ${i} |`);
+    expect(dropCode(["Text.", "", "`App.tsx`:", "", "```tsx", "# not a heading", "```", "", "More."])).toEqual(["Text.", "", "More."]);
     expect(capTables(["| A |", "| --- |", ...rows], 3, twinUrl)).toEqual(["| A |", "| --- |", ...rows.slice(0, 3), "", `The table has 2 more rows, in full at ${twinUrl}`]);
     expect(capTables(["| A |", "| --- |", ...rows], 5, twinUrl)).toEqual(["| A |", "| --- |", ...rows]);
   });

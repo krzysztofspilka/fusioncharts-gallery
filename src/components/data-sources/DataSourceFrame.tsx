@@ -1,5 +1,5 @@
 import { useCallback, useMemo, type ReactNode } from "react";
-import { ExampleFrame, type ExampleLinks } from "@/components/charts/ExampleFrame";
+import { ExampleFrame } from "@/components/charts/ExampleFrame";
 import { AI_PROMPT, CodePanel, FilesPanel, FooterButton, InstallPanel, type InstallWay } from "@/components/charts/FrameParts";
 import { ExternalIcon } from "@/components/Icon";
 import { openInCodePen, openInStackBlitz, snippetFiles, sourceInstallSteps, sourcePrompt, type CodeFile, type Framework, type PkgManager, type SnippetSource } from "@/lib/chart-export";
@@ -14,35 +14,39 @@ interface Props {
   title: string;
   /** What the reader does with the demo. */
   hint: string;
-  /** How it works, for the AI prompt of a page whose code runs on a server. */
-  steps: string[];
-  links: ExampleLinks;
+  /** How it works, for the AI prompt of code that runs on a server. */
+  steps?: string[];
+  /** The address of the sample file, for the card's footer. */
+  data?: string;
   children: ReactNode;
 }
 
-/** A data source page's card: the live demo, its code in every framework, and what to install. */
-export function DataSourceFrame({ slug, title, hint, steps, links, children }: Props) {
+/** The guide of the server's data engine, for its AI prompt. The address works anywhere, as the prompt leaves the site. */
+const DATA_ENGINE = "https://www.fusioncharts.com/dev/fusioncharts-aspnet-visualization/data-engine/data-source-data-engine";
+
+/** A data source's card: the live demo, its code in every framework, and what to install. */
+export function DataSourceFrame({ slug, title, hint, steps = [], data, children }: Props) {
   const { source, server, alone } = dataSourceCode(slug, "light", useCsvSetup());
   return (
     <ExampleFrame
       title={title}
       hint={hint}
       code={(mode) => (server ? <FilesPanel label="File" tabs={server.map((file) => ({ id: file.name, label: file.name, files: [file] }))} /> : <ChartCode slug={slug} mode={mode} />)}
-      install={(mode, way) => (server ? <ServerInstall title={title} hint={hint} steps={steps} files={server} docs={links.docsAddress} way={way} /> : <ChartInstall slug={slug} mode={mode} way={way} />)}
+      install={(mode, way) => (server ? <ServerInstall title={title} hint={hint} steps={steps} files={server} way={way} /> : <ChartInstall slug={slug} mode={mode} way={way} />)}
       actions={source && alone ? (mode) => <OpenElsewhere slug={slug} mode={mode} /> : undefined}
-      links={links}
+      links={{ data }}
     >
       {children}
     </ExampleFrame>
   );
 }
 
-/** The page's chart as `chart-export` takes it. Only asked for on pages that have one. */
+/** The card's chart as `chart-export` takes it. Only asked for on cards that have one. */
 function useSource(slug: string, mode: ChartMode): { source: SnippetSource; also?: CodeFile } {
   const csv = useCsvSetup();
   return useMemo(() => {
     const { source, also } = dataSourceCode(slug, mode, csv);
-    if (!source) throw new Error(`The data source page "${slug}" draws no chart in the browser`);
+    if (!source) throw new Error(`The data source card "${slug}" draws no chart in the browser`);
     return { source, also };
   }, [slug, mode, csv]);
 }
@@ -75,8 +79,8 @@ function OpenElsewhere({ slug, mode }: { slug: string; mode: ChartMode }) {
   );
 }
 
-function ServerInstall({ title, hint, steps, files, docs, way }: { title: string; hint: string; steps: string[]; files: CodeFile[]; docs?: string; way: InstallWay }) {
-  const prompt = examplePrompt({ title, goal: hint, steps, install: DOTNET_INSTALL[0].code, files, links: docs ? [{ label: "FusionCharts.NET data engine", url: docs }] : [] });
+function ServerInstall({ title, hint, steps, files, way }: { title: string; hint: string; steps: string[]; files: CodeFile[]; way: InstallWay }) {
+  const prompt = examplePrompt({ title, goal: hint, steps, install: DOTNET_INSTALL[0].code, files, links: [{ label: "FusionCharts.NET data engine", url: DATA_ENGINE }] });
   const ways = DOTNET_INSTALL.map(({ id, label, code }) => ({ id, label, files: [{ name: "Install the package", code }] }));
   return <FilesPanel label="Package manager" tabs={[...ways, { ...AI_PROMPT, files: [{ name: "prompt.md", code: prompt }] }]} way={way} />;
 }

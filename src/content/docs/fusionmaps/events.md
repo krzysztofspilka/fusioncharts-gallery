@@ -1,7 +1,8 @@
 ---
 title: Events
 line: Run your code when a reader uses a map
-description: Run your code when a reader clicks or points at a part of a map, and change the map in response.
+search: Map events: react to a click on a region
+description: Run your code when a reader clicks or points at a region or a marker of a map, and change the map in response.
 ---
 
 A map fires an event when a reader does something with it, such as clicking a region. Your code can listen to these events and answer them. Use events to filter a table by region, for example, or to change the map itself.

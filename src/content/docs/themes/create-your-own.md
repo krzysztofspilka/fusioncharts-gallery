@@ -1,7 +1,8 @@
 ---
 title: Create your own theme
 line: Your colors and fonts in every chart
-description: Write your colors, fonts and spacing once, on top of a finished theme, and use them in every chart.
+search: Create a chart theme in your brand colors
+description: Write your brand's colors, fonts and spacing once, on top of a finished theme, and use them in every chart you draw.
 ---
 
 Write your brand's colors and fonts once, and use them in every chart. When the brand changes, you change one file.

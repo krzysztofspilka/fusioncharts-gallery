@@ -13,6 +13,7 @@ import { tokenize } from "@/lib/highlight";
  * - ` ```js example ` for a live chart, ` ```js example grid ` for a live grid,
  *   ` ```js program ` for the same options as a whole program in each framework,
  *   ` ```settings <type> ` for a table of chart settings and ` ```tiles ` for links;
+ * - ` ```source <slug> ` for a live card on a way to get data in, and ` ```integration <slug> ` for a tool's running demo;
  * - `> [!NOTE]`, `> [!TIP]` and `> [!WARNING]` callouts;
  * - `::: react vue` … `:::` for text about those frameworks. Several in a row share a row of tabs, a tab for each framework.
  */
@@ -23,6 +24,8 @@ export type DocBlock =
   | { kind: "parts"; title: string; height: number; source: string; parts: ChartPart[] }
   | { kind: "settings"; type: string; object: string | null; names: string[] }
   | { kind: "tiles"; tiles: { href: string; title: string; text: string }[] }
+  | { kind: "source"; slug: string }
+  | { kind: "integration"; slug: string }
   | { kind: "ways"; ways: FrameworkWay[] };
 
 /** What one framework, or several that work alike, need to know. */
@@ -229,6 +232,11 @@ export function renderDoc(markdown: string, options: RenderOptions = {}): Doc {
           const [type = "", object = null] = [...flags];
           blocks.push({ kind: "settings", type, object, names: part.code.split(/\s+/).filter(Boolean) });
         } else if (lang === "tiles") blocks.push({ kind: "tiles", tiles: tilesOf(part.code) });
+        else if (lang === "source" || lang === "integration") {
+          const [slug] = flags;
+          if (!slug) throw new Error(`A live card is written as \`\`\`${lang} <slug>`);
+          blocks.push({ kind: lang, slug });
+        }
         else {
           const label = values.get("tab");
           const tab = { label: label ?? "", title: values.get("title") ?? null, lang, code: part.code };

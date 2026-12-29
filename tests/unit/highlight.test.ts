@@ -8,7 +8,7 @@ import { langOf, tokenize } from "@/lib/highlight";
 const joined = (code: string, lang?: string) => tokenize(code, lang).map(({ value }) => value).join("");
 const typeOf = (code: string, part: string, lang?: string) => tokenize(code, lang).find(({ value }) => value === part)?.type;
 
-/** The example projects, whose files the Integrations pages show as they are. */
+/** The example projects, whose files the docs show as they are. */
 function files(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {
     const path = join(folder, name);

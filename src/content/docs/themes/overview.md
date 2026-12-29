@@ -1,6 +1,7 @@
 ---
 title: Use a theme
 line: One look for all your charts
+search: Ten chart themes, and how to use one
 description: Load one of the ten themes that come with FusionCharts, switch between light and dark, and set one theme for all charts.
 ---
 

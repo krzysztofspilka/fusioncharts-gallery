@@ -1,7 +1,8 @@
 ---
 title: Install the server
 line: Run FusionExport on your computer or a server
-description: Start the FusionExport server on your own computer, on a server or in Docker, and keep it running.
+search: Install the FusionExport server or Docker
+description: Run the FusionExport server on your own computer, on a server or in Docker, and keep it running after a restart.
 ---
 
 The FusionExport server draws your charts and turns them into files. The clients for your code and the command line only send work to it, so install the server first. You need it once for your whole team or application.

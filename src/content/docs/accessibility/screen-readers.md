@@ -1,6 +1,7 @@
 ---
 title: Screen readers
 line: What a screen reader says about a chart
+search: Charts and screen readers: what they say
 description: What a screen reader says about a chart, how to write better sentences, and how to do it in any language.
 ---
 

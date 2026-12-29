@@ -1,6 +1,7 @@
 ---
 title: Glossary
 line: The words of these docs in plain English
+search: Chart terms explained in plain English
 description: The words FusionCharts uses in its settings and in these docs, each in plain English with a link to more.
 ---
 

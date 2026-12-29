@@ -100,8 +100,6 @@ const BUILD: MenuGroup = {
   links: [
     { label: "Documentation", href: ROUTES.docs },
     { label: "API reference", href: ROUTES.docsApi },
-    { label: "Integrations", href: ROUTES.integrations },
-    { label: "Data sources", href: ROUTES.dataSources },
     { label: "Theme Editor", href: ROUTES.themeEditor },
   ],
 };
@@ -151,7 +149,7 @@ const COMPANY: MenuGroup = {
 export const MENU: readonly MenuItem[] = [
   { label: "Products", cards: PRODUCTS, side: { title: "Every product, in every plan", art: "suite", link: { label: "See all products", href: ROUTES.products } } },
   { label: "Demos", cards: DEMO_CARDS, side: { title: "Data stories with live charts", art: "story", link: { label: "See all stories", href: ROUTES.dataStories } } },
-  { label: "Developers", groups: [BUILD, LEARN], side: { title: "Works with your stack", logos: LOGOS, link: { label: "All integrations", href: ROUTES.integrations } } },
+  { label: "Developers", groups: [BUILD, LEARN], side: { title: "Works with your stack", logos: LOGOS, link: { label: "All frameworks", href: `${ROUTES.docs}/frameworks` } } },
   { label: "Resources", cards: RESOURCE_CARDS, side: { title: "Tips and news about charts", art: "papers", link: { label: "Read our blog", href: BLOG_URL } } },
   { label: "Enterprise", href: ROUTES.enterprise },
   { label: "Pricing", href: ROUTES.pricing },

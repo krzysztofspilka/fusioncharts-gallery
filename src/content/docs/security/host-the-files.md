@@ -1,6 +1,7 @@
 ---
 title: Host the files yourself
 line: Serve FusionCharts from your own domain
+search: Host the chart files yourself, or offline
 description: Serve FusionCharts from npm or from your own domain, check CDN files with a hash, and run charts without internet access.
 ---
 

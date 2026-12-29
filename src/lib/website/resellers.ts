@@ -178,7 +178,7 @@ export const RESELLER_REGIONS: readonly Region[] = Object.entries(LIST).map(([na
 export const RESELLERS = {
   path: ROUTES.resellers,
   title: "Resellers",
-  description: "Find a company that sells FusionCharts in your country, with its address and its website.",
+  description: "Find a company that sells FusionCharts in your country, with its address and its website. Search the list by country or city.",
   hero: {
     heading: "Buy from someone near you",
     line: "Find a reseller in your country, or one that sells everywhere.",

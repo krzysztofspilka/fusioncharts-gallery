@@ -1,6 +1,7 @@
 ---
 title: Map releases
 line: New and corrected maps, newest first
+search: New and corrected maps in each release
 description: Which countries and regions got new or corrected maps in each release of FusionCharts, newest first.
 ---
 

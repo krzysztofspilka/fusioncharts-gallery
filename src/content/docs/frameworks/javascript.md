@@ -1,6 +1,7 @@
 ---
 title: JavaScript
 line: FusionCharts with no framework at all
+search: Add charts to a page in plain JavaScript
 description: Add FusionCharts to a page with plain JavaScript, from npm or with script tags, then change the chart from your own code.
 ---
 
@@ -449,6 +450,13 @@ chart.dispose();
 
 A chart you removed can't be used again, so make a new one. If a timer or a request may still call the old chart, stop it at the same moment.
 
+## A finished app to start from
+
+This page runs with three script tags and no build step. Its slider hands the chart a new year. Take every file from the Code tab.
+
+```integration javascript
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -468,5 +476,4 @@ A chart you removed can't be used again, so make a new one. If a timer or a requ
 - [Change a chart](/docs/interactivity/change-a-chart) New data, settings, type or size.
 - [Update data](/docs/data/update) Which method fits which change.
 - [Drill-down](/docs/interactivity/drill-down) Open a more detailed chart with a click.
-- [JavaScript playground](/integrations/javascript) A small app to open and change.
 ```

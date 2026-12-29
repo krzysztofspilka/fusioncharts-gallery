@@ -1,6 +1,7 @@
 ---
 title: Sort, filter and search
 line: Help readers find a row
+search: Sort, filter and search a data grid
 description: Let readers sort a FusionGrid by any column and find rows in it, and do the same from your own code.
 ---
 

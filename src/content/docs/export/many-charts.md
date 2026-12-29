@@ -1,7 +1,8 @@
 ---
 title: Several charts at once
 line: All the charts of a page in one file
-description: Put all the charts of a page into one picture or PDF, one under another or in a layout of your own.
+search: Export several charts to a single PDF
+description: Put all the charts of a page into one picture or one PDF, one under another or in a layout that you design yourself.
 ---
 
 `FusionCharts.batchExport()` puts all the charts of a page into one picture or one PDF. Use it on a dashboard or a report that people want to send as one file. Without options it places the charts one under another. With options you choose the charts and where each one goes.

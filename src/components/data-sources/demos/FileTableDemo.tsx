@@ -35,27 +35,29 @@ export function FileTableDemo({ source }: { source: keyof typeof SOURCES }) {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <Facts
-            items={[
-              ...(stands ? [{ label: "A real sheet's address", value: stands, code: true }] : []),
-              { label: "Sample file", value: <FileLink path={file}>{`Open ${name}`}</FileLink> },
-            ]}
-          />
-          <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-code">
-            <figcaption className="border-b border-line px-3 py-1.5 font-mono text-xs text-muted">{name}</figcaption>
-            <pre tabIndex={0} aria-label={`The text of ${name}`} className="max-h-64 overflow-auto p-3 font-mono text-note leading-[1.55]">
-              <CodeBlock code={text ?? ""} file={name} />
-            </pre>
-          </figure>
-          {table && <ColumnSelect label="Column to draw" table={table} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
-          <Problem>{failed ? "The page could not fetch this file." : text !== null && !table ? "The page could not read rows from this file." : null}</Problem>
-        </div>
-        <div className="min-w-0 p-3">
-          <PointsChart name={`Chart drawn from the file ${name}`} caption={caption} labels={picked.labelName} values={picked.valueName} points={picked.points} empty="Reading the file." />
-          <div className="px-1 pt-2">
-            <SampleNote>{note}</SampleNote>
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <Facts
+              items={[
+                ...(stands ? [{ label: "A real sheet's address", value: stands, code: true }] : []),
+                { label: "Sample file", value: <FileLink path={file}>{`Open ${name}`}</FileLink> },
+              ]}
+            />
+            <figure className="min-w-0 overflow-hidden rounded-lg border border-line bg-code">
+              <figcaption className="border-b border-line px-3 py-1.5 font-mono text-xs text-muted">{name}</figcaption>
+              <pre tabIndex={0} role="group" aria-label={`The text of ${name}`} className="max-h-64 overflow-auto p-3 font-mono text-note leading-[1.55]">
+                <CodeBlock code={text ?? ""} file={name} />
+              </pre>
+            </figure>
+            {table && <ColumnSelect label="Column to draw" table={table} columns={picked.values} value={picked.value} onChange={picked.setValue} />}
+            <Problem>{failed ? "The page could not fetch this file." : text !== null && !table ? "The page could not read rows from this file." : null}</Problem>
+          </div>
+          <div className="min-w-0 p-3">
+            <PointsChart name={`Chart drawn from the file ${name}`} caption={caption} labels={picked.labelName} values={picked.valueName} points={picked.points} empty="Reading the file." />
+            <div className="px-1 pt-2">
+              <SampleNote>{note}</SampleNote>
+            </div>
           </div>
         </div>
       </div>

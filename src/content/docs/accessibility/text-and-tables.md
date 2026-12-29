@@ -1,6 +1,7 @@
 ---
 title: Text and tables
 line: A sentence and a table for every chart
+search: Text and data tables next to your charts
 description: Give every chart a sentence that says what it shows and a table with its numbers, both built from the same data.
 ---
 

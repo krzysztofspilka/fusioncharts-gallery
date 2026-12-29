@@ -1,6 +1,7 @@
 ---
 title: Flutter
 line: FusionCharts in a Flutter app
+search: Flutter charts for Android and iOS apps
 description: Add FusionCharts to a Flutter app for Android and iOS with one widget, then change the chart and react to taps.
 ---
 

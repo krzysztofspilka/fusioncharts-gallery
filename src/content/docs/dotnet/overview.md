@@ -1,6 +1,7 @@
 ---
 title: Your first chart in C#
 line: From a DataTable to a chart on a Razor page
+search: Your first chart in C#, on a Razor page
 description: Turn a DataTable into a chart on a Razor page with FusionCharts.NET, and write only C#. Web Forms works too.
 ---
 

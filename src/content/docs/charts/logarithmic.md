@@ -1,6 +1,7 @@
 ---
 title: Logarithmic axis
 line: Tiny and huge values in one chart
+search: Charts with a logarithmic axis, explained
 description: Show values from ones to billions in one chart, with an axis where every step multiplies by ten instead of adding.
 ---
 

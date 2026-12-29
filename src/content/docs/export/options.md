@@ -1,7 +1,8 @@
 ---
 title: Export options
 line: Fit the export menu to your readers
-description: Fit the export menu to your readers, and run your own code before and after a file is saved.
+search: Chart export options and file names
+description: Choose what the export menu of a chart offers and how its files are named, and run your own code before and after a save.
 ---
 
 This page shows how to change the export menu of a chart and the file it saves. You can choose the entries and their texts, and run your own code around an export. The [table at the end](#every-export-setting) lists every setting.

@@ -1,6 +1,7 @@
 ---
 title: Overlapped column and bar charts
 line: Set a result against its target
+search: Overlapped columns: a result on its target
 description: Put one column in front of another to compare a result with its target, or this year with last year.
 ---
 

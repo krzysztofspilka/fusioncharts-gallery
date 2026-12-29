@@ -1,6 +1,7 @@
 ---
 title: Server rendering
 line: Charts in apps that render on a server
+search: Charts with server-side rendering (SSR)
 description: Use charts in Next.js, Nuxt, SvelteKit, Angular and Astro, where a server makes the page first, and get pictures for email and PDF.
 ---
 

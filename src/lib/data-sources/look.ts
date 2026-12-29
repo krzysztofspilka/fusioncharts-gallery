@@ -2,7 +2,7 @@ import { surface } from "@/lib/builders/shared";
 import { gallerySkin, NOVA_THEME, novaTokens, type ChartMode } from "@/lib/skins";
 
 /**
- * The look of the charts on the data source pages: the site's chart skin in the page's own theme, added to whatever
+ * The look of the charts in the live data sources: the site's chart skin in the page's own theme, added to whatever
  * data the reader passes in. The data on these pages is the reader's to change, so its own settings always win.
  */
 

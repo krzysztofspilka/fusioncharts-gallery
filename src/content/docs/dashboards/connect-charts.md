@@ -1,6 +1,7 @@
 ---
 title: Connect the charts
 line: One click that filters every chart
+search: Filter every dashboard chart with a click
 description: Filter several charts with one click, show the same moment in all of them, and drill down across a whole dashboard.
 ---
 

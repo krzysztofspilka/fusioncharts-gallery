@@ -1,6 +1,7 @@
 ---
 title: Key numbers and gauges
 line: The few numbers people open a dashboard for
+search: KPI numbers and gauges for a dashboard
 description: Show the few numbers people open a dashboard for, each with a trend or a target that says what it means.
 ---
 

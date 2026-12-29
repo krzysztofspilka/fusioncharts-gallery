@@ -1,6 +1,7 @@
 ---
 title: Live data
 line: Add rows while the chart is on screen
+search: Real-time time series: add rows as they come
 description: Add new rows to a FusionStock chart with feedData while it is on screen, and choose how much time the chart keeps.
 ---
 
@@ -85,6 +86,11 @@ chart.render();
 ```
 
 After ten seconds, the line grows at its right end. If it doesn't, look at [Common problems](#common-problems). Send only the new rows from the server, and not the whole list again.
+
+Add a row to this chart by hand, or turn on the switch that adds them for you:
+
+```source live-time-series
+```
 
 ## Format of the new rows
 

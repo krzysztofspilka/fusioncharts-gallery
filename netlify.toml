@@ -5,7 +5,7 @@
 #
 # Three small edge functions in netlify/edge-functions run in front of the files:
 # - markdown.ts serves the Markdown twins as text/markdown, and answers a request that asks for Markdown by name;
-# - sample-feed.ts answers /data-sources/feed.txt, the sample feed of the data source page "Polling an address", with
+# - sample-feed.ts answers /docs/data/feed.txt, the sample feed of the guide "Live data", with
 #   a reading worked out from the clock. It takes no input. The static build holds one frozen reading at that address,
 #   which Netlify serves if the function ever fails;
 # - trial.ts takes the sign-ups of the free trial page and passes them on to the address in TRIAL_FORM_URL.

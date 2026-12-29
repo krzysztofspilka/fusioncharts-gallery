@@ -27,7 +27,7 @@ if (!story) throw new Error(`No data story for "${slug}"`);
 const { headline, lead, figures, scenes, meaning, about, sources } = await loadStory(story.slug);
 ---
 
-<SiteLayout title={story.title} description={story.line}>
+<SiteLayout title={story.title} description={story.description}>
   <article class={`${PAGE_CONTAINER} page-room`}>
     <Crumbs trail={[{ label: DATA_STORIES_TITLE, href: ROUTES.dataStories }]} current={story.title} twin={{ path: dataStoryHref(story.slug), what: "This story" }} />
 

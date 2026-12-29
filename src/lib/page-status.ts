@@ -20,8 +20,6 @@ const STATUS: Readonly<Record<string, PageStatus>> = {
   // The API reference is in the docs.
   [ROUTES.docs]: "yellow",
   [ROUTES.dataStories]: "yellow",
-  [ROUTES.dataSources]: "yellow",
-  [ROUTES.integrations]: "yellow",
 };
 
 export function pageStatus(path: string): PageStatus {

@@ -1,6 +1,7 @@
 ---
 title: Pareto charts
 line: Find the few causes that matter most
+search: Pareto charts: find the causes that matter
 description: Sort the causes from large to small and add a line for the running total, to see which few matter most.
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: Sparklines
 line: Small trends that fit in a table cell
+search: Sparklines: small charts for table cells
 description: Draw small trend lines, or marks for wins and losses, that fit in a table cell or beside a number on a dashboard.
 ---
 

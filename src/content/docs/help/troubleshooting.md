@@ -1,7 +1,8 @@
 ---
 title: Troubleshooting
 line: Find what you see, and fix the cause
-description: Find what you see on the page, from an empty box to wrong numbers, and fix the cause.
+search: Chart not showing? Find and fix the cause
+description: Start from what you see on the page, such as an empty box or wrong numbers, and find the cause and the fix.
 ---
 
 Use this page when a FusionCharts chart doesn't show up or doesn't look right. The sections go by what you see on the screen. In each one the most common cause comes first.

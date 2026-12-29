@@ -1,6 +1,7 @@
 ---
 title: Security in short
 line: The setup that protects a page with charts
+search: A secure setup for charts, and how to test it
 description: The setup that protects a page with charts, a test that shows whether it works, and the limits of what it covers.
 ---
 

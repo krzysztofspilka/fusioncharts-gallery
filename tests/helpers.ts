@@ -37,7 +37,7 @@ export function linkTo(path: string): string {
  * Waits until the page's islands have hydrated, so a click or a key reaches React: those that hydrate at once, and
  * those that wait for the browser to be idle, such as the command menu and the keyboard shortcuts. The `load` event
  * can come first, since islands load their code with `import()`. Every link loads a full page, so call this again
- * after a click that opens one. Islands that wait to be scrolled into view are not waited for.
+ * after a click that opens one. Islands that wait to be scrolled into view are not waited for, nor those inside them.
  *
  * Three steps, in order. The new page loads: its address shows before it has even read its islands. Astro drops each
  * island's `ssr` attribute as React starts to hydrate it; an idle island's code is only fetched once the browser is
@@ -47,7 +47,7 @@ export function linkTo(path: string): string {
  */
 export async function hydrated(page: Page) {
   await page.waitForLoadState();
-  await expect(page.locator('astro-island[ssr]:is([client="load"], [client="only"], [client="idle"])')).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator('astro-island[ssr]:is([client="load"], [client="only"], [client="idle"]):not(astro-island[ssr] astro-island)')).toHaveCount(0, { timeout: 30_000 });
   await page.evaluate(() => new Promise((done) => requestIdleCallback(done, { timeout: 5_000 })));
 }
 
@@ -126,4 +126,23 @@ export async function openFromMenu(page: Page, label: string) {
   const summary = menu.locator("summary", { hasText: group });
   if (!(await summary.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await summary.click();
   await menu.getByRole("link", { name: link }).click();
+}
+
+/**
+ * Opens the page of the docs that holds a live card, and leaves only that card on it. A guide has other charts too, and
+ * a card's own test looks at its charts and buttons alone. The other blocks are hidden from the start, so that their
+ * demos never load, and then taken out.
+ */
+export async function openCard(page: Page, href: string, card: string) {
+  await page.addInitScript((kept) => {
+    if (window !== window.top) return;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(`.doc > :not(${kept}):not(:has(${kept})) { display: none !important }`);
+    document.adoptedStyleSheets = [sheet];
+  }, card);
+  await visit(page, href.split("#")[0]);
+  await page.locator(card).evaluate((kept) => {
+    for (const block of [...document.querySelector(".doc")!.children]) if (block !== kept && !block.contains(kept)) block.remove();
+  });
+  await expect(page.locator(`${card} astro-island[ssr]`)).toHaveCount(0, { timeout: 30_000 });
 }

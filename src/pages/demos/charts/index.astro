@@ -2,12 +2,13 @@
 import SiteLayout from "@/layouts/SiteLayout.astro";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import { MarkdownLink } from "@/components/MarkdownLink";
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { ROUTES } from "@/lib/routes";
 import { Gallery } from "@/components/charts/Gallery";
 import DashboardsTile from "@/components/charts/DashboardsTile.astro";
 ---
 
-<SiteLayout title="Charts">
+<SiteLayout title="Charts" description={DESCRIPTIONS[ROUTES.charts]}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
     <PageHeader title="Charts" subtitle="High-performance, beautiful charts for your app"><MarkdownLink slot="action" path={ROUTES.charts} what="This page" /></PageHeader>
     <div class="mt-8">

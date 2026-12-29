@@ -1,6 +1,7 @@
 ---
 title: Gantt chart
 line: Plan a project on a timeline
+search: Gantt charts with linked tasks in JavaScript
 description: Plan a project on a timeline, with links between the tasks and a table beside them. Long projects can scroll.
 ---
 

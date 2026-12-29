@@ -95,8 +95,6 @@ export function ExampleFrame({
 export interface ExampleLinks {
   data?: string;
   docs?: string;
-  /** The same documentation for a prompt, which leaves the site, where `docs` is a page of this site. */
-  docsAddress?: string;
   /** Whose documentation it is, for a screen reader. */
   docsOf?: string;
 }

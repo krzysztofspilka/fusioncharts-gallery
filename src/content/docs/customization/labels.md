@@ -1,6 +1,7 @@
 ---
 title: Labels
 line: Keep the names on a chart readable
+search: Rotate, wrap or hide chart axis labels
 description: Turn, wrap, thin out, style or hide the names along the axis and around a pie, so readers can read them.
 ---
 

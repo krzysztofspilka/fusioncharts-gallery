@@ -354,6 +354,27 @@
     margin-top: 0.125rem;
   }
 
+  /* The card of a live data source or an integration. What it holds has the look of a demo, not of the text around it. */
+  .doc-card {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .doc * + .doc-card,
+  .doc-card + :not(h2, h3, h4) {
+    margin-top: 1.5rem;
+  }
+  .doc .doc-card :is(ul, ol) {
+    padding-left: 0;
+    list-style: none;
+  }
+  .doc .doc-card :is(p, ul, ol, li, h2, h3, h4) {
+    margin-top: 0;
+  }
+  .doc .doc-card :is(p, li, td, dd) a {
+    color: inherit;
+    font-weight: inherit;
+  }
+
   .doc-example,
   .doc-code {
     overflow: hidden;

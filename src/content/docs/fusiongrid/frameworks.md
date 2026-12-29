@@ -1,6 +1,7 @@
 ---
 title: FusionGrid in React, Angular and Vue
 line: A component for each framework
+search: A data grid for React, Angular and Vue
 description: Draw a FusionGrid with the component made for your framework, update it with new rows, and listen to its events.
 ---
 

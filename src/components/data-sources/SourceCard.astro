@@ -1,0 +1,22 @@
+---
+import DataSourceDemo from "@/components/data-sources/DataSourceDemo.astro";
+import { DataSourceFrame } from "@/components/data-sources/DataSourceFrame";
+import { withBase } from "@/lib/base-path";
+import { sourceCard } from "@/lib/data-sources/cards";
+import { dataSourceCode } from "@/lib/data-sources/sources";
+
+/** A live card on one way to get data into a chart, in the guide that covers it: the demo, its code and what to install. */
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const { name, demo, try: hint, steps } = sourceCard(slug);
+const { data } = dataSourceCode(slug, "light");
+---
+
+<div class="doc-card" data-source-demo={slug}>
+  <DataSourceFrame client:visible={{ rootMargin: "400px" }} slug={slug} title={name} hint={hint} steps={steps} data={data && withBase(data)}>
+    <DataSourceDemo kind={demo} />
+  </DataSourceFrame>
+</div>

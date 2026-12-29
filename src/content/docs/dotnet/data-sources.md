@@ -1,6 +1,7 @@
 ---
 title: Data sources
 line: Feed a chart from SQL Server or a file
+search: Charts from SQL Server or CSV in C#
 description: Feed a FusionCharts.NET chart from your own data, such as SQL Server or a CSV file, and make sure it reads your dates right.
 ---
 
@@ -149,6 +150,11 @@ Brazil,Americas,2024,70.7
 - A web address works in place of the path.
 - For a file on a network drive that asks for a sign-in, add two more arguments, the user name and the password.
 
+The Code tab of this example holds the whole page in C#. The chart is drawn in your browser from the same file.
+
+```source csv-file-on-the-server
+```
+
 ## A JSON file
 
 ```csharp
@@ -165,6 +171,11 @@ The file is a list with one object for each row:
 ```
 
 Every object needs the same keys, because they become the columns of the table. A web address works in place of the path.
+
+Here is the same chart, with the C# that reads a JSON file:
+
+```source json-file-on-the-server
+```
 
 ## Dates and countries
 

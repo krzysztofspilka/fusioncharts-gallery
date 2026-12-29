@@ -1,3 +1,4 @@
+import { demoDescription } from "@/lib/discovery/descriptions";
 import { categoryOf, chartHref, docsHref, getChart, groupOf, related, type ChartMeta } from "@/lib/catalog";
 import { getContent } from "@/lib/catalog/content";
 import { chartName, chartsBasedOn, parentOf } from "@/lib/catalog/families";
@@ -217,7 +218,7 @@ export function chartFacts(slug: string): string[] {
   ];
 }
 
-/** The page's meta description, which the twin's front matter repeats. */
+/** A demo's line in the lists of demos. */
 export function chartDescription(meta: ChartMeta): string {
   return meta.custom ? `${meta.blurb} (custom example)` : meta.blurb;
 }
@@ -231,7 +232,7 @@ export function chartTwin(slug: string, site: MarkdownSite): string {
   const parent = parentOf(slug);
   const about = [content.description, ...(parent ? [`${parent.how}: ${link(chartName(parent.chart), site.url(chartHref(parent.chart)))}.`] : [])];
   return twin(
-    { title: meta.title, description: chartDescription(meta), path, type: categoryOf(slug) === "stock" ? "stock-demo" : "chart-demo" },
+    { title: meta.title, description: demoDescription(slug, Boolean(buildDemo(slug, "dark")?.sources?.length)), path, type: categoryOf(slug) === "stock" ? "stock-demo" : "chart-demo" },
     site,
     [meta.blurb, "", `- Live demo: ${link(meta.title, site.url(path))}`, ...chartFacts(slug)],
     [section(chartQuestion(meta), about.join("\n\n")), section("Components", ...points(content.components)), section("Where it works best", ...points(content.bestFor)), ...chartSections(slug, site)],

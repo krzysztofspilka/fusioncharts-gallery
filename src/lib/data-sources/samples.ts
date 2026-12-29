@@ -1,5 +1,5 @@
 /**
- * The sample data behind the data source pages. Every number here is made up for the demos, and each page says so.
+ * The sample data behind the live data sources. Every number here is made up for the demos, and each card says so.
  * Plain data and pure functions, so the islands, the Markdown twins and the unit tests share it.
  */
 
@@ -221,7 +221,7 @@ Team|Open|Closed
 'Support | Europe'|34|120
 'Support | Americas'|27|88
 Billing|19|64
-Onboarding|12|41`,
+Training|12|41`,
     options: { ...CSV_DEFAULTS, delimiter: "|", quote: "'", comments: "#", skip: 1 },
   },
 ];
@@ -232,7 +232,7 @@ export const TABLE_SAMPLE: readonly (readonly string[])[] = [
   ["Support", "34", "120"],
   ["Billing", "19", "64"],
   ["Sales", "12", "41"],
-  ["Onboarding", "27", "88"],
+  ["Training", "27", "88"],
 ];
 export const TABLE_CAPTION = "Sample tickets by team";
 

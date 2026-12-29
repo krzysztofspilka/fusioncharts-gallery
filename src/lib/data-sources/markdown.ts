@@ -1,8 +1,5 @@
-import { docsPage } from "@/lib/redirects/docs-page";
 import { snippetFiles } from "@/lib/chart-export";
-import { DATA_SOURCES_DESCRIPTION, DATA_SOURCES_TAGLINE, DATA_SOURCES_TITLE } from "@/lib/data-sources";
-import { DATA_SOURCE_GROUPS } from "@/lib/data-sources/groups";
-import { DATA_SOURCE_PAGES, dataSourceHref, dataSourcePageDescription, getDataSourcePage, type DataSourcePage } from "@/lib/data-sources/pages";
+import { sourceCard, type DemoKind } from "@/lib/data-sources/cards";
 import {
   CSV_SAMPLE,
   GEOJSON_FILE,
@@ -25,46 +22,8 @@ import {
   type SampleTable,
 } from "@/lib/data-sources/samples";
 import { dataSourceCode } from "@/lib/data-sources/sources";
-import { ROUTE_INFO, type DataSource } from "@/lib/data-sources/types";
 import { FEED_PATH } from "@/lib/edge/sample-feed";
-import { aboutSection, count, fence, heading, inline, itemLine, link, section, table, twin, twinLink, type MarkdownSite } from "@/lib/markdown/format";
-import { ROUTES } from "@/lib/routes";
-
-/** The Markdown twins of the Data sources section: the overview and each data source's page. */
-
-/** One data source as a table row holds it: its tile's words, then its route, what it is used with and its documentation. */
-const cells = (item: DataSource, name: string): string[] => [
-  name,
-  inline(item.how),
-  inline(ROUTE_INFO[item.route].label),
-  inline(item.via),
-  link("Docs", item.docs),
-];
-const COLUMNS = ["Name", "How it connects", "Route", "With", "Docs"];
-
-/** The overview's twin: every data source, a table per group, each linked to its page's twin. */
-export function dataSourcesTwin(site: MarkdownSite): string {
-  const path = ROUTES.dataSources;
-  return twin(
-    { title: DATA_SOURCES_TITLE, description: DATA_SOURCES_DESCRIPTION, path, type: "landing" },
-    site,
-    [
-      `${DATA_SOURCES_TAGLINE}.`,
-      "",
-      `- Live page: ${link(DATA_SOURCES_TITLE, site.url(path))}`,
-      `- ${count(DATA_SOURCE_PAGES.length, "live page")}, each with a demo on sample data and its code. Their names below link to them.`,
-    ],
-    DATA_SOURCE_GROUPS.map((group) =>
-      section(
-        group.title,
-        table(
-          COLUMNS,
-          group.items.map((item) => cells(item, twinLink(item.name, dataSourceHref(item.page), site))),
-        ),
-      ),
-    ),
-  );
-}
+import { count, fence, heading, inline, link, table, type MarkdownSite } from "@/lib/markdown/format";
 
 /** A sample table's schema and first rows, as a reader of the twin would pass them to a chart. */
 function tableLines(schema: SampleTable["schema"], rows: Row[], total: number): string[] {
@@ -83,9 +42,9 @@ function tableLines(schema: SampleTable["schema"], rows: Row[], total: number): 
 /** Links to sample files of this site, one per line. */
 const fileLinks = (site: MarkdownSite, files: readonly { title: string; path: string }[]): string[] => files.map((file) => `- ${link(file.title, site.url(file.path))}`);
 
-/** The sample data a page's demo starts from, so an agent reading the twin can run the same thing. */
-function sampleLines(page: DataSourcePage, site: MarkdownSite): string[] {
-  switch (page.demo) {
+/** The sample data a card's demo starts from, so an agent reading the twin can run the same thing. */
+function sampleLines(demo: DemoKind, site: MarkdownSite): string[] {
+  switch (demo) {
     case "json":
       return [fence("json", JSON_SAMPLE)];
     case "xml":
@@ -104,9 +63,9 @@ function sampleLines(page: DataSourcePage, site: MarkdownSite): string[] {
     case "table":
       return SAMPLE_TABLES.flatMap((sample, i) => [...(i ? [""] : []), heading(3, sample.caption), "", ...tableLines(sample.schema, sample.rows.slice(0, 3), sample.rows.length)]);
     case "polling":
-      return [`The live page's chart asks ${link(FEED_PATH, site.url(FEED_PATH))}. Each answer is one line of text.`];
+      return [`The live chart asks ${link(FEED_PATH, site.url(FEED_PATH))}. Each answer is one line of text.`];
     case "push":
-      return ["The live page sends each reading as one line of text, such as `&label=10:42:05&value=61`."];
+      return ["The live example sends each reading as one line of text, such as `&label=10:42:05&value=61`."];
     case "live-rows": {
       const rows = liveRows();
       return tableLines(LIVE_SCHEMA, rows.slice(0, 3), rows.length);
@@ -149,7 +108,7 @@ function sampleLines(page: DataSourcePage, site: MarkdownSite): string[] {
   }
 }
 
-/** A page's code: the plain JavaScript of its card's Code tab, or the files that run on a server. */
+/** A card's code: the plain JavaScript of its Code tab, or the files that run on a server. */
 function codeLines(slug: string): string[] {
   const { source, server, also } = dataSourceCode(slug, "light");
   const files = [...(source ? snippetFiles(source, "javascript") : (server ?? [])), ...(also ? [also] : [])];
@@ -157,33 +116,7 @@ function codeLines(slug: string): string[] {
 }
 const CODE_LANG: Record<string, string> = { js: "js", json: "json", xml: "xml", cs: "csharp", aspx: "html" };
 
-/** One live page: what the source and FusionCharts bring, how it works, its code and its sample data. */
-export function dataSourcePageTwin(slug: string, site: MarkdownSite): string {
-  const page = getDataSourcePage(slug);
-  if (!page) throw new Error(`No data source page for "${slug}"`);
-  const { item, about } = page;
-  const path = dataSourceHref(page.slug);
-  const docs = docsPage(item.docs);
-  const others = DATA_SOURCE_PAGES.filter((other) => other.slug !== page.slug);
-  return twin(
-    { title: item.name, description: dataSourcePageDescription(page), path, type: "landing" },
-    site,
-    [`${item.how}.`, "", `- Live page: ${link(item.name, site.url(path))}`, `- ${link("Read docs", docs.startsWith("/") ? site.url(`${docs}.md`) : docs)}`],
-    [
-      aboutSection("data source", about),
-      section("Code", ...codeLines(page.slug)),
-      section("Try it", `${page.try} The live page runs on sample data.`),
-      section("Sample data", ...sampleLines(page, site)),
-      section(
-        "More data sources",
-        ...others.map((other) => itemLine(other.item.name, other.item.how, dataSourceHref(other.slug), site)),
-      ),
-    ],
-  );
+/** A data source's card in plain Markdown: its code and the sample data it runs on. */
+export function sourceMarkdown(slug: string, site: MarkdownSite): string {
+  return [...codeLines(slug), "", "Sample data:", "", ...sampleLines(sourceCard(slug).demo, site)].join("\n");
 }
-
-/** Every twin of the section by its page's path, for the registry in `lib/markdown`. */
-export const DATA_SOURCE_TWINS: Record<string, (site: MarkdownSite) => string> = Object.fromEntries([
-  [ROUTES.dataSources, dataSourcesTwin],
-  ...DATA_SOURCE_PAGES.map((page) => [dataSourceHref(page.slug), (site: MarkdownSite) => dataSourcePageTwin(page.slug, site)]),
-]);

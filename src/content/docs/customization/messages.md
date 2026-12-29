@@ -1,6 +1,7 @@
 ---
 title: Messages
 line: Your own words for a chart with nothing to show
+search: Change the "No data to display" message
 description: Write your own text for a chart without data, a failed request or a wait, and style it to match your page.
 ---
 

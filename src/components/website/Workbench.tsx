@@ -143,7 +143,7 @@ function Bench({ ability, chosen, months, on, onDrawn }: { ability: Ability; cho
 /** Lines of code on a dark card. Those behind the choice are lit. */
 function Code({ sample: { lang, lines }, name }: { sample: Sample; name: string }) {
   return (
-    <pre className="web-lines" data-theme="dark" tabIndex={0} aria-label={name}>
+    <pre className="web-lines" data-theme="dark" tabIndex={0} role="group" aria-label={name}>
       <code>
         {lines.map(({ text, marked }, i) => (
           <span key={`${i}${text}`} data-lit={marked ? "" : undefined}>

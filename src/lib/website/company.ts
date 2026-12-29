@@ -8,7 +8,7 @@ const story = (slug: string) => ({ label: "Read the story", href: storyHref(slug
 export const CUSTOMERS: WebsitePage = {
   path: ROUTES.customers,
   title: "Customers",
-  description: "Who uses FusionCharts and what they built with it, from network monitoring to bank training.",
+  description: "Who uses FusionCharts and what they built with it, from network monitoring to bank training. Read the stories of 17 of its 28,000 customers.",
   hero: {
     heading: "28,000 customers in 118 countries",
     line: "Here is what some of them built.",
@@ -51,7 +51,7 @@ export const CUSTOMERS: WebsitePage = {
 export const COMPANY: WebsitePage = {
   path: ROUTES.company,
   title: "Company",
-  description: "FusionCharts has made charts for developers since 2002. Read who we are, where we are and how to work with us.",
+  description: "FusionCharts has made charts for developers since 2002, when it had six of them. Read our story, and find out how to work with us.",
   hero: {
     heading: "Making data clear since 2002",
     line: "By developers, for developers. It was true for our first six charts, and it still is.",
@@ -87,7 +87,7 @@ export const COMPANY: WebsitePage = {
 export const CONTACT: WebsitePage = {
   path: ROUTES.contact,
   title: "Contact",
-  description: "Reach FusionCharts sales or support, or find our office in Austin, Texas.",
+  description: "Reach FusionCharts sales or support, or find our office in Austin, Texas. Ask for a quote, or for help with a chart you are building.",
   hero: {
     heading: "Talk to a person",
     line: "Tell us which one you need.",

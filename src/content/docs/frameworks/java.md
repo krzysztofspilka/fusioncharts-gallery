@@ -1,6 +1,7 @@
 ---
 title: Java
 line: FusionCharts in a Java web app
+search: Java charts from a Spring Boot endpoint
 description: Add FusionCharts to a Java web app. Return records from a Spring Boot endpoint as JSON, and draw them in the browser.
 ---
 
@@ -346,6 +347,13 @@ var chart = new FusionCharts("timeseries", "daylight", "100%", "440", "chart", "
 - The class doesn't add events from `addEvent` to a time series. Call `FusionCharts("daylight").addEventListener()` in a script after the chart.
 - Filter and sort in your query, and not with the methods of `FusionTable`.
 
+## A finished app to start from
+
+This Spring Boot app returns nested records, which become the rings of a multi-level pie. Its answers were saved from the project's own server. Take every file from the Code tab.
+
+```integration java
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -365,5 +373,4 @@ var chart = new FusionCharts("timeseries", "daylight", "100%", "440", "chart", "
 - [Load data from a URL](/docs/data/from-a-url) Loading and error messages in the browser.
 - [Data format](/docs/data/format) The shape each kind of chart needs.
 - [JavaScript](/docs/frameworks/javascript) Update the chart, and react to clicks.
-- [Java playground](/integrations/java) A Spring Boot app to open and change.
 ```

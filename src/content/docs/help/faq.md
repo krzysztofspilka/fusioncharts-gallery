@@ -1,6 +1,7 @@
 ---
 title: Questions and answers
 line: Short answers to common questions
+search: Common questions about the chart library
 description: Short answers to common questions about FusionCharts, from the free trial to going live, each with a link to the details.
 ---
 

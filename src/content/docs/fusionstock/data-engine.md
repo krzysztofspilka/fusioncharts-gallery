@@ -1,7 +1,8 @@
 ---
 title: Data engine
 line: Filter and group rows in the browser
-description: Filter and group rows in the browser with the data table that every FusionStock chart reads from.
+search: Filter and group time series in the browser
+description: Filter and group time series rows in the browser, with the data table that every FusionStock chart reads from.
 ---
 
 Every FusionStock chart reads from a data table. You can also run queries on that table, for example to keep some of its rows or to add up the rows of a month. The queries run in the browser, on the rows you have loaded.

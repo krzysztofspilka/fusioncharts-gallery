@@ -1,6 +1,7 @@
 ---
 title: Next.js
 line: FusionCharts in a Next.js app
+search: Next.js charts with data from the server
 description: Add FusionCharts to a Next.js app with two small files, and draw charts with data from the server in either router.
 ---
 
@@ -344,6 +345,13 @@ declare module "fusioncharts/*";
 
 [TypeScript](/docs/advanced/typescript) shows how to give your options and events types of your own.
 
+## A finished app to start from
+
+The server sends the text and the figures of this page first. The chart then loads in the browser. Take every file from the Code tab.
+
+```integration nextjs
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -362,5 +370,4 @@ declare module "fusioncharts/*";
 - [React](/docs/frameworks/react) Updates, events and reaching the chart object.
 - [Component props](/docs/api/components) Everything the React component accepts.
 - [Server rendering](/docs/advanced/server-rendering) Why charts wait for the browser.
-- [Next.js starter](/integrations/nextjs) A finished project to run and copy.
 ```

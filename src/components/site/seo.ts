@@ -63,6 +63,9 @@ export function fitDescription(lead: string, extras: readonly string[]): string 
   return best;
 }
 
+/** The opening of a text: as many of its first sentences as a description has room for. */
+export const opening = (text: string): string => cut(text.replace(/\s+/g, " "), DESCRIPTION_MAX);
+
 /** A number as a word, for counts in copy such as "six frameworks". */
 export function numberWord(n: number): string {
   const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];

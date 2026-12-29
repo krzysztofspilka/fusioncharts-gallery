@@ -1,6 +1,7 @@
 ---
 title: Events and methods
 line: React to readers, and control a grid from code
+search: Data grid events and methods, one by one
 description: Every event a FusionGrid sends and what it passes, and every method you can call on a grid that is on the page.
 ---
 

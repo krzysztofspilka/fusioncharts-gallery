@@ -1,7 +1,8 @@
 ---
 title: Release notes
 line: What changed, by version
-description: What changed in FusionCharts.NET, from time series and palettes to the version for .NET Core.
+search: FusionCharts.NET release notes, by version
+description: What changed in each version of FusionCharts.NET, from time series and palettes to the version for .NET Core.
 ---
 
 The newest changes come first. The latest version is on [NuGet](https://www.nuget.org/packages/FusionCharts.Visualization).

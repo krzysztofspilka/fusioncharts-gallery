@@ -1,7 +1,8 @@
 ---
 title: Radial bar
 line: A few percentages as rings
-description: Show a few percentages as rings around one center, and draw them again when the values change.
+search: Radial bar charts: percentages as rings
+description: Show a few percentages as rings around one center, like the rings on a watch, and draw them again when the values change.
 ---
 
 A radial bar shows a few percentages as rings around one center. Each ring has a pale track, and the colored bar on the track is the value. A bar that reaches the end of its track means 100%. By default, the track covers three quarters of a circle.

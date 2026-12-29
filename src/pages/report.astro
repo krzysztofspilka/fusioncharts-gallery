@@ -8,7 +8,7 @@ import { comparisonHref, COMPARISON_PAGES } from "@/lib/comparisons/paths";
 import { STATS } from "@/lib/comparisons/stats.gen";
 import type { Library } from "@/lib/comparisons/types";
 import { DASHBOARD_CATEGORIES } from "@/lib/dashboards";
-import { DATA_SOURCE_PAGES } from "@/lib/data-sources/pages";
+import { SOURCE_SLUGS } from "@/lib/data-sources/cards";
 import { SITE_PAGES } from "@/lib/discovery/pages";
 import { INTEGRATIONS } from "@/lib/integrations";
 import { PLAYGROUNDS } from "@/lib/integrations/playgrounds";
@@ -61,8 +61,8 @@ const site = [
   { name: "Region maps", n: NUMBERS.regionMaps, note: "Inside 87 countries", href: ROUTES.allMaps },
   { name: "Map examples", n: MAP_EXAMPLES.length, note: "", href: ROUTES.maps },
   { name: "Dashboards", n: NUMBERS.dashboards, note: `In ${DASHBOARD_CATEGORIES.length} fields`, href: ROUTES.dashboards },
-  { name: "Data sources", n: DATA_SOURCE_PAGES.length, note: "Such as CSV files", href: ROUTES.dataSources },
-  { name: "Integrations", n: INTEGRATIONS.length, note: "Each one runs live on its page", href: ROUTES.integrations },
+  { name: "Data sources", n: SOURCE_SLUGS.length, note: "Live examples in the docs, such as CSV files", href: `${ROUTES.docs}/data/sources` },
+  { name: "Integrations", n: INTEGRATIONS.length, note: "Each one runs live in the docs", href: `${ROUTES.docs}/integrations` },
   { name: "Playgrounds", n: PLAYGROUNDS.length, note: "Such as StackBlitz", href: ROUTES.docs },
   { name: "Comparisons", n: RIVALS.length, note: "And one page that compares any of them", href: ROUTES.comparisons },
   { name: "Solutions", n: SOLUTIONS.length, note: "Industries, not in the menu", href: ROUTES.solutions },

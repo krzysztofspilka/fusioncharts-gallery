@@ -1,3 +1,4 @@
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { BUILT_WITH, CHAPTERS, MADE_TEXT, MADE_TITLE, OPENING, QUOTES, SOURCES_TITLE, STORY_DESCRIPTION, STORY_TITLE, type Credit, type Quote, type QuoteKey } from "@/components/story/copy";
 import type { ChapterModel, StoryModel } from "@/components/story/model";
 import { heading, inline, link, section, sentence, table, twin, type MarkdownSite } from "@/lib/markdown/format";
@@ -51,7 +52,7 @@ function sourcesSection(model: StoryModel): string[] {
 /** The story as Markdown: every chapter's words, each chart's data as tables, every quotation and every source. */
 export function showcaseTwin(model: StoryModel, site: MarkdownSite): string {
   return twin(
-    { title: STORY_TITLE, description: STORY_DESCRIPTION, path: SHOWCASE_PATH, type: "landing" },
+    { title: STORY_TITLE, description: DESCRIPTIONS[SHOWCASE_PATH], path: SHOWCASE_PATH, type: "landing" },
     site,
     [
       `**${OPENING.heading}**`,

@@ -1,7 +1,8 @@
 ---
 title: Angular gauge
 line: One value on a dial
-description: Show one value on a dial with a needle and colored ranges, and move the needle from your own code.
+search: Angular gauge: a value on a dial, in code
+description: Show one value on a dial with a needle and colored ranges, like a speedometer, and move the needle from your own code.
 ---
 
 An angular gauge shows one value on a dial, like the speedometer of a car. A needle points at the value. The colored ranges behind the needle say what the value means, such as good or too high.

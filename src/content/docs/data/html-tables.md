@@ -1,6 +1,7 @@
 ---
 title: HTML tables
 line: Draw a table that is already on your page
+search: Turn an HTML table into a JavaScript chart
 description: Read the numbers from a table that is already on your page and draw them as a chart, with or without jQuery.
 ---
 
@@ -165,6 +166,11 @@ const observer = new MutationObserver(() => {
   chart.setChartData(tableToChart(table, settings), "json");
 });
 observer.observe(table, { childList: true, characterData: true, subtree: true });
+```
+
+Change a cell of this table to see the chart read it again:
+
+```source html-table
 ```
 
 ## With the jQuery plugin

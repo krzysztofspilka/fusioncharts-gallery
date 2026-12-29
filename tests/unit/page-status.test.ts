@@ -7,8 +7,8 @@ describe("pageStatus", () => {
     for (const path of [ROUTES.charts, `${ROUTES.stock}/candlestick`, ROUTES.allMaps, `${ROUTES.mapExamples}/outbreak`, `${ROUTES.dashboards}/trading-desk`, ROUTES.themeEditor, ROUTES.trial]) expect(pageStatus(path), path).toBe("green");
   });
 
-  it("is yellow for Home, the docs with their API reference, the data stories, the data sources and the integrations", () => {
-    for (const path of [ROUTES.home, ROUTES.docs, `${ROUTES.docs}/charts/column`, ROUTES.docsApi, `${ROUTES.docsApi}/chart/column2d`, ROUTES.dataStories, ROUTES.dataSources, `${ROUTES.integrations}/react`]) expect(pageStatus(path), path).toBe("yellow");
+  it("is yellow for Home, the docs with their API reference and the data stories", () => {
+    for (const path of [ROUTES.home, ROUTES.docs, `${ROUTES.docs}/charts/column`, ROUTES.docsApi, `${ROUTES.docsApi}/chart/column2d`, ROUTES.dataStories, `${ROUTES.docs}/integrations/zustand`]) expect(pageStatus(path), path).toBe("yellow");
   });
 
   it("is red for every other page", () => {

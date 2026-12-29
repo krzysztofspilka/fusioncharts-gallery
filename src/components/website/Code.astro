@@ -29,7 +29,7 @@ const { id, samples } = Astro.props;
       <div data-panel={i}>
         <p>{lead}</p>
         <div class="web-snippet">
-          <pre tabindex="0" aria-label={label} data-theme="dark"><code set:html={highlighted(code, lang)} /></pre>
+          <pre tabindex="0" role="group" aria-label={label} data-theme="dark"><code set:html={highlighted(code, lang)} /></pre>
           <button type="button" class="web-copy" data-web-copy>
             <CopyIcon size={16} className="web-copy-idle" />
             <CheckIcon size={16} className="web-copy-done" />

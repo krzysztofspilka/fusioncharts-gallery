@@ -1,7 +1,8 @@
 ---
 title: Methods
 line: Read and change a chart from your own code
-description: Get the chart object in your framework, then read or change the chart from your own code.
+search: Chart methods: read and change it from code
+description: Get the chart object in React, Angular or plain JavaScript, then read or change the chart from your own code.
 ---
 
 A method is a function of the chart that your code calls, for example when someone presses a button on your page. Some methods read from the chart, such as its data. Others change the chart or make it do something, such as save itself as a picture.

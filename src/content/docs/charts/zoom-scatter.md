@@ -1,6 +1,7 @@
 ---
 title: Zoom scatter charts
 line: Look closer at a cloud of points
+search: Zoom scatter charts for dense point clouds
 description: Draw thousands of points and let readers drag a box around a cluster to look closer, then move around inside it.
 ---
 

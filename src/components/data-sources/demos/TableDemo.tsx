@@ -54,68 +54,70 @@ export function TableDemo() {
 
   return (
     <DemoCard>
-      <div className="grid lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-4 border-b border-line p-4 lg:border-b-0 lg:border-r">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-sm font-medium text-ink" aria-hidden="true">
-              Table
-            </span>
-            <Segmented label="Sample table" options={SAMPLE_TABLES.map((t) => ({ value: t.id, label: t.label }))} value={table.id} onChange={setTableId} />
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full border-separate border-spacing-0 text-left text-sm">
-              <caption className="pb-2 text-left text-sm text-muted">
-                The last {EDITABLE_ROWS} of {table.rows.length} rows
-              </caption>
-              <thead>
-                <tr>
-                  {table.schema.map((column) => (
-                    <th key={column.name} scope="col" className="border-b border-line pb-1.5 pr-3 text-xs font-medium text-muted">
-                      {column.name}
-                      <span className="ml-1.5 font-mono font-normal text-dim">{column.type}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.slice(firstEditable).map((row, i) => {
-                  const r = firstEditable + i;
-                  return (
-                    <tr key={`${table.id}:${r}`}>
-                      <th scope="row" className="whitespace-nowrap py-1 pr-3 font-mono text-note font-normal text-ink">
-                        {row[0]}
+      <div className="@container">
+        <div className="grid @3xl:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-4 border-b border-line p-4 @3xl:border-b-0 @3xl:border-r">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-sm font-medium text-ink" aria-hidden="true">
+                Table
+              </span>
+              <Segmented label="Sample table" options={SAMPLE_TABLES.map((t) => ({ value: t.id, label: t.label }))} value={table.id} onChange={setTableId} />
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-separate border-spacing-0 text-left text-sm">
+                <caption className="pb-2 text-left text-sm text-muted">
+                  The last {EDITABLE_ROWS} of {table.rows.length} rows
+                </caption>
+                <thead>
+                  <tr>
+                    {table.schema.map((column) => (
+                      <th key={column.name} scope="col" className="border-b border-line pb-1.5 pr-3 text-xs font-medium text-muted">
+                        {column.name}
+                        <span className="ml-1.5 font-mono font-normal text-dim">{column.type}</span>
                       </th>
-                      {table.schema.slice(1).map((column, k) => (
-                        <td key={column.name} className="py-1 pr-3">
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            aria-label={`${column.name} on ${row[0]}`}
-                            value={tableEdits[cellKey(r, k + 1)] ?? String(table.rows[r][k + 1])}
-                            onChange={(e) => setCell(r, k + 1, e.target.value)}
-                            className={cn(FIELD, "h-9 w-full min-w-16 px-2 font-mono text-note tabular-nums pointer-coarse:h-10")}
-                          />
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.slice(firstEditable).map((row, i) => {
+                    const r = firstEditable + i;
+                    return (
+                      <tr key={`${table.id}:${r}`}>
+                        <th scope="row" className="whitespace-nowrap py-1 pr-3 font-mono text-note font-normal text-ink">
+                          {row[0]}
+                        </th>
+                        {table.schema.slice(1).map((column, k) => (
+                          <td key={column.name} className="py-1 pr-3">
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              aria-label={`${column.name} on ${row[0]}`}
+                              value={tableEdits[cellKey(r, k + 1)] ?? String(table.rows[r][k + 1])}
+                              onChange={(e) => setCell(r, k + 1, e.target.value)}
+                              className={cn(FIELD, "h-9 w-full min-w-16 px-2 font-mono text-note tabular-nums pointer-coarse:h-10")}
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-        <div className="min-w-0 p-3">
-          <TimeSeriesChart
-            label={`Time-series chart drawn from the table: ${table.caption}`}
-            className={TIME_CHART_BOX}
-            mountKey={mode}
-            dataKey={`${table.id}:${JSON.stringify(rows.slice(firstEditable))}`}
-            build={() => tableSource(table, rows, mode)}
-            throttle={REDRAW_MS}
-            interactive
-          />
-          <div className="px-1 pt-2">
-            <SampleNote />
+          <div className="min-w-0 p-3">
+            <TimeSeriesChart
+              label={`Time-series chart drawn from the table: ${table.caption}`}
+              className={TIME_CHART_BOX}
+              mountKey={mode}
+              dataKey={`${table.id}:${JSON.stringify(rows.slice(firstEditable))}`}
+              build={() => tableSource(table, rows, mode)}
+              throttle={REDRAW_MS}
+              interactive
+            />
+            <div className="px-1 pt-2">
+              <SampleNote />
+            </div>
           </div>
         </div>
       </div>

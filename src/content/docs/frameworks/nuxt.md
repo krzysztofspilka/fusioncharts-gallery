@@ -1,6 +1,7 @@
 ---
 title: Nuxt
 line: FusionCharts in a Nuxt app
+search: Nuxt charts from your own server route
 description: Add FusionCharts to a Nuxt app with one client-only component, and draw charts with data from your own server route.
 ---
 
@@ -294,6 +295,13 @@ FusionCharts.options.license({
 
 Keep `VITE_` in the name of the variable, or the browser won't get it.
 
+## A finished app to start from
+
+A Pinia store holds the country you pick in this app, and both charts read it. Take every file from the Code tab.
+
+```integration nuxt
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -310,5 +318,4 @@ Keep `VITE_` in the name of the variable, or the browser won't get it.
 - [Vue](/docs/frameworks/vue) Props, events and reaching the chart object.
 - [Component props](/docs/api/components) Everything the Vue component accepts.
 - [Server rendering](/docs/advanced/server-rendering) Why charts wait for the browser.
-- [Nuxt starter](/integrations/nuxt) A finished project with a Pinia store.
 ```

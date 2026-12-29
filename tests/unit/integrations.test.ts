@@ -6,17 +6,16 @@ import { LAST_YEAR, SOLAR, YEARS } from "@/components/integrations/demos/data/so
 import { SITE_PAGES } from "@/lib/discovery/pages";
 import { REALTIME_CREATIVE } from "@/lib/real-data/realtime-creative";
 import { TIME_FINANCE } from "@/lib/real-data/time-finance";
-import { INTEGRATION_GROUPS, INTEGRATION_PATHS, INTEGRATIONS, INTEGRATIONS_TAGLINE, getIntegration, integrationData } from "@/lib/integrations";
-import { integrationAbout } from "@/lib/integrations/about";
+import { INTEGRATIONS, getIntegration, integrationData, integrationHref } from "@/lib/integrations";
 import { integrationCode, sharedCode } from "@/lib/integrations/code";
 import { installWith, RUNNER_NAMES, runnersFor } from "@/lib/integrations/install";
 import { liveBuild, liveHref } from "@/lib/integrations/live";
 import { underBase } from "@/lib/integrations/live-base";
-import { INTEGRATION_TWINS } from "@/lib/integrations/markdown";
+import { integrationMarkdown } from "@/lib/integrations/markdown";
 import { packOf } from "@/lib/integrations/packs";
 import { PLAYGROUNDS, PLAYGROUNDS_TAGLINE } from "@/lib/integrations/playgrounds";
-import { MARKDOWN_PAGES } from "@/lib/markdown/paths";
-import { ROUTES } from "@/lib/routes";
+import { DOC_PAGES, getDocPage } from "@/lib/docs/pages";
+import { docTwin } from "@/lib/docs/markdown";
 import { starterHash } from "../../scripts/lib/starter-hash.mjs";
 
 const root = process.cwd();
@@ -27,18 +26,30 @@ const DEMOS = "src/components/integrations/demos";
 const PROJECTS = INTEGRATIONS.filter((integration) => integration.kind === "project");
 
 describe("the integrations catalog", () => {
-  it("has one entry per tool, and a page and a twin for each", () => {
+  it("has one entry per tool, each on one page of the docs", () => {
     expect(new Set(INTEGRATIONS.map((integration) => integration.slug)).size).toBe(INTEGRATIONS.length);
-    expect(new Set(INTEGRATION_GROUPS.map((group) => group.id)).size).toBe(INTEGRATION_GROUPS.length);
-    for (const path of [ROUTES.integrations, ...INTEGRATION_PATHS]) {
+    const placed = DOC_PAGES.flatMap((page) => [...page.markdown.matchAll(/^```integration (\S+)$/gm)].map(([, slug]) => [slug, page.path]));
+    expect(placed.map(([slug]) => slug).sort()).toEqual(INTEGRATIONS.map(({ slug }) => slug).sort());
+    const site = { url: (path: string) => `https://example.test${path}`, updated: "2026-01-01" };
+    for (const [slug, path] of placed) {
+      expect(integrationHref(slug), slug).toBe(path);
       expect(SITE_PAGES).toContain(path);
-      expect(MARKDOWN_PAGES).toContain(path);
-      expect(INTEGRATION_TWINS[path], path).toBeTypeOf("function");
+      expect(docTwin(path, site), slug).toContain(integrationMarkdown(slug, site));
+    }
+  });
+
+  it("opens a tool's own page with its demo, under the pair's name", () => {
+    for (const page of DOC_PAGES.filter(({ section }) => section.slug === "integrations")) {
+      const { name, line } = getIntegration(page.slug)!;
+      expect(page.title).toBe(`FusionCharts with ${name}`);
+      expect(page.line).toBe(line);
+      expect(page.markdown.startsWith(`\`\`\`integration ${page.slug}\n\`\`\`\n`), page.slug).toBe(true);
+      expect(getDocPage(page.path)!.description.length, page.slug).toBeGreaterThanOrEqual(95);
     }
   });
 
   it("keeps its copy short and plain", () => {
-    for (const line of [INTEGRATIONS_TAGLINE, ...INTEGRATIONS.map((integration) => integration.line)]) {
+    for (const { line } of INTEGRATIONS) {
       expect(line.length, line).toBeLessThanOrEqual(60);
       expect(line, line).not.toMatch(/\.$|·/);
       expect(line, line).toMatch(/^[A-Z]/);
@@ -54,32 +65,6 @@ describe("the integrations catalog", () => {
         for (const sentence of text.split(/(?<=[.?!])\s+/)) expect(sentence.split(",").length, sentence).toBeLessThanOrEqual(2);
       }
     }
-  });
-
-  it("says under each demo what the tool is, then what the users of a chart gain and why", () => {
-    const seen = new Set<string>();
-    for (const { slug, name } of INTEGRATIONS) {
-      const about = integrationAbout(slug);
-      expect(about, slug).toBeDefined();
-      for (const text of [about.what, about.gain]) {
-        const where = `${name}: ${text}`;
-        expect(text.length, where).toBeLessThanOrEqual(260);
-        // A capital first, unless the sentence starts with a tool whose own name has none.
-        expect(text, where).toMatch(/^([A-Z`]|shadcn|next-themes|nuqs|dnd-kit|i18next|tRPC|jQuery).*\.$/);
-        expect(text, where).not.toMatch(/·|\d+\.\d+|—/);
-        const sentences = text.split(/(?<=[.?!])\s+/);
-        expect(sentences.length, where).toBeLessThanOrEqual(3);
-        for (const sentence of sentences) expect(sentence.split(",").length, where).toBeLessThanOrEqual(2);
-        expect(seen.has(text), where).toBe(false);
-        seen.add(text);
-      }
-      expect(about.what, slug).toMatch(/\ballows?\b/);
-      expect(about.gain, slug).toMatch(/^Thanks to the integration with FusionCharts, (users|teams|developers|readers) can .* because /);
-    }
-  });
-
-  it("gives each group a color no other group has", () => {
-    expect(new Set(INTEGRATION_GROUPS.map((group) => group.tint)).size).toBe(INTEGRATION_GROUPS.length);
   });
 
   it("writes the install commands for each package manager", () => {

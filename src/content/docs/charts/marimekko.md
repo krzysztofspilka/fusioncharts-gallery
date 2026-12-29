@@ -1,6 +1,7 @@
 ---
 title: Marimekko charts
 line: Show the size of each group and its parts
+search: Marimekko charts with columns to scale
 description: Show the size of each group as the width of a column, and its split as the parts inside. Includes how to set the widths yourself.
 ---
 

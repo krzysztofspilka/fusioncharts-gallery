@@ -1,7 +1,8 @@
 ---
 title: Map data
 line: Give each region its value
-description: Give each region of a map its value, then decide what readers see in the labels and the tooltips.
+search: Map data: give every region its value
+description: Give each region of a FusionMaps map its value by ID, then decide what readers see in the labels and the tooltips.
 ---
 
 The values of a map go in `data`, a list with one entry for each region. The `id` says which region the entry is for, and `value` is its number. The names and the outlines come with the map.
@@ -64,6 +65,11 @@ An id is text, so keep the zeros and the quotes: `"001"`, not `1`. A number ther
 
 Use each id once. If an id appears twice, the map takes the first entry and ignores the second. When your rows have several numbers for one country, add them up first.
 
+Move a slider, and that region of the map takes the new value:
+
+```source map-data
+```
+
 ## From your rows to the map
 
 Your own rows have names or codes, and the map needs its ids. Keep a list that turns one into the other.
@@ -96,6 +102,22 @@ A map can fetch its own data. Let your server answer with the whole `dataSource`
 ```
 
 [Data from a URL](/docs/data/from-a-url) explains this for every chart.
+
+### Color a map from a GeoJSON file
+
+GeoJSON is an open standard for places and facts about them. If you have such a file, you don't need to draw its shapes, because the map has them already. Read the facts from the `properties` of each feature, and match the features to the regions by id.
+
+Pick a property, and the map takes its colors from it:
+
+```source geojson
+```
+
+### Read a TopoJSON file
+
+TopoJSON is a smaller form of GeoJSON that stores each shared border once. The package `topojson-client` turns it back into GeoJSON, and the rest of your code stays the same. This chart compares the districts in such a file:
+
+```source topojson
+```
 
 ## Regions without a value
 

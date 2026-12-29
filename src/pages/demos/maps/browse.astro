@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "@/layouts/SiteLayout.astro";
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { PageHeader, SIDEBAR_PAGE } from "@/components/PageHeader";
 import { Crumbs } from "@/components/DetailNav";
 import { MapExplorer } from "@/components/map-demos/MapExplorer";
@@ -8,7 +9,7 @@ import { ROUTES } from "@/lib/routes";
 import { demoHome } from "@/lib/sections";
 ---
 
-<SiteLayout title="Map explorer" description="Click from the world down to any region, across 2,000+ FusionCharts maps.">
+<SiteLayout title="Map explorer" description={DESCRIPTIONS[ROUTES.allMaps]}>
   <div class={`${SIDEBAR_PAGE} page-room`}>
     <Crumbs trail={[demoHome("maps")]} current="Map explorer" twin={{ path: ROUTES.allMaps, what: "This page" }} />
     <div class="mt-6">

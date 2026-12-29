@@ -67,4 +67,6 @@ export interface DataStory {
   title: string;
   /** One line, for the tile and the search result. */
   line: string;
+  /** A sentence or two for search results. */
+  description: string;
 }

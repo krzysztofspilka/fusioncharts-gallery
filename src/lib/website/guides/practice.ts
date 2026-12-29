@@ -12,7 +12,7 @@ const guide = (slug: string, label: string): Action => ({ label, href: guideHref
 const GUIDES: readonly Guide[] = [
   {
     slug: "selecting-the-right-chart-type-for-your-data",
-    description: "Start from the question you want to answer, and find the chart type that answers it best.",
+    description: "Start from the question you want to answer, and find the chart type that answers it best. A short guide with live examples.",
     hero: {
       heading: "Start with the question, not the chart",
       line: "Decide what people need to find out. The right chart follows from that.",
@@ -59,7 +59,7 @@ const GUIDES: readonly Guide[] = [
   },
   {
     slug: "5-tips-for-writing-chart-captions",
-    description: "How to write a chart caption that people understand at a glance, with examples to copy.",
+    description: "Five tips for a chart caption that people understand at a glance, with examples to copy for your own reports and dashboards.",
     hero: {
       heading: "Say what the chart shows, in one line",
       line: "The caption is what people read first. A clear one saves them from working it out.",
@@ -118,7 +118,7 @@ const GUIDES: readonly Guide[] = [
   },
   {
     slug: "6-usability-tips-for-charts",
-    description: "Six simple changes that make any chart easier to understand, with live examples to look at.",
+    description: "Six simple changes that make any chart easier to understand, with live examples so you can see the difference for yourself.",
     hero: {
       heading: "Six ways to make a chart easier to read",
       line: "None of them needs new data. Most take one setting.",
@@ -152,7 +152,7 @@ const GUIDES: readonly Guide[] = [
   },
   {
     slug: "advanced-chart-usability-tips",
-    description: "Three finer touches for the charts in your reports, with the settings that make them.",
+    description: "Three finer touches for the charts in your reports, from rounded numbers to clear dates, with the settings that make them.",
     hero: {
       heading: "Three finer touches",
       line: "Your chart is clear already. These make it hard to misread.",
@@ -222,7 +222,7 @@ const GUIDES: readonly Guide[] = [
   },
   {
     slug: "drill-down-interface",
-    description: "How to build a drill-down chart that people notice, and never get lost in.",
+    description: "How to build a drill-down chart that people notice and never get lost in, from the first hint that it opens to the way back.",
     hero: {
       heading: "Let people go deeper without getting lost",
       line: "A drill-down chart starts simple, and opens the detail on a click.",
@@ -263,7 +263,7 @@ const GUIDES: readonly Guide[] = [
   },
   {
     slug: "how-to-report-poor-performance",
-    description: "Seven ways a chart can make bad news look good, so you can spot them and keep your own reports honest.",
+    description: "Seven ways a chart can make bad news look good, so you can spot them in a meeting and keep your own reports honest.",
     hero: {
       heading: "How charts hide bad news",
       line: "The numbers can be right and the picture still wrong. Here is what to look for.",
@@ -300,7 +300,7 @@ const GUIDES: readonly Guide[] = [
   },
   {
     slug: "choosing-a-charting-library",
-    description: "Five questions to ask before you choose a charting library, and how FusionCharts answers each one.",
+    description: "Five questions to ask before you choose a JavaScript charting library, and how FusionCharts answers each one of them.",
     hero: {
       heading: "Choose a charting library you can keep",
       line: "Ask these five questions of every library on your list, ours included.",
@@ -313,7 +313,7 @@ const GUIDES: readonly Guide[] = [
         id: "questions-to-ask",
         heading: "Five questions",
         items: [
-          { title: "Where will it run?", text: "List the browsers and devices your users have. Then list the framework you work in.", link: { label: "See our integrations", href: ROUTES.integrations } },
+          { title: "Where will it run?", text: "List the browsers and devices your users have. Then list the framework you work in.", link: { label: "See our frameworks", href: `${ROUTES.docs}/frameworks` } },
           { title: "How hard is it to add?", text: "Try it before you decide. Draw one chart with your own data, and see how long it takes.", link: docs("getting-started", "quick-start", "Follow our quick start") },
           { title: "Does it have your charts?", text: "Think of next year too. You may need a map or a Gantt chart by then.", link: { label: "Browse our charts", href: ROUTES.charts } },
           { title: "Can people work with it?", text: "They will want to click for detail, and to save a chart for a report.", link: docs("export", "in-the-browser", "Read about export") },

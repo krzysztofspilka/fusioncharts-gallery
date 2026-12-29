@@ -1,6 +1,7 @@
 ---
 title: Sankey diagram
 line: Show how an amount splits and joins
+search: Sankey diagrams that show where it goes
 description: Show how an amount splits and joins on its way through steps, with links as wide as the amount they carry.
 ---
 

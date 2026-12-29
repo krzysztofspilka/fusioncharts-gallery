@@ -1,3 +1,4 @@
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { getChart, mapAlias } from "@/lib/catalog";
 import { getMapDemo, isMapChartDemo, MAP_CHART_DEMOS, MAP_DEMOS, MAP_EXAMPLES, mapDemoHref } from "@/lib/map-demos";
 import { mapHref } from "@/lib/map-selection";
@@ -91,7 +92,7 @@ function moreExamples(slug: string, site: MarkdownSite): string[] {
 /** The Maps overview: the explorer, then every example, as the page lists them. */
 export function mapsTwin(site: MarkdownSite): string {
   return twin(
-    { title: "Maps", description: "Every FusionCharts map, with chart and advanced map examples.", path: ROUTES.maps, type: "gallery" },
+    { title: "Maps", description: DESCRIPTIONS[ROUTES.maps], path: ROUTES.maps, type: "gallery" },
     site,
     [`- Live page: ${link("Maps", site.url(ROUTES.maps))}`],
     [
@@ -123,7 +124,7 @@ export function mapExplorerTwin(site: MarkdownSite): string {
   return twin(
     {
       title: "Map explorer",
-      description: "Click from the world down to any region, across 2,000+ FusionCharts maps.",
+      description: DESCRIPTIONS[ROUTES.allMaps],
       path: ROUTES.allMaps,
       type: "map-explorer",
     },

@@ -1493,6 +1493,16 @@ body:has(.web) {
 .web-quotes strong {
   color: var(--web-ink);
 }
+/* The ratings over the quotes. */
+.web-part .web-proof {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 34rem;
+  padding-block: 0 3.5rem;
+}
+.web-quotes figcaption .web-button {
+  justify-self: start;
+  margin-top: 1rem;
+}
 /* Marks that stand in place, on white. */
 .web-used .web-brands-still {
   mask-image: none;
@@ -1969,6 +1979,15 @@ body:has(.web) {
   }
   .web-quotes li {
     padding: 3rem;
+  }
+  .web-quotes[data-count="3"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .web-quotes[data-count="3"] li {
+    padding: 2.25rem;
+  }
+  .web-quotes[data-count="3"] blockquote {
+    font-size: 1.375rem;
   }
   .web-points li {
     grid-column: span var(--span);

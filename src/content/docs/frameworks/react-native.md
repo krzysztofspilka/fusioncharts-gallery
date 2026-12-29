@@ -1,6 +1,7 @@
 ---
 title: React Native
 line: FusionCharts in an iOS or Android app
+search: React Native charts for iOS and Android
 description: Add FusionCharts to an iOS or Android app built with React Native or Expo, and keep each chart in step with your state.
 ---
 
@@ -43,7 +44,7 @@ In this example, the buttons change the type of the chart you will draw:
 - You need a React Native app that you build yourself, because the component has native parts. Expo Go can't run it.
 - The app needs React Native 0.75 to 0.87, or Expo SDK 51 to 57. On a later release, npm stops with a conflict when you install the component.
 - For a new app, run `npx @react-native-community/cli init MyApp --version 0.87.1`. With Expo, run `npx create-expo-app@latest my-app --template blank@sdk-57`.
-- An Expo app on a later SDK can draw its charts in an [Expo DOM component](/integrations/expo) instead.
+- An Expo app on a later SDK can draw its charts in an [Expo DOM component](/docs/integrations/expo) instead.
 - You don't need a license key. Without one, each chart carries a small trial mark until you [add a key](#set-your-license-key).
 
 ## Draw your first chart
@@ -168,7 +169,7 @@ Then add these entries to your `app.json`:
 
 Then make a development build with `npx expo run:ios` or `npx expo run:android`.
 
-To stay in Expo Go, draw the chart in a [DOM component](/integrations/expo). That is a small web page inside your app, where the [React component](/docs/frameworks/react) works as on any site.
+To stay in Expo Go, draw the chart in a [DOM component](/docs/integrations/expo). That is a small web page inside your app, where the [React component](/docs/frameworks/react) works as on any site.
 
 ## Props
 
@@ -330,6 +331,13 @@ global.licenseConfig = {
 };
 ```
 
+## A finished app to start from
+
+This app draws one pie on phones and on the web. You see it here in a browser. Take every file from the Code tab.
+
+```integration react-native
+```
+
 ## Common problems
 
 | What you see | What to do |
@@ -344,7 +352,6 @@ global.licenseConfig = {
 ## Related
 
 ```tiles
-- [React Native playground](/integrations/react-native) A small app for iOS, Android and the web.
 - [React](/docs/frameworks/react) The same charts on a website.
 - [Flutter](/docs/frameworks/flutter) The package for Flutter apps.
 - [Data format](/docs/data/format) The shape each kind of chart needs.

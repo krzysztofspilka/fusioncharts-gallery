@@ -1,7 +1,8 @@
 ---
 title: Change a chart in code
 line: Change a chart that is already on the page
-description: Change a chart that is already on the page, from its data to its size, without drawing a new one.
+search: Change a chart after it is on the page
+description: Change a chart that is already on the page, from its data and type to its size, without drawing a new one.
 ---
 
 This page shows how to change a chart that is on the page. Use it for controls of your own, such as buttons that switch between columns and bars. The chart redraws in place, and what you don't change stays as it was.

@@ -1,3 +1,4 @@
+import { DESCRIPTIONS } from "@/lib/discovery/descriptions";
 import { CHARTS, chartHref, type ChartMeta } from "@/lib/catalog";
 import { DASHBOARD_CATEGORIES, DASHBOARD_ORDER, dashboardHref, getDashboard, type Dashboard } from "@/lib/dashboards";
 import { mapHref } from "@/lib/map-selection";
@@ -113,7 +114,7 @@ export function dashboardsTwin(site: MarkdownSite): string {
   return twin(
     {
       title: "Dashboards",
-      description: "Live dashboards built with FusionCharts, running in your browser. Many replay real open data, and the rest are simulated.",
+      description: DESCRIPTIONS[ROUTES.dashboards],
       path: ROUTES.dashboards,
       type: "gallery",
     },

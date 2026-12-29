@@ -1,6 +1,7 @@
 ---
 title: Select scatter charts
 line: Let readers pick points with a box
+search: Select points on a scatter chart with a box
 description: Let readers draw a box around points on a scatter chart, and read which ones they picked from your own code.
 ---
 

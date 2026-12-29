@@ -1,6 +1,7 @@
 ---
 title: Thermometer
 line: A temperature, even below zero
+search: Thermometer gauges, below zero as well
 description: Show a temperature or another level as the liquid in a thermometer, below zero too, and change it from code.
 ---
 

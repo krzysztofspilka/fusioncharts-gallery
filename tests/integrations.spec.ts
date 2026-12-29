@@ -1,22 +1,22 @@
 import { expect, test, type FrameLocator, type Locator, type Page } from "@playwright/test";
-import { aboutTitle } from "@/lib/about";
-import { DOTNET_DOCS } from "@/lib/docs/nav";
-import { getIntegration, INTEGRATION_GROUPS, INTEGRATIONS, INTEGRATIONS_TAGLINE, integrationHref, integrationTitle } from "@/lib/integrations";
-import { integrationAbout } from "@/lib/integrations/about";
+import { landingGroups } from "@/lib/docs/nav";
+import { sectionHref } from "@/lib/docs/outline";
+import { getIntegration, INTEGRATIONS, integrationHref } from "@/lib/integrations";
 import { integrationCode, sharedCode } from "@/lib/integrations/code";
 import { installWith, runnersFor } from "@/lib/integrations/install";
 import { PLAYGROUNDS } from "@/lib/integrations/playgrounds";
 import { ROUTES } from "@/lib/routes";
-import { chartsDrawn, collectErrors, hydrated, openFromMenu, visit, withBase } from "./helpers";
+import { chartsDrawn, collectErrors, openCard, visit, withBase } from "./helpers";
 
 /**
- * The Integrations section: the menu item, the catalog, and every integration's page with its card and its text. Each demo
- * gets a real click, and its charts must draw something new in answer. An example project runs in a frame of its own.
+ * The integrations in the docs: their landing page, and the card with every tool's running demo. Each demo gets a real
+ * click, and its charts must draw something new in answer. An example project runs in a frame of its own.
  */
 
 const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
 
 const demoOf = (page: Page) => page.locator("[data-integration-demo]");
+const openTool = (page: Page, slug: string) => openCard(page, integrationHref(slug), `[data-integration-demo="${slug}"]`);
 
 /** The page's card, one of its tabs, and the code on show. */
 const card = (page: Page) => page.locator("main section", { has: page.getByRole("tablist", { name: "Demo view" }) });
@@ -123,17 +123,9 @@ async function pickFirstBar(demo: Locator, page: Page) {
   await expect(demo.getByRole("heading", { name: "China, year by year" })).toBeVisible();
 }
 
-test("the menu item opens the page", async ({ page }) => {
-  await visit(page, ROUTES.charts);
-  await openFromMenu(page, "Integrations");
-  await expect(page).toHaveURL(withBase(ROUTES.integrations));
-  await hydrated(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Integrations");
-});
-
 test("the header fits on one line at its narrowest", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
-  await visit(page, ROUTES.integrations);
+  await visit(page, sectionHref("integrations"));
   const items = page.getByRole("banner").locator(".bar-item, .bar-button").filter({ visible: true });
   await expect(items.first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -142,18 +134,17 @@ test("the header fits on one line at its narrowest", async ({ page }) => {
   expect(Math.max(...heights)).toBeLessThan(30);
 });
 
-test("every integration has a tile in its group that opens its page", async ({ page }) => {
+test("every integration with a page of its own has a tile with its logo", async ({ page }) => {
   const errors = collectErrors(page);
-  await visit(page, ROUTES.integrations);
-  await expect(page.locator("main header p")).toHaveText(INTEGRATIONS_TAGLINE);
-  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(INTEGRATION_GROUPS.map((group) => group.title));
-  for (const group of INTEGRATION_GROUPS) {
-    const links = page.locator(`main section#${group.id} [data-integration] a`);
-    expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(group.items.map((integration) => withBase(integrationHref(integration.slug))));
-    // A tile holds the tool's name and one line on it, beside its logo.
-    const tiles = page.locator(`main section#${group.id} [data-integration]`);
-    expect(await tiles.evaluateAll((all) => all.map((tile) => [...tile.children].map((child) => child.textContent)))).toEqual(group.items.map((integration) => [integration.name, integration.line]));
+  await visit(page, sectionHref("integrations"));
+  const groups = landingGroups("integrations");
+  await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(groups.map(({ label }) => label));
+  for (const { label, pages } of groups) {
+    const tiles = page.locator("main section", { has: page.getByRole("heading", { level: 2, name: label, exact: true }) }).locator("li");
+    expect(await tiles.locator("a").evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual(pages.map(({ path }) => withBase(path)));
+    await expect(tiles.locator("svg")).toHaveCount(pages.length);
   }
+  await expect(page.getByText("Product names are trademarks of their owners.")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
@@ -196,8 +187,7 @@ test("every live integration has an action to test", () => {
 for (const slug of Object.keys(ACTIONS)) {
   test(`${getIntegration(slug)?.name}: the demo draws, and answers a click`, async ({ page }) => {
     const errors = collectErrors(page);
-    await visit(page, integrationHref(slug));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(integrationTitle(getIntegration(slug)!));
+    await openTool(page, slug);
     const demo = demoOf(page);
     await demo.scrollIntoViewIfNeeded();
     await chartsDrawn(page);
@@ -255,7 +245,7 @@ const PROJECT_ACTIONS: Record<string, (demo: FrameLocator) => Promise<unknown>> 
   solidjs: later,
   sqlalchemy: later,
   storybook: async (demo) => {
-    // On a phone the list of stories opens from a bar at the bottom.
+    // In a narrow frame the list of stories opens from a bar at the bottom.
     const story = demo.getByRole("row", { name: "Doughnut" });
     const list = demo.getByRole("button", { name: "Open navigation menu" });
     await expect(story.or(list).first()).toBeVisible();
@@ -278,10 +268,9 @@ test("every example project has an action to test", () => {
 });
 
 for (const integration of PROJECTS) {
-  test(`${integration.name}: the project runs on its page, answers a click and takes the card's theme`, async ({ page }) => {
+  test(`${integration.name}: the project runs, answers a click and takes the card's theme`, async ({ page }) => {
     const errors = collectErrors(page);
-    await visit(page, integrationHref(integration.slug));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(integrationTitle(integration));
+    await openTool(page, integration.slug);
     const frame = page.locator("iframe[data-live-project]");
     await expect(frame).toHaveAttribute("title", `${integration.name} demo`);
     await frame.scrollIntoViewIfNeeded();
@@ -300,6 +289,8 @@ for (const integration of PROJECTS) {
     };
 
     const first = await still();
+    // Storybook's bar stays at the end of its frame, which can be taller than the window.
+    if (integration.slug === "storybook") await frame.evaluate((element) => element.scrollIntoView({ block: "end" }));
     await PROJECT_ACTIONS[integration.slug](demo);
     await expect.poll(async () => ["", first].includes(await drawn())).toBe(false);
 
@@ -318,23 +309,9 @@ for (const integration of PROJECTS) {
   });
 }
 
-test("the tiles of a group share one soft color, and no two groups have the same", async ({ page }) => {
-  await visit(page, ROUTES.integrations);
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate((value) => localStorage.setItem("fc-theme", value), theme);
-    await visit(page, ROUTES.integrations);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    const colors = await page
-      .locator("main section:has([data-integration])")
-      .evaluateAll((all) => all.map((group) => [...new Set([...group.querySelectorAll("[data-integration]")].map((tile) => getComputedStyle(tile).borderTopColor))]));
-    expect(colors.map((shades) => shades.length), theme).toEqual(INTEGRATION_GROUPS.map(() => 1));
-    expect(new Set(colors.flat()).size, theme).toBe(INTEGRATION_GROUPS.length);
-  }
-});
-
 for (const integration of INTEGRATIONS) {
-  test(`${integration.name}: the card holds its code and what to install, and the text below says what each side brings`, async ({ page }) => {
-    await visit(page, integrationHref(integration.slug));
+  test(`${integration.name}: the card holds its code and what to install`, async ({ page }) => {
+    await openTool(page, integration.slug);
     const shared = sharedCode(integration);
     await tab(page, "Code").click();
     for (const { name, code } of integrationCode(integration)) {
@@ -355,20 +332,17 @@ for (const integration of INTEGRATIONS) {
       await expect(shownCode(page)).toContainText(installWith(runner, integration.install).split("\n")[0]);
     }
     await tab(page, "AI prompt").click();
-    await expect(shownCode(page)).toContainText(integrationTitle(integration));
+    await expect(shownCode(page)).toContainText(`FusionCharts with ${integration.name}`);
 
-    await expect(page.locator("main").getByRole("link", { name: "View as Markdown", exact: true })).toHaveAttribute("href", withBase(`${integrationHref(integration.slug)}.md`));
     await expect(card(page).getByRole("link", { name: `Read docs for ${integration.name}` })).toHaveAttribute("href", integration.docs);
 
-    await expect(page.locator("main").getByRole("heading", { level: 2 })).toHaveText(["Demo", aboutTitle("integration"), "Where it works best", ...(integration.slug === "aspnet" ? [`Guides for ${DOTNET_DOCS.label}`] : [])]);
-    await expect(page.locator("main").getByText(integrationAbout(integration.slug).what.replace(/`/g, ""), { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
 
 for (const slug of ["tailwind", "shadcn-ui", "mui"])
   test(`${getIntegration(slug)?.name}: the demo takes the theme the reader picks in its card`, async ({ page }) => {
-    await visit(page, integrationHref(slug));
+    await openTool(page, slug);
     const demo = demoOf(page);
     await demo.scrollIntoViewIfNeeded();
     await chartsDrawn(page);
@@ -381,8 +355,8 @@ for (const slug of ["tailwind", "shadcn-ui", "mui"])
     await expect.poll(() => drawing(demo)).not.toEqual(before);
   });
 
-test("Build with AI opens the prompt for the page's own integration", async ({ page }) => {
-  await visit(page, integrationHref("zustand"));
+test("Build with AI opens the prompt for the card's own integration", async ({ page }) => {
+  await openTool(page, "zustand");
   await card(page).getByRole("button", { name: "Build with AI" }).click();
   await expect(tab(page, "Install")).toHaveAttribute("aria-selected", "true");
   await expect(tab(page, "AI prompt")).toHaveAttribute("aria-selected", "true");
@@ -390,7 +364,7 @@ test("Build with AI opens the prompt for the page's own integration", async ({ p
 });
 
 test("a menu inside a demo works in fullscreen, and the first Escape closes only the menu", async ({ page }) => {
-  await visit(page, integrationHref("shadcn-ui"));
+  await openTool(page, "shadcn-ui");
   await chartsDrawn(page);
   await card(page).getByRole("button", { name: /fullscreen/i }).click();
   const full = page.locator("main section[data-full]");
@@ -405,7 +379,7 @@ test("a menu inside a demo works in fullscreen, and the first Escape closes only
 });
 
 test("an open tile closes on Escape, and fullscreen stays", async ({ page }) => {
-  await visit(page, integrationHref("motion"));
+  await openTool(page, "motion");
   await chartsDrawn(page);
   await card(page).getByRole("button", { name: /fullscreen/i }).click();
   await demoOf(page).getByRole("button", { name: /Japan/ }).click();

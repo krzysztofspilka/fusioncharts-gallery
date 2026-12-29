@@ -1,6 +1,7 @@
 ---
 title: Data format
 line: The shape FusionCharts wants your numbers in
+search: The JSON data format of a chart, by type
 description: The shape FusionCharts wants your numbers in, for every kind of chart, with a live example of each and code to get there from your rows.
 ---
 
@@ -350,6 +351,11 @@ Pass numbers as numbers. A text works too, if it starts with the number and has 
 | `"xml"` | The same data as XML text |
 | `"xmlurl"` | The address of such XML |
 
+Edit the JSON in this example to see how a chart follows its object. Change `type`, and the same data becomes another chart.
+
+```source json
+```
+
 Use JSON for anything new, because your code can read and change it without a parser. XML is there for systems that already produce it. Each entry of `data` becomes a `<set>` tag, and the settings go on the `<chart>` tag:
 
 ```xml
@@ -357,6 +363,11 @@ Use JSON for anything new, because your code can read and change it without a pa
   <set label="Asia" value="8849" />
   <set label="Europe" value="5642" />
 </chart>
+```
+
+Here is the same kind of chart, drawn from XML you can edit:
+
+```source xml
 ```
 
 To move old data to JSON, let the library convert it:

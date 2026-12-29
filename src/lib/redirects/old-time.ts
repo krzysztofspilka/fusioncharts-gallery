@@ -1,5 +1,4 @@
 import { docHref } from "@/lib/docs/outline";
-import { ROUTES } from "@/lib/routes";
 
 /**
  * The FusionTime examples of the old fusioncharts.com, at /fusiontime/examples/<name>. One that shows a kind of chart
@@ -9,7 +8,7 @@ import { ROUTES } from "@/lib/routes";
  * A value is a demo's slug. One that starts with "/" is an address.
  */
 const docs = (slug: string) => docHref("fusionstock", slug);
-const LIVE = `${ROUTES.dataSources}/live-time-series`;
+const LIVE = docs("live-data");
 
 export const OLD_TIME_EXAMPLES: Record<string, string> = {
   // Lines
