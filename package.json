@@ -128,7 +128,7 @@
     "knip": "6.57.0",
     "lz-string": "^1.5.0",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3",
+    "typescript": "6.0.3",
     "typescript-eslint": "8.61.1",
     "vitest": "^5.1.2"
   },
